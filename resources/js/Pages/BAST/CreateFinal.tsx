@@ -9,7 +9,7 @@ import { docFileType, useLoading } from "@/Modules/Common";
 import { setServerError, useServerError } from "@/Utils/error";
 import { createYupSync } from "@/Utils/utils";
 import { Inertia } from "@inertiajs/inertia";
-import { Button, Form, Input, Row, Select, Space } from "antd";
+import { Button, Form, Input, Row, Select, Space, notification } from "antd";
 import React from "react";
 import * as yup from "yup";
 
@@ -44,6 +44,13 @@ const CreateFinal = (props) => {
             onFinish: () => {
                 setIsLoading(false);
             },
+            onError: (err) => {
+                setIsLoading(false);
+                notification["error"]({
+                    message: "Error",
+                    description: err.message,
+                });
+            },
         });
     };
 
@@ -70,6 +77,13 @@ const CreateFinal = (props) => {
         Inertia.post(EndpointRoute.CreateBAST, data, {
             onFinish: () => {
                 setIsLoading(false);
+            },
+            onError: (err) => {
+                setIsLoading(false);
+                notification["error"]({
+                    message: "Error",
+                    description: err.message,
+                });
             },
         });
     };

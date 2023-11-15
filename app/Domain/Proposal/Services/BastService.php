@@ -267,6 +267,7 @@ class BastService extends BaseService
     public function createWithSkipApproval(array $attrBast, array $attrAttachments): Bast
     {
         return DB::transaction(function () use ($attrBast, $attrAttachments) {
+            // get alokasi budget yang tersedia
             $allocatedBudget = Fpkk::where([
                 ['proposal_id', $attrBast['proposal_id']],
                 ['status', ProposalStatus::DONE],
@@ -275,6 +276,7 @@ class BastService extends BaseService
                 ->first()
                 ->allocated_budget;
 
+            // cek alokasi budget, jika lebih kecil dari 100 juta, maka update proposal di fpkk, jika tidak maka update proposal di pks
             if ($allocatedBudget <= FpkkBudgetThreshold::ONE_HUNDRED_MILLION) {
                 updateProposalSelectability(
                     ['is_proposal_selectable' => false],
@@ -289,8 +291,10 @@ class BastService extends BaseService
                 );
             }
 
+            // create bast
             $bast = $this->bast->create($attrBast);
 
+            // create attachments dan additional files
             foreach ($attrAttachments as $key => $value) {
                 if ($key === 'upload_file' && !empty($value)) {
                     $bast->attachments()->create([$key => $value]);
@@ -301,10 +305,6 @@ class BastService extends BaseService
                     $bast->bastAdditionalFiles()->create(['bast_id' => $bast->id])->{$relation}()->create(['upload_file' => $attrAttachments[$key]]);
                 }
             }
-
-            $bast->update([
-                'attachment_final_id' => $bast->attachments()->latest()->value('id'),
-            ]);
 
             return $bast;
         });
@@ -324,6 +324,7 @@ class BastService extends BaseService
             $oldBast = $bast->replicate();
             $bast->update($attrBast);
 
+            // cek alokasi budget, jika lebih kecil dari 100 juta, maka update proposal di fpkk, jika tidak maka update proposal di pks
             if ($oldBast->proposal_id != $attrBast['proposal_id']) {
                 $oldAllocatedBudget = Fpkk::where([
                     ['proposal_id', $oldBast->proposal_id],
@@ -370,6 +371,7 @@ class BastService extends BaseService
                 }
             }
 
+            // update attachments dan additional files
             foreach ($attrAttachments as $key => $value) {
                 if ($key === 'upload_file' && !empty($value)) {
                     $bast->attachments()->updateOrCreate([$key => $value]);
@@ -381,12 +383,6 @@ class BastService extends BaseService
                         ->get()
                         ->map(fn ($item) => $item->{$relation}()->update(['upload_file' => $attrAttachments[$key]]));
                 }
-            }
-
-            if ($attrBast['status'] === ProposalStatus::DONE) {
-                $bast->update([
-                    'attachment_final_i' => $bast->attachments()->latest()->value('id'),
-                ]);
             }
 
             return $bast;

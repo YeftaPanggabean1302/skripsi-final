@@ -14,7 +14,7 @@ import { docFileType, useLoading } from "@/Modules/Common";
 import { setServerError, useServerError } from "@/Utils/error";
 import { createYupSync } from "@/Utils/utils";
 import { Inertia } from "@inertiajs/inertia";
-import { Button, Form, Input, Row, Select, Space } from "antd";
+import { Button, Form, Input, Row, Select, Space, notification } from "antd";
 import React from "react";
 import * as yup from "yup";
 
@@ -62,6 +62,13 @@ const EditFinal = (props: EditBastProps) => {
             onFinish: () => {
                 setIsLoading(false);
             },
+            onError: (err) => {
+                setIsLoading(false);
+                notification["error"]({
+                    message: "Error",
+                    description: err.message,
+                });
+            },
         });
     };
 
@@ -89,6 +96,13 @@ const EditFinal = (props: EditBastProps) => {
         Inertia.put(`${EndpointRoute.UpdateBAST}/${props.id}`, data, {
             onFinish: () => {
                 setIsLoading(false);
+            },
+            onError: (err) => {
+                setIsLoading(false);
+                notification["error"]({
+                    message: "Error",
+                    description: err.message,
+                });
             },
         });
     };
