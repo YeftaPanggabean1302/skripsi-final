@@ -153,28 +153,28 @@ class TestAllFlowSeeder extends Seeder
             });
 
             // create BAST
-            Bast::withoutEvents(function () use ($i, $userCreated, $fpkk, $proposal) {
-                if ($fpkk->allocated_budget <= FpkkBudgetThreshold::ONE_HUNDRED_MILLION) {
-                    updateProposalSelectability(
-                        ['is_proposal_selectable' => false],
-                        Fpkk::class,
-                        $proposal->id,
-                    );
-                }
+            // Bast::withoutEvents(function () use ($i, $userCreated, $fpkk, $proposal) {
+            //     if ($fpkk->allocated_budget <= FpkkBudgetThreshold::ONE_HUNDRED_MILLION) {
+            //         updateProposalSelectability(
+            //             ['is_proposal_selectable' => false],
+            //             Fpkk::class,
+            //             $proposal->id,
+            //         );
+            //     }
 
-                $bast = Bast::create([
-                    'bast_number' => 'BAST Number ' . $i,
-                    'company_name' => $proposal->beneficiary->company_name,
-                    'status' => ProposalStatus::UPLOAD_FINAL,
-                    'proposal_id' => $proposal->id,
-                    'secondary_party' => $proposal->beneficiary->pic_name1,
-                    ...$userCreated,
-                ]);
-                $bast->attachments()->create([
-                    'upload_file' => 'bast/' . Str::random(5) . '_Ref1' . '_' . time() . '.docx',
-                    ...$userCreated,
-                ]);
-            });
+            //     $bast = Bast::create([
+            //         'bast_number' => 'BAST Number ' . $i,
+            //         'company_name' => $proposal->beneficiary->company_name,
+            //         'status' => ProposalStatus::UPLOAD_FINAL,
+            //         'proposal_id' => $proposal->id,
+            //         'secondary_party' => $proposal->beneficiary->pic_name1,
+            //         ...$userCreated,
+            //     ]);
+            //     $bast->attachments()->create([
+            //         'upload_file' => 'bast/' . Str::random(5) . '_Ref1' . '_' . time() . '.docx',
+            //         ...$userCreated,
+            //     ]);
+            // });
         }
     }
 
@@ -182,7 +182,7 @@ class TestAllFlowSeeder extends Seeder
      * Fungsi ini mencari fpkk tipe berapa
      *
      * @param float $budget
-     * @param return int
+     * @return int
      */
     private function determineFpkkType(float $budget): int
     {

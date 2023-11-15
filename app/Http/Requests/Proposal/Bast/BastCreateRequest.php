@@ -29,6 +29,11 @@ class BastCreateRequest extends FormRequest
             'secondary_party' => ['required', 'string'],
             'proposal_id' => ['required', 'integer'],
             'attachment' => ['required', 'string'],
+
+            'rab' => ['required', 'string'],
+            'accountBook' => ['required', 'string'],
+            'receipt' => ['required', 'string'],
+            'invoice' => ['nullable'],
         ];
     }
 
@@ -44,7 +49,12 @@ class BastCreateRequest extends FormRequest
             'company_name' => 'Nama Perusahaan',
             'secondary_party' => 'Pihak Kedua',
             'proposal_id' => 'Proposal Terkait',
-            'attachment' => 'Lampiran Bast'
+            'attachment' => 'Final Lampiran Bast',
+
+            'rab' => 'RAB',
+            'accountBook' => 'Buku tabungan',
+            'receipt' => 'Kuitansi',
+            'invoice' => 'Invoice',
         ];
     }
 }
