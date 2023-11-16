@@ -109,14 +109,14 @@ class DraftPksController extends Controller
         abort_if($draftPks->status !== DraftPksStatusEnum::DRAFT, 404);
 
         $proposal = $request->query('proposal_id') ? $this->proposalCrudApplication->find($request->query('proposal_id')) : $draftPks->proposal;
-        $list_beneficiary_documents = $this->draftPksIndexApplication->fetchBeneficiaryDocumentsByProposalId($request, $proposal->id);
+        $list_beneficiary_documents = $this->draftPksIndexApplication->fetchBeneficiaryDocumentsByProposalId($request, $proposal->id ?? null);
 
         return Inertia::render('DraftPks/Unfinished', [
             'data' => new EditResource($draftPks),
             'list_beneficiary_documents' => (new BeneficiaryDocumentCollection($list_beneficiary_documents->items))
                 ->additional(['meta' => $list_beneficiary_documents->meta]),
-            'beneficiary_company_name' => $proposal->beneficiary?->company_name,
-            'beneficiary_id' => $proposal->beneficiary?->id,
+            'beneficiary_company_name' => $proposal?->beneficiary?->company_name,
+            'beneficiary_id' => $proposal?->beneficiary?->id,
             'download_template_pks' => getFileLinkTemplateForm(TemplateFormNameType::PKS),
         ]);
     }
