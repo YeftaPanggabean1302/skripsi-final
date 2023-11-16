@@ -135,31 +135,6 @@ class DraftPksController extends Controller
         return ApplicationLayer::responseSuccess("/draft-pks/{$draftPks->id}", 'Draft PKS berhasil dibuat');
     }
 
-     /**
-     * Menampilkan halaman form edit
-     *
-     * @param DataTableRequest $request
-     * @param int $id
-     * @return Response
-     */
-    public function unfinished(DataTableRequest $request, $id): Response
-    {
-        $draftPks = $this->draftPksCrudApplication->find((int) $id);
-        abort_if($draftPks->status !== DraftPksStatusEnum::DRAFT, 404);
-
-        $proposal = $request->query('proposal_id') ? $this->proposalCrudApplication->find($request->query('proposal_id')) : $draftPks->proposal;
-        $list_beneficiary_documents = $this->draftPksIndexApplication->fetchBeneficiaryDocumentsByProposalId($request, $proposal->id);
-
-        return Inertia::render('DraftPks/Edit', [
-            'data' => new EditResource($draftPks),
-            'list_beneficiary_documents' => (new BeneficiaryDocumentCollection($list_beneficiary_documents->items))
-                ->additional(['meta' => $list_beneficiary_documents->meta]),
-            'beneficiary_company_name' => $proposal->beneficiary?->company_name,
-            'beneficiary_id' => $proposal->beneficiary?->id,
-            'download_template_pks' => getFileLinkTemplateForm(TemplateFormNameType::PKS),
-        ]);
-    }
-
     public function autosave(FormAutoaveRequest $request): RedirectResponse|Redirector {
         $data = $this->draftPksCrudApplication->createOrUpdate($request->validated());
 
