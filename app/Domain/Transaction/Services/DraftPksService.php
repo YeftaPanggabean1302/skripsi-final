@@ -44,10 +44,10 @@ class DraftPksService extends BaseService
         });
     }
 
-    public function createOrUpdateWithAttachment(int $id, array $attributes, array $pivotIds, array $attrAttchments): Pks 
+    public function createOrUpdateWithAttachment(array $attributes, array $pivotIds, array $attrAttchments, int $id = null): Pks 
     {
-        return DB::transaction(function () use ($attributes, $pivotIds, $attrAttchments) {
-            if(!empty($id)) {
+        return DB::transaction(function () use ($id, $attributes, $pivotIds, $attrAttchments) {
+            if(!empty($id) || $id != null) {
                 return tap($this->pks->findOrFail($id), function ($instance) use ($attributes, $pivotIds, $attrAttchments) {
                     $instance->update($attributes);
                     $instance->beneficiaryDocuments()->sync($pivotIds);
