@@ -110,6 +110,7 @@ export const Route = {
     DraftPKS: "/draft-pks",
     CreateDraftPKS: "/draft-pks/create",
     UpdateDraftPKS: "/draft-pks/update",
+    UnfinishDraftPKS: "/draft-pks/unfinished",
 
     Reminder: "/reminders",
     CreateReminder: "/reminders/create",
@@ -251,6 +252,7 @@ export const EndpointRoute = {
     UpdatePKS: "/pks/update",
     UploadPKS: "/pks/upload",
 
+    AutoSaveDraftPKS: "/draft-pks/autosave",
     CreateDraftPKS: "/draft-pks/create",
     UpdateDraftPKS: "/draft-pks/update",
     DeleteDraftPKS: "/draft-pks/delete",

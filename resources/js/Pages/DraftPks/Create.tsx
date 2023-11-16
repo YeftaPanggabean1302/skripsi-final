@@ -44,9 +44,9 @@ interface ICreateDraftPKS {
 
 const schema: yup.SchemaOf<TCreateDraftPKS> = yup.object().shape({
     pks_number: yup.string(),
-    description: yup.string().required("Field Tentang wajib diisi"),
-    proposal_id: yup.number().required("Field Proposal wajib diisi"),
-    upload_file: yup.string().required("Field Lampiran wajib diisi"),
+    description: yup.string(),
+    proposal_id: yup.number(),
+    upload_file: yup.string(),
     support_document_ids: yup.array(),
 });
 
@@ -155,6 +155,24 @@ const CreateDraftPKS = (props: ICreateDraftPKS): JSX.Element => {
         );
     };
 
+    const autoSaveDraft = async () => {
+        const pks = form.getFieldsValue();
+
+        setIsLoading(true);
+        return Inertia.post(
+            EndpointRoute.AutoSaveDraftPKS,
+            {
+                ...pks,
+                is_draft: true,
+            },
+            {
+                onFinish: () => {
+                    setIsLoading(false);
+                },
+            },
+        );
+    };
+
     const handleSearchProposal = (keyword?: string) => {
         Axios.post(`${EndpointRoute.SelectOptionsProposalsFpkkApproved}`, {
             keyword: keyword,
@@ -169,11 +187,18 @@ const CreateDraftPKS = (props: ICreateDraftPKS): JSX.Element => {
             ...filters,
             proposal_id: id,
         });
+
+        autoSaveDraft();
     };
 
     useEffect(() => {
         handleSearchProposal();
     }, []);
+
+    const handleDescriptionBlur = async () => {
+        await form.validateFields(["description"]);
+        autoSaveDraft();
+    };
 
     return (
         <Main title="Draft Perjanjian Kerjasama">
@@ -245,7 +270,10 @@ const CreateDraftPKS = (props: ICreateDraftPKS): JSX.Element => {
                                             label="Nomor"
                                             rules={[yupSync("pks_number")]}
                                         >
-                                            <Input placeholder="436/PKS/WR III/UI/2021" />
+                                            <Input
+                                                placeholder="436/PKS/WR III/UI/2021"
+                                                onBlur={handleDescriptionBlur}
+                                            />
                                         </Form.Item>
                                         <Form.Item
                                             name="proposal_id"
@@ -277,7 +305,9 @@ const CreateDraftPKS = (props: ICreateDraftPKS): JSX.Element => {
                                             label="Tentang"
                                             rules={[yupSync("description")]}
                                         >
-                                            <Input.TextArea />
+                                            <Input.TextArea
+                                                onBlur={handleDescriptionBlur}
+                                            />
                                         </Form.Item>
                                         <Form.Item
                                             name="upload_file"
