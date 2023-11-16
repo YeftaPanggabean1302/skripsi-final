@@ -26,10 +26,10 @@ class FormAutoaveRequest extends FormRequest
     {
         return [
             'id' => ['nullable'],
-            'proposal_id' => ['required'],
-            'description' => ['required'],
-            'upload_file' => ['required'],
-            'support_document_ids' => ['required_without:is_draft', 'array'],
+            'proposal_id' => ['nullable'],
+            'description' => ['nullable'],
+            'upload_file' => ['nullable'],
+            'support_document_ids' => ['nullable', 'array'],
         ];
     }
 
