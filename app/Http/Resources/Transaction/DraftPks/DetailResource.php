@@ -31,7 +31,7 @@ class DetailResource extends JsonResource
             'id' => $this->id,
             'pks_number' => $this->pks_number,
             'proposal_value' => $this->proposal_id,
-            'proposal_label' => $this->proposal ? $this->proposal?->proposal_number . ' - ' . $this->proposal?->title : '-',
+            'proposal_label' => $this->proposal ? $this->proposal?->proposal_number . ' - ' . $this->proposal?->title : null,
             'beneficiary_company_name' => $this->proposal?->beneficiary?->company_name ?? '-',
             'description' => $this->description,
             'attachment_sheet' => attachmentResource($this->attachmentSheets()->first()?->upload_file),

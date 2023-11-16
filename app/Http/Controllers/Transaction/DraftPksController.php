@@ -111,7 +111,7 @@ class DraftPksController extends Controller
         $proposal = $request->query('proposal_id') ? $this->proposalCrudApplication->find($request->query('proposal_id')) : $draftPks->proposal;
         $list_beneficiary_documents = $this->draftPksIndexApplication->fetchBeneficiaryDocumentsByProposalId($request, $proposal->id ?? null);
 
-        return Inertia::render('DraftPks/Unfinished', [
+        return Inertia::render('DraftPks/Edit', [
             'data' => new EditResource($draftPks),
             'list_beneficiary_documents' => (new BeneficiaryDocumentCollection($list_beneficiary_documents->items))
                 ->additional(['meta' => $list_beneficiary_documents->meta]),

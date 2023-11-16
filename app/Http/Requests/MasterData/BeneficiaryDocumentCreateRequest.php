@@ -2,7 +2,9 @@
 
 namespace App\Http\Requests\MasterData;
 
+use App\Domain\MasterData\Enums\SupportDocumentModuleEnum;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class BeneficiaryDocumentCreateRequest extends FormRequest
 {
@@ -26,6 +28,7 @@ class BeneficiaryDocumentCreateRequest extends FormRequest
         return [
             'support_document' => ['required'],
             'attachment' => ['required', 'string'],
+            // 'module' => ['required', Rule::in(SupportDocumentModuleEnum::getValues())]
         ];
     }
 }
