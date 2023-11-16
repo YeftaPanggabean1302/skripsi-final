@@ -11,7 +11,7 @@ use App\Domain\Transaction\Enums\DraftPksStatusEnum;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\DataTableRequest;
 use App\Http\Requests\Transaction\DraftPks\FormCreateRequest;
-use App\Http\Requests\Transaction\DraftPks\FormAutoaveRequest;
+use App\Http\Requests\Transaction\DraftPks\FormAutosaveRequest;
 use App\Http\Requests\Transaction\DraftPks\FormUpdateRequest;
 use App\Http\Resources\Transaction\DraftPks\Beneficiary\BeneficiaryDocumentCollection;
 use App\Http\Resources\Transaction\DraftPks\DetailResource;
@@ -135,7 +135,7 @@ class DraftPksController extends Controller
         return ApplicationLayer::responseSuccess("/draft-pks/{$draftPks->id}", 'Draft PKS berhasil dibuat');
     }
 
-    public function autosave(FormAutoaveRequest $request): RedirectResponse|Redirector {
+    public function autosave(FormAutosaveRequest $request): RedirectResponse|Redirector {
         $data = $this->draftPksCrudApplication->createOrUpdate($request->validated());
 
         return ApplicationLayer::responseSuccess("/draft-pks/create/{$data->id}", 'Autosave Draft PKS berhasil dibuat');

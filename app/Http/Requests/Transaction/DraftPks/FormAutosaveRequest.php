@@ -5,7 +5,7 @@ namespace App\Http\Requests\Transaction\DraftPks;
 use App\Domain\Transaction\Enums\DraftPksStatusEnum;
 use Illuminate\Foundation\Http\FormRequest;
 
-class FormAutoaveRequest extends FormRequest
+class FormAutosaveRequest extends FormRequest
 {
     /**
      * Determine if the user is authorized to make this request.
@@ -26,6 +26,7 @@ class FormAutoaveRequest extends FormRequest
     {
         return [
             'id' => ['nullable'],
+            'pks_number' => ['nullable'],
             'proposal_id' => ['nullable'],
             'description' => ['nullable'],
             'upload_file' => ['nullable'],
