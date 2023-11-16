@@ -160,12 +160,27 @@ class DraftPksController extends Controller
         ]);
     }
 
-    public function autosave(FormAutoaveRequest $request): JsonResponse {
+    public function autosave(FormAutoaveRequest $request): RedirectResponse|Redirector {
         $data = $this->draftPksCrudApplication->createOrUpdate($request->validated());
 
-        return ApplicationLayer::responseJsonSuccess(
-            (new DetailResource($data))->toArray($request)
-        );
+        return ApplicationLayer::responseSuccess("/draft-pks/create/{$data->id}", 'Autosave Draft PKS berhasil dibuat');
+    }
+
+    public function createAutosave(DataTableRequest $request, $id): Response
+    {
+        $draftPks = $this->draftPksCrudApplication->find((int) $id);
+        abort_if($draftPks->status !== DraftPksStatusEnum::DRAFT, 404);
+
+        $proposal = $request->query('proposal_id') ? $this->proposalCrudApplication->find($request->query('proposal_id')) : null;
+        $list_beneficiary_documents = $this->draftPksIndexApplication->fetchBeneficiaryDocumentsByProposalId($request, $request->query('proposal_id'));
+
+        return Inertia::render('DraftPks/CreateAutosave', [
+            'data' => new EditResource($draftPks),
+            'list_beneficiary_documents' => (new BeneficiaryDocumentCollection($list_beneficiary_documents->items))->additional(['meta' => $list_beneficiary_documents->meta]),
+            'beneficiary_company_name' => $proposal?->beneficiary?->company_name,
+            'beneficiary_id' => $proposal?->beneficiary?->id,
+            'download_template_pks' => getFileLinkTemplateForm(TemplateFormNameType::PKS),
+        ]);
     }
 
     /**
