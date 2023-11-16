@@ -205,6 +205,7 @@ Route::middleware('auth')->group(function () {
 
     Route::group(['prefix' => '/draft-pks', 'namespace' => 'App\Http\Controllers\Transaction'], function () {
         Route::middleware('permission:' . PermissionConstant::DAFTAR_DRAFT_PKS)->get('/', 'DraftPksController@index');
+        Route::middleware('permission:' . PermissionConstant::TAMBAH_DRAFT_PKS)->get('/create/{id}', 'DraftPksController@createAutosave');
         Route::middleware('permission:' . PermissionConstant::TAMBAH_DRAFT_PKS)->get('/create', 'DraftPksController@create');
         Route::middleware('permission:' . PermissionConstant::DETAIL_DRAFT_PKS)->get('/{id}', 'DraftPksController@show');
         Route::middleware('permission:' . PermissionConstant::EDIT_DRAFT_PKS)->get('/update/{id}', 'DraftPksController@edit');
