@@ -340,9 +340,16 @@ const EditDraftPKS = (props: IEditDraftPKS): JSX.Element => {
                                     <Button
                                         type="primary"
                                         disabled={!props.beneficiary_id}
+                                        onClick={() => {
+                                            console.log(
+                                                Route.DocumentDraftPKS,
+                                                props.beneficiary_id,
+                                                "testing",
+                                            );
+                                        }}
                                     >
                                         <Link
-                                            href={`${Route.Beneficiary}/${props.beneficiary_id}/add_document?draft_pks_id=${filters.proposal_id}`}
+                                            href={`${Route.DocumentDraftPKS}/${props.beneficiary_id}/add-document`}
                                         >
                                             <PlusOutlined className="data-table-menu__add-button__icon" />
                                             Tambah Dokumen

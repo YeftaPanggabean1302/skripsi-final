@@ -34,8 +34,7 @@ type TPropsBeneficiaryDocument = {
 
 const FormBeneficiary = (props: TPropsBeneficiaryDocument): JSX.Element => {
     const { supportDocument, beneficiaryId } = props;
-    const [idPks, setIdPks] = useState(0);
-    const params = new URLSearchParams(window.location.search);
+
     const { isLoading, setIsLoading } = useLoading();
     const [choosenDocument, setChoosenDocument] =
         React.useState<TDataSupportDocument | null>(null);
@@ -113,62 +112,25 @@ const FormBeneficiary = (props: TPropsBeneficiaryDocument): JSX.Element => {
         // TODO set error
     }, [watch("attachment")]);
 
-    const handlingBreadcrumb = () => {
-        if (params.get("draft_pks_id") !== null) {
-            return [
-                { label: "PKS", href: Route.DraftPKS },
-                {
-                    label: "Daftar Draft Perjanjian Kerjasama (PKS)",
-                    href: `${Route.DraftPKS}`,
-                },
-                {
-                    label: "Tambah Draft PKS",
-                    href: `${Route.DraftPKS}/${params.get("draft_pks_id")}`,
-                },
-                {
-                    label: "Tambah Dokumen Pendukung",
-                    href: `${Route.DraftPKS}/${params.get(
-                        "draft_pks_id",
-                    )}/add_document?draftPks=${params.get("draft_pks_id")}}`,
-                },
-            ];
-        } else if (params.get("pks_id") !== null) {
-            return [
-                { label: "PKS", href: Route.PKS },
-                {
-                    label: "Daftar PKS",
-                    href: `${Route.PKS}`,
-                },
-                {
-                    label: "Detail PKS",
-                    href: `${Route.PKS}/${params.get("pks_id")}`,
-                },
-                {
-                    label: "Tambah Dokumen Pendukung",
-                    href: `${Route.PKS}/${params.get(
-                        "pks_id",
-                    )}/add_document?pks_id={${params.get("pks_id")}}`,
-                },
-            ];
-        } else {
-            return [
-                { label: "SPM", href: Route.SPM },
-                {
-                    label: "Tambah SPM",
-                    href: `${Route.CreateSPM}/${params.get("spm_id")}`,
-                },
-                {
-                    label: "Tambah Dokumen Pendukung",
-                    href: `${Route.CreateSPM}/${params.get(
-                        "spm_id",
-                    )}/add_document?spm_id=${params.get("spm_id")}`,
-                },
-            ];
-        }
-    };
     return (
         <Main title="Tambah Dokumen Pendukung">
-            <MainContent breadcrumbs={handlingBreadcrumb()}>
+            <MainContent
+                breadcrumbs={[
+                    { label: "Master Data", href: null },
+                    {
+                        label: "Daftar Penerima Bantuan",
+                        href: `${Route.Beneficiary}`,
+                    },
+                    {
+                        label: "Detail Penerima Bantuan",
+                        href: `${Route.Beneficiary}/${beneficiaryId}`,
+                    },
+                    {
+                        label: "Tambah Dokumen Pendukung",
+                        href: `${Route.Beneficiary}/${beneficiaryId}/add_document`,
+                    },
+                ]}
+            >
                 <BoxContainer
                     title={
                         <Typography.Title style={{ color: "white" }} level={5}>
