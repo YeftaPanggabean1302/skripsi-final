@@ -11,6 +11,7 @@ export type TDataSPMProposal = {
     assessment_attachment: TAttachment;
     bast_attachment: TAttachment;
     beneficiary: {
+        id:string;
         company_name: string;
         bank_ref_name: string;
         bank_name: string;

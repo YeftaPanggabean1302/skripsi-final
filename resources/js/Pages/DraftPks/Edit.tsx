@@ -184,6 +184,7 @@ const EditDraftPKS = (props: IEditDraftPKS): JSX.Element => {
             ...filters,
             proposal_id: id,
         });
+        autoSaveDraft();
     };
 
     const autoSaveDraft = async () => {
@@ -198,6 +199,10 @@ const EditDraftPKS = (props: IEditDraftPKS): JSX.Element => {
         });
     };
 
+    const handleDescriptionBlur = async () => {
+        await form.validateFields(["description"]);
+        autoSaveDraft();
+    };
     return (
         <Main title="Draft Perjanjian Kerjasama">
             <MainContent
@@ -266,7 +271,10 @@ const EditDraftPKS = (props: IEditDraftPKS): JSX.Element => {
                                             label="Nomor"
                                             rules={[yupSync("pks_number")]}
                                         >
-                                            <Input placeholder="436/PKS/WR III/UI/2021" />
+                                            <Input
+                                                placeholder="436/PKS/WR III/UI/2021"
+                                                onBlur={handleDescriptionBlur}
+                                            />
                                         </Form.Item>
                                         <Form.Item
                                             name="proposal_id"
@@ -298,7 +306,9 @@ const EditDraftPKS = (props: IEditDraftPKS): JSX.Element => {
                                             label="Tentang"
                                             rules={[yupSync("description")]}
                                         >
-                                            <Input.TextArea />
+                                            <Input.TextArea
+                                                onBlur={handleDescriptionBlur}
+                                            />
                                         </Form.Item>
                                         <Form.Item
                                             name="upload_file"
@@ -312,6 +322,9 @@ const EditDraftPKS = (props: IEditDraftPKS): JSX.Element => {
                                                 error=""
                                                 label=""
                                                 placeholder="Tambah File"
+                                                onChange={() => {
+                                                    autoSaveDraft();
+                                                }}
                                                 defaultFileList={[
                                                     {
                                                         name:
