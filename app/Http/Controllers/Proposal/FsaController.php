@@ -8,8 +8,6 @@ use App\Domain\Proposal\Applications\ProposalCrudApplication;
 use App\Domain\Proposal\Enums\ConditionType;
 use App\Domain\Proposal\Enums\ProposalStatus;
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Proposal\FSA\FsaApprovalRequest;
-use App\Http\Requests\Proposal\FSA\FsaFinalUploadRequest;
 use App\Http\Requests\Proposal\FSA\FsaProcessRequest;
 use App\Http\Requests\Proposal\FSA\FsaUpdateRequest;
 use App\Http\Resources\Proposal\DetailResource as ProposalDetailResource;
@@ -44,6 +42,7 @@ class FsaController extends Controller
             'proposal' => new ProposalDetailResource($proposal),
             'conditions' => convertToSelectOptions(ConditionType::getValues()),
             'approval_state_options' => convertToSelectOptions([ApprovalState::APPROVED, ApprovalState::REJECTED]),
+            'is_exists' => $proposal->fsa()->exists(),
         ]);
     }
 
@@ -60,10 +59,10 @@ class FsaController extends Controller
         $proposal_id = (int) $proposal_id;
         $proposal = $this->proposalCrudApplication->find($proposal_id);
         if ($proposal->fsa()->exists()) {
-            return ApplicationLayer::responseSuccess("/proposals/{$proposal_id}", 'Gagal menyimpan data FSA karena sudah ada');
+            return ApplicationLayer::responseSuccess("/proposals/{$proposal_id}", 'Gagal menyimpan data FSA karena proses FSA pada proposal tersebut telah dilakukan');
         }
 
-        $this->fsaApplication->create($request->validated(), true);
+        $this->fsaApplication->create($request->validated());
 
         return ApplicationLayer::responseSuccess("/proposals/{$proposal_id}", 'Proses FSA berhasil dibuat');
     }
@@ -129,49 +128,6 @@ class FsaController extends Controller
             'proposal' => new ProposalDetailResource($proposal),
             'conditions' => convertToSelectOptions(ConditionType::getValues()),
             'fsa' => new FsaDetailResource($fsa),
-            'approval_state_options' => convertToSelectOptions([ApprovalState::APPROVED, ApprovalState::REJECTED]),
         ]);
-    }
-
-    /**
-     * Aksi approval
-     *
-     * @param FsaApprovalRequest $request
-     * @param int $proposal_id
-     * @param int $id
-     * @return RedirectResponse|Redirector
-     * @throws \Throwable
-     */
-    public function approval(FsaApprovalRequest $request, $proposal_id, $id): RedirectResponse|Redirector
-    {
-        $proposal_id = (int) $proposal_id;
-        $id = (int) $id;
-
-        $this->proposalCrudApplication->find($proposal_id);
-
-        if ($request->input('approve') === ApprovalState::APPROVED) {
-            $this->fsaApplication->approved($id);
-        } else {
-            $this->fsaApplication->rejected($id, $request->validated());
-        }
-
-        return ApplicationLayer::responseSuccess("/proposals/{$proposal_id}", "Proses FSA berhasil {$request->input('approve')}");
-    }
-
-    /**
-     * Aksi ini untuk menjalankan proses final upload
-     *
-     * @param FsaFinalUploadRequest $request
-     * @param int $proposal_id
-     * @param int $id
-     * @return RedirectResponse|Redirector
-     * @throws \Throwable
-     */
-    public function finalUpload(FsaFinalUploadRequest $request, $proposal_id, $id): RedirectResponse|Redirector
-    {
-        $proposal_id = (int) $proposal_id;
-        $this->fsaApplication->finalUpload((int) $id, $request->validated());
-
-        return ApplicationLayer::responseSuccess("/proposals/{$proposal_id}", "Final upload FSA berhasil");
     }
 }

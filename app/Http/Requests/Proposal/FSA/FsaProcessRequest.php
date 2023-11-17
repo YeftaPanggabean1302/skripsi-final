@@ -44,7 +44,7 @@ class FsaProcessRequest extends FormRequest
         return [
             'condition' => 'Tahapan',
             'upload_file' => 'Final File FSA',
-            'approve' => 'Kesimpulan FSA',
+            'approve' => 'Kesimpulan Proses',
             'with_rejected_document' => 'Surat Penolakan',
             'rejected_number' => 'Nomor Surat Penolakan',
         ];

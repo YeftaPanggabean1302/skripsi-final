@@ -214,7 +214,7 @@ class FsaService extends BaseService
         // create folder `fsas` if not exists
         File::ensureDirectoryExists(storage_path('app/public/fsas'));
 
-        PDF::loadView('proposal.pdf.rejected-document', [
+        Pdf::loadView('proposal.pdf.rejected-document', [
             'rejected_number' => $attributes['rejected_number'],
             'stakeholder_proposer' => $fsa->proposal->stakeholder->proposer,
             'stakeholder_institution' => $fsa->proposal->stakeholder->institution,
@@ -252,14 +252,6 @@ class FsaService extends BaseService
                 $instance->attachments()->create($attrAttachment);
 
                 if ($instance->status === ProposalStatus::DONE) {
-                    // proses create log & approval is approved
-                    activityLogCustom($instance->status === ProposalStatus::DONE, $instance->proposal, 'Proses FSA telah diterima', 'approved');
-                    $instance->approvals()->create([
-                        'state' => ApprovalState::APPROVED,
-                        'approved_by' => Auth::id(),
-                        'created_by' => Auth::id(),
-                    ]);
-
                     // proses update proposal setelah step fsa
                     activity()->disableLogging();
                     $instance->proposal->update([
@@ -267,15 +259,26 @@ class FsaService extends BaseService
                             ? ProposalPhaseType::SURVEY
                             : ProposalPhaseType::ASSESSMENT
                     ]);
+
+                    $instance->approvals()->create([
+                        'state' => ApprovalState::APPROVED,
+                        'approved_by' => Auth::id(),
+                        'created_by' => Auth::id(),
+                    ]);
                     activity()->enableLogging();
+
+                    // proses create log & approval is approved
+                    activityLogCustom($instance->status === ProposalStatus::DONE, $instance->proposal, 'Proses FSA telah diterima', 'approved');
                 } else {
-                    // proses create log & approval is rejected
-                    activityLogCustom($instance->status === ProposalStatus::REJECTED, $instance->proposal, 'Proses FSA telah ditolak', 'rejected');
+                    // proses update proposal setelah step fsa
+                    activity()->disableLogging();
+                    $instance->proposal->update(['is_rejected' => true]);
                     $instance->approvals()->create([
                         'state' => ApprovalState::REJECTED,
                         'approved_by' => Auth::id(),
                         'created_by' => Auth::id(),
                     ]);
+                    activity()->enableLogging();
 
                     // proses generate dokumen yang di tolak
                     if ($attrFsa['with_rejected_document']) {
@@ -284,6 +287,9 @@ class FsaService extends BaseService
                             'upload_file' => 'fsas/' . $filename,
                         ]);
                     }
+
+                    // proses create log & approval is rejected
+                    activityLogCustom($instance->status === ProposalStatus::REJECTED, $instance->proposal, 'Proses FSA telah ditolak', 'rejected');
                 }
             });
         });
