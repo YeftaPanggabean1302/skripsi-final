@@ -274,6 +274,9 @@ Route::middleware('auth')->group(function () {
         Route::middleware('permission:' . PermissionConstant::DETAIL_PKS . '|' . PermissionConstant::DAFTAR_PKS . '|' . PermissionConstant::KEPUTUSAN_PKS)->post('/{id}/approval', 'PksController@approval');
         Route::middleware('permission:' . PermissionConstant::UPLOAD_PKS_FINAL)->post('/{id}/upload-final', 'PksController@uploadFinalSubmit');
         Route::middleware('permission:' . PermissionConstant::UPLOAD_PKS_VERBAL)->post('/{id}/upload-verbal', 'PksController@uploadVerbalSubmit');
+
+        // Support Document
+        Route::middleware('permission:' . PermissionConstant::EDIT_PKS)->get('/beneficiaries/{id}/add-document', 'PksController@addDocument');
     });
 
     Route::group(['prefix' => '/spm', 'namespace' => 'App\Http\Controllers\Transaction'], function () {
