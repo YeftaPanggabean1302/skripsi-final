@@ -56,7 +56,7 @@ class BeneficiaryController extends Controller
      * @param int $id
      * @return Response
      */
-    public function createDocument(DataTableRequest $request, $id): Response
+    public function createDocument($id): Response
     {
         $id = (int) $id;
         $this->beneficiaryService->findById($id);
@@ -132,6 +132,14 @@ class BeneficiaryController extends Controller
     {
         $id = (int) $id;
         $this->beneficiaryDocumentCrudApplication->create($request, $id);
+
+        if($request->get('draft_pks_id')) {
+            return ApplicationLayer::responseSuccess("/draft-pks/update/{$request->get('draft_pks_id')}", 'Data dokumen penerima bantuan berhasil di tambahkan');
+        } else if ($request->get('pks_id')) {
+            return ApplicationLayer::responseSuccess("/pks/update/{$request->get('draft_pks_id')}", 'Data dokumen penerima bantuan berhasil di tambahkan');
+        } else if ($request->get('spm_id')) {
+            return ApplicationLayer::responseSuccess("/spm/update/{$request->get('draft_pks_id')}", 'Data dokumen penerima bantuan berhasil di tambahkan');
+        }
 
         return ApplicationLayer::responseSuccess("/beneficiaries/{$id}", 'Data dokumen penerima bantuan berhasil di tambahkan');
     }
