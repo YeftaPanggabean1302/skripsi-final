@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Transaction;
 
 use App\Domain\ActivityLog\Services\PksLogService;
 use App\Domain\MasterData\Enums\TemplateFormNameType;
+use App\Domain\MasterData\Services\BeneficiaryService;
 use App\Domain\Proposal\Applications\ProposalCrudApplication;
 use App\Domain\Transaction\Applications\DraftPksCrudApplication;
 use App\Domain\Transaction\Applications\DraftPksIndexApplication;
@@ -11,12 +12,14 @@ use App\Domain\Transaction\Enums\DraftPksStatusEnum;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\DataTableRequest;
 use App\Http\Requests\Transaction\DraftPks\FormCreateRequest;
+use App\Http\Requests\Transaction\DraftPks\FormAutosaveRequest;
 use App\Http\Requests\Transaction\DraftPks\FormUpdateRequest;
 use App\Http\Resources\Transaction\DraftPks\Beneficiary\BeneficiaryDocumentCollection;
 use App\Http\Resources\Transaction\DraftPks\DetailResource;
 use App\Http\Resources\Transaction\DraftPks\EditResource;
 use App\Http\Resources\Transaction\DraftPks\IndexCollection;
 use App\Shareds\ApplicationLayer;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
 use Inertia\Inertia;
@@ -29,6 +32,7 @@ class DraftPksController extends Controller
         private readonly DraftPksCrudApplication  $draftPksCrudApplication,
         private readonly ProposalCrudApplication  $proposalCrudApplication,
         private readonly PksLogService            $pksLogService,
+        private readonly BeneficiaryService       $beneficiaryService
     ) {
     }
 
@@ -107,14 +111,14 @@ class DraftPksController extends Controller
         abort_if($draftPks->status !== DraftPksStatusEnum::DRAFT, 404);
 
         $proposal = $request->query('proposal_id') ? $this->proposalCrudApplication->find($request->query('proposal_id')) : $draftPks->proposal;
-        $list_beneficiary_documents = $this->draftPksIndexApplication->fetchBeneficiaryDocumentsByProposalId($request, $proposal->id);
+        $list_beneficiary_documents = $this->draftPksIndexApplication->fetchBeneficiaryDocumentsByProposalId($request, $proposal->id ?? null);
 
         return Inertia::render('DraftPks/Edit', [
             'data' => new EditResource($draftPks),
             'list_beneficiary_documents' => (new BeneficiaryDocumentCollection($list_beneficiary_documents->items))
                 ->additional(['meta' => $list_beneficiary_documents->meta]),
-            'beneficiary_company_name' => $proposal->beneficiary?->company_name,
-            'beneficiary_id' => $proposal->beneficiary?->id,
+            'beneficiary_company_name' => $proposal?->beneficiary?->company_name,
+            'beneficiary_id' => $proposal?->beneficiary?->id,
             'download_template_pks' => getFileLinkTemplateForm(TemplateFormNameType::PKS),
         ]);
     }
@@ -131,6 +135,28 @@ class DraftPksController extends Controller
         $draftPks = $this->draftPksCrudApplication->create($request->validated());
 
         return ApplicationLayer::responseSuccess("/draft-pks/{$draftPks->id}", 'Draft PKS berhasil dibuat');
+    }
+
+    public function autosave(FormAutosaveRequest $request): JsonResponse {
+        $data = $this->draftPksCrudApplication->createOrUpdate($request->validated());
+        return ApplicationLayer::responseJsonSuccess((new DetailResource($data))->toArray($request));
+    }
+
+    public function createAutosave(DataTableRequest $request, $id): Response
+    {
+        $draftPks = $this->draftPksCrudApplication->find((int) $id);
+        abort_if($draftPks->status !== DraftPksStatusEnum::DRAFT, 404);
+
+        $proposal = $request->query('proposal_id') ? $this->proposalCrudApplication->find($request->query('proposal_id')) : null;
+        $list_beneficiary_documents = $this->draftPksIndexApplication->fetchBeneficiaryDocumentsByProposalId($request, $request->query('proposal_id'));
+
+        return Inertia::render('DraftPks/CreateAutosave', [
+            'data' => new EditResource($draftPks),
+            'list_beneficiary_documents' => (new BeneficiaryDocumentCollection($list_beneficiary_documents->items))->additional(['meta' => $list_beneficiary_documents->meta]),
+            'beneficiary_company_name' => $proposal?->beneficiary?->company_name,
+            'beneficiary_id' => $proposal?->beneficiary?->id,
+            'download_template_pks' => getFileLinkTemplateForm(TemplateFormNameType::PKS),
+        ]);
     }
 
     /**
@@ -164,5 +190,24 @@ class DraftPksController extends Controller
         $this->draftPksCrudApplication->delete($id);
 
         return ApplicationLayer::responseSuccess("/draft-pks", 'Draft PKS berhasil dihapus');
+    }
+
+    /**
+     * Render form add document
+     *
+     * @param integer $id
+     * @return Response
+     */
+    public function addDocument($id): Response
+    {
+        $id = (int) $id;
+        $this->beneficiaryService->findById($id);
+
+        $props = [
+            'supportDocument' => $this->beneficiaryService->getUnselectedSupportDocument($id),
+            'beneficiaryId' => $id
+        ];
+
+        return Inertia::render('MasterData/Beneficiaries/Documents/FormBeneficiaryDocument', $props);
     }
 }

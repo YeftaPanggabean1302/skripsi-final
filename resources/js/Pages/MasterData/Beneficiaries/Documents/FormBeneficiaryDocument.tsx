@@ -17,12 +17,13 @@ import { setServerError, useServerError } from "@/Utils/error";
 import { TDataSupportDocument } from "@/Modules/SupportDocument";
 import ControlledFileInput from "@/Components/Form/ControlledInputs/ControlledFileInput";
 import MainContent from "@/Components/Container/MainContent";
+import ControlledTextInput from "@/Components/Form/ControlledInputs/ControlledTextInput";
 
 const schema: yup.SchemaOf<TFormBeneficiaryDocument> = yup.object().shape({
-    support_document_id: yup
-        .number()
+    support_document: yup
+        .string()
         .required("Field nama dokumen pendukung wajib diisi"),
-    module: yup.string().required("Field modul wajib diisi"),
+    // module: yup.string().required("Field modul wajib diisi"),
     attachment: yup.mixed().required("Field lampiran wajib diisi"),
 });
 
@@ -33,7 +34,7 @@ type TPropsBeneficiaryDocument = {
 
 const FormBeneficiary = (props: TPropsBeneficiaryDocument): JSX.Element => {
     const { supportDocument, beneficiaryId } = props;
-
+    const params = new URLSearchParams(window.location.search);
     const { isLoading, setIsLoading } = useLoading();
     const [choosenDocument, setChoosenDocument] =
         React.useState<TDataSupportDocument | null>(null);
@@ -69,67 +70,104 @@ const FormBeneficiary = (props: TPropsBeneficiaryDocument): JSX.Element => {
         Inertia.get(`${Route.Beneficiary}/${beneficiaryId}`);
     };
 
-    const beneficieryDocumentsOption = React.useMemo<SelectOption[]>(() => {
-        return (
-            supportDocument?.map((beneficieryDocuments) => {
-                return {
-                    value: beneficieryDocuments.id,
-                    label: beneficieryDocuments.name,
-                };
-            }) || []
-        );
-    }, []);
+    // const beneficieryDocumentsOption = React.useMemo<SelectOption[]>(() => {
+    //     return (
+    //         supportDocument?.map((beneficieryDocuments) => {
+    //             return {
+    //                 value: beneficieryDocuments.id,
+    //                 label: beneficieryDocuments.name,
+    //             };
+    //         }) || []
+    //     );
+    // }, []);
 
-    const beneficiaryModuleOptions = React.useMemo<SelectOption[]>(() => {
-        return (
-            supportDocument?.map((beneficieryDocuments) => {
-                return {
-                    value: beneficieryDocuments.module,
-                    label: beneficieryDocuments.module,
-                };
-            }) || []
-        );
-    }, []);
+    // const beneficiaryModuleOptions = React.useMemo<SelectOption[]>(() => {
+    //     return (
+    //         supportDocument?.map((beneficieryDocuments) => {
+    //             return {
+    //                 value: beneficieryDocuments.module,
+    //                 label: beneficieryDocuments.module,
+    //             };
+    //         }) || []
+    //     );
+    // }, []);
 
-    React.useEffect(() => {
-        if (watch("support_document_id")) {
-            const choosenDocs = supportDocument.find(
-                (supportDoc) => supportDoc.id === watch("support_document_id"),
-            );
+    // React.useEffect(() => {
+    //     if (watch("support_document_id")) {
+    //         const choosenDocs = supportDocument.find(
+    //             (supportDoc) => supportDoc.id === watch("support_document_id"),
+    //         );
 
-            setChoosenDocument(choosenDocs);
-        }
-    }, [watch("support_document_id")]);
+    //         setChoosenDocument(choosenDocs);
+    //     }
+    // }, [watch("support_document_id")]);
 
-    React.useEffect(() => {
-        if (choosenDocument) {
-            setValue("module", choosenDocument?.module);
-        }
-    }, [choosenDocument]);
+    // React.useEffect(() => {
+    //     if (choosenDocument) {
+    //         setValue("module", choosenDocument?.module);
+    //     }
+    // }, [choosenDocument]);
 
     React.useEffect(() => {
         // TODO set error
     }, [watch("attachment")]);
 
+    const handlingBreadcrumb = () => {
+        if (params.get("draft_pks_id") !== null) {
+            return [
+                { label: "PKS", href: Route.DraftPKS },
+                {
+                    label: "Daftar Draft Perjanjian Kerjasama (PKS)",
+                    href: `${Route.DraftPKS}`,
+                },
+                {
+                    label: "Tambah Draft PKS",
+                    href: `${Route.DraftPKS}/${params.get("draft_pks_id")}`,
+                },
+                {
+                    label: "Tambah Dokumen Pendukung",
+                    href: `${Route.DraftPKS}/${params.get(
+                        "draft_pks_id",
+                    )}/add_document?draftPks=${params.get("draft_pks_id")}}`,
+                },
+            ];
+        } else if (params.get("pks_id") !== null) {
+            return [
+                { label: "PKS", href: Route.PKS },
+                {
+                    label: "Daftar PKS",
+                    href: `${Route.PKS}`,
+                },
+                {
+                    label: "Detail PKS",
+                    href: `${Route.PKS}/${params.get("pks_id")}`,
+                },
+                {
+                    label: "Tambah Dokumen Pendukung",
+                    href: `${Route.PKS}/${params.get(
+                        "pks_id",
+                    )}/add_document?pks_id={${params.get("pks_id")}}`,
+                },
+            ];
+        } else {
+            return [
+                { label: "SPM", href: Route.SPM },
+                {
+                    label: "Tambah SPM",
+                    href: `${Route.CreateSPM}/${params.get("spm_id")}`,
+                },
+                {
+                    label: "Tambah Dokumen Pendukung",
+                    href: `${Route.CreateSPM}/${params.get(
+                        "spm_id",
+                    )}/add_document?spm_id=${params.get("spm_id")}`,
+                },
+            ];
+        }
+    };
     return (
         <Main title="Tambah Dokumen Pendukung">
-            <MainContent
-                breadcrumbs={[
-                    { label: "Master Data", href: null },
-                    {
-                        label: "Daftar Penerima Bantuan",
-                        href: `${Route.Beneficiary}`,
-                    },
-                    {
-                        label: "Detail Penerima Bantuan",
-                        href: `${Route.Beneficiary}/${beneficiaryId}`,
-                    },
-                    {
-                        label: "Tambah Dokumen Pendukung",
-                        href: `${Route.Beneficiary}/${beneficiaryId}/add_document`,
-                    },
-                ]}
-            >
+            <MainContent breadcrumbs={handlingBreadcrumb()}>
                 <BoxContainer
                     title={
                         <Typography.Title style={{ color: "white" }} level={5}>
@@ -155,27 +193,17 @@ const FormBeneficiary = (props: TPropsBeneficiaryDocument): JSX.Element => {
                                 <Col md={{ span: 12 }}>
                                     <Row justify="start">
                                         <Col md={{ span: 24 }}>
-                                            <ControlledSelectInput
-                                                showSearch
-                                                name="support_document_id"
+                                            <ControlledTextInput
+                                                name="support_document"
                                                 label="Nama Dokumen Pendukung"
                                                 placeholder="Pilih Dokumen Pendukung"
                                                 control={control}
-                                                options={
-                                                    beneficieryDocumentsOption
-                                                }
-                                                onSelect={() => {
-                                                    form.resetFields([
-                                                        "attachment",
-                                                    ]);
-                                                    setShowUpload(false);
-                                                }}
                                                 required
                                             />
                                         </Col>
                                     </Row>
 
-                                    <Row justify="start">
+                                    {/* <Row justify="start">
                                         <Col md={{ span: 24 }}>
                                             <ControlledSelectInput
                                                 showSearch
@@ -190,7 +218,7 @@ const FormBeneficiary = (props: TPropsBeneficiaryDocument): JSX.Element => {
                                                 required
                                             />
                                         </Col>
-                                    </Row>
+                                    </Row> */}
 
                                     <Row
                                         justify="start"
