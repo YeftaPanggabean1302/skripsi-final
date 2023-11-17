@@ -186,6 +186,18 @@ const EditDraftPKS = (props: IEditDraftPKS): JSX.Element => {
         });
     };
 
+    const autoSaveDraft = async () => {
+        const pks = form.getFieldsValue();
+        setIsLoading(true);
+        Axios.post(`${EndpointRoute.AutoSaveDraftPKS}`, {
+            id: props.data.id,
+            ...pks,
+            is_draft: true,
+        }).then((res) => {
+            setIsLoading(false);
+        });
+    };
+
     return (
         <Main title="Draft Perjanjian Kerjasama">
             <MainContent
@@ -340,13 +352,15 @@ const EditDraftPKS = (props: IEditDraftPKS): JSX.Element => {
                                     <Button
                                         type="primary"
                                         disabled={!props.beneficiary_id}
+                                        onClick={() => {
+                                            autoSaveDraft();
+                                            Inertia.visit(
+                                                `${Route.Beneficiary}/${props.beneficiary_id}/add_document?draft_pks_id=${props.data.id}`,
+                                            );
+                                        }}
                                     >
-                                        <Link
-                                            href={`${Route.Beneficiary}/${props.beneficiary_id}/add_document?draft_pks_id=${filters.proposal_id}`}
-                                        >
-                                            <PlusOutlined className="data-table-menu__add-button__icon" />
-                                            Tambah Dokumen
-                                        </Link>
+                                        <PlusOutlined className="data-table-menu__add-button__icon" />
+                                        Tambah Dokumen
                                     </Button>
                                 }
                             >

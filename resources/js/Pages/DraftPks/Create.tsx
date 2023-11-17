@@ -24,6 +24,7 @@ import { createYupSync } from "@/Utils/utils";
 import {
     DraftPKSProposal,
     TCreateDraftPKS,
+    TDataDetailDraftPKS,
     TDraftPKSDocument,
 } from "@/Modules/DraftPKS";
 import { Link } from "@inertiajs/inertia-react";
@@ -60,6 +61,7 @@ const CreateDraftPKS = (props: ICreateDraftPKS): JSX.Element => {
 
     const [form] = Form.useForm();
     const [proposals, setProposals] = useState();
+    const [idPKS, setIdPKS] = useState(0);
 
     const [filters, setFilters] = useState({
         proposal_id: parseInt(queryParams.get("proposal_id")),
@@ -159,18 +161,16 @@ const CreateDraftPKS = (props: ICreateDraftPKS): JSX.Element => {
         const pks = form.getFieldsValue();
 
         setIsLoading(true);
-        return Inertia.post(
-            EndpointRoute.AutoSaveDraftPKS,
-            {
-                ...pks,
-                is_draft: true,
-            },
-            {
-                onFinish: () => {
-                    setIsLoading(false);
-                },
-            },
-        );
+
+        Axios.post(`${EndpointRoute.AutoSaveDraftPKS}`, {
+            id: idPKS,
+            ...pks,
+            is_draft: true,
+        }).then((res) => {
+            setIsLoading(false);
+
+            setIdPKS(res.data.data.id);
+        });
     };
 
     const handleSearchProposal = (keyword?: string) => {
@@ -324,6 +324,9 @@ const CreateDraftPKS = (props: ICreateDraftPKS): JSX.Element => {
                                                 templateUrl={
                                                     props.download_template_pks
                                                 }
+                                                onChange={() => {
+                                                    autoSaveDraft();
+                                                }}
                                             />
                                         </Form.Item>
                                     </Col>
@@ -340,7 +343,7 @@ const CreateDraftPKS = (props: ICreateDraftPKS): JSX.Element => {
                                         disabled={!props.beneficiary_id}
                                     >
                                         <Link
-                                            href={`${Route.Beneficiary}/${props.beneficiary_id}/add_document`}
+                                            href={`${Route.Beneficiary}/${props.beneficiary_id}/add_document?pks_id=${idPKS}`}
                                         >
                                             <PlusOutlined className="data-table-menu__add-button__icon" />
                                             Tambah Dokumen
