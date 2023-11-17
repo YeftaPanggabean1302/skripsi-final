@@ -195,7 +195,7 @@ const EditDraftPKS = (props: IEditDraftPKS): JSX.Element => {
                         href: Route.Dashboard,
                     },
                     {
-                        label: "Edit Draft PKS",
+                        label: "Tambah Draft PKS",
                         href: null,
                     },
                 ]}
@@ -216,7 +216,7 @@ const EditDraftPKS = (props: IEditDraftPKS): JSX.Element => {
                     layout="vertical"
                 >
                     <GhostContainer
-                        title="Edit Draft Perjanjian Kerjasama (PKS)"
+                        title="Tambah Draft Perjanjian Kerjasama (PKS)"
                         extra={
                             <Space direction="horizontal">
                                 <Button
