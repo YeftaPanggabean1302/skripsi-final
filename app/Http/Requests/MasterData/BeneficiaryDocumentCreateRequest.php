@@ -28,7 +28,9 @@ class BeneficiaryDocumentCreateRequest extends FormRequest
         return [
             'support_document' => ['required'],
             'attachment' => ['required', 'string'],
-            // 'module' => ['required', Rule::in(SupportDocumentModuleEnum::getValues())]
+            'draft_pks_id' => ['nullable', 'string'],
+            'pks_id' => ['nullable', 'string'],
+            'spm_id' => ['nullable', 'string'],
         ];
     }
 }

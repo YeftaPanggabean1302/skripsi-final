@@ -52,7 +52,12 @@ const FormBeneficiary = (props: TPropsBeneficiaryDocument): JSX.Element => {
         setIsLoading(true);
         return Inertia.post(
             `${EndpointRoute.CreateBeneficiaryDocument}/${beneficiaryId}/add_document`,
-            beneficieryDocument,
+            {
+                ...beneficieryDocument,
+                draft_pks_id: params.get("draft_pks_id"),
+                pks_id: params.get("pks_id"),
+                spm_id: params.get("spm_id"),
+            },
             {
                 onFinish: () => {
                     setIsLoading(false);

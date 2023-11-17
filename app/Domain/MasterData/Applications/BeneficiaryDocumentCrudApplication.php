@@ -30,9 +30,19 @@ class BeneficiaryDocumentCrudApplication
      */
     public function create(BeneficiaryDocumentCreateRequest $request, int $id): void
     {
-        // $supportDocumentId = $this->supportDocumentService->firstOrCreateByNameAndModule($request->get('name'), $request->get('module'));
-        DB::transaction(function () use ($request, $id) {
-            $supportDocument = $this->supportDocumentService->firstOrCreateByNameAndModule($request->get('support_document'), SupportDocumentModuleEnum::PKS);
+        $draftPKSId = $request->get('draft_pks_id');
+        $pksId = $request->get('pks_id');
+        $spmId = $request->get('spm_id');
+
+        $module = null;
+        if ($draftPKSId || $pksId) {
+            $module = SupportDocumentModuleEnum::PKS;
+        } else if ($spmId) {
+            $module = SupportDocumentModuleEnum::SPM;
+        } 
+
+        DB::transaction(function () use ($request, $module, $id) {
+            $supportDocument = $this->supportDocumentService->firstOrCreateByNameAndModule($request->get('support_document'), $module);
             $this->beneficiaryDocumentService->createWithAttachment(
                 [
                     'beneficiary_id' => $id,
