@@ -2,21 +2,21 @@
 
 namespace App\Domain\Proposal\Services;
 
-use App\Domain\Approval\Enums\ApprovalState;
-use App\Domain\Common\Enums\PhaseStatus;
-use App\Domain\IAM\Enums\RoleList;
-use App\Domain\IAM\Services\RoleService;
-use App\Domain\Notification\Enums\TriggerModuleName;
-use App\Domain\Proposal\Enums\ProposalPhaseType;
-use App\Domain\Proposal\Enums\ProposalStatus;
-use App\Domain\Proposal\Models\Assessment;
-use App\Events\ApprovalEvent;
 use App\Shareds\BaseService;
-use Barryvdh\DomPDF\Facade\PDF;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\Auth;
+use App\Events\ApprovalEvent;
+use App\Domain\IAM\Enums\RoleList;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\File;
+use Illuminate\Database\Eloquent\Model;
+use App\Domain\IAM\Services\RoleService;
+use Illuminate\Database\Eloquent\Builder;
+use App\Domain\Proposal\Models\Assessment;
+use App\Domain\Approval\Enums\ApprovalState;
+use App\Domain\Proposal\Enums\ProposalStatus;
+use App\Domain\Proposal\Enums\ProposalPhaseType;
+use App\Domain\Notification\Enums\TriggerModuleName;
 
 class AssessmentService extends BaseService
 {
@@ -44,14 +44,14 @@ class AssessmentService extends BaseService
      *
      * @param array $attributes
      * @param array $attrProposals
-     * @param array $attrAttchment
+     * @param array $attrAttachment
      * @return Assessment
      * @throws \Throwable
      */
-    public function createWithAttachment(array $attributes, array $attrProposals, array $attrAttchment): Assessment
+    public function createWithAttachment(array $attributes, array $attrProposals, array $attrAttachment): Assessment
     {
-        return DB::transaction(function () use ($attributes, $attrProposals, $attrAttchment) {
-            return tap($this->assessment->newModelInstance($attributes), function (Assessment $instance) use ($attrProposals, $attrAttchment) {
+        return DB::transaction(function () use ($attributes, $attrProposals, $attrAttachment) {
+            return tap($this->assessment->newModelInstance($attributes), function (Assessment $instance) use ($attrProposals, $attrAttachment) {
                 $instance->save();
 
                 activity()->disableLogging();
@@ -61,7 +61,7 @@ class AssessmentService extends BaseService
                 activityLogCustom($instance->status === ProposalStatus::DRAFT, $instance->proposal, 'Proses assessment berhasil dibuat dengan status draft');
                 activityLogCustom($instance->status === ProposalStatus::APPROVAL, $instance->proposal, 'Proses assessment berhasil dibuat dengan status persetujuan');
 
-                $instance->attachments()->create($attrAttchment);
+                $instance->attachments()->create($attrAttachment);
 
                 if ($instance->status  === ProposalStatus::APPROVAL) {
                     $this->updateOrCreateApproval($instance->proposal_id);
@@ -276,7 +276,11 @@ class AssessmentService extends BaseService
     public function generateDocumentRejected(Assessment $assessment, array $attributes): string
     {
         $filename = 'rejected_assessment_' . time() . '.pdf';
-        PDF::loadView('proposal.pdf.rejected-document', [
+
+        // create folder `assessments` if not exists
+        File::ensureDirectoryExists(storage_path('app/public/assessments'));
+
+        Pdf::loadView('proposal.pdf.rejected-document', [
             'rejected_number' => $attributes['rejected_number'],
             'stakeholder_proposer' => $assessment->proposal->stakeholder->proposer,
             'stakeholder_institution' => $assessment->proposal->stakeholder->institution,
@@ -287,5 +291,77 @@ class AssessmentService extends BaseService
         ])->save(storage_path('app/public/assessments/' . $filename));
 
         return $filename;
+    }
+
+    /**
+     * Create new data with attachment with condition skip approval true or false
+     *
+     * @param array $attributes
+     * @param array $attrProposals
+     * @param array $attrAttachment
+     * @return Assessment
+     * @throws \Throwable
+     */
+    public function createWithSkipApproval(array $attributes, array $attrProposals, array $attrAttachment): Assessment
+    {
+        return DB::transaction(function () use ($attributes, $attrProposals, $attrAttachment) {
+            return tap($this->assessment->newModelInstance([
+                'handover_type' => $attributes['handover_type'],
+                'stage_percentage' => isset($attributes['stage_percentage']) ? $attributes['stage_percentage'] : null,
+                'status' => $attributes['status'],
+                'proposal_id' => $attributes['proposal_id'],
+            ]), function (Assessment $instance) use ($attributes, $attrProposals, $attrAttachment) {
+                // proses simpan ke assessment
+                activity()->disableLogging();
+                $instance->save();
+                activity()->enableLogging();
+
+                // proses simpan attachment
+                $instance->attachments()->create($attrAttachment);
+
+                if ($instance->status === ProposalStatus::DONE) {
+                    // proses update proposal setelah step fsa
+                    activity()->disableLogging();
+                    $instance->proposal->update([
+                        ...$attrProposals,
+                        'phase' => ProposalPhaseType::DONE
+                    ]);
+
+                    $instance->approvals()->create([
+                        'state' => ApprovalState::APPROVED,
+                        'approved_by' => Auth::id(),
+                        'created_by' => Auth::id(),
+                    ]);
+                    activity()->enableLogging();
+
+                    // proses create log & approval is approved
+                    activityLogCustom($instance->status === ProposalStatus::DONE, $instance->proposal, 'Proses assessment telah diterima', 'approved');
+                } else {
+                    // proses update proposal setelah step assessment
+                    activity()->disableLogging();
+                    $instance->proposal->update([
+                        ...$attrProposals,
+                        'is_rejected' => true
+                    ]);
+                    $instance->approvals()->create([
+                        'state' => ApprovalState::REJECTED,
+                        'approved_by' => Auth::id(),
+                        'created_by' => Auth::id(),
+                    ]);
+                    activity()->enableLogging();
+
+                    // proses generate dokumen yang di tolak
+                    if ($attributes['with_rejected_document']) {
+                        $filename = $this->generateDocumentRejected($instance, $attributes);
+                        $instance->approvals()->first()->attachment()->create([
+                            'upload_file' => 'assessments/' . $filename,
+                        ]);
+                    }
+
+                    // proses create log & approval is rejected
+                    activityLogCustom($instance->status === ProposalStatus::REJECTED, $instance->proposal, 'Proses assessment telah ditolak', 'rejected');
+                }
+            });
+        });
     }
 }

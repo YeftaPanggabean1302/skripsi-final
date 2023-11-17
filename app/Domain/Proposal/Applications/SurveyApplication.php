@@ -41,7 +41,7 @@ class SurveyApplication
     {
         $attributes = collect($attributes);
 
-        return $this->surveyService->createWithAttachment(
+        return $this->surveyService->createWithSkipApproval(
             $attributes->except('upload_file')->toArray(),
             $attributes->only('upload_file')->toArray(),
         );

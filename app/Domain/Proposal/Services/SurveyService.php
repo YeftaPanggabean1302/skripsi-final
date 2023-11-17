@@ -2,19 +2,20 @@
 
 namespace App\Domain\Proposal\Services;
 
-use App\Domain\Approval\Enums\ApprovalState;
-use App\Domain\IAM\Enums\RoleList;
-use App\Domain\Notification\Enums\TriggerModuleName;
-use App\Domain\Proposal\Enums\ProposalPhaseType;
-use App\Domain\Proposal\Enums\ProposalStatus;
-use App\Domain\Proposal\Models\Survey;
-use App\Events\ApprovalEvent;
 use App\Shareds\BaseService;
+use App\Events\ApprovalEvent;
 use Barryvdh\DomPDF\Facade\Pdf;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\Auth;
+use App\Domain\IAM\Enums\RoleList;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\File;
+use App\Domain\Proposal\Models\Survey;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Builder;
+use App\Domain\Approval\Enums\ApprovalState;
+use App\Domain\Proposal\Enums\ProposalStatus;
+use App\Domain\Proposal\Enums\ProposalPhaseType;
+use App\Domain\Notification\Enums\TriggerModuleName;
 
 class SurveyService extends BaseService
 {
@@ -39,20 +40,20 @@ class SurveyService extends BaseService
      * Create new data with attachment
      *
      * @param array $attrSurveys
-     * @param array $attrAttchment
+     * @param array $attrAttachment
      * @return Survey
      * @throws \Throwable
      */
-    public function createWithAttachment(array $attrSurveys, array $attrAttchment): Survey
+    public function createWithAttachment(array $attrSurveys, array $attrAttachment): Survey
     {
-        return DB::transaction(function () use ($attrSurveys, $attrAttchment) {
-            return tap($this->survey->newModelInstance($attrSurveys), function (Survey $instance) use ($attrAttchment) {
+        return DB::transaction(function () use ($attrSurveys, $attrAttachment) {
+            return tap($this->survey->newModelInstance($attrSurveys), function (Survey $instance) use ($attrAttachment) {
                 $instance->save();
 
                 activityLogCustom($instance->status === ProposalStatus::DRAFT, $instance->proposal, 'Proses survey berhasil dibuat dengan status draft');
                 activityLogCustom($instance->status === ProposalStatus::APPROVAL, $instance->proposal, 'Proses survey berhasil dibuat dengan status persetujuan');
 
-                $instance->attachments()->create($attrAttchment);
+                $instance->attachments()->create($attrAttachment);
 
                 if ($instance->status == ProposalStatus::APPROVAL) {
                     $this->createNewApproval($instance->proposal_id);
@@ -206,7 +207,11 @@ class SurveyService extends BaseService
     public function generateDocumentRejected(Survey $survey, array $attributes): string
     {
         $filename = 'rejected_survey_' . time() . '.pdf';
-        PDF::loadView('proposal.pdf.rejected-document', [
+
+        // create folder `surveys` if not exists
+        File::ensureDirectoryExists(storage_path('app/public/surveys'));
+
+        Pdf::loadView('proposal.pdf.rejected-document', [
             'rejected_number' => $attributes['rejected_number'],
             'stakeholder_proposer' => $survey->proposal->stakeholder->proposer,
             'stakeholder_institution' => $survey->proposal->stakeholder->institution,
@@ -217,5 +222,71 @@ class SurveyService extends BaseService
         ])->save(storage_path('app/public/surveys/' . $filename));
 
         return $filename;
+    }
+
+    /**
+     * Create new data with attachment with condition skip approval true or false
+     *
+     * @param array $attrSurveys
+     * @param array $attrAttachment
+     * @return Survey
+     * @throws \Throwable
+     */
+    public function createWithSkipApproval(array $attrSurveys, array $attrAttachment): Survey
+    {
+        return DB::transaction(function () use ($attrSurveys, $attrAttachment) {
+            return tap($this->survey->newModelInstance([
+                'condition' => $attrSurveys['condition'],
+                'status' => $attrSurveys['status'],
+                'proposal_id' => $attrSurveys['proposal_id'],
+            ]), function (Survey $instance) use ($attrSurveys, $attrAttachment) {
+                // proses simpan ke survey
+                activity()->disableLogging();
+                $instance->save();
+                activity()->enableLogging();
+
+                // proses simpan attachment
+                $instance->attachments()->create($attrAttachment);
+
+                if ($instance->status === ProposalStatus::DONE) {
+                    // proses update proposal setelah step survey
+                    activity()->disableLogging();
+                    $instance->proposal->update([
+                        'phase' => ProposalPhaseType::ASSESSMENT
+                    ]);
+
+                    $instance->approvals()->create([
+                        'state' => ApprovalState::APPROVED,
+                        'approved_by' => Auth::id(),
+                        'created_by' => Auth::id(),
+                    ]);
+                    activity()->enableLogging();
+
+                    // proses create log & approval is approved
+                    activityLogCustom($instance->status === ProposalStatus::DONE, $instance->proposal, 'Proses survey telah diterima', 'approved');
+                } else {
+                    // proses update log & approval is rejected
+                    activity()->disableLogging();
+                    $instance->proposal->update(['is_rejected' => true]);
+                    $instance->approvals()->create([
+                        'state' => ApprovalState::REJECTED,
+                        'approved_by' => Auth::id(),
+                        'created_by' => Auth::id(),
+                    ]);
+                    activity()->enableLogging();
+
+                    // proses generate dokumen yang di tolak
+                    if ($attrSurveys['with_rejected_document']) {
+                        $filename = $this->generateDocumentRejected($instance, $attrSurveys);
+                        $instance->approvals()->first()->attachment()->create([
+                            'upload_file' => 'surveys/' . $filename,
+                        ]);
+                    }
+
+                    // proses create log & approval is rejected
+                    activityLogCustom($instance->status === ProposalStatus::REJECTED, $instance->proposal, 'Proses survey telah ditolak', 'rejected');
+                }
+            });
+        });
     }
 }

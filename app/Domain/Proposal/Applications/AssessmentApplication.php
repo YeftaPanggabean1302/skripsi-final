@@ -43,7 +43,7 @@ class AssessmentApplication
     {
         $attributes = collect($attributes);
 
-        return $this->assessmentService->createWithAttachment(
+        return $this->assessmentService->createWithSkipApproval(
             $attributes->except('upload_file', 'approved_budget')->toArray(),
             $attributes->only('approved_budget')->toArray(),
             $attributes->only('upload_file')->toArray(),

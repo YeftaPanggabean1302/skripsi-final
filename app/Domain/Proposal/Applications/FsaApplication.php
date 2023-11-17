@@ -41,7 +41,7 @@ class FsaApplication
     {
         $attributes = collect($attributes);
 
-        return $this->fsaService->createWithAttachment(
+        return $this->fsaService->createSkipApproval(
             $attributes->except('upload_file')->toArray(),
             $attributes->only('upload_file')->toArray(),
         );

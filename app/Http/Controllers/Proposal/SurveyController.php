@@ -8,8 +8,6 @@ use App\Domain\Proposal\Applications\SurveyApplication;
 use App\Domain\Proposal\Enums\ConditionType;
 use App\Domain\Proposal\Enums\ProposalStatus;
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Proposal\Survey\SurveyApprovalRequest;
-use App\Http\Requests\Proposal\Survey\SurveyFinalUploadRequest;
 use App\Http\Requests\Proposal\Survey\SurveyProcessRequest;
 use App\Http\Requests\Proposal\Survey\SurveyUpdateRequest;
 use App\Http\Resources\Proposal\DetailResource as ProposalDetailResource;
@@ -43,11 +41,13 @@ class SurveyController extends Controller
             'download_template_survey' => $this->surveyApplication->getFileLinkTemplateForm(),
             'proposal' => new ProposalDetailResource($proposal),
             'conditions' => convertToSelectOptions(ConditionType::getValues()),
+            'approval_state_options' => convertToSelectOptions([ApprovalState::APPROVED, ApprovalState::REJECTED]),
+            'is_exists' => $proposal->survey()->exists(),
         ]);
     }
 
     /**
-     * Aksi submited saat proses FSA
+     * Aksi submited saat proses Survey with condition skip approval
      *
      * @param SurveyProcessRequest $request
      * @param int $proposal_id
@@ -59,8 +59,9 @@ class SurveyController extends Controller
         $proposal_id = (int) $proposal_id;
         $proposal = $this->proposalCrudApplication->find($proposal_id);
         if ($proposal->survey()->exists()) {
-            return ApplicationLayer::responseSuccess("/proposals/{$proposal_id}", 'Gagal menyimpan data survey karena sudah ada');
+            return ApplicationLayer::responseSuccess("/proposals/{$proposal_id}", 'Gagal menyimpan data survey karena proses survey pada proposal tersebut telah dilakukan');
         }
+
         $this->surveyApplication->create($request->validated());
 
         return ApplicationLayer::responseSuccess("/proposals/{$proposal_id}", 'Proses Survey berhasil dibuat');
@@ -91,7 +92,7 @@ class SurveyController extends Controller
     }
 
     /**
-     * Aksi submited saat proses FSA
+     * Aksi submited saat proses Survey
      *
      * @param SurveyUpdateRequest $request
      * @param int $proposal_id
@@ -127,50 +128,6 @@ class SurveyController extends Controller
             'proposal' => new ProposalDetailResource($proposal),
             'conditions' => convertToSelectOptions(ConditionType::getValues()),
             'survey' => new SurveyDetailResource($survey),
-            'approval_state_options' => convertToSelectOptions([ApprovalState::APPROVED, ApprovalState::REJECTED]),
         ]);
-    }
-
-    /**
-     * Aksi approval
-     *
-     * @param SurveyApprovalRequest $request
-     * @param int $proposal_id
-     * @param int $id
-     * @return RedirectResponse|Redirector
-     * @throws \Throwable
-     */
-    public function approval(SurveyApprovalRequest $request, $proposal_id, $id): RedirectResponse|Redirector
-    {
-        $proposal_id = (int) $proposal_id;
-        $id = (int) $id;
-
-        $this->proposalCrudApplication->find($proposal_id);
-        $this->surveyApplication->find($id);
-
-        if ($request->input('approve') === ApprovalState::APPROVED) {
-            $this->surveyApplication->approved($id);
-        } else {
-            $this->surveyApplication->rejected($id, $request->validated());
-        }
-
-        return ApplicationLayer::responseSuccess("/proposals/{$proposal_id}", "Proses Survey berhasil {$request->input('approve')}");
-    }
-
-    /**
-     * Aksi ini untuk menjalankan proses final upload
-     *
-     * @param SurveyFinalUploadRequest $request
-     * @param int $proposal_id
-     * @param int $id
-     * @return RedirectResponse|Redirector
-     * @throws \Throwable
-     */
-    public function finalUpload(SurveyFinalUploadRequest $request, $proposal_id, $id): RedirectResponse|Redirector
-    {
-        $proposal_id = (int) $proposal_id;
-        $this->surveyApplication->finalUpload((int) $id, $request->validated());
-
-        return ApplicationLayer::responseSuccess("/proposals/{$proposal_id}", "Final upload survey berhasil");
     }
 }

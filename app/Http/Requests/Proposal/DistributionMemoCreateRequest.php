@@ -52,7 +52,7 @@ class DistributionMemoCreateRequest extends FormRequest
             'batch' => 'Kelompok',
             'year' => 'Tahun',
             'description' => 'Perihal',
-            'upload_file' => 'Lampiran'
+            'upload_file' => 'Final Lampiran'
         ];
     }
 }

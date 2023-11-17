@@ -1,7 +1,18 @@
+/* eslint-disable @typescript-eslint/naming-convention */
 import { Main } from "@/Layouts/Main";
-import React from "react";
+import React, { useState } from "react";
 import { EndpointRoute, Route } from "@/Enums/Route";
-import { Button, Col, Form, Row, Space, Tag, Typography } from "antd";
+import {
+    Alert,
+    Button,
+    Col,
+    Form,
+    Row,
+    Space,
+    Tag,
+    Typography,
+    notification,
+} from "antd";
 import Title from "antd/lib/typography/Title";
 import ControlledSelectInput from "@/Components/Form/ControlledInputs/ControlledSelectInput";
 import { TDataProposalDetail, TFormSurvey } from "@/Modules/Proposals";
@@ -22,10 +33,18 @@ import { statusProposalColors } from "@/Modules/Proposals/Data/Status";
 import MainContent from "@/Components/Container/MainContent";
 import DownloadIcon from "@/Components/Icon/DownloadIcon";
 import BorderedContainer from "@/Components/Container/BorderedContainer";
+import ControlledCheckboxInput from "@/Components/Form/ControlledInputs/ControlledCheckboxInput";
+import ControlledTextInput from "@/Components/Form/ControlledInputs/ControlledTextInput";
 
 const schema: yup.SchemaOf<TFormSurvey> = yup.object().shape({
     condition: yup.string().required("Field tahapan wajib diisi"),
-    upload_file: yup.string().required("Field file FSA wajib diisi"),
+    upload_file: yup.string().required("Field file proses survey wajib diisi"),
+    approve: yup.string().required("Field Persetujuan survey wajib diisi"),
+    rejected_number: yup.string().when("with_rejected_document", {
+        is: 1,
+        then: yup.string().required("Field Nomor Surat Penolakan wajib diisi"),
+    }),
+    with_rejected_document: yup.boolean(),
 });
 
 type TPropsSurvey = {
@@ -35,20 +54,29 @@ type TPropsSurvey = {
     user: {
         info: TDataUser;
     };
+    approval_state_options: SelectOption[];
+    is_exists: boolean;
 };
 
-const ProcessSurveyDetail = (props: TPropsSurvey) => {
+const Process = (props: TPropsSurvey) => {
     const { permissions } = props.user.info.role;
-    const { download_template_survey, proposal, conditions } = props;
+    const {
+        download_template_survey,
+        proposal,
+        conditions,
+        approval_state_options,
+        is_exists,
+    } = props;
     const { isLoading, setIsLoading } = useLoading();
     const [form] = Form.useForm();
+    const [isApprove, setIsApprove] = useState(true);
 
     const isHasPermissionProcess = checkPermission(
         permissions,
         Permission.prosesSurveyLapangan,
     );
 
-    const { handleSubmit, control, setError } = useForm<TFormSurvey>({
+    const { handleSubmit, control, setError, watch } = useForm<TFormSurvey>({
         mode: "onChange",
         resolver: yupResolver(schema),
     });
@@ -61,6 +89,13 @@ const ProcessSurveyDetail = (props: TPropsSurvey) => {
             {
                 onFinish: () => {
                     setIsLoading(false);
+                },
+                onError: (err) => {
+                    setIsLoading(false);
+                    notification["error"]({
+                        message: "Error",
+                        description: err.message,
+                    });
                 },
             },
         );
@@ -75,9 +110,17 @@ const ProcessSurveyDetail = (props: TPropsSurvey) => {
         Inertia.replace(`${Route.Proposals}/${proposal.id}`);
     };
 
+    const handleOnChangeApprove = (value: string) => {
+        if (value === "Ditolak") {
+            setIsApprove(false);
+        } else {
+            setIsApprove(true);
+        }
+    };
+
     return (
         <>
-            <Main title="Detail Proposal">
+            <Main title="Form Proses Survey">
                 <MainContent
                     breadcrumbs={[
                         { label: "Daftar Proposal", href: Route.Proposals },
@@ -85,11 +128,11 @@ const ProcessSurveyDetail = (props: TPropsSurvey) => {
                             label: "Detail Proposal",
                             href: `${Route.Proposals}/${proposal.id}`,
                         },
-                        { label: "Survey Lapangan", href: null },
+                        { label: "Form Proses Survey", href: null },
                     ]}
                 >
                     <BorderedContainer
-                        title="Form Survey"
+                        title="Form Proses Survey"
                         footerActions={[
                             <Row
                                 justify="end"
@@ -99,7 +142,7 @@ const ProcessSurveyDetail = (props: TPropsSurvey) => {
                                     <Button type="ghost" onClick={handleCancel}>
                                         Kembali
                                     </Button>
-                                    {isHasPermissionProcess && (
+                                    {isHasPermissionProcess && !is_exists && (
                                         <Button
                                             type="primary"
                                             htmlType="submit"
@@ -113,193 +156,316 @@ const ProcessSurveyDetail = (props: TPropsSurvey) => {
                             </Row>,
                         ]}
                     >
-                        <Row>
-                            <Col span={24}>
-                                <Row justify="space-between">
-                                    <Col>
-                                        <Title level={4}>
-                                            {proposal.beneficiary_company_name}
-                                        </Title>
-                                    </Col>
-                                    <Col
-                                        style={{ display: "none" }}
-                                        className="visible-lg"
-                                    >
-                                        <Typography.Text type="secondary">
-                                            Status :
-                                        </Typography.Text>
-                                        <Tag
-                                            color={
-                                                statusProposalColors[
-                                                    proposal.status_survey ||
-                                                        "Proses"
-                                                ]
-                                            }
-                                            style={{ marginLeft: "0.75rem" }}
-                                        >
-                                            {proposal.is_rejected
-                                                ? EApprovalState.Rejected
-                                                : `${
-                                                      proposal.status_survey ||
-                                                      "Proses"
-                                                  } ${toCapitalCase(
-                                                      proposal.phase,
-                                                  )}`}
-                                        </Tag>
-                                    </Col>
-                                </Row>
-                                <Row
-                                    gutter={[0, 8]}
-                                    style={{ marginTop: "0.875rem" }}
-                                >
-                                    <Col className="hidden-lg" span={7} lg={3}>
-                                        <Typography.Text type="secondary">
-                                            Status
-                                        </Typography.Text>
-                                    </Col>
-                                    <Col
-                                        className="hidden-lg"
-                                        span={15}
-                                        lg={21}
-                                    >
-                                        <Tag
-                                            color={
-                                                statusProposalColors[
-                                                    proposal.status_survey ||
-                                                        "Proses"
-                                                ]
-                                            }
-                                        >
-                                            {proposal.is_rejected
-                                                ? EApprovalState.Rejected
-                                                : `${
-                                                      proposal.status_survey ||
-                                                      "Proses"
-                                                  } ${toCapitalCase(
-                                                      proposal.phase,
-                                                  )}`}
-                                        </Tag>
-                                    </Col>
-                                    <Col span={7} lg={3}>
-                                        <Typography.Text type="secondary">
-                                            Sektor
-                                        </Typography.Text>
-                                    </Col>
-                                    <Col span={15} lg={21}>
-                                        <Typography.Text>
-                                            {proposal.sector_name}
-                                        </Typography.Text>
-                                    </Col>
-                                </Row>
-                                <Form
-                                    form={form}
-                                    labelCol={{ span: 3 }}
-                                    labelAlign="left"
-                                    colon={false}
-                                    disabled={
-                                        !isHasPermissionProcess || isLoading
-                                    }
-                                    style={{ width: "100%" }}
-                                    onFinish={onSubmit}
-                                    layout="vertical"
-                                >
-                                    <Row style={{ marginTop: "2rem" }}>
+                        {is_exists ? (
+                            <Alert
+                                message="Proposal ini telah dilakukan proses survey"
+                                type="warning"
+                                showIcon
+                                style={{ marginBottom: "1rem" }}
+                            />
+                        ) : (
+                            <Row>
+                                <Col span={24}>
+                                    <Row justify="space-between">
+                                        <Col>
+                                            <Title level={4}>
+                                                {
+                                                    proposal.beneficiary_company_name
+                                                }
+                                            </Title>
+                                        </Col>
                                         <Col
-                                            span={24}
-                                            md={16}
-                                            lg={8}
-                                            className="gutter-row"
+                                            style={{ display: "none" }}
+                                            className="visible-lg"
                                         >
-                                            <ControlledSelectInput
-                                                name="condition"
-                                                label="Tahapan"
-                                                control={control}
-                                                placeholder="Tahapan"
-                                                options={conditions}
-                                            />
+                                            <Typography.Text type="secondary">
+                                                Status :
+                                            </Typography.Text>
+                                            <Tag
+                                                color={
+                                                    statusProposalColors[
+                                                        proposal.status_survey ||
+                                                            "Proses"
+                                                    ]
+                                                }
+                                                style={{
+                                                    marginLeft: "0.75rem",
+                                                }}
+                                            >
+                                                {proposal.is_rejected
+                                                    ? EApprovalState.Rejected
+                                                    : `${
+                                                          proposal.status_survey ||
+                                                          "Proses"
+                                                      } ${toCapitalCase(
+                                                          proposal.phase,
+                                                      )}`}
+                                            </Tag>
                                         </Col>
                                     </Row>
-                                    <Row style={{ marginTop: "3.75rem" }}>
-                                        <Col span={24} lg={12}>
-                                            <Row>
-                                                <Col
-                                                    span={24}
-                                                    md={16}
-                                                    lg={{ span: "auto" }}
-                                                >
-                                                    <Title
-                                                        level={5}
-                                                        style={{
-                                                            margin: "5px 1rem 5px 0",
-                                                        }}
-                                                    >
-                                                        File Survey
-                                                    </Title>
-                                                </Col>
-                                                <Col
-                                                    span={24}
-                                                    md={16}
-                                                    lg={{ span: "auto" }}
-                                                >
-                                                    <ControlledFileInput
-                                                        accept={docFileType}
-                                                        placeholder="Tambah File"
-                                                        label=""
-                                                        control={control}
-                                                        name="upload_file"
-                                                        labelCol={{ xs: 24 }}
-                                                        module="proposal-survey"
-                                                        prefix="attachment"
-                                                        uploadProps={{
-                                                            className:
-                                                                "upload-file-responsive",
-                                                        }}
-                                                    />
-                                                </Col>
-                                            </Row>
+                                    <Row
+                                        gutter={[0, 8]}
+                                        style={{ marginTop: "0.875rem" }}
+                                    >
+                                        <Col
+                                            className="hidden-lg"
+                                            span={7}
+                                            lg={3}
+                                        >
+                                            <Typography.Text type="secondary">
+                                                Status
+                                            </Typography.Text>
                                         </Col>
                                         <Col
-                                            span={24}
-                                            md={16}
-                                            lg={12}
-                                            style={{ textAlign: "end" }}
+                                            className="hidden-lg"
+                                            span={15}
+                                            lg={21}
                                         >
-                                            <Row justify="end">
+                                            <Tag
+                                                color={
+                                                    statusProposalColors[
+                                                        proposal.status_survey ||
+                                                            "Proses"
+                                                    ]
+                                                }
+                                            >
+                                                {proposal.is_rejected
+                                                    ? EApprovalState.Rejected
+                                                    : `${
+                                                          proposal.status_survey ||
+                                                          "Proses"
+                                                      } ${toCapitalCase(
+                                                          proposal.phase,
+                                                      )}`}
+                                            </Tag>
+                                        </Col>
+                                        <Col span={7} lg={3}>
+                                            <Typography.Text type="secondary">
+                                                Sektor
+                                            </Typography.Text>
+                                        </Col>
+                                        <Col span={15} lg={21}>
+                                            <Typography.Text>
+                                                {proposal.sector_name}
+                                            </Typography.Text>
+                                        </Col>
+                                    </Row>
+                                    <Form
+                                        form={form}
+                                        labelCol={{ span: 3 }}
+                                        labelAlign="left"
+                                        colon={false}
+                                        disabled={
+                                            !isHasPermissionProcess || isLoading
+                                        }
+                                        style={{ width: "100%" }}
+                                        onFinish={onSubmit}
+                                        layout="vertical"
+                                    >
+                                        <Row style={{ marginTop: "2rem" }}>
+                                            <Col
+                                                span={24}
+                                                md={16}
+                                                lg={8}
+                                                className="gutter-row"
+                                            >
+                                                <ControlledSelectInput
+                                                    name="condition"
+                                                    label="Tahapan"
+                                                    control={control}
+                                                    placeholder="Tahapan"
+                                                    options={conditions}
+                                                />
+                                            </Col>
+                                        </Row>
+                                        <Row style={{ marginTop: "3.75rem" }}>
+                                            <Col span={24} lg={12}>
+                                                <Row>
+                                                    <Col
+                                                        span={24}
+                                                        md={16}
+                                                        lg={{ span: "auto" }}
+                                                    >
+                                                        <Title
+                                                            level={5}
+                                                            style={{
+                                                                margin: "5px 1rem 5px 0",
+                                                            }}
+                                                        >
+                                                            Final File Survey
+                                                        </Title>
+                                                    </Col>
+                                                    <Col
+                                                        span={24}
+                                                        md={16}
+                                                        lg={{ span: "auto" }}
+                                                    >
+                                                        <ControlledFileInput
+                                                            accept={docFileType}
+                                                            placeholder="Upload File"
+                                                            label=""
+                                                            control={control}
+                                                            name="upload_file"
+                                                            labelCol={{
+                                                                xs: 24,
+                                                            }}
+                                                            module="proposal-survey"
+                                                            prefix="final"
+                                                            uploadProps={{
+                                                                className:
+                                                                    "upload-file-responsive",
+                                                            }}
+                                                        />
+                                                    </Col>
+                                                </Row>
+                                            </Col>
+                                            <Col
+                                                span={24}
+                                                md={16}
+                                                lg={12}
+                                                style={{ textAlign: "end" }}
+                                            >
+                                                <Row justify="end">
+                                                    <Col
+                                                        span={24}
+                                                        lg={{ span: "auto" }}
+                                                    >
+                                                        <Button
+                                                            target="_blank"
+                                                            icon={
+                                                                <DownloadIcon
+                                                                    style={{
+                                                                        verticalAlign:
+                                                                            "text-bottom",
+                                                                        marginRight:
+                                                                            "4px",
+                                                                    }}
+                                                                />
+                                                            }
+                                                            style={{
+                                                                color: "#007AA9",
+                                                                borderColor:
+                                                                    "#007AA9",
+                                                                width: "100%",
+                                                            }}
+                                                            href={
+                                                                download_template_survey
+                                                            }
+                                                        >
+                                                            Download Template
+                                                            Survey
+                                                        </Button>
+                                                    </Col>
+                                                </Row>
+                                            </Col>
+                                        </Row>
+
+                                        {/* start input penolakan */}
+                                        <Col>
+                                            <Row
+                                                style={{
+                                                    marginTop: "1.5rem",
+                                                    backgroundColor: "#F5F6FF",
+                                                    padding: "1.5rem 1.5rem 0",
+                                                }}
+                                            >
                                                 <Col
                                                     span={24}
-                                                    lg={{ span: "auto" }}
+                                                    lg={12}
+                                                    style={{
+                                                        display: "inline-flex",
+                                                    }}
                                                 >
-                                                    <Button
-                                                        target="_blank"
-                                                        icon={
-                                                            <DownloadIcon
-                                                                style={{
-                                                                    verticalAlign:
-                                                                        "text-bottom",
-                                                                    marginRight:
-                                                                        "4px",
-                                                                }}
-                                                            />
-                                                        }
+                                                    <Row
                                                         style={{
-                                                            color: "#007AA9",
-                                                            borderColor:
-                                                                "#007AA9",
                                                             width: "100%",
                                                         }}
-                                                        href={
-                                                            download_template_survey
-                                                        }
                                                     >
-                                                        Download Template Survey
-                                                    </Button>
+                                                        <Col
+                                                            span={24}
+                                                            style={{
+                                                                marginRight:
+                                                                    "12px",
+                                                            }}
+                                                        >
+                                                            <Typography.Text
+                                                                style={{
+                                                                    marginBottom:
+                                                                        "5px",
+                                                                }}
+                                                            >
+                                                                Persetujuan
+                                                                Survey
+                                                            </Typography.Text>
+                                                            <ControlledSelectInput
+                                                                name="approve"
+                                                                label=""
+                                                                control={
+                                                                    control
+                                                                }
+                                                                placeholder="Pilih Persetujuan Survey"
+                                                                options={
+                                                                    approval_state_options
+                                                                }
+                                                                disabled={
+                                                                    isLoading
+                                                                }
+                                                                defaultActiveFirstOption={
+                                                                    false
+                                                                }
+                                                                onSelect={(e) =>
+                                                                    handleOnChangeApprove(
+                                                                        e,
+                                                                    )
+                                                                }
+                                                            />
+                                                        </Col>
+
+                                                        {!isApprove && (
+                                                            <>
+                                                                <Col span={24}>
+                                                                    <ControlledCheckboxInput
+                                                                        control={
+                                                                            control
+                                                                        }
+                                                                        name="with_rejected_document"
+                                                                        label="Surat Penolakan"
+                                                                    />
+                                                                </Col>
+                                                                {watch(
+                                                                    "with_rejected_document",
+                                                                ) && (
+                                                                    <>
+                                                                        <Col
+                                                                            span={
+                                                                                24
+                                                                            }
+                                                                        >
+                                                                            <ControlledTextInput
+                                                                                control={
+                                                                                    control
+                                                                                }
+                                                                                labelCol={{
+                                                                                    xs: 24,
+                                                                                }}
+                                                                                name="rejected_number"
+                                                                                label="Nomor Surat Penolakan"
+                                                                                placeholder="Nomor Surat"
+                                                                            />
+                                                                        </Col>
+                                                                    </>
+                                                                )}
+                                                            </>
+                                                        )}
+                                                    </Row>
                                                 </Col>
                                             </Row>
                                         </Col>
-                                    </Row>
-                                </Form>
-                            </Col>
-                        </Row>
+                                        {/* end input penolakan */}
+                                    </Form>
+                                </Col>
+                            </Row>
+                        )}
                     </BorderedContainer>
                 </MainContent>
             </Main>
@@ -307,4 +473,4 @@ const ProcessSurveyDetail = (props: TPropsSurvey) => {
     );
 };
 
-export default ProcessSurveyDetail;
+export default Process;

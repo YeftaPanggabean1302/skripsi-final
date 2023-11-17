@@ -91,7 +91,7 @@ const Create = (props: TDistributionMemoCreateProps) => {
 
         const updatedData = {
             ...data,
-            status: MemoStatus.NeedApproval,
+            status: MemoStatus.Done,
         };
 
         Inertia.post(`${EndpointRoute.CreateDistributionMemo}`, updatedData, {
@@ -240,7 +240,7 @@ const Create = (props: TDistributionMemoCreateProps) => {
                                                             lineHeight: "40px",
                                                         }}
                                                     >
-                                                        Lampiran Memo
+                                                        Final Lampiran Memo
                                                     </Typography.Text>
                                                 </Col>
                                                 <Col span={24} lg={{ span: 0 }}>
@@ -251,7 +251,7 @@ const Create = (props: TDistributionMemoCreateProps) => {
                                                                 "nowrap",
                                                         }}
                                                     >
-                                                        Lampiran Memo
+                                                        Final Lampiran Memo
                                                     </Typography.Text>
                                                 </Col>
                                                 <Col flex="auto">
@@ -268,7 +268,7 @@ const Create = (props: TDistributionMemoCreateProps) => {
                                                             module="distribution-memo"
                                                             prefix="attachment"
                                                             fileVersion={1}
-                                                            placeholder="Tambah File"
+                                                            placeholder="Upload File"
                                                             accept={docFileType}
                                                             templateUrl={
                                                                 props?.templateForm

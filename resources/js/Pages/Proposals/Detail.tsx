@@ -17,9 +17,7 @@ import {
     Modal,
     Row,
     Space,
-    Tag,
     Typography,
-    Collapse,
 } from "antd";
 import { ExclamationCircleFilled } from "@ant-design/icons";
 import { toCapitalCase } from "@/Utils/string";
@@ -164,7 +162,7 @@ const DetailPage = (props: TPropsProposalDetail) => {
     };
 
     const handleButtonEdit = () => {
-        return Inertia.replace(`${Route.UpdateProposal}/${data.id}`);
+        return Inertia.get(`${Route.UpdateProposal}/${data.id}`);
     };
 
     const handleDelete = () => {
@@ -341,7 +339,7 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                                                 <Button
                                                                     type="primary"
                                                                     onClick={() =>
-                                                                        Inertia.replace(
+                                                                        Inertia.get(
                                                                             data.url_type_tjsl,
                                                                         )
                                                                     }
@@ -361,7 +359,7 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                                                 <Button
                                                                     type="primary"
                                                                     onClick={() =>
-                                                                        Inertia.replace(
+                                                                        Inertia.get(
                                                                             data.url_type_smi_share,
                                                                         )
                                                                     }

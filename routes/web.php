@@ -140,25 +140,17 @@ Route::middleware('auth')->group(function () {
         // FSA
         Route::middleware('permission:' . PermissionConstant::PROSES_FSA)->get('/{proposal_id}/fsa-process', 'FsaController@process')->name('proposals.fsa.process');
         Route::middleware('permission:' . PermissionConstant::PROSES_FSA)->post('/{proposal_id}/fsa-process', 'FsaController@processSubmited');
-        Route::middleware('permission:' . PermissionConstant::UPLOAD_FSA_FINAL)->post('/{proposal_id}/fsa-final-upload/{id}', 'FsaController@finalUpload');
         Route::middleware('permission:' . PermissionConstant::DETAIL_FSA)->get('/{proposal_id}/fsa-detail/{id}', 'FsaController@show')->name('proposals.fsa.show');
-        Route::middleware('permission:' . PermissionConstant::DETAIL_FSA . '|' . PermissionConstant::KEPUTUSAN_FSA)->post('/{proposal_id}/fsa-approval/{id}', 'FsaController@approval');
         // SURVEY
         Route::middleware('permission:' . PermissionConstant::PROSES_SURVEY_LAPANGAN)->get('/{proposal_id}/survey-process', 'SurveyController@process')->name('proposals.survey.process');
         Route::middleware('permission:' . PermissionConstant::PROSES_SURVEY_LAPANGAN)->post('/{proposal_id}/survey-process', 'SurveyController@processSubmited');
-        Route::middleware('permission:' . PermissionConstant::UPLOAD_SURVEY_LAPANGAN_FINAL)->post('/{proposal_id}/survey-final-upload/{id}', 'SurveyController@finalUpload');
         Route::middleware('permission:' . PermissionConstant::DETAIL_SURVEY_LAPANGAN)->get('/{proposal_id}/survey-detail/{id}', 'SurveyController@show')->name('proposals.survey.show');
-        Route::middleware('permission:' . PermissionConstant::DETAIL_SURVEY_LAPANGAN . '|' . PermissionConstant::KEPUTUSAN_SURVEY_LAPANGAN)->post('/{proposal_id}/survey-approval/{id}', 'SurveyController@approval');
         // ASSESSMENT
         Route::middleware('permission:' . PermissionConstant::PROSES_ASSESSMENT)->get('/{proposal_id}/assessment-process', 'AssessmentController@process')->name('proposals.assessment.process');
         Route::middleware('permission:' . PermissionConstant::PROSES_ASSESSMENT)->post('/{proposal_id}/assessment-process', 'AssessmentController@processSubmited');
-        Route::middleware('permission:' . PermissionConstant::UPLOAD_ASSESSMENT_FINAL)->post('/{proposal_id}/assessment-final-upload/{id}', 'AssessmentController@finalUpload');
         Route::middleware('permission:' . PermissionConstant::EDIT_ASSESSMENT)->get('/{proposal_id}/assessment-update/{id}', 'AssessmentController@edit')->name('proposals.assessment.edit');
         Route::middleware('permission:' . PermissionConstant::EDIT_ASSESSMENT)->put('/{proposal_id}/assessment-update/{id}', 'AssessmentController@update');
         Route::middleware('permission:' . PermissionConstant::DETAIL_ASSESSMENT)->get('/{proposal_id}/assessment-detail/{id}', 'AssessmentController@show')->name('proposals.assessment.show');
-        Route::middleware('permission:' . PermissionConstant::DETAIL_ASSESSMENT . '|' . PermissionConstant::KEPUTUSAN_ASSESSMENT)->post('/{proposal_id}/assessment-approval/{id}', 'AssessmentController@approval');
-        Route::middleware('permission:' . PermissionConstant::DETAIL_ASSESSMENT . '|' . PermissionConstant::EDIT_ASSESSMENT)->get('/{proposal_id}/assessment-feedback/{id}', 'AssessmentController@feedback');
-        Route::middleware('permission:' . PermissionConstant::DETAIL_ASSESSMENT . '|' . PermissionConstant::EDIT_ASSESSMENT)->post('/{proposal_id}/assessment-feedback/{id}', 'AssessmentController@processFeedback');
     });
 
     Route::group(['prefix' => '/distribution-memos', 'namespace' => 'App\Http\Controllers\Proposal'], function () {

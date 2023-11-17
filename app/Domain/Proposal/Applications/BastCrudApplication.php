@@ -2,6 +2,7 @@
 
 namespace App\Domain\Proposal\Applications;
 
+use App\Domain\Proposal\Models\Bast;
 use App\Domain\Proposal\Models\Fpkk;
 use App\Domain\Proposal\Models\Proposal;
 use App\Domain\Proposal\Enums\ProposalType;
@@ -27,20 +28,29 @@ class BastCrudApplication
     }
 
     /**
-     * Create new data from attributes
+     * Create data from attributes with skip approval
      *
-     * @return void
+     * @param BastCreateRequest $request
+     * @param boolean $skipApproval
+     * @return Bast
      */
-    public function create(BastCreateRequest $request): void
+    public function create(BastCreateRequest $request, bool $skipApproval = false): Bast
     {
-        $this->bastService->createWithAttachment(
-            [
-                'bast_number' => $request->bast_number,
-                'company_name' => $request->company_name,
-                'secondary_party' => $request->secondary_party,
-                'status' => $request->status,
-                'proposal_id' => $request->proposal_id,
-            ],
+        $attributes = $request->only('bast_number', 'company_name', 'secondary_party', 'status', 'proposal_id');
+        $attachments = [
+            'upload_file' => $request->attachment,
+            'rab' => $request->rab,
+            'receipt' => $request->receipt,
+            'account' => $request->accountBook,
+            'invoice' => $request->invoice,
+        ];
+
+        if ($skipApproval) {
+            return $this->bastService->createWithSkipApproval($attributes, $attachments);
+        }
+
+        return $this->bastService->createWithAttachment(
+            $attributes,
             ['upload_file' => $request->attachment]
         );
     }
@@ -63,17 +73,28 @@ class BastCrudApplication
      * @param array $attributeValues
      * @return void
      */
-    public function update(int $id, BastUpdateRequest $request): void
+    public function update(int $id, BastUpdateRequest $request, bool $skipApproval = false): void
     {
+        $attributes = $request->only('bast_number', 'company_name', 'secondary_party', 'status', 'proposal_id');
+        $attachments = [
+            'upload_file' => $request->attachment,
+            'rab' => $request->rab,
+            'receipt' => $request->receipt,
+            'account' => $request->accountBook,
+            'invoice' => $request->invoice,
+        ];
+
+        if ($skipApproval) {
+            $this->bastService->updateWithSkipApproval(
+                $this->find($id),
+                $attributes,
+                $attachments
+            );
+        }
+
         $this->bastService->updateWithAttachment(
             $this->find($id),
-            [
-                'bast_number' => $request->bast_number,
-                'company_name' => $request->company_name,
-                'secondary_party' => $request->secondary_party,
-                'status' => $request->status,
-                'proposal_id' => $request->proposal_id,
-            ],
+            $attributes,
             ['upload_file' => $request->attachment],
             $request->status
         );
