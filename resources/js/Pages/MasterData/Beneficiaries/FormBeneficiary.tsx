@@ -35,6 +35,11 @@ const FormBeneficiary = (props: TPropsBeneficiary): JSX.Element => {
     const { data, isUpdate = false } = props;
     const { isLoading, setIsLoading } = useLoading();
 
+    const queryParams = new URLSearchParams(window.location.search);
+    const getPKSId = queryParams.get("pks_id");
+
+    console.log(getPKSId);
+
     const { handleSubmit, control, setError } = useForm<TFormBeneficiary>({
         mode: "onChange",
         resolver: yupResolver(schema),

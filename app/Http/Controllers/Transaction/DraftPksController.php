@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Transaction;
 
 use App\Domain\ActivityLog\Services\PksLogService;
 use App\Domain\MasterData\Enums\TemplateFormNameType;
+use App\Domain\MasterData\Services\BeneficiaryService;
 use App\Domain\Proposal\Applications\ProposalCrudApplication;
 use App\Domain\Transaction\Applications\DraftPksCrudApplication;
 use App\Domain\Transaction\Applications\DraftPksIndexApplication;
@@ -31,6 +32,7 @@ class DraftPksController extends Controller
         private readonly DraftPksCrudApplication  $draftPksCrudApplication,
         private readonly ProposalCrudApplication  $proposalCrudApplication,
         private readonly PksLogService            $pksLogService,
+        private readonly BeneficiaryService       $beneficiaryService
     ) {
     }
 
@@ -135,10 +137,9 @@ class DraftPksController extends Controller
         return ApplicationLayer::responseSuccess("/draft-pks/{$draftPks->id}", 'Draft PKS berhasil dibuat');
     }
 
-    public function autosave(FormAutosaveRequest $request): RedirectResponse|Redirector {
+    public function autosave(FormAutosaveRequest $request): JsonResponse {
         $data = $this->draftPksCrudApplication->createOrUpdate($request->validated());
-
-        return ApplicationLayer::responseSuccess("/draft-pks/create/{$data->id}", 'Autosave Draft PKS berhasil dibuat');
+        return ApplicationLayer::responseJsonSuccess((new DetailResource($data))->toArray($request));
     }
 
     public function createAutosave(DataTableRequest $request, $id): Response
@@ -191,11 +192,22 @@ class DraftPksController extends Controller
         return ApplicationLayer::responseSuccess("/draft-pks", 'Draft PKS berhasil dihapus');
     }
 
-    public function addDocument(DataTableRequest $request): Response
+    /**
+     * Render form add document
+     *
+     * @param integer $id
+     * @return Response
+     */
+    public function addDocument($id): Response
     {
-        return Inertia::render('MasterData/Beneficiaries/Index', [
-            'data' => $this->beneficiaryIndexApplication->fetch($request),
-            'company_name_options' => $this->beneficiaryIndexApplication->companyNameOptions(),
-        ]);
+        $id = (int) $id;
+        $this->beneficiaryService->findById($id);
+
+        $props = [
+            'supportDocument' => $this->beneficiaryService->getUnselectedSupportDocument($id),
+            'beneficiaryId' => $id
+        ];
+
+        return Inertia::render('MasterData/Beneficiaries/Documents/FormBeneficiaryDocument', $props);
     }
 }
