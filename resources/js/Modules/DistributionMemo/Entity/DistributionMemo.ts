@@ -65,12 +65,12 @@ export type TDistributionMemoCreateProps = {
 
 export type TDistributionMemoUpdateProps = {
     proposalMemo: IPaginateResponse<TProposalMemo>;
+    proposalMemoExists?: IPaginateResponse<TProposalMemo>;
     choosenProposal: string[];
     memo: {
         data: TDataMemo;
     };
-    // TODO change data type
-    error: any;
+    templateForm?: string;
 };
 
 export type TProposalRecap = {
