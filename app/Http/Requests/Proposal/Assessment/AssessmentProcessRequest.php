@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Proposal\Assessment;
 
+use App\Domain\Approval\Enums\ApprovalState;
 use App\Domain\Proposal\Enums\HandoverType;
 use App\Domain\Proposal\Enums\ProposalStatus;
 use Illuminate\Foundation\Http\FormRequest;
@@ -27,10 +28,12 @@ class AssessmentProcessRequest extends FormRequest
     {
         return [
             'handover_type' => ['required'],
-            'handover_method' => ['nullable'],
             'stage_percentage' => ['required_if:handover_type,=,' . HandoverType::TERMIN],
             'upload_file' => ['required'],
             'approved_budget' => ['required'],
+            'approve' => ['required', 'string'],
+            'with_rejected_document' => ['boolean'],
+            'rejected_number' => ['required_if:with_rejected_document,1'],
         ];
     }
 
@@ -43,10 +46,12 @@ class AssessmentProcessRequest extends FormRequest
     {
         return [
             'handover_type' => 'Tipe Penyerahan',
-            'handover_method' => 'Metode Serah Terima',
             'stage_percentage' => 'Prosentase Tahapan',
             'upload_file' => 'Final File Assessment',
             'approved_budget' => 'Anggaran yang di setujui',
+            'approve' => 'Kesimpulan Proses',
+            'with_rejected_document' => 'Surat Penolakan',
+            'rejected_number' => 'Nomor Surat Penolakan',
         ];
     }
 
@@ -57,9 +62,15 @@ class AssessmentProcessRequest extends FormRequest
      */
     protected function passedValidation(): void
     {
+        if ($this->approve === ApprovalState::APPROVED) {
+            $status = ProposalStatus::DONE;
+        } else {
+            $status = ProposalStatus::REJECTED;
+        }
+
         $this->merge([
             'proposal_id' => (int)$this->proposal_id,
-            'status' => $this->is_draft ? ProposalStatus::DRAFT : ProposalStatus::DONE
+            'status' => $status
         ]);
     }
 
@@ -75,6 +86,7 @@ class AssessmentProcessRequest extends FormRequest
             [
                 'proposal_id' => $this->input('proposal_id'),
                 'status' => $this->input('status'),
+                'with_rejected_document' => $this->boolean('with_rejected_document'),
             ]
         );
     }

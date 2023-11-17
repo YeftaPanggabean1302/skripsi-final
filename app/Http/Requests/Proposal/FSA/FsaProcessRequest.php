@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Proposal\FSA;
 
+use App\Domain\Approval\Enums\ApprovalState;
 use App\Domain\Proposal\Enums\ProposalStatus;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -27,6 +28,9 @@ class FsaProcessRequest extends FormRequest
         return [
             'condition' => ['required'],
             'upload_file' => ['required'],
+            'approve' => ['required', 'string'],
+            'with_rejected_document' => ['boolean'],
+            'rejected_number' => ['required_if:with_rejected_document,1'],
         ];
     }
 
@@ -40,6 +44,9 @@ class FsaProcessRequest extends FormRequest
         return [
             'condition' => 'Tahapan',
             'upload_file' => 'Final File FSA',
+            'approve' => 'Kesimpulan Proses',
+            'with_rejected_document' => 'Surat Penolakan',
+            'rejected_number' => 'Nomor Surat Penolakan',
         ];
     }
 
@@ -50,9 +57,17 @@ class FsaProcessRequest extends FormRequest
      */
     protected function passedValidation(): void
     {
+        if ($this->is_draft) {
+            $status = ProposalStatus::DRAFT;
+        } else if ($this->approve === ApprovalState::APPROVED) {
+            $status = ProposalStatus::DONE;
+        } else {
+            $status = ProposalStatus::REJECTED;
+        }
+
         $this->merge([
             'proposal_id' => (int)$this->proposal_id,
-            'status' => $this->is_draft ? ProposalStatus::DRAFT : ProposalStatus::DONE,
+            'status' => $status,
         ]);
     }
 
@@ -68,6 +83,7 @@ class FsaProcessRequest extends FormRequest
             [
                 'proposal_id' => $this->input('proposal_id'),
                 'status' => $this->input('status'),
+                'with_rejected_document' => $this->boolean('with_rejected_document'),
             ]
         );
     }

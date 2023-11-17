@@ -34,22 +34,14 @@ class SurveyApplication
      * Create new data from request
      *
      * @param array $attributes
-     * @param bool $skipApproval
      * @return Survey
      * @throws \Throwable
      */
-    public function create(array $attributes, bool $skipApproval = false): Survey
+    public function create(array $attributes): Survey
     {
         $attributes = collect($attributes);
 
-        if ($skipApproval) {
-            return $this->surveyService->createWithSkipApproval(
-                $attributes->except('upload_file')->toArray(),
-                $attributes->only('upload_file')->toArray(),
-            );
-        }
-
-        return $this->surveyService->createWithAttachment(
+        return $this->surveyService->createWithSkipApproval(
             $attributes->except('upload_file')->toArray(),
             $attributes->only('upload_file')->toArray(),
         );

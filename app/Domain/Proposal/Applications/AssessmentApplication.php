@@ -33,26 +33,17 @@ class AssessmentApplication
     }
 
     /**
-     * Create new data from request with condition skip approval true or false
+     * Create new data from request
      *
      * @param array $attributes
-     * @param bool $skipApproval
      * @return Assessment
      * @throws \Throwable
      */
-    public function create(array $attributes, bool $skipApproval = false): Assessment
+    public function create(array $attributes): Assessment
     {
         $attributes = collect($attributes);
 
-        if ($skipApproval)  {
-            return $this->assessmentService->createWithSkipApproval(
-                $attributes->except('upload_file', 'approved_budget')->toArray(),
-                $attributes->only('approved_budget')->toArray(),
-                $attributes->only('upload_file')->toArray(),
-            );
-        }
-
-        return $this->assessmentService->createWithAttachment(
+        return $this->assessmentService->createWithSkipApproval(
             $attributes->except('upload_file', 'approved_budget')->toArray(),
             $attributes->only('approved_budget')->toArray(),
             $attributes->only('upload_file')->toArray(),
