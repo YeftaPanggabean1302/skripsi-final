@@ -2,6 +2,7 @@
 
 namespace App\Domain\MasterData\Services;
 
+use App\Domain\MasterData\Enums\SupportDocumentModuleEnum;
 use App\Shareds\BaseService;
 use Illuminate\Support\Facades\DB;
 use App\Domain\MasterData\Models\BeneficiaryDocument;
@@ -19,7 +20,9 @@ class BeneficiaryDocumentService extends BaseService
         'attachments',
     ];
 
-    public function __construct(private BeneficiaryDocument $beneficiaryDocument)
+    public function __construct(
+        private BeneficiaryDocument $beneficiaryDocument
+    )
     {
         parent::__construct($beneficiaryDocument);
     }

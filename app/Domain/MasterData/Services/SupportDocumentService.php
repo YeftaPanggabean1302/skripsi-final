@@ -2,6 +2,7 @@
 
 namespace App\Domain\MasterData\Services;
 
+use App\Domain\MasterData\Enums\SupportDocumentTypeEnum;
 use App\Domain\MasterData\Models\SupportDocument;
 use App\Shareds\BaseService;
 
@@ -19,8 +20,15 @@ class SupportDocumentService extends BaseService
         parent::__construct($SupportDocument);
     }
 
-    public function firstOrCreateByName(string $name): SupportDocument
+    public function firstOrCreateByNameAndModule(string $name, string $module): SupportDocument
     {
-        return $this->model->firstOrCreate(['name' => $name]);
+        $documentTypes = SupportDocumentTypeEnum::getValues();
+
+        return $this->model->firstOrCreate([
+            'name' => $name,
+            'module' => $module,
+            'document_types' => implode(',', $documentTypes),
+            'is_active' => true,
+        ]);
     }
 }

@@ -27,8 +27,8 @@ class EditResource extends JsonResource
         return [
             'id' => $this->id,
             'pks_number' => $this->pks_number,
-            'proposal_value' => $this->proposal?->id,
-            'proposal_label' => $this->proposal?->proposal_number . ' - ' . $this->proposal?->title,
+            'proposal_value' => $this->proposal?->id ?? null,
+            'proposal_label' => $this->proposal?->proposal_number ? $this->proposal?->proposal_number . ' - ' . $this->proposal?->title : null,
             'beneficiary_company_name' => $this->proposal?->beneficiary?->company_name ?? '-',
             'description' => $this->description,
             'status' => $this->status,
