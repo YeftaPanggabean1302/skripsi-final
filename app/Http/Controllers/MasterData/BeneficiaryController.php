@@ -56,14 +56,14 @@ class BeneficiaryController extends Controller
      * @param int $id
      * @return Response
      */
-    public function createDocument($id): Response
+    public function createDocument(DataTableRequest $request, $id): Response
     {
         $id = (int) $id;
         $this->beneficiaryService->findById($id);
 
         $props = [
             'supportDocument' => $this->beneficiaryService->getUnselectedSupportDocument($id),
-            'beneficiaryId' => $id
+            'beneficiaryId' => $id,
         ];
 
         return Inertia::render('MasterData/Beneficiaries/Documents/FormBeneficiaryDocument', $props);
