@@ -34,7 +34,6 @@ type TPropsBeneficiaryDocument = {
 
 const FormBeneficiary = (props: TPropsBeneficiaryDocument): JSX.Element => {
     const { supportDocument, beneficiaryId } = props;
-    const [idPks, setIdPks] = useState(0);
     const params = new URLSearchParams(window.location.search);
     const { isLoading, setIsLoading } = useLoading();
     const [choosenDocument, setChoosenDocument] =
