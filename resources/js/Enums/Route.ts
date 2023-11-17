@@ -110,6 +110,7 @@ export const Route = {
     DraftPKS: "/draft-pks",
     CreateDraftPKS: "/draft-pks/create",
     UpdateDraftPKS: "/draft-pks/update",
+    DocumentDraftPKS: "/draft-pks/beneficiaries",
 
     Reminder: "/reminders",
     CreateReminder: "/reminders/create",

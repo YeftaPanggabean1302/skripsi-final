@@ -190,4 +190,12 @@ class DraftPksController extends Controller
 
         return ApplicationLayer::responseSuccess("/draft-pks", 'Draft PKS berhasil dihapus');
     }
+
+    public function addDocument(DataTableRequest $request): Response
+    {
+        return Inertia::render('MasterData/Beneficiaries/Index', [
+            'data' => $this->beneficiaryIndexApplication->fetch($request),
+            'company_name_options' => $this->beneficiaryIndexApplication->companyNameOptions(),
+        ]);
+    }
 }
