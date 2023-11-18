@@ -10,12 +10,18 @@ interface IDistributionMemoProposalListProps
     proposalMemo: IPaginateResponse<TProposalMemo>;
     showTitle?: boolean;
     onChange?: (selectedRows: TDataProposal[]) => void;
+    valueExists?: number[] | string[];
 }
 
 const DistributionMemoProposalListInput = (
     props: IDistributionMemoProposalListProps,
 ) => {
-    const { proposalMemo, onChange } = props;
+    const { proposalMemo, onChange, valueExists } = props;
+
+    const [valueExistsArray, setValueExistsArray] = React.useState<number[]>(
+        valueExists as number[],
+    );
+
     return (
         <DistributionMemoProposalList
             proposalMemo={proposalMemo}
@@ -26,11 +32,13 @@ const DistributionMemoProposalListInput = (
                     selectedRowKeys: React.Key[],
                     selectedRows: TDataProposal[],
                 ) => {
+                    setValueExistsArray(selectedRowKeys as number[]);
                     onChange(selectedRows);
                 },
                 getCheckboxProps: (record: TDataProposal) => ({
                     name: record.title,
                 }),
+                selectedRowKeys: valueExistsArray,
             }}
         />
     );

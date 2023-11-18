@@ -67,11 +67,11 @@ class ProposalDistributionMemoCrudApplication
         };
 
         foreach ($selectedProposalMemoIds as $item) {
-            if(!in_array($item, $selectedProposalMemoIds)) {
+            if(!in_array($item, $proposalMemoIds)) {
                 $this->proposalMemoService->createMultiProposal([
                     'distribution_memo_id' => $id,
                     'proposal_id' => $item,
-                    'budget_realization' => $proposalArray['total_budget']
+                    'budget_realization' => collect($proposalArray)->where('id', $item)->first()['total_budget']
                 ]);
                 Proposal::where('id', $item)->update([
                     'is_assigned_to_memo' => true,
