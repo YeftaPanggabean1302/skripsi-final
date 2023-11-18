@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Proposal;
 
+use App\Domain\Proposal\Enums\ProposalPhaseType;
 use App\Domain\Proposal\Enums\ProposalType;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -75,7 +76,7 @@ class ProposalUpdateRequest extends FormRequest
         return array_merge(
             parent::validated(),
             [
-                'phase' => $phase,
+                'phase' => $this->get('is_draft') ? $phase : ProposalPhaseType::DONE,
                 'is_draft' => $this->get('is_draft') ?? false,
                 'need_a_survey' => $this->input('type') === ProposalType::TJSL
                     ? $this->input('need_a_survey') ?? false

@@ -87,7 +87,7 @@ class ProposalController extends Controller
     {
         $proposal = $this->proposalCrudApplication->find((int) $id);
 
-        if (!$proposal->is_draft) {
+        if (!$proposal->is_draft && !$proposal->phase === ProposalPhaseType::DONE) {
             abort(404);
         }
 

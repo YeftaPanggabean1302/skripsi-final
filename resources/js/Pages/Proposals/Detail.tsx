@@ -374,7 +374,9 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                                             )}
                                                     </>
                                                 )}
-                                            {data.is_draft &&
+                                            {(data.is_draft ||
+                                                data.phase ===
+                                                    EProposalPhaseType.DONE) &&
                                                 checkPermission(
                                                     permissions,
                                                     Permission.editProposal,
