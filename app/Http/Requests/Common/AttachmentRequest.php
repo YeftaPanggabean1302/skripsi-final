@@ -25,7 +25,7 @@ class AttachmentRequest extends FormRequest
     {
         return [
             'module' => ['required'],
-            'upload_file' => ['required', 'mimes:png,jpg,doc,docx,pdf,xls,xlsx'],
+            'upload_file' => ['required', 'mimes:png,jpg,doc,docx,pdf,xls,xlsx,zip'],
             'prefix' => ['nullable'],
             'version' => ['nullable', 'integer'],
         ];
