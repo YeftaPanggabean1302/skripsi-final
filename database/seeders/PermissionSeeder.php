@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Domain\IAM\Models\Permission;
+use App\Domain\IAM\Models\RolePermission;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
 
@@ -35,5 +36,17 @@ class PermissionSeeder extends Seeder
                 ], $item);
             });
         }
+
+        // Get Permission not exist in csv
+        $permissions = Permission::whereNotIn('key', $collections->pluck('key'))->get();
+        $rolePermissions = RolePermission::whereIn('permission_id', $permissions->pluck('id'))->get();
+
+        // Delete permission and role permission
+        $rolePermissions->each(function ($rolePermission) {
+            $rolePermission->delete();
+        });
+        $permissions->each(function ($permission) {
+            $permission->delete();
+        });
     }
 }

@@ -4,7 +4,14 @@ use App\Domain\IAM\Constants\PermissionConstant;
 
 return [
     'DASHBOARD' => [
-        PermissionConstant::DASHBOARD,
+        PermissionConstant::DASHBOARD_JUMLAH_PROPOSAL,
+        PermissionConstant::DASHBOARD_JUMLAH_REALISASI_PROGRAM,
+        PermissionConstant::DASHBOARD_PRESENTASE_REALISASI_ANGGARAN,
+        PermissionConstant::DASHBOARD_REKAP_PROGRES_PROGRAM,
+        PermissionConstant::DASHBOARD_ANGGARAN,
+        PermissionConstant::DASHBOARD_PROGRAM_BERDASARKAN_STAKEHOLDER,
+        PermissionConstant::DASHBOARD_ANGGARAN_PER_WILAYAH,
+        PermissionConstant::DASHBOARD_SEBARAN_WILAYAH_BANTUAN,
         PermissionConstant::DOWNLOAD_CHART_GRAPHIC,
         PermissionConstant::PENGATURAN_TAMPILAN_DASHBOARD,
     ],

@@ -2,6 +2,7 @@ import ButtonFilter from "@/Components/Button/ButtonFilter";
 import InputDateWrapper from "@/Components/Container/InputDateContainer";
 import DropdownInput from "@/Components/Form/Inputs/DropdownInput";
 import FilterIcon from "@/Components/Icon/FilterIcon";
+import { Permission } from "@/Enums/Permission";
 import Icon, { DownOutlined } from "@ant-design/icons";
 import { Inertia } from "@inertiajs/inertia";
 import {
@@ -19,7 +20,9 @@ import {
 import moment from "moment";
 import React, { useState } from "react";
 
-const FilterForm = () => {
+const FilterForm = (props: { permissions: string[] }) => {
+    const { permissions } = props;
+
     const [form] = Form.useForm();
 
     const [open, setOpen] = useState(false);
@@ -181,48 +184,83 @@ const FilterForm = () => {
                                                 gutter={[0, 4]}
                                                 style={{ width: "300px" }}
                                             >
-                                                <Col span={24}>
-                                                    <Checkbox value="total_proposal">
-                                                        Jumlah Proposal
-                                                    </Checkbox>
-                                                </Col>
-                                                <Col span={24}>
-                                                    <Checkbox value="total_program_realization">
-                                                        Jumlah Realisasi Program
-                                                    </Checkbox>
-                                                </Col>
-                                                <Col span={24}>
-                                                    <Checkbox value="budget_realization_percentage">
-                                                        Presentase Realisasi
-                                                        Anggaran
-                                                    </Checkbox>
-                                                </Col>
-                                                <Col span={24}>
-                                                    <Checkbox value="proposal_progress_percentages">
-                                                        Rekap Progres Program
-                                                    </Checkbox>
-                                                </Col>
-                                                <Col span={24}>
-                                                    <Checkbox value="commitment_budget">
-                                                        Anggaran
-                                                    </Checkbox>
-                                                </Col>
-                                                <Col span={24}>
-                                                    <Checkbox value="paid_proposal_by_stakeholder">
-                                                        Program Berdasarkan
-                                                        Stakeholder
-                                                    </Checkbox>
-                                                </Col>
-                                                <Col span={24}>
-                                                    <Checkbox value="paid_proposal_by_region">
-                                                        Anggaran Per Wilayah
-                                                    </Checkbox>
-                                                </Col>
-                                                <Col span={24}>
-                                                    <Checkbox value="distribution_memo_commitment_percentage">
-                                                        Sebaran Wilayah Bantuan
-                                                    </Checkbox>
-                                                </Col>
+                                                {permissions.includes(
+                                                    Permission.dashboardJumlahProposal,
+                                                ) && (
+                                                    <Col span={24}>
+                                                        <Checkbox value="total_proposal">
+                                                            Jumlah Proposal
+                                                        </Checkbox>
+                                                    </Col>
+                                                )}
+                                                {permissions.includes(
+                                                    Permission.dashboardJumlahRealisasiProgram,
+                                                ) && (
+                                                    <Col span={24}>
+                                                        <Checkbox value="total_program_realization">
+                                                            Jumlah Realisasi
+                                                            Program
+                                                        </Checkbox>
+                                                    </Col>
+                                                )}
+                                                {permissions.includes(
+                                                    Permission.dashboardPresentaseRealisasiAnggaran,
+                                                ) && (
+                                                    <Col span={24}>
+                                                        <Checkbox value="budget_realization_percentage">
+                                                            Presentase Realisasi
+                                                            Anggaran
+                                                        </Checkbox>
+                                                    </Col>
+                                                )}
+                                                {permissions.includes(
+                                                    Permission.dashboardRekapProgresProgram,
+                                                ) && (
+                                                    <Col span={24}>
+                                                        <Checkbox value="proposal_progress_percentages">
+                                                            Rekap Progres
+                                                            Program
+                                                        </Checkbox>
+                                                    </Col>
+                                                )}
+                                                {permissions.includes(
+                                                    Permission.dashboardAnggaran,
+                                                ) && (
+                                                    <Col span={24}>
+                                                        <Checkbox value="commitment_budget">
+                                                            Anggaran
+                                                        </Checkbox>
+                                                    </Col>
+                                                )}
+                                                {permissions.includes(
+                                                    Permission.dashboardProgramBerdasarkanStakeholder,
+                                                ) && (
+                                                    <Col span={24}>
+                                                        <Checkbox value="paid_proposal_by_stakeholder">
+                                                            Program Berdasarkan
+                                                            Stakeholder
+                                                        </Checkbox>
+                                                    </Col>
+                                                )}
+                                                {permissions.includes(
+                                                    Permission.dashboardAnggaranPerWilayah,
+                                                ) && (
+                                                    <Col span={24}>
+                                                        <Checkbox value="paid_proposal_by_region">
+                                                            Anggaran Per Wilayah
+                                                        </Checkbox>
+                                                    </Col>
+                                                )}
+                                                {permissions.includes(
+                                                    Permission.dashboardSebaranWilayahBantuan,
+                                                ) && (
+                                                    <Col span={24}>
+                                                        <Checkbox value="distribution_memo_commitment_percentage">
+                                                            Sebaran Wilayah
+                                                            Bantuan
+                                                        </Checkbox>
+                                                    </Col>
+                                                )}
                                             </Row>
                                         </Checkbox.Group>
                                     </Form.Item>
@@ -348,46 +386,80 @@ const FilterForm = () => {
                                         gutter={[0, 4]}
                                         style={{ width: "300px" }}
                                     >
-                                        <Col span={24}>
-                                            <Checkbox value="total_proposal">
-                                                Jumlah Proposal
-                                            </Checkbox>
-                                        </Col>
-                                        <Col span={24}>
-                                            <Checkbox value="total_program_realization">
-                                                Jumlah Realisasi Program
-                                            </Checkbox>
-                                        </Col>
-                                        <Col span={24}>
-                                            <Checkbox value="budget_realization_percentage">
-                                                Presentase Realisasi Anggaran
-                                            </Checkbox>
-                                        </Col>
-                                        <Col span={24}>
-                                            <Checkbox value="proposal_progress_percentages">
-                                                Rekap Progres Program
-                                            </Checkbox>
-                                        </Col>
-                                        <Col span={24}>
-                                            <Checkbox value="commitment_budget">
-                                                Anggaran
-                                            </Checkbox>
-                                        </Col>
-                                        <Col span={24}>
-                                            <Checkbox value="paid_proposal_by_stakeholder">
-                                                Program Berdasarkan Stakeholder
-                                            </Checkbox>
-                                        </Col>
-                                        <Col span={24}>
-                                            <Checkbox value="paid_proposal_by_region">
-                                                Anggaran Per Wilayah
-                                            </Checkbox>
-                                        </Col>
-                                        <Col span={24}>
-                                            <Checkbox value="distribution_memo_commitment_percentage">
-                                                Sebaran Wilayah Bantuan
-                                            </Checkbox>
-                                        </Col>
+                                        {permissions.includes(
+                                            Permission.dashboardJumlahProposal,
+                                        ) && (
+                                            <Col span={24}>
+                                                <Checkbox value="total_proposal">
+                                                    Jumlah Proposal
+                                                </Checkbox>
+                                            </Col>
+                                        )}
+                                        {permissions.includes(
+                                            Permission.dashboardJumlahRealisasiProgram,
+                                        ) && (
+                                            <Col span={24}>
+                                                <Checkbox value="total_program_realization">
+                                                    Jumlah Realisasi Program
+                                                </Checkbox>
+                                            </Col>
+                                        )}
+                                        {permissions.includes(
+                                            Permission.dashboardPresentaseRealisasiAnggaran,
+                                        ) && (
+                                            <Col span={24}>
+                                                <Checkbox value="budget_realization_percentage">
+                                                    Presentase Realisasi
+                                                    Anggaran
+                                                </Checkbox>
+                                            </Col>
+                                        )}
+                                        {permissions.includes(
+                                            Permission.dashboardRekapProgresProgram,
+                                        ) && (
+                                            <Col span={24}>
+                                                <Checkbox value="proposal_progress_percentages">
+                                                    Rekap Progres Program
+                                                </Checkbox>
+                                            </Col>
+                                        )}
+                                        {permissions.includes(
+                                            Permission.dashboardAnggaran,
+                                        ) && (
+                                            <Col span={24}>
+                                                <Checkbox value="commitment_budget">
+                                                    Anggaran
+                                                </Checkbox>
+                                            </Col>
+                                        )}
+                                        {permissions.includes(
+                                            Permission.dashboardProgramBerdasarkanStakeholder,
+                                        ) && (
+                                            <Col span={24}>
+                                                <Checkbox value="paid_proposal_by_stakeholder">
+                                                    Program Berdasarkan
+                                                    Stakeholder
+                                                </Checkbox>
+                                            </Col>
+                                        )}
+                                        {permissions.includes(
+                                            Permission.dashboardAnggaranPerWilayah,
+                                        ) && (
+                                            <Col span={24}>
+                                                <Checkbox value="paid_proposal_by_region">
+                                                    Anggaran Per Wilayah
+                                                </Checkbox>
+                                            </Col>
+                                        )}
+                                        {permissions.includes(
+                                            Permission.dashboardSebaranWilayahBantuan,
+                                        ) && (
+                                            <Col span={24}>
+                                                <Checkbox value="distribution_memo_commitment_percentage">
+                                                    Sebaran Wilayah Bantuan
+                                                </Checkbox>
+                                            </Col>
+                                        )}
                                     </Row>
                                 </Checkbox.Group>
                             </Form.Item>

@@ -5,7 +5,14 @@ namespace App\Domain\IAM\Constants;
 class PermissionConstant
 {
     // DASHBOARD
-    const DASHBOARD = 'dashboard';
+    const DASHBOARD_JUMLAH_PROPOSAL = 'dashboard-jumlah-proposal';
+    const DASHBOARD_JUMLAH_REALISASI_PROGRAM = 'dashboard-jumlah-realisasi-program';
+    const DASHBOARD_PRESENTASE_REALISASI_ANGGARAN = 'dashboard-presentase-realisasi-anggaran';
+    const DASHBOARD_REKAP_PROGRES_PROGRAM = 'dashboard-rekap-progres-program';
+    const DASHBOARD_ANGGARAN = 'dashboard-anggaran';
+    const DASHBOARD_PROGRAM_BERDASARKAN_STAKEHOLDER = 'dashboard-program-berdasarkan-stakeholder';
+    const DASHBOARD_ANGGARAN_PER_WILAYAH = 'dashboard-anggaran-per-wilayah';
+    const DASHBOARD_SEBARAN_WILAYAH_BANTUAN = 'dashboard-sebaran-wilayah-bantuan';
     const DOWNLOAD_CHART_GRAPHIC = 'download-chart-graphic';
     const PENGATURAN_TAMPILAN_DASHBOARD = 'pengaturan-tampilan-dashboard';
 

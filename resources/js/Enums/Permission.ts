@@ -1,7 +1,14 @@
 // This file should always be the same with app/Domain/IAM/Constants/PermissionConstant.php
 export enum Permission {
     // DASHBOARD
-    dashboard = "dashboard",
+    dashboardJumlahProposal = 'dashboard-jumlah-proposal',
+    dashboardJumlahRealisasiProgram = 'dashboard-jumlah-realisasi-program',
+    dashboardPresentaseRealisasiAnggaran = 'dashboard-presentase-realisasi-anggaran',
+    dashboardRekapProgresProgram = 'dashboard-rekap-progres-program',
+    dashboardAnggaran = 'dashboard-anggaran',
+    dashboardProgramBerdasarkanStakeholder = 'dashboard-program-berdasarkan-stakeholder',
+    dashboardAnggaranPerWilayah = 'dashboard-anggaran-per-wilayah',
+    dashboardSebaranWilayahBantuan = 'dashboard-sebaran-wilayah-bantuan',
     downloadChartGraphic = "download-chart-graphic",
     pengaturanTampilanDashboard = "pengaturan-tampilan-dashboard",
 
