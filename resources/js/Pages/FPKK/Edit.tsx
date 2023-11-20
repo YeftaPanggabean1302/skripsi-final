@@ -200,6 +200,7 @@ const EditPage = (props: IFPKKEditProps) => {
                                     defaultActiveFirstOption={false}
                                     filterOption={false}
                                     placeholder="Pilih"
+                                    disabled={data.data.status === "Done"}
                                 />
                             </Form.Item>
                             {selectedProposal && (
@@ -315,9 +316,14 @@ const EditPage = (props: IFPKKEditProps) => {
 
                             <Row justify="start">
                                 <Space>
-                                    <Button type="ghost" onClick={handleDraft}>
-                                        Draft
-                                    </Button>
+                                    {data.data.status === "Draft" && (
+                                        <Button
+                                            type="ghost"
+                                            onClick={handleDraft}
+                                        >
+                                            Draft
+                                        </Button>
+                                    )}
                                     <Button type="primary" htmlType="submit">
                                         Kirim
                                     </Button>
