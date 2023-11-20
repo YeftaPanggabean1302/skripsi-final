@@ -68,12 +68,9 @@ class SurveyApplication
      */
     public function update(int $id, array $attributes): void
     {
-        $attributes = collect($attributes);
-
         $this->surveyService->updateWithAttachment(
             $this->find($id),
-            $attributes->except('upload_file')->toArray(),
-            $attributes->only('upload_file')->toArray(),
+            $attributes,
         );
     }
 }

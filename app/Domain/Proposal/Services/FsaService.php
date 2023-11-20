@@ -37,23 +37,16 @@ class FsaService extends BaseService
      * Update data with attachment
      *
      * @param Fsa $fsa
-     * @param array $attrFsa
      * @param array $attrAttchment
      * @return void
      * @throws \Throwable
      */
-    public function updateWithAttachment(Fsa $fsa, array $attrFsa, array $attrAttchment): void
+    public function updateWithAttachment(Fsa $fsa, array $attrAttchment): void
     {
-        DB::transaction(function () use ($fsa, $attrFsa, $attrAttchment) {
-            if ($fsa->proposal->is_draft) {
-                $fsa->update($attrFsa);
-                activityLogCustom($fsa->status === ProposalStatus::DRAFT, $fsa->proposal, 'Proses FSA berhasil diperbaharui dengan status draft', 'updated');
-            } else {
-                activityLogCustom($fsa->status === ProposalStatus::DONE, $fsa->proposal, 'Proses FSA berhasil diperbaharui', 'updated');
-            }
-
+        DB::transaction(function () use ($fsa, $attrAttchment) {
             if (!empty($attrAttchment['upload_file'])) {
                 $fsa->attachments()->create($attrAttchment);
+                activityLogCustom($fsa->status === ProposalStatus::DONE, $fsa->proposal, 'Proses FSA berhasil diperbaharui', 'updated');
             }
         });
     }

@@ -227,6 +227,10 @@ const Edit = (props: TPropsCreatePage) => {
                 <MainContent
                     breadcrumbs={[
                         { label: "Daftar Proposal", href: Route.Proposals },
+                        {
+                            label: "Detail Proposal",
+                            href: `${Route.Proposals}/${data.id}`,
+                        },
                         { label: "Edit Proposal", href: null },
                     ]}
                 >

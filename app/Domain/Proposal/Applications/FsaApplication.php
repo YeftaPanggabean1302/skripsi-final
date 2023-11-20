@@ -68,12 +68,9 @@ class FsaApplication
      */
     public function update(int $id, array $attributes): void
     {
-        $attributes = collect($attributes);
-
         $this->fsaService->updateWithAttachment(
             $this->find($id),
-            $attributes->except('upload_file')->toArray(),
-            $attributes->only('upload_file')->toArray(),
+            $attributes,
         );
     }
 }

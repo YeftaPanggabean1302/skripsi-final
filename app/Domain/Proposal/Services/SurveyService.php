@@ -37,23 +37,16 @@ class SurveyService extends BaseService
      * Update data with attachment
      *
      * @param Survey $survey
-     * @param array $attrSurveys
      * @param array $attrAttchment
      * @return void
      * @throws \Throwable
      */
-    public function updateWithAttachment(Survey $survey, array $attrSurveys, array $attrAttchment): void
+    public function updateWithAttachment(Survey $survey, array $attrAttchment): void
     {
-        DB::transaction(function () use ($survey, $attrSurveys, $attrAttchment) {
-            if ($survey->proposal->is_draft) {
-                $survey->update($attrSurveys);
-                activityLogCustom($survey->status === ProposalStatus::DRAFT, $survey->proposal, 'Proses survey berhasil diperbaharui dengan status draft', 'updated');
-            } else {
-                activityLogCustom($survey->status === ProposalStatus::DONE, $survey->proposal, 'Proses survey berhasil diperbaharui', 'updated');
-            }
-
+        DB::transaction(function () use ($survey, $attrAttchment) {
             if (!empty($attrAttchment['upload_file'])) {
                 $survey->attachments()->create($attrAttchment);
+                activityLogCustom($survey->status === ProposalStatus::DONE, $survey->proposal, 'Proses survey berhasil diperbaharui', 'updated');
             }
         });
     }
