@@ -78,16 +78,15 @@ class SurveyController extends Controller
     {
         $proposal = $this->proposalCrudApplication->find((int) $proposal_id);
         $survey = $this->surveyApplication->find((int) $id);
-
-        if ($survey->status !== ProposalStatus::DRAFT) {
-            abort(403);
-        }
+        abort_if(!in_array($survey->status, [ProposalStatus::DRAFT, ProposalStatus::DONE]), 403);
 
         return Inertia::render('Proposals/Surveys/Edit', [
             'download_template_fsa' => $this->surveyApplication->getFileLinkTemplateForm(),
             'proposal' => new ProposalDetailResource($proposal),
             'conditions' => convertToSelectOptions(ConditionType::getValues()),
             'survey' => new EditResource($survey),
+            'approval_state_options' => convertToSelectOptions([ApprovalState::APPROVED, ApprovalState::REJECTED]),
+            'is_exists' => $proposal->survey()->whereNotIn('status', [ProposalStatus::DONE, ProposalStatus::DRAFT])->exists(),
         ]);
     }
 
@@ -103,7 +102,7 @@ class SurveyController extends Controller
     public function update(SurveyUpdateRequest $request, $proposal_id, $id): Redirector|RedirectResponse
     {
         $proposal = $this->proposalCrudApplication->find((int) $proposal_id);
-        if ($proposal->survey->status === ProposalStatus::APPROVAL) {
+        if (!in_array($proposal->survey->status, [ProposalStatus::DRAFT, ProposalStatus::DONE])) {
             return ApplicationLayer::responseSuccess("/proposals/{$proposal->id}", 'Gagal memperbaharui data survey karena data sedang dalam proses persetujuan');
         }
         $this->surveyApplication->update((int) $id, $request->validated());

@@ -76,42 +76,4 @@ class SurveyApplication
             $attributes->only('upload_file')->toArray(),
         );
     }
-
-    /**
-     * Fungsi ini untuk menjalankan perintah bahwa data ini di setujui
-     *
-     * @param int $id
-     * @return void
-     * @throws \Throwable
-     */
-    public function approved(int $id): void
-    {
-        $this->surveyService->approved($this->find($id));
-    }
-
-    /**
-     * Fungsi ini untuk menjalankan perintah bahwa data ini di tolak
-     *
-     * @param int $id
-     * @param array $attributes
-     * @return void
-     * @throws \Throwable
-     */
-    public function rejected(int $id, array $attributes): void
-    {
-        $this->surveyService->rejected($this->find($id), $attributes);
-    }
-
-    /**
-     * Fungsi ini untuk menjalankan update final upload
-     *
-     * @param int $id
-     * @param array $attributes
-     * @return void
-     * @throws \Throwable
-     */
-    public function finalUpload(int $id, array $attributes): void
-    {
-        $this->surveyService->finalUpload($this->find($id), $attributes);
-    }
 }

@@ -100,7 +100,7 @@ class FsaController extends Controller
     public function update(FsaUpdateRequest $request, $proposal_id, $id): RedirectResponse|Redirector
     {
         $proposal = $this->proposalCrudApplication->find((int) $proposal_id);
-        if ($proposal->fsa->status === ProposalStatus::APPROVAL) {
+        if (!in_array($proposal->fsa->status, [ProposalStatus::DRAFT, ProposalStatus::DONE])) {
             return ApplicationLayer::responseSuccess("/proposals/{$proposal->id}", 'Gagal memperbaharui data FSA karena data sedang dalam proses persetujuan');
         }
         $this->fsaApplication->update((int) $id, $request->validated());
