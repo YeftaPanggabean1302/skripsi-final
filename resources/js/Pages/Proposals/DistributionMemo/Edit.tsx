@@ -61,8 +61,6 @@ const Edit = (props: TDistributionMemoUpdateProps) => {
 
     const [form] = Form.useForm();
     const watchProposalArray = Form.useWatch("proposalArray", form);
-    const watchBatch = Form.useWatch("batch", form);
-
     const isRevision = props.memo.data.status !== MemoStatus.DraftMemo;
 
     const queryParams = new URLSearchParams(window.location.search);
@@ -94,7 +92,7 @@ const Edit = (props: TDistributionMemoUpdateProps) => {
 
         const updatedData = {
             ...data,
-            status: MemoStatus.NeedApproval,
+            status: MemoStatus.Done,
         };
 
         Inertia.put(
@@ -115,7 +113,7 @@ const Edit = (props: TDistributionMemoUpdateProps) => {
 
         const data = form.getFieldsValue();
 
-        const updatedData: any = {
+        const updatedData = {
             ...data,
             status: MemoStatus.DraftMemo,
         };
@@ -170,6 +168,7 @@ const Edit = (props: TDistributionMemoUpdateProps) => {
                             ...props?.memo?.data,
                             description: props?.memo?.data.description,
                             upload_file: props?.memo?.data?.attachment,
+                            proposalArray: props?.proposalMemoExists,
                         }}
                         disabled={isAddLoading || isDraftLoading}
                     >
@@ -206,7 +205,7 @@ const Edit = (props: TDistributionMemoUpdateProps) => {
                             >
                                 <BorderedContainer
                                     type="inner"
-                                    title="Detail Pengajuan Legal Review"
+                                    title="Informasi Memo Penyaluran"
                                 >
                                     <Row gutter={30}>
                                         <Col span={24} lg={8}>
@@ -269,18 +268,7 @@ const Edit = (props: TDistributionMemoUpdateProps) => {
                                                             lineHeight: "40px",
                                                         }}
                                                     >
-                                                        Lampiran Memo
-                                                    </Typography.Text>
-                                                </Col>
-                                                <Col span={24} lg={{ span: 0 }}>
-                                                    <Typography.Text
-                                                        style={{
-                                                            margin: "5px 1rem 5px 0",
-                                                            whiteSpace:
-                                                                "nowrap",
-                                                        }}
-                                                    >
-                                                        Lampiran Memo
+                                                        Final Lampiran Memo
                                                     </Typography.Text>
                                                 </Col>
                                                 <Col flex="auto">
@@ -295,9 +283,9 @@ const Edit = (props: TDistributionMemoUpdateProps) => {
                                                     >
                                                         <UploadTemplateInput
                                                             module="distribution-memo"
-                                                            prefix="attachment"
+                                                            prefix="final"
                                                             fileVersion={1}
-                                                            placeholder="Tambah File"
+                                                            placeholder="Upload File"
                                                             accept={docFileType}
                                                             defaultFileList={[
                                                                 {
@@ -308,6 +296,9 @@ const Edit = (props: TDistributionMemoUpdateProps) => {
                                                                         ?.attachment,
                                                                 },
                                                             ]}
+                                                            templateUrl={
+                                                                props?.templateForm
+                                                            }
                                                         />
                                                     </Form.Item>
                                                 </Col>
@@ -316,58 +307,75 @@ const Edit = (props: TDistributionMemoUpdateProps) => {
                                     </Row>
                                 </BorderedContainer>
 
-                                <Form.Item style={{ margin: 0 }}>
-                                    <BorderedContainer
-                                        type="inner"
-                                        title="Daftar Proposal (Status Approve Proposal)"
-                                        bodyStyle={{
-                                            padding: "0",
-                                        }}
-                                        extra={
-                                            <Form.Item
-                                                validateStatus="success"
-                                                style={{ margin: 0 }}
-                                            >
-                                                <Input.Search
-                                                    placeholder="Cari"
-                                                    onChange={(e) => {
-                                                        onSearch(
-                                                            e.target.value,
-                                                        );
-                                                    }}
-                                                    style={{ width: 200 }}
-                                                    size="large"
-                                                />
-                                            </Form.Item>
-                                        }
-                                    >
-                                        <Form.Item
-                                            noStyle
-                                            rules={[yupSync("proposalArray")]}
-                                            name="proposalArray"
-                                        >
-                                            <DistributionMemoProposalListInput
-                                                proposalMemo={
-                                                    props?.proposalMemo
+                                {props.memo.data.status ===
+                                    MemoStatus.DraftMemo && (
+                                    <>
+                                        <Form.Item style={{ margin: 0 }}>
+                                            <BorderedContainer
+                                                type="inner"
+                                                title="Daftar Proposal (Status Approve Proposal)"
+                                                bodyStyle={{
+                                                    padding: "0",
+                                                }}
+                                                extra={
+                                                    <Form.Item
+                                                        validateStatus="success"
+                                                        style={{ margin: 0 }}
+                                                    >
+                                                        <Input.Search
+                                                            placeholder="Cari"
+                                                            onChange={(e) => {
+                                                                onSearch(
+                                                                    e.target
+                                                                        .value,
+                                                                );
+                                                            }}
+                                                            style={{
+                                                                width: 200,
+                                                            }}
+                                                            size="large"
+                                                        />
+                                                    </Form.Item>
                                                 }
-                                            />
+                                            >
+                                                <Form.Item
+                                                    noStyle
+                                                    rules={[
+                                                        yupSync(
+                                                            "proposalArray",
+                                                        ),
+                                                    ]}
+                                                    name="proposalArray"
+                                                >
+                                                    <DistributionMemoProposalListInput
+                                                        proposalMemo={
+                                                            props?.proposalMemo
+                                                        }
+                                                        valueExists={
+                                                            props.choosenProposal
+                                                        }
+                                                    />
+                                                </Form.Item>
+                                            </BorderedContainer>
                                         </Form.Item>
-                                    </BorderedContainer>
-                                </Form.Item>
 
-                                <BorderedContainer
-                                    type="inner"
-                                    bodyStyle={{
-                                        padding: "0",
-                                    }}
-                                    title="Daftar Proposal (Status Approve Proposal)"
-                                >
-                                    <DistributionMemoProposalRecap
-                                        proposalMemo={{
-                                            items: watchProposalArray || [],
-                                        }}
-                                    />
-                                </BorderedContainer>
+                                        <BorderedContainer
+                                            type="inner"
+                                            bodyStyle={{
+                                                padding: "0",
+                                            }}
+                                            title="Daftar Proposal (Status Approve Proposal)"
+                                        >
+                                            <DistributionMemoProposalRecap
+                                                proposalMemo={{
+                                                    items:
+                                                        watchProposalArray ||
+                                                        [],
+                                                }}
+                                            />
+                                        </BorderedContainer>
+                                    </>
+                                )}
                             </Space>
                         </GhostContainer>
                     </Form>

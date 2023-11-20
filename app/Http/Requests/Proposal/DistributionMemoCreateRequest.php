@@ -36,7 +36,8 @@ class DistributionMemoCreateRequest extends FormRequest
             'year' => ['required', 'numeric'],
             'description' => ['required'],
             'status' => ['required'],
-            'upload_file' => ['required']
+            'upload_file' => ['required'],
+            'proposalArray.*' => ['required'],
         ];
     }
 
@@ -52,7 +53,8 @@ class DistributionMemoCreateRequest extends FormRequest
             'batch' => 'Kelompok',
             'year' => 'Tahun',
             'description' => 'Perihal',
-            'upload_file' => 'Final Lampiran'
+            'upload_file' => 'Final Lampiran',
+            'proposalArray' => 'Data Proposal',
         ];
     }
 }

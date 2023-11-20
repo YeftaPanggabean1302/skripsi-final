@@ -135,7 +135,8 @@ const DetailPage = (props: IPropsDetailFPKK) => {
 
     const isHasPermissionEditFPKK =
         checkPermission(user.info.role.permissions, Permission.editFpkk) &&
-        data.data.status === EFPKKStatus.Draft &&
+        (data.data.status === EFPKKStatus.Draft ||
+            data.data.status === EFPKKStatus.Done) &&
         data.data.proposer_role_name === user.info.role.name;
 
     const isHasPermissionReviseFPKK =

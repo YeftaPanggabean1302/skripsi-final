@@ -266,7 +266,7 @@ const Create = (props: TDistributionMemoCreateProps) => {
                                                     >
                                                         <UploadTemplateInput
                                                             module="distribution-memo"
-                                                            prefix="attachment"
+                                                            prefix="final"
                                                             fileVersion={1}
                                                             placeholder="Upload File"
                                                             accept={docFileType}
