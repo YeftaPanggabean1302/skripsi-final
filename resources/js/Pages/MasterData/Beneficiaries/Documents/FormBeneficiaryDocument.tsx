@@ -5,8 +5,6 @@ import { useForm } from "react-hook-form";
 import { Main } from "@/Layouts/Main";
 
 import BoxContainer from "@/Components/Container/BoxContainer";
-import ControlledSelectInput from "@/Components/Form/ControlledInputs/ControlledSelectInput";
-import { SelectOption } from "@/Components/Form/Inputs/SelectInput";
 import { TFormBeneficiaryDocument } from "@/Modules/Beneficiary";
 import { Inertia } from "@inertiajs/inertia";
 import * as yup from "yup";
@@ -23,7 +21,6 @@ const schema: yup.SchemaOf<TFormBeneficiaryDocument> = yup.object().shape({
     support_document: yup
         .string()
         .required("Field nama dokumen pendukung wajib diisi"),
-    // module: yup.string().required("Field modul wajib diisi"),
     attachment: yup.mixed().required("Field lampiran wajib diisi"),
 });
 
@@ -74,44 +71,6 @@ const FormBeneficiary = (props: TPropsBeneficiaryDocument): JSX.Element => {
     const cancelHandler = () => {
         Inertia.get(`${Route.Beneficiary}/${beneficiaryId}`);
     };
-
-    // const beneficieryDocumentsOption = React.useMemo<SelectOption[]>(() => {
-    //     return (
-    //         supportDocument?.map((beneficieryDocuments) => {
-    //             return {
-    //                 value: beneficieryDocuments.id,
-    //                 label: beneficieryDocuments.name,
-    //             };
-    //         }) || []
-    //     );
-    // }, []);
-
-    // const beneficiaryModuleOptions = React.useMemo<SelectOption[]>(() => {
-    //     return (
-    //         supportDocument?.map((beneficieryDocuments) => {
-    //             return {
-    //                 value: beneficieryDocuments.module,
-    //                 label: beneficieryDocuments.module,
-    //             };
-    //         }) || []
-    //     );
-    // }, []);
-
-    // React.useEffect(() => {
-    //     if (watch("support_document_id")) {
-    //         const choosenDocs = supportDocument.find(
-    //             (supportDoc) => supportDoc.id === watch("support_document_id"),
-    //         );
-
-    //         setChoosenDocument(choosenDocs);
-    //     }
-    // }, [watch("support_document_id")]);
-
-    // React.useEffect(() => {
-    //     if (choosenDocument) {
-    //         setValue("module", choosenDocument?.module);
-    //     }
-    // }, [choosenDocument]);
 
     React.useEffect(() => {
         // TODO set error
@@ -207,23 +166,6 @@ const FormBeneficiary = (props: TPropsBeneficiaryDocument): JSX.Element => {
                                             />
                                         </Col>
                                     </Row>
-
-                                    {/* <Row justify="start">
-                                        <Col md={{ span: 24 }}>
-                                            <ControlledSelectInput
-                                                showSearch
-                                                name="module"
-                                                label="Modul"
-                                                disabled={true}
-                                                placeholder="Pilih Modul"
-                                                control={control}
-                                                options={
-                                                    beneficiaryModuleOptions
-                                                }
-                                                required
-                                            />
-                                        </Col>
-                                    </Row> */}
 
                                     <Row
                                         justify="start"

@@ -197,7 +197,6 @@ const Create = (props: TPropsCreateSPM) => {
             ...data,
         })
             .then((res) => {
-                console.log(res.data.data);
                 setIdSPM(res.data.data.spm_data.spm_id);
 
                 setIsAddLoading(false);
