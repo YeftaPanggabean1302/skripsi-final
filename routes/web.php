@@ -193,13 +193,18 @@ Route::middleware('auth')->group(function () {
 
     Route::group(['prefix' => '/draft-pks', 'namespace' => 'App\Http\Controllers\Transaction'], function () {
         Route::middleware('permission:' . PermissionConstant::DAFTAR_DRAFT_PKS)->get('/', 'DraftPksController@index');
+        Route::middleware('permission:' . PermissionConstant::TAMBAH_DRAFT_PKS)->get('/create/{id}', 'DraftPksController@createAutosave');
         Route::middleware('permission:' . PermissionConstant::TAMBAH_DRAFT_PKS)->get('/create', 'DraftPksController@create');
         Route::middleware('permission:' . PermissionConstant::DETAIL_DRAFT_PKS)->get('/{id}', 'DraftPksController@show');
         Route::middleware('permission:' . PermissionConstant::EDIT_DRAFT_PKS)->get('/update/{id}', 'DraftPksController@edit');
 
+        Route::middleware('permission:' . PermissionConstant::TAMBAH_DRAFT_PKS)->post('/autosave', 'DraftPksController@autosave');
         Route::middleware('permission:' . PermissionConstant::TAMBAH_DRAFT_PKS)->post('/create', 'DraftPksController@store');
         Route::middleware('permission:' . PermissionConstant::EDIT_DRAFT_PKS)->put('/update/{id}', 'DraftPksController@update');
         Route::middleware('permission:' . PermissionConstant::HAPUS_DRAFT_PKS)->delete('/delete/{id}', 'DraftPksController@delete');
+
+        // Support Document
+        Route::middleware('permission:' . PermissionConstant::TAMBAH_DRAFT_PKS)->get('/beneficiaries/{id}/add-document', 'DraftPksController@addDocument');
     });
 
     Route::group(['prefix' => '/legal-review-submissions', 'namespace' => 'App\Http\Controllers\Transaction'], function () {
@@ -265,6 +270,9 @@ Route::middleware('auth')->group(function () {
         Route::middleware('permission:' . PermissionConstant::DETAIL_PKS . '|' . PermissionConstant::DAFTAR_PKS . '|' . PermissionConstant::KEPUTUSAN_PKS)->post('/{id}/approval', 'PksController@approval');
         Route::middleware('permission:' . PermissionConstant::UPLOAD_PKS_FINAL)->post('/{id}/upload-final', 'PksController@uploadFinalSubmit');
         Route::middleware('permission:' . PermissionConstant::UPLOAD_PKS_VERBAL)->post('/{id}/upload-verbal', 'PksController@uploadVerbalSubmit');
+
+        // Support Document
+        Route::middleware('permission:' . PermissionConstant::EDIT_PKS)->get('/beneficiaries/{id}/add-document', 'PksController@addDocument');
     });
 
     Route::group(['prefix' => '/spm', 'namespace' => 'App\Http\Controllers\Transaction'], function () {
@@ -276,11 +284,15 @@ Route::middleware('auth')->group(function () {
         Route::middleware('permission:' . PermissionConstant::KEPUTUSAN_SPMPUM)->get('/decision/{id}', 'SpmController@decision');
         Route::middleware('permission:' . PermissionConstant::UPLOAD_SPMPUM_FINAL)->get('/{id}/upload-final', 'SpmController@final');
 
+        Route::middleware('permission:' . PermissionConstant::TAMBAH_SPMPUM)->post('/autosave', 'SpmController@autosave');
         Route::middleware('permission:' . PermissionConstant::TAMBAH_SPMPUM)->post('/create', 'SpmController@store');
         Route::middleware('permission:' . PermissionConstant::EDIT_SPMPUM)->put('/update/{id}', 'SpmController@update');
         Route::middleware('permission:' . PermissionConstant::KEPUTUSAN_SPMPUM)->post('/{id}/spm-approval', 'SpmController@approval');
         Route::middleware('permission:' . PermissionConstant::UPLOAD_SPMPUM_FINAL)->post('/{id}/upload-final', 'SpmController@finalUpload');
         Route::middleware('permission:' . PermissionConstant::HAPUS_SPMPUM)->delete('/{id}/delete', 'SpmController@delete');
+
+        // Support Document
+        Route::middleware('permission:' . PermissionConstant::TAMBAH_SPMPUM)->get('/beneficiaries/{id}/add-document', 'SpmController@addDocument');
     });
 
     Route::group(['prefix' => '/program-monitorings', 'namespace' => 'App\Http\Controllers\Monitoring'], function () {

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Transaction;
 use App\Domain\ActivityLog\Services\PksLogService;
 use App\Domain\Approval\Enums\ApprovalState;
 use App\Domain\MasterData\Enums\TemplateFormNameType;
+use App\Domain\MasterData\Services\BeneficiaryService;
 use App\Domain\Transaction\Applications\DraftPksIndexApplication;
 use App\Domain\Transaction\Applications\PksCrudApplication;
 use App\Domain\Transaction\Applications\PksIndexApplication;
@@ -36,6 +37,7 @@ class PksController extends Controller
         private readonly PksService               $pksService,
         private readonly DraftPksIndexApplication $draftPksIndexApplication,
         private readonly PksLogService            $pksLogService,
+        private readonly BeneficiaryService       $beneficiaryService,
     ) {
     }
 
@@ -234,5 +236,24 @@ class PksController extends Controller
         $this->pksService->uploadVerbal($id, $request->only('upload_file'));
 
         return ApplicationLayer::responseSuccess("/pks/{$id}", 'Upload Verbal PKS berhasil ditambahkan');
+    }
+
+    /**
+     * Render form add document
+     *
+     * @param integer $id
+     * @return Response
+     */
+    public function addDocument($id): Response
+    {
+        $id = (int) $id;
+        $this->beneficiaryService->findById($id);
+
+        $props = [
+            'supportDocument' => $this->beneficiaryService->getUnselectedSupportDocument($id),
+            'beneficiaryId' => $id
+        ];
+
+        return Inertia::render('MasterData/Beneficiaries/Documents/FormBeneficiaryDocument', $props);
     }
 }

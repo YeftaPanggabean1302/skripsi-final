@@ -41,6 +41,7 @@ class SpmEditResource extends JsonResource
             ],
             'proposal_id' => $this->id,
             'beneficiary' => [
+                'beneficiary_id' => $this->beneficiary?->id,
                 'bank_ref_name' => $this->beneficiary?->bank_ref_name,
                 'bank_name' => $this->beneficiary?->bank_name,
                 'bank_account_number' => $this->beneficiary?->bank_account_number,

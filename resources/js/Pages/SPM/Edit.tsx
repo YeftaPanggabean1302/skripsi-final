@@ -13,13 +13,16 @@ import { docFileType, useLoading } from "@/Modules/Common";
 import {
     SPMStatus,
     TDataFormSPM,
+    TDataSPMProposal,
     TPropsEditSPM,
     TSPMProposalBeneficiaryDocument,
 } from "@/Modules/SPM";
 import { setServerError, useServerError } from "@/Utils/error";
 import { toCurrency } from "@/Utils/utils";
+import { PlusOutlined } from "@ant-design/icons";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { Inertia } from "@inertiajs/inertia";
+import { Link } from "@inertiajs/inertia-react";
 import {
     Button,
     Col,
@@ -30,6 +33,7 @@ import {
     TableColumnsType,
     Typography,
 } from "antd";
+import Axios from "axios";
 import React from "react";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
@@ -62,21 +66,25 @@ const Edit = (props: TPropsEditSPM) => {
         ),
     );
 
-    const { handleSubmit, control, setValue } = useForm<TDataFormSPM>({
-        mode: "onChange",
-        defaultValues: {
-            spm_number: data?.spm_data?.spm_number,
-            proposal_id: data?.proposal_id,
-            payment_type: data?.spm_data?.payment_type,
-            upload_file: data?.spm_attachment?.upload_file,
-            payment_amount: data?.spm_data?.payment_amount,
-            beneficiary_name: data?.spm_data?.beneficiary_name,
-            beneficiary_document_ids: data?.listBeneficiaryDocuments
-                ?.filter((document) => document.is_selected)
-                ?.map((docs) => docs.document_id),
-        },
-        resolver: yupResolver(schema),
-    });
+    const [selectedProposal, setSelectedProposal] =
+        React.useState<TDataSPMProposal>(null);
+
+    const { handleSubmit, control, setValue, getValues } =
+        useForm<TDataFormSPM>({
+            mode: "onChange",
+            defaultValues: {
+                spm_number: data?.spm_data?.spm_number,
+                proposal_id: data?.proposal_id,
+                payment_type: data?.spm_data?.payment_type,
+                upload_file: data?.spm_attachment?.upload_file,
+                payment_amount: data?.spm_data?.payment_amount,
+                beneficiary_name: data?.spm_data?.beneficiary_name,
+                beneficiary_document_ids: data?.listBeneficiaryDocuments
+                    ?.filter((document) => document.is_selected)
+                    ?.map((docs) => docs.document_id),
+            },
+            resolver: yupResolver(schema),
+        });
 
     const handleSave = handleSubmit(async (data) => {
         setIsAddLoading(true);
@@ -166,6 +174,63 @@ const Edit = (props: TPropsEditSPM) => {
         );
     }, []);
 
+    const handleProposalChange = async (proposal_id: number) => {
+        const { data } = await Axios.post<{ data: TDataSPMProposal }>(
+            `${EndpointRoute.AutoFieldDetailProposalSPM}`,
+            {
+                proposal_id,
+            },
+        );
+
+        setValue("proposal_id", proposal_id);
+        setValue("beneficiary_name", data?.data.beneficiary?.company_name);
+        setValue("payment_amount", data?.data.payment_amount);
+        setSelectedProposal(data?.data);
+        autoSaveDraft();
+    };
+
+    const handleUploadFileChange = async (file: any) => {
+        setValue("upload_file", file);
+        autoSaveDraft();
+    };
+
+    const handlePaymentTypeChange = async (payment_type: string) => {
+        setValue("payment_type", payment_type);
+        autoSaveDraft();
+    };
+
+    const autoSaveDraft = async () => {
+        setIsAddLoading(true);
+
+        const data = getValues();
+
+        if (data.upload_file) {
+            data.attachment = data.upload_file;
+        }
+        data.status = SPMStatus.Draft;
+
+        setIsAddLoading(false);
+
+        // Auto Save Draft axios call if all required fields are filled
+        const allFormIsFilled = await schema.isValid(data);
+        if (!allFormIsFilled) {
+            return;
+        }
+
+        Axios.post(`${EndpointRoute.AutoSaveSPM}`, {
+            id: id,
+            ...data,
+        })
+            .then((res) => {
+                console.log(res.data.data);
+
+                setIsAddLoading(false);
+            })
+            .catch(() => {
+                setIsAddLoading(false);
+            });
+    };
+
     return (
         <>
             <Main title="Revisi">
@@ -230,6 +295,7 @@ const Edit = (props: TPropsEditSPM) => {
                                                 name="spm_number"
                                                 label="Nomor"
                                                 placeholder="Nomor"
+                                                onBlur={autoSaveDraft}
                                             />
                                         </Col>
                                         <Col span={24} lg={12}>
@@ -242,6 +308,7 @@ const Edit = (props: TPropsEditSPM) => {
                                                 control={control}
                                                 options={proposalOptions}
                                                 disabled={isRevision}
+                                                onChange={handleProposalChange}
                                             />
                                         </Col>
                                     </Row>
@@ -266,9 +333,13 @@ const Edit = (props: TPropsEditSPM) => {
                                                 </Col>
                                                 <Col span={24} lg={12}>
                                                     <Typography.Text>
-                                                        {data?.spm_data
-                                                            ?.beneficiary_name ||
-                                                            "-"}
+                                                        {selectedProposal
+                                                            ? selectedProposal
+                                                                  ?.beneficiary
+                                                                  ?.company_name
+                                                            : data?.spm_data
+                                                                  ?.beneficiary_name ||
+                                                              "-"}
                                                     </Typography.Text>
                                                 </Col>
                                             </Row>
@@ -298,14 +369,23 @@ const Edit = (props: TPropsEditSPM) => {
                                                         }}
                                                         target="_blank"
                                                         href={
-                                                            data
-                                                                ?.fpkk_attachment
-                                                                ?.upload_file_url
+                                                            selectedProposal
+                                                                ? selectedProposal
+                                                                      ?.fpkk_attachment
+                                                                      ?.upload_file_url
+                                                                : data
+                                                                      ?.fpkk_attachment
+                                                                      ?.upload_file_url
                                                         }
                                                     >
-                                                        {data?.fpkk_attachment
-                                                            ?.upload_file ||
-                                                            "-"}
+                                                        {selectedProposal
+                                                            ? selectedProposal
+                                                                  ?.fpkk_attachment
+                                                                  ?.upload_file
+                                                            : data
+                                                                  ?.fpkk_attachment
+                                                                  ?.upload_file ||
+                                                              "-"}
                                                     </Typography.Link>
                                                 </Col>
                                             </Row>
@@ -342,15 +422,23 @@ const Edit = (props: TPropsEditSPM) => {
                                                         }}
                                                         target="_blank"
                                                         href={
-                                                            data
-                                                                ?.assessment_attachment
-                                                                ?.upload_file_url
+                                                            selectedProposal
+                                                                ? selectedProposal
+                                                                      ?.assessment_attachment
+                                                                      ?.upload_file_url
+                                                                : data
+                                                                      ?.assessment_attachment
+                                                                      ?.upload_file_url
                                                         }
                                                     >
-                                                        {data
-                                                            ?.assessment_attachment
-                                                            ?.upload_file ||
-                                                            "-"}
+                                                        {selectedProposal
+                                                            ? selectedProposal
+                                                                  ?.assessment_attachment
+                                                                  ?.upload_file
+                                                            : data
+                                                                  ?.assessment_attachment
+                                                                  ?.upload_file ||
+                                                              "-"}
                                                     </Typography.Link>
                                                 </Col>
                                             </Row>
@@ -378,14 +466,23 @@ const Edit = (props: TPropsEditSPM) => {
                                                         }}
                                                         target="_blank"
                                                         href={
-                                                            data
-                                                                ?.bast_attachment
-                                                                ?.upload_file_url
+                                                            selectedProposal
+                                                                ? selectedProposal
+                                                                      ?.bast_attachment
+                                                                      ?.upload_file_url
+                                                                : data
+                                                                      ?.bast_attachment
+                                                                      ?.upload_file_url
                                                         }
                                                     >
-                                                        {data?.bast_attachment
-                                                            ?.upload_file ||
-                                                            "-"}
+                                                        {selectedProposal
+                                                            ? selectedProposal
+                                                                  ?.bast_attachment
+                                                                  ?.upload_file
+                                                            : data
+                                                                  ?.bast_attachment
+                                                                  ?.upload_file ||
+                                                              "-"}
                                                     </Typography.Link>
                                                 </Col>
                                             </Row>
@@ -422,15 +519,23 @@ const Edit = (props: TPropsEditSPM) => {
                                                         }}
                                                         target="_blank"
                                                         href={
-                                                            data
-                                                                ?.distribution_memo_attachment
-                                                                ?.upload_file_url
+                                                            selectedProposal
+                                                                ? selectedProposal
+                                                                      ?.distribution_memo_attachment
+                                                                      ?.upload_file_url
+                                                                : data
+                                                                      ?.distribution_memo_attachment
+                                                                      ?.upload_file_url
                                                         }
                                                     >
-                                                        {data
-                                                            ?.distribution_memo_attachment
-                                                            ?.upload_file ||
-                                                            "-"}
+                                                        {selectedProposal
+                                                            ? selectedProposal
+                                                                  ?.distribution_memo_attachment
+                                                                  ?.upload_file
+                                                            : data
+                                                                  ?.distribution_memo_attachment
+                                                                  ?.upload_file ||
+                                                              "-"}
                                                     </Typography.Link>
                                                 </Col>
                                             </Row>
@@ -452,10 +557,14 @@ const Edit = (props: TPropsEditSPM) => {
                                                 </Col>
                                                 <Col span={24} lg={12}>
                                                     <Typography.Text>
-                                                        {toCurrency(
-                                                            data?.spm_data
-                                                                ?.payment_amount,
-                                                        )}
+                                                        {selectedProposal
+                                                            ? toCurrency(
+                                                                  selectedProposal?.payment_amount,
+                                                              )
+                                                            : toCurrency(
+                                                                  data?.spm_data
+                                                                      ?.payment_amount,
+                                                              )}
                                                     </Typography.Text>
                                                 </Col>
                                             </Row>
@@ -494,13 +603,23 @@ const Edit = (props: TPropsEditSPM) => {
                                                         }}
                                                         target="_blank"
                                                         href={
-                                                            data?.pks_attachment
-                                                                ?.upload_file_url
+                                                            selectedProposal
+                                                                ? selectedProposal
+                                                                      ?.pks_attachment
+                                                                      ?.upload_file_url
+                                                                : data
+                                                                      ?.pks_attachment
+                                                                      ?.upload_file_url
                                                         }
                                                     >
-                                                        {data?.pks_attachment
-                                                            ?.upload_file ||
-                                                            "-"}
+                                                        {selectedProposal
+                                                            ? selectedProposal
+                                                                  ?.pks_attachment
+                                                                  ?.upload_file
+                                                            : data
+                                                                  ?.pks_attachment
+                                                                  ?.upload_file ||
+                                                              "-"}
                                                     </Typography.Link>
                                                 </Col>
                                             </Row>
@@ -575,6 +694,9 @@ const Edit = (props: TPropsEditSPM) => {
                                                                     className:
                                                                         "upload-file-responsive",
                                                                 }}
+                                                                onChange={
+                                                                    handleUploadFileChange
+                                                                }
                                                             />
                                                         </Col>
 
@@ -630,6 +752,9 @@ const Edit = (props: TPropsEditSPM) => {
                                                         options={
                                                             paymentTypeOptions
                                                         }
+                                                        onChange={
+                                                            handlePaymentTypeChange
+                                                        }
                                                     />
                                                 </Col>
                                             </Row>
@@ -640,6 +765,33 @@ const Edit = (props: TPropsEditSPM) => {
                                     type="inner"
                                     title="Daftar Dokumen Pendukung"
                                     bodyStyle={{ padding: 0 }}
+                                    extra={
+                                        <Button
+                                            type="primary"
+                                            disabled={
+                                                (!selectedProposal?.beneficiary
+                                                    ?.id &&
+                                                    !id) ||
+                                                (!data?.beneficiary
+                                                    ?.beneficiary_id &&
+                                                    !id)
+                                            }
+                                        >
+                                            <Link
+                                                href={`${
+                                                    Route.SPM
+                                                }/beneficiaries/${
+                                                    selectedProposal
+                                                        ?.beneficiary?.id ||
+                                                    data?.beneficiary
+                                                        ?.beneficiary_id
+                                                }/add-document?spm_id=${id}`}
+                                            >
+                                                <PlusOutlined className="data-table-menu__add-button__icon" />
+                                                Tambah Dokumen
+                                            </Link>
+                                        </Button>
+                                    }
                                 >
                                     <Table
                                         className="card-table"

@@ -197,6 +197,7 @@ class LegalReviewSubmissionController extends Controller
     {
         $legalReviewSubmission = $this->legalReviewSubmissionCrudApplication->find((int) $id);
         $listDraftPks = $this->draftPksIndexApplication->fetch($request);
+
         $users = $this->userService->getUsersByRoleName(RoleList::DH_PIC)->get(['id', 'name']);
 
         return Inertia::render('Legalization/LegalReviewSubmission/Detail', [

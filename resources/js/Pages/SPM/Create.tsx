@@ -17,8 +17,10 @@ import {
 } from "@/Modules/SPM";
 import { setServerError, useServerError } from "@/Utils/error";
 import { toCurrency } from "@/Utils/utils";
+import { PlusOutlined } from "@ant-design/icons";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { Inertia } from "@inertiajs/inertia";
+import { Link } from "@inertiajs/inertia-react";
 import {
     Button,
     Col,
@@ -54,13 +56,15 @@ const Create = (props: TPropsCreateSPM) => {
     const { isLoading: isDraftLoading, setIsLoading: setIsDraftLoading } =
         useLoading();
     const { proposals, paymentTypes } = props;
+    const [idSPM, setIdSPM] = React.useState<number>(null);
     const [selectedProposal, setSelectedProposal] =
         React.useState<TDataSPMProposal>(null);
 
-    const { handleSubmit, control, setValue } = useForm<TDataFormSPM>({
-        mode: "onChange",
-        resolver: yupResolver(schema),
-    });
+    const { handleSubmit, control, setValue, getValues } =
+        useForm<TDataFormSPM>({
+            mode: "onChange",
+            resolver: yupResolver(schema),
+        });
 
     const handleSave = handleSubmit(async (data) => {
         setIsAddLoading(true);
@@ -157,6 +161,49 @@ const Create = (props: TPropsCreateSPM) => {
         setValue("beneficiary_name", data?.data.beneficiary?.company_name);
         setValue("payment_amount", data?.data.payment_amount);
         setSelectedProposal(data?.data);
+        autoSaveDraft();
+    };
+
+    const handlePaymentTypeChange = async (payment_type: string) => {
+        setValue("payment_type", payment_type);
+        autoSaveDraft();
+    };
+
+    const handleUploadFileChange = async (file: any) => {
+        setValue("upload_file", file);
+        autoSaveDraft();
+    };
+
+    const autoSaveDraft = async () => {
+        setIsAddLoading(true);
+
+        const data = getValues();
+
+        if (data.upload_file) {
+            data.attachment = data.upload_file;
+        }
+        data.status = SPMStatus.Draft;
+
+        setIsAddLoading(false);
+
+        // Auto Save Draft axios call if all required fields are filled
+        const allFormIsFilled = await schema.isValid(data);
+        if (!allFormIsFilled) {
+            return;
+        }
+
+        Axios.post(`${EndpointRoute.AutoSaveSPM}`, {
+            id: idSPM,
+            ...data,
+        })
+            .then((res) => {
+                setIdSPM(res.data.data.spm_data.spm_id);
+
+                setIsAddLoading(false);
+            })
+            .catch(() => {
+                setIsAddLoading(false);
+            });
     };
 
     return (
@@ -213,6 +260,7 @@ const Create = (props: TPropsCreateSPM) => {
                                                 name="spm_number"
                                                 label="Nomor"
                                                 placeholder="Nomor"
+                                                onBlur={autoSaveDraft}
                                                 required
                                             />
                                         </Col>
@@ -226,6 +274,7 @@ const Create = (props: TPropsCreateSPM) => {
                                                 control={control}
                                                 options={proposalOptions}
                                                 onChange={handleProposalChange}
+                                                onSelect={handleProposalChange}
                                                 required
                                             />
                                         </Col>
@@ -442,8 +491,8 @@ const Create = (props: TPropsCreateSPM) => {
                                                     <Typography.Text>
                                                         {selectedProposal?.payment_amount
                                                             ? toCurrency(
-                                                                selectedProposal.payment_amount,
-                                                            )
+                                                                  selectedProposal.payment_amount,
+                                                              )
                                                             : "-"}
                                                     </Typography.Text>
                                                 </Col>
@@ -550,6 +599,9 @@ const Create = (props: TPropsCreateSPM) => {
                                                                     className:
                                                                         "upload-file-responsive",
                                                                 }}
+                                                                onChange={
+                                                                    handleUploadFileChange
+                                                                }
                                                                 required
                                                             />
                                                         </Col>
@@ -606,6 +658,9 @@ const Create = (props: TPropsCreateSPM) => {
                                                         options={
                                                             paymentTypeOptions
                                                         }
+                                                        onChange={
+                                                            handlePaymentTypeChange
+                                                        }
                                                         required
                                                     />
                                                 </Col>
@@ -617,6 +672,22 @@ const Create = (props: TPropsCreateSPM) => {
                                     type="inner"
                                     title="Daftar Dokumen Pendukung"
                                     bodyStyle={{ padding: 0 }}
+                                    extra={
+                                        <Button
+                                            type="primary"
+                                            disabled={
+                                                !selectedProposal?.beneficiary
+                                                    ?.id && !idSPM
+                                            }
+                                        >
+                                            <Link
+                                                href={`${Route.SPM}/beneficiaries/${selectedProposal?.beneficiary?.id}/add-document?spm_id=${idSPM}`}
+                                            >
+                                                <PlusOutlined className="data-table-menu__add-button__icon" />
+                                                Tambah Dokumen
+                                            </Link>
+                                        </Button>
+                                    }
                                 >
                                     <Table
                                         className="card-table"

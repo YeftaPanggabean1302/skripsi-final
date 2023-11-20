@@ -24,6 +24,7 @@ import { createYupSync } from "@/Utils/utils";
 import {
     DraftPKSProposal,
     TCreateDraftPKS,
+    TDataDetailDraftPKS,
     TDraftPKSDocument,
 } from "@/Modules/DraftPKS";
 import { Link } from "@inertiajs/inertia-react";
@@ -44,9 +45,9 @@ interface ICreateDraftPKS {
 
 const schema: yup.SchemaOf<TCreateDraftPKS> = yup.object().shape({
     pks_number: yup.string(),
-    description: yup.string().required("Field Tentang wajib diisi"),
-    proposal_id: yup.number().required("Field Proposal wajib diisi"),
-    upload_file: yup.string().required("Field Lampiran wajib diisi"),
+    description: yup.string(),
+    proposal_id: yup.number(),
+    upload_file: yup.string(),
     support_document_ids: yup.array(),
 });
 
@@ -60,6 +61,7 @@ const CreateDraftPKS = (props: ICreateDraftPKS): JSX.Element => {
 
     const [form] = Form.useForm();
     const [proposals, setProposals] = useState();
+    const [idPKS, setIdPKS] = useState(0);
 
     const [filters, setFilters] = useState({
         proposal_id: parseInt(queryParams.get("proposal_id")),
@@ -155,6 +157,22 @@ const CreateDraftPKS = (props: ICreateDraftPKS): JSX.Element => {
         );
     };
 
+    const autoSaveDraft = async () => {
+        const pks = form.getFieldsValue();
+
+        setIsLoading(true);
+
+        Axios.post(`${EndpointRoute.AutoSaveDraftPKS}`, {
+            id: idPKS,
+            ...pks,
+            is_draft: true,
+        }).then((res) => {
+            setIsLoading(false);
+
+            setIdPKS(res.data.data.id);
+        });
+    };
+
     const handleSearchProposal = (keyword?: string) => {
         Axios.post(`${EndpointRoute.SelectOptionsProposalsFpkkApproved}`, {
             keyword: keyword,
@@ -169,11 +187,18 @@ const CreateDraftPKS = (props: ICreateDraftPKS): JSX.Element => {
             ...filters,
             proposal_id: id,
         });
+
+        autoSaveDraft();
     };
 
     useEffect(() => {
         handleSearchProposal();
     }, []);
+
+    const handleDescriptionBlur = async () => {
+        await form.validateFields(["description"]);
+        autoSaveDraft();
+    };
 
     return (
         <Main title="Draft Perjanjian Kerjasama">
@@ -245,7 +270,10 @@ const CreateDraftPKS = (props: ICreateDraftPKS): JSX.Element => {
                                             label="Nomor"
                                             rules={[yupSync("pks_number")]}
                                         >
-                                            <Input placeholder="436/PKS/WR III/UI/2021" />
+                                            <Input
+                                                placeholder="436/PKS/WR III/UI/2021"
+                                                onBlur={handleDescriptionBlur}
+                                            />
                                         </Form.Item>
                                         <Form.Item
                                             name="proposal_id"
@@ -277,7 +305,9 @@ const CreateDraftPKS = (props: ICreateDraftPKS): JSX.Element => {
                                             label="Tentang"
                                             rules={[yupSync("description")]}
                                         >
-                                            <Input.TextArea />
+                                            <Input.TextArea
+                                                onBlur={handleDescriptionBlur}
+                                            />
                                         </Form.Item>
                                         <Form.Item
                                             name="upload_file"
@@ -294,6 +324,9 @@ const CreateDraftPKS = (props: ICreateDraftPKS): JSX.Element => {
                                                 templateUrl={
                                                     props.download_template_pks
                                                 }
+                                                onChange={() => {
+                                                    autoSaveDraft();
+                                                }}
                                             />
                                         </Form.Item>
                                     </Col>
@@ -310,7 +343,7 @@ const CreateDraftPKS = (props: ICreateDraftPKS): JSX.Element => {
                                         disabled={!props.beneficiary_id}
                                     >
                                         <Link
-                                            href={`${Route.Beneficiary}/${props.beneficiary_id}/add_document`}
+                                            href={`${Route.Beneficiary}/${props.beneficiary_id}/add_document?pks_id=${idPKS}`}
                                         >
                                             <PlusOutlined className="data-table-menu__add-button__icon" />
                                             Tambah Dokumen

@@ -43,6 +43,17 @@ class DraftPksCrudApplication
         );
     }
 
+    public function createOrUpdate(array $attributes): Pks {
+        $attributes = collect($attributes);
+
+        return $this->draftPksService->createOrUpdateWithAttachment(
+            $attributes->except('upload_file', 'support_document_ids')->toArray(),
+            $attributes->only('support_document_ids')->flatten()->values()->toArray(),
+            $attributes->only('upload_file')->toArray(),
+            $attributes->get('id'),
+        );
+    }
+
     /**
      * Fungsi ini untuk memperbaharui data PKS
      *

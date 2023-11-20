@@ -364,7 +364,7 @@ const EditPKS = (props: IEditPKS): JSX.Element => {
                                         }
                                     >
                                         <Link
-                                            href={`${Route.Beneficiary}/${props.data?.beneficiary_id}/add_document`}
+                                            href={`${Route.PKS}/beneficiaries/${props.data?.beneficiary_id}/add-document?pks_id=${props.data?.id}`}
                                         >
                                             <PlusOutlined className="data-table-menu__add-button__icon" />
                                             Tambah Dokumen

@@ -110,6 +110,7 @@ export const Route = {
     DraftPKS: "/draft-pks",
     CreateDraftPKS: "/draft-pks/create",
     UpdateDraftPKS: "/draft-pks/update",
+    DocumentDraftPKS: "/draft-pks/beneficiaries",
 
     Reminder: "/reminders",
     CreateReminder: "/reminders/create",
@@ -242,6 +243,7 @@ export const EndpointRoute = {
     SelectOptionsProposals: "/components/select-options/proposals",
     GetProposalDetail: "/components/auto-field/detail-proposal-pks",
 
+    AutoSaveSPM: "/spm/autosave",
     SPM: "/spm",
     CreateSPM: "/spm/create",
     UpdateSPM: "/spm/update",
@@ -251,6 +253,7 @@ export const EndpointRoute = {
     UpdatePKS: "/pks/update",
     UploadPKS: "/pks/upload",
 
+    AutoSaveDraftPKS: "/draft-pks/autosave",
     CreateDraftPKS: "/draft-pks/create",
     UpdateDraftPKS: "/draft-pks/update",
     DeleteDraftPKS: "/draft-pks/delete",
