@@ -41,6 +41,10 @@ const DetailPage = (props: TPropsBASTDetail) => {
         checkPermission(permissions, Permission.editBast) &&
         bast.status === EBastStatus.Draft;
 
+    const isDone =
+        checkPermission(permissions, Permission.editBast) &&
+        bast.status === EBastStatus.Done;
+
     const isShowRevision =
         checkPermission(permissions, Permission.editBast) &&
         bast.status === EBastStatus.Feedback;
@@ -112,26 +116,26 @@ const DetailPage = (props: TPropsBASTDetail) => {
                                                 </Button>
                                             )}
 
+                                            {(isDraft || isDone) && (
+                                                <Button
+                                                    type="ghost"
+                                                    onClick={() =>
+                                                        Inertia.visit(
+                                                            `${Route.UpdateBAST}/${bast.id}`,
+                                                        )
+                                                    }
+                                                >
+                                                    Edit
+                                                </Button>
+                                            )}
                                             {isDraft && (
-                                                <>
-                                                    <Button
-                                                        type="ghost"
-                                                        onClick={() =>
-                                                            Inertia.visit(
-                                                                `${Route.UpdateBAST}/${bast.id}`,
-                                                            )
-                                                        }
-                                                    >
-                                                        Edit
-                                                    </Button>
-                                                    <Button
-                                                        type="primary"
-                                                        danger
-                                                        onClick={handleDelete}
-                                                    >
-                                                        hapus
-                                                    </Button>
-                                                </>
+                                                <Button
+                                                    type="primary"
+                                                    danger
+                                                    onClick={handleDelete}
+                                                >
+                                                    hapus
+                                                </Button>
                                             )}
 
                                             {isShowRevision && (

@@ -95,7 +95,7 @@ class LegalReviewSubmissionController extends Controller
     public function edit(DataTableRequest $request, $id)
     {
         $legalReviewSubmission = $this->legalReviewSubmissionCrudApplication->find((int) $id);
-        abort_if(!in_array($legalReviewSubmission->status, [LegalReviewSubmissionStatus::DRAFT, LegalReviewSubmissionStatus::FEEDBACK_LEGAL_REVIEW_REQUEST]), 404);
+        abort_if(!in_array($legalReviewSubmission->status, [LegalReviewSubmissionStatus::DRAFT, LegalReviewSubmissionStatus::FEEDBACK_LEGAL_REVIEW_REQUEST, LegalReviewSubmissionStatus::CREATED_LEGAL_REVIEW]), 404);
         $listDraftPks = $this->draftPksIndexApplication->fetch($request);
 
         return Inertia::render('Legalization/LegalReviewSubmission/Edit', [
