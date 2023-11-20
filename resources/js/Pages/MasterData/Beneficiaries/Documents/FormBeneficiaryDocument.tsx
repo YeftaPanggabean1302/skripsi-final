@@ -72,9 +72,9 @@ const FormBeneficiary = (props: TPropsBeneficiaryDocument): JSX.Element => {
         Inertia.get(`${Route.Beneficiary}/${beneficiaryId}`);
     };
 
-    React.useEffect(() => {
-        // TODO set error
-    }, [watch("attachment")]);
+    // React.useEffect(() => {
+    // TODO set error
+    // }, [watch("attachment")]);
 
     const handlingBreadcrumb = () => {
         if (params.get("draft_pks_id") !== null) {
