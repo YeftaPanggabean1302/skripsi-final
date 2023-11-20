@@ -141,10 +141,14 @@ Route::middleware('auth')->group(function () {
         Route::middleware('permission:' . PermissionConstant::PROSES_FSA)->get('/{proposal_id}/fsa-process', 'FsaController@process')->name('proposals.fsa.process');
         Route::middleware('permission:' . PermissionConstant::PROSES_FSA)->post('/{proposal_id}/fsa-process', 'FsaController@processSubmited');
         Route::middleware('permission:' . PermissionConstant::DETAIL_FSA)->get('/{proposal_id}/fsa-detail/{id}', 'FsaController@show')->name('proposals.fsa.show');
+        Route::middleware('permission:' . PermissionConstant::DETAIL_FSA)->get('/{proposal_id}/fsa-update/{id}', 'FsaController@edit')->name('proposals.fsa.edit');
+        Route::middleware('permission:' . PermissionConstant::DETAIL_FSA)->put('/{proposal_id}/fsa-update/{id}', 'FsaController@update');
         // SURVEY
         Route::middleware('permission:' . PermissionConstant::PROSES_SURVEY_LAPANGAN)->get('/{proposal_id}/survey-process', 'SurveyController@process')->name('proposals.survey.process');
         Route::middleware('permission:' . PermissionConstant::PROSES_SURVEY_LAPANGAN)->post('/{proposal_id}/survey-process', 'SurveyController@processSubmited');
         Route::middleware('permission:' . PermissionConstant::DETAIL_SURVEY_LAPANGAN)->get('/{proposal_id}/survey-detail/{id}', 'SurveyController@show')->name('proposals.survey.show');
+        Route::middleware('permission:' . PermissionConstant::DETAIL_SURVEY_LAPANGAN)->get('/{proposal_id}/survey-update/{id}', 'SurveyController@edit')->name('proposals.survey.edit');
+        Route::middleware('permission:' . PermissionConstant::DETAIL_SURVEY_LAPANGAN)->put('/{proposal_id}/survey-update/{id}', 'SurveyController@update');
         // ASSESSMENT
         Route::middleware('permission:' . PermissionConstant::PROSES_ASSESSMENT)->get('/{proposal_id}/assessment-process', 'AssessmentController@process')->name('proposals.assessment.process');
         Route::middleware('permission:' . PermissionConstant::PROSES_ASSESSMENT)->post('/{proposal_id}/assessment-process', 'AssessmentController@processSubmited');

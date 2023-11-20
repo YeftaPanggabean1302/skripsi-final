@@ -2,8 +2,10 @@
 
 namespace App\Http\Requests\Proposal\FSA;
 
-use App\Domain\Proposal\Enums\ProposalStatus;
+use App\Domain\Proposal\Models\Proposal;
+use Illuminate\Validation\Rule;
 use Illuminate\Foundation\Http\FormRequest;
+use App\Domain\Proposal\Enums\ProposalStatus;
 
 class FsaUpdateRequest extends FormRequest
 {
@@ -24,9 +26,10 @@ class FsaUpdateRequest extends FormRequest
      */
     public function rules(): array
     {
+        $proposal = Proposal::findOrFail($this->proposal_id);
         return [
-            'condition' => ['required'],
-            'upload_file' => ['nullable'],
+            'condition' => [Rule::when($proposal->is_draft, 'required', 'nullable')],
+            'upload_file' => ['required', 'string'],
         ];
     }
 
@@ -53,7 +56,7 @@ class FsaUpdateRequest extends FormRequest
         $this->merge([
             'id' => (int)$this->id,
             'proposal_id' => (int)$this->proposal_id,
-            'status' => $this->is_draft ? ProposalStatus::DRAFT : ProposalStatus::APPROVAL
+            'status' => $this->is_draft ? ProposalStatus::DRAFT : ProposalStatus::DONE
         ]);
     }
 

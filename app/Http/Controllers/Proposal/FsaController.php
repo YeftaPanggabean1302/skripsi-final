@@ -78,10 +78,7 @@ class FsaController extends Controller
     {
         $proposal = $this->proposalCrudApplication->find((int) $proposal_id);
         $fsa = $this->fsaApplication->find((int) $id);
-
-        if ($fsa->status !== ProposalStatus::DRAFT) {
-            abort(403);
-        }
+        abort_if(!in_array($fsa->status, [ProposalStatus::DRAFT, ProposalStatus::DONE]), 403);
 
         return Inertia::render('Proposals/Fsas/Edit', [
             'download_template_fsa' => $this->fsaApplication->getFileLinkTemplateForm(),

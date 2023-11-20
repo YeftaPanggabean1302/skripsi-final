@@ -103,6 +103,10 @@ export type TDataProposalDetail = {
     activities: TProposalActivity[];
     attachments: TProposalAttachment[];
     reminder_logs: LogReminder[];
+    stage_options?: {
+        label: string;
+        value: string;
+    }[]
 };
 
 export type TPropsProposals = {
