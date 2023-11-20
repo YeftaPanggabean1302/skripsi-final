@@ -60,6 +60,7 @@ export type TPropsSPMDetail = {
             created_by: number;
         };
         beneficiary: {
+            beneficiary_id: string;
             bank_account_number: string;
             bank_branch_office: string;
             bank_name: string;

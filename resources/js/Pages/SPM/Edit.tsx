@@ -19,8 +19,10 @@ import {
 } from "@/Modules/SPM";
 import { setServerError, useServerError } from "@/Utils/error";
 import { toCurrency } from "@/Utils/utils";
+import { PlusOutlined } from "@ant-design/icons";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { Inertia } from "@inertiajs/inertia";
+import { Link } from "@inertiajs/inertia-react";
 import {
     Button,
     Col,
@@ -763,6 +765,33 @@ const Edit = (props: TPropsEditSPM) => {
                                     type="inner"
                                     title="Daftar Dokumen Pendukung"
                                     bodyStyle={{ padding: 0 }}
+                                    extra={
+                                        <Button
+                                            type="primary"
+                                            disabled={
+                                                (!selectedProposal?.beneficiary
+                                                    ?.id &&
+                                                    !id) ||
+                                                (!data?.beneficiary
+                                                    ?.beneficiary_id &&
+                                                    !id)
+                                            }
+                                        >
+                                            <Link
+                                                href={`${
+                                                    Route.SPM
+                                                }/beneficiaries/${
+                                                    selectedProposal
+                                                        ?.beneficiary?.id ||
+                                                    data?.beneficiary
+                                                        ?.beneficiary_id
+                                                }/add-document?spm_id=${id}`}
+                                            >
+                                                <PlusOutlined className="data-table-menu__add-button__icon" />
+                                                Tambah Dokumen
+                                            </Link>
+                                        </Button>
+                                    }
                                 >
                                     <Table
                                         className="card-table"
