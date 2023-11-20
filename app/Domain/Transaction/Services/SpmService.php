@@ -173,6 +173,28 @@ class SpmService extends BaseService
     }
 
     /**
+     * Create new data with attachment
+     *
+     * @param array $attributes
+     * @param array $attrAttchment
+     * @return void
+     * @throws \Throwable
+     */
+    public function createOrUpdateWithAttachment(array $attributes, array $attrAttchment, int $id = null): Spm
+    {
+        if(!empty($id)) {
+            $spm = $this->findById($id);
+            $this->updateWithAttachment($spm, $attributes, $attrAttchment, $attributes['status']);
+
+            return $this->findById($id);
+        } 
+
+        $this->createWithAttachment($attributes, $attrAttchment);
+
+        return $this->findById($this->spm->latest()->value('id'));
+    }
+
+    /**
      * cr
      *
      * @param int $spmId

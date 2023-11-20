@@ -288,11 +288,15 @@ Route::middleware('auth')->group(function () {
         Route::middleware('permission:' . PermissionConstant::KEPUTUSAN_SPMPUM)->get('/decision/{id}', 'SpmController@decision');
         Route::middleware('permission:' . PermissionConstant::UPLOAD_SPMPUM_FINAL)->get('/{id}/upload-final', 'SpmController@final');
 
+        Route::middleware('permission:' . PermissionConstant::TAMBAH_SPMPUM)->post('/autosave', 'SpmController@autosave');
         Route::middleware('permission:' . PermissionConstant::TAMBAH_SPMPUM)->post('/create', 'SpmController@store');
         Route::middleware('permission:' . PermissionConstant::EDIT_SPMPUM)->put('/update/{id}', 'SpmController@update');
         Route::middleware('permission:' . PermissionConstant::KEPUTUSAN_SPMPUM)->post('/{id}/spm-approval', 'SpmController@approval');
         Route::middleware('permission:' . PermissionConstant::UPLOAD_SPMPUM_FINAL)->post('/{id}/upload-final', 'SpmController@finalUpload');
         Route::middleware('permission:' . PermissionConstant::HAPUS_SPMPUM)->delete('/{id}/delete', 'SpmController@delete');
+
+        // Support Document
+        Route::middleware('permission:' . PermissionConstant::TAMBAH_SPMPUM)->get('/beneficiaries/{id}/add-document', 'SpmController@addDocument');
     });
 
     Route::group(['prefix' => '/program-monitorings', 'namespace' => 'App\Http\Controllers\Monitoring'], function () {

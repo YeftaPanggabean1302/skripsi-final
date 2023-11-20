@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Transaction;
 
 use App\Domain\ActivityLog\Services\SpmLogService;
+use App\Domain\MasterData\Models\Beneficiary;
+use App\Domain\MasterData\Services\BeneficiaryService;
 use App\Domain\Proposal\Applications\ProposalCrudApplication;
 use App\Domain\Proposal\Enums\ProposalStatus;
 use App\Domain\Transaction\Applications\SpmCrudApplication;
@@ -10,6 +12,7 @@ use App\Domain\Transaction\Applications\SpmIndexApplication;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\DataTableRequest;
 use App\Http\Requests\Transaction\Spm\SpmApprovalRequest;
+use App\Http\Requests\Transaction\Spm\SpmCreateAutosaveRequest;
 use App\Http\Requests\Transaction\Spm\SpmCreateRequest;
 use App\Http\Requests\Transaction\Spm\SpmFinalUploadRequest;
 use App\Http\Requests\Transaction\Spm\SpmUpdateRequest;
@@ -19,6 +22,7 @@ use App\Http\Resources\Transaction\Spm\SpmDetailResource;
 use App\Http\Resources\Transaction\Spm\SpmEditResource;
 use App\Http\Resources\Transaction\Spm\SpmIndexCollection;
 use App\Shareds\ApplicationLayer;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
 use Illuminate\Support\Facades\Auth;
@@ -32,6 +36,7 @@ class SpmController extends Controller
         private readonly SpmCrudApplication $spmCrudApplication,
         private readonly ProposalCrudApplication $proposalCrudApplication,
         private readonly SpmLogService $spmLogService,
+        private readonly BeneficiaryService $beneficiaryService,
     ) {
     }
 
@@ -189,7 +194,18 @@ class SpmController extends Controller
     {
         $this->spmCrudApplication->create($request);
 
+        dd('tes');
         return ApplicationLayer::responseSuccess('/spm', 'Data Spm berhasil di tambahkan dengan status ' . $request['status'] . ' Spm');
+    }
+
+    public function autosave(SpmCreateAutosaveRequest $request): JsonResponse {
+        $data = $this->spmCrudApplication->createOrUpdate($request);
+        $id = $data->id;
+        $spmData = $this->spmCrudApplication->find($id);
+        $proposalData = $this->proposalCrudApplication->find($spmData->proposal_id);
+        $proposalData->current_spm_id = $id;
+
+        return ApplicationLayer::responseJsonSuccess((new SpmDetailResource($proposalData))->toArray($request));
     }
 
     /**
@@ -260,5 +276,24 @@ class SpmController extends Controller
         $this->spmCrudApplication->delete($id, $selectedProposalId);
 
         return ApplicationLayer::responseSuccess('/spm', 'Data proposal berhasil di hapus');
+    }
+
+    /**
+     * Render form add document
+     *
+     * @param integer $id
+     * @return Response
+     */
+    public function addDocument($id): Response
+    {
+        $id = (int) $id;
+        $this->beneficiaryService->findById($id);
+
+        $props = [
+            'supportDocument' => $this->beneficiaryService->getUnselectedSupportDocument($id),
+            'beneficiaryId' => $id
+        ];
+
+        return Inertia::render('MasterData/Beneficiaries/Documents/FormBeneficiaryDocument', $props);
     }
 }

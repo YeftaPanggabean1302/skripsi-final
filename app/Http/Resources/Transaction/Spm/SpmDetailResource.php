@@ -135,19 +135,19 @@ class SpmDetailResource extends JsonResource
                     $fpkkData[$duplicateSpmProposalsCount]
                         ->attachments()
                         ->first()
-                        ->upload_file
+                        ?->upload_file
                 ) : null,
                 'bast_attachment' => isset($bastData[$duplicateSpmProposalsCount]) ? attachmentResource(
                     $bastData[$duplicateSpmProposalsCount]
                         ->attachments()
                         ->first()
-                        ->upload_file
+                        ?->upload_file
                 ) : null,
                 'pks_attachment' => attachmentResource(
                     $correctPksData
                         ->attachmentFinals()
                         ->first()
-                        ->upload_file
+                        ?->upload_file
                 ),
                 'fpkk_allocated_budget' => isset($fpkkData[$duplicateSpmProposalsCount]) ? $fpkkData[$duplicateSpmProposalsCount]->allocated_budget : null,
             ];
@@ -157,13 +157,13 @@ class SpmDetailResource extends JsonResource
                     $fpkkData[$duplicateSpmProposalsCount]
                         ->attachments()
                         ->first()
-                        ->upload_file
+                        ?->upload_file
                 ) : null,
                 'bast_attachment' => isset($bastData[$duplicateSpmProposalsCount]) ? attachmentResource(
                     $bastData[$duplicateSpmProposalsCount]
                         ->attachments()
                         ->first()
-                        ->upload_file
+                        ?->upload_file
                 ) : null,
                 'pks_attachment' => null,
                 'fpkk_allocated_budget' => isset($fpkkData[$duplicateSpmProposalsCount]) ? $fpkkData[$duplicateSpmProposalsCount]->allocated_budget : null,

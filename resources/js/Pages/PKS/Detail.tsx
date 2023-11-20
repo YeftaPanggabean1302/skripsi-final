@@ -189,7 +189,7 @@ const DetailPage = (props: TPropsPKS): JSX.Element => {
                                         disabled={!data.beneficiary_id}
                                     >
                                         <Link
-                                            href={`${Route.PKS}/beneficiaries/${data.beneficiary_id}/add_document?pks_id=${data.id}`}
+                                            href={`${Route.PKS}/beneficiaries/${data.beneficiary_id}/add-document?pks_id=${data.id}`}
                                         >
                                             <PlusOutlined className="data-table-menu__add-button__icon" />
                                             Tambah Dokumen

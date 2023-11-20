@@ -56,14 +56,15 @@ const Create = (props: TPropsCreateSPM) => {
     const { isLoading: isDraftLoading, setIsLoading: setIsDraftLoading } =
         useLoading();
     const { proposals, paymentTypes } = props;
-    const [idPKS, setIdPKS] = React.useState<number>(null);
+    const [idSPM, setIdSPM] = React.useState<number>(null);
     const [selectedProposal, setSelectedProposal] =
         React.useState<TDataSPMProposal>(null);
 
-    const { handleSubmit, control, setValue } = useForm<TDataFormSPM>({
-        mode: "onChange",
-        resolver: yupResolver(schema),
-    });
+    const { handleSubmit, control, setValue, getValues } =
+        useForm<TDataFormSPM>({
+            mode: "onChange",
+            resolver: yupResolver(schema),
+        });
 
     const handleSave = handleSubmit(async (data) => {
         setIsAddLoading(true);
@@ -163,19 +164,48 @@ const Create = (props: TPropsCreateSPM) => {
         autoSaveDraft();
     };
 
-    const autoSaveDraft = handleSubmit(async (data) => {
-        setIsAddLoading(true);
-        data.attachment = data.upload_file;
-        data.status = SPMStatus.Draft;
-        Axios.post(`${EndpointRoute.AutoSaveDraftPKS}`, {
-            id: idPKS,
-            data,
-        }).then((res) => {
-            setIsAddLoading(false);
+    const handlePaymentTypeChange = async (payment_type: string) => {
+        setValue("payment_type", payment_type);
+        autoSaveDraft();
+    };
 
-            setIdPKS(res.data.data.id);
-        });
-    });
+    const handleUploadFileChange = async (file: any) => {
+        setValue("upload_file", file);
+        autoSaveDraft();
+    };
+
+    const autoSaveDraft = async () => {
+        setIsAddLoading(true);
+
+        const data = getValues();
+
+        if (data.upload_file) {
+            data.attachment = data.upload_file;
+        }
+        data.status = SPMStatus.Draft;
+
+        setIsAddLoading(false);
+
+        // Auto Save Draft axios call if all required fields are filled
+        const allFormIsFilled = await schema.isValid(data);
+        if (!allFormIsFilled) {
+            return;
+        }
+
+        Axios.post(`${EndpointRoute.AutoSaveSPM}`, {
+            id: idSPM,
+            ...data,
+        })
+            .then((res) => {
+                console.log(res.data.data);
+                setIdSPM(res.data.data.spm_data.spm_id);
+
+                setIsAddLoading(false);
+            })
+            .catch(() => {
+                setIsAddLoading(false);
+            });
+    };
 
     return (
         <>
@@ -570,9 +600,9 @@ const Create = (props: TPropsCreateSPM) => {
                                                                     className:
                                                                         "upload-file-responsive",
                                                                 }}
-                                                                onChange={() => {
-                                                                    autoSaveDraft();
-                                                                }}
+                                                                onChange={
+                                                                    handleUploadFileChange
+                                                                }
                                                                 required
                                                             />
                                                         </Col>
@@ -629,9 +659,9 @@ const Create = (props: TPropsCreateSPM) => {
                                                         options={
                                                             paymentTypeOptions
                                                         }
-                                                        onChange={() => {
-                                                            autoSaveDraft();
-                                                        }}
+                                                        onChange={
+                                                            handlePaymentTypeChange
+                                                        }
                                                         required
                                                     />
                                                 </Col>
@@ -646,17 +676,17 @@ const Create = (props: TPropsCreateSPM) => {
                                     extra={
                                         <Button
                                             type="primary"
-                                            // disabled={
-                                            //     !selectedProposal.beneficiary
-                                            //         ?.id
-                                            // }
+                                            disabled={
+                                                !selectedProposal?.beneficiary
+                                                    ?.id && !idSPM
+                                            }
                                         >
-                                            {/* <Link
-                                                href={`${Route.PKS}/beneficiaries/${selectedProposal.beneficiary?.id}/add_document?pks_id=${idPKS}`}
-                                            > */}
-                                            <PlusOutlined className="data-table-menu__add-button__icon" />
-                                            Tambah Dokumen
-                                            {/* </Link> */}
+                                            <Link
+                                                href={`${Route.SPM}/beneficiaries/${selectedProposal?.beneficiary?.id}/add-document?spm_id=${idSPM}`}
+                                            >
+                                                <PlusOutlined className="data-table-menu__add-button__icon" />
+                                                Tambah Dokumen
+                                            </Link>
                                         </Button>
                                     }
                                 >

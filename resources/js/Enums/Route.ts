@@ -243,6 +243,7 @@ export const EndpointRoute = {
     SelectOptionsProposals: "/components/select-options/proposals",
     GetProposalDetail: "/components/auto-field/detail-proposal-pks",
 
+    AutoSaveSPM: "/spm/autosave",
     SPM: "/spm",
     CreateSPM: "/spm/create",
     UpdateSPM: "/spm/update",

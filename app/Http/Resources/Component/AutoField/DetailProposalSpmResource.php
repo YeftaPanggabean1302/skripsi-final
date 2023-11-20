@@ -33,6 +33,7 @@ class DetailProposalSpmResource extends JsonResource
             'proposal_name' => $this->proposal_number . ' - ' . $this->title,
             'payment_amount' => $attachmentData['fpkk_allocated_budget'],
             'beneficiary' => [
+                'id' => $this->beneficiary?->id ?? null,
                 'company_name' => $this->beneficiary?->company_name ?? '-',
                 'bank_ref_name' => $this->beneficiary?->bank_ref_name ?? '-',
                 'bank_name' => $this->beneficiary?->bank_name ?? '-',

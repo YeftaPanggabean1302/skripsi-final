@@ -136,9 +136,9 @@ class BeneficiaryController extends Controller
         if($request->get('draft_pks_id')) {
             return ApplicationLayer::responseSuccess("/draft-pks/update/{$request->get('draft_pks_id')}", 'Data dokumen penerima bantuan berhasil di tambahkan');
         } else if ($request->get('pks_id')) {
-            return ApplicationLayer::responseSuccess("/pks/update/{$request->get('draft_pks_id')}", 'Data dokumen penerima bantuan berhasil di tambahkan');
+            return ApplicationLayer::responseSuccess("/pks/{$request->get('pks_id')}", 'Data dokumen penerima bantuan berhasil di tambahkan');
         } else if ($request->get('spm_id')) {
-            return ApplicationLayer::responseSuccess("/spm/update/{$request->get('draft_pks_id')}", 'Data dokumen penerima bantuan berhasil di tambahkan');
+            return ApplicationLayer::responseSuccess("/spm/update/{$request->get('spm_id')}", 'Data dokumen penerima bantuan berhasil di tambahkan');
         }
 
         return ApplicationLayer::responseSuccess("/beneficiaries/{$id}", 'Data dokumen penerima bantuan berhasil di tambahkan');
