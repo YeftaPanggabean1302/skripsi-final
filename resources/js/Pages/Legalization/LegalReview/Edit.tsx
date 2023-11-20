@@ -9,6 +9,7 @@ import UploadTemplateInput from "@/Components/Form/Inputs/UploadTemplateInput";
 import { SelectOption } from "@/Components/Form/Inputs/SelectInput";
 import * as yup from "yup";
 import {
+    ELegalReviewStatus,
     TDataLegalReviewDetail,
     TFormLegalReview,
 } from "@/Modules/LegalReview";
@@ -181,6 +182,10 @@ const Edit = (props: IEditLegalReviewProps) => {
                                     options={
                                         props.select_option_legal_review_submissions
                                     }
+                                    disabled={
+                                        props.data.status ===
+                                        ELegalReviewStatus.PROCESS_UPDATE_PKS
+                                    }
                                 />
                             </Form.Item>
                             <Form.Item
@@ -188,7 +193,13 @@ const Edit = (props: IEditLegalReviewProps) => {
                                 label="Nomor / Judul Proposal"
                                 rules={[yupSync("pks_id")]}
                             >
-                                <Select options={draftPksData?.data.data} />
+                                <Select
+                                    options={draftPksData?.data.data}
+                                    disabled={
+                                        props.data.status ===
+                                        ELegalReviewStatus.PROCESS_UPDATE_PKS
+                                    }
+                                />
                             </Form.Item>
                             <Form.Item
                                 name="description"
@@ -243,9 +254,15 @@ const Edit = (props: IEditLegalReviewProps) => {
 
                             <Row justify="start">
                                 <Space>
-                                    <Button type="ghost" onClick={handleDraft}>
-                                        Simpan
-                                    </Button>
+                                    {props.data.status !==
+                                        ELegalReviewStatus.PROCESS_UPDATE_PKS && (
+                                        <Button
+                                            type="ghost"
+                                            onClick={handleDraft}
+                                        >
+                                            Simpan
+                                        </Button>
+                                    )}
                                     <Button
                                         type="primary"
                                         htmlType="submit"

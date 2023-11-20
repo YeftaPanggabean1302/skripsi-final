@@ -92,7 +92,7 @@ class LegalReviewController extends Controller
     public function edit($id)
     {
         $legalReview = $this->legalReviewCrudApplication->find((int) $id);
-        abort_if(!in_array($legalReview->status, [LegalReviewStatus::DRAFT, LegalReviewStatus::FEEDBACK_LEGAL_REVIEW]), 404);
+        abort_if(!in_array($legalReview->status, [LegalReviewStatus::DRAFT, LegalReviewStatus::FEEDBACK_LEGAL_REVIEW, LegalReviewStatus::PROCESS_UPDATE_PKS]), 404);
 
         return Inertia::render('Legalization/LegalReview/Edit', [
             'data' => new EditResource($legalReview),

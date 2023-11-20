@@ -208,8 +208,6 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
         [],
     );
 
-    console.log(props.user.info.role);
-
     const hasPermissionLastStatusEdit = useMemo(
         () =>
             data.status === ELegalReviewSubmissionStatus.CREATED_LEGAL_REVIEW &&
