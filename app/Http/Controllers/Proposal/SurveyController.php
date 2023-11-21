@@ -11,7 +11,6 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Proposal\Survey\SurveyProcessRequest;
 use App\Http\Requests\Proposal\Survey\SurveyUpdateRequest;
 use App\Http\Resources\Proposal\DetailResource as ProposalDetailResource;
-use App\Http\Resources\Proposal\Survey\DetailResource as SurveyDetailResource;
 use App\Http\Resources\Proposal\Survey\EditResource;
 use App\Shareds\ApplicationLayer;
 use Illuminate\Http\RedirectResponse;
@@ -78,15 +77,11 @@ class SurveyController extends Controller
     {
         $proposal = $this->proposalCrudApplication->find((int) $proposal_id);
         $survey = $this->surveyApplication->find((int) $id);
-
-        if ($survey->status !== ProposalStatus::DRAFT) {
-            abort(403);
-        }
+        abort_if(!in_array($survey->status, [ProposalStatus::DONE]), 403);
 
         return Inertia::render('Proposals/Surveys/Edit', [
             'download_template_fsa' => $this->surveyApplication->getFileLinkTemplateForm(),
             'proposal' => new ProposalDetailResource($proposal),
-            'conditions' => convertToSelectOptions(ConditionType::getValues()),
             'survey' => new EditResource($survey),
         ]);
     }
@@ -103,31 +98,12 @@ class SurveyController extends Controller
     public function update(SurveyUpdateRequest $request, $proposal_id, $id): Redirector|RedirectResponse
     {
         $proposal = $this->proposalCrudApplication->find((int) $proposal_id);
-        if ($proposal->survey->status === ProposalStatus::APPROVAL) {
+        if (!in_array($proposal->survey->status, [ProposalStatus::DONE])) {
             return ApplicationLayer::responseSuccess("/proposals/{$proposal->id}", 'Gagal memperbaharui data survey karena data sedang dalam proses persetujuan');
         }
+
         $this->surveyApplication->update((int) $id, $request->validated());
 
         return ApplicationLayer::responseSuccess("/proposals/{$proposal->id}", 'Proses Survey berhasil diperbaharui');
-    }
-
-    /**
-     * Menampilkan halaman detail
-     *
-     * @param int $proposal_id
-     * @param int $id
-     * @return Response
-     */
-    public function show($proposal_id, $id): Response
-    {
-        $proposal = $this->proposalCrudApplication->find((int) $proposal_id);
-        $survey = $this->surveyApplication->find((int) $id);
-
-        return Inertia::render('Proposals/Surveys/Show', [
-            'download_template_survey' => $this->surveyApplication->getFileLinkTemplateForm(),
-            'proposal' => new ProposalDetailResource($proposal),
-            'conditions' => convertToSelectOptions(ConditionType::getValues()),
-            'survey' => new SurveyDetailResource($survey),
-        ]);
     }
 }

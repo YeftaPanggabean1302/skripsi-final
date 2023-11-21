@@ -86,11 +86,7 @@ class ProposalController extends Controller
     public function edit($id): Response
     {
         $proposal = $this->proposalCrudApplication->find((int) $id);
-
-        if (!$proposal->is_draft) {
-            abort(404);
-        }
-
+        abort_if(!$proposal->is_draft && !$proposal->phase === ProposalPhaseType::DONE, 404);
         $proposal_status = array_merge(ProposalStatus::getValues(), ['Ditolak']);
 
         return Inertia::render('Proposals/Edit', [

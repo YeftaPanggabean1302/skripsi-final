@@ -5,7 +5,14 @@ namespace App\Domain\IAM\Constants;
 class PermissionConstant
 {
     // DASHBOARD
-    const DASHBOARD = 'dashboard';
+    const DASHBOARD_JUMLAH_PROPOSAL = 'dashboard-jumlah-proposal';
+    const DASHBOARD_JUMLAH_REALISASI_PROGRAM = 'dashboard-jumlah-realisasi-program';
+    const DASHBOARD_PRESENTASE_REALISASI_ANGGARAN = 'dashboard-presentase-realisasi-anggaran';
+    const DASHBOARD_REKAP_PROGRES_PROGRAM = 'dashboard-rekap-progres-program';
+    const DASHBOARD_ANGGARAN = 'dashboard-anggaran';
+    const DASHBOARD_PROGRAM_BERDASARKAN_STAKEHOLDER = 'dashboard-program-berdasarkan-stakeholder';
+    const DASHBOARD_ANGGARAN_PER_WILAYAH = 'dashboard-anggaran-per-wilayah';
+    const DASHBOARD_SEBARAN_WILAYAH_BANTUAN = 'dashboard-sebaran-wilayah-bantuan';
     const DOWNLOAD_CHART_GRAPHIC = 'download-chart-graphic';
     const PENGATURAN_TAMPILAN_DASHBOARD = 'pengaturan-tampilan-dashboard';
 
@@ -99,21 +106,14 @@ class PermissionConstant
     const EDIT_PROPOSAL = 'edit-proposal';
     const HAPUS_PROPOSAL = 'hapus-proposal';
     const PROSES_FSA = 'proses-fsa';
-    const DETAIL_FSA = 'detail-fsa';
-    const KEPUTUSAN_FSA = 'keputusan-fsa';
+    const EDIT_FSA = 'edit-fsa';
     const DOWNLOAD_FSA_FINAL = 'download-fsa-final';
-    const UPLOAD_FSA_FINAL = 'upload-fsa-final';
     const PROSES_SURVEY_LAPANGAN = 'proses-survey-lapangan';
-    const DETAIL_SURVEY_LAPANGAN = 'detail-survey-lapangan';
-    const KEPUTUSAN_SURVEY_LAPANGAN = 'keputusan-survey-lapangan';
+    const EDIT_SURVEY_LAPANGAN = 'edit-survey-lapangan';
     const DOWNLOAD_SURVEY_FINAL = 'download-survey-final';
-    const UPLOAD_SURVEY_LAPANGAN_FINAL = 'upload-survey-lapangan-final';
     const PROSES_ASSESSMENT = 'proses-assessment';
-    const DETAIL_ASSESSMENT = 'detail-assessment';
     const EDIT_ASSESSMENT = 'edit-assessment';
-    const KEPUTUSAN_ASSESSMENT = 'keputusan-assessment';
     const DOWNLOAD_ASSESSMENT_FINAL = 'download-assessment-final';
-    const UPLOAD_ASSESSMENT_FINAL = 'upload-assessment-final';
 
     // TRANSAKSI - MEMO PENYALURAN
     const DAFTAR_MEMO_PENYALURAN = 'daftar-memo-penyaluran';
@@ -121,8 +121,6 @@ class PermissionConstant
     const DETAIL_MEMO_PENYALURAN = 'detail-memo-penyaluran';
     const EDIT_MEMO_PENYALURAN = 'edit-memo-penyaluran';
     const HAPUS_MEMO_PENYALURAN = 'hapus-memo-penyaluran';
-    const KEPUTUSAN_MEMO_PENYALURAN = 'keputusan-memo-penyaluran';
-    const UPLOAD_MEMO_PENYALURAN_FINAL = 'upload-memo-penyaluran-final';
 
     // TRANSAKSI - FPKK
     const DAFTAR_FPKK = 'daftar-fpkk';

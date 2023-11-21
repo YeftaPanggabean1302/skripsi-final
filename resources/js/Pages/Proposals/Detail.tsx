@@ -16,6 +16,7 @@ import {
     Col,
     Modal,
     Row,
+    Select,
     Space,
     Typography,
 } from "antd";
@@ -44,6 +45,7 @@ type TPropsProposalDetail = {
 const DetailPage = (props: TPropsProposalDetail) => {
     const { data } = props;
     const { permissions } = props.user.info.role;
+    const [editStage, setEditStage] = React.useState(null);
 
     const checkActionLabel = () => {
         let authorized = undefined;
@@ -221,6 +223,10 @@ const DetailPage = (props: TPropsProposalDetail) => {
 
     const currentActionLabel = checkActionLabel();
 
+    const handleEditStage = () => {
+        return Inertia.get(editStage);
+    };
+
     return (
         <>
             <Main title="Detail Proposal">
@@ -374,17 +380,36 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                                             )}
                                                     </>
                                                 )}
-                                            {data.is_draft &&
+                                            {data.phase ===
+                                                EProposalPhaseType.DONE && (
+                                                <Select
+                                                    allowClear
+                                                    placeholder="Pilih Edit Stage"
+                                                    style={{ width: 150 }}
+                                                    onChange={(value) =>
+                                                        setEditStage(value)
+                                                    }
+                                                    options={data.stage_options}
+                                                />
+                                            )}
+                                            {(data.is_draft ||
+                                                data.phase ===
+                                                    EProposalPhaseType.DONE) &&
                                                 checkPermission(
                                                     permissions,
                                                     Permission.editProposal,
                                                 ) && (
                                                     <Button
                                                         onClick={
-                                                            handleButtonEdit
+                                                            editStage
+                                                                ? handleEditStage
+                                                                : handleButtonEdit
                                                         }
                                                     >
-                                                        Edit
+                                                        Edit{" "}
+                                                        {editStage
+                                                            ? "Stage"
+                                                            : "Proposal"}
                                                     </Button>
                                                 )}
                                             {data.is_draft &&

@@ -10,6 +10,7 @@ use App\Domain\Dashboard\Services\PaidProposalByProvinceChartService;
 use App\Domain\Dashboard\Services\PaidProposalByRegionChartService;
 use App\Domain\Dashboard\Services\PaidProposalByStakeholderChartService;
 use App\Domain\Dashboard\Services\SummaryChartService;
+use App\Domain\IAM\Constants\PermissionConstant;
 
 class DashboardApplication
 {
@@ -29,7 +30,7 @@ class DashboardApplication
      * @param DashboardFilterRequest $request
      * @return array
      */
-    public function fetch(DashboardFilterRequest $request = null): array
+    public function fetch(DashboardFilterRequest $request = null, array $permissions = []): array
     {
         $data = [];
         $year = $request->year ?? date('Y');
@@ -43,35 +44,35 @@ class DashboardApplication
         $activeCharts = explode(',', $activeChart);
 
         $data = [
-            'total_proposal' => in_array('total_proposal', $activeCharts) ?
+            'total_proposal' => in_array('total_proposal', $activeCharts) && in_array(PermissionConstant::DASHBOARD_JUMLAH_PROPOSAL, $permissions) ?
             $this->summaryChartService->totalProposal($startDate, $endDate) : null,
 
-            'total_program_realization' => in_array('total_program_realization', $activeCharts) ?
+            'total_program_realization' => in_array('total_program_realization', $activeCharts) && in_array(PermissionConstant::DASHBOARD_JUMLAH_REALISASI_PROGRAM, $permissions) ?
             $this->summaryChartService->totalProgramRealization($startDate, $endDate) : null,
 
-            'budget_realization_percentage' => in_array('budget_realization_percentage', $activeCharts) ?
+            'budget_realization_percentage' => in_array('budget_realization_percentage', $activeCharts) && in_array(PermissionConstant::DASHBOARD_PRESENTASE_REALISASI_ANGGARAN, $permissions)?
             $this->summaryChartService->budgetRealizationPercentage($startDate, $endDate) : null,
 
-            'proposal_progress_percentages' => in_array('proposal_progress_percentages', $activeCharts) ?
+            'proposal_progress_percentages' => in_array('proposal_progress_percentages', $activeCharts) && in_array(PermissionConstant::DASHBOARD_REKAP_PROGRES_PROGRAM, $permissions) ?
             $this->summaryChartService->proposalProgressPercentages($startDate, $endDate) : null,
 
-            'commitment_budget' => in_array('commitment_budget', $activeCharts) ?
+            'commitment_budget' => in_array('commitment_budget', $activeCharts) && in_array(PermissionConstant::DASHBOARD_ANGGARAN, $permissions) ?
             $this->commitmentBudgetChartService->getChartData($startDate, $endDate) : null,
 
-            'paid_proposal_by_stakeholder' => in_array('paid_proposal_by_stakeholder', $activeCharts) ?
+            'paid_proposal_by_stakeholder' => in_array('paid_proposal_by_stakeholder', $activeCharts) && in_array(PermissionConstant::DASHBOARD_PROGRAM_BERDASARKAN_STAKEHOLDER, $permissions) ?
             $this->paidProposalByStakeholderChartService->getChartData($startDate, $endDate) : null,
 
             'paid_proposal_by_province' => in_array('paid_proposal_by_province', $activeCharts) ?
             $this->paidProposalByProvinceChartService->getChartData($startDate, $endDate) : null,
 
-            'paid_proposal_by_region' => in_array('paid_proposal_by_region', $activeCharts) ?
+            'paid_proposal_by_region' => in_array('paid_proposal_by_region', $activeCharts) && in_array(PermissionConstant::DASHBOARD_ANGGARAN_PER_WILAYAH, $permissions) ?
             $this->paidProposalByRegionChartService->getChartData($startDate, $endDate) : null,
 
             'distribution_memo_commitment_percentage_table' => in_array('distribution_memo_commitment_percentage_table', $activeCharts)
                 ? $this->distributionMemoCommitmentChartService->getTableData($startDate, $endDate)
                 : null,
 
-            'distribution_memo_commitment_percentage' => in_array('distribution_memo_commitment_percentage', $activeCharts)
+            'distribution_memo_commitment_percentage' => in_array('distribution_memo_commitment_percentage', $activeCharts) && in_array(PermissionConstant::DASHBOARD_SEBARAN_WILAYAH_BANTUAN, $permissions)
                 ? $this->distributionMemoCommitmentChartService->getChartData($startDate, $endDate)
                 : null,
         ];

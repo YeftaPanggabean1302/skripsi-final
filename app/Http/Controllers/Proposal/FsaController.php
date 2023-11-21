@@ -11,7 +11,6 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Proposal\FSA\FsaProcessRequest;
 use App\Http\Requests\Proposal\FSA\FsaUpdateRequest;
 use App\Http\Resources\Proposal\DetailResource as ProposalDetailResource;
-use App\Http\Resources\Proposal\FSA\DetailResource as FsaDetailResource;
 use App\Http\Resources\Proposal\FSA\EditResource;
 use App\Shareds\ApplicationLayer;
 use Illuminate\Http\RedirectResponse;
@@ -78,15 +77,11 @@ class FsaController extends Controller
     {
         $proposal = $this->proposalCrudApplication->find((int) $proposal_id);
         $fsa = $this->fsaApplication->find((int) $id);
-
-        if ($fsa->status !== ProposalStatus::DRAFT) {
-            abort(403);
-        }
+        abort_if(!in_array($fsa->status, [ProposalStatus::DONE]), 403);
 
         return Inertia::render('Proposals/Fsas/Edit', [
             'download_template_fsa' => $this->fsaApplication->getFileLinkTemplateForm(),
             'proposal' => new ProposalDetailResource($proposal),
-            'conditions' => convertToSelectOptions(ConditionType::getValues()),
             'fsa' => new EditResource($fsa),
         ]);
     }
@@ -103,31 +98,12 @@ class FsaController extends Controller
     public function update(FsaUpdateRequest $request, $proposal_id, $id): RedirectResponse|Redirector
     {
         $proposal = $this->proposalCrudApplication->find((int) $proposal_id);
-        if ($proposal->fsa->status === ProposalStatus::APPROVAL) {
+        if (!in_array($proposal->fsa->status, [ProposalStatus::DONE])) {
             return ApplicationLayer::responseSuccess("/proposals/{$proposal->id}", 'Gagal memperbaharui data FSA karena data sedang dalam proses persetujuan');
         }
+
         $this->fsaApplication->update((int) $id, $request->validated());
 
         return ApplicationLayer::responseSuccess("/proposals/{$proposal->id}", 'Proses FSA berhasil diperbaharui');
-    }
-
-    /**
-     * Menampilkan halaman detail
-     *
-     * @param int $proposal_id
-     * @param int $id
-     * @return Response
-     */
-    public function show($proposal_id, $id): Response
-    {
-        $proposal = $this->proposalCrudApplication->find((int) $proposal_id);
-        $fsa = $this->fsaApplication->find((int) $id);
-
-        return Inertia::render('Proposals/Fsas/Show', [
-            'download_template_fsa' => $this->fsaApplication->getFileLinkTemplateForm(),
-            'proposal' => new ProposalDetailResource($proposal),
-            'conditions' => convertToSelectOptions(ConditionType::getValues()),
-            'fsa' => new FsaDetailResource($fsa),
-        ]);
     }
 }

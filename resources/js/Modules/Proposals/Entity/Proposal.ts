@@ -55,6 +55,7 @@ export type TDataEditProposal = {
     need_a_survey: boolean;
     stakeholder_institution: string | null;
     stakeholder_proposer: string | null;
+    status?: EProposalPhaseType;
 };
 
 export type TDataProposalDetail = {
@@ -102,6 +103,10 @@ export type TDataProposalDetail = {
     activities: TProposalActivity[];
     attachments: TProposalAttachment[];
     reminder_logs: LogReminder[];
+    stage_options?: {
+        label: string;
+        value: string;
+    }[]
 };
 
 export type TPropsProposals = {

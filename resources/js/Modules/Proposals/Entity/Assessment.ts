@@ -35,7 +35,7 @@ export type TDataAssessment = {
     stage_percentage: string;
     status: string;
     approved_budget: number;
-    attachment: TDataAttachment;
+    attachments: TDataAttachment;
     approvals: TAssessmentApproval[];
 };
 

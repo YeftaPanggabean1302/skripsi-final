@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Proposal;
 use App\Domain\Approval\Enums\ApprovalState;
 use App\Domain\Proposal\Applications\AssessmentApplication;
 use App\Domain\Proposal\Applications\ProposalCrudApplication;
-use App\Domain\Proposal\Enums\HandoverMethod;
 use App\Domain\Proposal\Enums\HandoverType;
 use App\Domain\Proposal\Enums\ProposalStatus;
 use App\Http\Controllers\Controller;
@@ -78,16 +77,12 @@ class AssessmentController extends Controller
     {
         $proposal = $this->proposalCrudApplication->find((int) $proposal_id);
         $assessment = $this->assessmentApplication->find((int) $id);
-
-        if (!in_array($assessment->status, [ProposalStatus::DRAFT, ProposalStatus::FEEDBACK])) {
-            abort(404);
-        }
+        abort_if(!in_array($assessment->status, [ProposalStatus::DONE]), 403);
 
         return Inertia::render('Proposals/Assessments/Edit', [
             'download_template_assessment' => $this->assessmentApplication->getFileLinkTemplateForm(),
             'proposal' => new ProposalDetailResource($proposal),
             'handover_types' => convertToSelectOptions(HandoverType::getValues()),
-            'handover_methods' => convertToSelectOptions(HandoverMethod::getValues()),
             'assessment' => new AssessmentDetailResource($assessment),
         ]);
     }
@@ -104,29 +99,12 @@ class AssessmentController extends Controller
     public function update(AssessmentUpdateRequest $request, $proposal_id, $id): Redirector|RedirectResponse
     {
         $proposal = $this->proposalCrudApplication->find((int) $proposal_id);
-        if ($proposal->assessment->status === ProposalStatus::APPROVAL) {
+        if (!in_array($proposal->assessment->status, [ProposalStatus::DONE])) {
             return ApplicationLayer::responseSuccess("/proposals/{$proposal->id}", 'Gagal memperbaharui data assessment karena data sedang dalam proses persetujuan');
         }
+
         $this->assessmentApplication->update((int) $id, $request->validated());
 
         return ApplicationLayer::responseSuccess("/proposals/{$proposal->id}", 'Proses assessment berhasil diperbaharui');
-    }
-
-    /**
-     * Menampilkan halaman detail
-     *
-     * @param int $proposal_id
-     * @param int $id
-     * @return Response
-     */
-    public function show($proposal_id, $id): Response
-    {
-        $proposal = $this->proposalCrudApplication->find((int) $proposal_id);
-        $assessment = $this->assessmentApplication->find((int) $id);
-
-        return Inertia::render('Proposals/Assessments/Show', [
-            'proposal' => new ProposalDetailResource($proposal),
-            'assessment' => new AssessmentDetailResource($assessment),
-        ]);
     }
 }
