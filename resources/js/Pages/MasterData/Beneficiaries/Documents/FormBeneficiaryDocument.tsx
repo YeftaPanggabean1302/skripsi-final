@@ -69,7 +69,15 @@ const FormBeneficiary = (props: TPropsBeneficiaryDocument): JSX.Element => {
     });
 
     const cancelHandler = () => {
-        Inertia.get(`${Route.Beneficiary}/${beneficiaryId}`);
+        if (params.get("draft_pks_id") !== null) {
+            Inertia.get(
+                `${Route.CreateDraftPKS}/${params.get("draft_pks_id")}`,
+            );
+        } else if (params.get("pks_id") !== null) {
+            Inertia.get(`${Route.UpdatePKS}/${params.get("pks_id")}`);
+        } else {
+            Inertia.get(`${Route.CreateSPM}/${params.get("spm_id")}`);
+        }
     };
 
     // React.useEffect(() => {
@@ -207,7 +215,7 @@ const FormBeneficiary = (props: TPropsBeneficiaryDocument): JSX.Element => {
                                                         }
                                                         accept={
                                                             choosenDocument?.document_types ||
-                                                            "PDF, Word, Excel, PNG, JPG, ZIP"
+                                                            ".pdf,.png,.docx,.jpg,.csv,.xlsx,.xls,.zip"
                                                         }
                                                     />
                                                 </Col>

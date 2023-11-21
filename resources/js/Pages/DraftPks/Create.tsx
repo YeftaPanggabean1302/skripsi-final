@@ -343,7 +343,7 @@ const CreateDraftPKS = (props: ICreateDraftPKS): JSX.Element => {
                                         disabled={!props.beneficiary_id}
                                     >
                                         <Link
-                                            href={`${Route.Beneficiary}/${props.beneficiary_id}/add_document?pks_id=${idPKS}`}
+                                            href={`${Route.DraftPKS}/beneficiaries/${props.beneficiary_id}/add-document?draft_pks_id=${idPKS}`}
                                         >
                                             <PlusOutlined className="data-table-menu__add-button__icon" />
                                             Tambah Dokumen

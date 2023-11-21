@@ -71,6 +71,7 @@ const EditPKS = (props: IEditPKS): JSX.Element => {
     const isDraft = props.data.status === PKSStatus.DraftPKS;
     const isProcess = props.data.status === PKSStatus.ProcessUpdatePKS;
     const isStrictEdit = !isFeedback && !isDraft && !isProcess;
+    const isProcessEdit = (!isFeedback && !isDraft) || isProcess;
 
     const [form] = Form.useForm();
     const [proposals, setProposals] = useState([
@@ -231,7 +232,7 @@ const EditPKS = (props: IEditPKS): JSX.Element => {
                         }`}
                         extra={
                             <Space direction="horizontal">
-                                {!isStrictEdit && (
+                                {!isProcessEdit && (
                                     <Button
                                         loading={isLoading}
                                         onClick={handleDraft}
@@ -282,7 +283,7 @@ const EditPKS = (props: IEditPKS): JSX.Element => {
                                                 onSearch={handleSearchProposal}
                                                 onSelect={handleSelectProposal}
                                                 options={proposals}
-                                                disabled={isStrictEdit}
+                                                disabled={isProcessEdit}
                                             />
                                         </Form.Item>
                                         <Form.Item label="Penerima Bantuan">

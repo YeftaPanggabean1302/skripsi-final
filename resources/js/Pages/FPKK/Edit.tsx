@@ -1,6 +1,6 @@
 import { Inertia } from "@inertiajs/inertia";
 import { Button, Col, DatePicker, Form, Input, Row, Select, Space } from "antd";
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useState } from "react";
 import * as yup from "yup";
 
 import ContainerForm from "@/Components/Form/Components/Container";
@@ -71,21 +71,24 @@ const EditPage = (props: IFPKKEditProps) => {
     const [proposalKeyword, setProposalKeyword] = useState();
     const [form] = Form.useForm();
     const watchProposalId = Form.useWatch("proposal_id", form);
+    const [selectedProposal, setSelectedProposal] = useState(null);
     const proposals = useFetch(["proposals", proposalKeyword], () =>
         Axios.post(EndpointRoute.SelectOptionsFpkkProposals, {
-            proposal_id: proposalKeyword ? undefined : data.data.proposal_id,
+            proposal_id:
+                data.data.status === EProposalStatus.Done
+                    ? data.data.proposal_id
+                    : proposalKeyword,
             search: proposalKeyword,
         }),
     );
     const yupSync = createYupSync(schema);
 
-    const selectedProposal = useMemo(
-        () =>
-            proposals.data?.data?.data?.find(
-                (proposal) => proposal.id === watchProposalId,
-            ),
-        [watchProposalId],
-    );
+    useEffect(() => {
+        const proposal = proposals.data?.data?.data?.find(
+            (p) => p.id === watchProposalId,
+        );
+        setSelectedProposal(proposal);
+    }, [watchProposalId, proposals.data?.data?.data]);
 
     const handleProposalOptions = debounce((keyword) => {
         setProposalKeyword(keyword);
