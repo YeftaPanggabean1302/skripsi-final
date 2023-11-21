@@ -12,7 +12,11 @@ import {
 } from "antd";
 import * as yup from "yup";
 import { Inertia } from "@inertiajs/inertia";
-import { TDataEditProposal, TDataFormProposal } from "@/Modules/Proposals";
+import {
+    EProposalPhaseType,
+    TDataEditProposal,
+    TDataFormProposal,
+} from "@/Modules/Proposals";
 import { TSelectOption, useLoading } from "@/Modules/Common";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { useServerFormError } from "@/Utils/error";
@@ -88,7 +92,6 @@ const Edit = (props: TPropsCreatePage) => {
     const [locationOptions, setLocationOptions] = React.useState([
         { value: data.location_id, label: data.location_name },
     ]);
-    const [locationRegion, setLocatonRegion] = React.useState();
     const [departmentOptions, setDepartmentOptions] = React.useState([]);
     const [proposerOptions, setProposerOptions] = React.useState([
         { value: data.stakeholder_id, label: data.stakeholder_proposer },
@@ -224,6 +227,10 @@ const Edit = (props: TPropsCreatePage) => {
                 <MainContent
                     breadcrumbs={[
                         { label: "Daftar Proposal", href: Route.Proposals },
+                        {
+                            label: "Detail Proposal",
+                            href: `${Route.Proposals}/${data.id}`,
+                        },
                         { label: "Edit Proposal", href: null },
                     ]}
                 >
@@ -259,7 +266,7 @@ const Edit = (props: TPropsCreatePage) => {
                                 label="No Proposal"
                                 required
                             >
-                                <Input placeholder="Nomor Proposal" />
+                                <Input placeholder="Nomor Proposal" readOnly />
                             </Form.Item>
 
                             <Row gutter={16}>
@@ -278,6 +285,10 @@ const Edit = (props: TPropsCreatePage) => {
                                             notFoundContent={null}
                                             defaultActiveFirstOption={false}
                                             filterOption={false}
+                                            disabled={
+                                                props.data.status ===
+                                                EProposalPhaseType.DONE
+                                            }
                                         />
                                     </Form.Item>
                                 </Col>
@@ -296,6 +307,10 @@ const Edit = (props: TPropsCreatePage) => {
                                             notFoundContent={null}
                                             defaultActiveFirstOption={false}
                                             filterOption={false}
+                                            disabled={
+                                                props.data.status ===
+                                                EProposalPhaseType.DONE
+                                            }
                                         />
                                     </Form.Item>
                                 </Col>
@@ -329,6 +344,10 @@ const Edit = (props: TPropsCreatePage) => {
                                             notFoundContent={null}
                                             defaultActiveFirstOption={false}
                                             filterOption={false}
+                                            disabled={
+                                                props.data.status ===
+                                                EProposalPhaseType.DONE
+                                            }
                                         />
                                     </Form.Item>
                                 </Col>
@@ -348,6 +367,10 @@ const Edit = (props: TPropsCreatePage) => {
                                             notFoundContent={null}
                                             defaultActiveFirstOption={false}
                                             filterOption={false}
+                                            disabled={
+                                                props.data.status ===
+                                                EProposalPhaseType.DONE
+                                            }
                                         />
                                     </Form.Item>
                                 </Col>
@@ -466,14 +489,17 @@ const Edit = (props: TPropsCreatePage) => {
                                     </Button>
                                     {isHasPermissionEdit && (
                                         <>
-                                            <Button
-                                                type="dashed"
-                                                htmlType="button"
-                                                loading={isLoading}
-                                                onClick={handleDraft}
-                                            >
-                                                Draft
-                                            </Button>
+                                            {props.data.status !==
+                                                EProposalPhaseType.DONE && (
+                                                <Button
+                                                    type="dashed"
+                                                    htmlType="button"
+                                                    loading={isLoading}
+                                                    onClick={handleDraft}
+                                                >
+                                                    Draft
+                                                </Button>
+                                            )}
                                             <Button
                                                 type="primary"
                                                 htmlType="submit"
