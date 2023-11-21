@@ -255,18 +255,20 @@ const Edit = (props: TPropsEditSPM) => {
                             } Surat Perintah Membayar`}
                             extra={
                                 <Space direction="horizontal">
-                                    <Button
-                                        loading={isDraftLoading}
-                                        type="dashed"
-                                        onClick={
-                                            isRevision
-                                                ? handleCancel
-                                                : handleDraft
-                                        }
-                                        size="large"
-                                    >
-                                        {isRevision ? "Batal" : "Draft"}
-                                    </Button>
+                                    {data.status !== SPMStatus.Done && (
+                                        <Button
+                                            loading={isDraftLoading}
+                                            type="dashed"
+                                            onClick={
+                                                isRevision
+                                                    ? handleCancel
+                                                    : handleDraft
+                                            }
+                                            size="large"
+                                        >
+                                            {isRevision ? "Batal" : "Draft"}
+                                        </Button>
+                                    )}
                                     <Button
                                         loading={isAddLoading}
                                         type="primary"
