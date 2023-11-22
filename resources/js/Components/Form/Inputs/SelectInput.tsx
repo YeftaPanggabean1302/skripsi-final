@@ -47,18 +47,17 @@ const SelectInput: React.FC<SelectInputProps> = forwardRef(
                 value={value}
                 placeholder={placeholder}
                 onChange={onChange}
+                disabled={disabled}
             >
-                {options.map((option) => {
-                    return (
-                        <Select.Option
-                            value={option.value}
-                            key={option.value}
-                            disabled={disabled}
-                        >
-                            {option.label}
-                        </Select.Option>
-                    );
-                })}
+                {options.map((option) => (
+                    <Select.Option
+                        value={option.value}
+                        key={option.value}
+                        disabled={disabled}
+                    >
+                        {option.label}
+                    </Select.Option>
+                ))}
             </Select>
         </Form.Item>
     ),

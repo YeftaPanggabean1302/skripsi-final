@@ -230,7 +230,6 @@ const Edit = (props: TPropsEditSPM) => {
                 setIsAddLoading(false);
             });
     };
-
     return (
         <>
             <Main title="Revisi">
@@ -256,18 +255,20 @@ const Edit = (props: TPropsEditSPM) => {
                             } Surat Perintah Membayar`}
                             extra={
                                 <Space direction="horizontal">
-                                    <Button
-                                        loading={isDraftLoading}
-                                        type="dashed"
-                                        onClick={
-                                            isRevision
-                                                ? handleCancel
-                                                : handleDraft
-                                        }
-                                        size="large"
-                                    >
-                                        {isRevision ? "Batal" : "Draft"}
-                                    </Button>
+                                    {data.status !== SPMStatus.Done && (
+                                        <Button
+                                            loading={isDraftLoading}
+                                            type="dashed"
+                                            onClick={
+                                                isRevision
+                                                    ? handleCancel
+                                                    : handleDraft
+                                            }
+                                            size="large"
+                                        >
+                                            {isRevision ? "Batal" : "Draft"}
+                                        </Button>
+                                    )}
                                     <Button
                                         loading={isAddLoading}
                                         type="primary"
@@ -307,7 +308,11 @@ const Edit = (props: TPropsEditSPM) => {
                                                 optionFilterProp="children"
                                                 control={control}
                                                 options={proposalOptions}
-                                                disabled={isRevision}
+                                                disabled={
+                                                    isRevision ||
+                                                    data.status ===
+                                                        SPMStatus.Done
+                                                }
                                                 onChange={handleProposalChange}
                                             />
                                         </Col>

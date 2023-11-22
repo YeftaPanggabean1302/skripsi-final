@@ -107,7 +107,7 @@ class SpmController extends Controller
         $spmData = $this->spmCrudApplication->find($id);
         $proposalData = $this->proposalCrudApplication->find($spmData->proposal_id);
         $proposalData->current_spm_id = $id;
-        $statuses = [ProposalStatus::DRAFT, ProposalStatus::FEEDBACK];
+        $statuses = [ProposalStatus::DRAFT, ProposalStatus::FEEDBACK, ProposalStatus::DONE];
 
         abort_if(!in_array($spmData->status, $statuses), 404);
 
@@ -193,8 +193,6 @@ class SpmController extends Controller
     public function store(SpmCreateRequest $request): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
     {
         $this->spmCrudApplication->create($request);
-
-        dd('tes');
         return ApplicationLayer::responseSuccess('/spm', 'Data Spm berhasil di tambahkan dengan status ' . $request['status'] . ' Spm');
     }
 

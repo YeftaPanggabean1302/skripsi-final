@@ -111,7 +111,7 @@ const DetailPage = (props: TPropsSPMDetail) => {
 
     const isShowEdit =
         checkPermission(permissions, Permission.editSpmpum) &&
-        data.status === SPMStatus.Draft;
+        (data.status === SPMStatus.Draft || data.status === SPMStatus.Done);
 
     const isShowRevision =
         checkPermission(permissions, Permission.editSpmpum) &&

@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useMemo } from "react";
 import { Inertia } from "@inertiajs/inertia";
 import Container from "@/Components/Container/Container";
 import { EndpointRoute, Route } from "@/Enums/Route";
@@ -48,6 +48,14 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
         });
     };
 
+    const hasPermissionLastStatusEdit = useMemo(
+        () =>
+            data.status === ELegalReviewStatus.PROCESS_UPDATE_PKS &&
+            checkPermission(permissions, Permission.editLegalReview) &&
+            [7, 8, 9].includes(props.user.info.role.id),
+        [data.status, permissions, props.user.info.role.id],
+    );
+
     return (
         <>
             <Main title="Detail Legal Review">
@@ -94,6 +102,14 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                                                     </Button>
                                                 )}
                                             </>
+                                        )}
+                                        {hasPermissionLastStatusEdit && (
+                                            <Button
+                                                type="ghost"
+                                                href={`${Route.LegalReviewUpdate}/${data.id}`}
+                                            >
+                                                Edit
+                                            </Button>
                                         )}
                                         {data.status ===
                                             ELegalReviewStatus.FEEDBACK_LEGAL_REVIEW &&

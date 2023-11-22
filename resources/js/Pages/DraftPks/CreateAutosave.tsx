@@ -355,7 +355,7 @@ const EditDraftPKS = (props: IEditDraftPKS): JSX.Element => {
                                         onClick={() => {
                                             autoSaveDraft();
                                             Inertia.visit(
-                                                `${Route.Beneficiary}/${props.beneficiary_id}/add_document?draft_pks_id=${props.data.id}`,
+                                                `${Route.DraftPKS}/beneficiaries/${props.beneficiary_id}/add-document?draft_pks_id=${props.data.id}`,
                                             );
                                         }}
                                     >

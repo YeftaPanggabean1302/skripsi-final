@@ -208,6 +208,14 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
         [],
     );
 
+    const hasPermissionLastStatusEdit = useMemo(
+        () =>
+            data.status === ELegalReviewSubmissionStatus.CREATED_LEGAL_REVIEW &&
+            checkPermission(permissions, Permission.editPengajuanLegalReview) &&
+            [7, 8, 9].includes(props.user.info.role.id),
+        [data.status, permissions, props.user.info.role.id],
+    );
+
     const hasPermissionRevision = useMemo(
         () =>
             data.status ===
@@ -290,6 +298,11 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                                                     Hapus
                                                 </Button>
                                             </>
+                                        )}
+                                        {hasPermissionLastStatusEdit && (
+                                            <Button onClick={handleButtonEdit}>
+                                                Edit
+                                            </Button>
                                         )}
                                         {hasPermissionRevision && (
                                             <Button
