@@ -156,6 +156,7 @@ class PermissionConstant
     const KEPUTUSAN_PENGAJUAN_LEGAL_REVIEW = 'keputusan-pengajuan-legal-review';
     const PENUNJUKKAN_PIC_LEGAL_REVIEW = 'penunjukkan-pic-legal-review';
     const UPLOAD_PENGAJUAN_LEGAL_REVIEW_FINAL = 'upload-pengajuan-legal-review-final';
+    const EDIT_PENGAJUAN_LEGAL_REVIEW_STATUS_DONE = 'edit-pengajuan-legal-review-status-done';
 
     // TRANSAKSI - LEGAL REVIEW
     const DAFTAR_LEGAL_REVIEW = 'daftar-legal-review';

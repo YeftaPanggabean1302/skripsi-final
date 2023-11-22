@@ -76,7 +76,7 @@ const DetailPage = (props: TPropsProposalDetail) => {
 
             if (!authorized && data.status_fsa)
                 authorized =
-                    checkPermission(permissions, Permission.detailFsa) &&
+                    checkPermission(permissions, Permission.editFsa) &&
                     "Detail";
         }
 
