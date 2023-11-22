@@ -155,6 +155,7 @@ return [
         PermissionConstant::KEPUTUSAN_PENGAJUAN_LEGAL_REVIEW,
         PermissionConstant::UPLOAD_PENGAJUAN_LEGAL_REVIEW_FINAL,
         PermissionConstant::PENUNJUKKAN_PIC_LEGAL_REVIEW,
+        PermissionConstant::EDIT_PENGAJUAN_LEGAL_REVIEW_STATUS_DONE,
     ],
     'TRANSAKSI - LEGAL REVIEW' => [
         PermissionConstant::DAFTAR_LEGAL_REVIEW,

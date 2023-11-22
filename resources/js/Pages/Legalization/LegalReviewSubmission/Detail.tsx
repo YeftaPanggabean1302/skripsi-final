@@ -211,8 +211,7 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
     const hasPermissionLastStatusEdit = useMemo(
         () =>
             data.status === ELegalReviewSubmissionStatus.CREATED_LEGAL_REVIEW &&
-            checkPermission(permissions, Permission.editPengajuanLegalReview) &&
-            [7, 8, 9].includes(props.user.info.role.id),
+            checkPermission(permissions, Permission.editPembuatanLegalReview),
         [data.status, permissions, props.user.info.role.id],
     );
 

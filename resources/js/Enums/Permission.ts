@@ -171,6 +171,7 @@ export enum Permission {
     penunjukkanPicLegalReview = "penunjukkan-pic-legal-review",
     downloadPengajuanLegalReviewFinal = "download-pengajuan-legal-review-final",
     uploadPengajuanLegalReviewFinal = "upload-pengajuan-legal-review-final",
+    editPembuatanLegalReview = "edit-pengajuan-legal-review-status-done",
 
     // TRANSAKSI - LEGAL REVIEW
     daftarLegalReview = "daftar-legal-review",
