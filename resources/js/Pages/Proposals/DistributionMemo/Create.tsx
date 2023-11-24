@@ -71,6 +71,7 @@ const Create = (props: TDistributionMemoCreateProps) => {
         page: queryParams.get("page") || "1",
         per_page: queryParams.get("per_page") || "10",
     });
+    const [idMemo, setIdMemo] = React.useState<number | null>(null);
 
     useDidUpdateEffect(() => {
         Inertia.visit(window.location.pathname, {
@@ -126,19 +127,25 @@ const Create = (props: TDistributionMemoCreateProps) => {
     };
 
     const handleAutosave = async () => {
+        setIsAddLoading(true);
+
         await form.validateFields();
 
         const data = form.getFieldsValue();
 
-        const updatedData = {
+        Axios.post(`${EndpointRoute.CreateAutosaveDistributionMemo}`, {
             ...data,
+            id: idMemo,
             status: MemoStatus.DraftMemo,
-        };
+        })
+            .then((res) => {
+                setIdMemo(res.data.data.id);
 
-        Axios.post(
-            `${EndpointRoute.CreateAutosaveDistributionMemo}`,
-            updatedData,
-        );
+                setIsAddLoading(false);
+            })
+            .catch(() => {
+                setIsAddLoading(false);
+            });
     };
 
     return (
@@ -203,7 +210,10 @@ const Create = (props: TDistributionMemoCreateProps) => {
                                                 name="memo_number"
                                                 label="Nomor"
                                             >
-                                                <Input placeholder="Nomor" />
+                                                <Input
+                                                    placeholder="Nomor"
+                                                    onBlur={handleAutosave}
+                                                />
                                             </Form.Item>
                                         </Col>
                                         <Col span={24} lg={8}>
@@ -212,7 +222,10 @@ const Create = (props: TDistributionMemoCreateProps) => {
                                                 name="batch"
                                                 label="Tahapan"
                                             >
-                                                <Input placeholder="Tahapan" />
+                                                <Input
+                                                    placeholder="Tahapan"
+                                                    onBlur={handleAutosave}
+                                                />
                                             </Form.Item>
                                         </Col>
                                         <Col span={24} lg={8}>
