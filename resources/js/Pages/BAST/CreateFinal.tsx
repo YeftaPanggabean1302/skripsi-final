@@ -10,6 +10,7 @@ import { setServerError, useServerError } from "@/Utils/error";
 import { createYupSync } from "@/Utils/utils";
 import { Inertia } from "@inertiajs/inertia";
 import { Button, Form, Input, Row, Select, Space, notification } from "antd";
+import Axios from "axios";
 import React from "react";
 import * as yup from "yup";
 
@@ -31,6 +32,9 @@ const yupSync = createYupSync(schema);
 
 const CreateFinal = (props) => {
     const { isLoading, setIsLoading } = useLoading();
+
+    const [idBAST, setIdBAST] = React.useState<number | null>(null);
+
     const [form] = Form.useForm();
 
     const watchProposalId = Form.useWatch("proposal_id", form);
@@ -105,6 +109,29 @@ const CreateFinal = (props) => {
         });
     }, [watchProposalId]);
 
+    const handleAutoSave = () => {
+        setIsLoading(true);
+
+        const data = form.getFieldsValue();
+
+        const payload = {
+            id: idBAST,
+            ...data,
+            attachment: data.upload_file,
+            status: EBastStatus.Draft,
+        };
+
+        Axios.post(EndpointRoute.CreateAutosaveBAST, payload)
+            .then((res) => {
+                setIsLoading(true);
+                console.log(res.data.data);
+                setIdBAST(res.data.data.id);
+            })
+            .catch(() => {
+                setIsLoading(false);
+            });
+    };
+
     return (
         <>
             <Main title="Tambah BAST">
@@ -127,7 +154,10 @@ const CreateFinal = (props) => {
                                 label="No"
                                 rules={[yupSync("bast_number")]}
                             >
-                                <Input placeholder="Nomor, Contoh: 12/SMI/TJSL/2022" />
+                                <Input
+                                    placeholder="Nomor, Contoh: 12/SMI/TJSL/2022"
+                                    onBlur={handleAutoSave}
+                                />
                             </Form.Item>
                             <Form.Item
                                 name="proposal_id"

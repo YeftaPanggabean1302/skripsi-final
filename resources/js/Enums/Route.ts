@@ -267,6 +267,7 @@ export const EndpointRoute = {
         "/components/select-options/proposals-fpkk-approved",
 
     CreateBAST: "/basts/create",
+    CreateAutosaveBAST: "/basts/autosave",
     UpdateBAST: "/basts/update",
     DeleteBAST: "/basts/delete",
 
