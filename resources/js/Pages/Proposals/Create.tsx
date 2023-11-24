@@ -30,6 +30,7 @@ import {
 import { Permission } from "@/Enums/Permission";
 import MainContent from "@/Components/Container/MainContent";
 import ZenContainer from "@/Components/Container/ZenContainer";
+import NProgress from "nprogress";
 
 const schema: yup.SchemaOf<TDataFormProposal> = yup.object().shape({
     proposal_number: yup.string().required("Field nomor proposal wajib diisi"),
@@ -147,6 +148,7 @@ const Create = (props: TPropsCreatePage) => {
                 },
             );
         } else {
+            NProgress.start();
             setIsLoading(true);
             const data = form.getFieldsValue();
 
@@ -157,12 +159,14 @@ const Create = (props: TPropsCreatePage) => {
                 is_draft: true,
             })
                 .then((res) => {
+                    NProgress.done();
                     setIsLoading(false);
                     Inertia.replace(
                         `${Route.CreateProposalAutosave}/${res.data.data.id}`,
                     );
                 })
                 .catch((err) => {
+                    NProgress.done();
                     setIsLoading(false);
                     notification["error"]({
                         message: "Error",

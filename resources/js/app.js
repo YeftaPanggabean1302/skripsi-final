@@ -11,6 +11,8 @@ InertiaProgress.init({
     // The delay after which the progress bar will
     // appear during navigation, in milliseconds.
     delay: 100,
+    color: "#f39c12",
+    showSpinner: true,
 });
 
 render(

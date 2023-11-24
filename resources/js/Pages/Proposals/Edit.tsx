@@ -33,6 +33,7 @@ import { Permission } from "@/Enums/Permission";
 import { TDataUser } from "@/Modules/User";
 import MainContent from "@/Components/Container/MainContent";
 import ZenContainer from "@/Components/Container/ZenContainer";
+import NProgress from "nprogress";
 
 const schema: yup.SchemaOf<TDataFormProposal> = yup.object().shape({
     proposal_number: yup.string().required("Field nomor proposal wajib diisi"),
@@ -119,6 +120,7 @@ const Edit = (props: TPropsCreatePage) => {
                 ...data,
                 need_a_survey:
                     data.type === "TJSL" ? data.need_a_survey : false,
+                is_done: EProposalPhaseType.DONE === props.data.status,
             },
             {
                 onFinish: () => {
@@ -164,6 +166,7 @@ const Edit = (props: TPropsCreatePage) => {
                 },
             );
         } else {
+            NProgress.start();
             setIsLoading(true);
             const data = form.getFieldsValue();
 
@@ -177,9 +180,11 @@ const Edit = (props: TPropsCreatePage) => {
                 },
             )
                 .then(() => {
+                    NProgress.done();
                     setIsLoading(false);
                 })
                 .catch((err) => {
+                    NProgress.done();
                     setIsLoading(false);
                     notification["error"]({
                         message: "Error",

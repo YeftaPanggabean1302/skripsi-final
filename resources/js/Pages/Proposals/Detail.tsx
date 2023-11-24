@@ -198,15 +198,19 @@ const DetailPage = (props: TPropsProposalDetail) => {
     };
 
     const getStatus = (record: TDataProposalDetail): string => {
+        if (record.is_draft) {
+            return "Draft";
+        }
+
         switch (record.phase) {
             case EProposalPhaseType.FSA:
-                return record.status_fsa;
+                return record.status_fsa ?? "Proses";
 
             case EProposalPhaseType.SURVEY:
-                return record.status_survey;
+                return record.status_survey ?? "Proses";
 
             case EProposalPhaseType.ASSESSMENT:
-                return record.status_assessment;
+                return record.status_assessment ?? "Proses";
 
             case EProposalPhaseType.DONE:
                 return EProposalStatus.Done;
@@ -217,6 +221,10 @@ const DetailPage = (props: TPropsProposalDetail) => {
     };
 
     const getPhase = (record: TDataProposalDetail) => {
+        if (record.is_draft) {
+            return "Proposal";
+        }
+
         if (record.phase) {
             if (record.phase === EProposalPhaseType.FSA) {
                 return record.phase;
@@ -226,8 +234,6 @@ const DetailPage = (props: TPropsProposalDetail) => {
                 return !record.is_draft ? toCapitalCase(record.phase) : "";
             }
         }
-
-        return "";
     };
 
     const currentActionLabel = checkActionLabel();
