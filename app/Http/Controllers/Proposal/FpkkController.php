@@ -15,6 +15,7 @@ use App\Http\Requests\DataTableRequest;
 use App\Http\Requests\MasterData\Headcount\HeadcountApprovalRequest;
 use App\Http\Requests\Proposal\Fpkk\AddHeadcountRequest;
 use App\Http\Requests\Proposal\Fpkk\FpkkApprovalRequest;
+use App\Http\Requests\Proposal\Fpkk\FpkkCreateAutosaveRequest;
 use App\Http\Requests\Proposal\Fpkk\FpkkCreateRequest;
 use App\Http\Requests\Proposal\Fpkk\FpkkFinalUploadRequest;
 use App\Http\Requests\Proposal\Fpkk\FpkkUpdateRequest;
@@ -25,6 +26,7 @@ use App\Http\Resources\Proposal\Fpkk\FpkkDetailResource;
 use App\Http\Resources\Proposal\Fpkk\FpkkEditResource;
 use App\Http\Resources\Proposal\Fpkk\FpkkIndexCollection;
 use App\Shareds\ApplicationLayer;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
 use Illuminate\Support\Facades\Auth;
@@ -259,6 +261,19 @@ class FpkkController extends Controller
         $this->fpkkCrudApplication->create($request);
 
         return ApplicationLayer::responseSuccess('/fpkks', 'Data fpkk berhasil di tambahkan dengan status ' . $request['status'] . ' fpkk');
+    }
+    
+    /**
+     * Action create autosave
+     *
+     * @param FpkkCreateAutosaveRequest $request
+     * @return JsonResponse
+     */
+    public function autosave(FpkkCreateAutosaveRequest $request): JsonResponse
+    {
+        $data = $this->fpkkCrudApplication->createOrUpdateAutosave($request);
+
+        return ApplicationLayer::responseJsonSuccess((new FpkkDetailResource($data))->toArray($request));
     }
 
     /**

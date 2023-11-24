@@ -52,9 +52,9 @@ class FpkkService extends BaseService
      * @return void
      * @throws \Throwable
      */
-    public function createWithAttachment(array $attributes, array $attrAttchment, string $status): void
+    public function createWithAttachment(array $attributes, array $attrAttchment, string $status): Fpkk
     {
-        DB::transaction(function () use ($attributes, $attrAttchment, $status) {
+        $fpkk = DB::transaction(function () use ($attributes, $attrAttchment, $status) {
             $proposal = Proposal::where('id', $attributes['proposal_id'])->first();
             if ($status == ProposalStatus::PROCESS) {
                 if ($proposal->type == ProposalType::TJSL) {
@@ -73,7 +73,9 @@ class FpkkService extends BaseService
             }
 
             $this->fpkk->fill($attributes)->saveOrFail();
-            $this->fpkk->attachments()->create($attrAttchment);
+            if(!empty($attrAttchment['upload_file'])) {
+                $this->fpkk->attachments()->create($attrAttchment);
+            }
             $this->fpkk->phases()->create([
                 'role_id' => Role::where('name', RoleList::TJSL_STAFF)->value('id'),
                 'status' => PhaseStatus::PENDING,
@@ -86,7 +88,11 @@ class FpkkService extends BaseService
             if ($status == ProposalStatus::PROCESS) {
                 $this->createFpkkPhases(Fpkk::latest()->value('id'));
             }
+
+            return $this->findById($this->fpkk->id);
         });
+
+        return $fpkk;
     }
 
     /**
@@ -135,7 +141,9 @@ class FpkkService extends BaseService
                 }
             }
 
-            $fpkk->attachments()->create($attrAttchment);
+            if(!empty($attrAttchment['upload_file'])) {
+                $fpkk->attachments()->create($attrAttchment);
+            }
 
             if ($status == ProposalStatus::PROCESS) {
                 if ($oldFpkk->status == ProposalStatus::DRAFT) {
