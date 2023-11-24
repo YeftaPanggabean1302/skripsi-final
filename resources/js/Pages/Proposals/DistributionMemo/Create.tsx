@@ -28,6 +28,7 @@ import { createYupSync } from "@/Utils/utils";
 import MainContent from "@/Components/Container/MainContent";
 import GhostContainer from "@/Components/Container/GhostContainer";
 import BorderedContainer from "@/Components/Container/BorderedContainer";
+import Axios from "axios";
 
 const schema: yup.SchemaOf<TDataFormMemo> = yup.object().shape({
     memo_number: yup.string().required("Field nomor wajib diisi"),
@@ -70,6 +71,8 @@ const Create = (props: TDistributionMemoCreateProps) => {
         page: queryParams.get("page") || "1",
         per_page: queryParams.get("per_page") || "10",
     });
+
+    const [idMemo, setIdMemo] = React.useState<number | null>(null);
 
     useDidUpdateEffect(() => {
         Inertia.visit(window.location.pathname, {
@@ -122,6 +125,33 @@ const Create = (props: TDistributionMemoCreateProps) => {
 
     const onSearch = (text: string) => {
         return setFilters({ ...filters, page: "1", search: text });
+    };
+
+    const handleAutoSave = async () => {
+        // await form.validateFields();
+        setIsDraftLoading(true);
+
+        const data = form.getFieldsValue();
+
+        const updatedData = {
+            ...data,
+            id: idMemo,
+            status: MemoStatus.DraftMemo,
+        };
+
+        Axios.post(
+            `${EndpointRoute.CreateAutosaveDistributionMemo}`,
+            updatedData,
+        )
+            .then((res) => {
+                console.log(res.data.data);
+                setIdMemo(res.data.data.id);
+
+                setIsDraftLoading(false);
+            })
+            .catch(() => {
+                setIsDraftLoading(false);
+            });
     };
 
     return (
@@ -186,7 +216,10 @@ const Create = (props: TDistributionMemoCreateProps) => {
                                                 name="memo_number"
                                                 label="Nomor"
                                             >
-                                                <Input placeholder="Nomor" />
+                                                <Input
+                                                    placeholder="Nomor"
+                                                    onBlur={handleAutoSave}
+                                                />
                                             </Form.Item>
                                         </Col>
                                         <Col span={24} lg={8}>

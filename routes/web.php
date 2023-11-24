@@ -163,6 +163,7 @@ Route::middleware('auth')->group(function () {
         Route::middleware('permission:' . PermissionConstant::EDIT_MEMO_PENYALURAN)->get('/update/{id}', 'DistributionMemoController@edit');
 
         Route::middleware('permission:' . PermissionConstant::TAMBAH_MEMO_PENYALURAN)->post('/create', 'DistributionMemoController@store');
+        Route::middleware('permission:' . PermissionConstant::TAMBAH_MEMO_PENYALURAN)->post('/autosave', 'DistributionMemoController@autosave');
         Route::middleware('permission:' . PermissionConstant::EDIT_MEMO_PENYALURAN)->put('/update/{id}', 'DistributionMemoController@update');
         Route::middleware('permission:' . PermissionConstant::HAPUS_MEMO_PENYALURAN)->delete('/delete/{id}', 'DistributionMemoController@delete');
     });

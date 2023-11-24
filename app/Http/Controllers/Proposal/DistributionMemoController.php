@@ -13,6 +13,7 @@ use App\Domain\Proposal\Applications\ProposalDistributionMemoIndexApplication;
 use App\Domain\Proposal\Enums\ProposalStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\DataTableRequest;
+use App\Http\Requests\Proposal\DistributionMemoCreateAutosaveRequest;
 use App\Http\Requests\Proposal\DistributionMemoCreateRequest;
 use App\Http\Requests\Proposal\DistributionMemoUpdateRequest;
 use App\Http\Resources\Notification\ReminderLog\ReminderLogResource;
@@ -23,6 +24,7 @@ use App\Http\Resources\Proposal\ProposalDistributionMemo\ProposalMemoDetailColle
 use App\Http\Resources\Proposal\ProposalDistributionMemo\ProposalMemoIndexCollection;
 use App\Http\Resources\Proposal\ProposalDistributionMemo\ProposalMemoIndexResource;
 use App\Shareds\ApplicationLayer;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
 use Illuminate\Support\Facades\DB;
@@ -149,6 +151,19 @@ class DistributionMemoController extends Controller
         });
 
         return ApplicationLayer::responseSuccess("/distribution-memos/{$latestMemo->id}", 'Data memo penyaluran berhasil di tambahkan');
+    }
+
+    /**
+     * Action create autosave
+     *
+     * @param DistributionMemoCreateAutosaveRequest $request
+     * @return JsonResponse
+     */
+    public function autosave(DistributionMemoCreateAutosaveRequest $request): JsonResponse
+    {
+        $data = $this->distributionMemoCrudApplication->createOrUpdateAutosave($request);
+
+        return ApplicationLayer::responseJsonSuccess((new MemoDetailResource($data))->toArray(request()));
     }
 
     /**

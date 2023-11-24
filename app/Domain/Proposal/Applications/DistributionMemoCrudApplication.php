@@ -8,14 +8,18 @@ use App\Domain\MasterData\Enums\TemplateFormNameType;
 use App\Domain\MasterData\Services\TemplateFormService;
 use App\Domain\Proposal\Models\ProposalDistributionMemo;
 use App\Domain\Proposal\Services\DistributionMemoService;
+use App\Http\Requests\Proposal\DistributionMemoCreateAutosaveRequest;
 use App\Http\Requests\Proposal\DistributionMemoCreateRequest;
 use App\Http\Requests\Proposal\DistributionMemoUpdateRequest;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 class DistributionMemoCrudApplication
 {
     public function __construct(
         private readonly DistributionMemoService $distributionMemoService,
         private readonly TemplateFormService $templateFormService,
+        private readonly ProposalDistributionMemoCrudApplication $proposalMemoCrudApplication,
     )
     {
     }
@@ -32,6 +36,46 @@ class DistributionMemoCrudApplication
         $uploadFile = $request->only('upload_file');
 
         return $this->distributionMemoService->createWithSkipApproval($attributes, $uploadFile);
+    }
+
+    public function createOrUpdateAutosave(DistributionMemoCreateAutosaveRequest $request): DistributionMemo
+    {
+        $id = $request->id;
+
+        // Jika id tidak kosong, maka update data
+        if(!empty($id)) {
+            $this->distributionMemoService->updateWithAttachment(
+                $this->find($id),
+                [
+                    'memo_number' => $request->memo_number,
+                    'batch' => $request->batch,
+                    'year' => $request->year,
+                    'description' => $request->description,
+                    'status' => $request->status
+                ],
+                $request->only('upload_file')
+            );
+
+            return $this->find($id);
+        } 
+
+        // Jika id kosong, maka buat data baru
+        $latestMemo = DB::transaction(function () use ($request) {
+            $attributes = $request->only('memo_number', 'batch', 'year', 'description', 'status');
+            $uploadFile = $request->only('upload_file');
+            $proposalArray = $request->proposalArray;
+
+            $latestMemo = $this->distributionMemoService->createWithSkipApproval($attributes, $uploadFile);
+
+            if($proposalArray !== null) {
+                $this->proposalMemoCrudApplication->create($request->proposalArray, $latestMemo->id);
+            }
+            $this->updateTotalAndCommitment($latestMemo->id);
+
+            return $latestMemo;
+        });
+
+        return $latestMemo;
     }
 
     /**
