@@ -66,6 +66,8 @@ const CreatePage = (props: IFPKKCreateProps) => {
         }),
     );
 
+    const [idFPKK, setIdFPKK] = React.useState<number | null>(null);
+
     const watchProposalId = Form.useWatch("proposal_id", form);
     const selectedProposal = useMemo(
         () =>
@@ -123,6 +125,29 @@ const CreatePage = (props: IFPKKCreateProps) => {
         );
     });
 
+    const handleAutoSave = async () => {
+        setIsLoading(true);
+
+        const data = form.getFieldsValue();
+        const storedData = {
+            id: idFPKK,
+            ...data,
+            allocated_budget: selectedProposal?.budget ?? null,
+            status: EProposalStatus.Draft,
+        };
+
+        Axios.post(EndpointRoute.CreateAutosaveFPKK, storedData)
+            .then((res) => {
+                setIsLoading(false);
+                console.log(res.data.data);
+                setIdFPKK(res.data.data.id);
+            })
+            .catch((err) => {
+                setIsLoading(false);
+                console.log(err);
+            });
+    };
+
     return (
         <>
             <Main title="Tambah Formulir Persetujuan Kegiatan Kesekretariatan">
@@ -147,7 +172,10 @@ const CreatePage = (props: IFPKKCreateProps) => {
                                 label="Nomor"
                                 name="fpkk_number"
                             >
-                                <Input placeholder="Masukkan Nomor" />
+                                <Input
+                                    placeholder="Masukkan Nomor"
+                                    onBlur={handleAutoSave}
+                                />
                             </Form.Item>
                             <Form.Item
                                 rules={[yupSync("proposal_id")]}

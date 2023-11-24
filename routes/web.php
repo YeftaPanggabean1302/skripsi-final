@@ -242,6 +242,7 @@ Route::middleware('auth')->group(function () {
         Route::middleware('permission:' . PermissionConstant::UPLOAD_FPKK_FINAL)->get('/final/{id}', 'FpkkController@final');
 
         Route::middleware('permission:' . PermissionConstant::TAMBAH_FPKK)->post('/create', 'FpkkController@store');
+        Route::middleware('permission:' . PermissionConstant::TAMBAH_FPKK)->post('/autosave', 'FpkkController@autosave');
         Route::middleware('permission:' . PermissionConstant::EDIT_FPKK)->put('/update/{id}', 'FpkkController@update');
         Route::middleware('permission:' . PermissionConstant::HAPUS_FPKK)->delete('/delete/{id}', 'FpkkController@delete');
         Route::middleware('permission:' . PermissionConstant::KEPUTUSAN_FPKK)->post('/approval/{id}', 'FpkkController@approval');

@@ -235,6 +235,7 @@ export const EndpointRoute = {
     AutoFieldRegionByLocation: "/components/auto-field/get-region-by-location",
 
     CreateFPKK: "/fpkks/create",
+    CreateAutosaveFPKK: "/fpkks/autosave",
     UpdateFPKK: "/fpkks/update",
     DeleteFPKK: "/fpkks/delete",
     ApprovalFPKK: "/fpkks/approval",
