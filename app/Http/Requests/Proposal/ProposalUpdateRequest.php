@@ -71,17 +71,32 @@ class ProposalUpdateRequest extends FormRequest
      */
     public function validated(): array
     {
-        $phase = ProposalType::status($this->input('type'));
-
         return array_merge(
             parent::validated(),
             [
-                'phase' => $this->get('is_draft') ? $phase : ProposalPhaseType::DONE,
+                'phase' => $this->getPhase(),
                 'is_draft' => $this->get('is_draft') ?? false,
                 'need_a_survey' => $this->input('type') === ProposalType::TJSL
                     ? $this->input('need_a_survey') ?? false
                     : false,
             ]
         );
+    }
+
+    /**
+     * Fungsi untuk menentukan phase dari request
+     *
+     * @return string
+     */
+    private function getPhase(): string
+    {
+        $phase = ProposalPhaseType::DONE;
+        if ($this->has('is_done') && !$this->get('is_done')) {
+            $phase = ProposalType::status($this->input('type'));
+        } else if ($this->get('is_draft') && $this->has('type')) {
+            $phase = ProposalType::status($this->input('type'));
+        }
+
+        return $phase;
     }
 }

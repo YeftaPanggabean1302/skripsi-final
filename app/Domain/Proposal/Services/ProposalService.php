@@ -46,9 +46,11 @@ class ProposalService extends BaseService
     {
         return DB::transaction(function () use ($attributeValues) {
             // update region value in table location
-            $region = $attributeValues['region'];
-            Location::where('id', $attributeValues['location_id'])->update(['region' => $region]);
-            unset($attributeValues['region']);
+            if (isset($attributeValues['region'])) {
+                $region = $attributeValues['region'];
+                Location::where('id', $attributeValues['location_id'])->update(['region' => $region]);
+                unset($attributeValues['region']);
+            }
 
             return tap($this->proposal->newModelInstance($attributeValues), function (Proposal $instance) {
                 activity()->disableLogging();
@@ -66,23 +68,27 @@ class ProposalService extends BaseService
      *
      * @param Proposal $proposal
      * @param array $attributeValues
-     * @return void
+     * @return Proposal
      * @throws \Throwable
      */
-    public function updateWithLog(Proposal $proposal, array $attributeValues): void
+    public function updateWithLog(Proposal $proposal, array $attributeValues): Proposal
     {
-        DB::transaction(function () use ($proposal, $attributeValues) {
+        return DB::transaction(function () use ($proposal, $attributeValues) {
             // update region value in table location
-            $region = $attributeValues['region'];
-            Location::where('id', $attributeValues['location_id'])->update(['region' => $region]);
-            unset($attributeValues['region']);
+            if (isset($attributeValues['region'])) {
+                $region = $attributeValues['region'];
+                Location::where('id', $attributeValues['location_id'])->update(['region' => $region]);
+                unset($attributeValues['region']);
+            }
 
             activity()->disableLogging();
-            return tap($proposal->update($attributeValues), function () use ($proposal) {
+            tap($proposal->update($attributeValues), function () use ($proposal) {
                 activity()->enableLogging();
                 activityLogCustom($proposal->is_draft, $proposal, 'Data proposal telah diperbaharui dengan status draft', 'updated');
                 activityLogCustom(!$proposal->is_draft, $proposal, 'Data proposal telah diperbaharui', 'updated');
             });
+
+            return $proposal;
         });
     }
 

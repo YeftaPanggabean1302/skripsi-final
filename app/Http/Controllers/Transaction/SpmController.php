@@ -196,7 +196,8 @@ class SpmController extends Controller
         return ApplicationLayer::responseSuccess('/spm', 'Data Spm berhasil di tambahkan dengan status ' . $request['status'] . ' Spm');
     }
 
-    public function autosave(SpmCreateAutosaveRequest $request): JsonResponse {
+    public function autosave(SpmCreateAutosaveRequest $request): JsonResponse
+    {
         $data = $this->spmCrudApplication->createOrUpdate($request);
         $id = $data->id;
         $spmData = $this->spmCrudApplication->find($id);

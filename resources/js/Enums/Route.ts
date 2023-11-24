@@ -52,6 +52,7 @@ export const Route = {
 
     Proposals: "/proposals",
     CreateProposal: "/proposals/create",
+    CreateProposalAutosave: "/proposals/create-autosave",
     UpdateProposal: "/proposals/update",
 
     LegalReview: "/legal-reviews",
@@ -188,6 +189,7 @@ export const EndpointRoute = {
     UpdateBeneficiaryDocument: "/beneficiary_documents/update",
 
     CreateProposal: "/proposals/create",
+    CreateProposalAutosave: "/proposals/create-autosave",
     UpdateProposal: "/proposals/update",
     DeleteProposal: "/proposals/delete",
     UpdateToggleSurvey: "/proposals/toggle-survey",

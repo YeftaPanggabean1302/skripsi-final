@@ -197,28 +197,43 @@ const DetailPage = (props: TPropsProposalDetail) => {
         });
     };
 
-    const getStatus = (record: TDataProposalDetail): EProposalStatus => {
-        let status = undefined;
-        if (record.phase === EProposalPhaseType.FSA) status = record.status_fsa;
-        if (record.phase === EProposalPhaseType.SURVEY)
-            status = record.status_survey;
-        if (record.phase === EProposalPhaseType.ASSESSMENT)
-            status = record.status_assessment;
-        if (record.phase === EProposalPhaseType.DONE)
-            status = EProposalStatus.Done;
-        if (status === null && !record.is_draft) status = "Proses";
-        if (status === null && record.is_draft) status = "Draft";
-        return status;
+    const getStatus = (record: TDataProposalDetail): string => {
+        if (record.is_draft) {
+            return "Draft";
+        }
+
+        switch (record.phase) {
+            case EProposalPhaseType.FSA:
+                return record.status_fsa ?? "Proses";
+
+            case EProposalPhaseType.SURVEY:
+                return record.status_survey ?? "Proses";
+
+            case EProposalPhaseType.ASSESSMENT:
+                return record.status_assessment ?? "Proses";
+
+            case EProposalPhaseType.DONE:
+                return EProposalStatus.Done;
+
+            default:
+                return "Draft";
+        }
     };
 
     const getPhase = (record: TDataProposalDetail) => {
-        const phase =
-            record.phase === EProposalPhaseType.FSA
-                ? record.phase
-                : toCapitalCase(record.phase);
+        if (record.is_draft) {
+            return "Proposal";
+        }
 
-        if (record.phase === EProposalPhaseType.DONE) return "";
-        return !record.is_draft ? phase : "";
+        if (record.phase) {
+            if (record.phase === EProposalPhaseType.FSA) {
+                return record.phase;
+            } else if (record.phase === EProposalPhaseType.DONE) {
+                return "";
+            } else {
+                return !record.is_draft ? toCapitalCase(record.phase) : "";
+            }
+        }
     };
 
     const currentActionLabel = checkActionLabel();

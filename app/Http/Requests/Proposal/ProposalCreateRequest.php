@@ -25,16 +25,16 @@ class ProposalCreateRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'proposal_number' => ['required'],
+            'proposal_number' => ['required', 'string', 'max:60'],
             'sector_id' => ['required', 'integer'],
             'stakeholder_id' => ['required', 'integer'],
             'beneficiary_id' => ['required', 'integer'],
-            'title' => ['required'],
-            'type' => ['required'],
-            'description' => ['required'],
+            'title' => ['required', 'string', 'max:255'],
+            'type' => ['required', 'string', 'max:20'],
+            'description' => ['required', 'string'], // long text
             'number_of_beneficiary' => ['required', 'numeric'],
             'location_id' => ['required', 'integer'],
-            'region' => ['required', 'string'],
+            'region' => ['required', 'string', 'max:255'],
             'proposed_budget' => ['required', 'numeric'],
             'need_a_survey' => ['nullable', 'boolean'],
         ];

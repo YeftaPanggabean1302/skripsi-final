@@ -62,7 +62,6 @@ class SpmCrudApplication
             [
                 'upload_file' => $request->attachment
             ],
-            $request['status']
         );
     }
 
