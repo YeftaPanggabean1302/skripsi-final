@@ -559,7 +559,7 @@ const CreateAutosave = (props: TPropsCreatePage) => {
                                                     htmlType="button"
                                                     loading={isLoading}
                                                     onClick={() => {
-                                                        handleDraft(true);
+                                                        handleDraft(false);
                                                     }}
                                                 >
                                                     Draft
