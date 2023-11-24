@@ -228,7 +228,10 @@ const Create = (props: TDistributionMemoCreateProps) => {
                                                 name="batch"
                                                 label="Tahapan"
                                             >
-                                                <Input placeholder="Tahapan" />
+                                                <Input
+                                                    placeholder="Tahapan"
+                                                    onBlur={handleAutoSave}
+                                                />
                                             </Form.Item>
                                         </Col>
                                         <Col span={24} lg={8}>
