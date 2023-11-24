@@ -102,7 +102,6 @@ export enum Permission {
     editProposal = "edit-proposal",
     hapusProposal = "hapus-proposal",
     prosesFsa = "proses-fsa",
-    detailFsa = "detail-fsa",
     editFsa = "edit-fsa",
     keputusanFsa = "keputusan-fsa",
     downloadFsaFinal = "download-fsa-final",

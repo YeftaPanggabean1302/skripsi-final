@@ -73,28 +73,20 @@ Proposal,Detail Proposal
 Proposal,Edit Proposal
 Proposal,Hapus Proposal
 Proposal,Proses FSA
-Proposal,Detail FSA
-Proposal,Keputusan FSA
+Proposal,Edit FSA
 Proposal,Download FSA Final
-Proposal,Upload FSA Final
 Proposal,Proses Survey Lapangan
-Proposal,Detail Survey Lapangan
-Proposal,Keputusan Survey Lapangan
+Proposal,Edit Survey Lapangan
 Proposal,Download Survey Final
-Proposal,Upload Survey Lapangan Final
 Proposal,Proses Assessment
 Proposal,Detail Assessment
 Proposal,Edit Assessment
-Proposal,Keputusan Assessment
 Proposal,Download Assessment Final
-Proposal,Upload Assessment Final
 Memo Penyaluran,Daftar Memo Penyaluran
 Memo Penyaluran,Tambah Memo Penyaluran
 Memo Penyaluran,Detail Memo Penyaluran
 Memo Penyaluran,Edit Memo Penyaluran
 Memo Penyaluran,Hapus Memo Penyaluran
-Memo Penyaluran,Keputusan Memo Penyaluran
-Memo Penyaluran,Upload Memo Penyaluran Final
 FPKK,Daftar FPKK
 FPKK,Tambah FPKK
 FPKK,Detail FPKK
@@ -124,6 +116,7 @@ Pengajuan Legal Review,Hapus Pengajuan Legal Review
 Pengajuan Legal Review,Keputusan Pengajuan Legal Review
 Pengajuan Legal Review,Penunjukkan PIC Legal Review
 Pengajuan Legal Review,Upload Pengajuan Legal Review Final
+Pengajuan Legal Review,Edit Pengajuan Legal Review Status Done
 Legal Review,Daftar Legal Review
 Legal Review,Tambah Legal Review
 Legal Review,Detail Legal Review
