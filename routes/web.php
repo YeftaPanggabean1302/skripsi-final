@@ -129,10 +129,12 @@ Route::middleware('auth')->group(function () {
     Route::group(['prefix' => '/proposals', 'namespace' => 'App\Http\Controllers\Proposal'], function () {
         Route::middleware('permission:' . PermissionConstant::DAFTAR_PROPOSAL)->get('/', 'ProposalController@index');
         Route::middleware('permission:' . PermissionConstant::TAMBAH_PROPOSAL)->get('/create', 'ProposalController@create');
+        Route::middleware('permission:' . PermissionConstant::TAMBAH_PROPOSAL)->get('/create-autosave/{id}', 'ProposalController@autosaveDraftPage');
         Route::middleware('permission:' . PermissionConstant::DETAIL_PROPOSAL)->get('/{id}', 'ProposalController@show');
         Route::middleware('permission:' . PermissionConstant::EDIT_PROPOSAL)->get('/update/{id}', 'ProposalController@edit');
 
         Route::middleware('permission:' . PermissionConstant::TAMBAH_PROPOSAL)->post('/create', 'ProposalController@store');
+        Route::middleware('permission:' . PermissionConstant::TAMBAH_PROPOSAL)->post('/create-autosave/{id?}', 'ProposalController@autosaveDraft');
         Route::middleware('permission:' . PermissionConstant::EDIT_PROPOSAL)->put('/update/{id}', 'ProposalController@update');
         Route::middleware('permission:' . PermissionConstant::HAPUS_PROPOSAL)->delete('/delete/{id}', 'ProposalController@delete');
         Route::middleware('permission:' . PermissionConstant::EDIT_PROPOSAL)->post('/toggle-survey/{id}', 'ProposalController@toggleSurvey');

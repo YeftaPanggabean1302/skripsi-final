@@ -31,6 +31,17 @@ class BaseService
     }
 
     /**
+     * Fungsi ini untuk mencari data berdasarkan ID namun tanpa respon error
+     *
+     * @param int $id
+     * @return Model|null
+     */
+    public function findByIdWithoutError(int $id): ?Model
+    {
+        return $this->model->with($this->with)->find($id);
+    }
+
+    /**
      * Fungsi ini untuk menampilkan semua data
      *
      * @return Collection

@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/naming-convention */
 import React, { useEffect } from "react";
 import {
     Button,
@@ -9,6 +10,7 @@ import {
     Select,
     Checkbox,
     InputNumber,
+    notification,
 } from "antd";
 import * as yup from "yup";
 import { Inertia } from "@inertiajs/inertia";
@@ -75,7 +77,6 @@ type TPropsCreatePage = {
 };
 
 const Create = (props: TPropsCreatePage) => {
-    // eslint-disable-next-line @typescript-eslint/naming-convention
     const { proposal_types, region_options } = props;
     const { permissions } = props.user.info.role;
     const { isLoading, setIsLoading } = useLoading();
@@ -107,29 +108,68 @@ const Create = (props: TPropsCreatePage) => {
                 onFinish: () => {
                     setIsLoading(false);
                 },
+                onError: (err) => {
+                    setIsLoading(false);
+                    notification["error"]({
+                        message: "Error",
+                        description: err.message,
+                    });
+                },
             },
         );
     };
 
-    const handleDraft = async () => {
-        await form.validateFields();
-        setIsLoading(true);
-        const data = form.getFieldsValue();
+    const handleDraft = async (isAutosave = false) => {
+        if (!isAutosave) {
+            await form.validateFields();
+            setIsLoading(true);
+            const data = form.getFieldsValue();
 
-        Inertia.post(
-            EndpointRoute.CreateProposal,
-            {
+            await Inertia.post(
+                EndpointRoute.CreateProposal,
+                {
+                    ...data,
+                    need_a_survey:
+                        data.type === "TJSL" ? data.need_a_survey : false,
+                    is_draft: true,
+                },
+                {
+                    onFinish: () => {
+                        setIsLoading(false);
+                    },
+                    onError: (err) => {
+                        setIsLoading(false);
+                        notification["error"]({
+                            message: "Error",
+                            description: err.message,
+                        });
+                    },
+                },
+            );
+        } else {
+            setIsLoading(true);
+            const data = form.getFieldsValue();
+
+            await Axios.post(`${EndpointRoute.CreateProposalAutosave}`, {
                 ...data,
                 need_a_survey:
                     data.type === "TJSL" ? data.need_a_survey : false,
                 is_draft: true,
-            },
-            {
-                onFinish: () => {
+            })
+                .then((res) => {
                     setIsLoading(false);
-                },
-            },
-        );
+                    Inertia.replace(
+                        `${Route.CreateProposalAutosave}/${res.data.data.id}`,
+                    );
+                })
+                .catch((err) => {
+                    setIsLoading(false);
+                    notification["error"]({
+                        message: "Error",
+                        description: err.message,
+                    });
+                });
+        }
     };
 
     // Handle Server Validation Errors
@@ -196,8 +236,8 @@ const Create = (props: TPropsCreatePage) => {
     };
 
     useEffect(() => {
-        handleSectorOptions("");
         handleLocationOptions("");
+        handleSectorOptions("");
         handleBeneficiaryOptions("");
         handleStakeholderInstitutionOptions("");
         handleStakeholderProposerOptions("");
@@ -248,6 +288,7 @@ const Create = (props: TPropsCreatePage) => {
                                             notFoundContent={null}
                                             defaultActiveFirstOption={false}
                                             filterOption={false}
+                                            onChange={() => handleDraft(true)}
                                         />
                                     </Form.Item>
                                 </Col>
@@ -266,6 +307,7 @@ const Create = (props: TPropsCreatePage) => {
                                             notFoundContent={null}
                                             defaultActiveFirstOption={false}
                                             filterOption={false}
+                                            onChange={() => handleDraft(true)}
                                         />
                                     </Form.Item>
                                 </Col>
@@ -300,6 +342,7 @@ const Create = (props: TPropsCreatePage) => {
                                             notFoundContent={null}
                                             defaultActiveFirstOption={false}
                                             filterOption={false}
+                                            onChange={() => handleDraft(true)}
                                         />
                                     </Form.Item>
                                 </Col>
@@ -320,6 +363,7 @@ const Create = (props: TPropsCreatePage) => {
                                             notFoundContent={null}
                                             defaultActiveFirstOption={false}
                                             filterOption={false}
+                                            onChange={() => handleDraft(true)}
                                         />
                                     </Form.Item>
                                 </Col>
@@ -331,7 +375,10 @@ const Create = (props: TPropsCreatePage) => {
                                 label="Judul Proposal"
                                 required
                             >
-                                <Input placeholder="Judul Proposal" />
+                                <Input
+                                    placeholder="Judul Proposal"
+                                    onBlur={() => handleDraft(true)}
+                                />
                             </Form.Item>
 
                             <Form.Item
@@ -344,6 +391,7 @@ const Create = (props: TPropsCreatePage) => {
                                     placeholder="Tipe Proposal"
                                     options={proposal_types}
                                     defaultActiveFirstOption={false}
+                                    onChange={() => handleDraft(true)}
                                 />
                             </Form.Item>
 
@@ -353,7 +401,10 @@ const Create = (props: TPropsCreatePage) => {
                                 label="Rincian Kegiatan"
                                 required
                             >
-                                <Input.TextArea placeholder="Rincian Kegiatan" />
+                                <Input.TextArea
+                                    placeholder="Rincian Kegiatan"
+                                    onBlur={() => handleDraft(true)}
+                                />
                             </Form.Item>
 
                             <Form.Item
@@ -365,6 +416,7 @@ const Create = (props: TPropsCreatePage) => {
                                 <InputNumber
                                     placeholder="Jumlah Penerima Manfaat"
                                     style={{ width: "100%" }}
+                                    onBlur={() => handleDraft(true)}
                                 />
                             </Form.Item>
 
@@ -384,6 +436,7 @@ const Create = (props: TPropsCreatePage) => {
                                     filterOption={false}
                                     onChange={(values) => {
                                         handleGetRegionByLocation(values);
+                                        handleDraft(true);
                                     }}
                                 />
                             </Form.Item>
@@ -400,6 +453,7 @@ const Create = (props: TPropsCreatePage) => {
                                     notFoundContent={null}
                                     defaultActiveFirstOption={false}
                                     filterOption={false}
+                                    onChange={() => handleDraft(true)}
                                 />
                             </Form.Item>
 
@@ -418,6 +472,7 @@ const Create = (props: TPropsCreatePage) => {
                                     parser={(value) =>
                                         value?.replace(anyComma, "")
                                     }
+                                    onBlur={() => handleDraft(true)}
                                 />
                             </Form.Item>
 
@@ -427,7 +482,11 @@ const Create = (props: TPropsCreatePage) => {
                                     name="need_a_survey"
                                     valuePropName="checked"
                                 >
-                                    <Checkbox>Memerlukan survey</Checkbox>
+                                    <Checkbox
+                                        onChange={() => handleDraft(true)}
+                                    >
+                                        Memerlukan survey
+                                    </Checkbox>
                                 </Form.Item>
                             )}
 
