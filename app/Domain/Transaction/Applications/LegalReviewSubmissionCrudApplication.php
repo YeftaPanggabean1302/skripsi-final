@@ -6,6 +6,7 @@ use App\Domain\Transaction\Enums\LegalReviewStatus;
 use App\Domain\Transaction\Enums\LegalReviewSubmissionStatus;
 use App\Domain\Transaction\Models\LegalReviewSubmission;
 use App\Domain\Transaction\Services\LegalReviewSubmissionService;
+use App\Http\Requests\Transaction\LegalReviewSubmission\FormCreateAutosaveRequest;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
@@ -44,6 +45,18 @@ class LegalReviewSubmissionCrudApplication
             $attributes->only('pks_ids')->flatten()->values()->toArray(),
             $attributes->only('upload_file')->toArray(),
         );
+    }
+
+    public function createOrUpdateAutosave(FormCreateAutosaveRequest $request): LegalReviewSubmission
+    {
+        $id = $request->input('id');
+
+        if(!empty($id)) {
+            $this->update($id, $request->validated());
+            return $this->find($id);
+        } else {
+            return $this->create($request->validated());
+        }
     }
 
     /**

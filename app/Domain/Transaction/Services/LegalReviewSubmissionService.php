@@ -61,8 +61,13 @@ class LegalReviewSubmissionService extends BaseService
                 activityLogCustom($instance->status === LegalReviewSubmissionStatus::DRAFT, $instance, 'Data pengajuan telah dibuat dengan status draft');
                 activityLogCustom($instance->status === LegalReviewSubmissionStatus::APPROVAL_LEGAL_REVIEW_REQUEST, $instance, 'Data pengajuan telah dibuat dengan status pengajuan persetujuan');
 
-                $instance->legalReviewSubmissionPksUser()->sync($attrPivotIds);
-                $instance->attachmentSheets()->create($attrAttachment);
+                if(!empty($attrPivotIds)) {
+                    $instance->legalReviewSubmissionPksUser()->sync($attrPivotIds);
+                }
+
+                if (!empty($attrAttachment['upload_file'])) {
+                    $instance->attachmentSheets()->create($attrAttachment);
+                }
 
                 if ($instance->status === LegalReviewSubmissionStatus::APPROVAL_LEGAL_REVIEW_REQUEST) {
                     $this->updateOrCreateApproval($instance);

@@ -24,6 +24,7 @@ import { TDataDraftPKS } from "@/Modules/DraftPKS";
 import MainContent from "@/Components/Container/MainContent";
 import GhostContainer from "@/Components/Container/GhostContainer";
 import BorderedContainer from "@/Components/Container/BorderedContainer";
+import Axios from "axios";
 
 const schema: yup.SchemaOf<TFormLegalReviewSubmission> = yup.object().shape({
     submission_number: yup
@@ -52,6 +53,9 @@ const CreateLegalReviewSubmissions = (
         page: queryParams.get("page") || "1",
         per_page: queryParams.get("per_page") || "10",
     });
+
+    const [idLegalReviewSubmission, setIdLegalReviewSubmission] =
+        React.useState<number | null>(null);
 
     const handleTableChange = (pagination: TablePaginationConfig) => {
         setFilters({
@@ -142,6 +146,25 @@ const CreateLegalReviewSubmissions = (
         );
     };
 
+    const handleAutoSave = async () => {
+        setIsLoading(true);
+
+        const data = form.getFieldsValue();
+        Axios.post(EndpointRoute.LegalReviewSubmissionCreateAutosave, {
+            ...data,
+            id: idLegalReviewSubmission,
+            is_draft: true,
+        })
+            .then((res) => {
+                setIsLoading(false);
+                console.log(res.data.data);
+                setIdLegalReviewSubmission(res.data.data.id);
+            })
+            .catch(() => {
+                setIsLoading(false);
+            });
+    };
+
     return (
         <>
             <Main title="Tambah Pengajuan Legal Review">
@@ -201,14 +224,19 @@ const CreateLegalReviewSubmissions = (
                                                     ),
                                                 ]}
                                             >
-                                                <Input />
+                                                <Input
+                                                    onBlur={handleAutoSave}
+                                                />
                                             </Form.Item>
                                             <Form.Item
                                                 name="description"
                                                 label="Perihal"
                                                 rules={[yupSync("description")]}
                                             >
-                                                <Input.TextArea rows={4} />
+                                                <Input.TextArea
+                                                    rows={4}
+                                                    onBlur={handleAutoSave}
+                                                />
                                             </Form.Item>
                                             <Form.Item
                                                 name="upload_file"
