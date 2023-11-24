@@ -13,7 +13,7 @@ use App\Domain\Proposal\Applications\ProposalDistributionMemoIndexApplication;
 use App\Domain\Proposal\Enums\ProposalStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\DataTableRequest;
-use App\Http\Requests\Proposal\DistributionMemoAutosaveRequest;
+use App\Http\Requests\Proposal\DistributionMemoCreateAutosaveRequest;
 use App\Http\Requests\Proposal\DistributionMemoCreateRequest;
 use App\Http\Requests\Proposal\DistributionMemoUpdateRequest;
 use App\Http\Resources\Notification\ReminderLog\ReminderLogResource;
@@ -158,6 +158,19 @@ class DistributionMemoController extends Controller
         $data = $this->distributionMemoCrudApplication->createOrUpdate($requestDistributionMemo);
 
         return ApplicationLayer::responseJsonSuccess((new MemoDetailResource($data))->toArray($requestDistributionMemo));
+    }
+
+    /**
+     * Action create autosave
+     *
+     * @param DistributionMemoCreateAutosaveRequest $request
+     * @return JsonResponse
+     */
+    public function autosave(DistributionMemoCreateAutosaveRequest $request): JsonResponse
+    {
+        $data = $this->distributionMemoCrudApplication->createOrUpdateAutosave($request);
+
+        return ApplicationLayer::responseJsonSuccess((new MemoDetailResource($data))->toArray(request()));
     }
 
     /**

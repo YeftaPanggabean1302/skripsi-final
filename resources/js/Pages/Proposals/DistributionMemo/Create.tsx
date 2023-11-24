@@ -73,6 +73,8 @@ const Create = (props: TDistributionMemoCreateProps) => {
     });
     const [idMemo, setIdMemo] = React.useState<number | null>(null);
 
+    const [idMemo, setIdMemo] = React.useState<number | null>(null);
+
     useDidUpdateEffect(() => {
         Inertia.visit(window.location.pathname, {
             data: filters,
@@ -126,25 +128,30 @@ const Create = (props: TDistributionMemoCreateProps) => {
         return setFilters({ ...filters, page: "1", search: text });
     };
 
-    const handleAutosave = async () => {
-        setIsAddLoading(true);
-
-        await form.validateFields();
+    const handleAutoSave = async () => {
+        // await form.validateFields();
+        setIsDraftLoading(true);
 
         const data = form.getFieldsValue();
 
-        Axios.post(`${EndpointRoute.CreateAutosaveDistributionMemo}`, {
+        const updatedData = {
             ...data,
             id: idMemo,
             status: MemoStatus.DraftMemo,
-        })
+        };
+
+        Axios.post(
+            `${EndpointRoute.CreateAutosaveDistributionMemo}`,
+            updatedData,
+        )
             .then((res) => {
+                console.log(res.data.data);
                 setIdMemo(res.data.data.id);
 
-                setIsAddLoading(false);
+                setIsDraftLoading(false);
             })
             .catch(() => {
-                setIsAddLoading(false);
+                setIsDraftLoading(false);
             });
     };
 
@@ -212,7 +219,7 @@ const Create = (props: TDistributionMemoCreateProps) => {
                                             >
                                                 <Input
                                                     placeholder="Nomor"
-                                                    onBlur={handleAutosave}
+                                                    onBlur={handleAutoSave}
                                                 />
                                             </Form.Item>
                                         </Col>

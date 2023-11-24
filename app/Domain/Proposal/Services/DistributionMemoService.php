@@ -29,12 +29,13 @@ class DistributionMemoService extends BaseService
      * @param array $attrAttachments
      * @return void
      */
-    public function updateWithAttachment(DistributionMemo $distributionMemo, array $attrDistributionMemo, array $attrAttachments = null): void
+    public function updateWithAttachment(DistributionMemo $distributionMemo, array $attrDistributionMemo, array $attrAttachments = []): void
     {
         DB::transaction(function () use ($distributionMemo, $attrDistributionMemo, $attrAttachments) {
             $distributionMemo->fill($attrDistributionMemo);
             $distributionMemo->saveOrFail();
-            if($attrAttachments !== null) {
+
+            if(count($attrAttachments) > 0) {
                 $distributionMemo->attachments()->updateOrCreate($attrAttachments);
             }
 
@@ -54,12 +55,12 @@ class DistributionMemoService extends BaseService
      * @param array $attrAttachments
      * @return DistributionMemo
      */
-    public function createWithSkipApproval(array $attrDistributionMemo, array $attrAttachments = null): DistributionMemo
+    public function createWithSkipApproval(array $attrDistributionMemo, array $attrAttachments = []): DistributionMemo
     {
         return DB::transaction(function () use ($attrDistributionMemo, $attrAttachments) {
             return tap($this->distributionMemo->newModelInstance($attrDistributionMemo), function (DistributionMemo $instance) use ($attrDistributionMemo, $attrAttachments) {
                 $instance->save();
-                if($attrAttachments !== null) {
+                if(count($attrAttachments) > 0) {
                     $instance->attachments()->create($attrAttachments);
                 }
 
