@@ -1,4 +1,11 @@
-Dashboard,Dashboard,Administrator,Staff TJSL,Koordinator TJSL,Kepala Fungsi TJSL,Staff DAA,Kepala Divisi DAA,Team Leader DH,PIC DH,Kepala Divisi DH,Direktur DSP,Direktur Operasional,Direktur Lainnya,Kepala Divisi DSP,Staff Memo
+Dashboard,Dashboard Jumlah Proposal,Administrator,Staff TJSL,Koordinator TJSL,Kepala Fungsi TJSL,Staff DAA,Kepala Divisi DAA,Team Leader DH,PIC DH,Kepala Divisi DH,Direktur DSP,Direktur Operasional,Direktur Lainnya,Kepala Divisi DSP,Staff Memo
+Dashboard,Dashboard Jumlah Realisasi Program,Administrator,Staff TJSL,Koordinator TJSL,Kepala Fungsi TJSL,Staff DAA,Kepala Divisi DAA,Team Leader DH,PIC DH,Kepala Divisi DH,Direktur DSP,Direktur Operasional,Direktur Lainnya,Kepala Divisi DSP,Staff Memo
+Dashboard,Dashboard Presentase Realisasi Anggaran,Administrator,Staff TJSL,Koordinator TJSL,Kepala Fungsi TJSL,Staff DAA,Kepala Divisi DAA,Team Leader DH,PIC DH,Kepala Divisi DH,Direktur DSP,Direktur Operasional,Direktur Lainnya,Kepala Divisi DSP,Staff Memo
+Dashboard,Dashboard Rekap Progres Program,Administrator,Staff TJSL,Koordinator TJSL,Kepala Fungsi TJSL,Staff DAA,Kepala Divisi DAA,Team Leader DH,PIC DH,Kepala Divisi DH,Direktur DSP,Direktur Operasional,Direktur Lainnya,Kepala Divisi DSP,Staff Memo
+Dashboard,Dashboard Anggaran,Administrator,Staff TJSL,Koordinator TJSL,Kepala Fungsi TJSL,Staff DAA,Kepala Divisi DAA,Team Leader DH,PIC DH,Kepala Divisi DH,Direktur DSP,Direktur Operasional,Direktur Lainnya,Kepala Divisi DSP,Staff Memo
+Dashboard,Dashboard Program Berdasarkan Stakeholder,Administrator,Staff TJSL,Koordinator TJSL,Kepala Fungsi TJSL,Staff DAA,Kepala Divisi DAA,Team Leader DH,PIC DH,Kepala Divisi DH,Direktur DSP,Direktur Operasional,Direktur Lainnya,Kepala Divisi DSP,Staff Memo
+Dashboard,Dashboard Anggaran Per Wilayah,Administrator,Staff TJSL,Koordinator TJSL,Kepala Fungsi TJSL,Staff DAA,Kepala Divisi DAA,Team Leader DH,PIC DH,Kepala Divisi DH,Direktur DSP,Direktur Operasional,Direktur Lainnya,Kepala Divisi DSP,Staff Memo
+Dashboard,Dashboard Sebaran Wilayah Bantuan,Administrator,Staff TJSL,Koordinator TJSL,Kepala Fungsi TJSL,Staff DAA,Kepala Divisi DAA,Team Leader DH,PIC DH,Kepala Divisi DH,Direktur DSP,Direktur Operasional,Direktur Lainnya,Kepala Divisi DSP,Staff Memo
 Dashboard,Download Chart Graphic,Administrator,Staff TJSL,Koordinator TJSL,Kepala Fungsi TJSL,Staff DAA,Kepala Divisi DAA,Team Leader DH,PIC DH,Kepala Divisi DH,Direktur DSP,Direktur Operasional,Direktur Lainnya,Kepala Divisi DSP,Staff Memo
 Dashboard,Pengaturan Tampilan Dashboard,Administrator,Staff TJSL,Koordinator TJSL,Kepala Fungsi TJSL,Staff DAA,Kepala Divisi DAA,Team Leader DH,PIC DH,Kepala Divisi DH,Direktur DSP,Direktur Operasional,Direktur Lainnya,Kepala Divisi DSP,Staff Memo
 Sektor,Daftar Sektor,,Staff TJSL,,,,,,,,,,,,
@@ -66,28 +73,20 @@ Proposal,Detail Proposal,,Staff TJSL,Koordinator TJSL,Kepala Fungsi TJSL,,,Team 
 Proposal,Edit Proposal,,Staff TJSL,,,,,,,,,,,,
 Proposal,Hapus Proposal,,Staff TJSL,,,,,,,,,,,,
 Proposal,Proses FSA,,Staff TJSL,,,,,,,,,,,,
-Proposal,Detail FSA,,Staff TJSL,Koordinator TJSL,Kepala Fungsi TJSL,,,Team Leader DH,PIC DH,Kepala Divisi DH,,,,,
-Proposal,Keputusan FSA,,,Koordinator TJSL,,,,,,,,,,,
+Proposal,Edit FSA,,Staff TJSL,Koordinator TJSL,Kepala Fungsi TJSL,,,Team Leader DH,PIC DH,Kepala Divisi DH,,,,,
 Proposal,Download FSA Final,,Staff TJSL,,,,,,,,,,,,
-Proposal,Upload FSA Final,,Staff TJSL,,,,,,,,,,,,
 Proposal,Proses Survey Lapangan,,Staff TJSL,,,,,,,,,,,,
-Proposal,Detail Survey Lapangan,,Staff TJSL,Koordinator TJSL,Kepala Fungsi TJSL,,,Team Leader DH,PIC DH,Kepala Divisi DH,,,,,
-Proposal,Keputusan Survey Lapangan,,,Koordinator TJSL,,,,,,,,,,,
+Proposal,Edit Survey Lapangan,,Staff TJSL,Koordinator TJSL,Kepala Fungsi TJSL,,,Team Leader DH,PIC DH,Kepala Divisi DH,,,,,
 Proposal,Download Survey Final,,Staff TJSL,,,,,,,,,,,,
-Proposal,Upload Survey Lapangan Final,,Staff TJSL,,,,,,,,,,,,
 Proposal,Proses Assessment,,Staff TJSL,,,,,,,,,,,,
 Proposal,Detail Assessment,,Staff TJSL,Koordinator TJSL,Kepala Fungsi TJSL,,,Team Leader DH,PIC DH,Kepala Divisi DH,,,,,
 Proposal,Edit Assessment,,Staff TJSL,,,,,,,,,,,,
-Proposal,Keputusan Assessment,,,Koordinator TJSL,,,,,,,,,,,
 Proposal,Download Assessment Final,,Staff TJSL,,,,,,,,,,,,
-Proposal,Upload Assessment Final,,Staff TJSL,,,,,,,,,,,,
 Memo Penyaluran,Daftar Memo Penyaluran,,Staff TJSL,Koordinator TJSL,Kepala Fungsi TJSL,Staff DAA,Kepala Divisi DAA,Team Leader DH,PIC DH,Kepala Divisi DH,Direktur DSP,Direktur Operasional,Direktur Lainnya,Kepala Divisi DSP,Staff Memo
 Memo Penyaluran,Tambah Memo Penyaluran,,,Koordinator TJSL,,,,,,,,,,,Staff Memo
 Memo Penyaluran,Detail Memo Penyaluran,,Staff TJSL,Koordinator TJSL,Kepala Fungsi TJSL,Staff DAA,Kepala Divisi DAA,Team Leader DH,PIC DH,Kepala Divisi DH,Direktur DSP,Direktur Operasional,Direktur Lainnya,Kepala Divisi DSP,Staff Memo
 Memo Penyaluran,Edit Memo Penyaluran,,Staff TJSL,Koordinator TJSL,,,,,,,,,,,Staff Memo
 Memo Penyaluran,Hapus Memo Penyaluran,,,Koordinator TJSL,,,,,,,,,,,Staff Memo
-Memo Penyaluran,Keputusan Memo Penyaluran ,,,Koordinator TJSL,,,,,,,,,,,
-Memo Penyaluran,Upload Memo Penyaluran Final,,,Koordinator TJSL,,,,,,,,,,,
 FPKK,Daftar FPKK,,Staff TJSL,Koordinator TJSL,Kepala Fungsi TJSL,Staff DAA,Kepala Divisi DAA,Team Leader DH,PIC DH,Kepala Divisi DH,Direktur DSP,Direktur Operasional,Direktur Lainnya,Kepala Divisi DSP,
 FPKK,Tambah FPKK,,Staff TJSL,,,,,,,,,,,,
 FPKK,Detail FPKK,,Staff TJSL,Koordinator TJSL,Kepala Fungsi TJSL,Staff DAA,Kepala Divisi DAA,Team Leader DH,PIC DH,Kepala Divisi DH,Direktur DSP,Direktur Operasional,Direktur Lainnya,Kepala Divisi DSP,
