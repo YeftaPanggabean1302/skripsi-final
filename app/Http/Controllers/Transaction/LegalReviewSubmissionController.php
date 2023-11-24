@@ -15,6 +15,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Approval\FormApprovalRequest;
 use App\Http\Requests\DataTableRequest;
 use App\Http\Requests\Transaction\LegalReviewSubmission\FormAddPicDhRequest;
+use App\Http\Requests\Transaction\LegalReviewSubmission\FormCreateAutosaveRequest;
 use App\Http\Requests\Transaction\LegalReviewSubmission\FormCreateRequest;
 use App\Http\Requests\Transaction\LegalReviewSubmission\FormUpdateRequest;
 use App\Http\Requests\Transaction\LegalReviewSubmission\FormUploadFinalRequest;
@@ -23,6 +24,7 @@ use App\Http\Resources\Transaction\LegalReviewSubmission\EditResource;
 use App\Http\Resources\Transaction\LegalReviewSubmission\IndexCollection;
 use App\Http\Resources\Transaction\LegalReviewSubmission\DraftPks\IndexCollection as DraftPksIndexCollection;
 use App\Shareds\ApplicationLayer;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
 use Inertia\Inertia;
@@ -83,6 +85,20 @@ class LegalReviewSubmissionController extends Controller
         $legalReviewSubmission = $this->legalReviewSubmissionCrudApplication->create($request->validated());
 
         return ApplicationLayer::responseSuccess("/legal-review-submissions/{$legalReviewSubmission->id}", 'Pengajuan legal review berhasil dibuat');
+    }
+
+    /**
+     * Aksi untuk menyimpan autosave
+     *
+     * @param FormCreateAutosaveRequest $request
+     * @return JsonResponse
+     * @throws \Throwable
+     */
+    public function autosave(FormCreateAutosaveRequest $request): JsonResponse
+    {
+        $legalReviewSubmission = $this->legalReviewSubmissionCrudApplication->createOrUpdateAutosave($request);
+
+        return ApplicationLayer::responseJsonSuccess((new DetailResource($legalReviewSubmission))->toArray($request));
     }
 
     /**

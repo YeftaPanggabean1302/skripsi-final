@@ -270,6 +270,7 @@ export const EndpointRoute = {
     DeleteBAST: "/basts/delete",
 
     LegalReviewSubmissionCreate: "/legal-review-submissions/create",
+    LegalReviewSubmissionCreateAutosave: "/legal-review-submissions/autosave",
     LegalReviewSubmissionUpdate: "/legal-review-submissions/update",
     LegalReviewSubmissionDelete: "/legal-review-submissions/delete",
     LegalReviewSubmissionFinal: "/legal-review-submissions/final",
