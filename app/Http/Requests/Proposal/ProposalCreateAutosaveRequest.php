@@ -25,16 +25,16 @@ class ProposalCreateAutosaveRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'proposal_number' => ['required'],
+            'proposal_number' => ['required', 'string', 'max:60'],
             'sector_id' => ['nullable', 'integer'],
             'stakeholder_id' => ['nullable', 'integer'],
             'beneficiary_id' => ['nullable', 'integer'],
-            'title' => ['nullable'],
-            'type' => ['nullable'],
-            'description' => ['nullable'],
+            'title' => ['nullable', 'string', 'max:255'],
+            'type' => ['nullable', 'string', 'max:20'],
+            'description' => ['nullable', 'string'], // long text
             'number_of_beneficiary' => ['nullable', 'numeric'],
             'location_id' => ['nullable', 'integer'],
-            'region' => ['nullable', 'string'],
+            'region' => ['nullable', 'string', 'max:255'],
             'proposed_budget' => ['nullable', 'numeric'],
             'need_a_survey' => ['nullable', 'boolean'],
         ];
