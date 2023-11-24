@@ -195,6 +195,7 @@ export const EndpointRoute = {
     UpdateToggleSurvey: "/proposals/toggle-survey",
 
     CreateDistributionMemo: "/distribution-memos/create",
+    CreateAutosaveDistributionMemo: "/distribution-memos/autosave",
     UpdateDistributionMemo: "/distribution-memos/update",
     DeleteDistributionMemo: "/distribution-memos/delete",
 

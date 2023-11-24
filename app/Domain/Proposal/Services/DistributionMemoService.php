@@ -29,12 +29,14 @@ class DistributionMemoService extends BaseService
      * @param array $attrAttachments
      * @return void
      */
-    public function updateWithAttachment(DistributionMemo $distributionMemo, array $attrDistributionMemo, array $attrAttachments): void
+    public function updateWithAttachment(DistributionMemo $distributionMemo, array $attrDistributionMemo, array $attrAttachments = null): void
     {
         DB::transaction(function () use ($distributionMemo, $attrDistributionMemo, $attrAttachments) {
             $distributionMemo->fill($attrDistributionMemo);
             $distributionMemo->saveOrFail();
-            $distributionMemo->attachments()->updateOrCreate($attrAttachments);
+            if($attrAttachments !== null) {
+                $distributionMemo->attachments()->updateOrCreate($attrAttachments);
+            }
 
             if ($attrDistributionMemo['status'] === ProposalStatus::DONE) {
                 $distributionMemo->update([
@@ -52,12 +54,14 @@ class DistributionMemoService extends BaseService
      * @param array $attrAttachments
      * @return DistributionMemo
      */
-    public function createWithSkipApproval(array $attrDistributionMemo, array $attrAttachments): DistributionMemo
+    public function createWithSkipApproval(array $attrDistributionMemo, array $attrAttachments = null): DistributionMemo
     {
         return DB::transaction(function () use ($attrDistributionMemo, $attrAttachments) {
             return tap($this->distributionMemo->newModelInstance($attrDistributionMemo), function (DistributionMemo $instance) use ($attrDistributionMemo, $attrAttachments) {
                 $instance->save();
-                $instance->attachments()->create($attrAttachments);
+                if($attrAttachments !== null) {
+                    $instance->attachments()->create($attrAttachments);
+                }
 
                 if ($attrDistributionMemo['status'] === ProposalStatus::DONE) {
                     $instance->update([

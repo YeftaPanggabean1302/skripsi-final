@@ -28,6 +28,7 @@ import { createYupSync } from "@/Utils/utils";
 import MainContent from "@/Components/Container/MainContent";
 import GhostContainer from "@/Components/Container/GhostContainer";
 import BorderedContainer from "@/Components/Container/BorderedContainer";
+import Axios from "axios";
 
 const schema: yup.SchemaOf<TDataFormMemo> = yup.object().shape({
     memo_number: yup.string().required("Field nomor wajib diisi"),
@@ -122,6 +123,22 @@ const Create = (props: TDistributionMemoCreateProps) => {
 
     const onSearch = (text: string) => {
         return setFilters({ ...filters, page: "1", search: text });
+    };
+
+    const handleAutosave = async () => {
+        await form.validateFields();
+
+        const data = form.getFieldsValue();
+
+        const updatedData = {
+            ...data,
+            status: MemoStatus.DraftMemo,
+        };
+
+        Axios.post(
+            `${EndpointRoute.CreateAutosaveDistributionMemo}`,
+            updatedData,
+        );
     };
 
     return (
