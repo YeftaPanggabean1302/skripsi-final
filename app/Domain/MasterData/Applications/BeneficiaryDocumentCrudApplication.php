@@ -7,10 +7,13 @@ use App\Domain\MasterData\Enums\SupportDocumentModuleEnum;
 use App\Domain\MasterData\Models\BeneficiaryDocument;
 use App\Domain\MasterData\Services\BeneficiaryDocumentService;
 use App\Domain\MasterData\Services\SupportDocumentService;
+use App\Domain\Transaction\Services\DraftPksService;
+use App\Domain\Transaction\Services\PksService;
+use App\Domain\Transaction\Services\SpmService;
 use App\Http\Requests\MasterData\BeneficiaryDocumentCreateRequest;
 use App\Http\Requests\MasterData\BeneficiaryDocumentUpdateRequest;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
 
 class BeneficiaryDocumentCrudApplication
 {
@@ -18,6 +21,9 @@ class BeneficiaryDocumentCrudApplication
         private BeneficiaryDocumentService $beneficiaryDocumentService,
         private AttachmentService $attachmentService,
         private SupportDocumentService $supportDocumentService,
+        private PksService $pksService,
+        private DraftPksService $draftPksService,
+        private SpmService $spmService,
     )
     {
     }
@@ -39,17 +45,62 @@ class BeneficiaryDocumentCrudApplication
             $module = SupportDocumentModuleEnum::PKS;
         } else if ($spmId) {
             $module = SupportDocumentModuleEnum::SPM;
-        } 
+        }
 
         DB::transaction(function () use ($request, $module, $id) {
             $supportDocument = $this->supportDocumentService->firstOrCreateByNameAndModule($request->get('support_document'), $module);
-            $this->beneficiaryDocumentService->createWithAttachment(
+
+            $beneficiaryDocument = $this->beneficiaryDocumentService->createWithAttachment(
                 [
                     'beneficiary_id' => $id,
                     'support_document_id' => $supportDocument->id,
                 ],
                 ['upload_file' => $request->attachment]
             );
+
+            // attach beneficiary document into pks/draft pks/spm
+            if (!empty($request->get('pks_id'))) {
+                $this->pksService->findById($request->get('pks_id'))->beneficiaryDocuments()->attach($beneficiaryDocument->id);
+            } else if (!empty($request->get('draft_pks_id'))) {
+                $this->draftPksService->findById($request->get('draft_pks_id'))->beneficiaryDocuments()->attach($beneficiaryDocument->id);
+            } else if (!empty($request->get('spm_id'))) {
+                $this->spmService->findById($request->get('spm_id'))->beneficiaryDocuments()->attach($beneficiaryDocument->id);
+            }
+        });
+    }
+
+    /**
+     * Fungsi ini untuk memperbaharui data beneficiary document dan support document
+     *
+     * @param BeneficiaryDocumentUpdateRequest $request
+     * @param integer $id
+     * @param integer $document_id
+     * @return void
+     */
+    public function updateDocument(BeneficiaryDocumentUpdateRequest $request, int $document_id): void
+    {
+        DB::transaction(function () use ($request, $document_id) {
+            $this->supportDocumentService->updateByNameAndModule($document_id, $request->get('support_document'));
+            $this->beneficiaryDocumentService->updateOnlyAttachment(
+                $this->find($request->get('beneficiary_document_id')),
+                ['upload_file' => $request->attachment]
+            );
+        });
+    }
+
+    public function detachDocument(Request $request): void
+    {
+        DB::transaction(function () use ($request) {
+            $beneficiaryDocument = $this->find($request->get('beneficiary_document_id'));
+
+            // detach beneficiary document into pks/draft pks/spm
+            if ($request->has('pks_id')) {
+                $this->pksService->findById($request->get('pks_id'))->beneficiaryDocuments()->detach($beneficiaryDocument->id);
+            } else if ($request->has('draft_pks_id')) {
+                $this->draftPksService->findById($request->get('draft_pks_id'))->beneficiaryDocuments()->detach($beneficiaryDocument->id);
+            } else if ($request->has('spm_id')) {
+                $this->spmService->findById($request->get('spm_id'))->beneficiaryDocuments()->detach($beneficiaryDocument->id);
+            }
         });
     }
 

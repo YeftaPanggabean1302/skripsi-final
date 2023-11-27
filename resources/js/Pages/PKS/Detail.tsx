@@ -1,13 +1,15 @@
+/* eslint-disable @typescript-eslint/naming-convention */
 import PKSCard from "@/Components/Detail/PKS/PKSCard";
 import PKSHeader from "@/Components/Detail/PKS/PKSHeader";
-import { Route } from "@/Enums/Route";
+import { EndpointRoute, Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
 import { TDataPKS, TPKSDocument } from "@/Modules/PKS";
 import { PlusOutlined } from "@ant-design/icons";
-import { Link } from "@inertiajs/inertia-react";
+import { InertiaLink, Link } from "@inertiajs/inertia-react";
 import {
     Button,
     Col,
+    Divider,
     Row,
     Space,
     Table,
@@ -31,6 +33,7 @@ import LoghistoryFile from "@/Components/List/LogHistoryFile";
 import LogReminderList from "@/Components/List/LogReminder";
 import BorderedContainer from "@/Components/Container/BorderedContainer";
 import { TLegalReviewAttachment } from "@/Modules/LegalReview";
+import { Inertia } from "@inertiajs/inertia";
 
 interface IPaginateFilesResponse {
     meta: IPaginationMeta;
@@ -91,6 +94,45 @@ const DetailPage = (props: TPropsPKS): JSX.Element => {
                     >
                         {record.attachment?.upload_file}
                     </Typography.Link>
+                ),
+            },
+            {
+                title: "Aksi",
+                dataIndex: "",
+                key: "x",
+                render: (_, record, i) => (
+                    <Space key={i} split={<Divider type="vertical" />}>
+                        <InertiaLink
+                            href={`${Route.PKS}/beneficiaries/${data.beneficiary_id}/edit-document/${record.support_document_id}?pks_id=${data.id}&beneficiary_document_id=${record.beneficiary_documents_id}`}
+                        >
+                            <Typography.Text
+                                style={{
+                                    color: "var(--blue-primary-5)",
+                                }}
+                            >
+                                Edit
+                            </Typography.Text>
+                        </InertiaLink>
+                        <InertiaLink
+                            onClick={(e) => {
+                                e.preventDefault();
+                                if (
+                                    window.confirm(
+                                        "Anda yakin ingin menghapus dokumen ini?",
+                                    )
+                                ) {
+                                    Inertia.delete(
+                                        `${EndpointRoute.CreateBeneficiaryDocument}/${data.beneficiary_id}/detach_document/${record.support_document_id}?pks_id=${data.id}&beneficiary_document_id=${record.beneficiary_documents_id}`,
+                                    );
+                                }
+                            }}
+                            href={"#"}
+                        >
+                            <Typography.Text type="danger">
+                                Hapus
+                            </Typography.Text>
+                        </InertiaLink>
+                    </Space>
                 ),
             },
         ],

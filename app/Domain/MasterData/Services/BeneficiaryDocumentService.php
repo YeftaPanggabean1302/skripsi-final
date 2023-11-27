@@ -2,7 +2,6 @@
 
 namespace App\Domain\MasterData\Services;
 
-use App\Domain\MasterData\Enums\SupportDocumentModuleEnum;
 use App\Shareds\BaseService;
 use Illuminate\Support\Facades\DB;
 use App\Domain\MasterData\Models\BeneficiaryDocument;
@@ -32,11 +31,11 @@ class BeneficiaryDocumentService extends BaseService
      *
      * @param array $attrBeneficiaryDocuments
      * @param array $attrAttachments
-     * @return void
+     * @return BeneficiaryDocument
      */
-    public function createWithAttachment(array $attrBeneficiaryDocuments, array $attrAttachments): void
+    public function createWithAttachment(array $attrBeneficiaryDocuments, array $attrAttachments): BeneficiaryDocument
     {
-        DB::transaction(function () use ($attrBeneficiaryDocuments, $attrAttachments) {
+        return DB::transaction(function () use ($attrBeneficiaryDocuments, $attrAttachments) {
             $this->beneficiaryDocument->fill($attrBeneficiaryDocuments);
             $this->beneficiaryDocument->saveOrFail();
             $this->beneficiaryDocument->attachments()->create($attrAttachments);
@@ -58,7 +57,27 @@ class BeneficiaryDocumentService extends BaseService
         DB::transaction(function () use ($beneficiaryDocument, $attrbeneficiaryDocument, $attrAttachments) {
             $beneficiaryDocument->fill($attrbeneficiaryDocument);
             $beneficiaryDocument->saveOrFail();
-            $beneficiaryDocument->attachments()->create($attrAttachments);
+            if (!empty($attrAttachments['upload_file'])) {
+                $beneficiaryDocument->attachments()->create($attrAttachments);
+            }
+
+            return $this->beneficiaryDocument;
+        });
+    }
+
+    /**
+     * Fungsi ini untuk memperbaharui data attachments
+     *
+     * @param BeneficiaryDocument $beneficiaryDocument
+     * @param array $attrAttachments
+     * @return void
+     */
+    public function updateOnlyAttachment(BeneficiaryDocument $beneficiaryDocument,  array $attrAttachments): void
+    {
+        DB::transaction(function () use ($beneficiaryDocument, $attrAttachments) {
+            if (!empty($attrAttachments['upload_file'])) {
+                $beneficiaryDocument->attachments()->create($attrAttachments);
+            }
 
             return $this->beneficiaryDocument;
         });

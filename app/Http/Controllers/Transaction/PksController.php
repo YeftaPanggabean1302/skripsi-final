@@ -6,6 +6,7 @@ use App\Domain\ActivityLog\Services\PksLogService;
 use App\Domain\Approval\Enums\ApprovalState;
 use App\Domain\MasterData\Enums\TemplateFormNameType;
 use App\Domain\MasterData\Services\BeneficiaryService;
+use App\Domain\MasterData\Services\SupportDocumentService;
 use App\Domain\Transaction\Applications\DraftPksIndexApplication;
 use App\Domain\Transaction\Applications\PksCrudApplication;
 use App\Domain\Transaction\Applications\PksIndexApplication;
@@ -18,6 +19,7 @@ use App\Http\Requests\Approval\FormApprovalRequest;
 use App\Http\Requests\DataTableRequest;
 use App\Http\Requests\Transaction\Pks\FormUpdateRequest;
 use App\Http\Resources\Common\Attachment\AttachmentCollection;
+use App\Http\Resources\MasterData\SupportDocument\SupportDocumentResource;
 use App\Http\Resources\Transaction\DraftPks\Beneficiary\BeneficiaryDocumentCollection;
 use App\Http\Resources\Transaction\DraftPks\IndexCollection;
 use App\Http\Resources\Transaction\Pks\DetailResource;
@@ -38,6 +40,7 @@ class PksController extends Controller
         private readonly DraftPksIndexApplication $draftPksIndexApplication,
         private readonly PksLogService            $pksLogService,
         private readonly BeneficiaryService       $beneficiaryService,
+        private readonly SupportDocumentService   $supportDocumentService
     ) {
     }
 
@@ -73,7 +76,8 @@ class PksController extends Controller
         $list_beneficiary_documents = $this->draftPksIndexApplication->fetchBeneficiaryDocumentsByProposalId(
             $request,
             $pks->proposal_id,
-            $pks->beneficiaryDocuments()->pluck('beneficiary_document_id')->toArray()
+            $pks->beneficiaryDocuments()->pluck('beneficiary_document_id')->toArray(),
+            true
         );
         $listLegalReviewAdditionalFiles = $this->draftPksIndexApplication->fetchLegalReviewAdditionalFiles($request, $pks->id);
 
@@ -244,16 +248,32 @@ class PksController extends Controller
      * @param integer $id
      * @return Response
      */
-    public function addDocument($id): Response
+    public function addDocument($beneficiary_id): Response
     {
-        $id = (int) $id;
-        $this->beneficiaryService->findById($id);
+        $beneficiary_id = (int) $beneficiary_id;
+        $this->beneficiaryService->findById($beneficiary_id);
 
-        $props = [
-            'supportDocument' => $this->beneficiaryService->getUnselectedSupportDocument($id),
-            'beneficiaryId' => $id
-        ];
+        return Inertia::render('MasterData/Beneficiaries/Documents/FormBeneficiaryDocument', [
+            'beneficiaryId' => $beneficiary_id
+        ]);
+    }
 
-        return Inertia::render('MasterData/Beneficiaries/Documents/FormBeneficiaryDocument', $props);
+    /**
+     * Render form edit document
+     *
+     * @param string $beneficiary_id
+     * @param string $document_id
+     * @return Response
+     */
+    public function editDocument($beneficiary_id, $document_id): Response
+    {
+        $beneficiary_id = (int) $beneficiary_id;
+        $this->beneficiaryService->findById($beneficiary_id);
+        $supportDocument = $this->supportDocumentService->findById((int) $document_id);
+
+        return Inertia::render('MasterData/Beneficiaries/Documents/Edit', [
+            'supportDocument' => new SupportDocumentResource($supportDocument),
+            'beneficiaryId' => $beneficiary_id
+        ]);
     }
 }

@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\MasterData;
 
+use App\Http\Requests\MasterData\BeneficiaryDocumentUpdateRequest;
+use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 use App\Shareds\ApplicationLayer;
@@ -142,6 +144,53 @@ class BeneficiaryController extends Controller
         }
 
         return ApplicationLayer::responseSuccess("/beneficiaries/{$id}", 'Data dokumen penerima bantuan berhasil di tambahkan');
+    }
+
+    /**
+     * Fungsi untuk aksi update data dokumen penerima bantuan
+     *
+     * @param BeneficiaryDocumentUpdateRequest $request
+     * @param int $id
+     * @return \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+     */
+    public function updateDocument(BeneficiaryDocumentUpdateRequest $request, $id, $document_id): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+    {
+        $this->beneficiaryDocumentCrudApplication->updateDocument($request, $document_id);
+
+        $route = null;
+        if($request->get('draft_pks_id')) {
+            $route = "/draft-pks/update/{$request->get('draft_pks_id')}";
+        } else if ($request->get('pks_id')) {
+            $route = "/pks/{$request->get('pks_id')}";
+        } else if ($request->get('spm_id')) {
+            $route = "/spm/update/{$request->get('spm_id')}";
+        }
+
+        return ApplicationLayer::responseSuccess($route, 'Data dokumen penerima bantuan berhasil di perbaharui');
+    }
+
+    /**
+     * Fungsi untuk aksi hapus data dokumen penerima bantuan
+     *
+     * @param Request $request
+     * @param int $id
+     * @param int $document_id
+     * @return \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+     */
+    public function detachDocument(Request $request, $id, $document_id): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+    {
+        $this->beneficiaryDocumentCrudApplication->detachDocument($request);
+
+        $route = null;
+        if($request->get('draft_pks_id')) {
+            $route = "/draft-pks/update/{$request->get('draft_pks_id')}";
+        } else if ($request->get('pks_id')) {
+            $route = "/pks/{$request->get('pks_id')}";
+        } else if ($request->get('spm_id')) {
+            $route = "/spm/update/{$request->get('spm_id')}";
+        }
+
+        return ApplicationLayer::responseSuccess($route, 'Data dokumen penerima bantuan berhasil di hapus');
     }
 
     /**
