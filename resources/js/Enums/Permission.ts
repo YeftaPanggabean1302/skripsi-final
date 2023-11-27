@@ -9,8 +9,6 @@ export enum Permission {
     dashboardProgramBerdasarkanStakeholder = 'dashboard-program-berdasarkan-stakeholder',
     dashboardAnggaranPerWilayah = 'dashboard-anggaran-per-wilayah',
     dashboardSebaranWilayahBantuan = 'dashboard-sebaran-wilayah-bantuan',
-    downloadChartGraphic = "download-chart-graphic",
-    pengaturanTampilanDashboard = "pengaturan-tampilan-dashboard",
 
     // MASTER DATA - SEKTOR
     daftarSektor = "daftar-sektor",
@@ -118,6 +116,7 @@ export enum Permission {
     keputusanAssessment = "keputusan-assessment",
     downloadAssessmentFinal = "download-assessment-final",
     uploadAssessmentFinal = "upload-assessment-final",
+    editProposalSetelahProposalSelesai = 'edit-proposal-setelah-proposal-selesai',
 
     // TRANSAKSI - MEMO PENYALURAN
     daftarMemoPenyaluran = "daftar-memo-penyaluran",
@@ -128,6 +127,7 @@ export enum Permission {
     keputusanMemoPenyaluran = "keputusan-memo-penyaluran",
     downloadMemoPenyaluranFinal = "download-memo-penyaluran-final",
     uploadMemoPenyaluranFinal = "upload-memo-penyaluran-final",
+    editMemoPenyaluranSetelahMemoPenyaluranSelesai = 'edit-memo-penyaluran-setelah-memo-penyaluran-selesai',
 
     // TRANSAKSI - FPKK
     daftarFpkk = "daftar-fpkk",
@@ -141,6 +141,7 @@ export enum Permission {
     keputusanFpkk = "keputusan-fpkk",
     downloadFpkkFinal = "download-fpkk-final",
     uploadFpkkFinal = "upload-fpkk-final",
+    editFpkkSetelahFpkkSelesai = "edit-fpkk-setelah-fpkk-selesai",
 
     // TRANSAKSI - DRAFT PKS
     daftarDraftPks = "daftar-draft-pks",
@@ -159,6 +160,7 @@ export enum Permission {
     downloadPksFinal = "download-pks-final",
     uploadPksFinal = "upload-pks-final",
     uploadPksVerbal = "upload-pks-verbal",
+    editPksSetelahPksSelesai = "edit-pks-setelah-pks-selesai",
 
     // TRANSAKSI - PENGAJUAN LEGAL REVIEW
     daftarPengajuanLegalReview = "daftar-pengajuan-legal-review",
@@ -170,7 +172,7 @@ export enum Permission {
     penunjukkanPicLegalReview = "penunjukkan-pic-legal-review",
     downloadPengajuanLegalReviewFinal = "download-pengajuan-legal-review-final",
     uploadPengajuanLegalReviewFinal = "upload-pengajuan-legal-review-final",
-    editPembuatanLegalReview = "edit-pengajuan-legal-review-status-done",
+    editPengajuanLegalReviewSetelahPengajuanLegalReviewSelesai = "edit-pengajuan-legal-review-setelah-pengajuan-legal-review-selesai",
 
     // TRANSAKSI - LEGAL REVIEW
     daftarLegalReview = "daftar-legal-review",
@@ -181,6 +183,7 @@ export enum Permission {
     keputusanLegalReview = "keputusan-legal-review",
     downloadLegalReviewFinal = "download-legal-review-final",
     uploadLegalReviewFinal = "upload-legal-review-final",
+    editLegalReviewSetelahLegalReviewSelesai = "edit-legal-review-setelah-legal-review-selesai",
 
     // TRANSAKSI - BAST
     daftarBast = "daftar-bast",
@@ -191,6 +194,7 @@ export enum Permission {
     keputusanBast = "keputusan-bast",
     downloadBastFinal = "download-bast-final",
     uploadBastFinal = "upload-bast-final",
+    editBastSetelahBastSelesai = "edit-bast-setelah-bast-selesai",
 
     // TRASAKSI - SPM/PUM
     daftarSpmpum = "daftar-spmpum",
@@ -201,6 +205,7 @@ export enum Permission {
     keputusanSpmpum = "keputusan-spmpum",
     downloadSpmpumFinal = "download-spmpum-final",
     uploadSpmpumFinal = "upload-spmpum-final",
+    editSpmpumSetelahSpmpumSelesai = "edit-spmpum-setelah-spmpum-selesai",
 
     // TRANSAKSI - PEMANTAUAN PROGRAM
     daftarPemantauanProgram = "daftar-pemantauan-program",

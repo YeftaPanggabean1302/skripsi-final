@@ -12,8 +12,6 @@ return [
         PermissionConstant::DASHBOARD_PROGRAM_BERDASARKAN_STAKEHOLDER,
         PermissionConstant::DASHBOARD_ANGGARAN_PER_WILAYAH,
         PermissionConstant::DASHBOARD_SEBARAN_WILAYAH_BANTUAN,
-        PermissionConstant::DOWNLOAD_CHART_GRAPHIC,
-        PermissionConstant::PENGATURAN_TAMPILAN_DASHBOARD,
     ],
     'MASTER DATA - SEKTOR' => [
         PermissionConstant::DAFTAR_SEKTOR,
@@ -113,6 +111,7 @@ return [
         PermissionConstant::PROSES_ASSESSMENT,
         PermissionConstant::EDIT_ASSESSMENT,
         PermissionConstant::DOWNLOAD_ASSESSMENT_FINAL,
+        PermissionConstant::EDIT_PROPOSAL_SETELAH_PROPOSAL_SELESAI,
     ],
     'TRANSAKSI - MEMO PENYALURAN' => [
         PermissionConstant::DAFTAR_MEMO_PENYALURAN,
@@ -120,6 +119,7 @@ return [
         PermissionConstant::DETAIL_MEMO_PENYALURAN,
         PermissionConstant::EDIT_MEMO_PENYALURAN,
         PermissionConstant::HAPUS_MEMO_PENYALURAN,
+        PermissionConstant::EDIT_MEMO_PENYALURAN_SETELAH_MEMO_PENYALURAN_SELESAI,
     ],
     'TRANSAKSI - FPKK' => [
         PermissionConstant::DAFTAR_FPKK,
@@ -130,6 +130,7 @@ return [
         PermissionConstant::MENAMBAH_BEBAN_HEADCOUNT,
         PermissionConstant::KEPUTUSAN_FPKK,
         PermissionConstant::UPLOAD_FPKK_FINAL,
+        PermissionConstant::EDIT_FPKK_SETELAH_FPKK_SELESAI,
     ],
     'TRANSAKSI - DRAFT PKS' => [
         PermissionConstant::DAFTAR_DRAFT_PKS,
@@ -145,6 +146,7 @@ return [
         PermissionConstant::KEPUTUSAN_PKS,
         PermissionConstant::UPLOAD_PKS_FINAL,
         PermissionConstant::UPLOAD_PKS_VERBAL,
+        PermissionConstant::EDIT_PKS_SETELAH_PKS_SELESAI,
     ],
     'TRANSAKSI - PENGAJUAN LEGAL REVIEW' => [
         PermissionConstant::DAFTAR_PENGAJUAN_LEGAL_REVIEW,
@@ -155,7 +157,7 @@ return [
         PermissionConstant::KEPUTUSAN_PENGAJUAN_LEGAL_REVIEW,
         PermissionConstant::UPLOAD_PENGAJUAN_LEGAL_REVIEW_FINAL,
         PermissionConstant::PENUNJUKKAN_PIC_LEGAL_REVIEW,
-        PermissionConstant::EDIT_PENGAJUAN_LEGAL_REVIEW_STATUS_DONE,
+        PermissionConstant::EDIT_PENGAJUAN_LEGAL_REVIEW_SETELAH_PENGAJUAN_LEGAL_REVIEW_SELESAI,
     ],
     'TRANSAKSI - LEGAL REVIEW' => [
         PermissionConstant::DAFTAR_LEGAL_REVIEW,
@@ -165,6 +167,7 @@ return [
         PermissionConstant::HAPUS_LEGAL_REVIEW,
         PermissionConstant::KEPUTUSAN_LEGAL_REVIEW,
         PermissionConstant::UPLOAD_LEGAL_REVIEW_FINAL,
+        PermissionConstant::EDIT_LEGAL_REVIEW_SETELAH_LEGAL_REVIEW_SELESAI,
     ],
     'TRANSAKSI - BAST' => [
         PermissionConstant::DAFTAR_BAST,
@@ -174,6 +177,7 @@ return [
         PermissionConstant::HAPUS_BAST,
         PermissionConstant::KEPUTUSAN_BAST,
         PermissionConstant::UPLOAD_BAST_FINAL,
+        PermissionConstant::EDIT_BAST_SETELAH_BAST_SELESAI,
     ],
     'TRASAKSI - SPM/PUM' => [
         PermissionConstant::DAFTAR_SPMPUM,
@@ -183,6 +187,7 @@ return [
         PermissionConstant::HAPUS_SPMPUM,
         PermissionConstant::KEPUTUSAN_SPMPUM,
         PermissionConstant::UPLOAD_SPMPUM_FINAL,
+        PermissionConstant::EDIT_SPMPUM_SETELAH_SPMPUM_SELESAI,
     ],
     'TRANSAKSI - PEMANTAUAN PROGRAM' => [
         PermissionConstant::DAFTAR_PEMANTAUAN_PROGRAM,
