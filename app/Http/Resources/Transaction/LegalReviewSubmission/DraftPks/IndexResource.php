@@ -19,12 +19,12 @@ class IndexResource extends JsonResource
         return [
             'id' => $this->id,
             'pks_number' => $this->pks_number,
-            'proposal_title' => $this->proposal->title,
-            'beneficiary_company_name' => $this->proposal->beneficiary?->company_name ?? '-',
+            'proposal_title' => $this->proposal?->title,
+            'beneficiary_company_name' => $this->proposal?->beneficiary?->company_name ?? '-',
             'status' => $this->status,
-            'proposal_sector_name' => $this->proposal->sector?->name ?? '-',
-            'proposal_location_city' => $this->proposal->location->city,
-            'proposal_approved_budget' => $this->proposal->approved_budget ? numberFormatId($this->proposal->approved_budget) : null,
+            'proposal_sector_name' => $this->proposal?->sector?->name ?? '-',
+            'proposal_location_city' => $this->proposal?->location->city,
+            'proposal_approved_budget' => $this->proposal?->approved_budget ? numberFormatId($this->proposal?->approved_budget) : null,
         ];
     }
 }
