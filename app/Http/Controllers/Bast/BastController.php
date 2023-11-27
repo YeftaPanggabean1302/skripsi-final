@@ -63,6 +63,18 @@ class BastController extends Controller
         ]);
     }
 
+    public function autosavePage($id): Response 
+    {
+        $bast = $this->bastCrudApplication->find((int) $id);
+
+        return Inertia::render('BAST/CreateAutosave', [
+            'data' => new BastEditResource($bast),
+            'id' => $bast->id,
+            'proposals' => $this->bastCrudApplication->getProcessedProposals($bast->proposal_id),
+            'download_bast_template' => $this->bastCrudApplication->getFileLinkTemplateForm()
+        ]);
+    }
+
 
     /**
      * Show detail page
