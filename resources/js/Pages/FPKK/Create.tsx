@@ -125,7 +125,7 @@ const CreatePage = (props: IFPKKCreateProps) => {
             nProgress.start();
             setIsLoading(true);
             const data = form.getFieldsValue();
-            data.allocated_budget = selectedProposal.budget;
+            data.allocated_budget = selectedProposal?.budget ?? null;
             data.status = EProposalStatus.Draft;
 
             await Axios.post(EndpointRoute.CreateAutosaveFPKK, data)

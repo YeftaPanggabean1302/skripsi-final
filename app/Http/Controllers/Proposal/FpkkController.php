@@ -262,19 +262,6 @@ class FpkkController extends Controller
 
         return ApplicationLayer::responseSuccess('/fpkks', 'Data fpkk berhasil di tambahkan dengan status ' . $request['status'] . ' fpkk');
     }
-    
-    /**
-     * Action create autosave
-     *
-     * @param FpkkCreateAutosaveRequest $request
-     * @return JsonResponse
-     */
-    public function autosave(FpkkCreateAutosaveRequest $request): JsonResponse
-    {
-        $data = $this->fpkkCrudApplication->createOrUpdateAutosave($request);
-
-        return ApplicationLayer::responseJsonSuccess((new FpkkDetailResource($data))->toArray($request));
-    }
 
     /**
      * Action add headcount data
@@ -386,5 +373,33 @@ class FpkkController extends Controller
         $this->fpkkCrudApplication->finalUpload($request, $id);
 
         return ApplicationLayer::responseSuccess("/fpkks/{$id}", "Final upload memo penyaluran berhasil");
+    }
+
+    public function createAutosavePage($id): Response 
+    {
+        $data = $this->fpkkCrudApplication->find((int) $id);
+
+        abort_if(!in_array($data->status, [ProposalStatus::DRAFT, ProposalStatus::FEEDBACK]) && Auth::user()->role->name !== User::find($data->created_by)->role->name, 403);
+
+        $props = [
+            'data' => new FpkkEditResource($data),
+            'proposals' => $this->fpkkCrudApplication->getProcessedProposals($data->proposal_id),
+            'fpkkAttachmentTemplate' => $this->fpkkCrudApplication->getFileLinkTemplateForm()
+        ];
+
+        return Inertia::render('FPKK/CreateAutoSave', $props);
+    }
+
+    /**
+     * Action create autosave
+     *
+     * @param FpkkCreateAutosaveRequest $request
+     * @return JsonResponse
+     */
+    public function autosave(FpkkCreateAutosaveRequest $request): JsonResponse
+    {
+        $data = $this->fpkkCrudApplication->createOrUpdateAutosave($request);
+
+        return ApplicationLayer::responseJsonSuccess((new FpkkDetailResource($data))->toArray($request));
     }
 }
