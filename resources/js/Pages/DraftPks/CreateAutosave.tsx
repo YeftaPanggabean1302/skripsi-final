@@ -184,6 +184,8 @@ const EditDraftPKS = (props: IEditDraftPKS): JSX.Element => {
             ...filters,
             proposal_id: id,
         });
+
+        autoSaveDraft();
     };
 
     const autoSaveDraft = async () => {
@@ -195,6 +197,10 @@ const EditDraftPKS = (props: IEditDraftPKS): JSX.Element => {
             is_draft: true,
         }).then((res) => {
             setIsLoading(false);
+
+            Inertia.replace(
+                `${Route.CreateDraftPKSAutosave}/${res.data.data.id}`,
+            );
         });
     };
 
@@ -298,7 +304,9 @@ const EditDraftPKS = (props: IEditDraftPKS): JSX.Element => {
                                             label="Tentang"
                                             rules={[yupSync("description")]}
                                         >
-                                            <Input.TextArea />
+                                            <Input.TextArea
+                                                onBlur={autoSaveDraft}
+                                            />
                                         </Form.Item>
                                         <Form.Item
                                             name="upload_file"
