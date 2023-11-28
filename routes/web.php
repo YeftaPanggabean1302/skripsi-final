@@ -171,7 +171,7 @@ Route::middleware('auth')->group(function () {
     Route::group(['prefix' => '/basts', 'namespace' => 'App\Http\Controllers\Bast'], function () {
         Route::middleware('permission:' . PermissionConstant::DAFTAR_BAST)->get('/', 'BastController@index');
         Route::middleware('permission:' . PermissionConstant::TAMBAH_BAST)->get('/create', 'BastController@create');
-        Route::middleware('permission:' . PermissionConstant::TAMBAH_BAST)->post('/autosave/{id}', 'BastController@autosavePage');
+        Route::middleware('permission:' . PermissionConstant::TAMBAH_BAST)->get('/autosave/{id}', 'BastController@autosavePage');
         Route::middleware('permission:' . PermissionConstant::DETAIL_BAST)->get('/{id}', 'BastController@show');
         Route::middleware('permission:' . PermissionConstant::EDIT_BAST)->get('/update/{id}', 'BastController@edit');
         Route::middleware('permission:' . PermissionConstant::KEPUTUSAN_BAST)->get('/decision/{id}', 'BastController@decision');

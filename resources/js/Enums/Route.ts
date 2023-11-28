@@ -57,6 +57,7 @@ export const Route = {
 
     LegalReview: "/legal-reviews",
     LegalReviewCreate: "/legal-reviews/create",
+    LegalReviewCreateAutosave: "/legal-reviews/autosave",
     LegalReviewUpdate: "/legal-reviews/update",
     LegalReviewRevision: "/legal-reviews/revision",
     LegalReviewFinal: "/legal-reviews/final",
@@ -64,6 +65,7 @@ export const Route = {
 
     LegalReviewSubmission: "/legal-review-submissions",
     LegalReviewSubmissionCreate: "/legal-review-submissions/create",
+    LegalReviewSubmissionCreateAutosave: "/legal-review-submissions/autosave",
     LegalReviewSubmissionUpdate: "/legal-review-submissions/update",
     LegalReviewSubmissionRevision: "/legal-review-submissions/revision",
     LegalReviewSubmissionFinal: "/legal-review-submissions/final",
@@ -71,12 +73,14 @@ export const Route = {
 
     BAST: "/basts",
     CreateBAST: "/basts/create",
+    CreateBASTAutosave: "/basts/autosave",
     DecisionBAST: "/basts/decision",
     UpdateBAST: "/basts/update",
     FinalBast: "/basts/final",
 
     DistributionMemo: "/distribution-memos",
     CreateDistributionMemo: "/distribution-memos/create",
+    CreateDistributionMemoAutosave: "/distribution-memos/autosave",
     UpdateDistributionMemo: "/distribution-memos/update",
     DeleteDistributionMemo: "/distribution-memos/delete",
 
@@ -85,6 +89,7 @@ export const Route = {
 
     FPKK: "/fpkks",
     CreateFPKK: "/fpkks/create",
+    CreateFPKKAutosave: "/fpkks/autosave",
     UpdateFPKK: "/fpkks/update",
     RevisionFPKK: "/fpkks/revision",
     UploadFinalFPKK: "/fpkks/final",
@@ -100,6 +105,7 @@ export const Route = {
 
     SPM: "/spm",
     CreateSPM: "/spm/create",
+    CreateSPMAutosave: "/spm/autosave",
     DecisionSPM: "/spm/decision",
     UpdateSPM: "/spm/update",
     RevisionSPM: "/spm/revision",
@@ -110,6 +116,7 @@ export const Route = {
 
     DraftPKS: "/draft-pks",
     CreateDraftPKS: "/draft-pks/create",
+    CreateDraftPKSAutosave: "/draft-pks/autosave",
     UpdateDraftPKS: "/draft-pks/update",
     DocumentDraftPKS: "/draft-pks/beneficiaries",
 
@@ -280,6 +287,7 @@ export const EndpointRoute = {
     LegalReviewSubmissionAddPicDh: "/add-pic-dh",
 
     LegalReviewCreate: "/legal-reviews/create",
+    LegalReviewCreateAutosave: "/legal-reviews/autosave",
     LegalReviewUpdate: "/legal-reviews/update",
     LegalReviewFinal: "/legal-reviews/final",
     LegalReviewDelete: "/legal-reviews/delete",
