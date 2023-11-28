@@ -160,6 +160,7 @@ Route::middleware('auth')->group(function () {
 
     Route::group(['prefix' => '/distribution-memos', 'namespace' => 'App\Http\Controllers\Proposal'], function () {
         Route::middleware('permission:' . PermissionConstant::DAFTAR_MEMO_PENYALURAN)->get('/', 'DistributionMemoController@index');
+        Route::middleware('permission:' . PermissionConstant::TAMBAH_MEMO_PENYALURAN)->get('/autosave/{id}', 'DistributionMemoController@createAutosavePage');
         Route::middleware('permission:' . PermissionConstant::TAMBAH_MEMO_PENYALURAN)->get('/create', 'DistributionMemoController@create');
         Route::middleware('permission:' . PermissionConstant::DETAIL_MEMO_PENYALURAN)->get('/{id}', 'DistributionMemoController@show');
         Route::middleware('permission:' . PermissionConstant::EDIT_MEMO_PENYALURAN)->get('/update/{id}', 'DistributionMemoController@edit');
