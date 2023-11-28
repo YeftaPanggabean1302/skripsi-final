@@ -18,12 +18,9 @@ import {
     Typography,
 } from "antd";
 import React from "react";
-import { EndpointRoute, Route } from "../../../Enums/Route";
-import { Main } from "../../../Layouts/Main";
-import {
-    TBeneficiaryDocument,
-    TDataBeneficiary,
-} from "../../../Modules/Beneficiary";
+import { EndpointRoute, Route } from "@/Enums/Route";
+import { Main } from "@/Layouts/Main";
+import { TBeneficiaryDocument, TDataBeneficiary } from "@/Modules/Beneficiary";
 
 type TPropsBeneficiary = {
     data: TDataBeneficiary;

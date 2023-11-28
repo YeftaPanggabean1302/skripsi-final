@@ -6,12 +6,14 @@ import {
     Divider,
     Form,
     Input,
+    Modal,
     Row,
     Select,
     Space,
     TableColumnsType,
     TablePaginationConfig,
     Typography,
+    notification,
 } from "antd";
 import React, { useState } from "react";
 import * as yup from "yup";
@@ -30,7 +32,7 @@ import {
 import { setServerError, useServerError } from "@/Utils/error";
 import { useDidUpdateEffect } from "@/Utils/hooks";
 import { createYupSync } from "@/Utils/utils";
-import { PlusOutlined } from "@ant-design/icons";
+import { ExclamationCircleFilled, PlusOutlined } from "@ant-design/icons";
 import { InertiaLink, Link } from "@inertiajs/inertia-react";
 import Axios from "axios";
 import { PKSStatus } from "@/Modules/PKS";
@@ -146,25 +148,42 @@ const EditPKS = (props: IEditPKS): JSX.Element => {
                                         Edit
                                     </Typography.Text>
                                 </InertiaLink>
-                                <InertiaLink
+                                <Button
+                                    type="link"
+                                    style={{ height: 0, padding: 0 }}
                                     onClick={(e) => {
                                         e.preventDefault();
-                                        if (
-                                            window.confirm(
-                                                "Anda yakin ingin menghapus dokumen ini?",
-                                            )
-                                        ) {
-                                            Inertia.delete(
-                                                `${EndpointRoute.CreateBeneficiaryDocument}/${props.data.beneficiary_id}/detach_document/${record.support_document_id}?pks_id=${props.data.id}&beneficiary_document_id=${record.beneficiary_documents_id}`,
-                                            );
-                                        }
+                                        Modal.confirm({
+                                            title: "Anda yakin ingin menghapus dokumen ini?",
+                                            icon: <ExclamationCircleFilled />,
+                                            okText: "Ya",
+                                            okType: "primary",
+                                            cancelText: "Tidak",
+                                            centered: true,
+                                            onOk() {
+                                                Inertia.delete(
+                                                    `${EndpointRoute.CreateBeneficiaryDocument}/${props.data.beneficiary_id}/detach_document/${record.support_document_id}?pks_id=${props.data.id}&beneficiary_document_id=${record.beneficiary_documents_id}`,
+                                                    {
+                                                        onError: (err) => {
+                                                            notification[
+                                                                "error"
+                                                            ]({
+                                                                message:
+                                                                    "Error",
+                                                                description:
+                                                                    err.message,
+                                                            });
+                                                        },
+                                                    },
+                                                );
+                                            },
+                                        });
                                     }}
-                                    href={"#"}
                                 >
                                     <Typography.Text type="danger">
                                         Hapus
                                     </Typography.Text>
-                                </InertiaLink>
+                                </Button>
                             </Space>
                         )}
                     </>

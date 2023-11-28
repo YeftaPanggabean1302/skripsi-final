@@ -51,7 +51,6 @@ const Edit = (props: TPropsBeneficiaryDocument): JSX.Element => {
     const [form] = Form.useForm();
 
     const onSubmit = handleSubmit((beneficieryDocument) => {
-        setIsLoading(true);
         return Inertia.put(
             `${EndpointRoute.CreateBeneficiaryDocument}/${beneficiaryId}/edit_document/${supportDocument.id}`,
             {
@@ -62,6 +61,9 @@ const Edit = (props: TPropsBeneficiaryDocument): JSX.Element => {
                 beneficiary_document_id: params.get("beneficiary_document_id"),
             },
             {
+                onStart: () => {
+                    setIsLoading(true);
+                },
                 onFinish: () => {
                     setIsLoading(false);
                 },

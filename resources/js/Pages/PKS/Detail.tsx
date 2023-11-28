@@ -4,17 +4,19 @@ import PKSHeader from "@/Components/Detail/PKS/PKSHeader";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
 import { TDataPKS, TPKSDocument } from "@/Modules/PKS";
-import { PlusOutlined } from "@ant-design/icons";
+import { ExclamationCircleFilled, PlusOutlined } from "@ant-design/icons";
 import { InertiaLink, Link } from "@inertiajs/inertia-react";
 import {
     Button,
     Col,
     Divider,
+    Modal,
     Row,
     Space,
     Table,
     TableColumnsType,
     Typography,
+    notification,
 } from "antd";
 import React from "react";
 import {
@@ -113,25 +115,39 @@ const DetailPage = (props: TPropsPKS): JSX.Element => {
                                 Edit
                             </Typography.Text>
                         </InertiaLink>
-                        <InertiaLink
+                        <Button
+                            type="link"
+                            style={{ height: 0, padding: 0 }}
                             onClick={(e) => {
                                 e.preventDefault();
-                                if (
-                                    window.confirm(
-                                        "Anda yakin ingin menghapus dokumen ini?",
-                                    )
-                                ) {
-                                    Inertia.delete(
-                                        `${EndpointRoute.CreateBeneficiaryDocument}/${data.beneficiary_id}/detach_document/${record.support_document_id}?pks_id=${data.id}&beneficiary_document_id=${record.beneficiary_documents_id}`,
-                                    );
-                                }
+                                Modal.confirm({
+                                    title: "Anda yakin ingin menghapus dokumen ini?",
+                                    icon: <ExclamationCircleFilled />,
+                                    okText: "Ya",
+                                    okType: "primary",
+                                    cancelText: "Tidak",
+                                    centered: true,
+                                    onOk() {
+                                        Inertia.delete(
+                                            `${EndpointRoute.CreateBeneficiaryDocument}/${props.data.beneficiary_id}/detach_document/${record.support_document_id}?pks_id=${props.data.id}&beneficiary_document_id=${record.beneficiary_documents_id}`,
+                                            {
+                                                onError: (err) => {
+                                                    notification["error"]({
+                                                        message: "Error",
+                                                        description:
+                                                            err.message,
+                                                    });
+                                                },
+                                            },
+                                        );
+                                    },
+                                });
                             }}
-                            href={"#"}
                         >
                             <Typography.Text type="danger">
                                 Hapus
                             </Typography.Text>
-                        </InertiaLink>
+                        </Button>
                     </Space>
                 ),
             },
