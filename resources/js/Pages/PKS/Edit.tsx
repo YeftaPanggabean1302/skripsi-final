@@ -150,35 +150,19 @@ const EditPKS = (props: IEditPKS): JSX.Element => {
                                 </InertiaLink>
                                 <Button
                                     type="link"
-                                    style={{ height: 0, padding: 0 }}
-                                    onClick={(e) => {
-                                        e.preventDefault();
-                                        Modal.confirm({
-                                            title: "Anda yakin ingin menghapus dokumen ini?",
-                                            icon: <ExclamationCircleFilled />,
-                                            okText: "Ya",
-                                            okType: "primary",
-                                            cancelText: "Tidak",
-                                            centered: true,
-                                            onOk() {
-                                                Inertia.delete(
-                                                    `${EndpointRoute.CreateBeneficiaryDocument}/${props.data.beneficiary_id}/detach_document/${record.support_document_id}?pks_id=${props.data.id}&beneficiary_document_id=${record.beneficiary_documents_id}`,
-                                                    {
-                                                        onError: (err) => {
-                                                            notification[
-                                                                "error"
-                                                            ]({
-                                                                message:
-                                                                    "Error",
-                                                                description:
-                                                                    err.message,
-                                                            });
-                                                        },
-                                                    },
-                                                );
-                                            },
-                                        });
+                                    style={{
+                                        height: 0,
+                                        padding: 0,
+                                        fontSize: "12px",
+                                        outline: "none",
+                                        border: "none",
                                     }}
+                                    onClick={(e) =>
+                                        handleDeleteDocumentInRowTable(
+                                            e,
+                                            record,
+                                        )
+                                    }
                                 >
                                     <Typography.Text type="danger">
                                         Hapus
@@ -192,6 +176,34 @@ const EditPKS = (props: IEditPKS): JSX.Element => {
         ],
         [],
     );
+
+    const handleDeleteDocumentInRowTable = (
+        e: React.MouseEvent<HTMLElement>,
+        record: TDraftPKSDocument,
+    ) => {
+        e.preventDefault();
+        Modal.confirm({
+            title: "Anda yakin ingin menghapus dokumen ini?",
+            icon: <ExclamationCircleFilled />,
+            okText: "Ya",
+            okType: "primary",
+            cancelText: "Tidak",
+            centered: true,
+            onOk() {
+                Inertia.delete(
+                    `${EndpointRoute.CreateBeneficiaryDocument}/${props.data.beneficiary_id}/detach_document/${record.support_document_id}?pks_id=${props.data.id}&beneficiary_document_id=${record.beneficiary_documents_id}`,
+                    {
+                        onError: (err) => {
+                            notification["error"]({
+                                message: "Error",
+                                description: err.message,
+                            });
+                        },
+                    },
+                );
+            },
+        });
+    };
 
     // Handle Server Validation Errors
     useServerError((error) => {
