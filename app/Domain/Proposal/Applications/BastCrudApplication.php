@@ -211,13 +211,15 @@ class BastCrudApplication
      * @return void
      * @throws \Throwable
      */
-    public function delete(int $id, int $proposalId): void
+    public function delete(int $id, int $proposalId = null): void
     {
-        updateProposalSelectability(
-            ['is_proposal_selectable' => true],
-            Fpkk::class,
-            $proposalId
-        );
+        if($proposalId) {
+            updateProposalSelectability(
+                ['is_proposal_selectable' => true],
+                Fpkk::class,
+                $proposalId
+            );
+        }
 
         $this->bastService->delete($id);
     }
