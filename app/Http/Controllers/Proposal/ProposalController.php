@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Proposal;
 
+use Illuminate\Http\JsonResponse;
 use Inertia\Inertia;
 use Inertia\Response;
 use App\Shareds\ApplicationLayer;
@@ -159,15 +160,17 @@ class ProposalController extends Controller
      *
      * @param ProposalCreateAutosaveRequest $request
      * @param string|null $id
-     * @return \Illuminate\Http\JsonResponse
+     * @return void | JsonResponse
      */
-    public function autosaveDraft(ProposalCreateAutosaveRequest $request, ?string $id = null): \Illuminate\Http\JsonResponse
+    public function autosaveDraft(ProposalCreateAutosaveRequest $request, string $id = null)
     {
         $proposal = $this->proposalCrudApplication->updateOrCreate($id, $request->validated());
 
-        return ApplicationLayer::responseJsonSuccess([
-            'id' => $proposal->id,
-        ]);
+        if ($request->is_redirect) {
+            return ApplicationLayer::responseJsonSuccess([
+                'id' => $proposal->id,
+            ]);
+        }
     }
 
     /**
