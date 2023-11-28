@@ -158,7 +158,7 @@ const EditPage = (props: IFPKKEditProps) => {
                         style={{ width: "100%" }}
                         initialValues={{
                             ...data.data,
-                            attachment: data.data.attachment.upload_file,
+                            attachment: data.data?.attachment?.upload_file,
                             implementation_end_date:
                                 data.data.implementation_end_date &&
                                 moment(
@@ -305,12 +305,12 @@ const EditPage = (props: IFPKKEditProps) => {
                                     prefix="attachment"
                                     defaultFileList={[
                                         {
-                                            name: data.data.attachment
-                                                .upload_file,
-                                            url: data.data.attachment
-                                                .upload_file_url,
-                                            uid: data.data.attachment
-                                                .upload_file,
+                                            name: data.data?.attachment
+                                                ?.upload_file,
+                                            url: data.data?.attachment
+                                                ?.upload_file_url,
+                                            uid: data.data?.attachment
+                                                ?.upload_file,
                                         },
                                     ]}
                                     templateUrl={props.fpkkAttachmentTemplate}
