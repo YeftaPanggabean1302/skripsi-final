@@ -217,6 +217,7 @@ Route::middleware('auth')->group(function () {
 
     Route::group(['prefix' => '/legal-review-submissions', 'namespace' => 'App\Http\Controllers\Transaction'], function () {
         Route::middleware('permission:' . PermissionConstant::DAFTAR_PENGAJUAN_LEGAL_REVIEW)->get('/', 'LegalReviewSubmissionController@index');
+        Route::middleware('permission:' . PermissionConstant::TAMBAH_PENGAJUAN_LEGAL_REVIEW)->get('/autosave/{id}', 'LegalReviewSubmissionController@createAutosavePage');
         Route::middleware('permission:' . PermissionConstant::TAMBAH_PENGAJUAN_LEGAL_REVIEW)->get('/create', 'LegalReviewSubmissionController@create');
         Route::middleware('permission:' . PermissionConstant::DETAIL_PENGAJUAN_LEGAL_REVIEW)->get('/{id}', 'LegalReviewSubmissionController@show');
         Route::middleware('permission:' . PermissionConstant::EDIT_PENGAJUAN_LEGAL_REVIEW)->get('/update/{id}', 'LegalReviewSubmissionController@edit');
