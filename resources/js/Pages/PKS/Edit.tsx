@@ -1,26 +1,26 @@
+/* eslint-disable @typescript-eslint/naming-convention */
 import { Inertia } from "@inertiajs/inertia";
 import {
     Button,
     Col,
+    Divider,
     Form,
     Input,
+    Modal,
     Row,
     Select,
     Space,
     TableColumnsType,
     TablePaginationConfig,
     Typography,
+    notification,
 } from "antd";
 import React, { useState } from "react";
 import * as yup from "yup";
 
 import { Main } from "@/Layouts/Main";
-
-import BoxContainer from "@/Components/Container/BoxContainer";
-import Container from "@/Components/Container/Container";
 import SelectTable from "@/Components/Form/Inputs/SelectTable";
 import UploadTemplateInput from "@/Components/Form/Inputs/UploadTemplateInput";
-import HeaderTitle from "@/Components/Text/HeaderTitle";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { docFileType, IPaginateResponse, useLoading } from "@/Modules/Common";
 import {
@@ -32,8 +32,8 @@ import {
 import { setServerError, useServerError } from "@/Utils/error";
 import { useDidUpdateEffect } from "@/Utils/hooks";
 import { createYupSync } from "@/Utils/utils";
-import { PlusOutlined } from "@ant-design/icons";
-import { Link } from "@inertiajs/inertia-react";
+import { ExclamationCircleFilled, PlusOutlined } from "@ant-design/icons";
+import { InertiaLink, Link } from "@inertiajs/inertia-react";
 import Axios from "axios";
 import { PKSStatus } from "@/Modules/PKS";
 import MainContent from "@/Components/Container/MainContent";
@@ -129,9 +129,81 @@ const EditPKS = (props: IEditPKS): JSX.Element => {
                     </Typography.Text>
                 ),
             },
+            {
+                title: "Aksi",
+                dataIndex: "",
+                key: "x",
+                render: (_, record, i) => (
+                    <>
+                        {!isStrictEdit && (
+                            <Space key={i} split={<Divider type="vertical" />}>
+                                <InertiaLink
+                                    href={`${Route.PKS}/beneficiaries/${props.data.beneficiary_id}/edit-document/${record.support_document_id}?pks_id=${props.data.id}&beneficiary_document_id=${record.beneficiary_documents_id}`}
+                                >
+                                    <Typography.Text
+                                        style={{
+                                            color: "var(--blue-primary-5)",
+                                        }}
+                                    >
+                                        Edit
+                                    </Typography.Text>
+                                </InertiaLink>
+                                <Button
+                                    type="link"
+                                    style={{
+                                        height: 0,
+                                        padding: 0,
+                                        fontSize: "12px",
+                                        outline: "none",
+                                        border: "none",
+                                    }}
+                                    onClick={(e) =>
+                                        handleDeleteDocumentInRowTable(
+                                            e,
+                                            record,
+                                        )
+                                    }
+                                >
+                                    <Typography.Text type="danger">
+                                        Hapus
+                                    </Typography.Text>
+                                </Button>
+                            </Space>
+                        )}
+                    </>
+                ),
+            },
         ],
         [],
     );
+
+    const handleDeleteDocumentInRowTable = (
+        e: React.MouseEvent<HTMLElement>,
+        record: TDraftPKSDocument,
+    ) => {
+        e.preventDefault();
+        Modal.confirm({
+            title: "Anda yakin ingin menghapus dokumen ini?",
+            icon: <ExclamationCircleFilled />,
+            okText: "Ya",
+            okType: "primary",
+            cancelText: "Tidak",
+            centered: true,
+            onOk() {
+                Inertia.delete(
+                    `${EndpointRoute.CreateBeneficiaryDocument}/${props.data.beneficiary_id}/detach_document/${record.support_document_id}?pks_id=${props.data.id}&beneficiary_document_id=${record.beneficiary_documents_id}`,
+                    {
+                        onError: (err) => {
+                            notification["error"]({
+                                message: "Error",
+                                description: err.message,
+                            });
+                        },
+                    },
+                );
+            },
+        });
+    };
 
     // Handle Server Validation Errors
     useServerError((error) => {
@@ -303,9 +375,7 @@ const EditPKS = (props: IEditPKS): JSX.Element => {
                                             label="Tentang"
                                             rules={[yupSync("description")]}
                                         >
-                                            <Input.TextArea
-                                                disabled={isStrictEdit}
-                                            />
+                                            <Input.TextArea />
                                         </Form.Item>
                                         <Form.Item
                                             name="upload_file"
@@ -321,6 +391,7 @@ const EditPKS = (props: IEditPKS): JSX.Element => {
                                                 placeholder="Tambah File"
                                                 defaultFileList={[
                                                     {
+                                                        uid: props.data.id.toFixed(),
                                                         name:
                                                             props.data
                                                                 .attachment_sheets
@@ -331,7 +402,7 @@ const EditPKS = (props: IEditPKS): JSX.Element => {
                                                                     .attachment_sheets
                                                                     ?.length - 1
                                                             ]?.upload_file,
-                                                        uid:
+                                                        preview:
                                                             props.data
                                                                 .attachment_sheets
                                                                 ?.length &&
@@ -340,13 +411,22 @@ const EditPKS = (props: IEditPKS): JSX.Element => {
                                                                 props.data
                                                                     .attachment_sheets
                                                                     ?.length - 1
-                                                            ]?.upload_file,
+                                                            ]?.upload_file_url,
+                                                        url:
+                                                            props.data
+                                                                .attachment_sheets
+                                                                ?.length &&
+                                                            props.data
+                                                                .attachment_sheets[
+                                                                props.data
+                                                                    .attachment_sheets
+                                                                    ?.length - 1
+                                                            ]?.upload_file_url,
                                                     },
                                                 ]}
                                                 templateUrl={
                                                     props.download_template_pks
                                                 }
-                                                disabled={isStrictEdit}
                                             />
                                         </Form.Item>
                                     </Col>

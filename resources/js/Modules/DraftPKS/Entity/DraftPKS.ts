@@ -81,6 +81,8 @@ export type TDraftPKSDocument = {
         upload_file: string;
     };
     status: string;
+    beneficiary_documents_id: number;
+    support_document_id: number;
 };
 export enum DraftPKSStatus {
     DRAFT = "Draft",
