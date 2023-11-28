@@ -158,8 +158,8 @@ const CreateAutoSavePage = (props: IUpdateLegalReviewSubmissionProps) => {
             const data = form.getFieldsValue();
 
             await Axios.post(
-                `${EndpointRoute.LegalReviewSubmissionCreateAutosave}/${props.data.id}`,
-                { ...data, is_draft: true },
+                `${EndpointRoute.LegalReviewSubmissionCreateAutosave}`,
+                { ...data, is_draft: true, id: props.data.id },
             )
                 .then((res) => {
                     setIsLoading(false);

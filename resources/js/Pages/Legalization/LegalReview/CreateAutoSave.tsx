@@ -142,13 +142,11 @@ const CreateAutoSavePage = (props: IEditLegalReviewProps) => {
             setIsLoading(true);
             const data = form.getFieldsValue();
 
-            await Axios.post(
-                `${EndpointRoute.LegalReviewCreateAutosave}/${props.data.id}`,
-                {
-                    ...data,
-                    is_draft: true,
-                },
-            )
+            await Axios.post(`${EndpointRoute.LegalReviewCreateAutosave}`, {
+                id: props.data.id,
+                ...data,
+                is_draft: true,
+            })
                 .then((res) => {
                     setIsLoading(false);
                     nProgress.done();
@@ -283,11 +281,11 @@ const CreateAutoSavePage = (props: IEditLegalReviewProps) => {
                                         {
                                             name: props.data
                                                 .attachment_sheets[0]
-                                                .upload_file,
+                                                ?.upload_file,
                                             url: props.data.attachment_sheets[0]
-                                                .upload_file_url,
+                                                ?.upload_file_url,
                                             uid: props.data.attachment_sheets[0]
-                                                .upload_file,
+                                                ?.upload_file,
                                         },
                                     ]}
                                     templateUrl={

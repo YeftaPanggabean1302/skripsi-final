@@ -205,7 +205,7 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                                                     {
                                                         data
                                                             .legal_review_submission
-                                                            .submission_number
+                                                            ?.submission_number
                                                     }
                                                 </Typography.Text>
                                             </Col>
@@ -221,7 +221,7 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                                             </Col>
                                             <Col span={15}>
                                                 <Typography.Text>
-                                                    {data.pks.proposal_label}
+                                                    {data.pks?.proposal_label}
                                                 </Typography.Text>
                                             </Col>
                                         </Row>
@@ -238,7 +238,7 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                                                 <Typography.Text>
                                                     {
                                                         data.pks
-                                                            .beneficiary_company_name
+                                                            ?.beneficiary_company_name
                                                     }
                                                 </Typography.Text>
                                             </Col>
@@ -272,11 +272,11 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                                                     target="_blank"
                                                     href={
                                                         data.pks
-                                                            .attachment_sheets
+                                                            ?.attachment_sheets
                                                             ?.length > 0 &&
                                                         data.pks
-                                                            .attachment_sheets[0]
-                                                            .upload_file_url
+                                                            ?.attachment_sheets[0]
+                                                            ?.upload_file_url
                                                     }
                                                     style={{
                                                         color: "var(--blue-primary-5)",
@@ -284,11 +284,11 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                                                     }}
                                                     italic
                                                 >
-                                                    {data.pks.attachment_sheets
+                                                    {data.pks?.attachment_sheets
                                                         ?.length > 0 &&
                                                         data.pks
-                                                            .attachment_sheets[0]
-                                                            .upload_file}
+                                                            ?.attachment_sheets[0]
+                                                            ?.upload_file}
                                                 </Typography.Link>
                                             </Col>
                                         </Row>
@@ -313,10 +313,10 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                                                             ?.length
                                                             ? data
                                                                   .attachment_finals[0]
-                                                                  .upload_file_url
+                                                                  ?.upload_file_url
                                                             : data
                                                                   .attachment_sheets[0]
-                                                                  .upload_file_url
+                                                                  ?.upload_file_url
                                                     }
                                                     italic
                                                 >
@@ -324,10 +324,10 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                                                         ?.length
                                                         ? data
                                                               .attachment_finals[0]
-                                                              .upload_file
+                                                              ?.upload_file
                                                         : data
                                                               .attachment_sheets[0]
-                                                              .upload_file}
+                                                              ?.upload_file}
                                                 </Typography.Link>
                                             </Col>
                                         </Row>
