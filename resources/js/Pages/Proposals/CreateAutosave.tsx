@@ -120,6 +120,7 @@ const CreateAutosave = (props: TPropsCreatePage) => {
                 ...data,
                 need_a_survey:
                     data.type === "TJSL" ? data.need_a_survey : false,
+                is_done: EProposalPhaseType.DONE === props.data.status,
             },
             {
                 onFinish: () => {
@@ -166,7 +167,6 @@ const CreateAutosave = (props: TPropsCreatePage) => {
             );
         } else {
             NProgress.start();
-            setIsLoading(true);
             const data = form.getFieldsValue();
 
             await Axios.post(
@@ -176,15 +176,14 @@ const CreateAutosave = (props: TPropsCreatePage) => {
                     need_a_survey:
                         data.type === "TJSL" ? data.need_a_survey : false,
                     is_draft: true,
+                    is_redirect: false,
                 },
             )
                 .then(() => {
                     NProgress.done();
-                    setIsLoading(false);
                 })
                 .catch((err) => {
                     NProgress.done();
-                    setIsLoading(false);
                     notification["error"]({
                         message: "Error",
                         description: err.message,
