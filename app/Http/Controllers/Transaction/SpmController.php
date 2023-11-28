@@ -87,7 +87,7 @@ class SpmController extends Controller
             'proposals' => $this->spmCrudApplication->getFinalProposals($spmData->proposal_id),
         ];
 
-        return Inertia::render('SPM/CreateAutosave', $props);
+        return Inertia::render('SPM/CreateAutoSave', $props);
     }
 
     /**
