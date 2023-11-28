@@ -109,7 +109,12 @@ class PksController extends Controller
             PksStatusEnum::PKS_FEEDBACK,
             PksStatusEnum::PKS_APPROVED,
         ]), 404);
-        $list_beneficiary_documents = $this->draftPksIndexApplication->fetchBeneficiaryDocumentsByProposalId($request, $pks->proposal_id);
+        $list_beneficiary_documents = $this->draftPksIndexApplication->fetchBeneficiaryDocumentsByProposalId(
+            $request,
+            $pks->proposal_id,
+            $pks->beneficiaryDocuments()->pluck('beneficiary_document_id')->toArray(),
+            true
+        );
 
         return Inertia::render('PKS/Edit', [
             'data' => new EditResource($pks),

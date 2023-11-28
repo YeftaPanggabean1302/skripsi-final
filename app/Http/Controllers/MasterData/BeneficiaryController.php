@@ -135,15 +135,16 @@ class BeneficiaryController extends Controller
         $id = (int) $id;
         $this->beneficiaryDocumentCrudApplication->create($request, $id);
 
-        if($request->get('draft_pks_id')) {
-            return ApplicationLayer::responseSuccess("/draft-pks/update/{$request->get('draft_pks_id')}", 'Data dokumen penerima bantuan berhasil di tambahkan');
+        $route = "/beneficiaries/{$id}";
+        if ($request->get('draft_pks_id')) {
+            $route = "/draft-pks/update/{$request->get('draft_pks_id')}";
         } else if ($request->get('pks_id')) {
-            return ApplicationLayer::responseSuccess("/pks/{$request->get('pks_id')}", 'Data dokumen penerima bantuan berhasil di tambahkan');
+            $route = "/pks/{$request->get('pks_id')}";
         } else if ($request->get('spm_id')) {
-            return ApplicationLayer::responseSuccess("/spm/update/{$request->get('spm_id')}", 'Data dokumen penerima bantuan berhasil di tambahkan');
+            $route = "/spm/update/{$request->get('spm_id')}";
         }
 
-        return ApplicationLayer::responseSuccess("/beneficiaries/{$id}", 'Data dokumen penerima bantuan berhasil di tambahkan');
+        return ApplicationLayer::responseSuccess($route, 'Data dokumen penerima bantuan berhasil ditambahkan');
     }
 
     /**
@@ -157,8 +158,8 @@ class BeneficiaryController extends Controller
     {
         $this->beneficiaryDocumentCrudApplication->updateDocument($request, $document_id);
 
-        $route = null;
-        if($request->get('draft_pks_id')) {
+        $route = "/beneficiaries/{$id}";
+        if ($request->get('draft_pks_id')) {
             $route = "/draft-pks/update/{$request->get('draft_pks_id')}";
         } else if ($request->get('pks_id')) {
             $route = "/pks/{$request->get('pks_id')}";
@@ -166,7 +167,7 @@ class BeneficiaryController extends Controller
             $route = "/spm/update/{$request->get('spm_id')}";
         }
 
-        return ApplicationLayer::responseSuccess($route, 'Data dokumen penerima bantuan berhasil di perbaharui');
+        return ApplicationLayer::responseSuccess($route, 'Data dokumen penerima bantuan berhasil diperbaharui');
     }
 
     /**
@@ -181,8 +182,8 @@ class BeneficiaryController extends Controller
     {
         $this->beneficiaryDocumentCrudApplication->detachDocument($request);
 
-        $route = null;
-        if($request->get('draft_pks_id')) {
+        $route = "/beneficiaries/{$id}";
+        if ($request->get('draft_pks_id')) {
             $route = "/draft-pks/update/{$request->get('draft_pks_id')}";
         } else if ($request->get('pks_id')) {
             $route = "/pks/{$request->get('pks_id')}";
@@ -190,7 +191,7 @@ class BeneficiaryController extends Controller
             $route = "/spm/update/{$request->get('spm_id')}";
         }
 
-        return ApplicationLayer::responseSuccess($route, 'Data dokumen penerima bantuan berhasil di hapus');
+        return ApplicationLayer::responseSuccess($route, 'Data dokumen penerima bantuan berhasil dihapus');
     }
 
     /**

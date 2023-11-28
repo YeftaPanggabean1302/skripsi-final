@@ -1,8 +1,9 @@
+import BorderedContainer from "@/Components/Container/BorderedContainer";
 import MainContent from "@/Components/Container/MainContent";
 import { Permission } from "@/Enums/Permission";
 import { TUserInfo } from "@/Modules/User";
 import { checkPermission } from "@/Utils/utils";
-import { ExclamationCircleFilled } from "@ant-design/icons";
+import { ExclamationCircleFilled, PlusOutlined } from "@ant-design/icons";
 import { Inertia } from "@inertiajs/inertia";
 import { Link } from "@inertiajs/inertia-react";
 import {
@@ -12,6 +13,9 @@ import {
     Modal,
     Row,
     Space,
+    Table,
+    TableColumnsType,
+    Typography,
 } from "antd";
 import React from "react";
 import { EndpointRoute, Route } from "../../../Enums/Route";
@@ -30,7 +34,7 @@ type TPropsBeneficiary = {
 };
 
 const DetailPage = (props: TPropsBeneficiary): JSX.Element => {
-    const { data } = props;
+    const { data, beneficiaryDocuments } = props;
     const isUsed = data.inUsed;
 
     const onDelete = () => {
@@ -57,6 +61,86 @@ const DetailPage = (props: TPropsBeneficiary): JSX.Element => {
         }
     };
 
+    const handleDeleteBeneficiaryDocument = (documentId: number) => {
+        Modal.confirm({
+            title: "Anda yakin akan menghapus data ini?, data yang dihapus dapat mempengaruhi pada data lainnya, pastikan data ini tidak digunakan.",
+            icon: <ExclamationCircleFilled />,
+            okText: "Yes",
+            okType: "primary",
+            cancelText: "No",
+            centered: true,
+            onOk() {
+                Inertia.delete(
+                    `/beneficiaries/${data?.id}/delete/${documentId}`,
+                );
+            },
+        });
+    };
+
+    const columns: TableColumnsType<TBeneficiaryDocument> = React.useMemo(
+        () => [
+            {
+                title: "Dokumen Pendukung",
+                dataIndex: "name",
+                key: "name",
+                render: (value, record) => (
+                    <Typography.Text type="secondary" underline>
+                        {record.support_document?.name}
+                    </Typography.Text>
+                ),
+            },
+            {
+                title: "Modul",
+                dataIndex: "module",
+                key: "module",
+                render: (value, record) => (
+                    <Typography.Text>
+                        {record.support_document?.module}
+                    </Typography.Text>
+                ),
+            },
+            {
+                title: "Lampiran Dokumen",
+                dataIndex: "attachment",
+                key: "attachment",
+                render: (value, record) => (
+                    <Typography.Text
+                        italic
+                        style={{
+                            color: "#007AA9",
+                        }}
+                    >
+                        {record.attachment?.upload_file}
+                    </Typography.Text>
+                ),
+            },
+            {
+                title: "Versi",
+                dataIndex: "version",
+                key: "version",
+                render: (value, record) => (
+                    <Typography.Text type="secondary">
+                        V{record.revision}
+                    </Typography.Text>
+                ),
+            },
+            {
+                title: "Aksi",
+                dataIndex: "action",
+                key: "action",
+                render: (value, record) => (
+                    <img
+                        src="/images/remove-icon.svg"
+                        onClick={() =>
+                            handleDeleteBeneficiaryDocument(record?.id)
+                        }
+                    />
+                ),
+            },
+        ],
+        [],
+    );
+
     const isHasPermissionEditBeneficiary = checkPermission(
         props.user.info.role.permissions,
         Permission.editPenerimaBantuan,
@@ -65,6 +149,7 @@ const DetailPage = (props: TPropsBeneficiary): JSX.Element => {
         props.user.info.role.permissions,
         Permission.hapusPenerimaBantuan,
     );
+    const dataSource = beneficiaryDocuments?.data;
 
     return (
         <Main title="Detail Penerima Bantuan">
@@ -154,6 +239,28 @@ const DetailPage = (props: TPropsBeneficiary): JSX.Element => {
                         </Descriptions>
                     </Col>
                 </Row>
+
+                <BorderedContainer
+                    title="Daftar Dokumen Pendukung"
+                    extra={
+                        <Button type="primary" className="btn-primary">
+                            <Link
+                                href={`${Route.Beneficiary}/${data.id}/add_document`}
+                            >
+                                <PlusOutlined className="data-table-menu__add-button__icon" />
+                                Tambah Dokumen
+                            </Link>
+                        </Button>
+                    }
+                    style={{ padding: 0, marginTop: "2rem", display: "none" }}
+                >
+                    <Table
+                        className="card-table"
+                        columns={columns}
+                        dataSource={dataSource}
+                        rowKey="id"
+                    />
+                </BorderedContainer>
             </MainContent>
         </Main>
     );
