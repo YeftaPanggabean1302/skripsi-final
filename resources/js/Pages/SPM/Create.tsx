@@ -178,27 +178,18 @@ const Create = (props: TPropsCreateSPM) => {
         setIsAddLoading(true);
 
         const data = getValues();
-
         if (data.upload_file) {
             data.attachment = data.upload_file;
         }
         data.status = SPMStatus.Draft;
-
-        setIsAddLoading(false);
-
-        // Auto Save Draft axios call if all required fields are filled
-        const allFormIsFilled = await schema.isValid(data);
-        if (!allFormIsFilled) {
-            return;
-        }
-
         Axios.post(`${EndpointRoute.AutoSaveSPM}`, {
-            id: idSPM,
             ...data,
         })
             .then((res) => {
                 setIdSPM(res.data.data.spm_data.spm_id);
-
+                Inertia.replace(
+                    `${Route.CreateSPMAutosave}/${res.data.data.spm_id}`,
+                );
                 setIsAddLoading(false);
             })
             .catch(() => {
@@ -704,6 +695,7 @@ const Create = (props: TPropsCreateSPM) => {
                                                             selectedRow.document_id,
                                                     ),
                                                 );
+                                                autoSaveDraft();
                                             },
                                             getCheckboxProps: (
                                                 record: TSPMProposalBeneficiaryDocument,

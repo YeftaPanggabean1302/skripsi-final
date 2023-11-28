@@ -85,8 +85,6 @@ const EditFinal = (props: EditBastProps) => {
     });
 
     const handleDraft = async () => {
-        await form.validateFields();
-
         setIsLoading(true);
 
         const data = form.getFieldsValue();
@@ -147,11 +145,15 @@ const EditFinal = (props: EditBastProps) => {
                         form={form}
                         colon={false}
                         initialValues={{
-                            attachment: bast.attachment.upload_file,
+                            attachment: bast.attachment
+                                ? bast.attachment.upload_file
+                                : "",
                             company_name: bast.company_name,
                             proposal_id: bast.proposal_id,
                             secondary_party: bast.secondary_party,
-                            upload_file: bast.attachment.upload_file,
+                            upload_file: bast.attachment
+                                ? bast.attachment.upload_file
+                                : "",
                             status: bast.status,
                             bast_number: bast.bast_number,
                         }}

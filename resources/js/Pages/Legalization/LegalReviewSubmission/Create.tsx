@@ -8,6 +8,7 @@ import {
     Col,
     TableColumnsType,
     TablePaginationConfig,
+    notification,
 } from "antd";
 import { Inertia } from "@inertiajs/inertia";
 import { docFileType, IPaginateResponse, useLoading } from "@/Modules/Common";
@@ -25,6 +26,7 @@ import MainContent from "@/Components/Container/MainContent";
 import GhostContainer from "@/Components/Container/GhostContainer";
 import BorderedContainer from "@/Components/Container/BorderedContainer";
 import Axios from "axios";
+import nProgress from "nprogress";
 
 const schema: yup.SchemaOf<TFormLegalReviewSubmission> = yup.object().shape({
     submission_number: yup
@@ -54,10 +56,8 @@ const CreateLegalReviewSubmissions = (
         per_page: queryParams.get("per_page") || "10",
     });
 
-    const [idLegalReviewSubmission, setIdLegalReviewSubmission] =
-        React.useState<number | null>(null);
-
     const handleTableChange = (pagination: TablePaginationConfig) => {
+        handleDraft(true);
         setFilters({
             page: pagination.current?.toString() || "1",
             per_page: pagination.pageSize?.toString() || "10",
@@ -130,39 +130,46 @@ const CreateLegalReviewSubmissions = (
         setServerError(error, () => null);
     });
 
-    const handleDraft = async () => {
-        await form.validateFields();
+    const handleDraft = async (isAutoSave = false) => {
+        if (!isAutoSave) {
+            await form.validateFields();
 
-        setIsLoading(true);
-        const data = form.getFieldsValue();
-        Inertia.post(
-            EndpointRoute.LegalReviewSubmissionCreate,
-            { ...data, is_draft: true },
-            {
-                onFinish: () => {
-                    setIsLoading(false);
+            setIsLoading(true);
+            const data = form.getFieldsValue();
+            Inertia.post(
+                EndpointRoute.LegalReviewSubmissionCreate,
+                { ...data, is_draft: true },
+                {
+                    onFinish: () => {
+                        setIsLoading(false);
+                    },
                 },
-            },
-        );
-    };
+            );
+        } else {
+            nProgress.start();
+            setIsLoading(true);
+            const data = form.getFieldsValue();
 
-    const handleAutoSave = async () => {
-        setIsLoading(true);
-
-        const data = form.getFieldsValue();
-        Axios.post(EndpointRoute.LegalReviewSubmissionCreateAutosave, {
-            ...data,
-            id: idLegalReviewSubmission,
-            is_draft: true,
-        })
-            .then((res) => {
-                setIsLoading(false);
-                console.log(res.data.data);
-                setIdLegalReviewSubmission(res.data.data.id);
-            })
-            .catch(() => {
-                setIsLoading(false);
-            });
+            await Axios.post(
+                EndpointRoute.LegalReviewSubmissionCreateAutosave,
+                { ...data, is_draft: true },
+            )
+                .then((res) => {
+                    setIsLoading(false);
+                    nProgress.done();
+                    Inertia.replace(
+                        `${Route.LegalReviewSubmissionCreateAutosave}/${res.data.data.id}`,
+                    );
+                })
+                .catch((err) => {
+                    setIsLoading(false);
+                    nProgress.done();
+                    notification["error"]({
+                        message: "Error",
+                        description: err.message,
+                    });
+                });
+        }
     };
 
     return (
@@ -190,7 +197,7 @@ const CreateLegalReviewSubmissions = (
                                 <Space direction="horizontal">
                                     <Button
                                         loading={isLoading}
-                                        onClick={handleDraft}
+                                        onClick={() => handleDraft(false)}
                                     >
                                         Draft
                                     </Button>
@@ -225,7 +232,9 @@ const CreateLegalReviewSubmissions = (
                                                 ]}
                                             >
                                                 <Input
-                                                    onBlur={handleAutoSave}
+                                                    onBlur={() =>
+                                                        handleDraft(true)
+                                                    }
                                                 />
                                             </Form.Item>
                                             <Form.Item
@@ -235,7 +244,9 @@ const CreateLegalReviewSubmissions = (
                                             >
                                                 <Input.TextArea
                                                     rows={4}
-                                                    onBlur={handleAutoSave}
+                                                    onBlur={() =>
+                                                        handleDraft(true)
+                                                    }
                                                 />
                                             </Form.Item>
                                             <Form.Item
@@ -254,6 +265,9 @@ const CreateLegalReviewSubmissions = (
                                                     style={{ margin: 0 }}
                                                     templateUrl={
                                                         props.download_template_legal_review_submission
+                                                    }
+                                                    onChange={() =>
+                                                        handleDraft(true)
                                                     }
                                                 />
                                             </Form.Item>
