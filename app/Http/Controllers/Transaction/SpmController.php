@@ -3,10 +3,10 @@
 namespace App\Http\Controllers\Transaction;
 
 use App\Domain\ActivityLog\Services\SpmLogService;
-use App\Domain\MasterData\Models\Beneficiary;
 use App\Domain\MasterData\Services\BeneficiaryService;
 use App\Domain\Proposal\Applications\ProposalCrudApplication;
 use App\Domain\Proposal\Enums\ProposalStatus;
+use App\Domain\Proposal\Models\Proposal;
 use App\Domain\Transaction\Applications\SpmCrudApplication;
 use App\Domain\Transaction\Applications\SpmIndexApplication;
 use App\Http\Controllers\Controller;
@@ -70,6 +70,26 @@ class SpmController extends Controller
         ]);
     }
 
+    public function createAutosavePage($id): Response 
+    {
+        $id = (int) $id;
+        $spmData = $this->spmCrudApplication->find($id);
+        $proposalData = $spmData->proposal_id ? $this->proposalCrudApplication->find($spmData->proposal_id) : new Proposal();
+        $proposalData->current_spm_id = $id;
+        $statuses = [ProposalStatus::DRAFT, ProposalStatus::FEEDBACK, ProposalStatus::DONE];
+
+        abort_if(!in_array($spmData->status, $statuses), 404);
+
+        $props = [
+            'data' => new SpmEditResource($proposalData),
+            'spmAttachmentTemplate' => $this->spmCrudApplication->getFileLinkTemplateForm(),
+            'paymentTypes' => ['Tunai', 'Transfer'],
+            'proposals' => $this->spmCrudApplication->getFinalProposals($spmData->proposal_id),
+        ];
+
+        return Inertia::render('SPM/CreateAutosave', $props);
+    }
+
     /**
      * Show detail page
      *
@@ -80,7 +100,7 @@ class SpmController extends Controller
     {
         $id = (int) $id;
         $spmData = $this->spmCrudApplication->find($id);
-        $proposalData = $this->proposalCrudApplication->find($spmData->proposal_id);
+        $proposalData = $spmData->proposal_id ? $this->proposalCrudApplication->find($spmData->proposal_id) : new Proposal();
         $proposalData->current_spm_id = $id;
         $currentPhase = $this->spmCrudApplication->getCurrentPhase($spmData, $spmData->status);
 
@@ -200,11 +220,10 @@ class SpmController extends Controller
     {
         $data = $this->spmCrudApplication->createOrUpdate($request);
         $id = $data->id;
-        $spmData = $this->spmCrudApplication->find($id);
-        $proposalData = $this->proposalCrudApplication->find($spmData->proposal_id);
-        $proposalData->current_spm_id = $id;
 
-        return ApplicationLayer::responseJsonSuccess((new SpmDetailResource($proposalData))->toArray($request));
+        return ApplicationLayer::responseJsonSuccess([
+            'id' => $id
+        ]);
     }
 
     /**

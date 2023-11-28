@@ -50,25 +50,30 @@ class SpmService extends BaseService
     public function createWithAttachment(array $attributes, array $attrAttchment): void
     {
         DB::transaction(function () use ($attributes, $attrAttchment) {
-            $proposal = Proposal::where('id', $attributes['proposal_id'])->first();
-            if ($proposal->type == ProposalType::TJSL) {
-                updateProposalSelectability(
-                    ['is_proposal_selectable' => false],
-                    Bast::class,
-                    $proposal->id,
-                );
-            } else {
-                updateProposalSelectability(
-                    ['is_proposal_selectable' => false],
-                    Fpkk::class,
-                    $proposal->id,
-                );
+            if(isset($attributes['proposal_id']) && !empty($attributes['proposal_id'])) {
+                $proposal = Proposal::where('id', $attributes['proposal_id'])->first();
+                if ($proposal->type == ProposalType::TJSL) {
+                    updateProposalSelectability(
+                        ['is_proposal_selectable' => false],
+                        Bast::class,
+                        $proposal->id,
+                    );
+                } else {
+                    updateProposalSelectability(
+                        ['is_proposal_selectable' => false],
+                        Fpkk::class,
+                        $proposal->id,
+                    );
+                }
             }
 
             $this->spm->fill($attributes)->saveOrFail();
             $latestSpmId = Spm::latest()->value('id');
 
-            $this->spm->attachments()->create($attrAttchment);
+            if(!empty($attrAttchment['upload_file'])) {
+                $this->spm->attachments()->create($attrAttchment);
+            }
+
             $this->spm->phases()->create([
                 'role_id' => Role::where('name', RoleList::TJSL_STAFF)->value('id'),
                 'status' => PhaseStatus::PENDING,
@@ -78,11 +83,11 @@ class SpmService extends BaseService
                 'created_by' => Auth::id(),
             ]);
 
-            if ($attributes['beneficiary_document_ids']) {
+            if (isset($attributes['beneficiary_document_ids']) && $attributes['beneficiary_document_ids']) {
                 $this->storeDocumentIds($latestSpmId, $attributes['beneficiary_document_ids']);
             }
 
-            if ($attributes['status'] == ProposalStatus::APPROVAL) {
+            if (isset($attributes['status']) && $attributes['status'] == ProposalStatus::APPROVAL) {
                 $this->createSpmPhase($latestSpmId);
                 event(new ApprovalEvent(
                     $this->spm,
@@ -109,38 +114,42 @@ class SpmService extends BaseService
             $oldSpm = $spm->replicate();
             $spm->fill($attributes)->updateOrFail();
 
-            if ($oldSpm->proposal_id != $attributes['proposal_id']) {
-                if ($oldSpm->proposal->type == ProposalType::TJSL) {
-                    updateProposalSelectability(
-                        ['is_proposal_selectable' => true],
-                        Bast::class,
-                        $oldSpm->proposal_id,
-                    );
-                } else {
-                    updateProposalSelectability(
-                        ['is_proposal_selectable' => true],
-                        Fpkk::class,
-                        $oldSpm->proposal_id,
-                    );
-                }
-
-                $proposal = Proposal::where('id', $attributes['proposal_id'])->first();
-                if ($proposal->type == ProposalType::TJSL) {
-                    updateProposalSelectability(
-                        ['is_proposal_selectable' => false],
-                        Bast::class,
-                        $proposal->id,
-                    );
-                } else {
-                    updateProposalSelectability(
-                        ['is_proposal_selectable' => false],
-                        Fpkk::class,
-                        $proposal->id,
-                    );
+            if(isset($attributes['proposal_id']) && !empty($attributes['proposal_id'])) {
+                if ($oldSpm->proposal_id != $attributes['proposal_id']) {
+                    if($oldSpm->proposal) {
+                        if ($oldSpm->proposal->type == ProposalType::TJSL) {
+                            updateProposalSelectability(
+                                ['is_proposal_selectable' => true],
+                                Bast::class,
+                                $oldSpm->proposal_id,
+                            );
+                        } else {
+                            updateProposalSelectability(
+                                ['is_proposal_selectable' => true],
+                                Fpkk::class,
+                                $oldSpm->proposal_id,
+                            );
+                        }
+                    }
+    
+                    $proposal = Proposal::where('id', $attributes['proposal_id'])->first();
+                    if ($proposal->type == ProposalType::TJSL) {
+                        updateProposalSelectability(
+                            ['is_proposal_selectable' => false],
+                            Bast::class,
+                            $proposal->id,
+                        );
+                    } else {
+                        updateProposalSelectability(
+                            ['is_proposal_selectable' => false],
+                            Fpkk::class,
+                            $proposal->id,
+                        );
+                    }
                 }
             }
 
-            if (count($attrAttchment) > 0) {
+            if(!empty($attrAttchment['upload_file'])) {
                 $spm->attachments()->create($attrAttchment);
             }
 

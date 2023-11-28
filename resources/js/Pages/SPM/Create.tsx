@@ -182,15 +182,20 @@ const Create = (props: TPropsCreateSPM) => {
             data.attachment = data.upload_file;
         }
         data.status = SPMStatus.Draft;
+
+        setIsAddLoading(false);
+
         Axios.post(`${EndpointRoute.AutoSaveSPM}`, {
             ...data,
         })
             .then((res) => {
-                setIdSPM(res.data.data.spm_data.spm_id);
-                Inertia.replace(
-                    `${Route.CreateSPMAutosave}/${res.data.data.spm_id}`,
-                );
+                setIdSPM(res.data.data.id);
+
                 setIsAddLoading(false);
+
+                Inertia.replace(
+                    `${Route.CreateSPMAutosave}/${res.data.data.id}`,
+                );
             })
             .catch(() => {
                 setIsAddLoading(false);
