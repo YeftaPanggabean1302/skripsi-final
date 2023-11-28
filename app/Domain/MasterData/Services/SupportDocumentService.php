@@ -13,7 +13,12 @@ class SupportDocumentService extends BaseService
      *
      * @var array
      */
-    protected $with = ['createdBy', 'updatedBy', 'deletedBy'];
+    protected $with = [
+        'createdBy',
+        'updatedBy',
+        'deletedBy',
+        'beneficiaryDocuments',
+    ];
 
     public function __construct(SupportDocument $SupportDocument)
     {
@@ -29,6 +34,20 @@ class SupportDocumentService extends BaseService
             'module' => $module,
             'document_types' => implode(',', $documentTypes),
             'is_active' => true,
+        ]);
+    }
+
+    /**
+     * Fungsi ini untuk memperbaharui data
+     *
+     * @param integer $document_id
+     * @param string $name
+     * @return SupportDocument
+     */
+    public function updateByNameAndModule(int $document_id, string $name): void
+    {
+        $this->model->findOrFail($document_id)->update([
+            'name' => $name,
         ]);
     }
 }

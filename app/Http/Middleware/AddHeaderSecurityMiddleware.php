@@ -19,7 +19,7 @@ class AddHeaderSecurityMiddleware
     {
         $response = $next($request);
 
-        if (config('app.debug') && config('debugbar.enabled')) {
+        if (config('app.env') === 'local') {
             return $response;
         }
 

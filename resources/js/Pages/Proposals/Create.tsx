@@ -104,6 +104,7 @@ const Create = (props: TPropsCreatePage) => {
                 ...data,
                 need_a_survey:
                     data.type === "TJSL" ? data.need_a_survey : false,
+                is_done: false,
             },
             {
                 onFinish: () => {
@@ -157,6 +158,7 @@ const Create = (props: TPropsCreatePage) => {
                 need_a_survey:
                     data.type === "TJSL" ? data.need_a_survey : false,
                 is_draft: true,
+                is_redirect: true,
             })
                 .then((res) => {
                     NProgress.done();

@@ -51,7 +51,7 @@ class PksService extends BaseService
     public function updateWithAttachment(Pks $pks, array $attributes, array $attrAttachments): void
     {
         DB::transaction(function () use ($pks, $attributes, $attrAttachments) {
-            return tap($pks->update($attributes), function () use ($pks, $attrAttachments) {
+            return tap($pks->update(collect($attributes)->except('support_document_ids')->toArray()), function () use ($attributes, $pks, $attrAttachments) {
                 if (!empty($attrAttachments['upload_file'])) {
                     $pks->attachmentSheets()->create($attrAttachments);
                 }
@@ -67,6 +67,9 @@ class PksService extends BaseService
                         event(new ApprovalEvent($pks, RoleList::TJSL_COORDINATOR, TriggerModuleName::APPROVAL));
                     }
                 }
+
+                $beneficiaryDocuments = $attributes['support_document_ids'] ?? [];
+                $pks->beneficiaryDocuments()->sync($beneficiaryDocuments);
             });
         });
     }
