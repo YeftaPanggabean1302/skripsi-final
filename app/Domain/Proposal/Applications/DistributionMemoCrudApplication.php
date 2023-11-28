@@ -61,11 +61,15 @@ class DistributionMemoCrudApplication
 
         // Jika id kosong, maka buat data baru
         $latestMemo = DB::transaction(function () use ($request) {
-            $attributes = $request->only('memo_number', 'batch', 'year', 'description', 'status');
-            $uploadFile = $request->only('upload_file');
             $proposalArray = $request->proposalArray;
 
-            $latestMemo = $this->distributionMemoService->createWithSkipApproval($attributes, $uploadFile);
+            $latestMemo = $this->distributionMemoService->createWithSkipApproval([
+                'memo_number' => $request->memo_number,
+                'batch' => $request->batch,
+                'year' => $request->year,
+                'description' => $request->description,
+                'status' => $request->status
+            ], $request->only('upload_file'));
 
             if($proposalArray !== null) {
                 $this->proposalMemoCrudApplication->create($request->proposalArray, $latestMemo->id);

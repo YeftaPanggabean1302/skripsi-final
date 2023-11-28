@@ -35,7 +35,7 @@ class DistributionMemoService extends BaseService
             $distributionMemo->fill($attrDistributionMemo);
             $distributionMemo->saveOrFail();
 
-            if(count($attrAttachments) > 0) {
+            if(!empty($attrAttachments['upload_file'])) {
                 $distributionMemo->attachments()->updateOrCreate($attrAttachments);
             }
 
@@ -60,7 +60,7 @@ class DistributionMemoService extends BaseService
         return DB::transaction(function () use ($attrDistributionMemo, $attrAttachments) {
             return tap($this->distributionMemo->newModelInstance($attrDistributionMemo), function (DistributionMemo $instance) use ($attrDistributionMemo, $attrAttachments) {
                 $instance->save();
-                if(count($attrAttachments) > 0) {
+                if(!empty($attrAttachments['upload_file'])) {
                     $instance->attachments()->create($attrAttachments);
                 }
 

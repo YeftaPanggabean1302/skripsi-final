@@ -137,17 +137,18 @@ const CreateAutoSavePage = (props: TDistributionMemoUpdateProps) => {
             const data = form.getFieldsValue();
 
             await Axios.post(
-                `${EndpointRoute.CreateAutosaveDistributionMemo}/${props.memo.data.id}`,
+                `${EndpointRoute.CreateAutosaveDistributionMemo}`,
                 {
+                    id: props.memo.data.id,
                     ...data,
-                    is_draft: true,
+                    status: MemoStatus.DraftMemo,
                 },
             )
                 .then((res) => {
                     setIsDraftLoading(false);
                     nProgress.done();
                     Inertia.replace(
-                        `${Route.LegalReviewCreateAutosave}/${res.data.data.id}`,
+                        `${Route.CreateDistributionMemoAutosave}/${res.data.data.id}`,
                     );
                 })
                 .catch((err) => {

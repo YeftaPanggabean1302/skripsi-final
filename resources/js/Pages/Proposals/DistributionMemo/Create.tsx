@@ -134,9 +134,10 @@ const Create = (props: TDistributionMemoCreateProps) => {
                 ...data,
                 status: MemoStatus.DraftMemo,
             };
-            await Axios.post(EndpointRoute.CreateAutosaveDistributionMemo, {
+            await Axios.post(
+                EndpointRoute.CreateAutosaveDistributionMemo,
                 updatedData,
-            })
+            )
                 .then((res) => {
                     setIsDraftLoading(false);
                     nProgress.done();
