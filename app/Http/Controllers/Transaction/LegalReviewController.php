@@ -12,6 +12,7 @@ use App\Domain\Transaction\Services\LegalReviewService;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Approval\FormApprovalRequest;
 use App\Http\Requests\DataTableRequest;
+use App\Http\Requests\Transaction\LegalReview\FormCreateAutosaveRequest;
 use App\Http\Requests\Transaction\LegalReview\FormCreateRequest;
 use App\Http\Requests\Transaction\LegalReview\FormUpdateRequest;
 use App\Http\Requests\Transaction\LegalReviewSubmission\FormUploadFinalRequest;
@@ -19,6 +20,7 @@ use App\Http\Resources\Transaction\LegalReview\DetailResource;
 use App\Http\Resources\Transaction\LegalReview\EditResource;
 use App\Http\Resources\Transaction\LegalReview\IndexCollection;
 use App\Shareds\ApplicationLayer;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
 use Inertia\Inertia;
@@ -237,5 +239,30 @@ class LegalReviewController extends Controller
         $this->legalReviewCrudApplication->delete((int) $id);
 
         return ApplicationLayer::responseSuccess("/legal-reviews", 'Legal review berhasil dihapus.');
+    }
+
+    public function autosave(FormCreateAutosaveRequest $request): JsonResponse 
+    {
+        $legalReview = $this->legalReviewCrudApplication->createOrUpdateAutosave($request);
+
+        return ApplicationLayer::responseJsonSuccess([
+            'id' => $legalReview->id,
+        ]);
+    }
+
+    public function createAutosavePage($id): Response
+    {
+        $legalReview = $this->legalReviewCrudApplication->find((int) $id);
+        abort_if(!in_array($legalReview->status, [LegalReviewStatus::DRAFT, LegalReviewStatus::FEEDBACK_LEGAL_REVIEW, LegalReviewStatus::PROCESS_UPDATE_PKS]), 404);
+
+        return Inertia::render('Legalization/LegalReview/CreateAutoSave', [
+            'data' => new EditResource($legalReview),
+            'select_option_legal_review_submissions' => convertToSelectOptions(
+                $this->legalReviewSubmissionCrudApplication->queryDataByUserId()->get(),
+                'id',
+                'submission_number'
+            ),
+            'download_template_legal_review' => getFileLinkTemplateForm(TemplateFormNameType::LEGAL_REVIEW),
+        ]);
     }
 }
