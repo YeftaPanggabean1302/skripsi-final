@@ -167,7 +167,7 @@ const PKSHeader: React.FC<IPKSHeaderProps> = ({
                             style={{ marginLeft: "0.5rem" }}
                             onClick={handleEdit}
                         >
-                            Edit Nomor
+                            Edit
                         </Button>
                     </Space>
                 )}

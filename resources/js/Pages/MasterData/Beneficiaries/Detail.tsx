@@ -1,7 +1,5 @@
 import BorderedContainer from "@/Components/Container/BorderedContainer";
-import BoxContainer from "@/Components/Container/BoxContainer";
 import MainContent from "@/Components/Container/MainContent";
-import TextInfo from "@/Components/Text/TextInfo";
 import { Permission } from "@/Enums/Permission";
 import { TUserInfo } from "@/Modules/User";
 import { checkPermission } from "@/Utils/utils";
@@ -20,13 +18,9 @@ import {
     Typography,
 } from "antd";
 import React from "react";
-import HeaderTitle from "../../../Components/Text/HeaderTitle";
-import { EndpointRoute, Route } from "../../../Enums/Route";
-import { Main } from "../../../Layouts/Main";
-import {
-    TBeneficiaryDocument,
-    TDataBeneficiary,
-} from "../../../Modules/Beneficiary";
+import { EndpointRoute, Route } from "@/Enums/Route";
+import { Main } from "@/Layouts/Main";
+import { TBeneficiaryDocument, TDataBeneficiary } from "@/Modules/Beneficiary";
 
 type TPropsBeneficiary = {
     data: TDataBeneficiary;
@@ -255,7 +249,7 @@ const DetailPage = (props: TPropsBeneficiary): JSX.Element => {
                             </Link>
                         </Button>
                     }
-                    style={{ padding: 0, marginTop: "2rem" }}
+                    style={{ padding: 0, marginTop: "2rem", display: "none" }}
                 >
                     <Table
                         className="card-table"

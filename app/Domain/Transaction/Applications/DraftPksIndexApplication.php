@@ -104,6 +104,7 @@ class DraftPksIndexApplication
         $queryData = $this->proposal
             ->distinct()
             ->select([
+                'support_documents.id as support_document_id',
                 'proposals.id as proposals_id',
                 'beneficiary_documents.id as beneficiary_documents_id',
                 'support_documents.name as support_documents_name',

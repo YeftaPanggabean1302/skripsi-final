@@ -112,6 +112,8 @@ Route::middleware('auth')->group(function () {
         Route::middleware('permission:' . PermissionConstant::EDIT_PENERIMA_BANTUAN)->put('/update/{id}', 'BeneficiaryController@update');
         Route::middleware('permission:' . PermissionConstant::HAPUS_PENERIMA_BANTUAN)->delete('/delete/{id}', 'BeneficiaryController@delete');
         Route::middleware('permission:' . PermissionConstant::AKSI_TAMBAH_DOKUMEN_PENDUKUNG)->post('/{id}/add_document', 'BeneficiaryController@storeDocument');
+        Route::middleware('permission:' . PermissionConstant::AKSI_UPDATE_DOKUMEN_PENDUKUNG)->put('/{id}/edit_document/{document_id}', 'BeneficiaryController@updateDocument');
+        Route::middleware('permission:' . PermissionConstant::AKSI_UPDATE_DOKUMEN_PENDUKUNG)->delete('/{id}/detach_document/{document_id}', 'BeneficiaryController@detachDocument');
         Route::middleware('permission:' . PermissionConstant::AKSI_UPDATE_DOKUMEN_PENDUKUNG)->delete('{id}/delete/{id_document}', 'BeneficiaryController@deleteDocument');
     });
 
@@ -275,7 +277,8 @@ Route::middleware('auth')->group(function () {
         Route::middleware('permission:' . PermissionConstant::UPLOAD_PKS_VERBAL)->post('/{id}/upload-verbal', 'PksController@uploadVerbalSubmit');
 
         // Support Document
-        Route::middleware('permission:' . PermissionConstant::EDIT_PKS)->get('/beneficiaries/{id}/add-document', 'PksController@addDocument');
+        Route::middleware('permission:' . PermissionConstant::EDIT_PKS)->get('/beneficiaries/{beneficiary_id}/add-document', 'PksController@addDocument');
+        Route::middleware('permission:' . PermissionConstant::EDIT_PKS)->get('/beneficiaries/{beneficiary_id}/edit-document/{document_id}', 'PksController@editDocument');
     });
 
     Route::group(['prefix' => '/spm', 'namespace' => 'App\Http\Controllers\Transaction'], function () {
