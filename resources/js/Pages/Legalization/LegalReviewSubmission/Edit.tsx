@@ -242,13 +242,13 @@ const Update = (props: IUpdateLegalReviewSubmissionProps) => {
                                                         {
                                                             name: props.data
                                                                 .attachment_sheets[0]
-                                                                .upload_file,
+                                                                ?.upload_file,
                                                             url: props.data
                                                                 .attachment_sheets[0]
-                                                                .upload_file_url,
+                                                                ?.upload_file_url,
                                                             uid: props.data
                                                                 .attachment_sheets[0]
-                                                                .upload_file,
+                                                                ?.upload_file,
                                                         },
                                                     ]}
                                                     help={undefined}
