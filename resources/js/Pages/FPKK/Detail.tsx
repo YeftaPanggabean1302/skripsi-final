@@ -440,16 +440,16 @@ const DetailPage = (props: IPropsDetailFPKK) => {
                                             <Col span={15}>
                                                 <Typography.Link
                                                     href={
-                                                        data.data.attachment
-                                                            .upload_file_url
+                                                        data.data?.attachment
+                                                            ?.upload_file_url
                                                     }
                                                     target="_blank"
                                                     className="purple-text"
                                                     italic
                                                 >
                                                     {
-                                                        data.data.attachment
-                                                            .upload_file
+                                                        data.data?.attachment
+                                                            ?.upload_file
                                                     }
                                                 </Typography.Link>
                                             </Col>
