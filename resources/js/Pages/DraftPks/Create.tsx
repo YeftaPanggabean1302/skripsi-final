@@ -170,6 +170,10 @@ const CreateDraftPKS = (props: ICreateDraftPKS): JSX.Element => {
             setIsLoading(false);
 
             setIdPKS(res.data.data.id);
+
+            Inertia.replace(
+                `${Route.CreateDraftPKSAutosave}/${res.data.data.id}`,
+            );
         });
     };
 
