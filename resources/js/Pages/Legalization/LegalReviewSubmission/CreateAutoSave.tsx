@@ -60,11 +60,11 @@ const CreateAutoSavePage = (props: IUpdateLegalReviewSubmissionProps) => {
     });
 
     const handleTableChange = (pagination: TablePaginationConfig) => {
-        handleDraft(true);
         setFilters({
             page: pagination.current?.toString() || "1",
             per_page: pagination.pageSize?.toString() || "10",
         });
+        handleDraft(true);
     };
 
     useDidUpdateEffect(() => {
