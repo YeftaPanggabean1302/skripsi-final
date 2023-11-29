@@ -40,7 +40,7 @@ const Decision = (props: TDecisionProps): JSX.Element => {
     const { id } = props;
 
     const wathcIsApprove = Form.useWatch("is_approve", form);
-    // option director feat has been take out 11 months ago
+    // TODO: Activate Director User Option if needed
     // const wathcUserIds = Form.useWatch("user_ids", form);
 
     const schema: yup.SchemaOf<TDataDecisionSPMForm> = yup.object().shape({
@@ -108,18 +108,18 @@ const Decision = (props: TDecisionProps): JSX.Element => {
         ];
     }, []);
 
-    // option director feat has been take out 11 months ago
+    // TODO: Activate Director User Option if needed
     // const directorOptions =
     //     props.directorUsers?.map((user) => ({
     //         value: user.id,
     //         label: `${user.name} - ${user.role}`,
     //     })) || [];
-
+    // TODO: Activate Director User Option if needed
     // const isShowDirectorInput =
     //     (props.spmType == ESpmType.MT200mLTE500m ||
     //         props.spmType == ESpmType.MT500m) &&
     //     !props.currentPhase?.data.user_id;
-
+    // TODO: Activate Director User Option if needed
     // const isSelectedDirectorDisabled =
     //     wathcUserIds?.length === +props.spmType - 1;
 
@@ -166,7 +166,7 @@ const Decision = (props: TDecisionProps): JSX.Element => {
                             />
                         </Form.Item>
 
-                        {/* this feature shud be take out 11 months ago */}
+                        {/*TODO: Activate Director User Option if needed*/}
                         {/* {wathcIsApprove === 1 && (
                             <>
                                 {isShowDirectorInput && (
