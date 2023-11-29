@@ -131,7 +131,6 @@ const Create = (props: ICreateLegalReviewProps) => {
             );
         } else {
             nProgress.start();
-            setIsLoading(true);
             const data = form.getFieldsValue();
 
             await Axios.post(EndpointRoute.LegalReviewCreateAutosave, {
@@ -139,14 +138,12 @@ const Create = (props: ICreateLegalReviewProps) => {
                 is_draft: true,
             })
                 .then((res) => {
-                    setIsLoading(false);
                     nProgress.done();
                     Inertia.replace(
                         `${Route.LegalReviewCreateAutosave}/${res.data.data.id}`,
                     );
                 })
                 .catch((err) => {
-                    setIsLoading(false);
                     nProgress.done();
                     notification["error"]({
                         message: "Error",

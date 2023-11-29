@@ -9,6 +9,7 @@ import {
     TableColumnsType,
     TablePaginationConfig,
     Typography,
+    notification,
 } from "antd";
 import React, { useEffect, useState } from "react";
 import { Inertia } from "@inertiajs/inertia";
@@ -159,18 +160,12 @@ const CreateDraftPKS = (props: ICreateDraftPKS): JSX.Element => {
 
     const autoSaveDraft = async () => {
         const pks = form.getFieldsValue();
-
-        setIsLoading(true);
-
         Axios.post(`${EndpointRoute.AutoSaveDraftPKS}`, {
             id: idPKS,
             ...pks,
             is_draft: true,
         }).then((res) => {
-            setIsLoading(false);
-
             setIdPKS(res.data.data.id);
-
             Inertia.replace(
                 `${Route.CreateDraftPKSAutosave}/${res.data.data.id}`,
             );

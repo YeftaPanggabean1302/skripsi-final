@@ -93,22 +93,20 @@ const CreateAutoSave = (props: EditBastProps) => {
             });
         } else {
             NProgress.start();
-            setIsLoading(true);
 
             const data = form.getFieldsValue();
             data.id = props.id;
+            data.attachment = data.upload_file;
             data.status = EBastStatus.Draft;
 
             await Axios.post(EndpointRoute.CreateAutosaveBAST, data)
                 .then((res) => {
-                    setIsLoading(false);
                     NProgress.done();
                     Inertia.replace(
                         `${Route.CreateBASTAutosave}/${res.data.data.id}`,
                     );
                 })
                 .catch((err) => {
-                    setIsLoading(false);
                     NProgress.done();
                     notification["error"]({
                         message: "Error",

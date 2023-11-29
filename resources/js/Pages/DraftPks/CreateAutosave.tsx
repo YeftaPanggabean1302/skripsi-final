@@ -194,14 +194,11 @@ const EditDraftPKS = (props: IEditDraftPKS): JSX.Element => {
 
     const autoSaveDraft = async () => {
         const pks = form.getFieldsValue();
-        setIsLoading(true);
         Axios.post(`${EndpointRoute.AutoSaveDraftPKS}`, {
             id: props.data.id,
             ...pks,
             is_draft: true,
         }).then((res) => {
-            setIsLoading(false);
-
             Inertia.replace(
                 `${Route.CreateDraftPKSAutosave}/${res.data.data.id}`,
             );

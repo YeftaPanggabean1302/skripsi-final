@@ -5,7 +5,6 @@ import {
     Form,
     Space,
     Input,
-    Typography,
     Col,
     TableColumnsType,
     TablePaginationConfig,
@@ -154,7 +153,6 @@ const CreateAutoSavePage = (props: IUpdateLegalReviewSubmissionProps) => {
             );
         } else {
             nProgress.start();
-            setIsLoading(true);
             const data = form.getFieldsValue();
 
             await Axios.post(
@@ -162,14 +160,12 @@ const CreateAutoSavePage = (props: IUpdateLegalReviewSubmissionProps) => {
                 { ...data, is_draft: true, id: props.data.id },
             )
                 .then((res) => {
-                    setIsLoading(false);
                     nProgress.done();
                     Inertia.replace(
                         `${Route.LegalReviewSubmissionCreateAutosave}/${res.data.data.id}`,
                     );
                 })
                 .catch((err) => {
-                    setIsLoading(false);
                     nProgress.done();
                     notification["error"]({
                         message: "Error",

@@ -123,21 +123,18 @@ const CreatePage = (props: IFPKKCreateProps) => {
             });
         } else {
             nProgress.start();
-            setIsLoading(true);
             const data = form.getFieldsValue();
             data.allocated_budget = selectedProposal?.budget ?? null;
             data.status = EProposalStatus.Draft;
 
             await Axios.post(EndpointRoute.CreateAutosaveFPKK, data)
                 .then((res) => {
-                    setIsLoading(false);
                     nProgress.done();
                     Inertia.replace(
                         `${Route.CreateFPKKAutosave}/${res.data.data.id}`,
                     );
                 })
                 .catch((err) => {
-                    setIsLoading(false);
                     nProgress.done();
                     notification["error"]({
                         message: "Error",

@@ -147,7 +147,6 @@ const CreateLegalReviewSubmissions = (
             );
         } else {
             nProgress.start();
-            setIsLoading(true);
             const data = form.getFieldsValue();
 
             await Axios.post(
@@ -155,14 +154,12 @@ const CreateLegalReviewSubmissions = (
                 { ...data, is_draft: true },
             )
                 .then((res) => {
-                    setIsLoading(false);
                     nProgress.done();
                     Inertia.replace(
                         `${Route.LegalReviewSubmissionCreateAutosave}/${res.data.data.id}`,
                     );
                 })
                 .catch((err) => {
-                    setIsLoading(false);
                     nProgress.done();
                     notification["error"]({
                         message: "Error",

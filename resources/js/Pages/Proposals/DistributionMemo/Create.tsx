@@ -129,7 +129,6 @@ const Create = (props: TDistributionMemoCreateProps) => {
             );
         } else {
             nProgress.start();
-            setIsDraftLoading(true);
             const data = form.getFieldsValue();
             const updatedData = {
                 ...data,
@@ -140,14 +139,12 @@ const Create = (props: TDistributionMemoCreateProps) => {
                 updatedData,
             )
                 .then((res) => {
-                    setIsDraftLoading(false);
                     nProgress.done();
                     Inertia.replace(
                         `${Route.CreateDistributionMemoAutosave}/${res.data.data.id}`,
                     );
                 })
                 .catch((err) => {
-                    setIsDraftLoading(false);
                     nProgress.done();
                     notification["error"]({
                         message: "Error",

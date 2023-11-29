@@ -114,10 +114,6 @@ const CreateAutoSave = (props: TPropsEditSPM) => {
         });
     });
 
-    const handleCancel = () => {
-        Inertia.get(`${Route.SPM}/${id}`);
-    };
-
     const columns: TableColumnsType<TSPMProposalBeneficiaryDocument> =
         React.useMemo(
             () => [
@@ -200,31 +196,17 @@ const CreateAutoSave = (props: TPropsEditSPM) => {
     };
 
     const autoSaveDraft = async () => {
-        setIsAddLoading(true);
-
         const data = getValues();
-
         if (data.upload_file) {
             data.attachment = data.upload_file;
         }
         data.status = SPMStatus.Draft;
-
-        setIsAddLoading(false);
-
         Axios.post(`${EndpointRoute.AutoSaveSPM}`, {
             id: id,
             ...data,
-        })
-            .then((res) => {
-                setIsAddLoading(false);
-
-                Inertia.replace(
-                    `${Route.CreateSPMAutosave}/${res.data.data.id}`,
-                );
-            })
-            .catch(() => {
-                setIsAddLoading(false);
-            });
+        }).then((res) => {
+            Inertia.replace(`${Route.CreateSPMAutosave}/${res.data.data.id}`);
+        });
     };
     return (
         <>
