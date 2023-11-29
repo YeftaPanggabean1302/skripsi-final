@@ -7,11 +7,12 @@ import React from "react";
 interface DistributionMemoProposalListProps extends TableProps<any> {
     proposalMemo: IPaginateResponse<TProposalMemo>;
     showTitle?: boolean;
+    rowSelection?: any;
 }
 
 const DistributionMemoProposalList: React.FC<
     DistributionMemoProposalListProps
-> = ({ proposalMemo, showTitle = true, ...rest }) => {
+> = ({ proposalMemo, showTitle = true, rowSelection, ...rest }) => {
     const columns: TableColumnsType<TProposalMemo> = React.useMemo(
         () => [
             {
