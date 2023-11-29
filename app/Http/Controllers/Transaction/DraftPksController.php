@@ -147,7 +147,7 @@ class DraftPksController extends Controller
         $draftPks = $this->draftPksCrudApplication->find((int) $id);
         abort_if($draftPks->status !== DraftPksStatusEnum::DRAFT, 404);
 
-        $proposal = $request->query('proposal_id') ? $this->proposalCrudApplication->find($request->query('proposal_id')) : null;
+        $proposal = $request->query('proposal_id') ? $this->proposalCrudApplication->find($request->query('proposal_id')) : $draftPks->proposal;
         $list_beneficiary_documents = $this->draftPksIndexApplication->fetchBeneficiaryDocumentsByProposalId($request, $request->query('proposal_id'));
 
         return Inertia::render('DraftPks/CreateAutosave', [
