@@ -236,9 +236,9 @@ const Update = (props: IUpdateLegalReviewSubmissionProps) => {
                                                 rules={[yupSync("upload_file")]}
                                             >
                                                 <UploadTemplateInput
-                                                    accept={docFileType}
+                                                    accept={docFileType} //TODO: final pakai pdf jika status done
                                                     module="legal-review-submission"
-                                                    prefix="attachment"
+                                                    prefix="attachment" //TODO: prefix menggunakan final jika status done
                                                     error=""
                                                     label=""
                                                     placeholder="Tambah File"

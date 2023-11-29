@@ -106,7 +106,11 @@ class LegalReviewSubmissionService extends BaseService
 
                 $instance->legalReviewSubmissionPksUser()->sync($attrPivotIds);
                 if (!empty($attrAttachment['upload_file'])) {
-                    $instance->attachmentSheets()->create($attrAttachment);
+                    if($instance->status === LegalReviewSubmissionStatus::CREATED_LEGAL_REVIEW) {
+                        $instance->attachmentFinals()->create($attrAttachment);
+                    } else {
+                        $instance->attachmentSheets()->create($attrAttachment);
+                    }
                 }
 
                 if ($instance->status === LegalReviewSubmissionStatus::APPROVAL_LEGAL_REVIEW_REQUEST) {
