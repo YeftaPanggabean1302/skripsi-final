@@ -186,6 +186,7 @@ const CreateFinal = (props) => {
                                     options={proposalOptions}
                                     optionFilterProp="children"
                                     placeholder="Nomor / Judul Proposal"
+                                    onChange={() => handleDraft(true)}
                                 />
                             </Form.Item>
                             <Form.Item
