@@ -34,8 +34,6 @@ const yupSync = createYupSync(schema);
 const CreateFinal = (props) => {
     const { isLoading, setIsLoading } = useLoading();
 
-    const [idBAST, setIdBAST] = React.useState<number | null>(null);
-
     const [form] = Form.useForm();
 
     const watchProposalId = Form.useWatch("proposal_id", form);
@@ -87,21 +85,19 @@ const CreateFinal = (props) => {
             });
         } else {
             NProgress.start();
-            setIsLoading(true);
 
             const data = form.getFieldsValue();
+            data.attachment = data.upload_file;
             data.status = EBastStatus.Draft;
 
             await Axios.post(EndpointRoute.CreateAutosaveBAST, data)
                 .then((res) => {
-                    setIsLoading(false);
                     NProgress.done();
                     Inertia.replace(
                         `${Route.CreateBASTAutosave}/${res.data.data.id}`,
                     );
                 })
                 .catch((err) => {
-                    setIsLoading(false);
                     NProgress.done();
                     notification["error"]({
                         message: "Error",
@@ -127,28 +123,6 @@ const CreateFinal = (props) => {
             secondary_party: selectedProposal?.secondary_party,
         });
     }, [watchProposalId]);
-
-    const handleAutoSave = () => {
-        setIsLoading(true);
-
-        const data = form.getFieldsValue();
-
-        const payload = {
-            id: idBAST,
-            ...data,
-            attachment: data.upload_file,
-            status: EBastStatus.Draft,
-        };
-
-        Axios.post(EndpointRoute.CreateAutosaveBAST, payload)
-            .then((res) => {
-                setIsLoading(true);
-                setIdBAST(res.data.data.id);
-            })
-            .catch(() => {
-                setIsLoading(false);
-            });
-    };
 
     return (
         <>

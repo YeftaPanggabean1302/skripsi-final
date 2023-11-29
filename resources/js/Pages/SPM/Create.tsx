@@ -175,31 +175,17 @@ const Create = (props: TPropsCreateSPM) => {
     };
 
     const autoSaveDraft = async () => {
-        setIsAddLoading(true);
-
         const data = getValues();
         if (data.upload_file) {
             data.attachment = data.upload_file;
         }
         data.status = SPMStatus.Draft;
-
-        setIsAddLoading(false);
-
         Axios.post(`${EndpointRoute.AutoSaveSPM}`, {
             ...data,
-        })
-            .then((res) => {
-                setIdSPM(res.data.data.id);
-
-                setIsAddLoading(false);
-
-                Inertia.replace(
-                    `${Route.CreateSPMAutosave}/${res.data.data.id}`,
-                );
-            })
-            .catch(() => {
-                setIsAddLoading(false);
-            });
+        }).then((res) => {
+            setIdSPM(res.data.data.id);
+            Inertia.replace(`${Route.CreateSPMAutosave}/${res.data.data.id}`);
+        });
     };
 
     return (

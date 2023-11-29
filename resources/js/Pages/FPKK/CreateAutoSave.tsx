@@ -12,8 +12,6 @@ import {
 } from "antd";
 import React, { useEffect, useState } from "react";
 import * as yup from "yup";
-
-import ContainerForm from "@/Components/Form/Components/Container";
 import FileInfo from "@/Components/Text/FileInfo";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
@@ -142,7 +140,6 @@ const CreateAutoSavePage = (props: IFPKKEditProps) => {
             );
         } else {
             nProgress.start();
-            setIsLoading(true);
             const data = form.getFieldsValue();
             data.allocated_budget = selectedProposal.budget;
             data.status = EProposalStatus.Draft;
@@ -152,14 +149,12 @@ const CreateAutoSavePage = (props: IFPKKEditProps) => {
                 data,
             )
                 .then((res) => {
-                    setIsLoading(false);
                     nProgress.done();
                     Inertia.replace(
                         `${Route.CreateFPKKAutosave}/${res.data.data.id}`,
                     );
                 })
                 .catch((err) => {
-                    setIsLoading(false);
                     nProgress.done();
                     notification["error"]({
                         message: "Error",
