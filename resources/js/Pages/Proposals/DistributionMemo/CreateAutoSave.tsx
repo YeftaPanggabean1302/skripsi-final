@@ -330,6 +330,15 @@ const CreateAutoSavePage = (props: TDistributionMemoUpdateProps) => {
                                                                                 ?.memo
                                                                                 ?.data
                                                                                 ?.attachment,
+                                                                            preview:
+                                                                                props
+                                                                                    ?.memo
+                                                                                    ?.data
+                                                                                    ?.attachment_url,
+                                                                            url: props
+                                                                                ?.memo
+                                                                                ?.data
+                                                                                ?.attachment_url,
                                                                         },
                                                                     ],
                                                             })}

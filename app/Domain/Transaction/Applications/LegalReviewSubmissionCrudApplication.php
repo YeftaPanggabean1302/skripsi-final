@@ -54,9 +54,9 @@ class LegalReviewSubmissionCrudApplication
         if(!empty($id)) {
             $this->update($id, $request->validated());
             return $this->find($id);
-        } else {
-            return $this->create($request->validated());
         }
+
+        return $this->create($request->validated());
     }
 
     /**

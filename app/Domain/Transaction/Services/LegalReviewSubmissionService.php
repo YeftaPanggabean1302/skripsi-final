@@ -124,8 +124,15 @@ class LegalReviewSubmissionService extends BaseService
                         $this->createPhases($instance);
                     }
 
-                    if ($phase = $instance->phases()->notApproved()->first()) {
-                        event(new ApprovalEvent($instance, $phase->role->name, TriggerModuleName::APPROVAL));
+                    if ($instance->status === LegalReviewSubmissionStatus::APPROVAL_LEGAL_REVIEW_REQUEST) {
+                        $this->updateOrCreateApproval($instance);
+                        if ($instance->phases()->count() < 1) {
+                            $this->createPhases($instance);
+                        }
+
+                        if ($phase = $instance->phases()->notApproved()->first()) {
+                            event(new ApprovalEvent($instance, $phase->role->name, TriggerModuleName::APPROVAL));
+                        }
                     }
                 }
             });

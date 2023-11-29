@@ -161,9 +161,6 @@ const CreateAutoSavePage = (props: IUpdateLegalReviewSubmissionProps) => {
             )
                 .then((res) => {
                     nProgress.done();
-                    Inertia.replace(
-                        `${Route.LegalReviewSubmissionCreateAutosave}/${res.data.data.id}`,
-                    );
                 })
                 .catch((err) => {
                     nProgress.done();

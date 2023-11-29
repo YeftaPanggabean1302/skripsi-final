@@ -322,7 +322,8 @@ const EditDraftPKS = (props: IEditDraftPKS): JSX.Element => {
                                                 label=""
                                                 placeholder="Tambah File"
                                                 {...(props.data
-                                                    .attachment_sheets && {
+                                                    .attachment_sheets.length >
+                                                    0 && {
                                                     defaultFileList: [
                                                         {
                                                             name:
@@ -347,12 +348,37 @@ const EditDraftPKS = (props: IEditDraftPKS): JSX.Element => {
                                                                         ?.length -
                                                                         1
                                                                 ]?.upload_file,
+                                                            preview:
+                                                                props.data
+                                                                    .attachment_sheets
+                                                                    ?.length &&
+                                                                props.data
+                                                                    .attachment_sheets[
+                                                                    props.data
+                                                                        .attachment_sheets
+                                                                        ?.length -
+                                                                        1
+                                                                ]
+                                                                    ?.upload_file_url,
+                                                            url:
+                                                                props.data
+                                                                    .attachment_sheets
+                                                                    ?.length &&
+                                                                props.data
+                                                                    .attachment_sheets[
+                                                                    props.data
+                                                                        .attachment_sheets
+                                                                        ?.length -
+                                                                        1
+                                                                ]
+                                                                    ?.upload_file_url,
                                                         },
                                                     ],
                                                 })}
                                                 templateUrl={
                                                     props.download_template_pks
                                                 }
+                                                onChange={() => autoSaveDraft()}
                                             />
                                         </Form.Item>
                                     </Col>
