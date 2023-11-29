@@ -319,15 +319,20 @@ const CreateAutoSavePage = (props: TDistributionMemoUpdateProps) => {
                                                             fileVersion={1}
                                                             placeholder="Upload File"
                                                             accept={docFileType}
-                                                            defaultFileList={[
-                                                                {
-                                                                    uid: props?.memo?.data?.id?.toFixed(),
-                                                                    name: props
-                                                                        ?.memo
-                                                                        ?.data
-                                                                        ?.attachment,
-                                                                },
-                                                            ]}
+                                                            {...(props?.memo
+                                                                ?.data
+                                                                ?.attachment && {
+                                                                defaultFileList:
+                                                                    [
+                                                                        {
+                                                                            uid: props?.memo?.data?.id?.toFixed(),
+                                                                            name: props
+                                                                                ?.memo
+                                                                                ?.data
+                                                                                ?.attachment,
+                                                                        },
+                                                                    ],
+                                                            })}
                                                             templateUrl={
                                                                 props?.templateForm
                                                             }

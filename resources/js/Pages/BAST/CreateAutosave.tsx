@@ -216,6 +216,21 @@ const CreateAutoSave = (props: EditBastProps) => {
                                     prefix="attachment"
                                     accept={docFileType}
                                     templateUrl={props.download_bast_template}
+                                    {...(bast?.attachment?.upload_file && {
+                                        defaultFileList: [
+                                            {
+                                                uid: bast?.id.toString(),
+                                                name: bast?.attachment
+                                                    ?.upload_file,
+                                                fileName:
+                                                    bast?.attachment
+                                                        ?.upload_file,
+                                                status: "done",
+                                                url: bast?.attachment
+                                                    ?.upload_file_url,
+                                            },
+                                        ],
+                                    })}
                                     onChange={() => handleDraft(true)}
                                 />
                             </Form.Item>
@@ -231,6 +246,24 @@ const CreateAutoSave = (props: EditBastProps) => {
                                     placeholder="Upload File"
                                     fileVersion={1}
                                     noStyle
+                                    {...(bast?.additional_files
+                                        .attachment_rab && {
+                                        defaultFileList: [
+                                            {
+                                                uid: bast?.id.toString(),
+                                                name: bast?.additional_files
+                                                    .attachment_rab.upload_file,
+                                                fileName:
+                                                    bast?.additional_files
+                                                        .attachment_rab
+                                                        .upload_file,
+                                                status: "done",
+                                                url: bast?.additional_files
+                                                    .attachment_rab
+                                                    .upload_file_url,
+                                            },
+                                        ],
+                                    })}
                                     onChange={() => handleDraft(true)}
                                 />
                             </Form.Item>
@@ -246,6 +279,25 @@ const CreateAutoSave = (props: EditBastProps) => {
                                     placeholder="Upload File"
                                     fileVersion={1}
                                     noStyle
+                                    {...(bast?.additional_files
+                                        .attachment_account && {
+                                        defaultFileList: [
+                                            {
+                                                uid: bast?.id.toString(),
+                                                name: bast?.additional_files
+                                                    .attachment_account
+                                                    .upload_file,
+                                                fileName:
+                                                    bast?.additional_files
+                                                        .attachment_account
+                                                        .upload_file,
+                                                status: "done",
+                                                url: bast?.additional_files
+                                                    .attachment_account
+                                                    .upload_file_url,
+                                            },
+                                        ],
+                                    })}
                                     onChange={() => handleDraft(true)}
                                 />
                             </Form.Item>
@@ -261,6 +313,25 @@ const CreateAutoSave = (props: EditBastProps) => {
                                     placeholder="Upload File"
                                     fileVersion={1}
                                     noStyle
+                                    {...(bast?.additional_files
+                                        .attachment_receipt && {
+                                        defaultFileList: [
+                                            {
+                                                uid: bast?.id.toString(),
+                                                name: bast?.additional_files
+                                                    .attachment_receipt
+                                                    .upload_file,
+                                                fileName:
+                                                    bast?.additional_files
+                                                        .attachment_receipt
+                                                        .upload_file,
+                                                status: "done",
+                                                url: bast?.additional_files
+                                                    .attachment_receipt
+                                                    .upload_file_url,
+                                            },
+                                        ],
+                                    })}
                                     onChange={() => handleDraft(true)}
                                 />
                             </Form.Item>
@@ -276,6 +347,25 @@ const CreateAutoSave = (props: EditBastProps) => {
                                     placeholder="Upload File"
                                     fileVersion={1}
                                     noStyle
+                                    {...(bast?.additional_files
+                                        .attachment_invoice && {
+                                        defaultFileList: [
+                                            {
+                                                uid: bast?.id.toString(),
+                                                name: bast?.additional_files
+                                                    .attachment_invoice
+                                                    .upload_file,
+                                                fileName:
+                                                    bast?.additional_files
+                                                        .attachment_invoice
+                                                        .upload_file,
+                                                status: "done",
+                                                url: bast?.additional_files
+                                                    .attachment_invoice
+                                                    .upload_file_url,
+                                            },
+                                        ],
+                                    })}
                                     onChange={() => handleDraft(true)}
                                 />
                             </Form.Item>

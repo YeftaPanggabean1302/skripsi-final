@@ -317,30 +317,35 @@ const EditDraftPKS = (props: IEditDraftPKS): JSX.Element => {
                                                 error=""
                                                 label=""
                                                 placeholder="Tambah File"
-                                                defaultFileList={[
-                                                    {
-                                                        name:
-                                                            props.data
-                                                                .attachment_sheets
-                                                                ?.length &&
-                                                            props.data
-                                                                .attachment_sheets[
+                                                {...(props.data
+                                                    .attachment_sheets && {
+                                                    defaultFileList: [
+                                                        {
+                                                            name:
                                                                 props.data
                                                                     .attachment_sheets
-                                                                    ?.length - 1
-                                                            ]?.upload_file,
-                                                        uid:
-                                                            props.data
-                                                                .attachment_sheets
-                                                                ?.length &&
-                                                            props.data
-                                                                .attachment_sheets[
+                                                                    ?.length &&
+                                                                props.data
+                                                                    .attachment_sheets[
+                                                                    props.data
+                                                                        .attachment_sheets
+                                                                        ?.length -
+                                                                        1
+                                                                ]?.upload_file,
+                                                            uid:
                                                                 props.data
                                                                     .attachment_sheets
-                                                                    ?.length - 1
-                                                            ]?.upload_file,
-                                                    },
-                                                ]}
+                                                                    ?.length &&
+                                                                props.data
+                                                                    .attachment_sheets[
+                                                                    props.data
+                                                                        .attachment_sheets
+                                                                        ?.length -
+                                                                        1
+                                                                ]?.upload_file,
+                                                        },
+                                                    ],
+                                                })}
                                                 templateUrl={
                                                     props.download_template_pks
                                                 }
