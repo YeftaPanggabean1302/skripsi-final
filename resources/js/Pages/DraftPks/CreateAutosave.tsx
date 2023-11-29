@@ -10,7 +10,7 @@ import {
     TablePaginationConfig,
     Typography,
 } from "antd";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Inertia } from "@inertiajs/inertia";
 import * as yup from "yup";
 
@@ -167,7 +167,7 @@ const EditDraftPKS = (props: IEditDraftPKS): JSX.Element => {
         );
     };
 
-    const handleSearchProposal = (keyword: string) => {
+    const handleSearchProposal = (keyword?: string) => {
         Axios.post(
             `${EndpointRoute.SelectOptionsProposalsBeneficiaryDocument}`,
             {
@@ -178,6 +178,10 @@ const EditDraftPKS = (props: IEditDraftPKS): JSX.Element => {
             setProposals(res.data.data);
         });
     };
+
+    useEffect(() => {
+        handleSearchProposal();
+    }, []);
 
     const handleSelectProposal = (id: number) => {
         setFilters({
