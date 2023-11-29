@@ -75,6 +75,7 @@ const Create = (props) => {
             setIsLoading(true);
 
             const data = form.getFieldsValue();
+            data.attachment = data.upload_file;
             data.status = EBastStatus.Draft;
 
             await Axios.post(EndpointRoute.CreateBAST, data)

@@ -192,17 +192,21 @@ const Edit = (props: EditBastProps) => {
                                     prefix="attachment"
                                     accept={docFileType}
                                     templateUrl={props.download_bast_template}
-                                    defaultFileList={[
-                                        {
-                                            uid: bast?.id.toString(),
-                                            name: bast?.attachment?.upload_file,
-                                            fileName:
-                                                bast?.attachment?.upload_file,
-                                            status: "done",
-                                            url: bast?.attachment
-                                                ?.upload_file_url,
-                                        },
-                                    ]}
+                                    {...(bast.attachment.upload_file && {
+                                        defaultFileList: [
+                                            {
+                                                uid: bast?.id.toString(),
+                                                name: bast?.attachment
+                                                    ?.upload_file,
+                                                fileName:
+                                                    bast?.attachment
+                                                        ?.upload_file,
+                                                status: "done",
+                                                url: bast?.attachment
+                                                    ?.upload_file_url,
+                                            },
+                                        ],
+                                    })}
                                 />
                             </Form.Item>
 
