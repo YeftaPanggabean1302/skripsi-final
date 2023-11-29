@@ -242,6 +242,17 @@ const DetailPage = (props: TPropsProposalDetail) => {
         return Inertia.get(editStage);
     };
 
+    const isPermissionEditStage = () => {
+        if (data.phase === EProposalPhaseType.DONE) {
+            return checkPermission(
+                permissions,
+                Permission.editProposalSetelahProposalSelesai,
+            );
+        }
+
+        return checkPermission(permissions, Permission.editProposal);
+    };
+
     return (
         <>
             <Main title="Detail Proposal">
@@ -413,26 +424,20 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                                         }
                                                     />
                                                 )}
-                                            {(data.is_draft ||
-                                                data.phase ===
-                                                    EProposalPhaseType.DONE) &&
-                                                checkPermission(
-                                                    permissions,
-                                                    Permission.editProposal,
-                                                ) && (
-                                                    <Button
-                                                        onClick={
-                                                            editStage
-                                                                ? handleEditStage
-                                                                : handleButtonEdit
-                                                        }
-                                                    >
-                                                        Edit{" "}
-                                                        {editStage
-                                                            ? "Stage"
-                                                            : "Proposal"}
-                                                    </Button>
-                                                )}
+                                            {isPermissionEditStage() && (
+                                                <Button
+                                                    onClick={
+                                                        editStage
+                                                            ? handleEditStage
+                                                            : handleButtonEdit
+                                                    }
+                                                >
+                                                    Edit{" "}
+                                                    {editStage
+                                                        ? "Stage"
+                                                        : "Proposal"}
+                                                </Button>
+                                            )}
                                             {data.is_draft &&
                                                 checkPermission(
                                                     permissions,
