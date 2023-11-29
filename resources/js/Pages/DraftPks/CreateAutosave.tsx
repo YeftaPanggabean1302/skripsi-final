@@ -367,7 +367,6 @@ const EditDraftPKS = (props: IEditDraftPKS): JSX.Element => {
                                         type="primary"
                                         disabled={!props.beneficiary_id}
                                         onClick={() => {
-                                            autoSaveDraft();
                                             Inertia.visit(
                                                 `${Route.DraftPKS}/beneficiaries/${props.beneficiary_id}/add-document?draft_pks_id=${props.data.id}`,
                                             );
@@ -412,6 +411,12 @@ const EditDraftPKS = (props: IEditDraftPKS): JSX.Element => {
                                                     .meta.perPage,
                                             ],
                                             showSizeChanger: true,
+                                        }}
+                                        onChange={(value) => {
+                                            form.setFieldsValue({
+                                                support_document_ids: value,
+                                            });
+                                            autoSaveDraft();
                                         }}
                                     />
                                 </Form.Item>

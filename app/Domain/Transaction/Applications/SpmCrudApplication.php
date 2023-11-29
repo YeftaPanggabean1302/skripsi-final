@@ -178,13 +178,15 @@ class SpmCrudApplication
      * @return void
      * @throws \Throwable
      */
-    public function delete(int $id, int $proposalId): void
+    public function delete(int $id, int $proposalId = null): void
     {
-        updateProposalSelectability(
-            ['is_proposal_selectable' => true],
-            Bast::class,
-            $proposalId
-        );
+        if($proposalId) {
+            updateProposalSelectability(
+                ['is_proposal_selectable' => true],
+                Bast::class,
+                $proposalId
+            );
+        }
 
         $this->spmService->delete($id);
     }

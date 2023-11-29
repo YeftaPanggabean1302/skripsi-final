@@ -44,17 +44,25 @@ class DistributionMemoCrudApplication
 
         // Jika id tidak kosong, maka update data
         if(!empty($id)) {
-            $this->distributionMemoService->updateWithAttachment(
-                $this->find($id),
-                [
-                    'memo_number' => $request->memo_number,
-                    'batch' => $request->batch,
-                    'year' => $request->year,
-                    'description' => $request->description,
-                    'status' => $request->status
-                ],
-                $request->only('upload_file')
-            );
+            DB::transaction(function() use($request, $id) {
+                $proposalArray = $request->proposalArray;
+
+                $this->distributionMemoService->updateWithAttachment(
+                    $this->find($id),
+                    [
+                        'memo_number' => $request->memo_number,
+                        'batch' => $request->batch,
+                        'year' => $request->year,
+                        'description' => $request->description,
+                        'status' => $request->status
+                    ],
+                    $request->only('upload_file')
+                );
+
+                if($proposalArray !== null) {
+                    $this->proposalMemoCrudApplication->update($request->proposalArray, $id);
+                }
+            });
 
             return $this->find($id);
         } 
