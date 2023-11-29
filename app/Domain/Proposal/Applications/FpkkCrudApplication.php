@@ -91,19 +91,22 @@ class FpkkCrudApplication
             $fpkkType = $this->fpkkService->determineFpkkType($request['allocated_budget']);
         }
 
+        $data = [
+            'fpkk_number' => $request->fpkk_number,
+            'fpkk_type' => $fpkkType,
+            'allocated_budget' => $request->allocated_budget,
+            'implementation_start_date' => $request->implementation_start_date,
+            'implementation_end_date' => $request->implementation_end_date,
+            'activity_name' => $request->activity_name,
+            'activity_description' => $request->activity_description,
+            'proposal_id' => $request->proposal_id,
+            'status' => $request->status,
+        ];
+
         if(!empty($id)) {
             $this->fpkkService->updateWithAttachment(
                 $this->find($id),
-                [
-                    'fpkk_number' => $request->fpkk_number,
-                    'fpkk_type' => $fpkkType,
-                    'allocated_budget' => $request->allocated_budget,
-                    'implementation_start_date' => $request->implementation_start_date,
-                    'implementation_end_date' => $request->implementation_end_date,
-                    'activity_name' => $request->activity_name,
-                    'activity_description' => $request->activity_description,
-                    'proposal_id' => $request->proposal_id,
-                ],
+                $data,
                 [
                     'upload_file' => $request->attachment
                 ],
@@ -114,17 +117,7 @@ class FpkkCrudApplication
         }
 
         return $this->fpkkService->createWithAttachment(
-            [
-                'fpkk_number' => $request->fpkk_number,
-                'allocated_budget' => $request->allocated_budget,
-                'fpkk_type' => $fpkkType,
-                'implementation_start_date' => $request->implementation_start_date,
-                'implementation_end_date' => $request->implementation_end_date,
-                'activity_name' => $request->activity_name,
-                'activity_description' => $request->activity_description,
-                'status' => $request->status,
-                'proposal_id' => $request->proposal_id,
-            ],
+            $data,
             [
                 'upload_file' => $request->attachment
             ],
