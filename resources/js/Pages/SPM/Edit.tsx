@@ -222,8 +222,6 @@ const Edit = (props: TPropsEditSPM) => {
             ...data,
         })
             .then((res) => {
-                console.log(res.data.data);
-
                 setIsAddLoading(false);
             })
             .catch(() => {

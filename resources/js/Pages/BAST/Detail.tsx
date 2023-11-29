@@ -42,7 +42,7 @@ const DetailPage = (props: TPropsBASTDetail) => {
         bast.status === EBastStatus.Draft;
 
     const isDone =
-        checkPermission(permissions, Permission.editBast) &&
+        checkPermission(permissions, Permission.editBastSetelahBastSelesai) &&
         bast.status === EBastStatus.Done;
 
     const isShowRevision =

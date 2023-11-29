@@ -135,10 +135,16 @@ const DetailPage = (props: IPropsDetailFPKK) => {
 
     const isHasPermissionEditFPKK =
         checkPermission(user.info.role.permissions, Permission.editFpkk) &&
-        (data.data.status === EFPKKStatus.Draft ||
-            data.data.status === EFPKKStatus.Done) &&
+        data.data.status === EFPKKStatus.Draft &&
         data.data.proposer_role_name === user.info.role.name;
 
+    const isHasPermissionEditDoneFPKK =
+        checkPermission(
+            user.info.role.permissions,
+            Permission.editFpkkSetelahFpkkSelesai,
+        ) &&
+        data.data.status === EFPKKStatus.Done &&
+        data.data.proposer_role_name === user.info.role.name;
     const isHasPermissionReviseFPKK =
         checkPermission(user.info.role.permissions, Permission.editFpkk) &&
         data.data.status === EFPKKStatus.Feedback &&
@@ -224,6 +230,11 @@ const DetailPage = (props: IPropsDetailFPKK) => {
                                         )}
 
                                         {isHasPermissionEditFPKK && (
+                                            <Button onClick={handleEdit}>
+                                                Edit
+                                            </Button>
+                                        )}
+                                        {isHasPermissionEditDoneFPKK && (
                                             <Button onClick={handleEdit}>
                                                 Edit
                                             </Button>

@@ -396,17 +396,23 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                                     </>
                                                 )}
                                             {data.phase ===
-                                                EProposalPhaseType.DONE && (
-                                                <Select
-                                                    allowClear
-                                                    placeholder="Pilih Edit Stage"
-                                                    style={{ width: 150 }}
-                                                    onChange={(value) =>
-                                                        setEditStage(value)
-                                                    }
-                                                    options={data.stage_options}
-                                                />
-                                            )}
+                                                EProposalPhaseType.DONE &&
+                                                checkPermission(
+                                                    permissions,
+                                                    Permission.editProposalSetelahProposalSelesai,
+                                                ) && (
+                                                    <Select
+                                                        allowClear
+                                                        placeholder="Pilih Edit Stage"
+                                                        style={{ width: 150 }}
+                                                        onChange={(value) =>
+                                                            setEditStage(value)
+                                                        }
+                                                        options={
+                                                            data.stage_options
+                                                        }
+                                                    />
+                                                )}
                                             {(data.is_draft ||
                                                 data.phase ===
                                                     EProposalPhaseType.DONE) &&

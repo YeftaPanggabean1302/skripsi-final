@@ -53,7 +53,7 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
             data.status === ELegalReviewStatus.PROCESS_UPDATE_PKS &&
             checkPermission(
                 permissions,
-                Permission.editPengajuanLegalReviewSetelahPengajuanLegalReviewSelesai,
+                Permission.editLegalReviewSetelahLegalReviewSelesai,
             ),
         [data.status, permissions, props.user.info.role.id],
     );

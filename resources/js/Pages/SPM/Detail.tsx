@@ -105,9 +105,15 @@ const DetailPage = (props: TPropsSPMDetail) => {
         data.status === SPMStatus.Approval &&
         currentPhasePermission;
 
+    const isShowEditDone =
+        checkPermission(
+            permissions,
+            Permission.editSpmpumSetelahSpmpumSelesai,
+        ) && data.status === SPMStatus.Done;
+
     const isShowEdit =
         checkPermission(permissions, Permission.editSpmpum) &&
-        (data.status === SPMStatus.Draft || data.status === SPMStatus.Done);
+        data.status === SPMStatus.Draft;
 
     const isShowRevision =
         checkPermission(permissions, Permission.editSpmpum) &&
@@ -181,6 +187,18 @@ const DetailPage = (props: TPropsSPMDetail) => {
                                         )}
 
                                         {isShowEdit && (
+                                            <Button
+                                                type="ghost"
+                                                onClick={() =>
+                                                    Inertia.visit(
+                                                        `${Route.UpdateSPM}/${data.spm_data?.spm_id}`,
+                                                    )
+                                                }
+                                            >
+                                                Edit
+                                            </Button>
+                                        )}
+                                        {isShowEditDone && (
                                             <Button
                                                 type="ghost"
                                                 onClick={() =>

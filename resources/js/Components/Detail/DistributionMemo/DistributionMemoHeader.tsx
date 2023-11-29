@@ -52,8 +52,15 @@ const DistributionMemoHeader: React.FC<IDistributionMemoHeaderProps> = ({
         });
     };
 
+    const isHasPermissionEditDoneDistributionMemo =
+        checkPermission(
+            permissions,
+            Permission.editMemoPenyaluranSetelahMemoPenyaluranSelesai,
+        ) && MemoStatus.Done === memo?.status;
+
     const isHasPermissionEditDistributionMemo =
-        checkPermission(permissions, Permission.editMemoPenyaluran);
+        checkPermission(permissions, Permission.editMemoPenyaluran) &&
+        MemoStatus.DraftMemo === memo?.status;
 
     const isHasPermissionRevisionDistributionMemo =
         checkPermission(permissions, Permission.editMemoPenyaluran) &&
@@ -79,6 +86,11 @@ const DistributionMemoHeader: React.FC<IDistributionMemoHeaderProps> = ({
             actions={
                 <>
                     {isHasPermissionEditDistributionMemo && (
+                        <Space>
+                            <Button onClick={handleEdit}>Edit</Button>
+                        </Space>
+                    )}
+                    {isHasPermissionEditDoneDistributionMemo && (
                         <Space>
                             <Button onClick={handleEdit}>Edit</Button>
                         </Space>
