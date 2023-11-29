@@ -238,21 +238,24 @@ const EditFinal = (props: EditBastProps) => {
                                     placeholder="Upload File"
                                     fileVersion={1}
                                     noStyle
-                                    defaultFileList={[
-                                        {
-                                            uid: bast?.id.toString(),
-                                            name: bast?.additional_files
-                                                ?.attachment_rab?.upload_file,
-                                            fileName:
-                                                bast?.additional_files
-                                                    ?.attachment_rab
-                                                    ?.upload_file,
-                                            status: "done",
-                                            url: bast?.additional_files
-                                                ?.attachment_rab
-                                                ?.upload_file_url,
-                                        },
-                                    ]}
+                                    {...(bast?.additional_files
+                                        .attachment_rab && {
+                                        defaultFileList: [
+                                            {
+                                                uid: bast?.id.toString(),
+                                                name: bast?.additional_files
+                                                    .attachment_rab.upload_file,
+                                                fileName:
+                                                    bast?.additional_files
+                                                        .attachment_rab
+                                                        .upload_file,
+                                                status: "done",
+                                                url: bast?.additional_files
+                                                    .attachment_rab
+                                                    .upload_file_url,
+                                            },
+                                        ],
+                                    })}
                                 />
                             </Form.Item>
 
@@ -267,22 +270,25 @@ const EditFinal = (props: EditBastProps) => {
                                     placeholder="Upload File"
                                     fileVersion={1}
                                     noStyle
-                                    defaultFileList={[
-                                        {
-                                            uid: bast?.id.toString(),
-                                            name: bast?.additional_files
-                                                ?.attachment_account
-                                                ?.upload_file,
-                                            fileName:
-                                                bast?.additional_files
-                                                    ?.attachment_account
-                                                    ?.upload_file,
-                                            status: "done",
-                                            url: bast?.additional_files
-                                                ?.attachment_account
-                                                ?.upload_file_url,
-                                        },
-                                    ]}
+                                    {...(bast?.additional_files
+                                        .attachment_account && {
+                                        defaultFileList: [
+                                            {
+                                                uid: bast?.id.toString(),
+                                                name: bast?.additional_files
+                                                    .attachment_account
+                                                    .upload_file,
+                                                fileName:
+                                                    bast?.additional_files
+                                                        .attachment_account
+                                                        .upload_file,
+                                                status: "done",
+                                                url: bast?.additional_files
+                                                    .attachment_account
+                                                    .upload_file_url,
+                                            },
+                                        ],
+                                    })}
                                 />
                             </Form.Item>
 
@@ -297,22 +303,25 @@ const EditFinal = (props: EditBastProps) => {
                                     placeholder="Upload File"
                                     fileVersion={1}
                                     noStyle
-                                    defaultFileList={[
-                                        {
-                                            uid: bast?.id.toString(),
-                                            name: bast?.additional_files
-                                                ?.attachment_receipt
-                                                ?.upload_file,
-                                            fileName:
-                                                bast?.additional_files
-                                                    ?.attachment_receipt
-                                                    ?.upload_file,
-                                            status: "done",
-                                            url: bast?.additional_files
-                                                ?.attachment_receipt
-                                                ?.upload_file_url,
-                                        },
-                                    ]}
+                                    {...(bast?.additional_files
+                                        .attachment_receipt && {
+                                        defaultFileList: [
+                                            {
+                                                uid: bast?.id.toString(),
+                                                name: bast?.additional_files
+                                                    .attachment_receipt
+                                                    .upload_file,
+                                                fileName:
+                                                    bast?.additional_files
+                                                        .attachment_receipt
+                                                        .upload_file,
+                                                status: "done",
+                                                url: bast?.additional_files
+                                                    .attachment_receipt
+                                                    .upload_file_url,
+                                            },
+                                        ],
+                                    })}
                                 />
                             </Form.Item>
 
@@ -327,22 +336,25 @@ const EditFinal = (props: EditBastProps) => {
                                     placeholder="Upload File"
                                     fileVersion={1}
                                     noStyle
-                                    defaultFileList={[
-                                        {
-                                            uid: bast?.id.toString(),
-                                            name: bast?.additional_files
-                                                ?.attachment_invoice
-                                                ?.upload_file,
-                                            fileName:
-                                                bast?.additional_files
-                                                    ?.attachment_invoice
-                                                    ?.upload_file,
-                                            status: "done",
-                                            url: bast?.additional_files
-                                                ?.attachment_invoice
-                                                ?.upload_file_url,
-                                        },
-                                    ]}
+                                    {...(bast?.additional_files
+                                        .attachment_invoice && {
+                                        defaultFileList: [
+                                            {
+                                                uid: bast?.id.toString(),
+                                                name: bast?.additional_files
+                                                    .attachment_invoice
+                                                    .upload_file,
+                                                fileName:
+                                                    bast?.additional_files
+                                                        .attachment_invoice
+                                                        .upload_file,
+                                                status: "done",
+                                                url: bast?.additional_files
+                                                    .attachment_invoice
+                                                    .upload_file_url,
+                                            },
+                                        ],
+                                    })}
                                 />
                             </Form.Item>
 

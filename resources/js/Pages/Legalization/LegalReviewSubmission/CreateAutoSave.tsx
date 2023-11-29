@@ -270,19 +270,23 @@ const CreateAutoSavePage = (props: IUpdateLegalReviewSubmissionProps) => {
                                                     error=""
                                                     label=""
                                                     placeholder="Tambah File"
-                                                    defaultFileList={[
-                                                        {
-                                                            name: props.data
-                                                                .attachment_sheets[0]
-                                                                ?.upload_file,
-                                                            url: props.data
-                                                                .attachment_sheets[0]
-                                                                ?.upload_file_url,
-                                                            uid: props.data
-                                                                .attachment_sheets[0]
-                                                                ?.upload_file,
-                                                        },
-                                                    ]}
+                                                    {...(props.data
+                                                        .attachment_sheets[0]
+                                                        ?.upload_file && {
+                                                        defaultFileList: [
+                                                            {
+                                                                name: props.data
+                                                                    .attachment_sheets[0]
+                                                                    ?.upload_file,
+                                                                url: props.data
+                                                                    .attachment_sheets[0]
+                                                                    ?.upload_file_url,
+                                                                uid: props.data
+                                                                    .attachment_sheets[0]
+                                                                    ?.upload_file,
+                                                            },
+                                                        ],
+                                                    })}
                                                     onChange={() =>
                                                         handleDraft(true)
                                                     }

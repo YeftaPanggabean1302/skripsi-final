@@ -343,16 +343,18 @@ const CreateAutoSavePage = (props: IFPKKEditProps) => {
                                     accept={docFileType}
                                     module="fpkk"
                                     prefix="attachment"
-                                    defaultFileList={[
-                                        {
-                                            name: data.data?.attachment
-                                                ?.upload_file,
-                                            url: data.data?.attachment
-                                                ?.upload_file_url,
-                                            uid: data.data?.attachment
-                                                ?.upload_file,
-                                        },
-                                    ]}
+                                    {...(data.data?.attachment?.upload_file && {
+                                        defaultFileList: [
+                                            {
+                                                name: data.data?.attachment
+                                                    ?.upload_file,
+                                                url: data.data?.attachment
+                                                    ?.upload_file_url,
+                                                uid: data.data?.attachment
+                                                    ?.upload_file,
+                                            },
+                                        ],
+                                    })}
                                     onChange={() => handleDraft(true)}
                                     templateUrl={props.fpkkAttachmentTemplate}
                                 />

@@ -677,22 +677,27 @@ const Edit = (props: TPropsEditSPM) => {
                                                                 accept={
                                                                     docFileType
                                                                 }
-                                                                defaultFileList={[
-                                                                    {
-                                                                        uid: data?.spm_data?.spm_id?.toString(),
-                                                                        name: data
-                                                                            ?.spm_attachment
-                                                                            ?.upload_file,
-                                                                        fileName:
-                                                                            data
-                                                                                ?.spm_attachment
-                                                                                ?.upload_file,
-                                                                        status: "done",
-                                                                        url: data
-                                                                            ?.spm_attachment
-                                                                            ?.upload_file_url,
-                                                                    },
-                                                                ]}
+                                                                {...(data
+                                                                    ?.spm_attachment
+                                                                    .upload_file && {
+                                                                    defaultFileList:
+                                                                        [
+                                                                            {
+                                                                                uid: data?.spm_data?.spm_id?.toString(),
+                                                                                name: data
+                                                                                    ?.spm_attachment
+                                                                                    ?.upload_file,
+                                                                                fileName:
+                                                                                    data
+                                                                                        ?.spm_attachment
+                                                                                        ?.upload_file,
+                                                                                status: "done",
+                                                                                url: data
+                                                                                    ?.spm_attachment
+                                                                                    ?.upload_file_url,
+                                                                            },
+                                                                        ],
+                                                                })}
                                                                 uploadProps={{
                                                                     className:
                                                                         "upload-file-responsive",
