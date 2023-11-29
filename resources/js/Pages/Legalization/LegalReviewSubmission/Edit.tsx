@@ -20,6 +20,7 @@ import BoxContainer from "@/Components/Container/BoxContainer";
 import HeaderTitle from "@/Components/Text/HeaderTitle";
 import SelectTable from "@/Components/Form/Inputs/SelectTable";
 import {
+    ELegalReviewSubmissionStatus,
     TDataLegalReviewSubmissionDetail,
     TFormLegalReviewSubmission,
 } from "@/Modules/LegalReviewSubmission";
@@ -181,12 +182,15 @@ const Update = (props: IUpdateLegalReviewSubmissionProps) => {
                             title="Edit Pengajuan Legal Review"
                             extra={
                                 <Space direction="horizontal">
-                                    <Button
-                                        loading={isLoading}
-                                        onClick={handleDraft}
-                                    >
-                                        Draft
-                                    </Button>
+                                    {props.data.status !==
+                                        ELegalReviewSubmissionStatus.CREATED_LEGAL_REVIEW && (
+                                        <Button
+                                            loading={isLoading}
+                                            onClick={handleDraft}
+                                        >
+                                            Draft
+                                        </Button>
+                                    )}
                                     <Button
                                         loading={isLoading}
                                         type="primary"
@@ -232,9 +236,9 @@ const Update = (props: IUpdateLegalReviewSubmissionProps) => {
                                                 rules={[yupSync("upload_file")]}
                                             >
                                                 <UploadTemplateInput
-                                                    accept={docFileType}
+                                                    accept={docFileType} //TODO: final pakai pdf jika status done
                                                     module="legal-review-submission"
-                                                    prefix="attachment"
+                                                    prefix="attachment" //TODO: prefix menggunakan final jika status done
                                                     error=""
                                                     label=""
                                                     placeholder="Tambah File"

@@ -91,15 +91,26 @@ class LegalReviewSubmissionService extends BaseService
         DB::transaction(function () use ($id, $attrLegalReviewSubmission, $attrPivotIds, $attrAttachment) {
             return tap($this->legalReviewSubmission->findOrFail($id), function ($instance) use ($attrLegalReviewSubmission, $attrPivotIds, $attrAttachment) {
                 activity()->disableLogging();
+
+                if($instance->status === LegalReviewSubmissionStatus::CREATED_LEGAL_REVIEW) {
+                    $attrLegalReviewSubmission['status'] = LegalReviewSubmissionStatus::CREATED_LEGAL_REVIEW;
+                }
+
                 $instance->update($attrLegalReviewSubmission);
 
-                activity()->enableLogging();
-                activityLogCustom($instance->status === LegalReviewSubmissionStatus::DRAFT, $instance, 'Data pengajuan legal review telah diperbaharui dengan status draft', 'updated');
-                activityLogCustom($instance->status === LegalReviewSubmissionStatus::APPROVAL_LEGAL_REVIEW_REQUEST, $instance, 'Data pengajuan legal review telah diperbaharui dengan status pengajuan persetujuan', 'updated');
+                if($instance->status !== LegalReviewSubmissionStatus::CREATED_LEGAL_REVIEW) {
+                    activity()->enableLogging();
+                    activityLogCustom($instance->status === LegalReviewSubmissionStatus::DRAFT, $instance, 'Data pengajuan legal review telah diperbaharui dengan status draft', 'updated');
+                    activityLogCustom($instance->status === LegalReviewSubmissionStatus::APPROVAL_LEGAL_REVIEW_REQUEST, $instance, 'Data pengajuan legal review telah diperbaharui dengan status pengajuan persetujuan', 'updated');
+                }
 
                 $instance->legalReviewSubmissionPksUser()->sync($attrPivotIds);
                 if (!empty($attrAttachment['upload_file'])) {
-                    $instance->attachmentSheets()->create($attrAttachment);
+                    if($instance->status === LegalReviewSubmissionStatus::CREATED_LEGAL_REVIEW) {
+                        $instance->attachmentFinals()->create($attrAttachment);
+                    } else {
+                        $instance->attachmentSheets()->create($attrAttachment);
+                    }
                 }
 
                 if ($instance->status === LegalReviewSubmissionStatus::APPROVAL_LEGAL_REVIEW_REQUEST) {
