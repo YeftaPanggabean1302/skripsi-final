@@ -98,7 +98,7 @@ class LegalReviewSubmissionCrudApplication
     {
         return $this->queryDataByStatusDone()
             ->with(['legalReviews' => function ($query) {
-                $query->where('status', LegalReviewStatus::DRAFT);
+                $query->whereIn('status', [LegalReviewStatus::DRAFT, LegalReviewStatus::PROCESS_UPDATE_PKS]);
             }])
             ->when($is_create, fn ($query) => $query->doesntHave('legalReviews'))
             ->whereHas('legalReviewSubmissionPksUser', fn ($query) => $query->where('user_id', Auth::id()));

@@ -28,7 +28,7 @@ class EditResource extends JsonResource
     {
         return [
             'id' => $this->id,
-            'legal_review_number' => $this->legal_review_number ? (int)$this->legal_review_number : null,
+            'legal_review_number' => $this->legal_review_number ? $this->legal_review_number : null,
             'legal_review_submission_id' => $this->legal_review_submission_id ? (int)$this->legal_review_submission_id : null,
             'pks_id' => $this->pks_id ? (int)$this->pks_id : null,
             'description' => $this->description,

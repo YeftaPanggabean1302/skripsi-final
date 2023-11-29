@@ -181,10 +181,11 @@ const CreateAutoSavePage = (props: IEditLegalReviewProps) => {
                         colon={false}
                         initialValues={{
                             legal_review_number: props.data.legal_review_number,
-                            pks_id: Number(props.data.pks_id),
-                            legal_review_submission_id: Number(
-                                props.data.legal_review_submission_id,
-                            ),
+                            pks_id:
+                                props.data.pks_id && Number(props.data.pks_id),
+                            legal_review_submission_id:
+                                props.data.legal_review_submission_id &&
+                                Number(props.data.legal_review_submission_id),
                             description: props.data.description,
                             upload_file: null,
                         }}
@@ -248,21 +249,26 @@ const CreateAutoSavePage = (props: IEditLegalReviewProps) => {
                                 />
                             </Form.Item>
                             <Form.Item label="Lampiran Draft PKS">
-                                <Anchor>
-                                    <Anchor.Link
-                                        title={
-                                            detailPksData?.data.data
-                                                .attachment_sheets[0]
-                                                ?.upload_file
-                                        }
-                                        href={
-                                            detailPksData?.data.data
-                                                .attachment_sheets[0]
-                                                ?.upload_file_url
-                                        }
-                                        target="blank"
-                                    />
-                                </Anchor>
+                                {detailPksData?.data.data.attachment_sheets[0]
+                                    ?.upload_file ? (
+                                    <Anchor>
+                                        <Anchor.Link
+                                            title={
+                                                detailPksData?.data.data
+                                                    .attachment_sheets[0]
+                                                    ?.upload_file
+                                            }
+                                            href={
+                                                detailPksData?.data.data
+                                                    .attachment_sheets[0]
+                                                    ?.upload_file_url
+                                            }
+                                            target="blank"
+                                        />
+                                    </Anchor>
+                                ) : (
+                                    <>-</>
+                                )}
                             </Form.Item>
                             <Form.Item
                                 name="upload_file"
@@ -287,6 +293,10 @@ const CreateAutoSavePage = (props: IEditLegalReviewProps) => {
                                                 uid: props.data
                                                     .attachment_sheets[0]
                                                     ?.upload_file,
+                                                preview:
+                                                    props.data
+                                                        .attachment_sheets[0]
+                                                        ?.upload_file_url,
                                             },
                                         ],
                                     })}
