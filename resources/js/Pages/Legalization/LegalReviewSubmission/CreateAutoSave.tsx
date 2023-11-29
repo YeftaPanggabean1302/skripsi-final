@@ -339,6 +339,12 @@ const CreateAutoSavePage = (props: IUpdateLegalReviewSubmissionProps) => {
                                                     ],
                                                     showSizeChanger: true,
                                                 }}
+                                                onChange={(value) => {
+                                                    form.setFieldsValue({
+                                                        pks_ids: value,
+                                                    });
+                                                    handleDraft(true);
+                                                }}
                                             />
                                         </Form.Item>
                                     </BorderedContainer>

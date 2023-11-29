@@ -49,8 +49,9 @@ class SpmEditResource extends JsonResource
             ],
             'assessment_attachment' => $this->assessment ? $this->whenLoaded('assessment', attachmentResource($this->assessment->attachments()->first()->upload_file)) : null,
             'pks_attachment' => $this->whenLoaded('pks', $attachmentData['pks_attachment']),
-            'fpkk_attachment' => $this->whenLoaded('fpkk', $attachmentData['fpkk_attachment']),
             'bast_attachment' => $this->whenLoaded('bast', $attachmentData['bast_attachment']),
+            'fpkk_attachment' => $this->whenLoaded('fpkk', $attachmentData['fpkk_attachment']),
+            'distribution_memo_attachment' => !empty($attachmentData['distribution_memo_attachment']) ? $this->whenLoaded('proposalMemo', $attachmentData['distribution_memo_attachment']) : null,
             'spm_attachment' => $spmData->attachments()->first() ? attachmentResource($spmData->attachments()->first()->upload_file) : null,
             'listBeneficiaryDocuments' => $this->whenLoaded('beneficiary', $this->getBeneficiaryDocumentResource()),
             'status' => $spmData->status
@@ -89,6 +90,7 @@ class SpmEditResource extends JsonResource
         $fpkkData = $this->fpkk()->get();
         $bastData = $this->bast()->get();
         $pksData = $this->pks()->get();
+        $distributionMemo = $this->proposalMemo()->first()?->distributionMemo()->get();
 
         $duplicateSpmProposals = Spm::where([
             ['proposal_id', $this->proposal_id],
@@ -148,6 +150,9 @@ class SpmEditResource extends JsonResource
                         ->upload_file
                 ),
                 'fpkk_allocated_budget' => isset($fpkkData[$duplicateSpmProposalsCount]) ? $fpkkData[$duplicateSpmProposalsCount]->allocated_budget : null,
+                'distribution_memo_attachment' => isset($distributionMemo[$duplicateSpmProposalsCount]) ? attachmentResource(
+                    $distributionMemo[$duplicateSpmProposalsCount]->attachments->first()->upload_file
+                ) : null,
             ];
         } else {
             $data = [
@@ -165,6 +170,9 @@ class SpmEditResource extends JsonResource
                 ) : null,
                 'pks_attachment' => null,
                 'fpkk_allocated_budget' => isset($fpkkData[$duplicateSpmProposalsCount]) ? $fpkkData[$duplicateSpmProposalsCount]->allocated_budget : null,
+                'distribution_memo_attachment' => isset($distributionMemo[$duplicateSpmProposalsCount]) ? attachmentResource(
+                    $distributionMemo[$duplicateSpmProposalsCount]->attachments->first()->upload_file
+                ) : null,
             ];
         }
 
