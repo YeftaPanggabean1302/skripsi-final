@@ -256,7 +256,6 @@ const Create = (props: TPropsCreateSPM) => {
                                                 control={control}
                                                 options={proposalOptions}
                                                 onChange={handleProposalChange}
-                                                onSelect={handleProposalChange}
                                                 required
                                             />
                                         </Col>

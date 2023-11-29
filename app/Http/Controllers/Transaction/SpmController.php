@@ -125,7 +125,7 @@ class SpmController extends Controller
     {
         $id = (int) $id;
         $spmData = $this->spmCrudApplication->find($id);
-        $proposalData = $this->proposalCrudApplication->find($spmData->proposal_id);
+        $proposalData = $spmData->proposal_id ? $this->proposalCrudApplication->find($spmData->proposal_id) : new Proposal();
         $proposalData->current_spm_id = $id;
         $statuses = [ProposalStatus::DRAFT, ProposalStatus::FEEDBACK, ProposalStatus::DONE];
 
