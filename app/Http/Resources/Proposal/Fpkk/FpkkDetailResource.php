@@ -31,8 +31,8 @@ class FpkkDetailResource extends JsonResource
         $endDate = null;
 
         try {
-            $startDate = Carbon::createFromFormat('M d Y H:i:s:A', $this->implementation_start_date);
-            $endDate = Carbon::createFromFormat('M d Y H:i:s:A', $this->implementation_end_date);
+            $startDate = $this->implementation_start_date ? Carbon::createFromFormat('M d Y H:i:s:A', $this->implementation_start_date) : null;
+            $endDate = $this->implementation_end_date ? Carbon::createFromFormat('M d Y H:i:s:A', $this->implementation_end_date) : null;
         } catch(Exception) {
             $startDate = $this->implementation_start_date;
             $endDate = $this->implementation_end_date;

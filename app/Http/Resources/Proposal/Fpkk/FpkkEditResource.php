@@ -22,8 +22,8 @@ class FpkkEditResource extends JsonResource
         $endDate = null;
 
         try {
-            $startDate = Carbon::createFromFormat('M d Y H:i:s:A', $this->implementation_start_date);
-            $endDate = Carbon::createFromFormat('M d Y H:i:s:A', $this->implementation_end_date);
+            $startDate = $this->implementation_start_date ? Carbon::createFromFormat('M d Y H:i:s:A', $this->implementation_start_date) : null;
+            $endDate = $this->implementation_end_date ? Carbon::createFromFormat('M d Y H:i:s:A', $this->implementation_end_date) : null;
         } catch(Exception) {
             $startDate = $this->implementation_start_date;
             $endDate = $this->implementation_end_date;
@@ -32,7 +32,7 @@ class FpkkEditResource extends JsonResource
         return [
             'id' => $this->id,
             'fpkk_number' => $this->fpkk_number,
-            'proposal_id' => (int) $this->proposal_id,
+            'proposal_id' => $this->proposal_id ? (int) $this->proposal_id : null,
             'activity_name' => $this->activity_name,
             'activity_description' => $this->activity_description,
             'implementation_start_date' => $startDate,

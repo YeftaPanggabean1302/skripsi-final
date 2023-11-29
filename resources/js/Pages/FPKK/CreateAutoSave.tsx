@@ -128,11 +128,11 @@ const CreateAutoSavePage = (props: IFPKKEditProps) => {
             const payload = form.getFieldsValue();
             setIsLoading(true);
 
-            payload.allocated_budget = selectedProposal.budget;
+            payload.allocated_budget = selectedProposal?.budget;
             payload.status = EProposalStatus.Draft;
 
             Inertia.put(
-                `${EndpointRoute.UpdateFPKK}/${data.data.id}`,
+                `${EndpointRoute.UpdateFPKK}/${props.data.data.id}`,
                 payload,
                 {
                     onFinish: () => {
@@ -144,13 +144,11 @@ const CreateAutoSavePage = (props: IFPKKEditProps) => {
             nProgress.start();
             setIsLoading(true);
             const data = form.getFieldsValue();
-            data.allocated_budget = selectedProposal.budget;
+            data.allocated_budget = selectedProposal?.budget;
             data.status = EProposalStatus.Draft;
+            data.id = props.data.data.id;
 
-            await Axios.post(
-                `${EndpointRoute.CreateAutosaveFPKK}/${data.data.id}`,
-                data,
-            )
+            await Axios.post(`${EndpointRoute.CreateAutosaveFPKK}`, data)
                 .then((res) => {
                     setIsLoading(false);
                     nProgress.done();
@@ -312,11 +310,6 @@ const CreateAutoSavePage = (props: IFPKKEditProps) => {
                             <Row gutter={16}>
                                 <Col span={24} lg={12}>
                                     <Form.Item
-                                        rules={[
-                                            yupSync(
-                                                "implementation_start_date",
-                                            ),
-                                        ]}
                                         name="implementation_start_date"
                                         label="Mulai Pelaksanaan Program"
                                     >
@@ -330,9 +323,6 @@ const CreateAutoSavePage = (props: IFPKKEditProps) => {
 
                                 <Col span={24} lg={12}>
                                     <Form.Item
-                                        rules={[
-                                            yupSync("implementation_end_date"),
-                                        ]}
                                         name="implementation_end_date"
                                         label="Selesai Pelaksanaan Program"
                                         dependencies={[
