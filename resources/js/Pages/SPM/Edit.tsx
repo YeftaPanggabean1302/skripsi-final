@@ -681,7 +681,7 @@ const Edit = (props: TPropsEditSPM) => {
                                                                 }
                                                                 {...(data
                                                                     ?.spm_attachment
-                                                                    .upload_file && {
+                                                                    ?.upload_file && {
                                                                     defaultFileList:
                                                                         [
                                                                             {
