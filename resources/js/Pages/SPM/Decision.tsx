@@ -40,7 +40,8 @@ const Decision = (props: TDecisionProps): JSX.Element => {
     const { id } = props;
 
     const wathcIsApprove = Form.useWatch("is_approve", form);
-    const wathcUserIds = Form.useWatch("user_ids", form);
+    // option director feat has been take out 11 months ago
+    // const wathcUserIds = Form.useWatch("user_ids", form);
 
     const schema: yup.SchemaOf<TDataDecisionSPMForm> = yup.object().shape({
         is_approve: yup.boolean().required("Field Persetujuan wajib diisi"),
@@ -107,19 +108,20 @@ const Decision = (props: TDecisionProps): JSX.Element => {
         ];
     }, []);
 
-    const directorOptions =
-        props.directorUsers?.map((user) => ({
-            value: user.id,
-            label: `${user.name} - ${user.role}`,
-        })) || [];
+    // option director feat has been take out 11 months ago
+    // const directorOptions =
+    //     props.directorUsers?.map((user) => ({
+    //         value: user.id,
+    //         label: `${user.name} - ${user.role}`,
+    //     })) || [];
 
-    const isShowDirectorInput =
-        (props.spmType == ESpmType.MT200mLTE500m ||
-            props.spmType == ESpmType.MT500m) &&
-        !props.currentPhase?.data.user_id;
+    // const isShowDirectorInput =
+    //     (props.spmType == ESpmType.MT200mLTE500m ||
+    //         props.spmType == ESpmType.MT500m) &&
+    //     !props.currentPhase?.data.user_id;
 
-    const isSelectedDirectorDisabled =
-        wathcUserIds?.length === +props.spmType - 1;
+    // const isSelectedDirectorDisabled =
+    //     wathcUserIds?.length === +props.spmType - 1;
 
     return (
         <Main title="Surat Perintah Membayar">
@@ -164,7 +166,8 @@ const Decision = (props: TDecisionProps): JSX.Element => {
                             />
                         </Form.Item>
 
-                        {wathcIsApprove === 1 && (
+                        {/* this feature shud be take out 11 months ago */}
+                        {/* {wathcIsApprove === 1 && (
                             <>
                                 {isShowDirectorInput && (
                                     <Form.Item
@@ -184,7 +187,7 @@ const Decision = (props: TDecisionProps): JSX.Element => {
                                     </Form.Item>
                                 )}
                             </>
-                        )}
+                        )} */}
 
                         {wathcIsApprove === 0 && (
                             <Form.Item

@@ -1,7 +1,5 @@
 import LogCollapse from "@/Components/Collapse/LogCollapse";
 import BorderedContainer from "@/Components/Container/BorderedContainer";
-import BoxContainer from "@/Components/Container/BoxContainer";
-import Container from "@/Components/Container/Container";
 import MainContent from "@/Components/Container/MainContent";
 import DetailHeader from "@/Components/Header/DetailHeader";
 import LogActivityList from "@/Components/List/LogActivity";
@@ -22,7 +20,6 @@ import { ExclamationCircleFilled } from "@ant-design/icons";
 import { Inertia } from "@inertiajs/inertia";
 import {
     Button,
-    Card,
     Col,
     Modal,
     Row,
@@ -36,7 +33,6 @@ import React from "react";
 
 const DetailPage = (props: TPropsSPMDetail) => {
     const { data, user, logs } = props;
-
     const permissions = props.user.info.role.permissions;
 
     const columns: TableColumnsType<TSPMProposalBeneficiaryDocument> =
