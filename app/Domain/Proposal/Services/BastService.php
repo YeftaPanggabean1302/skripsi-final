@@ -342,26 +342,28 @@ class BastService extends BaseService
             // cek alokasi budget, jika lebih kecil dari 100 juta, maka update proposal di fpkk, jika tidak maka update proposal di pks
             if(isset($attrBast['proposal_id']) && !empty($attrBast['proposal_id'])) {
                 if ($oldBast->proposal_id != $attrBast['proposal_id']) {
-                    $oldAllocatedBudget = Fpkk::where([
-                        ['proposal_id', $oldBast->proposal_id],
-                        ['status', ProposalStatus::DONE],
-                    ])
-                        ->orderBy('id', 'desc')
-                        ->first()
-                        ->allocated_budget;
-    
-                    if ($oldAllocatedBudget <= FpkkBudgetThreshold::ONE_HUNDRED_MILLION) {
-                        updateProposalSelectability(
-                            ['is_proposal_selectable' => true],
-                            Fpkk::class,
-                            $oldBast->proposal_id,
-                        );
-                    } else {
-                        updateProposalSelectability(
-                            ['is_proposal_selectable' => true],
-                            Pks::class,
-                            $oldBast->proposal_id,
-                        );
+                    if(!empty($oldBast->proposal_id)) {
+                        $oldAllocatedBudget = Fpkk::where([
+                            ['proposal_id', $oldBast->proposal_id],
+                            ['status', ProposalStatus::DONE],
+                        ])
+                            ->orderBy('id', 'desc')
+                            ->first()
+                            ->allocated_budget;
+        
+                        if ($oldAllocatedBudget <= FpkkBudgetThreshold::ONE_HUNDRED_MILLION) {
+                            updateProposalSelectability(
+                                ['is_proposal_selectable' => true],
+                                Fpkk::class,
+                                $oldBast->proposal_id,
+                            );
+                        } else {
+                            updateProposalSelectability(
+                                ['is_proposal_selectable' => true],
+                                Pks::class,
+                                $oldBast->proposal_id,
+                            );
+                        }
                     }
     
                     $allocatedBudget = Fpkk::where([
