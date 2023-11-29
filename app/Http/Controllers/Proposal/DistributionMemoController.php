@@ -153,13 +153,6 @@ class DistributionMemoController extends Controller
         return ApplicationLayer::responseSuccess("/distribution-memos/{$latestMemo->id}", 'Data memo penyaluran berhasil di tambahkan');
     }
 
-    public function autosave(DistributionMemoAutosaveRequest $requestDistributionMemo): JsonResponse 
-    {
-        $data = $this->distributionMemoCrudApplication->createOrUpdate($requestDistributionMemo);
-
-        return ApplicationLayer::responseJsonSuccess((new MemoDetailResource($data))->toArray($requestDistributionMemo));
-    }
-
     /**
      * Action update exists data
      *
@@ -198,7 +191,7 @@ class DistributionMemoController extends Controller
         return ApplicationLayer::responseSuccess("/distribution-memos/", 'Data memo penyaluran berhasil di hapus');
     }
 
-    public function createAutosavePage(DataTableRequest $request, $id): Response 
+    public function createAutosavePage(DataTableRequest $request, $id): Response
     {
         $id = (int) $id;
         $distributionMemo = $this->distributionMemoCrudApplication->find($id);

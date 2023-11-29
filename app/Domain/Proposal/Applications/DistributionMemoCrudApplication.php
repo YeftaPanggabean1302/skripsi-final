@@ -12,7 +12,6 @@ use App\Http\Requests\Proposal\DistributionMemoCreateAutosaveRequest;
 use App\Http\Requests\Proposal\DistributionMemoCreateRequest;
 use App\Http\Requests\Proposal\DistributionMemoUpdateRequest;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
 
 class DistributionMemoCrudApplication
 {
@@ -65,7 +64,7 @@ class DistributionMemoCrudApplication
             });
 
             return $this->find($id);
-        } 
+        }
 
         // Jika id kosong, maka buat data baru
         $latestMemo = DB::transaction(function () use ($request) {
@@ -170,40 +169,6 @@ class DistributionMemoCrudApplication
             ],
             ['upload_file' => $request->upload_file]
         );
-    }
-
-    public function createOrUpdate(DistributionMemoAutosaveRequest $request): DistributionMemo
-    {
-        $id = $request->id;
-        if(!empty($id)) {
-            $this->distributionMemoService->updateWithAttachment(
-                $this->find($id),
-                [
-                    'memo_number' => $request->memo_number,
-                    'batch' => $request->batch,
-                    'year' => $request->year,
-                    'description' => $request->description,
-                    'status' => $request->status
-                ],
-                ['upload_file' => $request->upload_file]
-            );
-
-            return $this->find($id);
-        } else {
-            $latestMemo = DB::transaction(function () use ($request) {
-                $attributes = $request->only('memo_number', 'batch', 'year', 'description', 'status');
-                $uploadFile = $request->only('upload_file');
-
-                $latestMemo = $this->distributionMemoService->createWithSkipApproval($attributes, $uploadFile);
-
-                $this->proposalMemoCrudApplication->create($request->proposalArray, $latestMemo->id);
-                $this->distributionMemoCrudApplication->updateTotalAndCommitment($latestMemo->id);
-    
-                return $latestMemo;
-            });
-
-            return $latestMemo;
-        }
     }
 
     /**
