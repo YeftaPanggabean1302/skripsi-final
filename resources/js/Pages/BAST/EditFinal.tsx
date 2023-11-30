@@ -210,16 +210,16 @@ const EditFinal = (props: EditBastProps) => {
                                 <UploadTemplateInput
                                     placeholder="Upload File"
                                     module="bast"
-                                    prefix="attachment"
-                                    accept={docFileType}
+                                    prefix="final"
+                                    accept=".pdf"
                                     templateUrl={props.download_bast_template}
                                     defaultFileList={[
                                         {
                                             uid: bast?.id.toString(),
                                             name: bast?.attachment?.upload_file,
-                                            fileName:
-                                                bast?.attachment?.upload_file,
-                                            status: "done",
+                                            preview:
+                                                bast?.attachment
+                                                    ?.upload_file_url,
                                             url: bast?.attachment
                                                 ?.upload_file_url,
                                         },
@@ -245,11 +245,10 @@ const EditFinal = (props: EditBastProps) => {
                                                 uid: bast?.id.toString(),
                                                 name: bast?.additional_files
                                                     .attachment_rab.upload_file,
-                                                fileName:
+                                                preview:
                                                     bast?.additional_files
                                                         .attachment_rab
-                                                        .upload_file,
-                                                status: "done",
+                                                        .upload_file_url,
                                                 url: bast?.additional_files
                                                     .attachment_rab
                                                     .upload_file_url,
@@ -278,11 +277,10 @@ const EditFinal = (props: EditBastProps) => {
                                                 name: bast?.additional_files
                                                     .attachment_account
                                                     .upload_file,
-                                                fileName:
+                                                preview:
                                                     bast?.additional_files
                                                         .attachment_account
-                                                        .upload_file,
-                                                status: "done",
+                                                        .upload_file_url,
                                                 url: bast?.additional_files
                                                     .attachment_account
                                                     .upload_file_url,
@@ -311,11 +309,10 @@ const EditFinal = (props: EditBastProps) => {
                                                 name: bast?.additional_files
                                                     .attachment_receipt
                                                     .upload_file,
-                                                fileName:
+                                                preview:
                                                     bast?.additional_files
                                                         .attachment_receipt
-                                                        .upload_file,
-                                                status: "done",
+                                                        .upload_file_url,
                                                 url: bast?.additional_files
                                                     .attachment_receipt
                                                     .upload_file_url,
@@ -344,11 +341,10 @@ const EditFinal = (props: EditBastProps) => {
                                                 name: bast?.additional_files
                                                     .attachment_invoice
                                                     .upload_file,
-                                                fileName:
+                                                preview:
                                                     bast?.additional_files
                                                         .attachment_invoice
-                                                        .upload_file,
-                                                status: "done",
+                                                        .upload_file_url,
                                                 url: bast?.additional_files
                                                     .attachment_invoice
                                                     .upload_file_url,
