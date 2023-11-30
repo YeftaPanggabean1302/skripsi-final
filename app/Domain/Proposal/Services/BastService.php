@@ -401,7 +401,6 @@ class BastService extends BaseService
                     if ($key !== 'upload_file' && !empty($value)) {
                         $relation = 'attachment' . ucfirst(Str::plural($key));
                         $checkAttachmentExist = $bast->bastAdditionalFiles()->first()?->{$relation}()?->first();
-                        // dd($checkAttachmentExist);
                         if(!$checkAttachmentExist) {
                             $bast->bastAdditionalFiles()->create(['bast_id' => $bast->id])->{$relation}()->create(['upload_file' => $attrAttachments[$key]]);
                         } else {
