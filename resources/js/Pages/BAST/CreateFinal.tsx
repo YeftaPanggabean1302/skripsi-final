@@ -5,7 +5,7 @@ import UploadTemplateInput from "@/Components/Form/Inputs/UploadTemplateInput";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
 import { EBastStatus, TFormBastFinal } from "@/Modules/BAST";
-import { docFileType, useLoading } from "@/Modules/Common";
+import { useLoading } from "@/Modules/Common";
 import { setServerError, useServerError } from "@/Utils/error";
 import { createYupSync } from "@/Utils/utils";
 import { Inertia } from "@inertiajs/inertia";
@@ -191,8 +191,8 @@ const CreateFinal = (props) => {
                                 <UploadTemplateInput
                                     placeholder="Upload File"
                                     module="bast"
-                                    prefix="attachment"
-                                    accept={docFileType}
+                                    prefix="final"
+                                    accept=".pdf"
                                     templateUrl={props.download_bast_template}
                                     onChange={() => handleDraft(true)}
                                 />

@@ -10,7 +10,7 @@ import {
     TFormBast,
     TProposalBast,
 } from "@/Modules/BAST";
-import { docFileType, useLoading } from "@/Modules/Common";
+import { useLoading } from "@/Modules/Common";
 import { setServerError, useServerError } from "@/Utils/error";
 import { createYupSync } from "@/Utils/utils";
 import { Inertia } from "@inertiajs/inertia";
@@ -59,7 +59,7 @@ const CreateAutoSave = (props: TEditBastProps) => {
         data.attachment = data.upload_file;
         data.status = EBastStatus.Process;
 
-        Inertia.post(EndpointRoute.CreateBAST, data, {
+        Inertia.put(`${EndpointRoute.UpdateBAST}/${props.id}`, data, {
             onFinish: () => {
                 setIsLoading(false);
             },
@@ -86,9 +86,16 @@ const CreateAutoSave = (props: TEditBastProps) => {
             data.attachment = data.upload_file;
             data.status = EBastStatus.Draft;
 
-            Inertia.post(EndpointRoute.CreateBAST, data, {
+            Inertia.put(`${EndpointRoute.UpdateBAST}/${props.id}`, data, {
                 onFinish: () => {
                     setIsLoading(false);
+                },
+                onError: (err) => {
+                    setIsLoading(false);
+                    notification["error"]({
+                        message: "Error",
+                        description: err.message,
+                    });
                 },
             });
         } else {
@@ -100,11 +107,8 @@ const CreateAutoSave = (props: TEditBastProps) => {
             data.status = EBastStatus.Draft;
 
             await Axios.post(EndpointRoute.CreateAutosaveBAST, data)
-                .then((res) => {
+                .then(() => {
                     NProgress.done();
-                    Inertia.replace(
-                        `${Route.CreateBASTAutosave}/${res.data.data.id}`,
-                    );
                 })
                 .catch((err) => {
                     NProgress.done();
@@ -213,8 +217,8 @@ const CreateAutoSave = (props: TEditBastProps) => {
                                 <UploadTemplateInput
                                     placeholder="Upload File"
                                     module="bast"
-                                    prefix="attachment"
-                                    accept={docFileType}
+                                    prefix="final"
+                                    accept=".pdf"
                                     templateUrl={props.download_bast_template}
                                     {...(bast?.attachment?.upload_file && {
                                         defaultFileList: [
@@ -222,10 +226,9 @@ const CreateAutoSave = (props: TEditBastProps) => {
                                                 uid: bast?.id.toString(),
                                                 name: bast?.attachment
                                                     ?.upload_file,
-                                                fileName:
+                                                preview:
                                                     bast?.attachment
-                                                        ?.upload_file,
-                                                status: "done",
+                                                        ?.upload_file_url,
                                                 url: bast?.attachment
                                                     ?.upload_file_url,
                                             },
@@ -253,11 +256,10 @@ const CreateAutoSave = (props: TEditBastProps) => {
                                                 uid: bast?.id.toString(),
                                                 name: bast?.additional_files
                                                     .attachment_rab.upload_file,
-                                                fileName:
+                                                preview:
                                                     bast?.additional_files
                                                         .attachment_rab
-                                                        .upload_file,
-                                                status: "done",
+                                                        .upload_file_url,
                                                 url: bast?.additional_files
                                                     .attachment_rab
                                                     .upload_file_url,
@@ -287,11 +289,10 @@ const CreateAutoSave = (props: TEditBastProps) => {
                                                 name: bast?.additional_files
                                                     .attachment_account
                                                     .upload_file,
-                                                fileName:
+                                                preview:
                                                     bast?.additional_files
                                                         .attachment_account
-                                                        .upload_file,
-                                                status: "done",
+                                                        .upload_file_url,
                                                 url: bast?.additional_files
                                                     .attachment_account
                                                     .upload_file_url,
@@ -321,11 +322,10 @@ const CreateAutoSave = (props: TEditBastProps) => {
                                                 name: bast?.additional_files
                                                     .attachment_receipt
                                                     .upload_file,
-                                                fileName:
+                                                preview:
                                                     bast?.additional_files
                                                         .attachment_receipt
-                                                        .upload_file,
-                                                status: "done",
+                                                        .upload_file_url,
                                                 url: bast?.additional_files
                                                     .attachment_receipt
                                                     .upload_file_url,
@@ -355,11 +355,10 @@ const CreateAutoSave = (props: TEditBastProps) => {
                                                 name: bast?.additional_files
                                                     .attachment_invoice
                                                     .upload_file,
-                                                fileName:
+                                                preview:
                                                     bast?.additional_files
                                                         .attachment_invoice
-                                                        .upload_file,
-                                                status: "done",
+                                                        .upload_file_url,
                                                 url: bast?.additional_files
                                                     .attachment_invoice
                                                     .upload_file_url,
