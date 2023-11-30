@@ -320,6 +320,7 @@ const DetailPage = (props: TPropsPKS): JSX.Element => {
                                 bodyStyle={{
                                     padding: "0",
                                 }}
+                                style={{ display: "none" }}
                                 title="Daftar Dokumen Pendukung - Legal Review"
                             >
                                 <Table
