@@ -16,6 +16,7 @@ class ProposalIndexApplication
     const ALLOW_TO_SORT_AND_SEARCH = [
         'title',
         'proposal_number',
+        'proposals.status'
     ];
 
     public function __construct(private readonly Proposal $proposal)
@@ -89,8 +90,9 @@ class ProposalIndexApplication
                 }
             })
             ->when($sort === 'year',
-                fn ($query) => $query->orderBy('year', 'desc')
-                    ->where('phase', ProposalStatus::DONE),
+                fn ($query) => $query->orderBy('year', 'desc')->where('phase', ProposalStatus::DONE),
+            )->when($sort === 'status',
+                fn ($query) => $query->orderBy('phase', 'desc'),
                 fn ($query) => $query->orderBy($sort, $order)
             );
 
