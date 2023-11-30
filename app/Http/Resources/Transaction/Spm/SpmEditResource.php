@@ -69,14 +69,18 @@ class SpmEditResource extends JsonResource
             $spm = Spm::find($this->current_spm_id);
             $selectedBeneficiaryDocumentIds = $spm->beneficiaryDocuments()->pluck('id')->toArray();
 
-            return [
-                'document_id' => $item->id,
-                'beneficiary_id' => $item->beneficiary?->id,
-                'document_name' => $item->supportDocument?->name,
-                'document_attachment' => attachmentResource($item->attachments()->first()->upload_file),
-                'is_selected' => in_array($item->id, $selectedBeneficiaryDocumentIds),
-            ];
-        })->toArray() : [];
+            if (in_array($item->id, $selectedBeneficiaryDocumentIds)) {
+                return [
+                    'document_id' => $item->id,
+                    'beneficiary_id' => $item->beneficiary?->id,
+                    'document_name' => $item->supportDocument?->name,
+                    'document_attachment' => attachmentResource($item->attachments()->first()->upload_file),
+                    'is_selected' => in_array($item->id, $selectedBeneficiaryDocumentIds),
+                ];
+            }
+
+            return [];
+        })->filter()->values()->toArray() : [];
     }
 
     /**
