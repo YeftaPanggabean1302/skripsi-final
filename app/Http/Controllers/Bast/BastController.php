@@ -9,6 +9,7 @@ use App\Domain\Proposal\Enums\ProposalStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\DataTableRequest;
 use App\Http\Requests\Proposal\Bast\BastApprovalRequest;
+use App\Http\Requests\Proposal\Bast\BastCreateAutosaveRequest;
 use App\Http\Requests\Proposal\Bast\BastCreateRequest;
 use App\Http\Requests\Proposal\Bast\BastFinalUploadRequest;
 use App\Http\Requests\Proposal\Bast\BastUpdateRequest;
@@ -17,6 +18,7 @@ use App\Http\Resources\Proposal\Bast\BastDetailResource;
 use App\Http\Resources\Proposal\Bast\BastEditResource;
 use App\Http\Resources\Proposal\Bast\BastIndexCollection;
 use App\Shareds\ApplicationLayer;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
 use Inertia\Inertia;
@@ -57,6 +59,18 @@ class BastController extends Controller
     {
         return Inertia::render('BAST/CreateFinal', [
             'proposals' => $this->bastCrudApplication->getProcessedProposals(),
+            'download_bast_template' => $this->bastCrudApplication->getFileLinkTemplateForm()
+        ]);
+    }
+
+    public function autosavePage($id): Response 
+    {
+        $bast = $this->bastCrudApplication->find((int) $id);
+
+        return Inertia::render('BAST/CreateAutosave', [
+            'data' => new BastEditResource($bast),
+            'id' => $bast->id,
+            'proposals' => $this->bastCrudApplication->getProcessedProposals($bast->proposal_id),
             'download_bast_template' => $this->bastCrudApplication->getFileLinkTemplateForm()
         ]);
     }
@@ -138,6 +152,19 @@ class BastController extends Controller
         $latestBast = $this->bastCrudApplication->create($request, true);
 
         return ApplicationLayer::responseSuccess("/basts/{$latestBast->id}", 'Data Bast berhasil di tambahkan');
+    }
+    
+    /**
+     * Action create autosave
+     *
+     * @param BastCreateAutosaveRequest $request
+     * @return JsonResponse
+     */
+    public function autosave(BastCreateAutosaveRequest $request): JsonResponse
+    {
+        $latestBast = $this->bastCrudApplication->createOrUpdateAutosave($request, true);
+
+        return ApplicationLayer::responseJsonSuccess((new BastDetailResource($latestBast))->toArray($request));
     }
 
     /**

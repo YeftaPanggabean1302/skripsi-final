@@ -9,7 +9,12 @@ import { EndpointRoute, Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
 import { docFileType, useLoading } from "@/Modules/Common";
 import { setServerError, useServerError } from "@/Utils/error";
-import { TDataFPKK, TDataFPKKProposal, TFormFPKK } from "@/Modules/FPKK";
+import {
+    EFPKKStatus,
+    TDataFPKK,
+    TDataFPKKProposal,
+    TFormFPKK,
+} from "@/Modules/FPKK";
 import { createYupSync } from "@/Utils/utils";
 import { EProposalStatus } from "@/Modules/Proposals";
 import { TDataUser } from "@/Modules/User";
@@ -158,7 +163,7 @@ const EditPage = (props: IFPKKEditProps) => {
                         style={{ width: "100%" }}
                         initialValues={{
                             ...data.data,
-                            attachment: data.data.attachment.upload_file,
+                            attachment: data.data?.attachment?.upload_file,
                             implementation_end_date:
                                 data.data.implementation_end_date &&
                                 moment(
@@ -295,24 +300,41 @@ const EditPage = (props: IFPKKEditProps) => {
 
                             <Form.Item
                                 rules={[yupSync("attachment")]}
-                                label="Lampiran FPKK"
+                                label={`${
+                                    data.data?.status === EFPKKStatus.Done
+                                        ? "Final "
+                                        : ""
+                                }Lampiran FPKK`}
                                 name="attachment"
                             >
                                 <UploadTemplateInput
                                     placeholder="Tambah File"
-                                    accept={docFileType}
-                                    module="fpkk"
+                                    accept={
+                                        data.data?.status === EFPKKStatus.Done
+                                            ? ".pdf"
+                                            : docFileType
+                                    }
+                                    module={
+                                        data.data?.status === EFPKKStatus.Done
+                                            ? "final"
+                                            : "fpkk"
+                                    }
                                     prefix="attachment"
-                                    defaultFileList={[
-                                        {
-                                            name: data.data.attachment
-                                                .upload_file,
-                                            url: data.data.attachment
-                                                .upload_file_url,
-                                            uid: data.data.attachment
-                                                .upload_file,
-                                        },
-                                    ]}
+                                    {...(data.data?.attachment?.upload_file && {
+                                        defaultFileList: [
+                                            {
+                                                name: data.data?.attachment
+                                                    ?.upload_file,
+                                                url: data.data?.attachment
+                                                    ?.upload_file_url,
+                                                preview:
+                                                    data.data?.attachment
+                                                        ?.upload_file_url,
+                                                uid: data.data?.attachment
+                                                    ?.upload_file,
+                                            },
+                                        ],
+                                    })}
                                     templateUrl={props.fpkkAttachmentTemplate}
                                 />
                             </Form.Item>

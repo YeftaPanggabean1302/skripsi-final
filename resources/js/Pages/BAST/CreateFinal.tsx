@@ -5,11 +5,13 @@ import UploadTemplateInput from "@/Components/Form/Inputs/UploadTemplateInput";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
 import { EBastStatus, TFormBastFinal } from "@/Modules/BAST";
-import { docFileType, useLoading } from "@/Modules/Common";
+import { useLoading } from "@/Modules/Common";
 import { setServerError, useServerError } from "@/Utils/error";
 import { createYupSync } from "@/Utils/utils";
 import { Inertia } from "@inertiajs/inertia";
 import { Button, Form, Input, Row, Select, Space, notification } from "antd";
+import Axios from "axios";
+import NProgress from "nprogress";
 import React from "react";
 import * as yup from "yup";
 
@@ -31,6 +33,7 @@ const yupSync = createYupSync(schema);
 
 const CreateFinal = (props) => {
     const { isLoading, setIsLoading } = useLoading();
+
     const [form] = Form.useForm();
 
     const watchProposalId = Form.useWatch("proposal_id", form);
@@ -66,26 +69,42 @@ const CreateFinal = (props) => {
         );
     });
 
-    const handleDraft = async () => {
-        await form.validateFields();
+    const handleDraft = async (isAutosave = false) => {
+        if (!isAutosave) {
+            await form.validateFields();
 
-        setIsLoading(true);
-        const data = form.getFieldsValue();
-        data.attachment = data.upload_file;
-        data.status = EBastStatus.Draft;
+            setIsLoading(true);
+            const data = form.getFieldsValue();
+            data.attachment = data.upload_file;
+            data.status = EBastStatus.Draft;
 
-        Inertia.post(EndpointRoute.CreateBAST, data, {
-            onFinish: () => {
-                setIsLoading(false);
-            },
-            onError: (err) => {
-                setIsLoading(false);
-                notification["error"]({
-                    message: "Error",
-                    description: err.message,
+            Inertia.post(EndpointRoute.CreateBAST, data, {
+                onFinish: () => {
+                    setIsLoading(false);
+                },
+            });
+        } else {
+            NProgress.start();
+
+            const data = form.getFieldsValue();
+            data.attachment = data.upload_file;
+            data.status = EBastStatus.Draft;
+
+            await Axios.post(EndpointRoute.CreateAutosaveBAST, data)
+                .then((res) => {
+                    NProgress.done();
+                    Inertia.replace(
+                        `${Route.CreateBASTAutosave}/${res.data.data.id}`,
+                    );
+                })
+                .catch((err) => {
+                    NProgress.done();
+                    notification["error"]({
+                        message: "Error",
+                        description: err.message,
+                    });
                 });
-            },
-        });
+        }
     };
 
     const proposalOptions = React.useMemo(() => {
@@ -127,7 +146,10 @@ const CreateFinal = (props) => {
                                 label="No"
                                 rules={[yupSync("bast_number")]}
                             >
-                                <Input placeholder="Nomor, Contoh: 12/SMI/TJSL/2022" />
+                                <Input
+                                    placeholder="Nomor, Contoh: 12/SMI/TJSL/2022"
+                                    onBlur={() => handleDraft(true)}
+                                />
                             </Form.Item>
                             <Form.Item
                                 name="proposal_id"
@@ -138,6 +160,7 @@ const CreateFinal = (props) => {
                                     options={proposalOptions}
                                     optionFilterProp="children"
                                     placeholder="Nomor / Judul Proposal"
+                                    onChange={() => handleDraft(true)}
                                 />
                             </Form.Item>
                             <Form.Item
@@ -168,9 +191,10 @@ const CreateFinal = (props) => {
                                 <UploadTemplateInput
                                     placeholder="Upload File"
                                     module="bast"
-                                    prefix="attachment"
-                                    accept={docFileType}
+                                    prefix="final"
+                                    accept=".pdf"
                                     templateUrl={props.download_bast_template}
+                                    onChange={() => handleDraft(true)}
                                 />
                             </Form.Item>
 
@@ -185,6 +209,7 @@ const CreateFinal = (props) => {
                                     placeholder="Upload File"
                                     fileVersion={1}
                                     noStyle
+                                    onChange={() => handleDraft(true)}
                                 />
                             </Form.Item>
 
@@ -199,6 +224,7 @@ const CreateFinal = (props) => {
                                     placeholder="Upload File"
                                     fileVersion={1}
                                     noStyle
+                                    onChange={() => handleDraft(true)}
                                 />
                             </Form.Item>
 
@@ -213,6 +239,7 @@ const CreateFinal = (props) => {
                                     placeholder="Upload File"
                                     fileVersion={1}
                                     noStyle
+                                    onChange={() => handleDraft(true)}
                                 />
                             </Form.Item>
 
@@ -227,6 +254,7 @@ const CreateFinal = (props) => {
                                     placeholder="Upload File"
                                     fileVersion={1}
                                     noStyle
+                                    onChange={() => handleDraft(true)}
                                 />
                             </Form.Item>
 
@@ -235,7 +263,7 @@ const CreateFinal = (props) => {
                                     <Button
                                         type="ghost"
                                         loading={isLoading}
-                                        onClick={handleDraft}
+                                        onClick={() => handleDraft(false)}
                                     >
                                         Draft
                                     </Button>

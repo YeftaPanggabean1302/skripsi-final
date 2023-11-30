@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useMemo } from "react";
 import { Button, Row, Form, Space, Input, Select, Anchor } from "antd";
 import { Inertia } from "@inertiajs/inertia";
 import { docFileType, useLoading } from "@/Modules/Common";
@@ -13,14 +13,15 @@ import {
     TDataLegalReviewDetail,
     TFormLegalReview,
 } from "@/Modules/LegalReview";
-import { createYupSync } from "@/Utils/utils";
+import { checkPermission, createYupSync } from "@/Utils/utils";
 import { TDataUser } from "@/Modules/User";
 import { useFetch } from "@/Utils/hooks";
 import Axios, { AxiosResponse } from "axios";
 import MainContent from "@/Components/Container/MainContent";
 import ZenContainer from "@/Components/Container/ZenContainer";
+import { Permission } from "@/Enums/Permission";
 
-interface IEditLegalReviewProps {
+interface TEditLegalReviewProps {
     data: TDataLegalReviewDetail;
     select_option_legal_review_submissions: SelectOption[];
     user: {
@@ -58,9 +59,10 @@ const schema: yup.SchemaOf<TFormLegalReview> = yup.object().shape({
 
 const yupSync = createYupSync(schema);
 
-const Edit = (props: IEditLegalReviewProps) => {
+const Edit = (props: TEditLegalReviewProps) => {
     const { isLoading, setIsLoading } = useLoading();
     const [form] = Form.useForm();
+    const { permissions } = props.user.info.role;
 
     const watchLegalReviewSubmissionId = Form.useWatch(
         "legal_review_submission_id",
@@ -128,6 +130,16 @@ const Edit = (props: IEditLegalReviewProps) => {
         );
     };
 
+    const hasPermissionLastStatusEdit = useMemo(
+        () =>
+            props.data.status === ELegalReviewStatus.PROCESS_UPDATE_PKS &&
+            checkPermission(
+                permissions,
+                Permission.editLegalReviewSetelahLegalReviewSelesai,
+            ),
+        [props.data.status, permissions, props.user.info.role.id],
+    );
+
     return (
         <>
             <Main title="Edit Legal Review">
@@ -165,42 +177,51 @@ const Edit = (props: IEditLegalReviewProps) => {
                             >
                                 <Input />
                             </Form.Item>
-                            <Form.Item
-                                name="legal_review_submission_id"
-                                label="No Memo DSP "
-                                rules={[yupSync("legal_review_submission_id")]}
-                            >
-                                <Select
-                                    onChange={() =>
-                                        form.setFields([
-                                            {
-                                                name: "pks_id",
-                                                value: undefined,
-                                            },
-                                        ])
-                                    }
-                                    options={
-                                        props.select_option_legal_review_submissions
-                                    }
-                                    disabled={
-                                        props.data.status ===
-                                        ELegalReviewStatus.PROCESS_UPDATE_PKS
-                                    }
-                                />
-                            </Form.Item>
-                            <Form.Item
-                                name="pks_id"
-                                label="Nomor / Judul Proposal"
-                                rules={[yupSync("pks_id")]}
-                            >
-                                <Select
-                                    options={draftPksData?.data.data}
-                                    disabled={
-                                        props.data.status ===
-                                        ELegalReviewStatus.PROCESS_UPDATE_PKS
-                                    }
-                                />
-                            </Form.Item>
+
+                            {!hasPermissionLastStatusEdit && (
+                                <>
+                                    <Form.Item
+                                        name="legal_review_submission_id"
+                                        label="No Memo DSP "
+                                        rules={[
+                                            yupSync(
+                                                "legal_review_submission_id",
+                                            ),
+                                        ]}
+                                    >
+                                        <Select
+                                            onChange={() =>
+                                                form.setFields([
+                                                    {
+                                                        name: "pks_id",
+                                                        value: undefined,
+                                                    },
+                                                ])
+                                            }
+                                            options={
+                                                props.select_option_legal_review_submissions
+                                            }
+                                            disabled={
+                                                props.data.status ===
+                                                ELegalReviewStatus.PROCESS_UPDATE_PKS
+                                            }
+                                        />
+                                    </Form.Item>
+                                    <Form.Item
+                                        name="pks_id"
+                                        label="Nomor / Judul Proposal"
+                                        rules={[yupSync("pks_id")]}
+                                    >
+                                        <Select
+                                            options={draftPksData?.data.data}
+                                            disabled={
+                                                props.data.status ===
+                                                ELegalReviewStatus.PROCESS_UPDATE_PKS
+                                            }
+                                        />
+                                    </Form.Item>
+                                </>
+                            )}
                             <Form.Item
                                 name="description"
                                 label="Perihal"
@@ -235,17 +256,22 @@ const Edit = (props: IEditLegalReviewProps) => {
                                     module="legal-review"
                                     prefix="attachment"
                                     placeholder="Tambah File"
-                                    defaultFileList={[
-                                        {
-                                            name: props.data
-                                                .attachment_sheets[0]
-                                                .upload_file,
-                                            url: props.data.attachment_sheets[0]
-                                                .upload_file_url,
-                                            uid: props.data.attachment_sheets[0]
-                                                .upload_file,
-                                        },
-                                    ]}
+                                    {...(props.data.attachment_sheets[0]
+                                        ?.upload_file && {
+                                        defaultFileList: [
+                                            {
+                                                name: props.data
+                                                    .attachment_sheets[0]
+                                                    ?.upload_file,
+                                                url: props.data
+                                                    .attachment_sheets[0]
+                                                    ?.upload_file_url,
+                                                uid: props.data
+                                                    .attachment_sheets[0]
+                                                    ?.upload_file,
+                                            },
+                                        ],
+                                    })}
                                     templateUrl={
                                         props.download_template_legal_review
                                     }

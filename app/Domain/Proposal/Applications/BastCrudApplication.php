@@ -17,6 +17,7 @@ use App\Domain\Transaction\Models\Pks;
 use App\Http\Requests\Proposal\Bast\BastCreateRequest;
 use App\Http\Requests\Proposal\Bast\BastUpdateRequest;
 use App\Http\Requests\Proposal\Bast\BastApprovalRequest;
+use App\Http\Requests\Proposal\Bast\BastCreateAutosaveRequest;
 use App\Http\Requests\Proposal\Bast\BastFinalUploadRequest;
 
 class BastCrudApplication
@@ -44,6 +45,49 @@ class BastCrudApplication
             'account' => $request->accountBook,
             'invoice' => $request->invoice,
         ];
+
+        if ($skipApproval) {
+            return $this->bastService->createWithSkipApproval($attributes, $attachments);
+        }
+
+        return $this->bastService->createWithAttachment(
+            $attributes,
+            ['upload_file' => $request->attachment]
+        );
+    }
+
+    public function createOrUpdateAutosave(BastCreateAutosaveRequest $request, bool $skipApproval = false): Bast 
+    {
+        $attributes = $request->only('bast_number', 'company_name', 'secondary_party', 'status', 'proposal_id');
+        $attachments = [
+            'upload_file' => $request->attachment,
+            'rab' => $request->rab,
+            'receipt' => $request->receipt,
+            'account' => $request->accountBook,
+            'invoice' => $request->invoice,
+        ];
+
+        $id = $request->id;
+
+        if (!empty($id)) {
+            if ($skipApproval) {
+                // FIXME: make sure is not returned
+                $this->bastService->updateWithSkipApproval(
+                    $this->find($id),
+                    $attributes,
+                    $attachments
+                );
+            }
+    
+            $this->bastService->updateWithAttachment(
+                $this->find($id),
+                $attributes,
+                ['upload_file' => $request->attachment],
+                $request->status
+            );
+
+            return $this->find($request->id);
+        } 
 
         if ($skipApproval) {
             return $this->bastService->createWithSkipApproval($attributes, $attachments);
@@ -167,13 +211,15 @@ class BastCrudApplication
      * @return void
      * @throws \Throwable
      */
-    public function delete(int $id, int $proposalId): void
+    public function delete(int $id, int $proposalId = null): void
     {
-        updateProposalSelectability(
-            ['is_proposal_selectable' => true],
-            Fpkk::class,
-            $proposalId
-        );
+        if($proposalId) {
+            updateProposalSelectability(
+                ['is_proposal_selectable' => true],
+                Fpkk::class,
+                $proposalId
+            );
+        }
 
         $this->bastService->delete($id);
     }

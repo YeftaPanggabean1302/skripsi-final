@@ -30,7 +30,7 @@ const schema: yup.SchemaOf<TFormBast> = yup.object().shape({
 
 const yupSync = createYupSync(schema);
 
-type EditBastProps = {
+type TEditBastProps = {
     data: {
         data: TDataBAST;
     };
@@ -39,7 +39,7 @@ type EditBastProps = {
     id: string;
 };
 
-const Edit = (props: EditBastProps) => {
+const Edit = (props: TEditBastProps) => {
     const {
         data: { data: bast },
     } = props;
@@ -192,17 +192,21 @@ const Edit = (props: EditBastProps) => {
                                     prefix="attachment"
                                     accept={docFileType}
                                     templateUrl={props.download_bast_template}
-                                    defaultFileList={[
-                                        {
-                                            uid: bast?.id.toString(),
-                                            name: bast?.attachment?.upload_file,
-                                            fileName:
-                                                bast?.attachment?.upload_file,
-                                            status: "done",
-                                            url: bast?.attachment
-                                                ?.upload_file_url,
-                                        },
-                                    ]}
+                                    {...(bast.attachment.upload_file && {
+                                        defaultFileList: [
+                                            {
+                                                uid: bast?.id.toString(),
+                                                name: bast?.attachment
+                                                    ?.upload_file,
+                                                fileName:
+                                                    bast?.attachment
+                                                        ?.upload_file,
+                                                status: "done",
+                                                url: bast?.attachment
+                                                    ?.upload_file_url,
+                                            },
+                                        ],
+                                    })}
                                 />
                             </Form.Item>
 

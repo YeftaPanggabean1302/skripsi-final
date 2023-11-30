@@ -56,14 +56,14 @@ const schema: yup.SchemaOf<TCreateDraftPKS> = yup.object().shape({
 
 const yupSync = createYupSync(schema);
 
-interface IEditPKS {
+interface TEditPKS {
     data: TDataDetailDraftPKS;
     list_beneficiary_documents: IPaginateResponse<DraftPKSProposal>;
     beneficiary_company_name?: string;
     download_template_pks?: string;
 }
 
-const EditPKS = (props: IEditPKS): JSX.Element => {
+const EditPKS = (props: TEditPKS): JSX.Element => {
     const { isLoading, setIsLoading } = useLoading();
     const queryParams = new URLSearchParams(window.location.search);
 
@@ -379,51 +379,125 @@ const EditPKS = (props: IEditPKS): JSX.Element => {
                                         </Form.Item>
                                         <Form.Item
                                             name="upload_file"
-                                            label="Lampiran PKS"
+                                            label={`${
+                                                props.data.status ===
+                                                PKSStatus.ApprovedPKS
+                                                    ? "Final "
+                                                    : ""
+                                            }Lampiran PKS`}
                                             rules={[yupSync("upload_file")]}
                                         >
                                             <UploadTemplateInput
-                                                accept={docFileType}
+                                                accept={
+                                                    props.data.status ===
+                                                    PKSStatus.ApprovedPKS
+                                                        ? ".pdf"
+                                                        : docFileType
+                                                }
                                                 module="pks"
-                                                prefix="attachment"
+                                                prefix={
+                                                    props.data.status ===
+                                                    PKSStatus.ApprovedPKS
+                                                        ? "final"
+                                                        : "attachment"
+                                                }
                                                 error=""
                                                 label=""
                                                 placeholder="Tambah File"
-                                                defaultFileList={[
-                                                    {
-                                                        uid: props.data.id.toFixed(),
-                                                        name:
-                                                            props.data
-                                                                .attachment_sheets
-                                                                ?.length &&
-                                                            props.data
-                                                                .attachment_sheets[
-                                                                props.data
-                                                                    .attachment_sheets
-                                                                    ?.length - 1
-                                                            ]?.upload_file,
-                                                        preview:
-                                                            props.data
-                                                                .attachment_sheets
-                                                                ?.length &&
-                                                            props.data
-                                                                .attachment_sheets[
-                                                                props.data
-                                                                    .attachment_sheets
-                                                                    ?.length - 1
-                                                            ]?.upload_file_url,
-                                                        url:
-                                                            props.data
-                                                                .attachment_sheets
-                                                                ?.length &&
-                                                            props.data
-                                                                .attachment_sheets[
-                                                                props.data
-                                                                    .attachment_sheets
-                                                                    ?.length - 1
-                                                            ]?.upload_file_url,
-                                                    },
-                                                ]}
+                                                {...(props.data.status ===
+                                                PKSStatus.ApprovedPKS
+                                                    ? {
+                                                          defaultFileList: [
+                                                              {
+                                                                  uid: props.data.id.toFixed(),
+                                                                  name:
+                                                                      props.data
+                                                                          .attachment_finals
+                                                                          ?.length &&
+                                                                      props.data
+                                                                          .attachment_finals[
+                                                                          props
+                                                                              .data
+                                                                              .attachment_finals
+                                                                              ?.length -
+                                                                              1
+                                                                      ]
+                                                                          ?.upload_file,
+                                                                  preview:
+                                                                      props.data
+                                                                          .attachment_finals
+                                                                          ?.length &&
+                                                                      props.data
+                                                                          .attachment_finals[
+                                                                          props
+                                                                              .data
+                                                                              .attachment_finals
+                                                                              ?.length -
+                                                                              1
+                                                                      ]
+                                                                          ?.upload_file_url,
+                                                                  url:
+                                                                      props.data
+                                                                          .attachment_finals
+                                                                          ?.length &&
+                                                                      props.data
+                                                                          .attachment_finals[
+                                                                          props
+                                                                              .data
+                                                                              .attachment_finals
+                                                                              ?.length -
+                                                                              1
+                                                                      ]
+                                                                          ?.upload_file_url,
+                                                              },
+                                                          ],
+                                                      }
+                                                    : {
+                                                          defaultFileList: [
+                                                              {
+                                                                  uid: props.data.id.toFixed(),
+                                                                  name:
+                                                                      props.data
+                                                                          .attachment_sheets
+                                                                          ?.length &&
+                                                                      props.data
+                                                                          .attachment_sheets[
+                                                                          props
+                                                                              .data
+                                                                              .attachment_sheets
+                                                                              ?.length -
+                                                                              1
+                                                                      ]
+                                                                          ?.upload_file,
+                                                                  preview:
+                                                                      props.data
+                                                                          .attachment_sheets
+                                                                          ?.length &&
+                                                                      props.data
+                                                                          .attachment_sheets[
+                                                                          props
+                                                                              .data
+                                                                              .attachment_sheets
+                                                                              ?.length -
+                                                                              1
+                                                                      ]
+                                                                          ?.upload_file_url,
+                                                                  url:
+                                                                      props.data
+                                                                          .attachment_sheets
+                                                                          ?.length &&
+                                                                      props.data
+                                                                          .attachment_sheets[
+                                                                          props
+                                                                              .data
+                                                                              .attachment_sheets
+                                                                              ?.length -
+                                                                              1
+                                                                      ]
+                                                                          ?.upload_file_url,
+                                                              },
+                                                          ],
+                                                      })}
                                                 templateUrl={
                                                     props.download_template_pks
                                                 }

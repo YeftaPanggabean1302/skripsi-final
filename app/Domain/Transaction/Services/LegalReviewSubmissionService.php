@@ -61,8 +61,13 @@ class LegalReviewSubmissionService extends BaseService
                 activityLogCustom($instance->status === LegalReviewSubmissionStatus::DRAFT, $instance, 'Data pengajuan telah dibuat dengan status draft');
                 activityLogCustom($instance->status === LegalReviewSubmissionStatus::APPROVAL_LEGAL_REVIEW_REQUEST, $instance, 'Data pengajuan telah dibuat dengan status pengajuan persetujuan');
 
-                $instance->legalReviewSubmissionPksUser()->sync($attrPivotIds);
-                $instance->attachmentSheets()->create($attrAttachment);
+                if(!empty($attrPivotIds)) {
+                    $instance->legalReviewSubmissionPksUser()->sync($attrPivotIds);
+                }
+
+                if (!empty($attrAttachment['upload_file'])) {
+                    $instance->attachmentSheets()->create($attrAttachment);
+                }
 
                 if ($instance->status === LegalReviewSubmissionStatus::APPROVAL_LEGAL_REVIEW_REQUEST) {
                     $this->updateOrCreateApproval($instance);
@@ -119,8 +124,15 @@ class LegalReviewSubmissionService extends BaseService
                         $this->createPhases($instance);
                     }
 
-                    if ($phase = $instance->phases()->notApproved()->first()) {
-                        event(new ApprovalEvent($instance, $phase->role->name, TriggerModuleName::APPROVAL));
+                    if ($instance->status === LegalReviewSubmissionStatus::APPROVAL_LEGAL_REVIEW_REQUEST) {
+                        $this->updateOrCreateApproval($instance);
+                        if ($instance->phases()->count() < 1) {
+                            $this->createPhases($instance);
+                        }
+
+                        if ($phase = $instance->phases()->notApproved()->first()) {
+                            event(new ApprovalEvent($instance, $phase->role->name, TriggerModuleName::APPROVAL));
+                        }
                     }
                 }
             });

@@ -18,6 +18,7 @@ import {
     Row,
     Space,
     Typography,
+    notification,
 } from "antd";
 import React from "react";
 import * as yup from "yup";
@@ -28,6 +29,8 @@ import { createYupSync } from "@/Utils/utils";
 import MainContent from "@/Components/Container/MainContent";
 import GhostContainer from "@/Components/Container/GhostContainer";
 import BorderedContainer from "@/Components/Container/BorderedContainer";
+import Axios from "axios";
+import NProgress from "nprogress";
 
 const schema: yup.SchemaOf<TDataFormMemo> = yup.object().shape({
     memo_number: yup.string().required("Field nomor wajib diisi"),
@@ -70,6 +73,7 @@ const Create = (props: TDistributionMemoCreateProps) => {
         page: queryParams.get("page") || "1",
         per_page: queryParams.get("per_page") || "10",
     });
+    const [idMemo, setIdMemo] = React.useState<number | null>(null);
 
     useDidUpdateEffect(() => {
         Inertia.visit(window.location.pathname, {
@@ -101,23 +105,53 @@ const Create = (props: TDistributionMemoCreateProps) => {
         });
     };
 
-    const onDraft = async () => {
-        await form.validateFields();
+    const onDraft = async (isAutoSave = false) => {
+        if (!isAutoSave) {
+            await form.validateFields();
 
-        setIsDraftLoading(true);
+            setIsDraftLoading(true);
 
-        const data = form.getFieldsValue();
+            const data = form.getFieldsValue();
 
-        const updatedData = {
-            ...data,
-            status: MemoStatus.DraftMemo,
-        };
+            const updatedData = {
+                ...data,
+                status: MemoStatus.DraftMemo,
+            };
 
-        Inertia.post(`${EndpointRoute.CreateDistributionMemo}`, updatedData, {
-            onFinish: () => {
-                setIsDraftLoading(false);
-            },
-        });
+            Inertia.post(
+                `${EndpointRoute.CreateDistributionMemo}`,
+                updatedData,
+                {
+                    onFinish: () => {
+                        setIsDraftLoading(false);
+                    },
+                },
+            );
+        } else {
+            NProgress.start();
+            const data = form.getFieldsValue();
+            const updatedData = {
+                ...data,
+                status: MemoStatus.DraftMemo,
+            };
+            await Axios.post(
+                EndpointRoute.CreateAutosaveDistributionMemo,
+                updatedData,
+            )
+                .then((res) => {
+                    NProgress.done();
+                    Inertia.replace(
+                        `${Route.CreateDistributionMemoAutosave}/${res.data.data.id}`,
+                    );
+                })
+                .catch((err) => {
+                    NProgress.done();
+                    notification["error"]({
+                        message: "Error",
+                        description: err.message,
+                    });
+                });
+        }
     };
 
     const onSearch = (text: string) => {
@@ -154,7 +188,7 @@ const Create = (props: TDistributionMemoCreateProps) => {
                                     <Button
                                         loading={isDraftLoading}
                                         type="dashed"
-                                        onClick={onDraft}
+                                        onClick={() => onDraft(false)}
                                         size="large"
                                     >
                                         Draft
@@ -186,7 +220,10 @@ const Create = (props: TDistributionMemoCreateProps) => {
                                                 name="memo_number"
                                                 label="Nomor"
                                             >
-                                                <Input placeholder="Nomor" />
+                                                <Input
+                                                    placeholder="Nomor"
+                                                    onBlur={() => onDraft(true)}
+                                                />
                                             </Form.Item>
                                         </Col>
                                         <Col span={24} lg={8}>
@@ -195,7 +232,10 @@ const Create = (props: TDistributionMemoCreateProps) => {
                                                 name="batch"
                                                 label="Tahapan"
                                             >
-                                                <Input placeholder="Tahapan" />
+                                                <Input
+                                                    placeholder="Tahapan"
+                                                    onBlur={() => onDraft(true)}
+                                                />
                                             </Form.Item>
                                         </Col>
                                         <Col span={24} lg={8}>
@@ -207,6 +247,7 @@ const Create = (props: TDistributionMemoCreateProps) => {
                                                 <InputNumber
                                                     placeholder="Tahun"
                                                     style={{ width: "100%" }}
+                                                    onBlur={() => onDraft(true)}
                                                 />
                                             </Form.Item>
                                         </Col>
@@ -221,6 +262,7 @@ const Create = (props: TDistributionMemoCreateProps) => {
                                                 <Input.TextArea
                                                     rows={3}
                                                     placeholder="Perihal"
+                                                    onBlur={() => onDraft(true)}
                                                 />
                                             </Form.Item>
                                         </Col>
@@ -273,6 +315,9 @@ const Create = (props: TDistributionMemoCreateProps) => {
                                                             templateUrl={
                                                                 props?.templateForm
                                                             }
+                                                            onChange={() =>
+                                                                onDraft(true)
+                                                            }
                                                         />
                                                     </Form.Item>
                                                 </Col>
@@ -315,6 +360,7 @@ const Create = (props: TDistributionMemoCreateProps) => {
                                                 proposalMemo={
                                                     props?.proposalMemo
                                                 }
+                                                onChange={() => onDraft(true)}
                                             />
                                         </Form.Item>
                                     </BorderedContainer>

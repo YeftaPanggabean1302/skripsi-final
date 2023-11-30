@@ -31,28 +31,32 @@ class FpkkDetailResource extends JsonResource
         $endDate = null;
 
         try {
-            $startDate = Carbon::createFromFormat('M d Y H:i:s:A', $this->implementation_start_date);
-            $endDate = Carbon::createFromFormat('M d Y H:i:s:A', $this->implementation_end_date);
+            $startDate = $this->implementation_start_date ? Carbon::createFromFormat('M d Y H:i:s:A', $this->implementation_start_date) : null;
+            $endDate = $this->implementation_end_date ? Carbon::createFromFormat('M d Y H:i:s:A', $this->implementation_end_date) : null;
         } catch(Exception) {
             $startDate = $this->implementation_start_date;
             $endDate = $this->implementation_end_date;
         }
 
-        $assessment = Assessment::where('proposal_id', $this->proposal_id)->first();
-        $distributionMemo = DistributionMemo::whereHas('proposalMemo', function ($query) {
-            return $query->where('proposal_id', $this->proposal_id);
-        })->first();
+        $assessment = null;
+        $distributionMemo = null;
+        if($this->proposal_id) {
+            $assessment = Assessment::where('proposal_id', $this->proposal_id)->first();
+            $distributionMemo = DistributionMemo::whereHas('proposalMemo', function ($query) {
+                return $query->where('proposal_id', $this->proposal_id);
+            })->first();
+        }
 
         return [
             'id' => $this->id,
             'fpkk_number' => $this->fpkk_number,
             'allocated_budget' => $this->allocated_budget,
-            'proposal_name' => $this->proposal->proposal_number .' - '. $this->proposal->title,
-            'proposal_id' => $this->proposal->id,
-            'assessment_attachment' => attachmentResource($assessment
+            'proposal_name' => $this->proposal ? $this->proposal->proposal_number .' - '. $this->proposal->title : null,
+            'proposal_id' => $this->proposal ? $this->proposal->id : null,
+            'assessment_attachment' => $assessment ? attachmentResource($assessment
                 ->attachments()
                 ->latest()
-                ->value('upload_file')),
+                ->value('upload_file')) : null,
             'memo_attachment' => $distributionMemo ? attachmentResource($distributionMemo
                 ->attachments()
                 ->latest()

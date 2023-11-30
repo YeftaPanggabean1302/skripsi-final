@@ -8,6 +8,7 @@ import {
     Col,
     TableColumnsType,
     TablePaginationConfig,
+    notification,
 } from "antd";
 import { Inertia } from "@inertiajs/inertia";
 import { docFileType, IPaginateResponse, useLoading } from "@/Modules/Common";
@@ -17,13 +18,18 @@ import { EndpointRoute, Route } from "@/Enums/Route";
 import SelectTable from "@/Components/Form/Inputs/SelectTable";
 import UploadTemplateInput from "@/Components/Form/Inputs/UploadTemplateInput";
 import * as yup from "yup";
-import { TFormLegalReviewSubmission } from "@/Modules/LegalReviewSubmission";
+import {
+    TFormLegalReviewSubmission,
+    TLegalReviewSubmissionTable,
+} from "@/Modules/LegalReviewSubmission";
 import { createYupSync, toCurrency } from "@/Utils/utils";
 import { useDidUpdateEffect } from "@/Utils/hooks";
 import { TDataDraftPKS } from "@/Modules/DraftPKS";
 import MainContent from "@/Components/Container/MainContent";
 import GhostContainer from "@/Components/Container/GhostContainer";
 import BorderedContainer from "@/Components/Container/BorderedContainer";
+import Axios from "axios";
+import NProgress from "nprogress";
 
 const schema: yup.SchemaOf<TFormLegalReviewSubmission> = yup.object().shape({
     submission_number: yup
@@ -36,13 +42,13 @@ const schema: yup.SchemaOf<TFormLegalReviewSubmission> = yup.object().shape({
 
 const yupSync = createYupSync(schema);
 
-interface ICreateLegalReviewSubmissionsProps {
+interface TCreateLegalReviewSubmissionsProps {
     list_draft_pks: IPaginateResponse<TDataDraftPKS>;
     download_template_legal_review_submission: string | null;
 }
 
 const CreateLegalReviewSubmissions = (
-    props: ICreateLegalReviewSubmissionsProps,
+    props: TCreateLegalReviewSubmissionsProps,
 ) => {
     const { isLoading, setIsLoading } = useLoading();
     const queryParams = new URLSearchParams(window.location.search);
@@ -58,6 +64,7 @@ const CreateLegalReviewSubmissions = (
             page: pagination.current?.toString() || "1",
             per_page: pagination.pageSize?.toString() || "10",
         });
+        handleDraft(true);
     };
 
     useDidUpdateEffect(() => {
@@ -69,48 +76,49 @@ const CreateLegalReviewSubmissions = (
         });
     }, [filters]);
 
-    const columns: TableColumnsType<any> = React.useMemo(
-        () => [
-            {
-                title: "Nomor Draft PKS",
-                key: "pks_number",
-                dataIndex: "pks_number",
-                sorter: true,
-            },
-            {
-                title: "Judul Proposal",
-                key: "proposal_title",
-                dataIndex: "proposal_title",
-                sorter: true,
-            },
-            {
-                title: "Sektor",
-                key: "proposal_sector_name",
-                dataIndex: "proposal_sector_name",
-                sorter: true,
-            },
-            {
-                title: "Jumlah (Rp)",
-                key: "proposal_approved_budget",
-                dataIndex: "proposal_approved_budget",
-                render: (value) => toCurrency(value),
-                sorter: true,
-            },
-            {
-                title: "Penerima Bantuan",
-                key: "beneficiary_company_name",
-                dataIndex: "beneficiary_company_name",
-                sorter: true,
-            },
-            {
-                title: "Wilayah (Kota)",
-                key: "proposal_location_city",
-                dataIndex: "proposal_location_city",
-                sorter: true,
-            },
-        ],
-        [],
-    );
+    const columns: TableColumnsType<TLegalReviewSubmissionTable> =
+        React.useMemo(
+            () => [
+                {
+                    title: "Nomor Draft PKS",
+                    key: "pks_number",
+                    dataIndex: "pks_number",
+                    sorter: true,
+                },
+                {
+                    title: "Judul Proposal",
+                    key: "proposal_title",
+                    dataIndex: "proposal_title",
+                    sorter: true,
+                },
+                {
+                    title: "Sektor",
+                    key: "proposal_sector_name",
+                    dataIndex: "proposal_sector_name",
+                    sorter: true,
+                },
+                {
+                    title: "Jumlah (Rp)",
+                    key: "proposal_approved_budget",
+                    dataIndex: "proposal_approved_budget",
+                    render: (value) => toCurrency(value),
+                    sorter: true,
+                },
+                {
+                    title: "Penerima Bantuan",
+                    key: "beneficiary_company_name",
+                    dataIndex: "beneficiary_company_name",
+                    sorter: true,
+                },
+                {
+                    title: "Wilayah (Kota)",
+                    key: "proposal_location_city",
+                    dataIndex: "proposal_location_city",
+                    sorter: true,
+                },
+            ],
+            [],
+        );
 
     const onSubmit = (data) => {
         setIsLoading(true);
@@ -126,20 +134,43 @@ const CreateLegalReviewSubmissions = (
         setServerError(error, () => null);
     });
 
-    const handleDraft = async () => {
-        await form.validateFields();
+    const handleDraft = async (isAutoSave = false) => {
+        if (!isAutoSave) {
+            await form.validateFields();
 
-        setIsLoading(true);
-        const data = form.getFieldsValue();
-        Inertia.post(
-            EndpointRoute.LegalReviewSubmissionCreate,
-            { ...data, is_draft: true },
-            {
-                onFinish: () => {
-                    setIsLoading(false);
+            setIsLoading(true);
+            const data = form.getFieldsValue();
+            Inertia.post(
+                EndpointRoute.LegalReviewSubmissionCreate,
+                { ...data, is_draft: true },
+                {
+                    onFinish: () => {
+                        setIsLoading(false);
+                    },
                 },
-            },
-        );
+            );
+        } else {
+            NProgress.start();
+            const data = form.getFieldsValue();
+
+            await Axios.post(
+                EndpointRoute.LegalReviewSubmissionCreateAutosave,
+                { ...data, is_draft: true },
+            )
+                .then((res) => {
+                    NProgress.done();
+                    Inertia.replace(
+                        `${Route.LegalReviewSubmissionCreateAutosave}/${res.data.data.id}`,
+                    );
+                })
+                .catch((err) => {
+                    NProgress.done();
+                    notification["error"]({
+                        message: "Error",
+                        description: err.message,
+                    });
+                });
+        }
     };
 
     return (
@@ -167,7 +198,7 @@ const CreateLegalReviewSubmissions = (
                                 <Space direction="horizontal">
                                     <Button
                                         loading={isLoading}
-                                        onClick={handleDraft}
+                                        onClick={() => handleDraft(false)}
                                     >
                                         Draft
                                     </Button>
@@ -201,14 +232,23 @@ const CreateLegalReviewSubmissions = (
                                                     ),
                                                 ]}
                                             >
-                                                <Input />
+                                                <Input
+                                                    onBlur={() =>
+                                                        handleDraft(true)
+                                                    }
+                                                />
                                             </Form.Item>
                                             <Form.Item
                                                 name="description"
                                                 label="Perihal"
                                                 rules={[yupSync("description")]}
                                             >
-                                                <Input.TextArea rows={4} />
+                                                <Input.TextArea
+                                                    rows={4}
+                                                    onBlur={() =>
+                                                        handleDraft(true)
+                                                    }
+                                                />
                                             </Form.Item>
                                             <Form.Item
                                                 name="upload_file"
@@ -226,6 +266,9 @@ const CreateLegalReviewSubmissions = (
                                                     style={{ margin: 0 }}
                                                     templateUrl={
                                                         props.download_template_legal_review_submission
+                                                    }
+                                                    onChange={() =>
+                                                        handleDraft(true)
                                                     }
                                                 />
                                             </Form.Item>

@@ -235,7 +235,7 @@ class SelectOptionController extends Controller
             ->whereHas('legalReviewSubmissionPksUser', function ($query) use ($request) {
                 $query
                     ->with(['legalReviews' => function ($query) {
-                        $query->where('status', LegalReviewStatus::DRAFT);
+                        $query->whereIn('status', [LegalReviewStatus::DRAFT. LegalReviewStatus::PROCESS_UPDATE_PKS]);
                     }])
                     ->when($request->has('is_create') && $request->is_create, fn($query) => $query->doesntHave('legalReviews'))
                     ->where('legal_review_submission_id', $request->legal_review_submission_id)
@@ -267,10 +267,20 @@ class SelectOptionController extends Controller
         $concat = resolveConcat($request->columns ?? 'title');
 
         $query = $this->proposalService->model
+            ->with([
+                'beneficiary.beneficiaryDocument',
+                'fpkk' => fn ($query) => $query
+                    ->where('status', ProposalStatus::DONE)
+                    ->where('allocated_budget', '>', FpkkBudgetThreshold::ONE_HUNDRED_MILLION)
+            ])
             ->has('beneficiary.beneficiaryDocument')
             ->when($keyword, function ($query) use ($keyword, $concat) {
                 return $query->whereRaw("{$concat} like '%{$keyword}%'");
             })
+            ->whereHas('fpkk', fn ($query) => $query
+                ->where('status', ProposalStatus::DONE)
+                ->where('allocated_budget', '>', FpkkBudgetThreshold::ONE_HUNDRED_MILLION)
+            )
             ->when($request->conditional_column && $request->conditional_value, fn($query) => $query->where($request->conditional_column, $request->conditional_value))
             ->where('phase', ProposalStatus::DONE)
             ->take(10)

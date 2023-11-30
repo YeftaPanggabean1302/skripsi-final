@@ -160,17 +160,20 @@ Route::middleware('auth')->group(function () {
 
     Route::group(['prefix' => '/distribution-memos', 'namespace' => 'App\Http\Controllers\Proposal'], function () {
         Route::middleware('permission:' . PermissionConstant::DAFTAR_MEMO_PENYALURAN)->get('/', 'DistributionMemoController@index');
+        Route::middleware('permission:' . PermissionConstant::TAMBAH_MEMO_PENYALURAN)->get('/autosave/{id}', 'DistributionMemoController@createAutosavePage');
         Route::middleware('permission:' . PermissionConstant::TAMBAH_MEMO_PENYALURAN)->get('/create', 'DistributionMemoController@create');
         Route::middleware('permission:' . PermissionConstant::DETAIL_MEMO_PENYALURAN)->get('/{id}', 'DistributionMemoController@show');
         Route::middleware('permission:' . PermissionConstant::EDIT_MEMO_PENYALURAN)->get('/update/{id}', 'DistributionMemoController@edit');
 
         Route::middleware('permission:' . PermissionConstant::TAMBAH_MEMO_PENYALURAN)->post('/create', 'DistributionMemoController@store');
+        Route::middleware('permission:' . PermissionConstant::TAMBAH_MEMO_PENYALURAN)->post('/autosave', 'DistributionMemoController@autosave');
         Route::middleware('permission:' . PermissionConstant::EDIT_MEMO_PENYALURAN)->put('/update/{id}', 'DistributionMemoController@update');
         Route::middleware('permission:' . PermissionConstant::HAPUS_MEMO_PENYALURAN)->delete('/delete/{id}', 'DistributionMemoController@delete');
     });
 
     Route::group(['prefix' => '/basts', 'namespace' => 'App\Http\Controllers\Bast'], function () {
         Route::middleware('permission:' . PermissionConstant::DAFTAR_BAST)->get('/', 'BastController@index');
+        Route::middleware('permission:' . PermissionConstant::TAMBAH_BAST)->get('/autosave/{id}', 'BastController@autosavePage');
         Route::middleware('permission:' . PermissionConstant::TAMBAH_BAST)->get('/create', 'BastController@create');
         Route::middleware('permission:' . PermissionConstant::DETAIL_BAST)->get('/{id}', 'BastController@show');
         Route::middleware('permission:' . PermissionConstant::EDIT_BAST)->get('/update/{id}', 'BastController@edit');
@@ -178,6 +181,7 @@ Route::middleware('auth')->group(function () {
         Route::middleware('permission:' . PermissionConstant::UPLOAD_BAST_FINAL)->get('/final/{id}', 'BastController@final');
 
         Route::middleware('permission:' . PermissionConstant::TAMBAH_BAST)->post('/create', 'BastController@store');
+        Route::middleware('permission:' . PermissionConstant::TAMBAH_BAST)->post('/autosave', 'BastController@autosave');
         Route::middleware('permission:' . PermissionConstant::EDIT_BAST)->put('/update/{id}', 'BastController@update');
         Route::middleware('permission:' . PermissionConstant::HAPUS_BAST)->delete('/delete/{id}', 'BastController@delete');
         Route::middleware('permission:' . PermissionConstant::KEPUTUSAN_BAST)->post('/decision/{id}', 'BastController@approval');
@@ -198,7 +202,7 @@ Route::middleware('auth')->group(function () {
 
     Route::group(['prefix' => '/draft-pks', 'namespace' => 'App\Http\Controllers\Transaction'], function () {
         Route::middleware('permission:' . PermissionConstant::DAFTAR_DRAFT_PKS)->get('/', 'DraftPksController@index');
-        Route::middleware('permission:' . PermissionConstant::TAMBAH_DRAFT_PKS)->get('/create/{id}', 'DraftPksController@createAutosave');
+        Route::middleware('permission:' . PermissionConstant::TAMBAH_DRAFT_PKS)->get('/autosave/{id}', 'DraftPksController@createAutosave');
         Route::middleware('permission:' . PermissionConstant::TAMBAH_DRAFT_PKS)->get('/create', 'DraftPksController@create');
         Route::middleware('permission:' . PermissionConstant::DETAIL_DRAFT_PKS)->get('/{id}', 'DraftPksController@show');
         Route::middleware('permission:' . PermissionConstant::EDIT_DRAFT_PKS)->get('/update/{id}', 'DraftPksController@edit');
@@ -214,6 +218,7 @@ Route::middleware('auth')->group(function () {
 
     Route::group(['prefix' => '/legal-review-submissions', 'namespace' => 'App\Http\Controllers\Transaction'], function () {
         Route::middleware('permission:' . PermissionConstant::DAFTAR_PENGAJUAN_LEGAL_REVIEW)->get('/', 'LegalReviewSubmissionController@index');
+        Route::middleware('permission:' . PermissionConstant::TAMBAH_PENGAJUAN_LEGAL_REVIEW)->get('/autosave/{id}', 'LegalReviewSubmissionController@createAutosavePage');
         Route::middleware('permission:' . PermissionConstant::TAMBAH_PENGAJUAN_LEGAL_REVIEW)->get('/create', 'LegalReviewSubmissionController@create');
         Route::middleware('permission:' . PermissionConstant::DETAIL_PENGAJUAN_LEGAL_REVIEW)->get('/{id}', 'LegalReviewSubmissionController@show');
         Route::middleware('permission:' . PermissionConstant::EDIT_PENGAJUAN_LEGAL_REVIEW)->get('/update/{id}', 'LegalReviewSubmissionController@edit');
@@ -222,6 +227,7 @@ Route::middleware('auth')->group(function () {
         Route::middleware('permission:' . PermissionConstant::DETAIL_PENGAJUAN_LEGAL_REVIEW . '|' . PermissionConstant::DAFTAR_PENGAJUAN_LEGAL_REVIEW)->get('/{id}/approval', 'LegalReviewSubmissionController@decision');
 
         Route::middleware('permission:' . PermissionConstant::TAMBAH_PENGAJUAN_LEGAL_REVIEW)->post('/create', 'LegalReviewSubmissionController@store');
+        Route::middleware('permission:' . PermissionConstant::TAMBAH_PENGAJUAN_LEGAL_REVIEW)->post('/autosave', 'LegalReviewSubmissionController@autosave');
         Route::middleware('permission:' . PermissionConstant::EDIT_PENGAJUAN_LEGAL_REVIEW)->put('/update/{id}', 'LegalReviewSubmissionController@update');
         Route::middleware('permission:' . PermissionConstant::UPLOAD_PENGAJUAN_LEGAL_REVIEW_FINAL)->post('/final/{id}', 'LegalReviewSubmissionController@uploadFinal');
         Route::middleware('permission:' . PermissionConstant::HAPUS_PENGAJUAN_LEGAL_REVIEW)->delete('/delete/{id}', 'LegalReviewSubmissionController@delete');
@@ -231,6 +237,7 @@ Route::middleware('auth')->group(function () {
 
     Route::group(['prefix' => '/fpkks', 'namespace' => 'App\Http\Controllers\Proposal'], function () {
         Route::middleware('permission:' . PermissionConstant::DAFTAR_FPKK)->get('/', 'FpkkController@index');
+        Route::middleware('permission:' . PermissionConstant::TAMBAH_FPKK)->get('/autosave/{id}', 'FpkkController@createAutosavePage');
         Route::middleware('permission:' . PermissionConstant::TAMBAH_FPKK)->get('/create', 'FpkkController@create');
         Route::middleware('permission:' . PermissionConstant::DETAIL_FPKK)->get('/{id}', 'FpkkController@show');
         Route::middleware('permission:' . PermissionConstant::EDIT_FPKK)->get('/update/{id}', 'FpkkController@edit');
@@ -240,6 +247,7 @@ Route::middleware('auth')->group(function () {
         Route::middleware('permission:' . PermissionConstant::UPLOAD_FPKK_FINAL)->get('/final/{id}', 'FpkkController@final');
 
         Route::middleware('permission:' . PermissionConstant::TAMBAH_FPKK)->post('/create', 'FpkkController@store');
+        Route::middleware('permission:' . PermissionConstant::TAMBAH_FPKK)->post('/autosave', 'FpkkController@autosave');
         Route::middleware('permission:' . PermissionConstant::EDIT_FPKK)->put('/update/{id}', 'FpkkController@update');
         Route::middleware('permission:' . PermissionConstant::HAPUS_FPKK)->delete('/delete/{id}', 'FpkkController@delete');
         Route::middleware('permission:' . PermissionConstant::KEPUTUSAN_FPKK)->post('/approval/{id}', 'FpkkController@approval');
@@ -249,6 +257,7 @@ Route::middleware('auth')->group(function () {
 
     Route::group(['prefix' => '/legal-reviews', 'namespace' => 'App\Http\Controllers\Transaction'], function () {
         Route::middleware('permission:' . PermissionConstant::DAFTAR_LEGAL_REVIEW)->get('/', 'LegalReviewController@index');
+        Route::middleware('permission:' . PermissionConstant::TAMBAH_LEGAL_REVIEW)->get('/autosave/{id}', 'LegalReviewController@createAutosavePage');
         Route::middleware('permission:' . PermissionConstant::TAMBAH_LEGAL_REVIEW)->get('/create', 'LegalReviewController@create');
         Route::middleware('permission:' . PermissionConstant::DETAIL_LEGAL_REVIEW)->get('/{id}', 'LegalReviewController@show');
         Route::middleware('permission:' . PermissionConstant::EDIT_LEGAL_REVIEW)->get('/update/{id}', 'LegalReviewController@edit');
@@ -257,6 +266,7 @@ Route::middleware('auth')->group(function () {
         Route::middleware('permission:' . PermissionConstant::DETAIL_LEGAL_REVIEW . '|' . PermissionConstant::DAFTAR_LEGAL_REVIEW . '|' . PermissionConstant::KEPUTUSAN_LEGAL_REVIEW)->get('/{id}/approval', 'LegalReviewController@decision');
 
         Route::middleware('permission:' . PermissionConstant::TAMBAH_LEGAL_REVIEW)->post('/create', 'LegalReviewController@store');
+        Route::middleware('permission:' . PermissionConstant::TAMBAH_LEGAL_REVIEW)->post('/autosave', 'LegalReviewController@autosave');
         Route::middleware('permission:' . PermissionConstant::EDIT_LEGAL_REVIEW)->put('/update/{id}', 'LegalReviewController@update');
         Route::middleware('permission:' . PermissionConstant::UPLOAD_LEGAL_REVIEW_FINAL)->post('/final/{id}', 'LegalReviewController@uploadFinal');
         Route::middleware('permission:' . PermissionConstant::DETAIL_LEGAL_REVIEW . '|' . PermissionConstant::DAFTAR_LEGAL_REVIEW . '|' . PermissionConstant::KEPUTUSAN_LEGAL_REVIEW)->post('/{id}/approval', 'LegalReviewController@approval');
@@ -283,6 +293,7 @@ Route::middleware('auth')->group(function () {
 
     Route::group(['prefix' => '/spm', 'namespace' => 'App\Http\Controllers\Transaction'], function () {
         Route::middleware('permission:' . PermissionConstant::DAFTAR_SPMPUM)->get('/', 'SpmController@index');
+        Route::middleware('permission:' . PermissionConstant::TAMBAH_SPMPUM)->get('/autosave/{id}', 'SpmController@createAutosavePage');
         Route::middleware('permission:' . PermissionConstant::TAMBAH_SPMPUM)->get('/create', 'SpmController@create');
         Route::middleware('permission:' . PermissionConstant::DETAIL_SPMPUM)->get('/{id}', 'SpmController@show');
         Route::middleware('permission:' . PermissionConstant::EDIT_SPMPUM)->get('/update/{id}', 'SpmController@edit');

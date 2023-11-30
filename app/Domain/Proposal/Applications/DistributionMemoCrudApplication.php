@@ -8,14 +8,17 @@ use App\Domain\MasterData\Enums\TemplateFormNameType;
 use App\Domain\MasterData\Services\TemplateFormService;
 use App\Domain\Proposal\Models\ProposalDistributionMemo;
 use App\Domain\Proposal\Services\DistributionMemoService;
+use App\Http\Requests\Proposal\DistributionMemoCreateAutosaveRequest;
 use App\Http\Requests\Proposal\DistributionMemoCreateRequest;
 use App\Http\Requests\Proposal\DistributionMemoUpdateRequest;
+use Illuminate\Support\Facades\DB;
 
 class DistributionMemoCrudApplication
 {
     public function __construct(
         private readonly DistributionMemoService $distributionMemoService,
         private readonly TemplateFormService $templateFormService,
+        private readonly ProposalDistributionMemoCrudApplication $proposalMemoCrudApplication,
     )
     {
     }
@@ -32,6 +35,58 @@ class DistributionMemoCrudApplication
         $uploadFile = $request->only('upload_file');
 
         return $this->distributionMemoService->createWithSkipApproval($attributes, $uploadFile);
+    }
+
+    public function createOrUpdateAutosave(DistributionMemoCreateAutosaveRequest $request): DistributionMemo
+    {
+        $id = $request->id;
+
+        // Jika id tidak kosong, maka update data
+        if(!empty($id)) {
+            DB::transaction(function() use($request, $id) {
+                $proposalArray = $request->proposalArray;
+
+                $this->distributionMemoService->updateWithAttachment(
+                    $this->find($id),
+                    [
+                        'memo_number' => $request->memo_number,
+                        'batch' => $request->batch,
+                        'year' => $request->year,
+                        'description' => $request->description,
+                        'status' => $request->status
+                    ],
+                    $request->only('upload_file')
+                );
+
+                if($proposalArray !== null) {
+                    $this->proposalMemoCrudApplication->update($request->proposalArray, $id);
+                }
+            });
+
+            return $this->find($id);
+        } 
+
+        // Jika id kosong, maka buat data baru
+        $latestMemo = DB::transaction(function () use ($request) {
+            $proposalArray = $request->proposalArray;
+
+            $createdMemo = $this->distributionMemoService->createWithSkipApproval([
+                'memo_number' => $request->memo_number,
+                'batch' => $request->batch,
+                'year' => $request->year,
+                'description' => $request->description,
+                'status' => $request->status
+            ], $request->only('upload_file'));
+
+            if($proposalArray !== null) {
+                $this->proposalMemoCrudApplication->create($request->proposalArray, $createdMemo->id);
+            }
+            $this->updateTotalAndCommitment($createdMemo->id);
+
+            return $createdMemo;
+        });
+
+        return $latestMemo;
     }
 
     /**

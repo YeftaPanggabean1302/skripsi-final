@@ -44,13 +44,13 @@ const schema: yup.SchemaOf<TFormLegalReviewSubmission> = yup.object().shape({
 
 const yupSync = createYupSync(schema);
 
-interface IUpdateLegalReviewSubmissionProps {
+interface TUpdateLegalReviewSubmissionProps {
     list_draft_pks: IPaginateResponse<TDataDraftPKS>;
     data: TDataLegalReviewSubmissionDetail;
     download_template_legal_review_submission: string;
 }
 
-const Update = (props: IUpdateLegalReviewSubmissionProps) => {
+const Update = (props: TUpdateLegalReviewSubmissionProps) => {
     const { isLoading, setIsLoading } = useLoading();
     const queryParams = new URLSearchParams(window.location.search);
     const [form] = Form.useForm();
@@ -208,7 +208,7 @@ const Update = (props: IUpdateLegalReviewSubmissionProps) => {
                             >
                                 <BorderedContainer
                                     type="inner"
-                                    title="Detail Pengajuan Legal Review"
+                                    title="Edit Pengajuan Legal Review"
                                 >
                                     <Row gutter={30}>
                                         <Col span={24} md={{ span: 12 }}>
@@ -232,29 +232,81 @@ const Update = (props: IUpdateLegalReviewSubmissionProps) => {
                                             </Form.Item>
                                             <Form.Item
                                                 name="upload_file"
-                                                label="Lampiran Pengajuan Legal Review"
+                                                label={`${
+                                                    props.data.status ===
+                                                    ELegalReviewSubmissionStatus.CREATED_LEGAL_REVIEW
+                                                        ? `Final `
+                                                        : ``
+                                                }Lampiran Pengajuan Legal Review`}
                                                 rules={[yupSync("upload_file")]}
                                             >
                                                 <UploadTemplateInput
-                                                    accept={docFileType} //TODO: final pakai pdf jika status done
+                                                    accept={
+                                                        props.data.status ===
+                                                        ELegalReviewSubmissionStatus.CREATED_LEGAL_REVIEW
+                                                            ? ".pdf"
+                                                            : docFileType
+                                                    }
                                                     module="legal-review-submission"
-                                                    prefix="attachment" //TODO: prefix menggunakan final jika status done
+                                                    prefix={
+                                                        ELegalReviewSubmissionStatus.CREATED_LEGAL_REVIEW
+                                                            ? "final-"
+                                                            : "attachment"
+                                                    }
                                                     error=""
                                                     label=""
                                                     placeholder="Tambah File"
-                                                    defaultFileList={[
-                                                        {
-                                                            name: props.data
-                                                                .attachment_sheets[0]
-                                                                .upload_file,
-                                                            url: props.data
-                                                                .attachment_sheets[0]
-                                                                .upload_file_url,
-                                                            uid: props.data
-                                                                .attachment_sheets[0]
-                                                                .upload_file,
-                                                        },
-                                                    ]}
+                                                    {...(props.data
+                                                        .attachment_finals[0]
+                                                        ?.upload_file
+                                                        ? {
+                                                              defaultFileList: [
+                                                                  {
+                                                                      name: props
+                                                                          .data
+                                                                          .attachment_finals[0]
+                                                                          ?.upload_file,
+                                                                      url: props
+                                                                          .data
+                                                                          .attachment_finals[0]
+                                                                          ?.upload_file_url,
+                                                                      preview:
+                                                                          props
+                                                                              .data
+                                                                              .attachment_finals[0]
+                                                                              ?.upload_file_url,
+                                                                      uid: props
+                                                                          .data
+                                                                          .attachment_finals[0]
+                                                                          ?.upload_file,
+                                                                  },
+                                                              ],
+                                                          }
+                                                        : props.data
+                                                              .attachment_sheets[0]
+                                                              ?.upload_file && {
+                                                              defaultFileList: [
+                                                                  {
+                                                                      name: props
+                                                                          .data
+                                                                          .attachment_sheets[0]
+                                                                          ?.upload_file,
+                                                                      url: props
+                                                                          .data
+                                                                          .attachment_sheets[0]
+                                                                          ?.upload_file_url,
+                                                                      preview:
+                                                                          props
+                                                                              .data
+                                                                              .attachment_sheets[0]
+                                                                              ?.upload_file_url,
+                                                                      uid: props
+                                                                          .data
+                                                                          .attachment_sheets[0]
+                                                                          ?.upload_file,
+                                                                  },
+                                                              ],
+                                                          })}
                                                     help={undefined}
                                                     style={{ margin: 0 }}
                                                     templateUrl={

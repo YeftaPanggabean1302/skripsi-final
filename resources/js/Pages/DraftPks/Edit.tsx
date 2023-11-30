@@ -51,7 +51,7 @@ const schema: yup.SchemaOf<TCreateDraftPKS> = yup.object().shape({
 
 const yupSync = createYupSync(schema);
 
-interface IEditDraftPKS {
+interface TEditDraftPKS {
     data: TDataDetailDraftPKS;
     list_beneficiary_documents: IPaginateResponse<DraftPKSProposal>;
     beneficiary_company_name?: string;
@@ -59,7 +59,7 @@ interface IEditDraftPKS {
     beneficiary_id?: string;
 }
 
-const EditDraftPKS = (props: IEditDraftPKS): JSX.Element => {
+const EditDraftPKS = (props: TEditDraftPKS): JSX.Element => {
     const { isLoading, setIsLoading } = useLoading();
     const queryParams = new URLSearchParams(window.location.search);
 
@@ -325,30 +325,58 @@ const EditDraftPKS = (props: IEditDraftPKS): JSX.Element => {
                                                 onChange={() => {
                                                     autoSaveDraft();
                                                 }}
-                                                defaultFileList={[
-                                                    {
-                                                        name:
-                                                            props.data
-                                                                .attachment_sheets
-                                                                ?.length &&
-                                                            props.data
-                                                                .attachment_sheets[
+                                                {...(props.data
+                                                    .attachment_sheets.length >
+                                                    0 && {
+                                                    defaultFileList: [
+                                                        {
+                                                            name:
                                                                 props.data
                                                                     .attachment_sheets
-                                                                    ?.length - 1
-                                                            ]?.upload_file,
-                                                        uid:
-                                                            props.data
-                                                                .attachment_sheets
-                                                                ?.length &&
-                                                            props.data
-                                                                .attachment_sheets[
+                                                                    ?.length &&
+                                                                props.data
+                                                                    .attachment_sheets[
+                                                                    props.data
+                                                                        .attachment_sheets
+                                                                        ?.length -
+                                                                        1
+                                                                ]?.upload_file,
+                                                            uid:
                                                                 props.data
                                                                     .attachment_sheets
-                                                                    ?.length - 1
-                                                            ]?.upload_file,
-                                                    },
-                                                ]}
+                                                                    ?.length &&
+                                                                props.data
+                                                                    .attachment_sheets[
+                                                                    props.data
+                                                                        .attachment_sheets
+                                                                        ?.length -
+                                                                        1
+                                                                ]?.upload_file,
+                                                            preview:
+                                                                props.data
+                                                                    .attachment_sheets
+                                                                    ?.length &&
+                                                                props.data
+                                                                    .attachment_sheets[
+                                                                    props.data
+                                                                        .attachment_sheets
+                                                                        ?.length -
+                                                                        1
+                                                                ]?.upload_file,
+                                                            url:
+                                                                props.data
+                                                                    .attachment_sheets
+                                                                    ?.length &&
+                                                                props.data
+                                                                    .attachment_sheets[
+                                                                    props.data
+                                                                        .attachment_sheets
+                                                                        ?.length -
+                                                                        1
+                                                                ]?.upload_file,
+                                                        },
+                                                    ],
+                                                })}
                                                 templateUrl={
                                                     props.download_template_pks
                                                 }

@@ -53,7 +53,11 @@ class PksService extends BaseService
         DB::transaction(function () use ($pks, $attributes, $attrAttachments) {
             return tap($pks->update(collect($attributes)->except('support_document_ids')->toArray()), function () use ($attributes, $pks, $attrAttachments) {
                 if (!empty($attrAttachments['upload_file'])) {
-                    $pks->attachmentSheets()->create($attrAttachments);
+                    if ($pks->status === PksStatusEnum::PKS_APPROVED) {
+                        $pks->attachmentFinals()->create($attrAttachments);
+                    } else {
+                        $pks->attachmentSheets()->create($attrAttachments);
+                    }
                 }
 
                 if ($pks->status === PksStatusEnum::PKS_APPROVAL) {
@@ -68,8 +72,10 @@ class PksService extends BaseService
                     }
                 }
 
-                $beneficiaryDocuments = $attributes['support_document_ids'] ?? [];
-                $pks->beneficiaryDocuments()->sync($beneficiaryDocuments);
+                if ($pks->status !== PksStatusEnum::PKS_APPROVED) {
+                    $beneficiaryDocuments = $attributes['support_document_ids'] ?? [];
+                    $pks->beneficiaryDocuments()->sync($beneficiaryDocuments);
+                }
             });
         });
     }

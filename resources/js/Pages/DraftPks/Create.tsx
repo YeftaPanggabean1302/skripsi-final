@@ -13,9 +13,7 @@ import {
 import React, { useEffect, useState } from "react";
 import { Inertia } from "@inertiajs/inertia";
 import * as yup from "yup";
-
 import { Main } from "@/Layouts/Main";
-
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { docFileType, IPaginateResponse, useLoading } from "@/Modules/Common";
 import { setServerError, useServerError } from "@/Utils/error";
@@ -24,7 +22,6 @@ import { createYupSync } from "@/Utils/utils";
 import {
     DraftPKSProposal,
     TCreateDraftPKS,
-    TDataDetailDraftPKS,
     TDraftPKSDocument,
 } from "@/Modules/DraftPKS";
 import { Link } from "@inertiajs/inertia-react";
@@ -36,7 +33,7 @@ import MainContent from "@/Components/Container/MainContent";
 import GhostContainer from "@/Components/Container/GhostContainer";
 import BorderedContainer from "@/Components/Container/BorderedContainer";
 
-interface ICreateDraftPKS {
+interface TCreateDraftPKSPage {
     list_beneficiary_documents: IPaginateResponse<DraftPKSProposal>;
     beneficiary_company_name?: string;
     beneficiary_id?: string;
@@ -53,7 +50,7 @@ const schema: yup.SchemaOf<TCreateDraftPKS> = yup.object().shape({
 
 const yupSync = createYupSync(schema);
 
-const CreateDraftPKS = (props: ICreateDraftPKS): JSX.Element => {
+const CreateDraftPKS = (props: TCreateDraftPKSPage): JSX.Element => {
     const { isLoading, setIsLoading } = useLoading();
 
     const queryParams = new URLSearchParams(window.location.search);
@@ -159,17 +156,15 @@ const CreateDraftPKS = (props: ICreateDraftPKS): JSX.Element => {
 
     const autoSaveDraft = async () => {
         const pks = form.getFieldsValue();
-
-        setIsLoading(true);
-
         Axios.post(`${EndpointRoute.AutoSaveDraftPKS}`, {
             id: idPKS,
             ...pks,
             is_draft: true,
         }).then((res) => {
-            setIsLoading(false);
-
             setIdPKS(res.data.data.id);
+            Inertia.replace(
+                `${Route.CreateDraftPKSAutosave}/${res.data.data.id}`,
+            );
         });
     };
 

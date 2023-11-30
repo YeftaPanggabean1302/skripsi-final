@@ -10,7 +10,7 @@ import {
     TablePaginationConfig,
     Typography,
 } from "antd";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Inertia } from "@inertiajs/inertia";
 import * as yup from "yup";
 
@@ -51,7 +51,7 @@ const schema: yup.SchemaOf<TCreateDraftPKS> = yup.object().shape({
 
 const yupSync = createYupSync(schema);
 
-interface IEditDraftPKS {
+interface TEditDraftPKS {
     data: TDataDetailDraftPKS;
     list_beneficiary_documents: IPaginateResponse<DraftPKSProposal>;
     beneficiary_company_name?: string;
@@ -59,7 +59,7 @@ interface IEditDraftPKS {
     beneficiary_id?: string;
 }
 
-const EditDraftPKS = (props: IEditDraftPKS): JSX.Element => {
+const EditDraftPKS = (props: TEditDraftPKS): JSX.Element => {
     const { isLoading, setIsLoading } = useLoading();
     const queryParams = new URLSearchParams(window.location.search);
 
@@ -167,7 +167,7 @@ const EditDraftPKS = (props: IEditDraftPKS): JSX.Element => {
         );
     };
 
-    const handleSearchProposal = (keyword: string) => {
+    const handleSearchProposal = (keyword?: string) => {
         Axios.post(
             `${EndpointRoute.SelectOptionsProposalsBeneficiaryDocument}`,
             {
@@ -179,22 +179,29 @@ const EditDraftPKS = (props: IEditDraftPKS): JSX.Element => {
         });
     };
 
+    useEffect(() => {
+        handleSearchProposal();
+    }, []);
+
     const handleSelectProposal = (id: number) => {
         setFilters({
             ...filters,
             proposal_id: id,
         });
+
+        autoSaveDraft();
     };
 
     const autoSaveDraft = async () => {
         const pks = form.getFieldsValue();
-        setIsLoading(true);
         Axios.post(`${EndpointRoute.AutoSaveDraftPKS}`, {
             id: props.data.id,
             ...pks,
             is_draft: true,
         }).then((res) => {
-            setIsLoading(false);
+            Inertia.replace(
+                `${Route.CreateDraftPKSAutosave}/${res.data.data.id}`,
+            );
         });
     };
 
@@ -298,7 +305,9 @@ const EditDraftPKS = (props: IEditDraftPKS): JSX.Element => {
                                             label="Tentang"
                                             rules={[yupSync("description")]}
                                         >
-                                            <Input.TextArea />
+                                            <Input.TextArea
+                                                onBlur={autoSaveDraft}
+                                            />
                                         </Form.Item>
                                         <Form.Item
                                             name="upload_file"
@@ -312,33 +321,64 @@ const EditDraftPKS = (props: IEditDraftPKS): JSX.Element => {
                                                 error=""
                                                 label=""
                                                 placeholder="Tambah File"
-                                                defaultFileList={[
-                                                    {
-                                                        name:
-                                                            props.data
-                                                                .attachment_sheets
-                                                                ?.length &&
-                                                            props.data
-                                                                .attachment_sheets[
+                                                {...(props.data
+                                                    .attachment_sheets.length >
+                                                    0 && {
+                                                    defaultFileList: [
+                                                        {
+                                                            name:
                                                                 props.data
                                                                     .attachment_sheets
-                                                                    ?.length - 1
-                                                            ]?.upload_file,
-                                                        uid:
-                                                            props.data
-                                                                .attachment_sheets
-                                                                ?.length &&
-                                                            props.data
-                                                                .attachment_sheets[
+                                                                    ?.length &&
+                                                                props.data
+                                                                    .attachment_sheets[
+                                                                    props.data
+                                                                        .attachment_sheets
+                                                                        ?.length -
+                                                                        1
+                                                                ]?.upload_file,
+                                                            uid:
                                                                 props.data
                                                                     .attachment_sheets
-                                                                    ?.length - 1
-                                                            ]?.upload_file,
-                                                    },
-                                                ]}
+                                                                    ?.length &&
+                                                                props.data
+                                                                    .attachment_sheets[
+                                                                    props.data
+                                                                        .attachment_sheets
+                                                                        ?.length -
+                                                                        1
+                                                                ]?.upload_file,
+                                                            preview:
+                                                                props.data
+                                                                    .attachment_sheets
+                                                                    ?.length &&
+                                                                props.data
+                                                                    .attachment_sheets[
+                                                                    props.data
+                                                                        .attachment_sheets
+                                                                        ?.length -
+                                                                        1
+                                                                ]
+                                                                    ?.upload_file_url,
+                                                            url:
+                                                                props.data
+                                                                    .attachment_sheets
+                                                                    ?.length &&
+                                                                props.data
+                                                                    .attachment_sheets[
+                                                                    props.data
+                                                                        .attachment_sheets
+                                                                        ?.length -
+                                                                        1
+                                                                ]
+                                                                    ?.upload_file_url,
+                                                        },
+                                                    ],
+                                                })}
                                                 templateUrl={
                                                     props.download_template_pks
                                                 }
+                                                onChange={() => autoSaveDraft()}
                                             />
                                         </Form.Item>
                                     </Col>
@@ -353,7 +393,6 @@ const EditDraftPKS = (props: IEditDraftPKS): JSX.Element => {
                                         type="primary"
                                         disabled={!props.beneficiary_id}
                                         onClick={() => {
-                                            autoSaveDraft();
                                             Inertia.visit(
                                                 `${Route.DraftPKS}/beneficiaries/${props.beneficiary_id}/add-document?draft_pks_id=${props.data.id}`,
                                             );
@@ -398,6 +437,12 @@ const EditDraftPKS = (props: IEditDraftPKS): JSX.Element => {
                                                     .meta.perPage,
                                             ],
                                             showSizeChanger: true,
+                                        }}
+                                        onChange={(value) => {
+                                            form.setFieldsValue({
+                                                support_document_ids: value,
+                                            });
+                                            autoSaveDraft();
                                         }}
                                     />
                                 </Form.Item>

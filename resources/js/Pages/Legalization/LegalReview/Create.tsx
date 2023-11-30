@@ -1,5 +1,14 @@
 import React from "react";
-import { Button, Row, Form, Space, Input, Select, Anchor } from "antd";
+import {
+    Button,
+    Row,
+    Form,
+    Space,
+    Input,
+    Select,
+    Anchor,
+    notification,
+} from "antd";
 import { Inertia } from "@inertiajs/inertia";
 import { docFileType, useLoading } from "@/Modules/Common";
 import { setServerError, useServerError } from "@/Utils/error";
@@ -15,6 +24,7 @@ import { useFetch } from "@/Utils/hooks";
 import { TDataUser } from "@/Modules/User";
 import MainContent from "@/Components/Container/MainContent";
 import ZenContainer from "@/Components/Container/ZenContainer";
+import NProgress from "nprogress";
 
 interface ICreateLegalReviewProps {
     user: {
@@ -104,20 +114,43 @@ const Create = (props: ICreateLegalReviewProps) => {
         );
     });
 
-    const handleDraft = async () => {
-        form.validateFields();
+    const handleDraft = async (isAutoSave = false) => {
+        if (!isAutoSave) {
+            form.validateFields();
 
-        setIsLoading(true);
-        const data = form.getFieldsValue();
-        Inertia.post(
-            EndpointRoute.LegalReviewCreate,
-            { ...data, is_draft: true },
-            {
-                onFinish: () => {
-                    setIsLoading(false);
+            setIsLoading(true);
+            const data = form.getFieldsValue();
+            Inertia.post(
+                EndpointRoute.LegalReviewCreate,
+                { ...data, is_draft: true },
+                {
+                    onFinish: () => {
+                        setIsLoading(false);
+                    },
                 },
-            },
-        );
+            );
+        } else {
+            NProgress.start();
+            const data = form.getFieldsValue();
+
+            await Axios.post(EndpointRoute.LegalReviewCreateAutosave, {
+                ...data,
+                is_draft: true,
+            })
+                .then((res) => {
+                    NProgress.done();
+                    Inertia.replace(
+                        `${Route.LegalReviewCreateAutosave}/${res.data.data.id}`,
+                    );
+                })
+                .catch((err) => {
+                    NProgress.done();
+                    notification["error"]({
+                        message: "Error",
+                        description: err.message,
+                    });
+                });
+        }
     };
 
     return (
@@ -148,7 +181,7 @@ const Create = (props: ICreateLegalReviewProps) => {
                                 label="Nomor"
                                 rules={[yupSync("legal_review_number")]}
                             >
-                                <Input />
+                                <Input onBlur={() => handleDraft(true)} />
                             </Form.Item>
                             <Form.Item
                                 name="legal_review_submission_id"
@@ -156,14 +189,15 @@ const Create = (props: ICreateLegalReviewProps) => {
                                 rules={[yupSync("legal_review_submission_id")]}
                             >
                                 <Select
-                                    onChange={() =>
+                                    onChange={() => {
                                         form.setFields([
                                             {
                                                 name: "pks_id",
                                                 value: undefined,
                                             },
-                                        ])
-                                    }
+                                        ]);
+                                        handleDraft(true);
+                                    }}
                                     options={
                                         props.select_option_legal_review_submissions
                                     }
@@ -174,14 +208,20 @@ const Create = (props: ICreateLegalReviewProps) => {
                                 label="Nomor / Judul Proposal"
                                 rules={[yupSync("pks_id")]}
                             >
-                                <Select options={draftPksData?.data.data} />
+                                <Select
+                                    options={draftPksData?.data.data}
+                                    onChange={() => handleDraft(true)}
+                                />
                             </Form.Item>
                             <Form.Item
                                 name="description"
                                 label="Perihal"
                                 rules={[yupSync("description")]}
                             >
-                                <Input.TextArea rows={4} />
+                                <Input.TextArea
+                                    rows={4}
+                                    onBlur={() => handleDraft(true)}
+                                />
                             </Form.Item>
                             {detailPksData && (
                                 <Form.Item label="Lampiran Draft PKS">
@@ -215,12 +255,16 @@ const Create = (props: ICreateLegalReviewProps) => {
                                     templateUrl={
                                         props.download_template_legal_review
                                     }
+                                    onChange={() => handleDraft(true)}
                                 />
                             </Form.Item>
 
                             <Row justify="start">
                                 <Space>
-                                    <Button type="ghost" onClick={handleDraft}>
+                                    <Button
+                                        type="ghost"
+                                        onClick={() => handleDraft(false)}
+                                    >
                                         Simpan
                                     </Button>
                                     <Button

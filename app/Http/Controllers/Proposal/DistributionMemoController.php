@@ -13,6 +13,7 @@ use App\Domain\Proposal\Applications\ProposalDistributionMemoIndexApplication;
 use App\Domain\Proposal\Enums\ProposalStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\DataTableRequest;
+use App\Http\Requests\Proposal\DistributionMemoCreateAutosaveRequest;
 use App\Http\Requests\Proposal\DistributionMemoCreateRequest;
 use App\Http\Requests\Proposal\DistributionMemoUpdateRequest;
 use App\Http\Resources\Notification\ReminderLog\ReminderLogResource;
@@ -23,6 +24,7 @@ use App\Http\Resources\Proposal\ProposalDistributionMemo\ProposalMemoDetailColle
 use App\Http\Resources\Proposal\ProposalDistributionMemo\ProposalMemoIndexCollection;
 use App\Http\Resources\Proposal\ProposalDistributionMemo\ProposalMemoIndexResource;
 use App\Shareds\ApplicationLayer;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
 use Illuminate\Support\Facades\DB;
@@ -187,5 +189,40 @@ class DistributionMemoController extends Controller
         $this->proposalMemoCrudApplication->deleteSelectedProposals($id);
 
         return ApplicationLayer::responseSuccess("/distribution-memos/", 'Data memo penyaluran berhasil di hapus');
+    }
+
+    public function createAutosavePage(DataTableRequest $request, $id): Response
+    {
+        $id = (int) $id;
+        $distributionMemo = $this->distributionMemoCrudApplication->find($id);
+        $distributionMemoProposalIds = $distributionMemo->proposalMemo()->pluck('proposal_id')->toArray();
+        $proposalDistributionMemo = $this->proposalMemoEditApplication->fetch($request, $distributionMemoProposalIds);
+        $proposalMemoExists = $this->proposalMemoDetailApplication->fetchProposalExists($id);
+        $choosenProposal = $this->proposalMemoDetailApplication->fetch($request, $id);
+
+        $allowedStatuses = [ProposalStatus::DRAFT, ProposalStatus::FEEDBACK, ProposalStatus::DONE];
+
+        abort_if(!in_array($distributionMemo->status, $allowedStatuses), 404);
+
+        return Inertia::render('Proposals/DistributionMemo/CreateAutoSave', [
+            'memo' => new MemoEditResource($distributionMemo),
+            'proposalMemo' => (new ProposalMemoIndexCollection($proposalDistributionMemo->items))->additional(['meta' => $proposalDistributionMemo->meta]),
+            'proposalMemoExists' => ProposalMemoIndexResource::collection($proposalMemoExists)->toArray(request()),
+            'choosenProposal' => (array_column($choosenProposal->items, 'proposal_id')),
+            'templateForm' => $this->distributionMemoCrudApplication->getFileLinkTemplateForm(),
+        ]);
+    }
+
+    /**
+     * Action create autosave
+     *
+     * @param DistributionMemoCreateAutosaveRequest $request
+     * @return JsonResponse
+     */
+    public function autosave(DistributionMemoCreateAutosaveRequest $request): JsonResponse
+    {
+        $data = $this->distributionMemoCrudApplication->createOrUpdateAutosave($request);
+
+        return ApplicationLayer::responseJsonSuccess((new MemoDetailResource($data))->toArray(request()));
     }
 }
