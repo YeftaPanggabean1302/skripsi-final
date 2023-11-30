@@ -51,7 +51,7 @@ class SpmService extends BaseService
     {
         DB::transaction(function () use ($attributes, $attrAttchment) {
             if(isset($attributes['proposal_id']) && !empty($attributes['proposal_id'])) {
-                $proposal = Proposal::where('id', $attributes['proposal_id'])->first();
+                $proposal = Proposal::find($attributes['proposal_id']);
                 if ($proposal->type == ProposalType::TJSL) {
                     updateProposalSelectability(
                         ['is_proposal_selectable' => false],
@@ -114,8 +114,11 @@ class SpmService extends BaseService
             $oldSpm = $spm->replicate();
             $spm->fill($attributes)->updateOrFail();
 
+            // jika ada perubahan proposal_id
             if(isset($attributes['proposal_id']) && !empty($attributes['proposal_id'])) {
+                // jika proposal_id sebelumnya tidak sama dengan proposal_id yang baru
                 if ($oldSpm->proposal_id != $attributes['proposal_id']) {
+                    // jika proposal_id sebelumnya tidak kosong, maka update proposal_id sebelumnya menjadi selectable
                     if($oldSpm->proposal) {
                         if ($oldSpm->proposal->type == ProposalType::TJSL) {
                             updateProposalSelectability(
@@ -132,7 +135,8 @@ class SpmService extends BaseService
                         }
                     }
     
-                    $proposal = Proposal::where('id', $attributes['proposal_id'])->first();
+                    // jika proposal_id yang baru tidak kosong, maka update proposal_id yang baru menjadi tidak selectable
+                    $proposal = Proposal::find($attributes['proposal_id']);
                     if ($proposal->type == ProposalType::TJSL) {
                         updateProposalSelectability(
                             ['is_proposal_selectable' => false],
@@ -149,14 +153,17 @@ class SpmService extends BaseService
                 }
             }
 
+            // jika ada perubahan upload_file
             if(!empty($attrAttchment['upload_file'])) {
                 $spm->attachments()->create($attrAttchment);
             }
 
+            // jika ada perubahan beneficiary_document_ids
             if (!empty($attributes['beneficiary_document_ids'])) {
                 $this->updateDocumentIds($spm, $attributes['beneficiary_document_ids']);
             }
 
+            // jika ada perubahan status
             if ($status == ProposalStatus::APPROVAL) {
                 if ($oldSpm->status == ProposalStatus::DRAFT) {
                     $spm->update([

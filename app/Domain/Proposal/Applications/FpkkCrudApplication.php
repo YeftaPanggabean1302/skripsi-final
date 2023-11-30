@@ -83,14 +83,16 @@ class FpkkCrudApplication
 
     public function createOrUpdateAutosave(FpkkCreateAutosaveRequest $request): Fpkk
     {
-        $id = $request->get('id');
+        $id = $request->id;
 
         $fpkkType = 1;
 
+        // check alocation budget is more than 50 million
         if ($request['allocated_budget'] > FpkkBudgetThreshold::FIFTY_MILLION) {
             $fpkkType = $this->fpkkService->determineFpkkType($request['allocated_budget']);
         }
 
+        // define data
         $data = [
             'fpkk_number' => $request->fpkk_number,
             'fpkk_type' => $fpkkType,
@@ -103,6 +105,7 @@ class FpkkCrudApplication
             'status' => $request->status,
         ];
 
+        // if request id not empty then update data
         if(!empty($id)) {
             $this->fpkkService->updateWithAttachment(
                 $this->find($id),
@@ -116,6 +119,7 @@ class FpkkCrudApplication
             return $this->find($id);
         }
 
+        // if request id empty then create data
         return $this->fpkkService->createWithAttachment(
             $data,
             [

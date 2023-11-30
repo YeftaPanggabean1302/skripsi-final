@@ -47,6 +47,7 @@ class BastService extends BaseService
     {
         return DB::transaction(function () use ($attrBast, $attrAttachments) {
             if(isset($attrBast['proposal_id']) && !empty($attrBast['proposal_id'])) {
+                // get alokasi budget yang tersedia
                 $allocatedBudget = Fpkk::where([
                     ['proposal_id', $attrBast['proposal_id']],
                     ['status', ProposalStatus::DONE],
@@ -54,6 +55,7 @@ class BastService extends BaseService
                     ->latest()
                     ->first()->allocated_budget;
     
+                // cek alokasi budget, jika lebih kecil dari 100 juta, maka update proposal di fpkk, jika tidak maka update proposal di pks
                 if ($allocatedBudget <= FpkkBudgetThreshold::ONE_HUNDRED_MILLION) {
                     updateProposalSelectability(
                         ['is_proposal_selectable' => false],
@@ -69,13 +71,16 @@ class BastService extends BaseService
                 }
             }
 
+            // create bast
             $this->bast->fill($attrBast);
             $this->bast->saveOrFail();
 
+            // create attachments
             if(!empty($attrAttachments['upload_file'])) {
                 $this->bast->attachments()->create($attrAttachments);
             }
 
+            // create additional files
             if (isset($attrBast['status']) && $attrBast['status'] === ProposalStatus::PROCESS) {
                 event(new ApprovalEvent(
                     $this->bast,
@@ -103,8 +108,10 @@ class BastService extends BaseService
             $bast->fill($attrBast);
             $bast->saveOrFail();
 
+            // check attribute proposal_id, jika berbeda maka update proposal yang lama dan yang baru
             if(isset($attrBast['proposal_id']) && !empty($attrBast['proposal_id'])) {
                 if ($oldBast->proposal_id != $attrBast['proposal_id']) {
+                    // get old alokasi budget yang tersedia
                     $oldAllocatedBudget = Fpkk::where([
                         ['proposal_id', $oldBast->proposal_id],
                         ['status', ProposalStatus::DONE],
@@ -112,6 +119,7 @@ class BastService extends BaseService
                         ->latest()
                         ->first()->allocated_budget;
     
+                    // cek alokasi budget, jika lebih kecil dari 100 juta, maka update proposal di fpkk, jika tidak maka update proposal di pks
                     if ($oldAllocatedBudget <= FpkkBudgetThreshold::ONE_HUNDRED_MILLION) {
                         updateProposalSelectability(
                             ['is_proposal_selectable' => true],
@@ -126,6 +134,7 @@ class BastService extends BaseService
                         );
                     }
     
+                    // get new alokasi budget yang tersedia
                     $allocatedBudget = Fpkk::where([
                         ['proposal_id', $attrBast['proposal_id']],
                         ['status', ProposalStatus::DONE],
@@ -133,6 +142,7 @@ class BastService extends BaseService
                         ->latest()
                         ->first()->allocated_budget;
     
+                    // cek alokasi budget, jika lebih kecil dari 100 juta, maka update proposal di fpkk, jika tidak maka update proposal di pks
                     if ($allocatedBudget <= FpkkBudgetThreshold::ONE_HUNDRED_MILLION) {
                         updateProposalSelectability(
                             ['is_proposal_selectable' => false],
@@ -149,10 +159,12 @@ class BastService extends BaseService
                 }
             }
 
+            // update attachments
             if(!empty($attrAttachments['upload_file'])) {
                 $bast->attachments()->updateOrCreate($attrAttachments);
             }
 
+            // update approval
             if ($status == ProposalStatus::PROCESS) {
                 if ($bast->status == ProposalStatus::FEEDBACK) {
                     $bast->update([
@@ -166,6 +178,7 @@ class BastService extends BaseService
                 }
             }
 
+            // if status is process, then send approval event
             if (isset($attrBast['status']) && $attrBast['status'] === ProposalStatus::PROCESS) {
                 event(new ApprovalEvent(
                     $bast,
@@ -343,6 +356,7 @@ class BastService extends BaseService
             if(isset($attrBast['proposal_id']) && !empty($attrBast['proposal_id'])) {
                 if ($oldBast->proposal_id != $attrBast['proposal_id']) {
                     if(!empty($oldBast->proposal_id)) {
+                        // get old alokasi budget yang tersedia
                         $oldAllocatedBudget = Fpkk::where([
                             ['proposal_id', $oldBast->proposal_id],
                             ['status', ProposalStatus::DONE],
@@ -351,6 +365,7 @@ class BastService extends BaseService
                             ->first()
                             ->allocated_budget;
         
+                        // cek alokasi budget, jika lebih kecil dari 100 juta, maka update proposal di fpkk, jika tidak maka update proposal di pks
                         if ($oldAllocatedBudget <= FpkkBudgetThreshold::ONE_HUNDRED_MILLION) {
                             updateProposalSelectability(
                                 ['is_proposal_selectable' => true],
@@ -366,6 +381,7 @@ class BastService extends BaseService
                         }
                     }
     
+                    // get new alokasi budget yang tersedia
                     $allocatedBudget = Fpkk::where([
                         ['proposal_id', $attrBast['proposal_id']],
                         ['status', ProposalStatus::DONE],
@@ -374,6 +390,7 @@ class BastService extends BaseService
                         ->first()
                         ->allocated_budget;
     
+                    // cek alokasi budget, jika lebih kecil dari 100 juta, maka update proposal di fpkk, jika tidak maka update proposal di pks
                     if ($allocatedBudget <= FpkkBudgetThreshold::ONE_HUNDRED_MILLION) {
                         updateProposalSelectability(
                             ['is_proposal_selectable' => false],
