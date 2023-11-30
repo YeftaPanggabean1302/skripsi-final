@@ -1,17 +1,19 @@
 import { IPaginateResponse } from "@/Modules/Common";
 import { TProposalMemo } from "@/Modules/DistributionMemo";
 import { toCurrency } from "@/Utils/utils";
+import { Inertia } from "@inertiajs/inertia";
 import { Table, TableColumnsType, TableProps, Typography } from "antd";
 import React from "react";
 
-interface DistributionMemoProposalListProps extends TableProps<any> {
+interface IDistributionMemoProposalListProps extends TableProps<any> {
     proposalMemo: IPaginateResponse<TProposalMemo>;
     showTitle?: boolean;
+    onPagingChange?: (page: number, pageSize: number) => void;
 }
 
 const DistributionMemoProposalList: React.FC<
-    DistributionMemoProposalListProps
-> = ({ proposalMemo, showTitle = true, ...rest }) => {
+    IDistributionMemoProposalListProps
+> = ({ proposalMemo, ...rest }) => {
     const columns: TableColumnsType<TProposalMemo> = React.useMemo(
         () => [
             {
@@ -51,6 +53,10 @@ const DistributionMemoProposalList: React.FC<
         [],
     );
 
+    const handlePagingChange = (page: number, pageSize: number) => {
+        rest.onPagingChange(page, pageSize);
+    };
+
     return (
         <>
             <Table
@@ -67,7 +73,20 @@ const DistributionMemoProposalList: React.FC<
                     showSizeChanger: true,
                     showTotal: (total: number, range: [number, number]) =>
                         `${range[0]}-${range[1]} of ${total} items`,
+                    onChange: handlePagingChange,
+                    // onChange: (page, pageSize) => {
+                    //     Inertia.visit(window.location.pathname, {
+                    //         data: {
+                    //             page: page,
+                    //             per_page: pageSize,
+                    //         },
+                    //         preserveState: true,
+                    //         preserveScroll: true,
+                    //         replace: true,
+                    //     });
+                    // },
                 }}
+                showSorterTooltip={false}
             />
         </>
     );

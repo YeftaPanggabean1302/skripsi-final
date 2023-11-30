@@ -8,9 +8,9 @@ import { TProposalMemo } from "../Entity/DistributionMemo";
 interface IDistributionMemoProposalListProps
     extends Omit<TableProps<IPaginateResponse<TProposalMemo>>, "onChange"> {
     proposalMemo: IPaginateResponse<TProposalMemo>;
-    showTitle?: boolean;
     onChange?: (selectedRows: TDataProposal[]) => void;
     valueExists?: number[] | string[];
+    onPagingChange?: (page: number, pageSize: number) => void;
 }
 
 const DistributionMemoProposalListInput = (
@@ -25,7 +25,6 @@ const DistributionMemoProposalListInput = (
     return (
         <DistributionMemoProposalList
             proposalMemo={proposalMemo}
-            showTitle={false}
             rowSelection={{
                 type: "checkbox",
                 onChange: (
@@ -40,6 +39,7 @@ const DistributionMemoProposalListInput = (
                 }),
                 selectedRowKeys: valueExistsArray,
             }}
+            onPagingChange={props.onPagingChange}
         />
     );
 };
