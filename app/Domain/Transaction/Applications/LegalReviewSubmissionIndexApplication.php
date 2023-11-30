@@ -39,15 +39,13 @@ class LegalReviewSubmissionIndexApplication
                 DB::raw('(SELECT TOP 1 at.upload_file FROM attachments AS at WHERE at.module_id = attachments_sheet.module_id AND at.module_type = attachments_sheet.module_type ORDER BY at.id DESC) AS attachments_sheet_upload_file'),
                 DB::raw('(SELECT TOP 1 at.upload_file FROM attachments AS at WHERE at.module_id = attachments_final.module_id AND at.module_type = attachments_final.module_type ORDER BY at.id DESC) AS attachments_final_upload_file'),
             ])
-            ->leftJoin('attachments as attachments_sheet', function ($join) {
+            ->leftJoin(DB::raw("(SELECT TOP 1 * FROM attachments WHERE module_type = '" .LegalReviewSubmission::class . ".sheet' ORDER BY id DESC) as attachments_sheet"), function ($join) {
                 $join->on('attachments_sheet.module_id', '=', 'legal_review_submissions.id')
-                    ->where('attachments_sheet.module_type', '=', LegalReviewSubmission::class . '.sheet')
-                    ->orderByDesc('attachments_sheet.id');
+                    ->where('attachments_sheet.module_type', '=', LegalReviewSubmission::class . '.sheet');
             })
-            ->leftJoin('attachments as attachments_final', function ($join) {
+            ->leftJoin(DB::raw("(SELECT TOP 1 * FROM attachments WHERE module_type = '" .LegalReviewSubmission::class . ".sheet' ORDER BY id DESC) as attachments_final"), function ($join) {
                 $join->on('attachments_final.module_id', '=', 'legal_review_submissions.id')
-                    ->where('attachments_final.module_type', '=', LegalReviewSubmission::class . '.final')
-                    ->orderByDesc('attachments_final.id');
+                    ->where('attachments_final.module_type', '=', LegalReviewSubmission::class . '.final');
             })
             ->when($request->search, function ($query, $search) {
                 return $query->where(function ($query) use ($search) {

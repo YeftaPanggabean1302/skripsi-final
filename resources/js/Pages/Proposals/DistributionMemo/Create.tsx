@@ -73,6 +73,7 @@ const Create = (props: TDistributionMemoCreateProps) => {
         page: queryParams.get("page") || "1",
         per_page: queryParams.get("per_page") || "10",
     });
+    const [idMemo, setIdMemo] = React.useState<number | null>(null);
 
     useDidUpdateEffect(() => {
         Inertia.visit(window.location.pathname, {

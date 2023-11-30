@@ -1,7 +1,5 @@
 import LogCollapse from "@/Components/Collapse/LogCollapse";
 import BorderedContainer from "@/Components/Container/BorderedContainer";
-import BoxContainer from "@/Components/Container/BoxContainer";
-import Container from "@/Components/Container/Container";
 import MainContent from "@/Components/Container/MainContent";
 import DetailHeader from "@/Components/Header/DetailHeader";
 import LogActivityList from "@/Components/List/LogActivity";
@@ -22,7 +20,6 @@ import { ExclamationCircleFilled } from "@ant-design/icons";
 import { Inertia } from "@inertiajs/inertia";
 import {
     Button,
-    Card,
     Col,
     Modal,
     Row,
@@ -36,7 +33,6 @@ import React from "react";
 
 const DetailPage = (props: TPropsSPMDetail) => {
     const { data, user, logs } = props;
-
     const permissions = props.user.info.role.permissions;
 
     const columns: TableColumnsType<TSPMProposalBeneficiaryDocument> =
@@ -109,9 +105,15 @@ const DetailPage = (props: TPropsSPMDetail) => {
         data.status === SPMStatus.Approval &&
         currentPhasePermission;
 
+    const isShowEditDone =
+        checkPermission(
+            permissions,
+            Permission.editSpmpumSetelahSpmpumSelesai,
+        ) && data.status === SPMStatus.Done;
+
     const isShowEdit =
         checkPermission(permissions, Permission.editSpmpum) &&
-        (data.status === SPMStatus.Draft || data.status === SPMStatus.Done);
+        data.status === SPMStatus.Draft;
 
     const isShowRevision =
         checkPermission(permissions, Permission.editSpmpum) &&
@@ -185,6 +187,18 @@ const DetailPage = (props: TPropsSPMDetail) => {
                                         )}
 
                                         {isShowEdit && (
+                                            <Button
+                                                type="ghost"
+                                                onClick={() =>
+                                                    Inertia.visit(
+                                                        `${Route.UpdateSPM}/${data.spm_data?.spm_id}`,
+                                                    )
+                                                }
+                                            >
+                                                Edit
+                                            </Button>
+                                        )}
+                                        {isShowEditDone && (
                                             <Button
                                                 type="ghost"
                                                 onClick={() =>

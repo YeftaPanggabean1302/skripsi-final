@@ -326,7 +326,8 @@ const EditDraftPKS = (props: IEditDraftPKS): JSX.Element => {
                                                     autoSaveDraft();
                                                 }}
                                                 {...(props.data
-                                                    .attachment_sheets && {
+                                                    .attachment_sheets.length >
+                                                    0 && {
                                                     defaultFileList: [
                                                         {
                                                             name:
@@ -341,6 +342,28 @@ const EditDraftPKS = (props: IEditDraftPKS): JSX.Element => {
                                                                         1
                                                                 ]?.upload_file,
                                                             uid:
+                                                                props.data
+                                                                    .attachment_sheets
+                                                                    ?.length &&
+                                                                props.data
+                                                                    .attachment_sheets[
+                                                                    props.data
+                                                                        .attachment_sheets
+                                                                        ?.length -
+                                                                        1
+                                                                ]?.upload_file,
+                                                            preview:
+                                                                props.data
+                                                                    .attachment_sheets
+                                                                    ?.length &&
+                                                                props.data
+                                                                    .attachment_sheets[
+                                                                    props.data
+                                                                        .attachment_sheets
+                                                                        ?.length -
+                                                                        1
+                                                                ]?.upload_file,
+                                                            url:
                                                                 props.data
                                                                     .attachment_sheets
                                                                     ?.length &&

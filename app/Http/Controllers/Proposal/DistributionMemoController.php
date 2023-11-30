@@ -191,7 +191,7 @@ class DistributionMemoController extends Controller
         return ApplicationLayer::responseSuccess("/distribution-memos/", 'Data memo penyaluran berhasil di hapus');
     }
 
-    public function createAutosavePage(DataTableRequest $request, $id): Response 
+    public function createAutosavePage(DataTableRequest $request, $id): Response
     {
         $id = (int) $id;
         $distributionMemo = $this->distributionMemoCrudApplication->find($id);

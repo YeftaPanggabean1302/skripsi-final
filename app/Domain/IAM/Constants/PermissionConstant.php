@@ -13,8 +13,6 @@ class PermissionConstant
     const DASHBOARD_PROGRAM_BERDASARKAN_STAKEHOLDER = 'dashboard-program-berdasarkan-stakeholder';
     const DASHBOARD_ANGGARAN_PER_WILAYAH = 'dashboard-anggaran-per-wilayah';
     const DASHBOARD_SEBARAN_WILAYAH_BANTUAN = 'dashboard-sebaran-wilayah-bantuan';
-    const DOWNLOAD_CHART_GRAPHIC = 'download-chart-graphic';
-    const PENGATURAN_TAMPILAN_DASHBOARD = 'pengaturan-tampilan-dashboard';
 
     // MASTER DATA - SEKTOR
     const DAFTAR_SEKTOR = 'daftar-sektor';
@@ -114,6 +112,7 @@ class PermissionConstant
     const PROSES_ASSESSMENT = 'proses-assessment';
     const EDIT_ASSESSMENT = 'edit-assessment';
     const DOWNLOAD_ASSESSMENT_FINAL = 'download-assessment-final';
+    const EDIT_PROPOSAL_SETELAH_PROPOSAL_SELESAI = 'edit-proposal-setelah-proposal-selesai';
 
     // TRANSAKSI - MEMO PENYALURAN
     const DAFTAR_MEMO_PENYALURAN = 'daftar-memo-penyaluran';
@@ -121,6 +120,7 @@ class PermissionConstant
     const DETAIL_MEMO_PENYALURAN = 'detail-memo-penyaluran';
     const EDIT_MEMO_PENYALURAN = 'edit-memo-penyaluran';
     const HAPUS_MEMO_PENYALURAN = 'hapus-memo-penyaluran';
+    const EDIT_MEMO_PENYALURAN_SETELAH_MEMO_PENYALURAN_SELESAI = 'edit-memo-penyaluran-setelah-memo-penyaluran-selesai';
 
     // TRANSAKSI - FPKK
     const DAFTAR_FPKK = 'daftar-fpkk';
@@ -131,6 +131,7 @@ class PermissionConstant
     const MENAMBAH_BEBAN_HEADCOUNT = 'menambah-beban-headcount';
     const KEPUTUSAN_FPKK = 'keputusan-fpkk';
     const UPLOAD_FPKK_FINAL = 'upload-fpkk-final';
+    const EDIT_FPKK_SETELAH_FPKK_SELESAI = 'edit-fpkk-setelah-fpkk-selesai';
 
     // TRANSAKSI - DRAFT PKS
     const DAFTAR_DRAFT_PKS = 'daftar-draft-pks';
@@ -146,6 +147,7 @@ class PermissionConstant
     const KEPUTUSAN_PKS = 'keputusan-pks';
     const UPLOAD_PKS_FINAL = 'upload-pks-final';
     const UPLOAD_PKS_VERBAL = 'upload-pks-verbal';
+    const EDIT_PKS_SETELAH_PKS_SELESAI = 'edit-pks-setelah-pks-selesai';
 
     // TRANSAKSI - PENGAJUAN LEGAL REVIEW
     const DAFTAR_PENGAJUAN_LEGAL_REVIEW = 'daftar-pengajuan-legal-review';
@@ -156,7 +158,7 @@ class PermissionConstant
     const KEPUTUSAN_PENGAJUAN_LEGAL_REVIEW = 'keputusan-pengajuan-legal-review';
     const PENUNJUKKAN_PIC_LEGAL_REVIEW = 'penunjukkan-pic-legal-review';
     const UPLOAD_PENGAJUAN_LEGAL_REVIEW_FINAL = 'upload-pengajuan-legal-review-final';
-    const EDIT_PENGAJUAN_LEGAL_REVIEW_STATUS_DONE = 'edit-pengajuan-legal-review-status-done';
+    const EDIT_PENGAJUAN_LEGAL_REVIEW_SETELAH_PENGAJUAN_LEGAL_REVIEW_SELESAI = 'edit-pengajuan-legal-review-setelah-pengajuan-legal-review-selesai';
 
     // TRANSAKSI - LEGAL REVIEW
     const DAFTAR_LEGAL_REVIEW = 'daftar-legal-review';
@@ -166,6 +168,7 @@ class PermissionConstant
     const HAPUS_LEGAL_REVIEW = 'hapus-legal-review';
     const KEPUTUSAN_LEGAL_REVIEW = 'keputusan-legal-review';
     const UPLOAD_LEGAL_REVIEW_FINAL = 'upload-legal-review-final';
+    const EDIT_LEGAL_REVIEW_SETELAH_LEGAL_REVIEW_SELESAI = 'edit-legal-review-setelah-legal-review-selesai';
 
     // TRANSAKSI - BAST
     const DAFTAR_BAST = 'daftar-bast';
@@ -175,6 +178,7 @@ class PermissionConstant
     const HAPUS_BAST = 'hapus-bast';
     const KEPUTUSAN_BAST = 'keputusan-bast';
     const UPLOAD_BAST_FINAL = 'upload-bast-final';
+    const EDIT_BAST_SETELAH_BAST_SELESAI = 'edit-bast-setelah-bast-selesai';
 
     // TRASAKSI - SPM/PUM
     const DAFTAR_SPMPUM = 'daftar-spmpum';
@@ -184,6 +188,7 @@ class PermissionConstant
     const HAPUS_SPMPUM = 'hapus-spmpum';
     const KEPUTUSAN_SPMPUM = 'keputusan-spmpum';
     const UPLOAD_SPMPUM_FINAL = 'upload-spmpum-final';
+    const EDIT_SPMPUM_SETELAH_SPMPUM_SELESAI = 'edit-spmpum-setelah-spmpum-selesai';
 
     // TRANSAKSI - PEMANTAUAN PROGRAM
     const DAFTAR_PEMANTAUAN_PROGRAM = 'daftar-pemantauan-program';
