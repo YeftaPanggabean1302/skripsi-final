@@ -267,10 +267,20 @@ class SelectOptionController extends Controller
         $concat = resolveConcat($request->columns ?? 'title');
 
         $query = $this->proposalService->model
+            ->with([
+                'beneficiary.beneficiaryDocument',
+                'fpkk' => fn ($query) => $query
+                    ->where('status', ProposalStatus::DONE)
+                    ->where('allocated_budget', '>', FpkkBudgetThreshold::ONE_HUNDRED_MILLION)
+            ])
             ->has('beneficiary.beneficiaryDocument')
             ->when($keyword, function ($query) use ($keyword, $concat) {
                 return $query->whereRaw("{$concat} like '%{$keyword}%'");
             })
+            ->whereHas('fpkk', fn ($query) => $query
+                ->where('status', ProposalStatus::DONE)
+                ->where('allocated_budget', '>', FpkkBudgetThreshold::ONE_HUNDRED_MILLION)
+            )
             ->when($request->conditional_column && $request->conditional_value, fn($query) => $query->where($request->conditional_column, $request->conditional_value))
             ->where('phase', ProposalStatus::DONE)
             ->take(10)

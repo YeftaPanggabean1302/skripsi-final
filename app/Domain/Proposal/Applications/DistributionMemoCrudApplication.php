@@ -70,7 +70,7 @@ class DistributionMemoCrudApplication
         $latestMemo = DB::transaction(function () use ($request) {
             $proposalArray = $request->proposalArray;
 
-            $latestMemo = $this->distributionMemoService->createWithSkipApproval([
+            $createdMemo = $this->distributionMemoService->createWithSkipApproval([
                 'memo_number' => $request->memo_number,
                 'batch' => $request->batch,
                 'year' => $request->year,
@@ -79,11 +79,11 @@ class DistributionMemoCrudApplication
             ], $request->only('upload_file'));
 
             if($proposalArray !== null) {
-                $this->proposalMemoCrudApplication->create($request->proposalArray, $latestMemo->id);
+                $this->proposalMemoCrudApplication->create($request->proposalArray, $createdMemo->id);
             }
-            $this->updateTotalAndCommitment($latestMemo->id);
+            $this->updateTotalAndCommitment($createdMemo->id);
 
-            return $latestMemo;
+            return $createdMemo;
         });
 
         return $latestMemo;

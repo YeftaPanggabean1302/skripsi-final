@@ -34,7 +34,7 @@ class BastCreateAutosaveRequest extends FormRequest
             'rab' => ['nullable', 'string'],
             'accountBook' => ['nullable', 'string'],
             'receipt' => ['nullable', 'string'],
-            'invoice' => ['nullable'],
+            'invoice' => ['nullable', 'string'],
         ];
     }
 

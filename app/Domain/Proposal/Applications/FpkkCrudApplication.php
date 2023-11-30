@@ -4,7 +4,6 @@ namespace App\Domain\Proposal\Applications;
 
 use App\Domain\IAM\Models\Role;
 use App\Domain\IAM\Enums\RoleList;
-use App\Domain\MasterData\Models\Headcount;
 use Illuminate\Support\Facades\DB;
 use App\Events\FPKKHeadcountApproved;
 use App\Domain\Common\Enums\PhaseStatus;
@@ -21,6 +20,7 @@ use App\Http\Requests\Proposal\Fpkk\FpkkCreateRequest;
 use App\Http\Requests\Proposal\Fpkk\FpkkUpdateRequest;
 use App\Domain\MasterData\Services\TemplateFormService;
 use App\Domain\Notification\Enums\TriggerModuleName;
+use App\Domain\Proposal\Constants\ProposalTypeConstant;
 use App\Domain\Proposal\Models\Fpkk;
 use App\Domain\Proposal\Models\ProposalDistributionMemo;
 use App\Events\ApprovalEvent;
@@ -56,7 +56,7 @@ class FpkkCrudApplication
      */
     public function create(FpkkCreateRequest $request): void
     {
-        $fpkkType = 1;
+        $fpkkType = ProposalTypeConstant::DEFAULT_TYPE;
 
         if ($request['allocated_budget'] > FpkkBudgetThreshold::FIFTY_MILLION) {
             $fpkkType = $this->fpkkService->determineFpkkType($request['allocated_budget']);
@@ -83,14 +83,16 @@ class FpkkCrudApplication
 
     public function createOrUpdateAutosave(FpkkCreateAutosaveRequest $request): Fpkk
     {
-        $id = $request->get('id');
+        $id = $request->id;
 
-        $fpkkType = 1;
+        $fpkkType = ProposalTypeConstant::DEFAULT_TYPE;
 
+        // check alocation budget is more than 50 million
         if ($request['allocated_budget'] > FpkkBudgetThreshold::FIFTY_MILLION) {
             $fpkkType = $this->fpkkService->determineFpkkType($request['allocated_budget']);
         }
 
+        // define data
         $data = [
             'fpkk_number' => $request->fpkk_number,
             'fpkk_type' => $fpkkType,
@@ -103,6 +105,7 @@ class FpkkCrudApplication
             'status' => $request->status,
         ];
 
+        // if request id not empty then update data
         if(!empty($id)) {
             $this->fpkkService->updateWithAttachment(
                 $this->find($id),
@@ -116,6 +119,7 @@ class FpkkCrudApplication
             return $this->find($id);
         }
 
+        // if request id empty then create data
         return $this->fpkkService->createWithAttachment(
             $data,
             [
@@ -176,7 +180,7 @@ class FpkkCrudApplication
      */
     public function update(int $id, FpkkUpdateRequest $request): void
     {
-        $fpkkType = 1;
+        $fpkkType = ProposalTypeConstant::DEFAULT_TYPE;
 
         if ($request['allocated_budget'] > FpkkBudgetThreshold::FIFTY_MILLION) {
             $fpkkType = $this->fpkkService->determineFpkkType($request['allocated_budget']);

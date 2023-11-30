@@ -26,7 +26,7 @@ class FpkkCreateAutosaveRequest extends FormRequest
         return [
             'id' => ['nullable', 'numeric'],
             'fpkk_number' => ['nullable', 'string'],
-            'allocated_budget' => ['nullable', 'numeric'],
+            'allocated_budget' => ['nullable', 'numeric', 'min:0'],
             'implementation_start_date' => ['nullable', 'date'],
             'implementation_end_date' => ['nullable', 'date'],
             'activity_name' => ['nullable', 'string'],
