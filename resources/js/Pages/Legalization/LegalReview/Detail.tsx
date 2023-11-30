@@ -333,7 +333,10 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                                         </Row>
                                         <Row
                                             gutter={[16, 24]}
-                                            style={{ marginBottom: "1rem" }}
+                                            style={{
+                                                marginBottom: "1rem",
+                                                display: "none",
+                                            }}
                                         >
                                             <Col span={9}>
                                                 <Typography.Text type="secondary">
