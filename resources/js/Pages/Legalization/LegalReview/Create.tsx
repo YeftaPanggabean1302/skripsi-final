@@ -24,7 +24,7 @@ import { useFetch } from "@/Utils/hooks";
 import { TDataUser } from "@/Modules/User";
 import MainContent from "@/Components/Container/MainContent";
 import ZenContainer from "@/Components/Container/ZenContainer";
-import nProgress from "nprogress";
+import NProgress from "nprogress";
 
 interface ICreateLegalReviewProps {
     user: {
@@ -130,7 +130,7 @@ const Create = (props: ICreateLegalReviewProps) => {
                 },
             );
         } else {
-            nProgress.start();
+            NProgress.start();
             const data = form.getFieldsValue();
 
             await Axios.post(EndpointRoute.LegalReviewCreateAutosave, {
@@ -138,13 +138,13 @@ const Create = (props: ICreateLegalReviewProps) => {
                 is_draft: true,
             })
                 .then((res) => {
-                    nProgress.done();
+                    NProgress.done();
                     Inertia.replace(
                         `${Route.LegalReviewCreateAutosave}/${res.data.data.id}`,
                     );
                 })
                 .catch((err) => {
-                    nProgress.done();
+                    NProgress.done();
                     notification["error"]({
                         message: "Error",
                         description: err.message,

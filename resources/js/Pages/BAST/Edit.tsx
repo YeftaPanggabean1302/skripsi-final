@@ -30,7 +30,7 @@ const schema: yup.SchemaOf<TFormBast> = yup.object().shape({
 
 const yupSync = createYupSync(schema);
 
-type EditBastProps = {
+type TEditBastProps = {
     data: {
         data: TDataBAST;
     };
@@ -39,7 +39,7 @@ type EditBastProps = {
     id: string;
 };
 
-const Edit = (props: EditBastProps) => {
+const Edit = (props: TEditBastProps) => {
     const {
         data: { data: bast },
     } = props;

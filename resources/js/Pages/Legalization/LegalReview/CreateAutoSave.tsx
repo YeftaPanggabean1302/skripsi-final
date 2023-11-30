@@ -28,7 +28,7 @@ import { useFetch } from "@/Utils/hooks";
 import Axios, { AxiosResponse } from "axios";
 import MainContent from "@/Components/Container/MainContent";
 import ZenContainer from "@/Components/Container/ZenContainer";
-import nProgress from "nprogress";
+import NProgress from "nprogress";
 
 interface IEditLegalReviewProps {
     data: TDataLegalReviewDetail;
@@ -138,7 +138,7 @@ const CreateAutoSavePage = (props: IEditLegalReviewProps) => {
                 },
             );
         } else {
-            nProgress.start();
+            NProgress.start();
             const data = form.getFieldsValue();
 
             await Axios.post(`${EndpointRoute.LegalReviewCreateAutosave}`, {
@@ -147,13 +147,13 @@ const CreateAutoSavePage = (props: IEditLegalReviewProps) => {
                 is_draft: true,
             })
                 .then((res) => {
-                    nProgress.done();
+                    NProgress.done();
                     Inertia.replace(
                         `${Route.LegalReviewCreateAutosave}/${res.data.data.id}`,
                     );
                 })
                 .catch((err) => {
-                    nProgress.done();
+                    NProgress.done();
                     notification["error"]({
                         message: "Error",
                         description: err.message,

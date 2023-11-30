@@ -29,7 +29,7 @@ import DistributionMemoProposalListInput from "@/Modules/DistributionMemo/Compon
 import MainContent from "@/Components/Container/MainContent";
 import GhostContainer from "@/Components/Container/GhostContainer";
 import BorderedContainer from "@/Components/Container/BorderedContainer";
-import nProgress from "nprogress";
+import NProgress from "nprogress";
 import Axios from "axios";
 
 const schema: yup.SchemaOf<TDataFormMemo> = yup.object().shape({
@@ -132,7 +132,7 @@ const CreateAutoSavePage = (props: TDistributionMemoUpdateProps) => {
                 },
             );
         } else {
-            nProgress.start();
+            NProgress.start();
             const data = form.getFieldsValue();
 
             await Axios.post(
@@ -144,13 +144,13 @@ const CreateAutoSavePage = (props: TDistributionMemoUpdateProps) => {
                 },
             )
                 .then((res) => {
-                    nProgress.done();
+                    NProgress.done();
                     Inertia.replace(
                         `${Route.CreateDistributionMemoAutosave}/${res.data.data.id}`,
                     );
                 })
                 .catch((err) => {
-                    nProgress.done();
+                    NProgress.done();
                     notification["error"]({
                         message: "Error",
                         description: err.message,

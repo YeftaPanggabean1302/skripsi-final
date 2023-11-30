@@ -28,9 +28,9 @@ import { useFetch } from "@/Utils/hooks";
 import Axios from "axios";
 import ZenContainer from "@/Components/Container/ZenContainer";
 import { debounce } from "@/Utils/debounce";
-import nProgress from "nprogress";
+import NProgress from "nprogress";
 
-interface IFPKKCreateProps {
+interface TFPKKCreateProps {
     proposals: TDataFPKKProposal[];
     fpkkAttachmentTemplate: string;
 }
@@ -67,7 +67,7 @@ const schema: yup.SchemaOf<TFormFPKK> = yup.object().shape({
 
 const yupSync = createYupSync(schema);
 
-const CreatePage = (props: IFPKKCreateProps) => {
+const CreatePage = (props: TFPKKCreateProps) => {
     const { isLoading, setIsLoading } = useLoading();
     const [proposalKeyword, setProposalKeyword] = useState();
     const [form] = Form.useForm();
@@ -122,20 +122,20 @@ const CreatePage = (props: IFPKKCreateProps) => {
                 },
             });
         } else {
-            nProgress.start();
+            NProgress.start();
             const data = form.getFieldsValue();
             data.allocated_budget = selectedProposal?.budget ?? null;
             data.status = EProposalStatus.Draft;
 
             await Axios.post(EndpointRoute.CreateAutosaveFPKK, data)
                 .then((res) => {
-                    nProgress.done();
+                    NProgress.done();
                     Inertia.replace(
                         `${Route.CreateFPKKAutosave}/${res.data.data.id}`,
                     );
                 })
                 .catch((err) => {
-                    nProgress.done();
+                    NProgress.done();
                     notification["error"]({
                         message: "Error",
                         description: err.message,

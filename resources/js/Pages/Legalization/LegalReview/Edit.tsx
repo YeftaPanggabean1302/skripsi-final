@@ -21,7 +21,7 @@ import MainContent from "@/Components/Container/MainContent";
 import ZenContainer from "@/Components/Container/ZenContainer";
 import { Permission } from "@/Enums/Permission";
 
-interface IEditLegalReviewProps {
+interface TEditLegalReviewProps {
     data: TDataLegalReviewDetail;
     select_option_legal_review_submissions: SelectOption[];
     user: {
@@ -59,7 +59,7 @@ const schema: yup.SchemaOf<TFormLegalReview> = yup.object().shape({
 
 const yupSync = createYupSync(schema);
 
-const Edit = (props: IEditLegalReviewProps) => {
+const Edit = (props: TEditLegalReviewProps) => {
     const { isLoading, setIsLoading } = useLoading();
     const [form] = Form.useForm();
     const { permissions } = props.user.info.role;

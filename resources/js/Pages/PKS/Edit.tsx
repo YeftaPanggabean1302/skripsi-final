@@ -56,14 +56,14 @@ const schema: yup.SchemaOf<TCreateDraftPKS> = yup.object().shape({
 
 const yupSync = createYupSync(schema);
 
-interface IEditPKS {
+interface TEditPKS {
     data: TDataDetailDraftPKS;
     list_beneficiary_documents: IPaginateResponse<DraftPKSProposal>;
     beneficiary_company_name?: string;
     download_template_pks?: string;
 }
 
-const EditPKS = (props: IEditPKS): JSX.Element => {
+const EditPKS = (props: TEditPKS): JSX.Element => {
     const { isLoading, setIsLoading } = useLoading();
     const queryParams = new URLSearchParams(window.location.search);
 

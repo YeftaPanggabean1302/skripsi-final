@@ -30,7 +30,7 @@ import MainContent from "@/Components/Container/MainContent";
 import GhostContainer from "@/Components/Container/GhostContainer";
 import BorderedContainer from "@/Components/Container/BorderedContainer";
 import Axios from "axios";
-import nProgress from "nprogress";
+import NProgress from "nprogress";
 
 const schema: yup.SchemaOf<TDataFormMemo> = yup.object().shape({
     memo_number: yup.string().required("Field nomor wajib diisi"),
@@ -128,7 +128,7 @@ const Create = (props: TDistributionMemoCreateProps) => {
                 },
             );
         } else {
-            nProgress.start();
+            NProgress.start();
             const data = form.getFieldsValue();
             const updatedData = {
                 ...data,
@@ -139,13 +139,13 @@ const Create = (props: TDistributionMemoCreateProps) => {
                 updatedData,
             )
                 .then((res) => {
-                    nProgress.done();
+                    NProgress.done();
                     Inertia.replace(
                         `${Route.CreateDistributionMemoAutosave}/${res.data.data.id}`,
                     );
                 })
                 .catch((err) => {
-                    nProgress.done();
+                    NProgress.done();
                     notification["error"]({
                         message: "Error",
                         description: err.message,

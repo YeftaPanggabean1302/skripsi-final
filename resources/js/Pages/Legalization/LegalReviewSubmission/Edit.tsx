@@ -44,13 +44,13 @@ const schema: yup.SchemaOf<TFormLegalReviewSubmission> = yup.object().shape({
 
 const yupSync = createYupSync(schema);
 
-interface IUpdateLegalReviewSubmissionProps {
+interface TUpdateLegalReviewSubmissionProps {
     list_draft_pks: IPaginateResponse<TDataDraftPKS>;
     data: TDataLegalReviewSubmissionDetail;
     download_template_legal_review_submission: string;
 }
 
-const Update = (props: IUpdateLegalReviewSubmissionProps) => {
+const Update = (props: TUpdateLegalReviewSubmissionProps) => {
     const { isLoading, setIsLoading } = useLoading();
     const queryParams = new URLSearchParams(window.location.search);
     const [form] = Form.useForm();
