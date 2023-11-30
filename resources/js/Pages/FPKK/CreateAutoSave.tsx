@@ -21,14 +21,14 @@ import { TDataFPKK, TDataFPKKProposal, TFormFPKK } from "@/Modules/FPKK";
 import { createYupSync } from "@/Utils/utils";
 import { EProposalStatus } from "@/Modules/Proposals";
 import { TDataUser } from "@/Modules/User";
-import moment from "moment";
+import Moment from "moment";
 import UploadTemplateInput from "@/Components/Form/Inputs/UploadTemplateInput";
 import MainContent from "@/Components/Container/MainContent";
 import { useFetch } from "@/Utils/hooks";
 import Axios from "axios";
 import ZenContainer from "@/Components/Container/ZenContainer";
 import { debounce } from "@/Utils/debounce";
-import nProgress from "nprogress";
+import NProgress from "nprogress";
 
 const schema: yup.SchemaOf<TFormFPKK> = yup.object().shape({
     fpkk_number: yup.string().required("Field Nomor wajib diisi"),
@@ -47,7 +47,7 @@ const schema: yup.SchemaOf<TFormFPKK> = yup.object().shape({
             test: (endDate, ctx) => {
                 const startDate = ctx.parent.implementation_start_date;
                 const validEndDate =
-                    moment(endDate).diff(moment(startDate)) > 0;
+                    Moment(endDate).diff(Moment(startDate)) > 0;
                 return validEndDate;
             },
         }),
@@ -60,7 +60,7 @@ const schema: yup.SchemaOf<TFormFPKK> = yup.object().shape({
     attachment: yup.string().required("Field Lampiran FPKK wajib diisi"),
 });
 
-interface IFPKKEditProps {
+interface TFPKKEditProps {
     proposals: TDataFPKKProposal[];
     data: {
         data: TDataFPKK;
@@ -74,7 +74,7 @@ interface IFPKKEditProps {
     fpkkAttachmentTemplate: string;
 }
 
-const CreateAutoSavePage = (props: IFPKKEditProps) => {
+const CreateAutoSavePage = (props: TFPKKEditProps) => {
     const { data } = props;
     const { isLoading, setIsLoading } = useLoading();
     const [proposalKeyword, setProposalKeyword] = useState();
@@ -139,7 +139,7 @@ const CreateAutoSavePage = (props: IFPKKEditProps) => {
                 },
             );
         } else {
-            nProgress.start();
+            NProgress.start();
             const data = form.getFieldsValue();
             data.allocated_budget = selectedProposal?.budget;
             data.status = EProposalStatus.Draft;
@@ -147,13 +147,13 @@ const CreateAutoSavePage = (props: IFPKKEditProps) => {
 
             await Axios.post(`${EndpointRoute.CreateAutosaveFPKK}`, data)
                 .then((res) => {
-                    nProgress.done();
+                    NProgress.done();
                     Inertia.replace(
                         `${Route.CreateFPKKAutosave}/${res.data.data.id}`,
                     );
                 })
                 .catch((err) => {
-                    nProgress.done();
+                    NProgress.done();
                     notification["error"]({
                         message: "Error",
                         description: err.message,
@@ -197,13 +197,13 @@ const CreateAutoSavePage = (props: IFPKKEditProps) => {
                             attachment: data.data?.attachment?.upload_file,
                             implementation_end_date:
                                 data.data.implementation_end_date &&
-                                moment(
+                                Moment(
                                     data.data.implementation_end_date,
                                     "YYYY-MM-DD",
                                 ),
                             implementation_start_date:
                                 data.data.implementation_end_date &&
-                                moment(
+                                Moment(
                                     data.data.implementation_start_date,
                                     "YYYY-MM-DD",
                                 ),

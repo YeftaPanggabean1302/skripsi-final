@@ -19,6 +19,7 @@ import SelectTable from "@/Components/Form/Inputs/SelectTable";
 import {
     TDataLegalReviewSubmissionDetail,
     TFormLegalReviewSubmission,
+    TLegalReviewSubmissionTable,
 } from "@/Modules/LegalReviewSubmission";
 import UploadTemplateInput from "@/Components/Form/Inputs/UploadTemplateInput";
 import { TDataDraftPKS } from "@/Modules/DraftPKS";
@@ -28,7 +29,7 @@ import * as yup from "yup";
 import MainContent from "@/Components/Container/MainContent";
 import GhostContainer from "@/Components/Container/GhostContainer";
 import BorderedContainer from "@/Components/Container/BorderedContainer";
-import nProgress from "nprogress";
+import NProgress from "nprogress";
 import Axios from "axios";
 
 const schema: yup.SchemaOf<TFormLegalReviewSubmission> = yup.object().shape({
@@ -42,13 +43,13 @@ const schema: yup.SchemaOf<TFormLegalReviewSubmission> = yup.object().shape({
 
 const yupSync = createYupSync(schema);
 
-interface IUpdateLegalReviewSubmissionProps {
+interface TUpdateLegalReviewSubmissionProps {
     list_draft_pks: IPaginateResponse<TDataDraftPKS>;
     data: TDataLegalReviewSubmissionDetail;
     download_template_legal_review_submission: string;
 }
 
-const CreateAutoSavePage = (props: IUpdateLegalReviewSubmissionProps) => {
+const CreateAutoSavePage = (props: TUpdateLegalReviewSubmissionProps) => {
     const { isLoading, setIsLoading } = useLoading();
     const queryParams = new URLSearchParams(window.location.search);
     const [form] = Form.useForm();
@@ -75,48 +76,49 @@ const CreateAutoSavePage = (props: IUpdateLegalReviewSubmissionProps) => {
         });
     }, [filters]);
 
-    const columns: TableColumnsType<any> = React.useMemo(
-        () => [
-            {
-                title: "Nomor Draft PKS",
-                key: "pks_number",
-                dataIndex: "pks_number",
-                sorter: true,
-            },
-            {
-                title: "Judul Proposal",
-                key: "proposal_title",
-                dataIndex: "proposal_title",
-                sorter: true,
-            },
-            {
-                title: "Sektor",
-                key: "proposal_sector_name",
-                dataIndex: "proposal_sector_name",
-                sorter: true,
-            },
-            {
-                title: "Jumlah (Rp)",
-                key: "proposal_approved_budget",
-                dataIndex: "proposal_approved_budget",
-                render: (value) => toCurrency(value),
-                sorter: true,
-            },
-            {
-                title: "Penerima Bantuan",
-                key: "beneficiary_company_name",
-                dataIndex: "beneficiary_company_name",
-                sorter: true,
-            },
-            {
-                title: "Wilayah (Kota)",
-                key: "proposal_location_city",
-                dataIndex: "proposal_location_city",
-                sorter: true,
-            },
-        ],
-        [],
-    );
+    const columns: TableColumnsType<TLegalReviewSubmissionTable> =
+        React.useMemo(
+            () => [
+                {
+                    title: "Nomor Draft PKS",
+                    key: "pks_number",
+                    dataIndex: "pks_number",
+                    sorter: true,
+                },
+                {
+                    title: "Judul Proposal",
+                    key: "proposal_title",
+                    dataIndex: "proposal_title",
+                    sorter: true,
+                },
+                {
+                    title: "Sektor",
+                    key: "proposal_sector_name",
+                    dataIndex: "proposal_sector_name",
+                    sorter: true,
+                },
+                {
+                    title: "Jumlah (Rp)",
+                    key: "proposal_approved_budget",
+                    dataIndex: "proposal_approved_budget",
+                    render: (value) => toCurrency(value),
+                    sorter: true,
+                },
+                {
+                    title: "Penerima Bantuan",
+                    key: "beneficiary_company_name",
+                    dataIndex: "beneficiary_company_name",
+                    sorter: true,
+                },
+                {
+                    title: "Wilayah (Kota)",
+                    key: "proposal_location_city",
+                    dataIndex: "proposal_location_city",
+                    sorter: true,
+                },
+            ],
+            [],
+        );
 
     const onSubmit = (data) => {
         setIsLoading(true);
@@ -152,7 +154,7 @@ const CreateAutoSavePage = (props: IUpdateLegalReviewSubmissionProps) => {
                 },
             );
         } else {
-            nProgress.start();
+            NProgress.start();
             const data = form.getFieldsValue();
 
             await Axios.post(
@@ -160,13 +162,13 @@ const CreateAutoSavePage = (props: IUpdateLegalReviewSubmissionProps) => {
                 { ...data, is_draft: true, id: props.data.id },
             )
                 .then((res) => {
-                    nProgress.done();
+                    NProgress.done();
                     Inertia.replace(
                         `${Route.LegalReviewSubmissionCreateAutosave}/${res.data.data.id}`,
                     );
                 })
                 .catch((err) => {
-                    nProgress.done();
+                    NProgress.done();
                     notification["error"]({
                         message: "Error",
                         description: err.message,

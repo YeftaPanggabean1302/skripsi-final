@@ -18,6 +18,12 @@ export type TDataLegalReviewSubmission = {
         upload_file_url: string;
     } | null;
 };
+export type TLegalReviewSubmissionTable = {
+    title:string;
+    key:number;
+    dataIndex:string;
+    sorter:boolean;
+};
 
 export type TLegalReviewSubmissionActivity = {
     id: number;

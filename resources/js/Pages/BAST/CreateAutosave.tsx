@@ -36,7 +36,7 @@ const schema: yup.SchemaOf<TFormBast> = yup.object().shape({
 
 const yupSync = createYupSync(schema);
 
-type EditBastProps = {
+type TEditBastProps = {
     data: {
         data: TDataBAST;
     };
@@ -45,7 +45,7 @@ type EditBastProps = {
     id: string;
 };
 
-const CreateAutoSave = (props: EditBastProps) => {
+const CreateAutoSave = (props: TEditBastProps) => {
     const { isLoading, setIsLoading } = useLoading();
     const [form] = Form.useForm();
     const {

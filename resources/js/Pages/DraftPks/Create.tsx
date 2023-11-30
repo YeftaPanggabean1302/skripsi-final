@@ -9,7 +9,6 @@ import {
     TableColumnsType,
     TablePaginationConfig,
     Typography,
-    notification,
 } from "antd";
 import React, { useEffect, useState } from "react";
 import { Inertia } from "@inertiajs/inertia";
