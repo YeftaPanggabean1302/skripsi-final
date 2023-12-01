@@ -99,82 +99,82 @@ class TestAllFlowSeeder extends Seeder
             });
 
             // create distribution memo
-            // $distributionMemo = DistributionMemo::withoutEvents(function () use ($i, $userCreated, $proposal) {
-            //     $distributionMemo = DistributionMemo::create([
-            //         'memo_number' => 'Memo Number ' . $i,
-            //         'batch' => 'Batch ' . $i,
-            //         'year' => date('Y'),
-            //         'description' => 'Memo Description ' . $i,
-            //         'status' => ProposalStatus::DONE,
-            //         'total' => 1,
-            //         'commitment' => $proposal->approved_budget,
-            //         ...$userCreated,
-            //     ]);
+            $distributionMemo = DistributionMemo::withoutEvents(function () use ($i, $userCreated, $proposal) {
+                $distributionMemo = DistributionMemo::create([
+                    'memo_number' => 'Memo Number ' . $i,
+                    'batch' => 'Batch ' . $i,
+                    'year' => date('Y'),
+                    'description' => 'Memo Description ' . $i,
+                    'status' => ProposalStatus::DONE,
+                    'total' => 1,
+                    'commitment' => $proposal->approved_budget,
+                    ...$userCreated,
+                ]);
 
-            //     $distributionMemo->proposalMemo()->create([
-            //         'proposal_id' => $proposal->id,
-            //         'budget_realization' => $proposal->approved_budget,
-            //     ]);
+                $distributionMemo->proposalMemo()->create([
+                    'proposal_id' => $proposal->id,
+                    'budget_realization' => $proposal->approved_budget,
+                ]);
 
-            //     $distributionMemo->attachments()->create([
-            //         'upload_file' => 'distribution_memo/' . Str::random(5) . '_final' . '_' . time() . '.docx',
-            //         ...$userCreated,
-            //     ]);
+                $distributionMemo->attachments()->create([
+                    'upload_file' => 'distribution_memo/' . Str::random(5) . '_final' . '_' . time() . '.docx',
+                    ...$userCreated,
+                ]);
 
-            //     $distributionMemo->update(['attachment_final_id' => $distributionMemo->attachments->first()->id]);
-            //     $proposal->update(['is_assigned_to_memo' => true]);
+                $distributionMemo->update(['attachment_final_id' => $distributionMemo->attachments->first()->id]);
+                $proposal->update(['is_assigned_to_memo' => true]);
 
-            //     return $distributionMemo;
-            // });
+                return $distributionMemo;
+            });
 
-            // // create FPKK
-            // $fpkk = Fpkk::withoutEvents(function () use ($i, $userCreated, $distributionMemo, $proposal) {
-            //     $distributionMemo->proposalMemo()->update(['is_assigned_to_fpkk' => true]);
-            //     $fpkk = Fpkk::create([
-            //         'fpkk_number' => 'FPKK Number ' . $i,
-            //         'fpkk_type' => $this->determineFpkkType($proposal->approved_budget),
-            //         'allocated_budget' => $proposal->approved_budget,
-            //         'implementation_start_date' => now(),
-            //         'implementation_end_date' => now()->addDays(20),
-            //         'activity_name' => 'Activity Name ' . $i,
-            //         'activity_description' => 'Activity Description ' . $i,
-            //         'status' => ProposalStatus::DONE,
-            //         'headcount_status' => ProposalStatus::DONE,
-            //         'proposal_id' => $proposal->id,
-            //         'headcount_id' => 1,
-            //         ...$userCreated
-            //     ]);
-            //     $fpkk->attachments()->create([
-            //         'upload_file' => 'fpkk/' . Str::random(5) . '_final' . '_' . time() . '.docx',
-            //         ...$userCreated,
-            //     ]);
+            // create FPKK
+            $fpkk = Fpkk::withoutEvents(function () use ($i, $userCreated, $distributionMemo, $proposal) {
+                $distributionMemo->proposalMemo()->update(['is_assigned_to_fpkk' => true]);
+                $fpkk = Fpkk::create([
+                    'fpkk_number' => 'FPKK Number ' . $i,
+                    'fpkk_type' => $this->determineFpkkType($proposal->approved_budget),
+                    'allocated_budget' => $proposal->approved_budget,
+                    'implementation_start_date' => now(),
+                    'implementation_end_date' => now()->addDays(20),
+                    'activity_name' => 'Activity Name ' . $i,
+                    'activity_description' => 'Activity Description ' . $i,
+                    'status' => ProposalStatus::DONE,
+                    'headcount_status' => ProposalStatus::DONE,
+                    'proposal_id' => $proposal->id,
+                    'headcount_id' => 1,
+                    ...$userCreated
+                ]);
+                $fpkk->attachments()->create([
+                    'upload_file' => 'fpkk/' . Str::random(5) . '_final' . '_' . time() . '.docx',
+                    ...$userCreated,
+                ]);
 
-            //     return $fpkk;
-            // });
+                return $fpkk;
+            });
 
-            // // create BAST
-            // Bast::withoutEvents(function () use ($i, $userCreated, $fpkk, $proposal) {
-            //     if ($fpkk->allocated_budget <= FpkkBudgetThreshold::ONE_HUNDRED_MILLION) {
-            //         updateProposalSelectability(
-            //             ['is_proposal_selectable' => false],
-            //             Fpkk::class,
-            //             $proposal->id,
-            //         );
-            //     }
+            // create BAST
+            Bast::withoutEvents(function () use ($i, $userCreated, $fpkk, $proposal) {
+                if ($fpkk->allocated_budget <= FpkkBudgetThreshold::ONE_HUNDRED_MILLION) {
+                    updateProposalSelectability(
+                        ['is_proposal_selectable' => false],
+                        Fpkk::class,
+                        $proposal->id,
+                    );
+                }
 
-            //     $bast = Bast::create([
-            //         'bast_number' => 'BAST Number ' . $i,
-            //         'company_name' => $proposal->beneficiary->company_name,
-            //         'status' => ProposalStatus::UPLOAD_FINAL,
-            //         'proposal_id' => $proposal->id,
-            //         'secondary_party' => $proposal->beneficiary->pic_name1,
-            //         ...$userCreated,
-            //     ]);
-            //     $bast->attachments()->create([
-            //         'upload_file' => 'bast/' . Str::random(5) . '_Ref1' . '_' . time() . '.docx',
-            //         ...$userCreated,
-            //     ]);
-            // });
+                $bast = Bast::create([
+                    'bast_number' => 'BAST Number ' . $i,
+                    'company_name' => $proposal->beneficiary->company_name,
+                    'status' => ProposalStatus::UPLOAD_FINAL,
+                    'proposal_id' => $proposal->id,
+                    'secondary_party' => $proposal->beneficiary->pic_name1,
+                    ...$userCreated,
+                ]);
+                $bast->attachments()->create([
+                    'upload_file' => 'bast/' . Str::random(5) . '_Ref1' . '_' . time() . '.docx',
+                    ...$userCreated,
+                ]);
+            });
         }
     }
 
