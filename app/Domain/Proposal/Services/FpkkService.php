@@ -101,8 +101,9 @@ class FpkkService extends BaseService
             if ($status == ProposalStatus::PROCESS) {
                 if ($oldFpkk->proposal_id != $attributes['proposal_id']) {
                     $this->conditionalUpdateToAssignedProposal($oldFpkk->proposal->type == ProposalType::TJSL, $oldFpkk->proposal_id);
-                    $proposal = Proposal::where('id', $attributes['proposal_id'])->first();
-                    $this->conditionalUpdateToAssignedProposal($proposal->type == ProposalType::TJSL, $proposal->id);
+                    if ($proposal = Proposal::find($attributes['proposal_id'])) {
+                        $this->conditionalUpdateToAssignedProposal($proposal->type == ProposalType::TJSL, $proposal->id);
+                    }
                 } else {
                     $this->conditionalUpdateToAssignedProposal($fpkk->proposal->type == ProposalType::TJSL, $fpkk->proposal_id);
                 }
