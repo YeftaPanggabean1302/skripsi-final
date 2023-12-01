@@ -732,14 +732,6 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                                                 handleToggleSurvey
                                                             }
                                                             disabled={
-                                                                !(
-                                                                    data.phase ===
-                                                                        EProposalPhaseType.FSA &&
-                                                                    getStatus(
-                                                                        data,
-                                                                    ) ===
-                                                                        EProposalStatus.Process
-                                                                ) &&
                                                                 !data.is_draft
                                                             }
                                                         >
