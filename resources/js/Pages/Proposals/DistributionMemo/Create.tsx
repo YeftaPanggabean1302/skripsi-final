@@ -162,13 +162,14 @@ const Create = (props: TDistributionMemoCreateProps) => {
             <Main title="Tambah Memo Penyaluran">
                 <MainContent
                     breadcrumbs={[
+                        { label: "Dashboard", href: Route.Dashboard },
                         {
                             label: "Daftar Memo penyaluran",
                             href: Route.DistributionMemo,
                         },
                         {
                             label: "Tambah Memo Penyaluran",
-                            href: Route.CreateDistributionMemo,
+                            href: null,
                         },
                     ]}
                 >
@@ -211,6 +212,7 @@ const Create = (props: TDistributionMemoCreateProps) => {
                                 <BorderedContainer
                                     type="inner"
                                     title="Detail Pengajuan Legal Review"
+                                    headStyle={{ display: "none" }}
                                 >
                                     <Row gutter={30}>
                                         <Col span={24} lg={8}>

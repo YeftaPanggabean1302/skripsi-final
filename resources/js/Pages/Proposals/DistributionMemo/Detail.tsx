@@ -45,13 +45,14 @@ const DetailPage = (props: TDataMemosProps): JSX.Element => {
         <Main title="Detail Memo Penyaluran">
             <MainContent
                 breadcrumbs={[
+                    { label: "Dashboard", href: Route.Dashboard },
                     {
                         label: "Daftar Memo penyaluran",
                         href: Route.DistributionMemo,
                     },
                     {
                         label: "Detail Memo Penyaluran",
-                        href: `${Route.DistributionMemo}/${memo?.data.id}`,
+                        href: null,
                     },
                 ]}
             >
