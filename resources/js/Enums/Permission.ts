@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/naming-convention */
 // This file should always be the same with app/Domain/IAM/Constants/PermissionConstant.php
 export enum Permission {
     // DASHBOARD

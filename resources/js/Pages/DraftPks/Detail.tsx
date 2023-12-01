@@ -1,6 +1,7 @@
 import LogCollapse from "@/Components/Collapse/LogCollapse";
 import BorderedContainer from "@/Components/Container/BorderedContainer";
 import MainContent from "@/Components/Container/MainContent";
+import ActionBeneficiaryDocument from "@/Components/DataTable/ActionBeneficiaryDocument";
 import DraftPKSCard from "@/Components/Detail/DraftPKS/DraftPKSCard";
 import DraftPKSHeader from "@/Components/Detail/DraftPKS/DraftPKSHeader";
 import LogActivityList from "@/Components/List/LogActivity";
@@ -16,12 +17,14 @@ import {
     LogReminder,
     TLogAttachment,
 } from "@/Modules/Common";
-import { DraftPKSProposal, TDataDetailDraftPKS } from "@/Modules/DraftPKS";
+import { TDataDetailDraftPKS, TDraftPKSDocument } from "@/Modules/DraftPKS";
 import { TUserInfo } from "@/Modules/User";
 import { useDidUpdateEffect } from "@/Utils/hooks";
+import { PlusOutlined } from "@ant-design/icons";
 import { Inertia } from "@inertiajs/inertia";
+import { Link } from "@inertiajs/inertia-react";
 import {
-    Card,
+    Button,
     Col,
     Row,
     Space,
@@ -34,7 +37,7 @@ import React, { useState } from "react";
 
 type TPropsDraftPKS = {
     data: TDataDetailDraftPKS;
-    list_beneficiary_documents: IPaginateResponse<DraftPKSProposal>;
+    list_beneficiary_documents: IPaginateResponse<TDraftPKSDocument>;
     beneficiary_company_name?: string;
     beneficiary_id?: string;
     logs: LogActivity[];
@@ -69,15 +72,15 @@ const DetailDraftPKS = (props: TPropsDraftPKS): JSX.Element => {
         });
     }, [filters]);
 
-    const columns: TableColumnsType<{ [key: string]: any }> = React.useMemo(
+    const columns: TableColumnsType<TDraftPKSDocument> = React.useMemo(
         () => [
             {
                 title: "Dokumen Pendukung",
-                dataIndex: "name",
-                key: "name",
+                dataIndex: "support_documents_name",
+                key: "support_documents_name",
                 render: (value, record) => (
                     <Typography.Text type="secondary" underline>
-                        {record.name}
+                        {record.support_documents_name}
                     </Typography.Text>
                 ),
             },
@@ -86,14 +89,31 @@ const DetailDraftPKS = (props: TPropsDraftPKS): JSX.Element => {
                 dataIndex: "attachment",
                 key: "attachment",
                 render: (value, record) => (
-                    <Typography.Text
+                    <Typography.Link
                         italic
                         style={{
                             color: "#007AA9",
                         }}
+                        href={record.attachment.upload_file_url}
+                        target="_blank"
                     >
-                        {record.attachment}
-                    </Typography.Text>
+                        {record.attachment.upload_file}
+                    </Typography.Link>
+                ),
+            },
+            {
+                title: "Aksi",
+                dataIndex: "",
+                key: "x",
+                render: (value, record, i) => (
+                    <ActionBeneficiaryDocument
+                        record={record}
+                        key={i}
+                        beneficiaryId={data.beneficiary_id}
+                        module="draft_pks_id"
+                        moduleId={data.id}
+                        moduleRoute={Route.DraftPKS}
+                    />
                 ),
             },
         ],
@@ -109,7 +129,7 @@ const DetailDraftPKS = (props: TPropsDraftPKS): JSX.Element => {
                         href: Route.Dashboard,
                     },
                     {
-                        label: "Daftar Draft PKS",
+                        label: "Daftar Draft Perjanjian Kerjasama (PKS)",
                         href: Route.DraftPKS,
                     },
                     {
@@ -139,28 +159,30 @@ const DetailDraftPKS = (props: TPropsDraftPKS): JSX.Element => {
                                 bodyStyle={{
                                     padding: "0",
                                 }}
+                                extra={
+                                    <Button
+                                        type="primary"
+                                        disabled={!data.beneficiary_id}
+                                    >
+                                        <Link
+                                            href={`${Route.PKS}/beneficiaries/${data.beneficiary_id}/add-document?draft_pks_id=${data.id}`}
+                                        >
+                                            <PlusOutlined className="data-table-menu__add-button__icon" />
+                                            Tambah Dokumen
+                                        </Link>
+                                    </Button>
+                                }
                             >
                                 <Table
                                     className="card-table"
                                     columns={columns}
                                     dataSource={props.list_beneficiary_documents.items.map(
                                         (doc) => ({
-                                            name: doc.support_documents_name,
-                                            attachment:
-                                                doc.attachment.upload_file,
-                                            attachmentUrl:
-                                                doc.attachment.upload_file_url,
+                                            key: doc.beneficiary_documents_id,
+                                            ...doc,
                                         }),
                                     )}
-                                    onRow={(record) => {
-                                        return {
-                                            onClick: () =>
-                                                window.open(
-                                                    record.attachmentUrl,
-                                                ),
-                                        };
-                                    }}
-                                    rowKey="id"
+                                    rowKey="beneficiary_documents_id"
                                     onChange={handleTableChange}
                                     pagination={{
                                         current:

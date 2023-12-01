@@ -19,13 +19,7 @@ import { docFileType, IPaginateResponse, useLoading } from "@/Modules/Common";
 import { setServerError, useServerError } from "@/Utils/error";
 import Axios from "axios";
 import { createYupSync } from "@/Utils/utils";
-import {
-    DraftPKSProposal,
-    TCreateDraftPKS,
-    TDraftPKSDocument,
-} from "@/Modules/DraftPKS";
-import { Link } from "@inertiajs/inertia-react";
-import { PlusOutlined } from "@ant-design/icons";
+import { TCreateDraftPKS, TDraftPKSDocument } from "@/Modules/DraftPKS";
 import SelectTable from "@/Components/Form/Inputs/SelectTable";
 import UploadTemplateInput from "@/Components/Form/Inputs/UploadTemplateInput";
 import { useDidUpdateEffect } from "@/Utils/hooks";
@@ -33,8 +27,8 @@ import MainContent from "@/Components/Container/MainContent";
 import GhostContainer from "@/Components/Container/GhostContainer";
 import BorderedContainer from "@/Components/Container/BorderedContainer";
 
-interface TCreateDraftPKSPage {
-    list_beneficiary_documents: IPaginateResponse<DraftPKSProposal>;
+interface ICreateDraftPKSPage {
+    list_beneficiary_documents: IPaginateResponse<TDraftPKSDocument>;
     beneficiary_company_name?: string;
     beneficiary_id?: string;
     download_template_pks?: string;
@@ -50,7 +44,7 @@ const schema: yup.SchemaOf<TCreateDraftPKS> = yup.object().shape({
 
 const yupSync = createYupSync(schema);
 
-const CreateDraftPKS = (props: TCreateDraftPKSPage): JSX.Element => {
+const CreateDraftPKS = (props: ICreateDraftPKSPage): JSX.Element => {
     const { isLoading, setIsLoading } = useLoading();
 
     const queryParams = new URLSearchParams(window.location.search);
@@ -257,6 +251,7 @@ const CreateDraftPKS = (props: TCreateDraftPKSPage): JSX.Element => {
                             <BorderedContainer
                                 type="inner"
                                 title="Detail Draft PKS"
+                                headStyle={{ display: "none" }}
                             >
                                 <Row gutter={30}>
                                     <Col span={24} md={{ span: 12 }}>
@@ -332,19 +327,6 @@ const CreateDraftPKS = (props: TCreateDraftPKSPage): JSX.Element => {
                                 type="inner"
                                 bodyStyle={{ padding: 0 }}
                                 title="Daftar Dokumen Pendukung"
-                                extra={
-                                    <Button
-                                        type="primary"
-                                        disabled={!props.beneficiary_id}
-                                    >
-                                        <Link
-                                            href={`${Route.DraftPKS}/beneficiaries/${props.beneficiary_id}/add-document?draft_pks_id=${idPKS}`}
-                                        >
-                                            <PlusOutlined className="data-table-menu__add-button__icon" />
-                                            Tambah Dokumen
-                                        </Link>
-                                    </Button>
-                                }
                             >
                                 <Form.Item
                                     name="support_document_ids"
@@ -356,9 +338,7 @@ const CreateDraftPKS = (props: TCreateDraftPKSPage): JSX.Element => {
                                         dataSource={props.list_beneficiary_documents.items.map(
                                             (doc) => ({
                                                 key: doc.beneficiary_documents_id,
-                                                name: doc.support_documents_name,
-                                                attachment:
-                                                    doc.attachment?.upload_file,
+                                                ...doc,
                                             }),
                                         )}
                                         onTableChange={handleTableChange}

@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/naming-convention */
 import MainContent from "@/Components/Container/MainContent";
 import DataTable from "@/Components/DataTable/DataTable";
 import { Permission } from "@/Enums/Permission";
@@ -14,7 +15,6 @@ import { TableColumnsType, Tag, Typography } from "antd";
 import React from "react";
 
 const DraftPKS = (props: TPropsDraftPKS): JSX.Element => {
-    // eslint-disable-next-line @typescript-eslint/naming-convention
     const { data, draft_pks_status_options } = props;
 
     const { setQueryParams, implementFilterTable } =
@@ -93,8 +93,8 @@ const DraftPKS = (props: TPropsDraftPKS): JSX.Element => {
             <MainContent
                 breadcrumbs={[
                     {
-                        label: "PKS",
-                        href: null,
+                        label: "Dashboard",
+                        href: Route.Dashboard,
                     },
                     {
                         label: "Daftar Draft Perjanjian Kerjasama (PKS)",

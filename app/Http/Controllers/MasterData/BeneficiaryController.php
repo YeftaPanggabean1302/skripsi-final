@@ -137,11 +137,11 @@ class BeneficiaryController extends Controller
 
         $route = "/beneficiaries/{$id}";
         if ($request->get('draft_pks_id')) {
-            $route = "/draft-pks/update/{$request->get('draft_pks_id')}";
+            $route = "/draft-pks/{$request->get('draft_pks_id')}";
         } else if ($request->get('pks_id')) {
             $route = "/pks/{$request->get('pks_id')}";
         } else if ($request->get('spm_id')) {
-            $route = "/spm/update/{$request->get('spm_id')}";
+            $route = "/spm/{$request->get('spm_id')}";
         }
 
         return ApplicationLayer::responseSuccess($route, 'Data dokumen penerima bantuan berhasil ditambahkan');
@@ -160,11 +160,11 @@ class BeneficiaryController extends Controller
 
         $route = "/beneficiaries/{$id}";
         if ($request->get('draft_pks_id')) {
-            $route = "/draft-pks/update/{$request->get('draft_pks_id')}";
+            $route = "/draft-pks/{$request->get('draft_pks_id')}";
         } else if ($request->get('pks_id')) {
             $route = "/pks/{$request->get('pks_id')}";
         } else if ($request->get('spm_id')) {
-            $route = "/spm/update/{$request->get('spm_id')}";
+            $route = "/spm/{$request->get('spm_id')}";
         }
 
         return ApplicationLayer::responseSuccess($route, 'Data dokumen penerima bantuan berhasil diperbaharui');
@@ -184,11 +184,11 @@ class BeneficiaryController extends Controller
 
         $route = "/beneficiaries/{$id}";
         if ($request->get('draft_pks_id')) {
-            $route = "/draft-pks/update/{$request->get('draft_pks_id')}";
+            $route = "/draft-pks/{$request->get('draft_pks_id')}";
         } else if ($request->get('pks_id')) {
             $route = "/pks/{$request->get('pks_id')}";
         } else if ($request->get('spm_id')) {
-            $route = "/spm/update/{$request->get('spm_id')}";
+            $route = "/spm/{$request->get('spm_id')}";
         }
 
         return ApplicationLayer::responseSuccess($route, 'Data dokumen penerima bantuan berhasil dihapus');

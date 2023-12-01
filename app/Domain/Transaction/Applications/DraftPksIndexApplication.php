@@ -102,7 +102,6 @@ class DraftPksIndexApplication
     public function fetchBeneficiaryDocumentsByProposalId(DataTableRequest $request, ?int $proposal_id, array $acceptIds = [], bool $is_detail = false): Paginator
     {
         $queryData = $this->proposal
-            ->distinct()
             ->select([
                 'support_documents.id as support_document_id',
                 'proposals.id as proposals_id',
@@ -118,13 +117,11 @@ class DraftPksIndexApplication
                 return $join->on('attachments.module_id', '=', 'beneficiary_documents.id')
                     ->where('attachments.module_type', '=', BeneficiaryDocument::class);
             })
-            ->when($is_detail, function (Builder $query) {
-                return $query->rightJoin('beneficiary_document_pks', 'beneficiary_documents.id', '=', 'beneficiary_document_pks.beneficiary_document_id');
-            })
+            ->rightJoin('beneficiary_document_pks', 'beneficiary_documents.id', '=', 'beneficiary_document_pks.beneficiary_document_id')
             ->where('proposals.phase', ProposalPhaseType::DONE)
             ->where('proposals.id', $proposal_id)
             ->where('beneficiary_documents.deleted_at', null)
-            ->when($is_detail && count($acceptIds) > 0, function (Builder $query) use ($acceptIds) {
+            ->when(count($acceptIds) > 0, function (Builder $query) use ($acceptIds) {
                 return $query->whereIn('beneficiary_documents.id', $acceptIds);
             })
             ->orderByDesc('proposals.id');
