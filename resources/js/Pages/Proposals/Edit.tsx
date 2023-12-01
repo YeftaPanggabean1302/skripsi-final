@@ -15,6 +15,7 @@ import * as yup from "yup";
 import { Inertia } from "@inertiajs/inertia";
 import {
     EProposalPhaseType,
+    EProposalStatus,
     TDataEditProposal,
     TDataFormProposal,
 } from "@/Modules/Proposals";
@@ -78,6 +79,25 @@ type TPropsCreatePage = {
     user: {
         info: TDataUser;
     };
+};
+
+const getStatus = (record: TDataEditProposal): string => {
+    switch (record.status) {
+        case EProposalPhaseType.FSA:
+            return EProposalPhaseType.DONE;
+
+        case EProposalPhaseType.SURVEY:
+            return EProposalPhaseType.DONE;
+
+        case EProposalPhaseType.ASSESSMENT:
+            return EProposalPhaseType.DONE;
+
+        case EProposalPhaseType.DONE:
+            return EProposalStatus.Done;
+
+        default:
+            return EProposalStatus.Draft;
+    }
 };
 
 const Edit = (props: TPropsCreatePage) => {
@@ -448,6 +468,10 @@ const Edit = (props: TPropsCreatePage) => {
                                     options={proposal_types}
                                     defaultActiveFirstOption={false}
                                     onChange={() => handleDraft(true)}
+                                    disabled={
+                                        getStatus(props.data) !==
+                                        EProposalStatus.Draft
+                                    }
                                 />
                             </Form.Item>
 
@@ -540,6 +564,10 @@ const Edit = (props: TPropsCreatePage) => {
                                 >
                                     <Checkbox
                                         onChange={() => handleDraft(true)}
+                                        disabled={
+                                            getStatus(props.data) !==
+                                            EProposalStatus.Draft
+                                        }
                                     >
                                         Memerlukan survey
                                     </Checkbox>
