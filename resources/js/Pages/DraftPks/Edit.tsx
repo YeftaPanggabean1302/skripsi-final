@@ -20,14 +20,12 @@ import { EndpointRoute, Route } from "@/Enums/Route";
 import { docFileType, IPaginateResponse, useLoading } from "@/Modules/Common";
 import { setServerError, useServerError } from "@/Utils/error";
 import {
-    DraftPKSProposal,
     TCreateDraftPKS,
     TDataDetailDraftPKS,
     TDraftPKSDocument,
 } from "@/Modules/DraftPKS";
 import Axios from "axios";
 import { createYupSync } from "@/Utils/utils";
-import { Link } from "@inertiajs/inertia-react";
 import { PlusOutlined } from "@ant-design/icons";
 import SelectTable from "@/Components/Form/Inputs/SelectTable";
 import UploadTemplateInput from "@/Components/Form/Inputs/UploadTemplateInput";
@@ -35,6 +33,7 @@ import { useDidUpdateEffect } from "@/Utils/hooks";
 import MainContent from "@/Components/Container/MainContent";
 import GhostContainer from "@/Components/Container/GhostContainer";
 import BorderedContainer from "@/Components/Container/BorderedContainer";
+import ActionBeneficiaryDocument from "@/Components/DataTable/ActionBeneficiaryDocument";
 
 const schema: yup.SchemaOf<TCreateDraftPKS> = yup.object().shape({
     pks_number: yup.string(),
@@ -51,15 +50,15 @@ const schema: yup.SchemaOf<TCreateDraftPKS> = yup.object().shape({
 
 const yupSync = createYupSync(schema);
 
-interface TEditDraftPKS {
+interface IEditDraftPKS {
     data: TDataDetailDraftPKS;
-    list_beneficiary_documents: IPaginateResponse<DraftPKSProposal>;
+    list_beneficiary_documents: IPaginateResponse<TDraftPKSDocument>;
     beneficiary_company_name?: string;
     download_template_pks?: string;
     beneficiary_id?: string;
 }
 
-const EditDraftPKS = (props: TEditDraftPKS): JSX.Element => {
+const EditDraftPKS = (props: IEditDraftPKS): JSX.Element => {
     const { isLoading, setIsLoading } = useLoading();
     const queryParams = new URLSearchParams(window.location.search);
 
@@ -96,11 +95,11 @@ const EditDraftPKS = (props: TEditDraftPKS): JSX.Element => {
         () => [
             {
                 title: "Dokumen Pendukung",
-                dataIndex: "name",
-                key: "name",
+                dataIndex: "support_documents_name",
+                key: "support_documents_name",
                 render: (value, record) => (
                     <Typography.Text type="secondary" underline>
-                        {record.name}
+                        {record.support_documents_name}
                     </Typography.Text>
                 ),
             },
@@ -109,14 +108,31 @@ const EditDraftPKS = (props: TEditDraftPKS): JSX.Element => {
                 dataIndex: "attachment",
                 key: "attachment",
                 render: (value, record) => (
-                    <Typography.Text
+                    <Typography.Link
                         italic
                         style={{
                             color: "#007AA9",
                         }}
+                        href={record.attachment.upload_file_url}
+                        target="_blank"
                     >
-                        {record.attachment}
-                    </Typography.Text>
+                        {record.attachment.upload_file}
+                    </Typography.Link>
+                ),
+            },
+            {
+                title: "Aksi",
+                dataIndex: "",
+                key: "x",
+                render: (value, record, i) => (
+                    <ActionBeneficiaryDocument
+                        record={record}
+                        key={i}
+                        beneficiaryId={props.data.beneficiary_id}
+                        module="draft_pks_id"
+                        moduleId={props.data.id}
+                        moduleRoute={Route.DraftPKS}
+                    />
                 ),
             },
         ],
@@ -194,7 +210,7 @@ const EditDraftPKS = (props: TEditDraftPKS): JSX.Element => {
             id: props.data.id,
             ...pks,
             is_draft: true,
-        }).then((res) => {
+        }).then(() => {
             setIsLoading(false);
         });
     };
@@ -210,6 +226,14 @@ const EditDraftPKS = (props: TEditDraftPKS): JSX.Element => {
                     {
                         label: "Dashboard",
                         href: Route.Dashboard,
+                    },
+                    {
+                        label: "Daftar Draft Perjanjian Kerjasama (PKS)",
+                        href: Route.DraftPKS,
+                    },
+                    {
+                        label: "Detail Draft PKS",
+                        href: `${Route.DraftPKS}/${props.data.id}`,
                     },
                     {
                         label: "Edit Draft PKS",
@@ -263,6 +287,7 @@ const EditDraftPKS = (props: TEditDraftPKS): JSX.Element => {
                             <BorderedContainer
                                 type="inner"
                                 title="Detail Draft PKS"
+                                headStyle={{ display: "none" }}
                             >
                                 <Row gutter={30}>
                                     <Col span={24} md={{ span: 12 }}>
@@ -418,9 +443,7 @@ const EditDraftPKS = (props: TEditDraftPKS): JSX.Element => {
                                         dataSource={props.list_beneficiary_documents.items.map(
                                             (doc) => ({
                                                 key: doc.beneficiary_documents_id,
-                                                name: doc.support_documents_name,
-                                                attachment:
-                                                    doc.attachment.upload_file,
+                                                ...doc,
                                             }),
                                         )}
                                         onTableChange={handleTableChange}
