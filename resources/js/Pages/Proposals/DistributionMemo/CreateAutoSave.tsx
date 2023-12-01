@@ -163,17 +163,12 @@ const CreateAutoSavePage = (props: TDistributionMemoUpdateProps) => {
         return setFilters({ ...filters, page: "1", search: text });
     };
 
-    const title = `Tambah Memo Penyaluran`;
-    const currentBreadcrumb = {
-        label: title,
-        href: `${Route.CreateDistributionMemoAutosave}/${props.memo.data.id}`,
-    };
-
     return (
         <>
-            <Main title={title}>
+            <Main title="Tambah Memo Penyaluran">
                 <MainContent
                     breadcrumbs={[
+                        { label: "Dashboard", href: Route.Dashboard },
                         {
                             label: "Daftar Memo penyaluran",
                             href: Route.DistributionMemo,
@@ -182,7 +177,10 @@ const CreateAutoSavePage = (props: TDistributionMemoUpdateProps) => {
                             label: "Detail Memo Penyaluran",
                             href: `${Route.DistributionMemo}/${props.memo?.data?.id}`,
                         },
-                        currentBreadcrumb,
+                        {
+                            label: "Tambah Memo Penyaluran",
+                            href: null,
+                        },
                     ]}
                 >
                     <Form
@@ -199,7 +197,7 @@ const CreateAutoSavePage = (props: TDistributionMemoUpdateProps) => {
                         disabled={isAddLoading || isDraftLoading}
                     >
                         <GhostContainer
-                            title={title}
+                            title="Tambah Memo Penyaluran"
                             extra={
                                 <Space direction="horizontal">
                                     <Button
@@ -230,6 +228,7 @@ const CreateAutoSavePage = (props: TDistributionMemoUpdateProps) => {
                                 <BorderedContainer
                                     type="inner"
                                     title="Informasi Memo Penyaluran"
+                                    headStyle={{ display: "none" }}
                                 >
                                     <Row gutter={30}>
                                         <Col span={24} lg={8}>

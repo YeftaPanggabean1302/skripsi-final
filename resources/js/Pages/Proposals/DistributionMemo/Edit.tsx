@@ -137,17 +137,12 @@ const Edit = (props: TDistributionMemoUpdateProps) => {
         return setFilters({ ...filters, page: "1", search: text });
     };
 
-    const title = `${isRevision ? "Revisi" : "Edit"} Memo Penyaluran`;
-    const currentBreadcrumb = {
-        label: title,
-        href: `${Route.DistributionMemo}/${props.memo.data.id}/edit`,
-    };
-
     return (
         <>
-            <Main title={title}>
+            <Main title="Edit Memo Penyaluran">
                 <MainContent
                     breadcrumbs={[
+                        { label: "Dashboard", href: Route.Dashboard },
                         {
                             label: "Daftar Memo penyaluran",
                             href: Route.DistributionMemo,
@@ -156,7 +151,10 @@ const Edit = (props: TDistributionMemoUpdateProps) => {
                             label: "Detail Memo Penyaluran",
                             href: `${Route.DistributionMemo}/${props.memo?.data?.id}`,
                         },
-                        currentBreadcrumb,
+                        {
+                            label: "Edit Memo Penyaluran",
+                            href: null,
+                        },
                     ]}
                 >
                     <Form
@@ -173,7 +171,7 @@ const Edit = (props: TDistributionMemoUpdateProps) => {
                         disabled={isAddLoading || isDraftLoading}
                     >
                         <GhostContainer
-                            title={title}
+                            title="Edit Memo Penyaluran"
                             extra={
                                 <Space direction="horizontal">
                                     <Button
@@ -206,6 +204,7 @@ const Edit = (props: TDistributionMemoUpdateProps) => {
                                 <BorderedContainer
                                     type="inner"
                                     title="Informasi Memo Penyaluran"
+                                    headStyle={{ display: "none" }}
                                 >
                                     <Row gutter={30}>
                                         <Col span={24} lg={8}>
@@ -298,6 +297,15 @@ const Edit = (props: TDistributionMemoUpdateProps) => {
                                                                                 ?.memo
                                                                                 ?.data
                                                                                 ?.attachment,
+                                                                            url: props
+                                                                                ?.memo
+                                                                                ?.data
+                                                                                ?.attachment_url,
+                                                                            preview:
+                                                                                props
+                                                                                    ?.memo
+                                                                                    ?.data
+                                                                                    ?.attachment_url,
                                                                         },
                                                                     ],
                                                             })}
