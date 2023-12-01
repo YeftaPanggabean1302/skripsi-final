@@ -84,19 +84,19 @@ type TPropsCreatePage = {
 const getStatus = (record: TDataEditProposal): string => {
     switch (record.status) {
         case EProposalPhaseType.FSA:
-            return "Proses";
+            return EProposalPhaseType.DONE;
 
         case EProposalPhaseType.SURVEY:
-            return "Proses";
+            return EProposalPhaseType.DONE;
 
         case EProposalPhaseType.ASSESSMENT:
-            return "Proses";
+            return EProposalPhaseType.DONE;
 
         case EProposalPhaseType.DONE:
             return EProposalStatus.Done;
 
         default:
-            return "Draft";
+            return EProposalStatus.Draft;
     }
 };
 
