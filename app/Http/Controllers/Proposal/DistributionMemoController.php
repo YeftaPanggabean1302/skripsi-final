@@ -144,8 +144,10 @@ class DistributionMemoController extends Controller
     {
         $latestMemo = DB::transaction(function () use ($requestDistributionMemo) {
             $latestMemo = $this->distributionMemoCrudApplication->create($requestDistributionMemo);
-            $this->proposalMemoCrudApplication->create($requestDistributionMemo->proposalArray, $latestMemo->id);
-            $this->distributionMemoCrudApplication->updateTotalAndCommitment($latestMemo->id);
+            if ($requestDistributionMemo->has('proposalArray') && count($requestDistributionMemo->proposalArray) > 0) {
+                $this->proposalMemoCrudApplication->create($requestDistributionMemo->proposalArray, $latestMemo->id);
+                $this->distributionMemoCrudApplication->updateTotalAndCommitment($latestMemo->id);
+            }
 
             return $latestMemo;
         });
@@ -166,7 +168,7 @@ class DistributionMemoController extends Controller
 
         DB::transaction(function () use ($requestDistributionMemo, $id) {
             $this->distributionMemoCrudApplication->update($id, $requestDistributionMemo);
-            if ($requestDistributionMemo->has('proposalArray')) {
+            if ($requestDistributionMemo->has('proposalArray') && count($requestDistributionMemo->proposalArray) > 0) {
                 $this->proposalMemoCrudApplication->update($requestDistributionMemo->proposalArray, $id);
                 $this->distributionMemoCrudApplication->updateTotalAndCommitment($id);
             }
