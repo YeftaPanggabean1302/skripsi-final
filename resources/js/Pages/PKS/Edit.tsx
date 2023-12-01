@@ -345,7 +345,7 @@ const EditPKS = (props: TEditPKS): JSX.Element => {
                                         </Form.Item>
                                         <Form.Item
                                             name="proposal_id"
-                                            label="Nomor/Judul Proposal"
+                                            label="Nomor - Judul Proposal"
                                             rules={[yupSync("proposal_id")]}
                                         >
                                             <Select

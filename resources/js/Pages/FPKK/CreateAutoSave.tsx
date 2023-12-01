@@ -60,7 +60,7 @@ const schema: yup.SchemaOf<TFormFPKK> = yup.object().shape({
     attachment: yup.string().required("Field Lampiran FPKK wajib diisi"),
 });
 
-interface TFPKKEditProps {
+type TFPKKEditProps = {
     proposals: TDataFPKKProposal[];
     data: {
         data: TDataFPKK;
@@ -72,7 +72,7 @@ interface TFPKKEditProps {
         info: TDataUser;
     };
     fpkkAttachmentTemplate: string;
-}
+};
 
 const CreateAutoSavePage = (props: TFPKKEditProps) => {
     const { data } = props;
@@ -120,7 +120,7 @@ const CreateAutoSavePage = (props: TFPKKEditProps) => {
         });
     };
 
-    const handleDraft = async (isAutoSave = false) => {
+    const handleDraft = debounce(async (isAutoSave = false) => {
         if (!isAutoSave) {
             await form.validateFields();
             const payload = form.getFieldsValue();
@@ -146,11 +146,8 @@ const CreateAutoSavePage = (props: TFPKKEditProps) => {
             data.id = props.data.data.id;
 
             await Axios.post(`${EndpointRoute.CreateAutosaveFPKK}`, data)
-                .then((res) => {
+                .then(() => {
                     NProgress.done();
-                    Inertia.replace(
-                        `${Route.CreateFPKKAutosave}/${res.data.data.id}`,
-                    );
                 })
                 .catch((err) => {
                     NProgress.done();
@@ -160,7 +157,7 @@ const CreateAutoSavePage = (props: TFPKKEditProps) => {
                     });
                 });
         }
-    };
+    }, 500);
 
     // Handle Server Validation Errors
     useServerError((error) => {

@@ -33,6 +33,7 @@ class FpkkEditResource extends JsonResource
             'id' => $this->id,
             'fpkk_number' => $this->fpkk_number,
             'proposal_id' => $this->proposal_id ? (int) $this->proposal_id : null,
+            'proposal_number_name' => $this->proposal_id ? $this->proposal->proposal_number . ' ' . $this->proposal->title : null,
             'activity_name' => $this->activity_name,
             'activity_description' => $this->activity_description,
             'implementation_start_date' => $startDate,

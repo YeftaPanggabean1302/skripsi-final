@@ -10,7 +10,7 @@ import {
     TablePaginationConfig,
     Typography,
 } from "antd";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Inertia } from "@inertiajs/inertia";
 import * as yup from "yup";
 
@@ -20,6 +20,7 @@ import { EndpointRoute, Route } from "@/Enums/Route";
 import { docFileType, IPaginateResponse, useLoading } from "@/Modules/Common";
 import { setServerError, useServerError } from "@/Utils/error";
 import {
+    DraftPKSStatus,
     TCreateDraftPKS,
     TDataDetailDraftPKS,
     TDraftPKSDocument,
@@ -34,6 +35,8 @@ import MainContent from "@/Components/Container/MainContent";
 import GhostContainer from "@/Components/Container/GhostContainer";
 import BorderedContainer from "@/Components/Container/BorderedContainer";
 import ActionBeneficiaryDocument from "@/Components/DataTable/ActionBeneficiaryDocument";
+import { debounce } from "../../Utils/debounce";
+import NProgress from "nprogress";
 
 const schema: yup.SchemaOf<TCreateDraftPKS> = yup.object().shape({
     pks_number: yup.string(),
@@ -183,7 +186,7 @@ const EditDraftPKS = (props: IEditDraftPKS): JSX.Element => {
         );
     };
 
-    const handleSearchProposal = (keyword: string) => {
+    const handleSearchProposal = (keyword?: string) => {
         Axios.post(
             `${EndpointRoute.SelectOptionsProposalsBeneficiaryDocument}`,
             {
@@ -195,6 +198,12 @@ const EditDraftPKS = (props: IEditDraftPKS): JSX.Element => {
         });
     };
 
+    useEffect(() => {
+        if (props.data.status === DraftPKSStatus.DRAFT) {
+            handleSearchProposal();
+        }
+    }, []);
+
     const handleSelectProposal = (id: number) => {
         setFilters({
             ...filters,
@@ -203,17 +212,17 @@ const EditDraftPKS = (props: IEditDraftPKS): JSX.Element => {
         autoSaveDraft();
     };
 
-    const autoSaveDraft = async () => {
+    const autoSaveDraft = debounce(async () => {
         const pks = form.getFieldsValue();
-        setIsLoading(true);
-        Axios.post(`${EndpointRoute.AutoSaveDraftPKS}`, {
+        NProgress.start();
+        await Axios.post(`${EndpointRoute.AutoSaveDraftPKS}`, {
             id: props.data.id,
             ...pks,
             is_draft: true,
         }).then(() => {
-            setIsLoading(false);
+            NProgress.done();
         });
-    };
+    }, 500);
 
     const handleDescriptionBlur = async () => {
         await form.validateFields(["description"]);
@@ -303,7 +312,7 @@ const EditDraftPKS = (props: IEditDraftPKS): JSX.Element => {
                                         </Form.Item>
                                         <Form.Item
                                             name="proposal_id"
-                                            label="Nomor/Judul Proposal"
+                                            label="Nomor - Judul Proposal"
                                             rules={[yupSync("proposal_id")]}
                                         >
                                             <Select

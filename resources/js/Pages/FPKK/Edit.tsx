@@ -2,8 +2,6 @@ import { Inertia } from "@inertiajs/inertia";
 import { Button, Col, DatePicker, Form, Input, Row, Select, Space } from "antd";
 import React, { useEffect, useState } from "react";
 import * as yup from "yup";
-
-import ContainerForm from "@/Components/Form/Components/Container";
 import FileInfo from "@/Components/Text/FileInfo";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
@@ -52,11 +50,15 @@ const schema: yup.SchemaOf<TFormFPKK> = yup.object().shape({
         .string()
         .required("Field Uraian Kegiatan wajib diisi"),
     status: yup.string().required("Field Status wajib diisi"),
-    proposal_id: yup.number().required("Field Proposal ID wajib diisi"),
+    proposal_id: yup.string().when("status", {
+        is: EFPKKStatus.Done,
+        then: (schema) => schema.notRequired(),
+        otherwise: (schema) => schema.required("Field Proposal ID wajib diisi"),
+    }),
     attachment: yup.string().required("Field Lampiran FPKK wajib diisi"),
 });
 
-interface IFPKKEditProps {
+type TFPKKEditProps = {
     proposals: TDataFPKKProposal[];
     data: {
         data: TDataFPKK;
@@ -68,23 +70,26 @@ interface IFPKKEditProps {
         info: TDataUser;
     };
     fpkkAttachmentTemplate: string;
-}
+};
 
-const EditPage = (props: IFPKKEditProps) => {
+const EditPage = (props: TFPKKEditProps) => {
     const { data } = props;
     const { isLoading, setIsLoading } = useLoading();
     const [proposalKeyword, setProposalKeyword] = useState();
     const [form] = Form.useForm();
     const watchProposalId = Form.useWatch("proposal_id", form);
     const [selectedProposal, setSelectedProposal] = useState(null);
-    const proposals = useFetch(["proposals", proposalKeyword], () =>
-        Axios.post(EndpointRoute.SelectOptionsFpkkProposals, {
-            proposal_id:
-                data.data.status === EProposalStatus.Done
-                    ? data.data.proposal_id
-                    : proposalKeyword,
-            search: proposalKeyword,
-        }),
+    const proposals = useFetch(
+        ["proposals", proposalKeyword],
+        () =>
+            props.data.data.status === EFPKKStatus.Draft &&
+            Axios.post(EndpointRoute.SelectOptionsFpkkProposals, {
+                proposal_id:
+                    data.data.status === EFPKKStatus.Done
+                        ? data.data.proposal_id
+                        : proposalKeyword,
+                search: proposalKeyword,
+            }),
     );
     const yupSync = createYupSync(schema);
 
@@ -102,8 +107,11 @@ const EditPage = (props: IFPKKEditProps) => {
     const handleSubmit = (payload) => {
         setIsLoading(true);
 
-        payload.allocated_budget = selectedProposal.budget;
-        payload.status = EProposalStatus.Process;
+        payload.allocated_budget = selectedProposal?.budget;
+        payload.status =
+            props.data.data.status === EFPKKStatus.Done
+                ? EFPKKStatus.Done
+                : EProposalStatus.Process;
         payload.implementation_end_date =
             payload.implementation_end_date.format("YYYY-MM-DD");
         payload.implementation_start_date =
@@ -121,7 +129,7 @@ const EditPage = (props: IFPKKEditProps) => {
         const payload = form.getFieldsValue();
         setIsLoading(true);
 
-        payload.allocated_budget = selectedProposal.budget;
+        payload.allocated_budget = selectedProposal?.budget;
         payload.status = EProposalStatus.Draft;
 
         Inertia.put(`${EndpointRoute.UpdateFPKK}/${data.data.id}`, payload, {
@@ -163,6 +171,10 @@ const EditPage = (props: IFPKKEditProps) => {
                         style={{ width: "100%" }}
                         initialValues={{
                             ...data.data,
+                            proposal_id:
+                                data.data.status === EFPKKStatus.Done
+                                    ? data.data.proposal_number_name
+                                    : data.data.proposal_id,
                             attachment: data.data?.attachment?.upload_file,
                             implementation_end_date:
                                 data.data.implementation_end_date &&
@@ -208,7 +220,9 @@ const EditPage = (props: IFPKKEditProps) => {
                                     defaultActiveFirstOption={false}
                                     filterOption={false}
                                     placeholder="Pilih"
-                                    disabled={data.data.status === "Done"}
+                                    disabled={
+                                        data.data.status === EFPKKStatus.Done
+                                    }
                                 />
                             </Form.Item>
                             {selectedProposal && (

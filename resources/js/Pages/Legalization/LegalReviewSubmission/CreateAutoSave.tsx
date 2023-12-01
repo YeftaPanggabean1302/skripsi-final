@@ -31,6 +31,7 @@ import GhostContainer from "@/Components/Container/GhostContainer";
 import BorderedContainer from "@/Components/Container/BorderedContainer";
 import NProgress from "nprogress";
 import Axios from "axios";
+import { debounce } from "../../../Utils/debounce";
 
 const schema: yup.SchemaOf<TFormLegalReviewSubmission> = yup.object().shape({
     submission_number: yup
@@ -138,7 +139,7 @@ const CreateAutoSavePage = (props: TUpdateLegalReviewSubmissionProps) => {
         setServerError(error, () => null);
     });
 
-    const handleDraft = async (isAutoSave = false) => {
+    const handleDraft = debounce(async (isAutoSave = false) => {
         if (!isAutoSave) {
             await form.validateFields();
 
@@ -161,11 +162,8 @@ const CreateAutoSavePage = (props: TUpdateLegalReviewSubmissionProps) => {
                 `${EndpointRoute.LegalReviewSubmissionCreateAutosave}`,
                 { ...data, is_draft: true, id: props.data.id },
             )
-                .then((res) => {
+                .then(() => {
                     NProgress.done();
-                    Inertia.replace(
-                        `${Route.LegalReviewSubmissionCreateAutosave}/${res.data.data.id}`,
-                    );
                 })
                 .catch((err) => {
                     NProgress.done();
@@ -175,7 +173,7 @@ const CreateAutoSavePage = (props: TUpdateLegalReviewSubmissionProps) => {
                     });
                 });
         }
-    };
+    }, 500);
 
     return (
         <>

@@ -31,6 +31,7 @@ export type TDataFPKK = CommonType & {
     proposer_role_name: string;
     memo_number: number;
     memo_updated_at: string;
+    proposal_number_name?: string;
 };
 
 export type TDataFPKKProposal = {
@@ -55,7 +56,7 @@ export type TFormFPKK = {
     activity_name: string;
     activity_description: string;
     status: string;
-    proposal_id: number;
+    proposal_id?: number | string;
     attachment: string;
 };
 
