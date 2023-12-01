@@ -1,7 +1,6 @@
 import { IPaginateResponse } from "@/Modules/Common";
 import { TProposalMemo } from "@/Modules/DistributionMemo";
 import { toCurrency } from "@/Utils/utils";
-import { Inertia } from "@inertiajs/inertia";
 import { Table, TableColumnsType, TableProps, Typography } from "antd";
 import React from "react";
 
@@ -74,17 +73,6 @@ const DistributionMemoProposalList: React.FC<
                     showTotal: (total: number, range: [number, number]) =>
                         `${range[0]}-${range[1]} of ${total} items`,
                     onChange: handlePagingChange,
-                    // onChange: (page, pageSize) => {
-                    //     Inertia.visit(window.location.pathname, {
-                    //         data: {
-                    //             page: page,
-                    //             per_page: pageSize,
-                    //         },
-                    //         preserveState: true,
-                    //         preserveScroll: true,
-                    //         replace: true,
-                    //     });
-                    // },
                 }}
                 showSorterTooltip={false}
             />
