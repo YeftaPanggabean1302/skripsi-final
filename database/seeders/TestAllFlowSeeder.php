@@ -44,7 +44,7 @@ class TestAllFlowSeeder extends Seeder
         $location = Location::inRandomOrder()->first();
         $stakeholder = Stakeholder::inRandomOrder()->first();
 
-        for ($i = 1; $i <= 10; $i++) {
+        for ($i = 1; $i <= 50; $i++) {
             $proposal = Proposal::withoutEvents(function () use ($i, $userCreated, $sector, $beneficiary, $location, $stakeholder) {
                 $proposedBudget = rand(40000000, 110000000);
                 return Proposal::create([

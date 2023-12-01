@@ -43,11 +43,11 @@ const schema: yup.SchemaOf<TFormLegalReviewSubmission> = yup.object().shape({
 
 const yupSync = createYupSync(schema);
 
-interface TUpdateLegalReviewSubmissionProps {
+type TUpdateLegalReviewSubmissionProps = {
     list_draft_pks: IPaginateResponse<TDataDraftPKS>;
     data: TDataLegalReviewSubmissionDetail;
     download_template_legal_review_submission: string;
-}
+};
 
 const CreateAutoSavePage = (props: TUpdateLegalReviewSubmissionProps) => {
     const { isLoading, setIsLoading } = useLoading();
@@ -184,8 +184,12 @@ const CreateAutoSavePage = (props: TUpdateLegalReviewSubmissionProps) => {
                     breadcrumbs={[
                         { label: "Dashboard", href: Route.Dashboard },
                         {
-                            label: "Pengajuan Legal Review",
+                            label: "DaftarPengajuan Legal Review",
                             href: Route.LegalReviewSubmission,
+                        },
+                        {
+                            label: "Detail Pengajuan Legal Review",
+                            href: `${Route.LegalReviewSubmission}/${props.data.id}`,
                         },
                         { label: "Tambah Pengajuan Legal Review", href: null },
                     ]}
@@ -230,6 +234,7 @@ const CreateAutoSavePage = (props: TUpdateLegalReviewSubmissionProps) => {
                                 <BorderedContainer
                                     type="inner"
                                     title="Detail Pengajuan Legal Review"
+                                    headStyle={{ display: "none" }}
                                 >
                                     <Row gutter={30}>
                                         <Col span={24} md={{ span: 12 }}>
