@@ -137,7 +137,8 @@ class DraftPksController extends Controller
         return ApplicationLayer::responseSuccess("/draft-pks/{$draftPks->id}", 'Draft PKS berhasil dibuat');
     }
 
-    public function autosave(FormAutosaveRequest $request): JsonResponse {
+    public function autosave(FormAutosaveRequest $request): JsonResponse
+    {
         $data = $this->draftPksCrudApplication->createOrUpdate($request->validated());
         return ApplicationLayer::responseJsonSuccess((new DetailResource($data))->toArray($request));
     }

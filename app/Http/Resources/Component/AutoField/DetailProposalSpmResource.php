@@ -46,7 +46,7 @@ class DetailProposalSpmResource extends JsonResource
             'fpkk_attachment' => $this->whenLoaded('fpkk', $attachmentData['fpkk_attachment']),
             'bast_attachment' => $this->whenLoaded('bast', $attachmentData['bast_attachment']),
             'distribution_memo_attachment' => !empty($attachmentData['distribution_memo_attachment']) ? $this->whenLoaded('proposalMemo', $attachmentData['distribution_memo_attachment']) : null,
-            'listBeneficiaryDocuments' => $this->whenLoaded('beneficiary', $this->beneficiaryDocumentResource()),
+            'listBeneficiaryDocuments' => [],
         ];
     }
 

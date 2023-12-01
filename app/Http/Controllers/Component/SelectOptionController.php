@@ -15,6 +15,7 @@ use App\Domain\Proposal\Services\FpkkService;
 use App\Domain\Proposal\Services\ProposalService;
 use App\Domain\Transaction\Enums\DraftPksStatusEnum;
 use App\Domain\Transaction\Enums\LegalReviewStatus;
+use App\Domain\Transaction\Enums\PksStatusEnum;
 use App\Domain\Transaction\Services\DraftPksService;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Component\SelectOptionRequest;
@@ -332,17 +333,21 @@ class SelectOptionController extends Controller
 
         $query = $this->proposalService->model
             ->with([
-                'fpkk',
+                'fpkk' => fn($query) => $query
+                    ->where('status', ProposalStatus::DONE)
+                    ->where('allocated_budget', '>', FpkkBudgetThreshold::ONE_HUNDRED_MILLION),
                 'pks',
             ])
             ->has('fpkk')
-            ->doesntHave('pks', 'and', fn($query) => $query->whereIn('status', DraftPksStatusEnum::getValues()))
+            ->doesntHave('pks', 'and', fn($query) => $query->whereIn('status', [DraftPksStatusEnum::LEGAL_REVIEW_REQUEST, ...PksStatusEnum::getValues()]))
             ->when($keyword, function ($query) use ($keyword, $concat) {
                 return $query->whereRaw("{$concat} like '%{$keyword}%'");
             })
             ->when($request->conditional_column && $request->conditional_value, fn($query) => $query->where($request->conditional_column, $request->conditional_value))
-            ->whereHas('fpkk', fn($query) => $query->where('status', ProposalStatus::DONE))
-            ->where('approved_budget', '>', FpkkBudgetThreshold::ONE_HUNDRED_MILLION)
+            ->whereHas('fpkk', fn($query) => $query
+                ->where('status', ProposalStatus::DONE)
+                ->where('allocated_budget', '>', FpkkBudgetThreshold::ONE_HUNDRED_MILLION)
+            )
             ->take(10)
             ->get();
 

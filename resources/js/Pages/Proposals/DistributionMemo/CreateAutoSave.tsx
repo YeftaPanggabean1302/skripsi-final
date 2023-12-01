@@ -406,6 +406,28 @@ const CreateAutoSavePage = (props: TDistributionMemoUpdateProps) => {
                                                         onChange={() =>
                                                             onDraft(true)
                                                         }
+                                                        onPagingChange={(
+                                                            page,
+                                                            pageSize,
+                                                        ) => {
+                                                            Inertia.visit(
+                                                                window.location
+                                                                    .pathname,
+                                                                {
+                                                                    data: {
+                                                                        page: page,
+                                                                        per_page:
+                                                                            pageSize,
+                                                                    },
+                                                                    preserveState:
+                                                                        true,
+                                                                    preserveScroll:
+                                                                        true,
+                                                                    replace:
+                                                                        true,
+                                                                },
+                                                            );
+                                                        }}
                                                     />
                                                 </Form.Item>
                                             </BorderedContainer>

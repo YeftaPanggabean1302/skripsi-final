@@ -73,7 +73,6 @@ const Create = (props: TDistributionMemoCreateProps) => {
         page: queryParams.get("page") || "1",
         per_page: queryParams.get("per_page") || "10",
     });
-    const [idMemo, setIdMemo] = React.useState<number | null>(null);
 
     useDidUpdateEffect(() => {
         Inertia.visit(window.location.pathname, {
@@ -361,6 +360,26 @@ const Create = (props: TDistributionMemoCreateProps) => {
                                                     props?.proposalMemo
                                                 }
                                                 onChange={() => onDraft(true)}
+                                                onPagingChange={(
+                                                    page,
+                                                    pageSize,
+                                                ) => {
+                                                    Inertia.visit(
+                                                        window.location
+                                                            .pathname,
+                                                        {
+                                                            data: {
+                                                                page: page,
+                                                                per_page:
+                                                                    pageSize,
+                                                            },
+                                                            preserveState: true,
+                                                            preserveScroll:
+                                                                true,
+                                                            replace: true,
+                                                        },
+                                                    );
+                                                }}
                                             />
                                         </Form.Item>
                                     </BorderedContainer>
