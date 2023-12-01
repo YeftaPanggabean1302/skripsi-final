@@ -32,8 +32,7 @@ class DistributionMemoService extends BaseService
     public function updateWithAttachment(DistributionMemo $distributionMemo, array $attrDistributionMemo, array $attrAttachments = []): void
     {
         DB::transaction(function () use ($distributionMemo, $attrDistributionMemo, $attrAttachments) {
-            $distributionMemo->fill($attrDistributionMemo);
-            $distributionMemo->saveOrFail();
+            $distributionMemo->update($attrDistributionMemo);
 
             if(!empty($attrAttachments['upload_file'])) {
                 $distributionMemo->attachments()->updateOrCreate($attrAttachments);

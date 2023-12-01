@@ -85,13 +85,13 @@ const DistributionMemo = (props: TPropsMemo): JSX.Element => {
                 ),
             },
             {
-                title: "Tahap",
+                title: "Tahapan",
                 key: "batch",
                 dataIndex: "batch",
                 sorter: true,
                 render: (_, record) => (
                     <Typography.Text>
-                        {`${record.batch} - ${record.year}` || "-"}
+                        {`${record.batch ?? ""} - ${record.year ?? ""}`}
                     </Typography.Text>
                 ),
             },
