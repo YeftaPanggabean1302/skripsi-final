@@ -241,7 +241,7 @@ class LegalReviewController extends Controller
         return ApplicationLayer::responseSuccess("/legal-reviews", 'Legal review berhasil dihapus.');
     }
 
-    public function autosave(FormCreateAutosaveRequest $request): JsonResponse 
+    public function autosave(FormCreateAutosaveRequest $request): JsonResponse
     {
         $legalReview = $this->legalReviewCrudApplication->createOrUpdateAutosave($request);
 

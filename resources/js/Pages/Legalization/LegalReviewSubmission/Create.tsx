@@ -42,13 +42,13 @@ const schema: yup.SchemaOf<TFormLegalReviewSubmission> = yup.object().shape({
 
 const yupSync = createYupSync(schema);
 
-interface TCreateLegalReviewSubmissionsProps {
+interface ICreateLegalReviewSubmissionsProps {
     list_draft_pks: IPaginateResponse<TDataDraftPKS>;
     download_template_legal_review_submission: string | null;
 }
 
 const CreateLegalReviewSubmissions = (
-    props: TCreateLegalReviewSubmissionsProps,
+    props: ICreateLegalReviewSubmissionsProps,
 ) => {
     const { isLoading, setIsLoading } = useLoading();
     const queryParams = new URLSearchParams(window.location.search);
@@ -180,7 +180,7 @@ const CreateLegalReviewSubmissions = (
                     breadcrumbs={[
                         { label: "Dashboard", href: Route.Dashboard },
                         {
-                            label: "Pengajuan Legal Review",
+                            label: "Daftar Pengajuan Legal Review",
                             href: Route.LegalReviewSubmission,
                         },
                         { label: "Tambah Pengajuan Legal Review", href: null },
@@ -220,6 +220,7 @@ const CreateLegalReviewSubmissions = (
                                 <BorderedContainer
                                     type="inner"
                                     title="Detail Pengajuan Legal Review"
+                                    headStyle={{ display: "none" }}
                                 >
                                     <Row gutter={30}>
                                         <Col span={24} md={{ span: 12 }}>
