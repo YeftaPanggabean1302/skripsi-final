@@ -97,9 +97,7 @@ class LegalReviewSubmissionCrudApplication
     public function queryDataByUserId(bool $is_create = false): Builder|LegalReviewSubmission
     {
         return $this->queryDataByStatusDone()
-            ->with(['legalReviews' => function ($query) {
-                $query->whereIn('status', [LegalReviewStatus::DRAFT, LegalReviewStatus::PROCESS_UPDATE_PKS]);
-            }])
+            ->with(['legalReviews'])
             ->when($is_create, fn ($query) => $query->doesntHave('legalReviews'))
             ->whereHas('legalReviewSubmissionPksUser', fn ($query) => $query->where('user_id', Auth::id()));
     }

@@ -89,14 +89,22 @@ class LegalReviewService extends BaseService
         DB::transaction(function () use ($id, $attrLegalReviews, $attrAttachment) {
             return tap($this->legalReview->findOrFail($id), function ($instance) use ($attrLegalReviews, $attrAttachment) {
                 activity()->disableLogging();
-                $instance->update($attrLegalReviews);
+                if ($instance->status === LegalReviewStatus::PROCESS_UPDATE_PKS) {
+                    $instance->update(collect($attrLegalReviews)->except('status')->toArray());
+                } else {
+                    $instance->update($attrLegalReviews);
+                }
 
                 activity()->enableLogging();
                 activityLogCustom($instance->status === LegalReviewStatus::DRAFT, $instance, 'Data legal review telah diperbaharui dengan status draft', 'updated');
                 activityLogCustom($instance->status === LegalReviewStatus::APPROVAL_LEGAL_REVIEW, $instance, 'Data legal review telah diperbaharui dengan status pengajuan persetujuan', 'updated');
 
                 if (!empty($attrAttachment['upload_file'])) {
-                    $instance->attachmentSheets()->create($attrAttachment);
+                    if ($instance->status === LegalReviewStatus::PROCESS_UPDATE_PKS) {
+                        $instance->attachmentFinals()->create($attrAttachment);
+                    } else {
+                        $instance->attachmentSheets()->create($attrAttachment);
+                    }
                 }
 
                 if ($instance->status === LegalReviewStatus::APPROVAL_LEGAL_REVIEW) {

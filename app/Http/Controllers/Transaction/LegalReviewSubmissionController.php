@@ -9,7 +9,9 @@ use App\Domain\MasterData\Enums\TemplateFormNameType;
 use App\Domain\Transaction\Applications\LegalReviewSubmissionCrudApplication;
 use App\Domain\Transaction\Applications\LegalReviewSubmissionIndexApplication;
 use App\Domain\Transaction\Applications\DraftPksIndexApplication;
+use App\Domain\Transaction\Enums\LegalReviewStatus;
 use App\Domain\Transaction\Enums\LegalReviewSubmissionStatus;
+use App\Domain\Transaction\Enums\PksStatusEnum;
 use App\Domain\Transaction\Services\LegalReviewSubmissionService;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Approval\FormApprovalRequest;
@@ -233,7 +235,7 @@ class LegalReviewSubmissionController extends Controller
     public function show(DataTableRequest $request, $id)
     {
         $legalReviewSubmission = $this->legalReviewSubmissionCrudApplication->find((int) $id);
-        $listDraftPks = $this->draftPksIndexApplication->fetch($request);
+        $listDraftPks = $this->draftPksIndexApplication->fetch($request, [...PksStatusEnum::getValues(), LegalReviewStatus::PROCESS_UPDATE_PKS]);
 
         $users = $this->userService->getUsersByRoleName(RoleList::DH_PIC)->get(['id', 'name']);
 
