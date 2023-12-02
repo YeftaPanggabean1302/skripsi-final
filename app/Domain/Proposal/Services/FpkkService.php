@@ -57,7 +57,11 @@ class FpkkService extends BaseService
         $fpkk = DB::transaction(function () use ($attributes, $attrAttchment, $status) {
             $proposal = Proposal::where('id', $attributes['proposal_id'])->first();
             if ($status == ProposalStatus::PROCESS) {
-                $this->conditionalUpdateToAssignedProposal($proposal->type == ProposalType::TJSL, $proposal->id);
+                $this->conditionalUpdateToAssignedProposal(
+                    $proposal->type == ProposalType::TJSL, $proposal->id,
+                    ['is_assigned_to_fpkk' => true],
+                    ['is_proposal_selectable' => false],
+                );
             }
 
             $this->fpkk->fill($attributes)->saveOrFail();
@@ -104,12 +108,25 @@ class FpkkService extends BaseService
 
             if ($status == ProposalStatus::PROCESS) {
                 if ($oldFpkk->proposal_id != $attributes['proposal_id']) {
-                    $this->conditionalUpdateToAssignedProposal($oldFpkk->proposal->type == ProposalType::TJSL, $oldFpkk->proposal_id);
+                    $this->conditionalUpdateToAssignedProposal(
+                        $oldFpkk->proposal->type == ProposalType::TJSL, $oldFpkk->proposal_id,
+                        ['is_assigned_to_fpkk' => false],
+                        ['is_proposal_selectable' => true],
+                    );
+
                     if ($proposal = Proposal::find($attributes['proposal_id'])) {
-                        $this->conditionalUpdateToAssignedProposal($proposal->type == ProposalType::TJSL, $proposal->id);
+                        $this->conditionalUpdateToAssignedProposal(
+                            $proposal->type == ProposalType::TJSL, $proposal->id,
+                            ['is_assigned_to_fpkk' => true],
+                            ['is_proposal_selectable' => false],
+                        );
                     }
                 } else {
-                    $this->conditionalUpdateToAssignedProposal($fpkk->proposal->type == ProposalType::TJSL, $fpkk->proposal_id);
+                    $this->conditionalUpdateToAssignedProposal(
+                        $fpkk->proposal->type == ProposalType::TJSL, $fpkk->proposal_id,
+                        ['is_assigned_to_fpkk' => true],
+                        ['is_proposal_selectable' => false],
+                    );
                 }
             }
 
@@ -138,21 +155,23 @@ class FpkkService extends BaseService
     /**
      * conditional update proposal selectability or assignment
      *
-     * @param [type] $condition
+     * @param bool $condition
      * @param integer $proposalId
+     * @param array $valuesTrue
+     * @param array $valuesFalse
      * @return void
      */
-    public function conditionalUpdateToAssignedProposal($condition, int $proposalId): void
+    public function conditionalUpdateToAssignedProposal(bool $condition, int $proposalId, array $valuesTrue, array $valuesFalse): void
     {
         if ($condition) {
             updateProposalSelectability(
-                ['is_assigned_to_fpkk' => true],
+                $valuesTrue,
                 ProposalDistributionMemo::class,
                 $proposalId
             );
         } else {
             updateProposalSelectability(
-                ['is_proposal_selectable' => false],
+                $valuesFalse,
                 Assessment::class,
                 $proposalId
             );

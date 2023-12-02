@@ -1,4 +1,5 @@
 import { EndpointRoute } from "@/Enums/Route";
+import { TAttachment } from "@/Modules/Common";
 import { ExclamationCircleFilled } from "@ant-design/icons";
 import { Inertia } from "@inertiajs/inertia";
 import { InertiaLink } from "@inertiajs/inertia-react";
@@ -6,20 +7,24 @@ import { Button, Divider, Modal, Space, Typography, notification } from "antd";
 import React from "react";
 
 interface IRecord {
-    beneficiary_documents_id: number;
-    support_document_id: number;
-    support_documents_name: string;
-    attachment: {
+    beneficiary_documents_id?: number;
+    support_document_id?: number;
+    support_documents_name?: string;
+    attachment?: {
         upload_file: string;
         upload_file_url: string;
     };
+    document_attachment?: TAttachment;
+    document_id?: number;
+    document_name?: string;
+    is_selected?: boolean;
 }
 
 interface IActionBeneficiaryDocument {
     key: React.Key;
     handlePermissionEdit?: () => boolean;
     handlePermissionEditStatusDone?: () => boolean;
-    beneficiaryId: number;
+    beneficiaryId: number | string;
     module: string;
     moduleId: number;
     moduleRoute: string;
@@ -46,7 +51,13 @@ const ActionBeneficiaryDocument: React.FC<IActionBeneficiaryDocument> = ({
             centered: true,
             onOk() {
                 Inertia.delete(
-                    `${EndpointRoute.CreateBeneficiaryDocument}/${props.beneficiaryId}/detach_document/${record.support_document_id}?${props.module}=${props.moduleId}&beneficiary_document_id=${record.beneficiary_documents_id}`,
+                    `${EndpointRoute.CreateBeneficiaryDocument}/${
+                        props.beneficiaryId
+                    }/detach_document/${record.support_document_id}?${
+                        props.module
+                    }=${props.moduleId}&beneficiary_document_id=${
+                        record.beneficiary_documents_id ?? record.document_id
+                    }`,
                     {
                         onError: (err) => {
                             notification["error"]({
@@ -64,7 +75,13 @@ const ActionBeneficiaryDocument: React.FC<IActionBeneficiaryDocument> = ({
         <Space key={props.key} split={<Divider type="vertical" />}>
             {handlePermissionEdit() && (
                 <InertiaLink
-                    href={`${props.moduleRoute}/beneficiaries/${props.beneficiaryId}/edit-document/${record.support_document_id}?${props.module}=${props.moduleId}&beneficiary_document_id=${record.beneficiary_documents_id}`}
+                    href={`${props.moduleRoute}/beneficiaries/${
+                        props.beneficiaryId
+                    }/edit-document/${record.support_document_id}?${
+                        props.module
+                    }=${props.moduleId}&beneficiary_document_id=${
+                        record.beneficiary_documents_id ?? record.document_id
+                    }`}
                 >
                     <Typography.Text
                         style={{
@@ -77,7 +94,13 @@ const ActionBeneficiaryDocument: React.FC<IActionBeneficiaryDocument> = ({
             )}
             {handlePermissionEditStatusDone() && (
                 <InertiaLink
-                    href={`${props.moduleRoute}/beneficiaries/${props.beneficiaryId}/edit-document/${record.support_document_id}?${props.module}=${props.moduleId}&beneficiary_document_id=${record.beneficiary_documents_id}`}
+                    href={`${props.moduleRoute}/beneficiaries/${
+                        props.beneficiaryId
+                    }/edit-document/${record.support_document_id}?${
+                        props.module
+                    }=${props.moduleId}&beneficiary_document_id=${
+                        record.beneficiary_documents_id ?? record.document_id
+                    }`}
                 >
                     <Typography.Text
                         style={{

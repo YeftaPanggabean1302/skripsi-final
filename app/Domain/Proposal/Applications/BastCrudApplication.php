@@ -56,7 +56,7 @@ class BastCrudApplication
         );
     }
 
-    public function createOrUpdateAutosave(BastCreateAutosaveRequest $request, bool $skipApproval = false): Bast 
+    public function createOrUpdateAutosave(BastCreateAutosaveRequest $request, bool $skipApproval = false): Bast
     {
         $attributes = $request->only('bast_number', 'company_name', 'secondary_party', 'status', 'proposal_id');
         $attachments = [
@@ -71,23 +71,23 @@ class BastCrudApplication
 
         if (!empty($id)) {
             if ($skipApproval) {
-                // FIXME: make sure is not returned
                 $this->bastService->updateWithSkipApproval(
                     $this->find($id),
                     $attributes,
                     $attachments
                 );
+            } else {
+                $this->bastService->updateWithAttachment(
+                    $this->find($id),
+                    $attributes,
+                    ['upload_file' => $request->attachment],
+                    $request->status
+                );
             }
-    
-            $this->bastService->updateWithAttachment(
-                $this->find($id),
-                $attributes,
-                ['upload_file' => $request->attachment],
-                $request->status
-            );
+
 
             return $this->find($request->id);
-        } 
+        }
 
         if ($skipApproval) {
             return $this->bastService->createWithSkipApproval($attributes, $attachments);

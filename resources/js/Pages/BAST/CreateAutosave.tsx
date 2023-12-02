@@ -19,6 +19,7 @@ import Axios from "axios";
 import NProgress from "nprogress";
 import React from "react";
 import * as yup from "yup";
+import { debounce } from "../../Utils/debounce";
 
 const schema: yup.SchemaOf<TFormBast> = yup.object().shape({
     bast_number: yup.string().required("Field No wajib diisi"),
@@ -78,7 +79,7 @@ const CreateAutoSave = (props: TEditBastProps) => {
         );
     });
 
-    const handleDraft = async (isAutosave = false) => {
+    const handleDraft = debounce(async (isAutosave = false) => {
         if (!isAutosave) {
             setIsLoading(true);
             const data = form.getFieldsValue();
@@ -118,7 +119,7 @@ const CreateAutoSave = (props: TEditBastProps) => {
                     });
                 });
         }
-    };
+    }, 500);
 
     const proposalOptions = React.useMemo(() => {
         return props?.proposals?.map((proposal) => ({
@@ -144,6 +145,10 @@ const CreateAutoSave = (props: TEditBastProps) => {
                     breadcrumbs={[
                         { label: "Dashboard", href: Route.Dashboard },
                         { label: "Daftar BAST", href: Route.BAST },
+                        {
+                            label: "Detail BAST",
+                            href: `${Route.BAST}/${props.id}`,
+                        },
                         { label: "Tambah BAST", href: null },
                     ]}
                 >

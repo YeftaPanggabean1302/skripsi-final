@@ -28,7 +28,7 @@ class SpmDetailResource extends JsonResource
     public function toArray($request): array|\JsonSerializable|Arrayable
     {
         $spmData = Spm::find($this->current_spm_id);
-        $spmFeedbackNote = $spmData->approvals()->first()->notes;
+        $spmFeedbackNote = $spmData->approvals()->first()?->notes;
         $attachmentData = $this->getCorrectAttachmentData($spmData->created_at);
 
         return [
@@ -77,6 +77,7 @@ class SpmDetailResource extends JsonResource
                 'document_id' => $item->id,
                 'beneficiary_id' => $item->beneficiary?->id ?? '-',
                 'document_name' => $item->supportDocument?->name ?? '-',
+                'support_document_id' => $item->supportDocument?->id,
                 'document_attachment' => attachmentResource($item->attachments()->first()->upload_file)
             ];
         })->toArray();

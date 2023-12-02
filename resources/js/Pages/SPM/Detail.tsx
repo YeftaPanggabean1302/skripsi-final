@@ -1,6 +1,7 @@
 import LogCollapse from "@/Components/Collapse/LogCollapse";
 import BorderedContainer from "@/Components/Container/BorderedContainer";
 import MainContent from "@/Components/Container/MainContent";
+import ActionBeneficiaryDocument from "@/Components/DataTable/ActionBeneficiaryDocument";
 import DetailHeader from "@/Components/Header/DetailHeader";
 import LogActivityList from "@/Components/List/LogActivity";
 import LoghistoryFile from "@/Components/List/LogHistoryFile";
@@ -26,7 +27,6 @@ import {
     Space,
     Table,
     TableColumnsType,
-    Tag,
     Typography,
 } from "antd";
 import React from "react";
@@ -63,6 +63,21 @@ const DetailPage = (props: TPropsSPMDetail) => {
                         >
                             {record.document_attachment?.upload_file}
                         </Typography.Link>
+                    ),
+                },
+                {
+                    title: "Aksi",
+                    dataIndex: "",
+                    key: "x",
+                    render: (value, record, i) => (
+                        <ActionBeneficiaryDocument
+                            record={record}
+                            key={i}
+                            beneficiaryId={data.beneficiary.beneficiary_id}
+                            module="spm_id"
+                            moduleId={data.spm_data.spm_id}
+                            moduleRoute={Route.SPM}
+                        />
                     ),
                 },
             ],
@@ -132,10 +147,11 @@ const DetailPage = (props: TPropsSPMDetail) => {
             <Main title="Detail Surat Perintah Membayar">
                 <MainContent
                     breadcrumbs={[
+                        { label: "Dashboard", href: Route.Dashboard },
                         { label: "Daftar SPM", href: Route.SPM },
                         {
                             label: "Detail SPM",
-                            href: `${Route.SPM}/${data.spm_data.spm_id}`,
+                            href: null,
                         },
                     ]}
                 >

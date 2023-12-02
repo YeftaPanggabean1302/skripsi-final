@@ -1,6 +1,5 @@
+/* eslint-disable @typescript-eslint/naming-convention */
 import BorderedContainer from "@/Components/Container/BorderedContainer";
-import BoxContainer from "@/Components/Container/BoxContainer";
-import Container from "@/Components/Container/Container";
 import GhostContainer from "@/Components/Container/GhostContainer";
 import MainContent from "@/Components/Container/MainContent";
 import ControlledFileInput from "@/Components/Form/ControlledInputs/ControlledFileInput";
@@ -32,11 +31,15 @@ import {
     Table,
     TableColumnsType,
     Typography,
+    notification,
 } from "antd";
 import Axios from "axios";
 import React from "react";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
+import { debounce } from "../../Utils/debounce";
+import NProgress from "nprogress";
+import ActionBeneficiaryDocument from "@/Components/DataTable/ActionBeneficiaryDocument";
 
 const schema: yup.SchemaOf<TDataFormSPM> = yup.object().shape({
     spm_number: yup.string().required("Field Nomor Wajib Diisi"),
@@ -86,12 +89,15 @@ const Edit = (props: TPropsEditSPM) => {
             resolver: yupResolver(schema),
         });
 
-    const handleSave = handleSubmit(async (data) => {
+    const handleSave = handleSubmit(async (dataForm) => {
         setIsAddLoading(true);
-        data.attachment = data.upload_file;
-        data.status = SPMStatus.Approval;
+        dataForm.attachment = dataForm.upload_file;
+        dataForm.status =
+            data.status === SPMStatus.Done
+                ? SPMStatus.Done
+                : SPMStatus.Approval;
 
-        Inertia.put(`${EndpointRoute.UpdateSPM}/${id}`, data, {
+        Inertia.put(`${EndpointRoute.UpdateSPM}/${id}`, dataForm, {
             onFinish: () => {
                 setIsAddLoading(false);
             },
@@ -103,11 +109,11 @@ const Edit = (props: TPropsEditSPM) => {
         setServerError(error, () => null);
     });
 
-    const handleDraft = handleSubmit(async (data) => {
+    const handleDraft = handleSubmit(async (dataForm) => {
         setIsDraftLoading(true);
-        data.attachment = data.upload_file;
-        data.status = SPMStatus.Draft;
-        Inertia.put(`${EndpointRoute.UpdateSPM}/${id}`, data, {
+        dataForm.attachment = dataForm.upload_file;
+        dataForm.status = SPMStatus.Draft;
+        Inertia.put(`${EndpointRoute.UpdateSPM}/${id}`, dataForm, {
             onFinish: () => {
                 setIsDraftLoading(false);
             },
@@ -152,6 +158,21 @@ const Edit = (props: TPropsEditSPM) => {
                         </Typography.Link>
                     ),
                 },
+                {
+                    title: "Aksi",
+                    dataIndex: "",
+                    key: "x",
+                    render: (value, record, i) => (
+                        <ActionBeneficiaryDocument
+                            record={record}
+                            key={i}
+                            beneficiaryId={data.beneficiary.beneficiary_id}
+                            module="spm_id"
+                            moduleId={data.spm_data.spm_id}
+                            moduleRoute={Route.SPM}
+                        />
+                    ),
+                },
             ],
             [],
         );
@@ -189,6 +210,7 @@ const Edit = (props: TPropsEditSPM) => {
         autoSaveDraft();
     };
 
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const handleUploadFileChange = async (file: any) => {
         setValue("upload_file", file);
         autoSaveDraft();
@@ -199,40 +221,36 @@ const Edit = (props: TPropsEditSPM) => {
         autoSaveDraft();
     };
 
-    const autoSaveDraft = async () => {
-        setIsAddLoading(true);
-
-        const data = getValues();
-
-        if (data.upload_file) {
-            data.attachment = data.upload_file;
+    const autoSaveDraft = debounce(async () => {
+        NProgress.start();
+        const dataForm = getValues();
+        if (dataForm.upload_file) {
+            dataForm.attachment = dataForm.upload_file;
         }
-        data.status = SPMStatus.Draft;
-
-        setIsAddLoading(false);
-
-        // Auto Save Draft axios call if all required fields are filled
-        const allFormIsFilled = await schema.isValid(data);
-        if (!allFormIsFilled) {
-            return;
-        }
-
-        Axios.post(`${EndpointRoute.AutoSaveSPM}`, {
+        dataForm.status =
+            data.status === SPMStatus.Done ? SPMStatus.Done : SPMStatus.Draft;
+        await Axios.post(`${EndpointRoute.AutoSaveSPM}`, {
             id: id,
-            ...data,
+            ...dataForm,
         })
-            .then((res) => {
-                setIsAddLoading(false);
+            .then(() => {
+                NProgress.done();
             })
-            .catch(() => {
-                setIsAddLoading(false);
+            .catch((err) => {
+                NProgress.done();
+                notification["error"]({
+                    message: "Error",
+                    description: err.message,
+                });
             });
-    };
+    }, 500);
+
     return (
         <>
             <Main title="Revisi">
                 <MainContent
                     breadcrumbs={[
+                        { label: "Dashboard", href: Route.Dashboard },
                         { label: "Daftar SPM", href: Route.SPM },
                         { label: "Detail SPM", href: `${Route.SPM}/${id}` },
                         {
@@ -286,6 +304,7 @@ const Edit = (props: TPropsEditSPM) => {
                                 <BorderedContainer
                                     type="inner"
                                     title="Detail Surat Perintah Membayar"
+                                    headStyle={{ display: "none" }}
                                 >
                                     <Row gutter={16}>
                                         <Col span={24} lg={12}>
@@ -644,7 +663,12 @@ const Edit = (props: TPropsEditSPM) => {
                                                             margin: "5px 1rem 5px 0",
                                                         }}
                                                     >
-                                                        Lampiran SPM
+                                                        {`${
+                                                            data.status ===
+                                                            SPMStatus.Done
+                                                                ? "Final "
+                                                                : ""
+                                                        }Lampiran SPM`}
                                                     </Typography.Text>
                                                 </Col>
                                                 <Col span={24}>
@@ -672,10 +696,18 @@ const Edit = (props: TPropsEditSPM) => {
                                                                     xs: 24,
                                                                 }}
                                                                 module="spm"
-                                                                prefix="attachment"
+                                                                prefix={
+                                                                    data.status ===
+                                                                    SPMStatus.Done
+                                                                        ? "final"
+                                                                        : "attachment"
+                                                                }
                                                                 fileVersion={1}
                                                                 accept={
-                                                                    docFileType
+                                                                    data.status ===
+                                                                    SPMStatus.Done
+                                                                        ? "pdf"
+                                                                        : docFileType
                                                                 }
                                                                 {...(data
                                                                     ?.spm_attachment
@@ -687,11 +719,10 @@ const Edit = (props: TPropsEditSPM) => {
                                                                                 name: data
                                                                                     ?.spm_attachment
                                                                                     ?.upload_file,
-                                                                                fileName:
+                                                                                preview:
                                                                                     data
                                                                                         ?.spm_attachment
-                                                                                        ?.upload_file,
-                                                                                status: "done",
+                                                                                        ?.upload_file_url,
                                                                                 url: data
                                                                                     ?.spm_attachment
                                                                                     ?.upload_file_url,

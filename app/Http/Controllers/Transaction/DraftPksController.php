@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Transaction;
 
+use App\Domain\MasterData\Services\SupportDocumentService;
+use App\Http\Resources\MasterData\SupportDocument\SupportDocumentResource;
 use Inertia\Inertia;
 use Inertia\Response;
 use App\Shareds\ApplicationLayer;
@@ -33,7 +35,8 @@ class DraftPksController extends Controller
         private readonly DraftPksCrudApplication  $draftPksCrudApplication,
         private readonly ProposalCrudApplication  $proposalCrudApplication,
         private readonly PksLogService            $pksLogService,
-        private readonly BeneficiaryService       $beneficiaryService
+        private readonly BeneficiaryService       $beneficiaryService,
+        private readonly SupportDocumentService   $supportDocumentService,
     ) {
     }
 
@@ -204,16 +207,35 @@ class DraftPksController extends Controller
      * @param integer $id
      * @return Response
      */
-    public function addDocument($id): Response
+    public function addDocument($beneficiary_id): Response
     {
-        $id = (int) $id;
-        $this->beneficiaryService->findById($id);
+        $beneficiary_id = (int) $beneficiary_id;
+        $this->beneficiaryService->findById($beneficiary_id);
 
         $props = [
-            'supportDocument' => $this->beneficiaryService->getUnselectedSupportDocument($id),
-            'beneficiaryId' => $id
+            'supportDocument' => $this->beneficiaryService->getUnselectedSupportDocument($beneficiary_id),
+            'beneficiaryId' => $beneficiary_id
         ];
 
         return Inertia::render('MasterData/Beneficiaries/Documents/FormBeneficiaryDocument', $props);
+    }
+
+    /**
+     * Render form edit document
+     *
+     * @param string $beneficiary_id
+     * @param string $document_id
+     * @return Response
+     */
+    public function editDocument($beneficiary_id, $document_id): Response
+    {
+        $beneficiary_id = (int) $beneficiary_id;
+        $this->beneficiaryService->findById($beneficiary_id);
+        $supportDocument = $this->supportDocumentService->findById((int) $document_id);
+
+        return Inertia::render('MasterData/Beneficiaries/Documents/Edit', [
+            'supportDocument' => new SupportDocumentResource($supportDocument),
+            'beneficiaryId' => $beneficiary_id
+        ]);
     }
 }

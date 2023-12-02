@@ -10,9 +10,9 @@ import { createYupSync } from "@/Utils/utils";
 import { Inertia } from "@inertiajs/inertia";
 import { Button, Form, Input, Row, Select, Space, notification } from "antd";
 import Axios from "axios";
-import NProgress from "nprogress";
 import React from "react";
 import * as yup from "yup";
+import { debounce } from "../../Utils/debounce";
 
 const schema: yup.SchemaOf<TFormBast> = yup.object().shape({
     bast_number: yup.string().required("Field No wajib diisi"),
@@ -56,7 +56,7 @@ const Create = (props) => {
         );
     });
 
-    const handleDraft = async (isAutosave = false) => {
+    const handleDraft = debounce(async (isAutosave = false) => {
         if (!isAutosave) {
             await form.validateFields();
 
@@ -71,7 +71,6 @@ const Create = (props) => {
                 },
             });
         } else {
-            NProgress.start();
             setIsLoading(true);
 
             const data = form.getFieldsValue();
@@ -81,22 +80,19 @@ const Create = (props) => {
             await Axios.post(EndpointRoute.CreateBAST, data)
                 .then((res) => {
                     setIsLoading(false);
-                    NProgress.done();
                     Inertia.replace(
                         `${Route.CreateBASTAutosave}/${res.data.data.id}`,
                     );
                 })
                 .catch((err) => {
                     setIsLoading(false);
-                    NProgress.done();
-                    console.log(err);
                     notification["error"]({
                         message: "Error",
                         description: err.message,
                     });
                 });
         }
-    };
+    }, 500);
 
     const proposalOptions = React.useMemo(() => {
         return props?.proposals?.map((proposal) => ({
