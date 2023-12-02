@@ -1,6 +1,5 @@
 import MainContent from "@/Components/Container/MainContent";
 import ZenContainer from "@/Components/Container/ZenContainer";
-import Container from "@/Components/Form/Components/Container";
 import UploadTemplateInput from "@/Components/Form/Inputs/UploadTemplateInput";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
@@ -118,6 +117,10 @@ const Edit = (props: TEditBastProps) => {
                     breadcrumbs={[
                         { label: "Dashboard", href: Route.Dashboard },
                         { label: "Daftar BAST", href: Route.BAST },
+                        {
+                            label: "Detail BAST",
+                            href: `${Route.BAST}/${props.id}`,
+                        },
                         {
                             label: isDraft ? "Edit BAST" : "Revisi BAST",
                             href: null,

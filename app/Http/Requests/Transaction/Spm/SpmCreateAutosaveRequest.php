@@ -32,6 +32,7 @@ class SpmCreateAutosaveRequest extends FormRequest
             'status' => ['nullable', 'string'],
             'proposal_id' => ['nullable', 'numeric'],
             'attachment' => ['nullable', 'string'],
+            'beneficiary_document_ids' => ['nullable', 'array'],
             'beneficiary_document_ids.*' => ['nullable', 'numeric'],
         ];
     }
@@ -52,6 +53,7 @@ class SpmCreateAutosaveRequest extends FormRequest
             'status' => 'Status',
             'proposal_id' => 'Proposal',
             'attachment' => 'Lampiran SPM',
+            'beneficiary_document_ids' => 'Dokumen Pendukung',
             'beneficiary_document_ids.*' => 'Dokumen Pendukung',
         ];
     }

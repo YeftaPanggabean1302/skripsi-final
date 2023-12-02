@@ -10,13 +10,16 @@ import {
     TFormBastFinal,
     TProposalBast,
 } from "@/Modules/BAST";
-import { docFileType, useLoading } from "@/Modules/Common";
+import { useLoading } from "@/Modules/Common";
 import { setServerError, useServerError } from "@/Utils/error";
 import { createYupSync } from "@/Utils/utils";
 import { Inertia } from "@inertiajs/inertia";
 import { Button, Form, Input, Row, Select, Space, notification } from "antd";
+import Axios from "axios";
 import React from "react";
 import * as yup from "yup";
+import NProgress from "nprogress";
+import { debounce } from "@/Utils/debounce";
 
 const schema: yup.SchemaOf<TFormBastFinal> = yup.object().shape({
     bast_number: yup.string().required("Field No wajib diisi"),
@@ -84,30 +87,47 @@ const EditFinal = (props: EditBastProps) => {
         );
     });
 
-    const handleDraft = async () => {
-        setIsLoading(true);
+    const handleDraft = debounce(async (isAutosave = false) => {
+        if (!isAutosave) {
+            setIsLoading(true);
+            const data = form.getFieldsValue();
+            data.id = props.id;
+            data.attachment = data.upload_file;
+            data.status = EBastStatus.Draft;
 
-        const data = form.getFieldsValue();
-        data.attachment = data.upload_file;
-        data.status = EBastStatus.Draft;
+            Inertia.put(`${EndpointRoute.UpdateBAST}/${props.id}`, data, {
+                onFinish: () => {
+                    setIsLoading(false);
+                },
+                onError: (err) => {
+                    setIsLoading(false);
+                    notification["error"]({
+                        message: "Error",
+                        description: err.message,
+                    });
+                },
+            });
+        } else {
+            NProgress.start();
 
-        Inertia.put(`${EndpointRoute.UpdateBAST}/${props.id}`, data, {
-            onFinish: () => {
-                setIsLoading(false);
-            },
-            onError: (err) => {
-                setIsLoading(false);
-                notification["error"]({
-                    message: "Error",
-                    description: err.message,
+            const data = form.getFieldsValue();
+            data.id = props.id;
+            data.attachment = data.upload_file;
+            data.status = EBastStatus.Draft;
+
+            await Axios.post(EndpointRoute.CreateAutosaveBAST, data)
+                .then(() => {
+                    NProgress.done();
+                })
+                .catch((err) => {
+                    NProgress.done();
+                    notification["error"]({
+                        message: "Error",
+                        description: err.message,
+                    });
                 });
-            },
-        });
-    };
-
-    const handleCancel = () => {
-        return Inertia.get(`${Route.BAST}/${props?.id}`);
-    };
+        }
+    }, 500);
 
     const proposalOptions = React.useMemo(() => {
         return props?.proposals?.map((proposal) => ({
@@ -135,6 +155,10 @@ const EditFinal = (props: EditBastProps) => {
                     breadcrumbs={[
                         { label: "Dashboard", href: Route.Dashboard },
                         { label: "Daftar BAST", href: Route.BAST },
+                        {
+                            label: "Detail BAST",
+                            href: `${Route.BAST}/${props.id}`,
+                        },
                         {
                             label: isDraft ? "Edit BAST" : "Revisi BAST",
                             href: null,
@@ -168,7 +192,10 @@ const EditFinal = (props: EditBastProps) => {
                                 label="No"
                                 rules={[yupSync("bast_number")]}
                             >
-                                <Input placeholder="Nomor, Contoh: 12/SMI/TJSL/2022" />
+                                <Input
+                                    placeholder="Nomor, Contoh: 12/SMI/TJSL/2022"
+                                    onBlur={() => handleDraft(true)}
+                                />
                             </Form.Item>
                             <Form.Item
                                 name="proposal_id"
@@ -180,6 +207,7 @@ const EditFinal = (props: EditBastProps) => {
                                     optionFilterProp="children"
                                     placeholder="Nomor / Judul Proposal"
                                     disabled={bast.status !== EBastStatus.Draft}
+                                    onSelect={() => handleDraft(true)}
                                 />
                             </Form.Item>
                             <Form.Item
@@ -213,17 +241,21 @@ const EditFinal = (props: EditBastProps) => {
                                     prefix="final"
                                     accept=".pdf"
                                     templateUrl={props.download_bast_template}
-                                    defaultFileList={[
-                                        {
-                                            uid: bast?.id.toString(),
-                                            name: bast?.attachment?.upload_file,
-                                            preview:
-                                                bast?.attachment
+                                    {...(bast?.attachment && {
+                                        defaultFileList: [
+                                            {
+                                                uid: bast?.id.toString(),
+                                                name: bast?.attachment
+                                                    ?.upload_file,
+                                                preview:
+                                                    bast?.attachment
+                                                        ?.upload_file_url,
+                                                url: bast?.attachment
                                                     ?.upload_file_url,
-                                            url: bast?.attachment
-                                                ?.upload_file_url,
-                                        },
-                                    ]}
+                                            },
+                                        ],
+                                    })}
+                                    onChange={() => handleDraft(true)}
                                 />
                             </Form.Item>
 
@@ -255,6 +287,7 @@ const EditFinal = (props: EditBastProps) => {
                                             },
                                         ],
                                     })}
+                                    onChange={() => handleDraft(true)}
                                 />
                             </Form.Item>
 
@@ -287,6 +320,7 @@ const EditFinal = (props: EditBastProps) => {
                                             },
                                         ],
                                     })}
+                                    onChange={() => handleDraft(true)}
                                 />
                             </Form.Item>
 
@@ -319,6 +353,7 @@ const EditFinal = (props: EditBastProps) => {
                                             },
                                         ],
                                     })}
+                                    onChange={() => handleDraft(true)}
                                 />
                             </Form.Item>
 
@@ -351,20 +386,21 @@ const EditFinal = (props: EditBastProps) => {
                                             },
                                         ],
                                     })}
+                                    onChange={() => handleDraft(true)}
                                 />
                             </Form.Item>
 
                             <Row justify="start">
                                 <Space>
-                                    <Button
-                                        type="ghost"
-                                        loading={isLoading}
-                                        onClick={
-                                            isDraft ? handleDraft : handleCancel
-                                        }
-                                    >
-                                        {isDraft ? "Draft" : "Batal"}
-                                    </Button>
+                                    {bast.status === EBastStatus.Draft && (
+                                        <Button
+                                            type="ghost"
+                                            loading={isLoading}
+                                            onClick={() => handleDraft(false)}
+                                        >
+                                            Draft
+                                        </Button>
+                                    )}
                                     <Button
                                         type="primary"
                                         htmlType="submit"

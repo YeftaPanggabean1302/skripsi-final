@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/naming-convention */
 import BorderedContainer from "@/Components/Container/BorderedContainer";
 import GhostContainer from "@/Components/Container/GhostContainer";
 import MainContent from "@/Components/Container/MainContent";
@@ -30,11 +31,13 @@ import {
     Table,
     TableColumnsType,
     Typography,
+    notification,
 } from "antd";
 import Axios from "axios";
 import React from "react";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
+import { debounce } from "../../Utils/debounce";
 
 const schema: yup.SchemaOf<TDataFormSPM> = yup.object().shape({
     spm_number: yup.string().required("Field Nomor Wajib Diisi"),
@@ -169,30 +172,44 @@ const Create = (props: TPropsCreateSPM) => {
         autoSaveDraft();
     };
 
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const handleUploadFileChange = async (file: any) => {
         setValue("upload_file", file);
         autoSaveDraft();
     };
 
-    const autoSaveDraft = async () => {
+    const autoSaveDraft = debounce(async () => {
+        setIsDraftLoading(true);
         const data = getValues();
         if (data.upload_file) {
             data.attachment = data.upload_file;
         }
         data.status = SPMStatus.Draft;
-        Axios.post(`${EndpointRoute.AutoSaveSPM}`, {
+        await Axios.post(`${EndpointRoute.AutoSaveSPM}`, {
             ...data,
-        }).then((res) => {
-            setIdSPM(res.data.data.id);
-            Inertia.replace(`${Route.CreateSPMAutosave}/${res.data.data.id}`);
-        });
-    };
+        })
+            .then((res) => {
+                setIsDraftLoading(false);
+                setIdSPM(res.data.data.id);
+                Inertia.replace(
+                    `${Route.CreateSPMAutosave}/${res.data.data.id}`,
+                );
+            })
+            .catch((err) => {
+                setIsDraftLoading(false);
+                notification["error"]({
+                    message: "Error",
+                    description: err.message,
+                });
+            });
+    }, 500);
 
     return (
         <>
             <Main title="Tambah Surat Perintah Membayar">
                 <MainContent
                     breadcrumbs={[
+                        { label: "Dashboard", href: Route.Dashboard },
                         { label: "Daftar SPM", href: Route.SPM },
                         { label: "Tambah SPM", href: null },
                     ]}
@@ -234,6 +251,7 @@ const Create = (props: TPropsCreateSPM) => {
                                 <BorderedContainer
                                     type="inner"
                                     title="Detail Surat Perintah Membayar"
+                                    headStyle={{ display: "none" }}
                                 >
                                     <Row gutter={16}>
                                         <Col span={24} lg={12}>

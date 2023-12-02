@@ -54,7 +54,7 @@ class BastService extends BaseService
                 ])
                     ->latest()
                     ->first()->allocated_budget;
-    
+
                 // cek alokasi budget, jika lebih kecil dari 100 juta, maka update proposal di fpkk, jika tidak maka update proposal di pks
                 if ($allocatedBudget <= FpkkBudgetThreshold::ONE_HUNDRED_MILLION) {
                     updateProposalSelectability(
@@ -105,8 +105,11 @@ class BastService extends BaseService
     {
         DB::transaction(function () use ($bast, $attrBast, $attrAttachments, $status) {
             $oldBast = $bast->replicate();
-            $bast->fill($attrBast);
-            $bast->saveOrFail();
+            if ($bast->status === ProposalStatus::DONE) {
+                $bast->update(collect($attrBast)->except('status', 'proposal_id')->toArray());
+            } else {
+                $bast->update($attrBast);
+            }
 
             // check attribute proposal_id, jika berbeda maka update proposal yang lama dan yang baru
             if(isset($attrBast['proposal_id']) && !empty($attrBast['proposal_id'])) {
@@ -118,7 +121,7 @@ class BastService extends BaseService
                     ])
                         ->latest()
                         ->first()->allocated_budget;
-    
+
                     // cek alokasi budget, jika lebih kecil dari 100 juta, maka update proposal di fpkk, jika tidak maka update proposal di pks
                     if ($oldAllocatedBudget <= FpkkBudgetThreshold::ONE_HUNDRED_MILLION) {
                         updateProposalSelectability(
@@ -133,7 +136,7 @@ class BastService extends BaseService
                             $oldBast->proposal_id,
                         );
                     }
-    
+
                     // get new alokasi budget yang tersedia
                     $allocatedBudget = Fpkk::where([
                         ['proposal_id', $attrBast['proposal_id']],
@@ -141,7 +144,7 @@ class BastService extends BaseService
                     ])
                         ->latest()
                         ->first()->allocated_budget;
-    
+
                     // cek alokasi budget, jika lebih kecil dari 100 juta, maka update proposal di fpkk, jika tidak maka update proposal di pks
                     if ($allocatedBudget <= FpkkBudgetThreshold::ONE_HUNDRED_MILLION) {
                         updateProposalSelectability(
@@ -300,7 +303,7 @@ class BastService extends BaseService
                     ->orderBy('id', 'desc')
                     ->first()
                     ->allocated_budget;
-    
+
                 // cek alokasi budget, jika lebih kecil dari 100 juta, maka update proposal di fpkk, jika tidak maka update proposal di pks
                 if ($allocatedBudget <= FpkkBudgetThreshold::ONE_HUNDRED_MILLION) {
                     updateProposalSelectability(
@@ -326,7 +329,7 @@ class BastService extends BaseService
                     if ($key === 'upload_file' && !empty($value)) {
                         $bast->attachments()->create([$key => $value]);
                     }
-    
+
                     if ($key !== 'upload_file' && !empty($value)) {
                         $relation = 'attachment' . ucfirst(Str::plural($key));
                         $bast->bastAdditionalFiles()->create(['bast_id' => $bast->id])->{$relation}()->create(['upload_file' => $attrAttachments[$key]]);
@@ -364,7 +367,7 @@ class BastService extends BaseService
                             ->orderBy('id', 'desc')
                             ->first()
                             ->allocated_budget;
-        
+
                         // cek alokasi budget, jika lebih kecil dari 100 juta, maka update proposal di fpkk, jika tidak maka update proposal di pks
                         if ($oldAllocatedBudget <= FpkkBudgetThreshold::ONE_HUNDRED_MILLION) {
                             updateProposalSelectability(
@@ -380,7 +383,7 @@ class BastService extends BaseService
                             );
                         }
                     }
-    
+
                     // get new alokasi budget yang tersedia
                     $allocatedBudget = Fpkk::where([
                         ['proposal_id', $attrBast['proposal_id']],
@@ -389,7 +392,7 @@ class BastService extends BaseService
                         ->orderBy('id', 'desc')
                         ->first()
                         ->allocated_budget;
-    
+
                     // cek alokasi budget, jika lebih kecil dari 100 juta, maka update proposal di fpkk, jika tidak maka update proposal di pks
                     if ($allocatedBudget <= FpkkBudgetThreshold::ONE_HUNDRED_MILLION) {
                         updateProposalSelectability(
@@ -406,7 +409,7 @@ class BastService extends BaseService
                     }
                 }
             }
-            
+
             // update attachments dan additional files
             if(!empty($attrAttachments)) {
                 foreach ($attrAttachments as $key => $value) {
@@ -414,7 +417,7 @@ class BastService extends BaseService
                         Log::debug('upload_file', [$key, $value]);
                         $bast->attachments()->updateOrCreate([$key => $value]);
                     }
-    
+
                     if ($key !== 'upload_file' && !empty($value)) {
                         $relation = 'attachment' . ucfirst(Str::plural($key));
                         $checkAttachmentExist = $bast->bastAdditionalFiles()->first()?->{$relation}()?->first();

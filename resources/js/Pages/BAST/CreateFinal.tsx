@@ -11,9 +11,9 @@ import { createYupSync } from "@/Utils/utils";
 import { Inertia } from "@inertiajs/inertia";
 import { Button, Form, Input, Row, Select, Space, notification } from "antd";
 import Axios from "axios";
-import NProgress from "nprogress";
 import React from "react";
 import * as yup from "yup";
+import { debounce } from "../../Utils/debounce";
 
 const schema: yup.SchemaOf<TFormBastFinal> = yup.object().shape({
     bast_number: yup.string().required("Field No wajib diisi"),
@@ -69,7 +69,7 @@ const CreateFinal = (props) => {
         );
     });
 
-    const handleDraft = async (isAutosave = false) => {
+    const handleDraft = debounce(async (isAutosave = false) => {
         if (!isAutosave) {
             await form.validateFields();
 
@@ -84,7 +84,7 @@ const CreateFinal = (props) => {
                 },
             });
         } else {
-            NProgress.start();
+            setIsLoading(true);
 
             const data = form.getFieldsValue();
             data.attachment = data.upload_file;
@@ -92,20 +92,20 @@ const CreateFinal = (props) => {
 
             await Axios.post(EndpointRoute.CreateAutosaveBAST, data)
                 .then((res) => {
-                    NProgress.done();
+                    setIsLoading(false);
                     Inertia.replace(
                         `${Route.CreateBASTAutosave}/${res.data.data.id}`,
                     );
                 })
                 .catch((err) => {
-                    NProgress.done();
+                    setIsLoading(false);
                     notification["error"]({
                         message: "Error",
                         description: err.message,
                     });
                 });
         }
-    };
+    }, 500);
 
     const proposalOptions = React.useMemo(() => {
         return props?.proposals?.map((proposal) => ({
@@ -131,6 +131,10 @@ const CreateFinal = (props) => {
                     breadcrumbs={[
                         { label: "Dashboard", href: Route.Dashboard },
                         { label: "Daftar BAST", href: Route.BAST },
+                        {
+                            label: "Detail BAST",
+                            href: `${Route.BAST}/${props.id}`,
+                        },
                         { label: "Tambah BAST", href: null },
                     ]}
                 >

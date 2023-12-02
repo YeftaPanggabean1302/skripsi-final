@@ -74,6 +74,7 @@ class SpmEditResource extends JsonResource
                     'document_id' => $item->id,
                     'beneficiary_id' => $item->beneficiary?->id,
                     'document_name' => $item->supportDocument?->name,
+                    'support_document_id' => $item->supportDocument?->id,
                     'document_attachment' => attachmentResource($item->attachments()->first()->upload_file),
                     'is_selected' => in_array($item->id, $selectedBeneficiaryDocumentIds),
                 ];

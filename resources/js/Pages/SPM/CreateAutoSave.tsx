@@ -1,6 +1,5 @@
+/* eslint-disable @typescript-eslint/naming-convention */
 import BorderedContainer from "@/Components/Container/BorderedContainer";
-import BoxContainer from "@/Components/Container/BoxContainer";
-import Container from "@/Components/Container/Container";
 import GhostContainer from "@/Components/Container/GhostContainer";
 import MainContent from "@/Components/Container/MainContent";
 import ControlledFileInput from "@/Components/Form/ControlledInputs/ControlledFileInput";
@@ -32,11 +31,14 @@ import {
     Table,
     TableColumnsType,
     Typography,
+    notification,
 } from "antd";
 import Axios from "axios";
 import React from "react";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
+import { debounce } from "../../Utils/debounce";
+import NProgress from "nprogress";
 
 const schema: yup.SchemaOf<TDataFormSPM> = yup.object().shape({
     spm_number: yup.string().required("Field Nomor Wajib Diisi"),
@@ -185,6 +187,7 @@ const CreateAutoSave = (props: TPropsEditSPM) => {
         autoSaveDraft();
     };
 
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const handleUploadFileChange = async (file: any) => {
         setValue("upload_file", file);
         autoSaveDraft();
@@ -195,24 +198,35 @@ const CreateAutoSave = (props: TPropsEditSPM) => {
         autoSaveDraft();
     };
 
-    const autoSaveDraft = async () => {
+    const autoSaveDraft = debounce(async () => {
+        NProgress.start();
         const data = getValues();
         if (data.upload_file) {
             data.attachment = data.upload_file;
         }
         data.status = SPMStatus.Draft;
-        Axios.post(`${EndpointRoute.AutoSaveSPM}`, {
+        await Axios.post(`${EndpointRoute.AutoSaveSPM}`, {
             id: id,
             ...data,
-        }).then((res) => {
-            Inertia.replace(`${Route.CreateSPMAutosave}/${res.data.data.id}`);
-        });
-    };
+        })
+            .then(() => {
+                NProgress.done();
+            })
+            .catch((err) => {
+                NProgress.done();
+                notification["error"]({
+                    message: "Error",
+                    description: err.message,
+                });
+            });
+    }, 500);
+
     return (
         <>
             <Main title="Tambah Surat Perintah Membayar">
                 <MainContent
                     breadcrumbs={[
+                        { label: "Dashboard", href: Route.Dashboard },
                         { label: "Daftar SPM", href: Route.SPM },
                         { label: "Detail SPM", href: `${Route.SPM}/${id}` },
                         {
@@ -260,6 +274,7 @@ const CreateAutoSave = (props: TPropsEditSPM) => {
                                 <BorderedContainer
                                     type="inner"
                                     title="Detail Surat Perintah Membayar"
+                                    headStyle={{ display: "none" }}
                                 >
                                     <Row gutter={16}>
                                         <Col span={24} lg={12}>

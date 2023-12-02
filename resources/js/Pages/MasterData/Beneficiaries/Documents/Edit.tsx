@@ -100,9 +100,7 @@ const Edit = (props: TPropsBeneficiaryDocument): JSX.Element => {
                 },
                 {
                     label: "Edit Dokumen Pendukung",
-                    href: `${Route.DraftPKS}/${params.get(
-                        "draft_pks_id",
-                    )}/add_document?draftPks=${params.get("draft_pks_id")}}`,
+                    href: null,
                 },
             ];
         } else if (params.get("pks_id") !== null) {
@@ -118,9 +116,7 @@ const Edit = (props: TPropsBeneficiaryDocument): JSX.Element => {
                 },
                 {
                     label: "Edit Dokumen Pendukung",
-                    href: `${Route.PKS}/${params.get(
-                        "pks_id",
-                    )}/add_document?pks_id={${params.get("pks_id")}}`,
+                    href: null,
                 },
             ];
         } else {
@@ -132,9 +128,7 @@ const Edit = (props: TPropsBeneficiaryDocument): JSX.Element => {
                 },
                 {
                     label: "Tambah Dokumen Pendukung",
-                    href: `${Route.CreateSPM}/${params.get(
-                        "spm_id",
-                    )}/add_document?spm_id=${params.get("spm_id")}`,
+                    href: null,
                 },
             ];
         }

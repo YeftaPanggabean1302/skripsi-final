@@ -213,7 +213,8 @@ Route::middleware('auth')->group(function () {
         Route::middleware('permission:' . PermissionConstant::HAPUS_DRAFT_PKS)->delete('/delete/{id}', 'DraftPksController@delete');
 
         // Support Document
-        Route::middleware('permission:' . PermissionConstant::TAMBAH_DRAFT_PKS)->get('/beneficiaries/{id}/add-document', 'DraftPksController@addDocument');
+        Route::middleware('permission:' . PermissionConstant::TAMBAH_DRAFT_PKS)->get('/beneficiaries/{beneficiary_id}/add-document', 'DraftPksController@addDocument');
+        Route::middleware('permission:' . PermissionConstant::EDIT_DRAFT_PKS)->get('/beneficiaries/{beneficiary_id}/edit-document/{document_id}', 'DraftPksController@editDocument');
     });
 
     Route::group(['prefix' => '/legal-review-submissions', 'namespace' => 'App\Http\Controllers\Transaction'], function () {
@@ -309,7 +310,8 @@ Route::middleware('auth')->group(function () {
         Route::middleware('permission:' . PermissionConstant::HAPUS_SPMPUM)->delete('/{id}/delete', 'SpmController@delete');
 
         // Support Document
-        Route::middleware('permission:' . PermissionConstant::TAMBAH_SPMPUM)->get('/beneficiaries/{id}/add-document', 'SpmController@addDocument');
+        Route::middleware('permission:' . PermissionConstant::TAMBAH_SPMPUM)->get('/beneficiaries/{beneficiary_id}/add-document', 'SpmController@addDocument');
+        Route::middleware('permission:' . PermissionConstant::EDIT_SPMPUM)->get('/beneficiaries/{beneficiary_id}/edit-document/{document_id}', 'SpmController@editDocument');
     });
 
     Route::group(['prefix' => '/program-monitorings', 'namespace' => 'App\Http\Controllers\Monitoring'], function () {

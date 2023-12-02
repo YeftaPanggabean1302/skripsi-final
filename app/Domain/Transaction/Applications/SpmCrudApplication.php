@@ -67,8 +67,7 @@ class SpmCrudApplication
 
     public function createOrUpdate(SpmCreateAutosaveRequest $request): Spm
     {
-        $spmType = 1;
-
+        $spmType = null;
         if ($request['payment_amount'] > SpmBudgetThreshold::TWO_HUNDRED_MILLION) {
             $spmType = $this->spmService->determineSpmType($request['payment_amount']);
         }

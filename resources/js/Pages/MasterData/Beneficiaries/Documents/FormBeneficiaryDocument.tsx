@@ -30,13 +30,11 @@ type TPropsBeneficiaryDocument = {
 };
 
 const FormBeneficiary = (props: TPropsBeneficiaryDocument): JSX.Element => {
-    const { supportDocument, beneficiaryId } = props;
+    const { beneficiaryId } = props;
     const params = new URLSearchParams(window.location.search);
     const { isLoading, setIsLoading } = useLoading();
-    const [choosenDocument, setChoosenDocument] =
-        React.useState<TDataSupportDocument | null>(null);
 
-    const { handleSubmit, control, watch, setValue, setError } =
+    const { handleSubmit, control, setError } =
         useForm<TFormBeneficiaryDocument>({
             mode: "onChange",
             resolver: yupResolver(schema),
@@ -80,10 +78,6 @@ const FormBeneficiary = (props: TPropsBeneficiaryDocument): JSX.Element => {
         }
     };
 
-    // React.useEffect(() => {
-    // TODO set error
-    // }, [watch("attachment")]);
-
     const handlingBreadcrumb = () => {
         if (params.get("draft_pks_id") !== null) {
             return [
@@ -98,9 +92,7 @@ const FormBeneficiary = (props: TPropsBeneficiaryDocument): JSX.Element => {
                 },
                 {
                     label: "Tambah Dokumen Pendukung",
-                    href: `${Route.DraftPKS}/${params.get(
-                        "draft_pks_id",
-                    )}/add_document?draftPks=${params.get("draft_pks_id")}}`,
+                    href: null,
                 },
             ];
         } else if (params.get("pks_id") !== null) {
@@ -116,9 +108,7 @@ const FormBeneficiary = (props: TPropsBeneficiaryDocument): JSX.Element => {
                 },
                 {
                     label: "Tambah Dokumen Pendukung",
-                    href: `${Route.PKS}/${params.get(
-                        "pks_id",
-                    )}/add_document?pks_id={${params.get("pks_id")}}`,
+                    href: null,
                 },
             ];
         } else {
@@ -130,9 +120,7 @@ const FormBeneficiary = (props: TPropsBeneficiaryDocument): JSX.Element => {
                 },
                 {
                     label: "Tambah Dokumen Pendukung",
-                    href: `${Route.CreateSPM}/${params.get(
-                        "spm_id",
-                    )}/add_document?spm_id=${params.get("spm_id")}`,
+                    href: null,
                 },
             ];
         }
@@ -153,6 +141,7 @@ const FormBeneficiary = (props: TPropsBeneficiaryDocument): JSX.Element => {
                         style={{ width: "100%" }}
                         onFinish={onSubmit}
                         layout="vertical"
+                        // eslint-disable-next-line @typescript-eslint/no-explicit-any
                         onChange={(e: any) => {
                             if (e.target.id === "attachment") {
                                 setShowUpload(true);
@@ -194,10 +183,9 @@ const FormBeneficiary = (props: TPropsBeneficiaryDocument): JSX.Element => {
 
                                                         <Typography.Text type="secondary">
                                                             Pastikan tipe
-                                                            dokumen sesuai ini (
-                                                            {choosenDocument?.document_types ||
-                                                                "PDF, Word, Excel, PNG, JPG, ZIP"}
-                                                            )
+                                                            dokumen sesuai ini
+                                                            "PDF, Word, Excel,
+                                                            PNG, JPG, ZIP"
                                                         </Typography.Text>
                                                     </Space>
                                                 </Col>
@@ -213,10 +201,7 @@ const FormBeneficiary = (props: TPropsBeneficiaryDocument): JSX.Element => {
                                                         showUploadList={
                                                             showUpload
                                                         }
-                                                        accept={
-                                                            choosenDocument?.document_types ||
-                                                            ".pdf,.png,.docx,.jpg,.csv,.xlsx,.xls,.zip"
-                                                        }
+                                                        accept=".pdf,.png,.docx,.jpg,.csv,.xlsx,.xls,.zip"
                                                     />
                                                 </Col>
                                             </Row>
