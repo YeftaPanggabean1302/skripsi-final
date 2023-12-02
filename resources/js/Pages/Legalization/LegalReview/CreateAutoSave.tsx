@@ -29,6 +29,7 @@ import Axios, { AxiosResponse } from "axios";
 import MainContent from "@/Components/Container/MainContent";
 import ZenContainer from "@/Components/Container/ZenContainer";
 import NProgress from "nprogress";
+import { debounce } from "../../../Utils/debounce";
 
 interface IEditLegalReviewProps {
     data: TDataLegalReviewDetail;
@@ -122,9 +123,9 @@ const CreateAutoSavePage = (props: IEditLegalReviewProps) => {
         );
     });
 
-    const handleDraft = async (isAutoSave = false) => {
+    const handleDraft = debounce(async (isAutoSave = false) => {
         if (!isAutoSave) {
-            form.validateFields();
+            await form.validateFields();
 
             setIsLoading(true);
             const data = form.getFieldsValue();
@@ -146,11 +147,8 @@ const CreateAutoSavePage = (props: IEditLegalReviewProps) => {
                 ...data,
                 is_draft: true,
             })
-                .then((res) => {
+                .then(() => {
                     NProgress.done();
-                    Inertia.replace(
-                        `${Route.LegalReviewCreateAutosave}/${res.data.data.id}`,
-                    );
                 })
                 .catch((err) => {
                     NProgress.done();
@@ -160,7 +158,7 @@ const CreateAutoSavePage = (props: IEditLegalReviewProps) => {
                     });
                 });
         }
-    };
+    }, 500);
 
     return (
         <>

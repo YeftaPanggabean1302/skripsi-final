@@ -99,7 +99,9 @@ class LegalReviewController extends Controller
         return Inertia::render('Legalization/LegalReview/Edit', [
             'data' => new EditResource($legalReview),
             'select_option_legal_review_submissions' => convertToSelectOptions(
-                $this->legalReviewSubmissionCrudApplication->queryDataByUserId()->get(),
+                $this->legalReviewSubmissionCrudApplication->queryDataByUserId(
+                    $legalReview->legal_review_submission_id === null
+                )->get(),
                 'id',
                 'submission_number'
             ),

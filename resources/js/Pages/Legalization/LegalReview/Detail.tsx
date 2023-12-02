@@ -22,6 +22,7 @@ import LogReminderList from "@/Components/List/LogReminder";
 import LogActivityList from "@/Components/List/LogActivity";
 import BorderedContainer from "@/Components/Container/BorderedContainer";
 import DetailHeader from "@/Components/Header/DetailHeader";
+import { InertiaLink } from "@inertiajs/inertia-react";
 
 type TPropsLegalReviewDetail = {
     data: TDataLegalReviewDetail;
@@ -83,12 +84,13 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                                                     permissions,
                                                     Permission.editLegalReview,
                                                 ) && (
-                                                    <Button
-                                                        type="ghost"
+                                                    <InertiaLink
                                                         href={`${Route.LegalReviewUpdate}/${data.id}`}
                                                     >
-                                                        Edit
-                                                    </Button>
+                                                        <Button type="ghost">
+                                                            Edit
+                                                        </Button>
+                                                    </InertiaLink>
                                                 )}
 
                                                 {checkPermission(
@@ -106,12 +108,13 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                                             </>
                                         )}
                                         {hasPermissionLastStatusEdit && (
-                                            <Button
-                                                type="ghost"
+                                            <InertiaLink
                                                 href={`${Route.LegalReviewUpdate}/${data.id}`}
                                             >
-                                                Edit
-                                            </Button>
+                                                <Button type="ghost">
+                                                    Edit
+                                                </Button>
+                                            </InertiaLink>
                                         )}
                                         {data.status ===
                                             ELegalReviewStatus.FEEDBACK_LEGAL_REVIEW &&
@@ -119,12 +122,13 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                                                 permissions,
                                                 Permission.editLegalReview,
                                             ) && (
-                                                <Button
-                                                    type="ghost"
+                                                <InertiaLink
                                                     href={`${Route.LegalReviewRevision}/${data.id}`}
                                                 >
-                                                    Revisi
-                                                </Button>
+                                                    <Button type="ghost">
+                                                        Revisi
+                                                    </Button>
+                                                </InertiaLink>
                                             )}
                                         {data.status ===
                                             ELegalReviewStatus.APPROVAL_LEGAL_REVIEW &&
@@ -132,12 +136,13 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                                                 Number(data.phases?.role_id) &&
                                             props.user.info.role.name ===
                                                 Role.DH_DIVISION_HEAD && (
-                                                <Button
-                                                    type="primary"
+                                                <InertiaLink
                                                     href={`${Route.LegalReview}/${data.id}${Route.LegalReviewApproval}`}
                                                 >
-                                                    Persetujuan Kepala DH
-                                                </Button>
+                                                    <Button type="primary">
+                                                        Persetujuan Kepala DH
+                                                    </Button>
+                                                </InertiaLink>
                                             )}
                                         {data.status ===
                                             ELegalReviewStatus.APPROVAL_LEGAL_REVIEW &&
@@ -145,12 +150,13 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                                                 Number(data.phases?.role_id) &&
                                             props.user.info.role.name ===
                                                 Role.TJSL_STAFF && (
-                                                <Button
-                                                    type="ghost"
+                                                <InertiaLink
                                                     href={`${Route.LegalReview}/${data.id}${Route.LegalReviewApproval}`}
                                                 >
-                                                    Persetujuan Staff TJSL
-                                                </Button>
+                                                    <Button type="ghost">
+                                                        Persetujuan Staff TJSL
+                                                    </Button>
+                                                </InertiaLink>
                                             )}
                                         {data.status ===
                                             ELegalReviewStatus.LEGAL_REVIEW_UPLOAD_FINAL &&
@@ -158,12 +164,13 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                                                 permissions,
                                                 Permission.uploadLegalReviewFinal,
                                             ) && (
-                                                <Button
-                                                    type="ghost"
+                                                <InertiaLink
                                                     href={`${Route.LegalReviewFinal}/${data.id}`}
                                                 >
-                                                    Upload Final
-                                                </Button>
+                                                    <Button type="ghost">
+                                                        Upload Final
+                                                    </Button>
+                                                </InertiaLink>
                                             )}
                                     </>
                                 }
@@ -273,10 +280,11 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                                                     href={
                                                         data.pks
                                                             ?.attachment_sheets
-                                                            ?.length > 0 &&
-                                                        data.pks
-                                                            ?.attachment_sheets[0]
-                                                            ?.upload_file_url
+                                                            ?.length > 0
+                                                            ? data.pks
+                                                                  ?.attachment_sheets[0]
+                                                                  ?.upload_file_url
+                                                            : "#"
                                                     }
                                                     style={{
                                                         color: "var(--blue-primary-5)",

@@ -24,7 +24,7 @@ import { useFetch } from "@/Utils/hooks";
 import { TDataUser } from "@/Modules/User";
 import MainContent from "@/Components/Container/MainContent";
 import ZenContainer from "@/Components/Container/ZenContainer";
-import NProgress from "nprogress";
+import { debounce } from "../../../Utils/debounce";
 
 interface ICreateLegalReviewProps {
     user: {
@@ -114,9 +114,9 @@ const Create = (props: ICreateLegalReviewProps) => {
         );
     });
 
-    const handleDraft = async (isAutoSave = false) => {
+    const handleDraft = debounce(async (isAutoSave = false) => {
         if (!isAutoSave) {
-            form.validateFields();
+            await form.validateFields();
 
             setIsLoading(true);
             const data = form.getFieldsValue();
@@ -130,7 +130,7 @@ const Create = (props: ICreateLegalReviewProps) => {
                 },
             );
         } else {
-            NProgress.start();
+            setIsLoading(true);
             const data = form.getFieldsValue();
 
             await Axios.post(EndpointRoute.LegalReviewCreateAutosave, {
@@ -138,20 +138,20 @@ const Create = (props: ICreateLegalReviewProps) => {
                 is_draft: true,
             })
                 .then((res) => {
-                    NProgress.done();
+                    setIsLoading(false);
                     Inertia.replace(
                         `${Route.LegalReviewCreateAutosave}/${res.data.data.id}`,
                     );
                 })
                 .catch((err) => {
-                    NProgress.done();
+                    setIsLoading(false);
                     notification["error"]({
                         message: "Error",
                         description: err.message,
                     });
                 });
         }
-    };
+    }, 500);
 
     return (
         <>

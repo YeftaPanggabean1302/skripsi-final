@@ -33,9 +33,10 @@ class DraftPksIndexApplication
      * ref: https://youtu.be/lRi1-RYnQ7A?t=277
      *
      * @param DataTableRequest $request
+     * @param array $additional_status
      * @return Paginator
      */
-    public function fetch(DataTableRequest $request): Paginator
+    public function fetch(DataTableRequest $request, array $additional_status = []): Paginator
     {
         $order = getValueOrDefault($request->order, ['desc', 'asc'], 'desc');
         $sort = getValueOrDefault($request->sort, [
@@ -43,12 +44,13 @@ class DraftPksIndexApplication
             'pks.status',
             'proposals.title',
             'beneficiaries.company_name',
-        ], 'id');
+        ], 'pks.id');
 
         $queryData = $this->pks
-            ->distinct()
             ->select([
-                'pks.*',
+                'pks.id',
+                'pks.pks_number',
+                'pks.status',
                 'proposals.title as proposal_title',
                 'proposals.approved_budget as proposal_approved_budget',
                 'beneficiaries.company_name as beneficiary_company_name',
@@ -84,8 +86,22 @@ class DraftPksIndexApplication
             ->when(
                 $request->status,
                 fn ($query) => $query->where('pks.status', $request->status),
-                fn ($query) => $query->whereIn('pks.status', DraftPksStatusEnum::getValues())
+                fn ($query) => $query->whereIn('pks.status', [...DraftPksStatusEnum::getValues(), ...$additional_status])
             )
+            ->groupBy([
+                'pks.id',
+                'pks.pks_number',
+                'pks.status',
+                'proposals.title',
+                'proposals.approved_budget',
+                'beneficiaries.company_name',
+                'sectors.name',
+                'locations.city',
+                'attachment_sheets.module_id',
+                'attachment_sheets.module_type',
+                'attachment_finals.module_id',
+                'attachment_finals.module_type',
+            ])
             ->orderBy($sort, $order);
 
         return Paginator::paginate($queryData, $request->page, $request->per_page);

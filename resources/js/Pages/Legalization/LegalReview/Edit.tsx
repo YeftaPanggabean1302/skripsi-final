@@ -1,5 +1,14 @@
 import React, { useMemo } from "react";
-import { Button, Row, Form, Space, Input, Select, Anchor } from "antd";
+import {
+    Button,
+    Row,
+    Form,
+    Space,
+    Input,
+    Select,
+    Anchor,
+    notification,
+} from "antd";
 import { Inertia } from "@inertiajs/inertia";
 import { docFileType, useLoading } from "@/Modules/Common";
 import { setServerError, useServerError } from "@/Utils/error";
@@ -21,20 +30,20 @@ import MainContent from "@/Components/Container/MainContent";
 import ZenContainer from "@/Components/Container/ZenContainer";
 import { Permission } from "@/Enums/Permission";
 
-interface TEditLegalReviewProps {
+type TEditLegalReviewProps = {
     data: TDataLegalReviewDetail;
     select_option_legal_review_submissions: SelectOption[];
     user: {
         info: TDataUser;
     };
     download_template_legal_review: string;
-}
+};
 
-interface IFetchDraftPKS {
+type TFetchDraftPKS = {
     data: SelectOption[];
-}
+};
 
-interface IFetchDetailPKS {
+type TFetchDetailPKS = {
     data: {
         proposal_number: string;
         attachment_sheets: {
@@ -45,7 +54,7 @@ interface IFetchDetailPKS {
             updated_at: string;
         }[];
     };
-}
+};
 
 const schema: yup.SchemaOf<TFormLegalReview> = yup.object().shape({
     legal_review_number: yup.string().required("Field nomor wajib diisi"),
@@ -72,7 +81,7 @@ const Edit = (props: TEditLegalReviewProps) => {
     const watchPksId = Form.useWatch("pks_id", form);
 
     const { data: draftPksData } = useFetch<
-        AxiosResponse<IFetchDraftPKS> | undefined
+        AxiosResponse<TFetchDraftPKS> | undefined
     >(["draft-pks", watchLegalReviewSubmissionId], () =>
         Axios.post(EndpointRoute.SelectOptionsPKSFromSubmission, {
             columns: "pks_number",
@@ -82,11 +91,14 @@ const Edit = (props: TEditLegalReviewProps) => {
     );
 
     const { data: detailPksData } = useFetch<
-        AxiosResponse<IFetchDetailPKS> | undefined
-    >(["detail-pks", watchPksId], () =>
-        Axios.post(EndpointRoute.AutoFieldDetailPKS, {
-            pks_id: watchPksId,
-        }),
+        AxiosResponse<TFetchDetailPKS> | undefined
+    >(
+        ["detail-pks", watchPksId],
+        () =>
+            props.data.status !== ELegalReviewStatus.PROCESS_UPDATE_PKS &&
+            Axios.post(EndpointRoute.AutoFieldDetailPKS, {
+                pks_id: watchPksId,
+            }),
     );
 
     const onSubmit = (data) => {
@@ -159,10 +171,11 @@ const Edit = (props: TEditLegalReviewProps) => {
                         colon={false}
                         initialValues={{
                             legal_review_number: props.data.legal_review_number,
-                            pks_id: Number(props.data.pks_id),
-                            legal_review_submission_id: Number(
-                                props.data.legal_review_submission_id,
-                            ),
+                            pks_id:
+                                props.data.pks_id && Number(props.data.pks_id),
+                            legal_review_submission_id:
+                                props.data.legal_review_submission_id &&
+                                Number(props.data.legal_review_submission_id),
                             description: props.data.description,
                             upload_file: null,
                         }}
@@ -229,49 +242,97 @@ const Edit = (props: TEditLegalReviewProps) => {
                             >
                                 <Input.TextArea rows={4} />
                             </Form.Item>
-                            <Form.Item label="Lampiran Draft PKS">
-                                <Anchor>
-                                    <Anchor.Link
-                                        title={
-                                            detailPksData?.data.data
-                                                .attachment_sheets[0]
-                                                ?.upload_file
-                                        }
-                                        href={
-                                            detailPksData?.data.data
-                                                .attachment_sheets[0]
-                                                ?.upload_file_url
-                                        }
-                                        target="blank"
-                                    />
-                                </Anchor>
-                            </Form.Item>
+                            {props.data.status !==
+                                ELegalReviewStatus.PROCESS_UPDATE_PKS &&
+                                detailPksData?.data?.data?.attachment_sheets
+                                    ?.length > 0 && (
+                                    <Form.Item label="Lampiran Draft PKS">
+                                        <Anchor>
+                                            <Anchor.Link
+                                                title={
+                                                    detailPksData?.data.data
+                                                        .attachment_sheets[0]
+                                                        ?.upload_file
+                                                }
+                                                href={
+                                                    detailPksData?.data.data
+                                                        .attachment_sheets[0]
+                                                        ?.upload_file_url
+                                                }
+                                                target="blank"
+                                            />
+                                        </Anchor>
+                                    </Form.Item>
+                                )}
                             <Form.Item
                                 name="upload_file"
-                                label="Lampiran Legal Review"
+                                label={`${
+                                    props.data.status ===
+                                    ELegalReviewStatus.PROCESS_UPDATE_PKS
+                                        ? "Final "
+                                        : ""
+                                }Lampiran Legal Review`}
                                 rules={[yupSync("upload_file")]}
                             >
                                 <UploadTemplateInput
-                                    accept={docFileType}
+                                    accept={
+                                        props.data.status ===
+                                        ELegalReviewStatus.PROCESS_UPDATE_PKS
+                                            ? ".pdf"
+                                            : docFileType
+                                    }
                                     module="legal-review"
-                                    prefix="attachment"
+                                    prefix={
+                                        props.data.status ===
+                                        ELegalReviewStatus.PROCESS_UPDATE_PKS
+                                            ? "final"
+                                            : "attachment"
+                                    }
                                     placeholder="Tambah File"
                                     {...(props.data.attachment_sheets[0]
-                                        ?.upload_file && {
-                                        defaultFileList: [
-                                            {
-                                                name: props.data
-                                                    .attachment_sheets[0]
-                                                    ?.upload_file,
-                                                url: props.data
-                                                    .attachment_sheets[0]
-                                                    ?.upload_file_url,
-                                                uid: props.data
-                                                    .attachment_sheets[0]
-                                                    ?.upload_file,
-                                            },
-                                        ],
-                                    })}
+                                        ?.upload_file &&
+                                        props.data.status !==
+                                            ELegalReviewStatus.PROCESS_UPDATE_PKS && {
+                                            defaultFileList: [
+                                                {
+                                                    name: props.data
+                                                        .attachment_sheets[0]
+                                                        ?.upload_file,
+                                                    url: props.data
+                                                        .attachment_sheets[0]
+                                                        ?.upload_file_url,
+                                                    uid: props.data
+                                                        .attachment_sheets[0]
+                                                        ?.upload_file,
+                                                    preview:
+                                                        props.data
+                                                            .attachment_sheets[0]
+                                                            ?.upload_file_url,
+                                                },
+                                            ],
+                                        })}
+                                    {...(props.data?.attachment_finals[0]
+                                        ?.upload_file &&
+                                        props.data.status ===
+                                            ELegalReviewStatus.PROCESS_UPDATE_PKS && {
+                                            defaultFileList: [
+                                                {
+                                                    name: props.data
+                                                        .attachment_finals[0]
+                                                        ?.upload_file,
+                                                    url: props.data
+                                                        .attachment_finals[0]
+                                                        ?.upload_file_url,
+                                                    uid: props.data
+                                                        .attachment_finals[0]
+                                                        ?.upload_file,
+                                                    preview:
+                                                        props.data
+                                                            .attachment_finals[0]
+                                                            ?.upload_file_url,
+                                                },
+                                            ],
+                                        })}
                                     templateUrl={
                                         props.download_template_legal_review
                                     }
