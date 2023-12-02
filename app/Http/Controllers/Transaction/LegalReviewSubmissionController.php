@@ -95,18 +95,18 @@ class LegalReviewSubmissionController extends Controller
      * @return Response
      * @throws \Throwable
      */
-    public function createAutosavePage(DataTableRequest $request, $id): Response 
+    public function createAutosavePage(DataTableRequest $request, $id): Response
     {
         $legalReviewSubmission = $this->legalReviewSubmissionCrudApplication->find((int) $id);
         abort_if(!in_array($legalReviewSubmission->status, [LegalReviewSubmissionStatus::DRAFT, LegalReviewSubmissionStatus::FEEDBACK_LEGAL_REVIEW_REQUEST, LegalReviewSubmissionStatus::CREATED_LEGAL_REVIEW]), 404);
-        $listDraftPks = $this->draftPksIndexApplication->fetch($request);
-        
+        $listDraftPks = $this->draftPksIndexApplication->fetchHasBeenAssign($request);
+
         return Inertia::render('Legalization/LegalReviewSubmission/CreateAutoSave', [
             'data' => new EditResource($legalReviewSubmission),
             'list_draft_pks' => (new DraftPksIndexCollection($listDraftPks->items))->additional(['meta' => $listDraftPks->meta]),
             'download_template_legal_review_submission' => getFileLinkTemplateForm(TemplateFormNameType::MEMO_REQUEST_LEGAL_REVIEW),
         ]);
-    } 
+    }
 
     /**
      * Aksi untuk menyimpan autosave
@@ -133,7 +133,7 @@ class LegalReviewSubmissionController extends Controller
     {
         $legalReviewSubmission = $this->legalReviewSubmissionCrudApplication->find((int) $id);
         abort_if(!in_array($legalReviewSubmission->status, [LegalReviewSubmissionStatus::DRAFT, LegalReviewSubmissionStatus::FEEDBACK_LEGAL_REVIEW_REQUEST, LegalReviewSubmissionStatus::CREATED_LEGAL_REVIEW]), 404);
-        $listDraftPks = $this->draftPksIndexApplication->fetch($request);
+        $listDraftPks = $this->draftPksIndexApplication->fetchHasBeenAssign($request);
 
         return Inertia::render('Legalization/LegalReviewSubmission/Edit', [
             'data' => new EditResource($legalReviewSubmission),

@@ -30,7 +30,7 @@ import {
 import { Permission } from "@/Enums/Permission";
 import MainContent from "@/Components/Container/MainContent";
 import ZenContainer from "@/Components/Container/ZenContainer";
-import NProgress from "nprogress";
+import { debounce } from "../../Utils/debounce";
 
 const schema: yup.SchemaOf<TDataFormProposal> = yup.object().shape({
     proposal_number: yup.string().required("Field nomor proposal wajib diisi"),
@@ -121,13 +121,13 @@ const Create = (props: TPropsCreatePage) => {
         );
     };
 
-    const handleDraft = async (isAutosave = false) => {
+    const handleDraft = debounce(async (isAutosave = false) => {
         if (!isAutosave) {
             await form.validateFields();
             setIsLoading(true);
             const data = form.getFieldsValue();
 
-            await Inertia.post(
+            Inertia.post(
                 EndpointRoute.CreateProposal,
                 {
                     ...data,
@@ -149,7 +149,6 @@ const Create = (props: TPropsCreatePage) => {
                 },
             );
         } else {
-            NProgress.start();
             setIsLoading(true);
             const data = form.getFieldsValue();
 
@@ -161,14 +160,12 @@ const Create = (props: TPropsCreatePage) => {
                 is_redirect: true,
             })
                 .then((res) => {
-                    NProgress.done();
                     setIsLoading(false);
                     Inertia.replace(
                         `${Route.CreateProposalAutosave}/${res.data.data.id}`,
                     );
                 })
                 .catch((err) => {
-                    NProgress.done();
                     setIsLoading(false);
                     notification["error"]({
                         message: "Error",
@@ -176,7 +173,7 @@ const Create = (props: TPropsCreatePage) => {
                     });
                 });
         }
-    };
+    }, 500);
 
     // Handle Server Validation Errors
     useServerFormError(form);

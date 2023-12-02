@@ -2,28 +2,29 @@
 
 namespace App\Http\Controllers\Transaction;
 
-use App\Domain\ActivityLog\Services\PksLogService;
-use App\Domain\MasterData\Enums\TemplateFormNameType;
-use App\Domain\MasterData\Services\BeneficiaryService;
-use App\Domain\Proposal\Applications\ProposalCrudApplication;
-use App\Domain\Transaction\Applications\DraftPksCrudApplication;
-use App\Domain\Transaction\Applications\DraftPksIndexApplication;
-use App\Domain\Transaction\Enums\DraftPksStatusEnum;
-use App\Http\Controllers\Controller;
-use App\Http\Requests\DataTableRequest;
-use App\Http\Requests\Transaction\DraftPks\FormCreateRequest;
-use App\Http\Requests\Transaction\DraftPks\FormAutosaveRequest;
-use App\Http\Requests\Transaction\DraftPks\FormUpdateRequest;
-use App\Http\Resources\Transaction\DraftPks\Beneficiary\BeneficiaryDocumentCollection;
-use App\Http\Resources\Transaction\DraftPks\DetailResource;
-use App\Http\Resources\Transaction\DraftPks\EditResource;
-use App\Http\Resources\Transaction\DraftPks\IndexCollection;
-use App\Shareds\ApplicationLayer;
-use Illuminate\Http\JsonResponse;
-use Illuminate\Http\RedirectResponse;
-use Illuminate\Routing\Redirector;
 use Inertia\Inertia;
 use Inertia\Response;
+use App\Shareds\ApplicationLayer;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Routing\Redirector;
+use App\Http\Controllers\Controller;
+use Illuminate\Http\RedirectResponse;
+use App\Domain\Transaction\Models\Pks;
+use App\Http\Requests\DataTableRequest;
+use App\Domain\ActivityLog\Services\PksLogService;
+use App\Domain\Transaction\Enums\DraftPksStatusEnum;
+use App\Domain\MasterData\Enums\TemplateFormNameType;
+use App\Domain\MasterData\Services\BeneficiaryService;
+use App\Http\Resources\Transaction\DraftPks\EditResource;
+use App\Http\Resources\Transaction\DraftPks\DetailResource;
+use App\Http\Resources\Transaction\DraftPks\IndexCollection;
+use App\Domain\Proposal\Applications\ProposalCrudApplication;
+use App\Http\Requests\Transaction\DraftPks\FormCreateRequest;
+use App\Http\Requests\Transaction\DraftPks\FormUpdateRequest;
+use App\Http\Requests\Transaction\DraftPks\FormAutosaveRequest;
+use App\Domain\Transaction\Applications\DraftPksCrudApplication;
+use App\Domain\Transaction\Applications\DraftPksIndexApplication;
+use App\Http\Resources\Transaction\DraftPks\Beneficiary\BeneficiaryDocumentCollection;
 
 class DraftPksController extends Controller
 {
@@ -112,11 +113,15 @@ class DraftPksController extends Controller
 
         $proposal = $request->query('proposal_id') ? $this->proposalCrudApplication->find($request->query('proposal_id')) : $draftPks->proposal;
         $list_beneficiary_documents = $this->draftPksIndexApplication->fetchBeneficiaryDocumentsByProposalId($request, $proposal->id ?? null);
+        if (Pks::where('proposal_id', $draftPks->proposal_id)->where('status', DraftPksStatusEnum::LEGAL_REVIEW_REQUEST)->exists()) {
+            $list_beneficiary_documents = new \stdClass();
+            $list_beneficiary_documents->items = [];
+            $list_beneficiary_documents->meta = ['page' => 0, 'perPage' => 0, 'total' => 0];
+        }
 
         return Inertia::render('DraftPks/Edit', [
             'data' => new EditResource($draftPks),
-            'list_beneficiary_documents' => (new BeneficiaryDocumentCollection($list_beneficiary_documents->items))
-                ->additional(['meta' => $list_beneficiary_documents->meta]),
+            'list_beneficiary_documents' => (new BeneficiaryDocumentCollection($list_beneficiary_documents->items))->additional(['meta' => $list_beneficiary_documents->meta]),
             'beneficiary_company_name' => $proposal?->beneficiary?->company_name,
             'beneficiary_id' => $proposal?->beneficiary?->id,
             'download_template_pks' => getFileLinkTemplateForm(TemplateFormNameType::PKS),

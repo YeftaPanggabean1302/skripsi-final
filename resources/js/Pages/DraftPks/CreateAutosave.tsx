@@ -20,6 +20,7 @@ import { EndpointRoute, Route } from "@/Enums/Route";
 import { docFileType, IPaginateResponse, useLoading } from "@/Modules/Common";
 import { setServerError, useServerError } from "@/Utils/error";
 import {
+    DraftPKSStatus,
     TCreateDraftPKS,
     TDataDetailDraftPKS,
     TDraftPKSDocument,
@@ -34,6 +35,7 @@ import MainContent from "@/Components/Container/MainContent";
 import GhostContainer from "@/Components/Container/GhostContainer";
 import BorderedContainer from "@/Components/Container/BorderedContainer";
 import ActionBeneficiaryDocument from "@/Components/DataTable/ActionBeneficiaryDocument";
+import NProgress from "nprogress";
 
 const schema: yup.SchemaOf<TCreateDraftPKS> = yup.object().shape({
     pks_number: yup.string(),
@@ -196,7 +198,9 @@ const EditDraftPKS = (props: IEditDraftPKS): JSX.Element => {
     };
 
     useEffect(() => {
-        handleSearchProposal();
+        if (props.data.status === DraftPKSStatus.DRAFT) {
+            handleSearchProposal();
+        }
     }, []);
 
     const handleSelectProposal = (id: number) => {
@@ -209,15 +213,14 @@ const EditDraftPKS = (props: IEditDraftPKS): JSX.Element => {
     };
 
     const autoSaveDraft = async () => {
+        NProgress.start();
         const pks = form.getFieldsValue();
-        Axios.post(`${EndpointRoute.AutoSaveDraftPKS}`, {
+        await Axios.post(`${EndpointRoute.AutoSaveDraftPKS}`, {
             id: props.data.id,
             ...pks,
             is_draft: true,
-        }).then((res) => {
-            Inertia.replace(
-                `${Route.CreateDraftPKSAutosave}/${res.data.data.id}`,
-            );
+        }).then(() => {
+            NProgress.done();
         });
     };
 
@@ -302,7 +305,7 @@ const EditDraftPKS = (props: IEditDraftPKS): JSX.Element => {
                                         </Form.Item>
                                         <Form.Item
                                             name="proposal_id"
-                                            label="Nomor/Judul Proposal"
+                                            label="Nomor - Judul Proposal"
                                             rules={[yupSync("proposal_id")]}
                                         >
                                             <Select

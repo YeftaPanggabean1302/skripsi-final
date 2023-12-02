@@ -254,9 +254,9 @@ class FpkkController extends Controller
      * Action create new data
      *
      * @param FpkkCreateRequest $request
-     * @return \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+     * @return RedirectResponse|Redirector
      */
-    public function store(FpkkCreateRequest $request): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+    public function store(FpkkCreateRequest $request): RedirectResponse|Redirector
     {
         $this->fpkkCrudApplication->create($request);
 
@@ -267,9 +267,9 @@ class FpkkController extends Controller
      * Action add headcount data
      *
      * @param AddHeadcountRequest $request
-     * @return \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+     * @return RedirectResponse|Redirector
      */
-    public function addHeadcount(AddHeadcountRequest $request, $id): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+    public function addHeadcount(AddHeadcountRequest $request, $id): RedirectResponse|Redirector
     {
         $id = (int) $id;
 
@@ -283,12 +283,11 @@ class FpkkController extends Controller
      *
      * @param FpkkUpdateRequest $request
      * @param int $id
-     * @return \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+     * @return RedirectResponse|Redirector
      */
-    public function update(FpkkUpdateRequest $request, $id): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+    public function update(FpkkUpdateRequest $request, $id): RedirectResponse|Redirector
     {
         $id = (int) $id;
-
         $this->fpkkCrudApplication->update($id, $request);
 
         return ApplicationLayer::responseSuccess("/fpkks/{$id}", 'Data fpkk berhasil di perbaharui');
@@ -375,7 +374,7 @@ class FpkkController extends Controller
         return ApplicationLayer::responseSuccess("/fpkks/{$id}", "Final upload memo penyaluran berhasil");
     }
 
-    public function createAutosavePage($id): Response 
+    public function createAutosavePage($id): Response
     {
         $data = $this->fpkkCrudApplication->find((int) $id);
 

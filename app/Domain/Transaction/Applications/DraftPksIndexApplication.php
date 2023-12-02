@@ -111,13 +111,18 @@ class DraftPksIndexApplication
                 DB::raw('(SELECT TOP 1 at.upload_file FROM attachments AS at WHERE at.module_id = attachments.module_id AND at.module_type = attachments.module_type ORDER BY at.id DESC) AS attachments_upload_file'),
             ])
             ->leftJoin('beneficiaries', 'proposals.beneficiary_id', '=', 'beneficiaries.id')
-            ->rightJoin('beneficiary_documents', 'beneficiary_documents.beneficiary_id', '=', 'beneficiaries.id')
+            ->leftJoin('beneficiary_documents', 'beneficiary_documents.beneficiary_id', '=', 'beneficiaries.id')
             ->rightJoin('support_documents', 'beneficiary_documents.support_document_id', '=', 'support_documents.id')
             ->leftJoin('attachments', function (JoinClause $join) {
                 return $join->on('attachments.module_id', '=', 'beneficiary_documents.id')
                     ->where('attachments.module_type', '=', BeneficiaryDocument::class);
             })
-            ->rightJoin('beneficiary_document_pks', 'beneficiary_documents.id', '=', 'beneficiary_document_pks.beneficiary_document_id')
+            ->rightJoin('beneficiary_document_pks', function (JoinClause $join) use ($request) {
+                return $join->on('beneficiary_document_pks.beneficiary_document_id', '=', 'beneficiary_documents.id')
+                    ->when($request->route('id'), function (JoinClause $join) use ($request) {
+                        return $join->where('beneficiary_document_pks.pks_id', '=', $request->route('id'));
+                    });
+            })
             ->where('proposals.phase', ProposalPhaseType::DONE)
             ->where('proposals.id', $proposal_id)
             ->where('beneficiary_documents.deleted_at', null)
@@ -138,16 +143,29 @@ class DraftPksIndexApplication
     public function fetchHasBeenAssign(DataTableRequest $request): Paginator
     {
         $queryData = $this->pks
-            ->with([
-                'proposal',
-                'proposal.beneficiary',
-                'proposal.sector',
-                'proposal.location',
-                'legalReviewSubmissionPksUser',
+            ->select([
+                'pks.id',
+                'pks.pks_number',
+                'pks.status as pks_status',
+                'proposals.title as proposal_title',
+                'beneficiaries.company_name as beneficiary_company_name',
+                'sectors.name as proposal_sector_name',
+                'locations.city as proposal_location_city',
+                'proposals.approved_budget as proposal_approved_budget',
             ])
-            ->orWhereDoesntHave('legalReviewSubmissionPksUser')
-            ->where('status', DraftPksStatusEnum::LEGAL_REVIEW_REQUEST)
-            ->orderByDesc('id');
+            ->leftJoin('legal_review_submission_pks_user', 'pks.id', '=', 'legal_review_submission_pks_user.pks_id')
+            ->leftJoin('legal_review_submissions', 'legal_review_submission_pks_user.legal_review_submission_id', '=', 'legal_review_submissions.id')
+            ->leftJoin('proposals', 'pks.proposal_id', '=', 'proposals.id')
+            ->leftJoin('beneficiaries', 'proposals.beneficiary_id', '=', 'beneficiaries.id')
+            ->leftJoin('sectors', 'proposals.sector_id', '=', 'sectors.id')
+            ->leftJoin('locations', 'proposals.location_id', '=', 'locations.id')
+            ->where('pks.status', DraftPksStatusEnum::LEGAL_REVIEW_REQUEST)
+            ->where(function (Builder $query) {
+                $query
+                    ->where('legal_review_submissions.status', LegalReviewSubmissionStatus::DRAFT)
+                    ->orWhereNull('legal_review_submissions.status');
+            })
+            ->orderByDesc('pks.id');
 
         return Paginator::paginate($queryData, $request->page, $request->per_page);
     }

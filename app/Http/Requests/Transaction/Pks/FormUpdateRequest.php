@@ -43,7 +43,7 @@ class FormUpdateRequest extends FormRequest
     {
         return [
             'pks_number' => 'Nomor PKS',
-            'proposal_id' => 'Nomor/Judul Proposal',
+            'proposal_id' => 'Nomor - Judul Proposal',
             'description' => 'Tentang',
             'upload_file' => 'Lampiran PKS',
             'support_document_ids' => 'Document Pendukung',

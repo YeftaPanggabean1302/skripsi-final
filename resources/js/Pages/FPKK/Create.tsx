@@ -28,12 +28,11 @@ import { useFetch } from "@/Utils/hooks";
 import Axios from "axios";
 import ZenContainer from "@/Components/Container/ZenContainer";
 import { debounce } from "@/Utils/debounce";
-import NProgress from "nprogress";
 
-interface TFPKKCreateProps {
+type TFPKKCreateProps = {
     proposals: TDataFPKKProposal[];
     fpkkAttachmentTemplate: string;
-}
+};
 
 const schema: yup.SchemaOf<TFormFPKK> = yup.object().shape({
     fpkk_number: yup.string().required("Field Nomor wajib diisi"),
@@ -107,7 +106,7 @@ const CreatePage = (props: TFPKKCreateProps) => {
         });
     };
 
-    const handleDraft = async (isAutosave = false) => {
+    const handleDraft = debounce(async (isAutosave = false) => {
         if (!isAutosave) {
             await form.validateFields();
             const data = form.getFieldsValue();
@@ -122,27 +121,27 @@ const CreatePage = (props: TFPKKCreateProps) => {
                 },
             });
         } else {
-            NProgress.start();
+            setIsLoading(true);
             const data = form.getFieldsValue();
             data.allocated_budget = selectedProposal?.budget ?? null;
             data.status = EProposalStatus.Draft;
 
             await Axios.post(EndpointRoute.CreateAutosaveFPKK, data)
                 .then((res) => {
-                    NProgress.done();
+                    setIsLoading(false);
                     Inertia.replace(
                         `${Route.CreateFPKKAutosave}/${res.data.data.id}`,
                     );
                 })
                 .catch((err) => {
-                    NProgress.done();
+                    setIsLoading(false);
                     notification["error"]({
                         message: "Error",
                         description: err.message,
                     });
                 });
         }
-    };
+    }, 500);
 
     // Handle Server Validation Errors
     useServerError((error) => {

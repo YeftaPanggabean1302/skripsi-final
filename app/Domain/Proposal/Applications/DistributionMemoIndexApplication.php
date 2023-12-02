@@ -2,19 +2,13 @@
 
 namespace App\Domain\Proposal\Applications;
 
-use App\Domain\Proposal\Models\DistributionMemo;
-use App\Http\Requests\DataTableRequest;
 use App\Shareds\Paginator;
+use Illuminate\Support\Facades\DB;
+use App\Http\Requests\DataTableRequest;
+use App\Domain\Proposal\Models\DistributionMemo;
 
 class DistributionMemoIndexApplication
 {
-    const ALLOW_TO_SORT_AND_SEARCH = [
-        'memo_number',
-        'batch',
-        'year',
-        'status'
-    ];
-
     public function __construct(private DistributionMemo $distributionMemo)
     {
     }
@@ -22,8 +16,9 @@ class DistributionMemoIndexApplication
     /**
      * Menampilkan data semua berdasarkan request sort dan search
      *
-     * Protection search in query raw
+     * Protection search in query raw & with left join
      * ref: https://www.stackhawk.com/blog/sql-injection-prevention-laravel/
+     * ref: https://youtu.be/lRi1-RYnQ7A?t=277
      *
      * @param DataTableRequest $request
      * @return Paginator
@@ -31,22 +26,47 @@ class DistributionMemoIndexApplication
     public function fetch(DataTableRequest $request): Paginator
     {
         $order = getValueOrDefault($request->order, ['desc', 'asc'], 'desc');
-        $sort = getValueOrDefault($request->sort, self::ALLOW_TO_SORT_AND_SEARCH, 'id');
-        $status = $request->status;
-        $year = $request->year;
+        $sort = getValueOrDefault($request->sort, [
+            'distribution_memos.memo_number',
+            'distribution_memos.batch',
+        ], 'distribution_memos.id');
 
         $queryData = $this->distributionMemo
-            ->with('attachments')
+            ->select([
+                'distribution_memos.id',
+                'distribution_memos.memo_number',
+                'distribution_memos.batch',
+                'distribution_memos.year',
+                'distribution_memos.status',
+                DB::raw('COUNT(proposal_distribution_memos.id) AS total'),
+                DB::raw('(SELECT TOP 1 attachments.upload_file FROM attachments WHERE attachments.module_id = attachment_file.module_id AND attachments.module_type = attachment_file.module_type ORDER BY attachments.id DESC) AS upload_file'),
+            ])
+            ->leftJoin(DB::raw("(SELECT TOP 1 * FROM attachments WHERE attachments.module_type = '" .DistributionMemo::class . "' ORDER BY attachments.id DESC) AS attachment_file"), function ($join) {
+                $join->on('attachment_file.module_id', '=', 'distribution_memos.id')
+                    ->where('attachment_file.module_type', '=', DistributionMemo::class);
+            })
+            ->leftJoin('proposal_distribution_memos', 'proposal_distribution_memos.distribution_memo_id', '=', 'distribution_memos.id')
             ->when($request->search, function ($query, $search) {
-                $concat = resolveConcat(self::ALLOW_TO_SORT_AND_SEARCH);
-                return $query->whereRaw("{$concat} like '%{$search}%'");    
+                $concat = resolveConcat([
+                    'memo_number',
+                    'batch',
+                    'year',
+                ]);
+                return $query->whereRaw("{$concat} like '%{$search}%'");
             })
-            ->when($status, function($query, $status) {
-                return $query->where('status', 'like', "%{$status}%");
+            ->when($request->status, function ($query, $status) {
+                return $query->where('distribution_memos.status', $status);
             })
-            ->when($year, function($query, $year) {
-                return $query->where('year', 'like', "%{$year}%");
+            ->when($request->year, function($query, $year) {
+                return $query->where('year', $year);
             })
+            ->groupBy([
+                'distribution_memos.id',
+                'distribution_memos.memo_number',
+                'distribution_memos.batch',
+                'distribution_memos.year',
+                'distribution_memos.status'
+            ])
             ->orderBy($sort, $order);
 
         return Paginator::paginate($queryData, $request->page, $request->per_page);
@@ -61,7 +81,7 @@ class DistributionMemoIndexApplication
     public function yearList(): array
     {
         return convertToSelectOptions(
-            $this->distributionMemo->get()
+            $this->distributionMemo->get('year')
                 ->pluck('year')
                 ->unique()
                 ->sort()

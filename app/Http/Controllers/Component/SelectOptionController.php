@@ -272,9 +272,14 @@ class SelectOptionController extends Controller
                 'beneficiary.beneficiaryDocument',
                 'fpkk' => fn ($query) => $query
                     ->where('status', ProposalStatus::DONE)
-                    ->where('allocated_budget', '>', FpkkBudgetThreshold::ONE_HUNDRED_MILLION)
+                    ->where('allocated_budget', '>', FpkkBudgetThreshold::ONE_HUNDRED_MILLION),
+                'pks',
             ])
             ->has('beneficiary.beneficiaryDocument')
+            ->doesntHave('pks', 'and', fn ($query) => $query->whereIn('status', [
+                DraftPksStatusEnum::LEGAL_REVIEW_REQUEST,
+                ...collect(PksStatusEnum::getValues())->except(PksStatusEnum::DRAFT)->toArray()
+            ]))
             ->when($keyword, function ($query) use ($keyword, $concat) {
                 return $query->whereRaw("{$concat} like '%{$keyword}%'");
             })

@@ -30,6 +30,7 @@ import MainContent from "@/Components/Container/MainContent";
 import GhostContainer from "@/Components/Container/GhostContainer";
 import BorderedContainer from "@/Components/Container/BorderedContainer";
 import Axios from "axios";
+import { debounce } from "../../../Utils/debounce";
 
 const schema: yup.SchemaOf<TDataFormMemo> = yup.object().shape({
     memo_number: yup.string().required("Field nomor wajib diisi"),
@@ -103,9 +104,9 @@ const Create = (props: TDistributionMemoCreateProps) => {
         });
     };
 
-    const onDraft = async (isAutoSave = false) => {
+    const onDraft = debounce(async (isAutoSave = false) => {
         if (!isAutoSave) {
-            await form.validateFields();
+            form.validateFields();
 
             setIsDraftLoading(true);
 
@@ -116,7 +117,7 @@ const Create = (props: TDistributionMemoCreateProps) => {
                 status: MemoStatus.DraftMemo,
             };
 
-            Inertia.post(
+            await Inertia.post(
                 `${EndpointRoute.CreateDistributionMemo}`,
                 updatedData,
                 {
@@ -150,7 +151,7 @@ const Create = (props: TDistributionMemoCreateProps) => {
                     });
                 });
         }
-    };
+    }, 500);
 
     const onSearch = (text: string) => {
         return setFilters({ ...filters, page: "1", search: text });

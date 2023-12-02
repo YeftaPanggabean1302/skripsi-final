@@ -29,7 +29,7 @@ import MainContent from "@/Components/Container/MainContent";
 import GhostContainer from "@/Components/Container/GhostContainer";
 import BorderedContainer from "@/Components/Container/BorderedContainer";
 import Axios from "axios";
-import NProgress from "nprogress";
+import { debounce } from "../../../Utils/debounce";
 
 const schema: yup.SchemaOf<TFormLegalReviewSubmission> = yup.object().shape({
     submission_number: yup
@@ -134,7 +134,7 @@ const CreateLegalReviewSubmissions = (
         setServerError(error, () => null);
     });
 
-    const handleDraft = async (isAutoSave = false) => {
+    const handleDraft = debounce(async (isAutoSave = false) => {
         if (!isAutoSave) {
             await form.validateFields();
 
@@ -150,7 +150,7 @@ const CreateLegalReviewSubmissions = (
                 },
             );
         } else {
-            NProgress.start();
+            setIsLoading(true);
             const data = form.getFieldsValue();
 
             await Axios.post(
@@ -158,20 +158,20 @@ const CreateLegalReviewSubmissions = (
                 { ...data, is_draft: true },
             )
                 .then((res) => {
-                    NProgress.done();
+                    setIsLoading(false);
                     Inertia.replace(
                         `${Route.LegalReviewSubmissionCreateAutosave}/${res.data.data.id}`,
                     );
                 })
                 .catch((err) => {
-                    NProgress.done();
+                    setIsLoading(false);
                     notification["error"]({
                         message: "Error",
                         description: err.message,
                     });
                 });
         }
-    };
+    }, 500);
 
     return (
         <>

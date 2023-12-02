@@ -31,6 +31,7 @@ import GhostContainer from "@/Components/Container/GhostContainer";
 import BorderedContainer from "@/Components/Container/BorderedContainer";
 import NProgress from "nprogress";
 import Axios from "axios";
+import { debounce } from "../../../Utils/debounce";
 
 const schema: yup.SchemaOf<TDataFormMemo> = yup.object().shape({
     memo_number: yup.string().required("Field nomor wajib diisi"),
@@ -109,9 +110,9 @@ const CreateAutoSavePage = (props: TDistributionMemoUpdateProps) => {
         );
     };
 
-    const onDraft = async (isAutoSave = false) => {
+    const onDraft = debounce(async (isAutoSave = false) => {
         if (!isAutoSave) {
-            await form.validateFields();
+            form.validateFields();
 
             setIsDraftLoading(true);
 
@@ -122,7 +123,7 @@ const CreateAutoSavePage = (props: TDistributionMemoUpdateProps) => {
                 status: MemoStatus.DraftMemo,
             };
 
-            Inertia.put(
+            await Inertia.put(
                 `${EndpointRoute.UpdateDistributionMemo}/${props.memo.data.id}`,
                 updatedData,
                 {
@@ -143,11 +144,8 @@ const CreateAutoSavePage = (props: TDistributionMemoUpdateProps) => {
                     status: MemoStatus.DraftMemo,
                 },
             )
-                .then((res) => {
+                .then(() => {
                     NProgress.done();
-                    Inertia.replace(
-                        `${Route.CreateDistributionMemoAutosave}/${res.data.data.id}`,
-                    );
                 })
                 .catch((err) => {
                     NProgress.done();
@@ -157,7 +155,7 @@ const CreateAutoSavePage = (props: TDistributionMemoUpdateProps) => {
                     });
                 });
         }
-    };
+    }, 500);
 
     const onSearch = (text: string) => {
         return setFilters({ ...filters, page: "1", search: text });

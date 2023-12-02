@@ -43,7 +43,7 @@ class FormAutosaveRequest extends FormRequest
     {
         return [
             'pks_number' => 'Nomor Draft PKS',
-            'proposal_id' => 'Nomor/Judul Proposal',
+            'proposal_id' => 'Nomor - Judul Proposal',
             'description' => 'Tentang',
             'upload_file' => 'Lampiran Draft PKS',
             'support_document_ids' => 'Daftar Dokumen Pendukung',

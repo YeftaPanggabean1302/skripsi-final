@@ -38,21 +38,25 @@ class TestAllFlowSeeder extends Seeder
             'updated_by' => 1,
         ];
 
-        // Create proposals
-        $sector = Sector::where('year', date('Y'))->inRandomOrder()->first();
-        $beneficiary = Beneficiary::inRandomOrder()->first();
-        $location = Location::inRandomOrder()->first();
-        $stakeholder = Stakeholder::inRandomOrder()->first();
-
         for ($i = 1; $i <= 50; $i++) {
+            $sector = Sector::where('year', date('Y'))->inRandomOrder()->first();
+            $beneficiary = Beneficiary::inRandomOrder()->first();
+            $location = Location::inRandomOrder()->first();
+            $stakeholder = Stakeholder::inRandomOrder()->first();
+
+            // Create proposals
             $proposal = Proposal::withoutEvents(function () use ($i, $userCreated, $sector, $beneficiary, $location, $stakeholder) {
                 $proposedBudget = rand(40000000, 110000000);
+                $year = date('y');
+                $month = date('m');
+                $number = str_pad($i, 3, '0', STR_PAD_LEFT);
+
                 return Proposal::create([
                     'sector_id' => $sector->id,
                     'location_id' => $location->id,
                     'beneficiary_id' => $beneficiary->id,
                     'stakeholder_id' => $stakeholder->id,
-                    'proposal_number' => 'Proposal Number ' . $i,
+                    'proposal_number' => "PROP-{$number}/TJSL/{$month}{$year}",
                     'title' => 'Proposal Title ' . $i,
                     'type' => ProposalType::TJSL,
                     'number_of_beneficiary' => rand(10, 20),

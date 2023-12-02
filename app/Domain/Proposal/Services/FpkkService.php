@@ -96,7 +96,11 @@ class FpkkService extends BaseService
     {
         DB::transaction(function () use ($fpkk, $attributes, $attrAttchment, $status) {
             $oldFpkk = $fpkk->replicate();
-            $fpkk->fill($attributes)->updateOrFail();
+            if ($fpkk->status == ProposalStatus::DONE) {
+                $fpkk->update(collect($attributes)->except('proposal_id', 'status', 'allocated_budget')->toArray());
+            } else {
+                $fpkk->update($attributes);
+            }
 
             if ($status == ProposalStatus::PROCESS) {
                 if ($oldFpkk->proposal_id != $attributes['proposal_id']) {

@@ -34,6 +34,7 @@ import { TDataUser } from "@/Modules/User";
 import MainContent from "@/Components/Container/MainContent";
 import ZenContainer from "@/Components/Container/ZenContainer";
 import NProgress from "nprogress";
+import { debounce } from "../../Utils/debounce";
 
 const schema: yup.SchemaOf<TDataFormProposal> = yup.object().shape({
     proposal_number: yup.string().required("Field nomor proposal wajib diisi"),
@@ -137,14 +138,14 @@ const CreateAutosave = (props: TPropsCreatePage) => {
         );
     };
 
-    const handleDraft = async (isAutosave = false) => {
+    const handleDraft = debounce(async (isAutosave = false) => {
         if (!isAutosave) {
             await form.validateFields();
             setIsLoading(true);
 
             const data = form.getFieldsValue();
 
-            await Inertia.put(
+            Inertia.put(
                 `${EndpointRoute.UpdateProposal}/${props.data.id}`,
                 {
                     ...data,
@@ -190,7 +191,7 @@ const CreateAutosave = (props: TPropsCreatePage) => {
                     });
                 });
         }
-    };
+    }, 500);
 
     // Handle Server Validation Errors
     useServerFormError(form);

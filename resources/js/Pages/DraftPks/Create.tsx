@@ -26,6 +26,7 @@ import { useDidUpdateEffect } from "@/Utils/hooks";
 import MainContent from "@/Components/Container/MainContent";
 import GhostContainer from "@/Components/Container/GhostContainer";
 import BorderedContainer from "@/Components/Container/BorderedContainer";
+import { debounce } from "../../Utils/debounce";
 
 interface ICreateDraftPKSPage {
     list_beneficiary_documents: IPaginateResponse<TDraftPKSDocument>;
@@ -52,7 +53,6 @@ const CreateDraftPKS = (props: ICreateDraftPKSPage): JSX.Element => {
 
     const [form] = Form.useForm();
     const [proposals, setProposals] = useState();
-    const [idPKS, setIdPKS] = useState(0);
 
     const [filters, setFilters] = useState({
         proposal_id: parseInt(queryParams.get("proposal_id")),
@@ -148,19 +148,20 @@ const CreateDraftPKS = (props: ICreateDraftPKSPage): JSX.Element => {
         );
     };
 
-    const autoSaveDraft = async () => {
+    const autoSaveDraft = debounce(async () => {
+        setIsLoading(true);
         const pks = form.getFieldsValue();
-        Axios.post(`${EndpointRoute.AutoSaveDraftPKS}`, {
-            id: idPKS,
+        await Axios.post(`${EndpointRoute.AutoSaveDraftPKS}`, {
+            id: 0,
             ...pks,
             is_draft: true,
         }).then((res) => {
-            setIdPKS(res.data.data.id);
+            setIsLoading(false);
             Inertia.replace(
                 `${Route.CreateDraftPKSAutosave}/${res.data.data.id}`,
             );
         });
-    };
+    }, 500);
 
     const handleSearchProposal = (keyword?: string) => {
         Axios.post(`${EndpointRoute.SelectOptionsProposalsFpkkApproved}`, {
@@ -267,7 +268,7 @@ const CreateDraftPKS = (props: ICreateDraftPKSPage): JSX.Element => {
                                         </Form.Item>
                                         <Form.Item
                                             name="proposal_id"
-                                            label="Nomor/Judul Proposal"
+                                            label="Nomor - Judul Proposal"
                                             rules={[yupSync("proposal_id")]}
                                         >
                                             <Select
