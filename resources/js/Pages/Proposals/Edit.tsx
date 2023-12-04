@@ -82,25 +82,6 @@ type TPropsCreatePage = {
     };
 };
 
-const getStatus = (record: TDataEditProposal): string => {
-    switch (record.status) {
-        case EProposalPhaseType.FSA:
-            return EProposalPhaseType.DONE;
-
-        case EProposalPhaseType.SURVEY:
-            return EProposalPhaseType.DONE;
-
-        case EProposalPhaseType.ASSESSMENT:
-            return EProposalPhaseType.DONE;
-
-        case EProposalPhaseType.DONE:
-            return EProposalStatus.Done;
-
-        default:
-            return EProposalStatus.Draft;
-    }
-};
-
 const Edit = (props: TPropsCreatePage) => {
     // eslint-disable-next-line @typescript-eslint/naming-convention
     const { data, proposal_types, region_options } = props;
@@ -466,10 +447,7 @@ const Edit = (props: TPropsCreatePage) => {
                                     options={proposal_types}
                                     defaultActiveFirstOption={false}
                                     onChange={() => handleDraft(true)}
-                                    disabled={
-                                        getStatus(props.data) !==
-                                        EProposalStatus.Draft
-                                    }
+                                    disabled={!props.data.is_draft}
                                 />
                             </Form.Item>
 
@@ -562,10 +540,7 @@ const Edit = (props: TPropsCreatePage) => {
                                 >
                                     <Checkbox
                                         onChange={() => handleDraft(true)}
-                                        disabled={
-                                            getStatus(props.data) !==
-                                            EProposalStatus.Draft
-                                        }
+                                        disabled={!props.data.is_draft}
                                     >
                                         Memerlukan survey
                                     </Checkbox>
@@ -579,8 +554,7 @@ const Edit = (props: TPropsCreatePage) => {
                                     </Button>
                                     {isHasPermissionEdit && (
                                         <>
-                                            {props.data.status !==
-                                                EProposalPhaseType.DONE && (
+                                            {props.data.is_draft && (
                                                 <Button
                                                     type="dashed"
                                                     htmlType="button"

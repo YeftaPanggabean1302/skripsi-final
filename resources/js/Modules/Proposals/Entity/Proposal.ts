@@ -55,6 +55,7 @@ export type TDataEditProposal = {
     need_a_survey: boolean;
     stakeholder_institution: string | null;
     stakeholder_proposer: string | null;
+    is_draft: boolean;
     status?: EProposalPhaseType;
 };
 
