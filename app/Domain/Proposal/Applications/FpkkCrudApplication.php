@@ -328,20 +328,22 @@ class FpkkCrudApplication
      * @return void
      * @throws \Throwable
      */
-    public function delete(int $id, Proposal $proposal): void
+    public function delete(int $id, Proposal $proposal = null): void
     {
-        if ($proposal->type == ProposalType::TJSL) {
-            updateProposalSelectability(
-                ['is_assigned_to_fpkk' => false],
-                ProposalDistributionMemo::class,
-                $proposal->id
-            );
-        } else {
-            updateProposalSelectability(
-                ['is_proposal_selectable' => true],
-                Assessment::class,
-                $proposal->id
-            );
+        if($proposal) {
+            if ($proposal->type == ProposalType::TJSL) {
+                updateProposalSelectability(
+                    ['is_assigned_to_fpkk' => false],
+                    ProposalDistributionMemo::class,
+                    $proposal->id
+                );
+            } else {
+                updateProposalSelectability(
+                    ['is_proposal_selectable' => true],
+                    Assessment::class,
+                    $proposal->id
+                );
+            }
         }
 
         $this->fpkkService->delete($id);
