@@ -29,6 +29,7 @@ import Axios from "axios";
 import ZenContainer from "@/Components/Container/ZenContainer";
 import { debounce } from "@/Utils/debounce";
 import NProgress from "nprogress";
+import { formatDate } from "@/Utils/Date";
 
 const schema: yup.SchemaOf<TFormFPKK> = yup.object().shape({
     fpkk_number: yup.string().required("Field Nomor wajib diisi"),
@@ -108,10 +109,12 @@ const CreateAutoSavePage = (props: TFPKKEditProps) => {
 
         payload.allocated_budget = selectedProposal.budget;
         payload.status = EProposalStatus.Process;
-        payload.implementation_end_date =
-            payload.implementation_end_date.format("YYYY-MM-DD");
-        payload.implementation_start_date =
-            payload.implementation_start_date.format("YYYY-MM-DD");
+        payload.implementation_end_date = formatDate(
+            payload.implementation_end_date,
+        );
+        payload.implementation_start_date = formatDate(
+            payload.implementation_start_date,
+        );
 
         Inertia.put(`${EndpointRoute.UpdateFPKK}/${data.data.id}`, payload, {
             onFinish: () => {
@@ -128,13 +131,12 @@ const CreateAutoSavePage = (props: TFPKKEditProps) => {
 
             payload.allocated_budget = selectedProposal?.budget;
             payload.status = EProposalStatus.Draft;
-            payload.implementation_end_date = payload.implementation_end_date
-                ? payload.implementation_end_date.format("YYYY-MM-DD")
-                : null;
-            payload.implementation_start_date =
-                payload.implementation_start_date
-                    ? payload.implementation_start_date.format("YYYY-MM-DD")
-                    : null;
+            payload.implementation_end_date = formatDate(
+                payload.implementation_end_date,
+            );
+            payload.implementation_start_date = formatDate(
+                payload.implementation_start_date,
+            );
 
             Inertia.put(
                 `${EndpointRoute.UpdateFPKK}/${props.data.data.id}`,
@@ -151,12 +153,12 @@ const CreateAutoSavePage = (props: TFPKKEditProps) => {
             data.allocated_budget = selectedProposal?.budget;
             data.status = EProposalStatus.Draft;
             data.id = props.data.data.id;
-            data.implementation_end_date = data.implementation_end_date
-                ? data.implementation_end_date.format("YYYY-MM-DD")
-                : null;
-            data.implementation_start_date = data.implementation_start_date
-                ? data.implementation_start_date.format("YYYY-MM-DD")
-                : null;
+            data.implementation_end_date = formatDate(
+                data.implementation_end_date,
+            );
+            data.implementation_start_date = formatDate(
+                data.implementation_start_date,
+            );
 
             await Axios.post(`${EndpointRoute.CreateAutosaveFPKK}`, data)
                 .then(() => {
