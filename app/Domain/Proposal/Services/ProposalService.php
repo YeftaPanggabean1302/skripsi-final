@@ -7,6 +7,7 @@ use App\Shareds\BaseService;
 use Illuminate\Support\Facades\DB;
 use App\Domain\Proposal\Models\Proposal;
 use App\Domain\MasterData\Models\Location;
+use Carbon\Carbon;
 
 class ProposalService extends BaseService
 {
@@ -119,21 +120,20 @@ class ProposalService extends BaseService
      */
     public function generateNumber(): string
     {
-        $year = date('y');
-        $month = date('m');
+        $currentFullYear = Carbon::now()->year;
+        $currentYear = Carbon::now()->format('y');
+        $currentMonth = Carbon::now()->format('m');
 
-        $proposal = $this->proposal->select('proposal_number')->orderByDesc('id')->first();
+        $proposal = $this->proposal->select('proposal_number')->whereYear('created_at', $currentFullYear)->orderByDesc('id')->first();
         if (!$proposal) {
-            return "PROP-001/TJSL/{$month}{$year}";
+            return "PROP-001/TJSL/{$currentMonth}{$currentYear}";
         }
 
-        $number_exists = Str::between($proposal->proposal_number, 'PROP-', "/TJSL/{$month}{$year}");
-        if (is_numeric($number_exists)) {
-            $number = str_pad(((int)$number_exists + 1), 3, '0', STR_PAD_LEFT);
-        } else {
-            $number = '001';
-        }
+        $proposalNumberExploded = explode('-', $proposal->proposal_number);
+        $proposalNumberFormat = end($proposalNumberExploded);
+        $proposalNumberFormatExploded = explode('/', $proposalNumberFormat);
+        $generatedNumber = str_pad(((int)$proposalNumberFormatExploded[0] + 1), 3, '0', STR_PAD_LEFT);
 
-        return "PROP-{$number}/TJSL/{$month}{$year}";
+        return "PROP-{$generatedNumber}/TJSL/{$currentMonth}{$currentYear}";
     }
 }
