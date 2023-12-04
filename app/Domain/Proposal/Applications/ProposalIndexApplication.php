@@ -92,10 +92,19 @@ class ProposalIndexApplication
             ->when($sort === 'year',
                 fn ($query) => $query->orderBy('year', 'desc')->where('phase', ProposalStatus::DONE),
             )->when($sort === 'status',
-                fn ($query) => $query->orderBy('phase', 'desc'),
+                fn ($query) => $query->orderByRaw("
+                    CASE
+                        WHEN proposals.phase LIKE '".ProposalPhaseType::DONE."' THEN 1
+                        WHEN proposals.phase LIKE '".ProposalPhaseType::ASSESSMENT."' THEN 2
+                        WHEN proposals.phase LIKE '".ProposalPhaseType::SURVEY."' THEN 3
+                        WHEN proposals.phase LIKE '".ProposalPhaseType::FSA."' THEN 4
+                        WHEN proposals.phase LIKE '".ProposalPhaseType::REJECTED."' THEN 5
+                    END
+                "),
                 fn ($query) => $query->orderBy($sort, $order)
             );
 
+            // dd($queryData->toSql());
         return Paginator::paginate($queryData, $request->page, $request->per_page);
     }
 }
