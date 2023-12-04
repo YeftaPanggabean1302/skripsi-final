@@ -41,7 +41,7 @@ class DistributionMemoIndexApplication
                 DB::raw('COUNT(proposal_distribution_memos.id) AS total'),
                 DB::raw('(SELECT TOP 1 attachments.upload_file FROM attachments WHERE attachments.module_id = attachment_file.module_id AND attachments.module_type = attachment_file.module_type ORDER BY attachments.id DESC) AS upload_file'),
             ])
-            ->leftJoin(DB::raw("(SELECT TOP 1 * FROM attachments WHERE attachments.module_type = '" .DistributionMemo::class . "' ORDER BY attachments.id DESC) AS attachment_file"), function ($join) {
+            ->leftJoin('attachments as attachment_file', function ($join) {
                 $join->on('attachment_file.module_id', '=', 'distribution_memos.id')
                     ->where('attachment_file.module_type', '=', DistributionMemo::class);
             })
@@ -65,7 +65,9 @@ class DistributionMemoIndexApplication
                 'distribution_memos.memo_number',
                 'distribution_memos.batch',
                 'distribution_memos.year',
-                'distribution_memos.status'
+                'distribution_memos.status',
+                'attachment_file.module_id',
+                'attachment_file.module_type',
             ])
             ->orderBy($sort, $order);
 
