@@ -233,10 +233,10 @@ class LegalReviewController extends Controller
      * Aksi hapus legal review
      *
      * @param integer $id
-     * @return void
+     * @return RedirectResponse|Redirector
      * @throws \Throwable
      */
-    public function delete($id)
+    public function delete($id): RedirectResponse|Redirector
     {
         $this->legalReviewCrudApplication->delete((int) $id);
 

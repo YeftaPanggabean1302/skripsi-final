@@ -30,12 +30,13 @@ class LegalReviewIndexApplication
             'legal_reviews.legal_review_number',
             'legal_reviews.status',
             'proposals.proposal_number',
-        ], 'id');
+        ], 'legal_reviews.id');
 
         $queryData = $this->legalReview
-            ->distinct()
             ->select([
-                'legal_reviews.*',
+                'legal_reviews.id',
+                'legal_reviews.legal_review_number',
+                'legal_reviews.status',
                 'proposals.proposal_number',
                 DB::raw('(SELECT TOP 1 at.upload_file FROM attachments AS at WHERE at.module_id = attachments_sheet.module_id AND at.module_type = attachments_sheet.module_type ORDER BY at.id DESC) AS attachments_sheet_upload_file'),
                 DB::raw('(SELECT TOP 1 at.upload_file FROM attachments AS at WHERE at.module_id = attachments_final.module_id AND at.module_type = attachments_final.module_type ORDER BY at.id DESC) AS attachments_final_upload_file'),
@@ -62,6 +63,16 @@ class LegalReviewIndexApplication
             ->when($request->status, function ($query, $status) {
                 return $query->where('legal_reviews.status', $status);
             })
+            ->groupBy([
+                'legal_reviews.id',
+                'legal_reviews.legal_review_number',
+                'legal_reviews.status',
+                'proposals.proposal_number',
+                'attachments_sheet.module_id',
+                'attachments_sheet.module_type',
+                'attachments_final.module_id',
+                'attachments_final.module_type',
+            ])
             ->orderBy($sort, $order);
 
         return Paginator::paginate($queryData, $request->page, $request->per_page);
