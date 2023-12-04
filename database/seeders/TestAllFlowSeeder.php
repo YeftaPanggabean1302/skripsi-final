@@ -158,7 +158,7 @@ class TestAllFlowSeeder extends Seeder
 
             // create BAST
             Bast::withoutEvents(function () use ($i, $userCreated, $fpkk, $proposal) {
-                if ($fpkk->allocated_budget <= FpkkBudgetThreshold::ONE_HUNDRED_MILLION) {
+                if ($fpkk->allocated_budget < FpkkBudgetThreshold::ONE_HUNDRED_MILLION) {
                     updateProposalSelectability(
                         ['is_proposal_selectable' => false],
                         Fpkk::class,

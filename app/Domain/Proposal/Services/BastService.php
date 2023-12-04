@@ -56,7 +56,7 @@ class BastService extends BaseService
                     ->first()->allocated_budget;
 
                 // cek alokasi budget, jika lebih kecil dari 100 juta, maka update proposal di fpkk, jika tidak maka update proposal di pks
-                if ($allocatedBudget <= FpkkBudgetThreshold::ONE_HUNDRED_MILLION) {
+                if ($allocatedBudget < FpkkBudgetThreshold::ONE_HUNDRED_MILLION) {
                     updateProposalSelectability(
                         ['is_proposal_selectable' => false],
                         Fpkk::class,
@@ -123,7 +123,7 @@ class BastService extends BaseService
                         ->first()->allocated_budget;
 
                     // cek alokasi budget, jika lebih kecil dari 100 juta, maka update proposal di fpkk, jika tidak maka update proposal di pks
-                    if ($oldAllocatedBudget <= FpkkBudgetThreshold::ONE_HUNDRED_MILLION) {
+                    if ($oldAllocatedBudget < FpkkBudgetThreshold::ONE_HUNDRED_MILLION) {
                         updateProposalSelectability(
                             ['is_proposal_selectable' => true],
                             Fpkk::class,
@@ -146,7 +146,7 @@ class BastService extends BaseService
                         ->first()->allocated_budget;
 
                     // cek alokasi budget, jika lebih kecil dari 100 juta, maka update proposal di fpkk, jika tidak maka update proposal di pks
-                    if ($allocatedBudget <= FpkkBudgetThreshold::ONE_HUNDRED_MILLION) {
+                    if ($allocatedBudget < FpkkBudgetThreshold::ONE_HUNDRED_MILLION) {
                         updateProposalSelectability(
                             ['is_proposal_selectable' => false],
                             Fpkk::class,
@@ -305,7 +305,7 @@ class BastService extends BaseService
                     ->allocated_budget;
 
                 // cek alokasi budget, jika lebih kecil dari 100 juta, maka update proposal di fpkk, jika tidak maka update proposal di pks
-                if ($allocatedBudget <= FpkkBudgetThreshold::ONE_HUNDRED_MILLION) {
+                if ($allocatedBudget < FpkkBudgetThreshold::ONE_HUNDRED_MILLION) {
                     updateProposalSelectability(
                         ['is_proposal_selectable' => false],
                         Fpkk::class,
@@ -369,7 +369,7 @@ class BastService extends BaseService
                             ->allocated_budget;
 
                         // cek alokasi budget, jika lebih kecil dari 100 juta, maka update proposal di fpkk, jika tidak maka update proposal di pks
-                        if ($oldAllocatedBudget <= FpkkBudgetThreshold::ONE_HUNDRED_MILLION) {
+                        if ($oldAllocatedBudget < FpkkBudgetThreshold::ONE_HUNDRED_MILLION) {
                             updateProposalSelectability(
                                 ['is_proposal_selectable' => true],
                                 Fpkk::class,
@@ -394,7 +394,7 @@ class BastService extends BaseService
                         ->allocated_budget;
 
                     // cek alokasi budget, jika lebih kecil dari 100 juta, maka update proposal di fpkk, jika tidak maka update proposal di pks
-                    if ($allocatedBudget <= FpkkBudgetThreshold::ONE_HUNDRED_MILLION) {
+                    if ($allocatedBudget < FpkkBudgetThreshold::ONE_HUNDRED_MILLION) {
                         updateProposalSelectability(
                             ['is_proposal_selectable' => false],
                             Fpkk::class,
