@@ -466,10 +466,7 @@ const Edit = (props: TPropsCreatePage) => {
                                     options={proposal_types}
                                     defaultActiveFirstOption={false}
                                     onChange={() => handleDraft(true)}
-                                    disabled={
-                                        getStatus(props.data) !==
-                                        EProposalStatus.Draft
-                                    }
+                                    disabled={!props.data.is_draft}
                                 />
                             </Form.Item>
 
@@ -562,10 +559,7 @@ const Edit = (props: TPropsCreatePage) => {
                                 >
                                     <Checkbox
                                         onChange={() => handleDraft(true)}
-                                        disabled={
-                                            getStatus(props.data) !==
-                                            EProposalStatus.Draft
-                                        }
+                                        disabled={!props.data.is_draft}
                                     >
                                         Memerlukan survey
                                     </Checkbox>
@@ -579,8 +573,7 @@ const Edit = (props: TPropsCreatePage) => {
                                     </Button>
                                     {isHasPermissionEdit && (
                                         <>
-                                            {props.data.status !==
-                                                EProposalPhaseType.DONE && (
+                                            {props.data.is_draft && (
                                                 <Button
                                                     type="dashed"
                                                     htmlType="button"
