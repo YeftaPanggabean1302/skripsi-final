@@ -99,7 +99,7 @@ class ProposalIndexApplication
                         WHEN proposals.phase = '".ProposalPhaseType::SURVEY."' THEN 3
                         WHEN proposals.phase = '".ProposalPhaseType::FSA."' THEN 4
                         WHEN proposals.phase = '".ProposalPhaseType::REJECTED."' THEN 5
-                    END
+                    END ".$order."
                 "),
                 fn ($query) => $query->orderBy($sort, $order)
             );
