@@ -128,6 +128,13 @@ const CreateAutoSavePage = (props: TFPKKEditProps) => {
 
             payload.allocated_budget = selectedProposal?.budget;
             payload.status = EProposalStatus.Draft;
+            payload.implementation_end_date = payload.implementation_end_date
+                ? payload.implementation_end_date.format("YYYY-MM-DD")
+                : null;
+            payload.implementation_start_date =
+                payload.implementation_start_date
+                    ? payload.implementation_start_date.format("YYYY-MM-DD")
+                    : null;
 
             Inertia.put(
                 `${EndpointRoute.UpdateFPKK}/${props.data.data.id}`,
@@ -144,6 +151,12 @@ const CreateAutoSavePage = (props: TFPKKEditProps) => {
             data.allocated_budget = selectedProposal?.budget;
             data.status = EProposalStatus.Draft;
             data.id = props.data.data.id;
+            data.implementation_end_date = data.implementation_end_date
+                ? data.implementation_end_date.format("YYYY-MM-DD")
+                : null;
+            data.implementation_start_date = data.implementation_start_date
+                ? data.implementation_start_date.format("YYYY-MM-DD")
+                : null;
 
             await Axios.post(`${EndpointRoute.CreateAutosaveFPKK}`, data)
                 .then(() => {
@@ -245,7 +258,7 @@ const CreateAutoSavePage = (props: TFPKKEditProps) => {
                             </Form.Item>
                             {selectedProposal && (
                                 <Row gutter={16}>
-                                    <Col span={24} lg={12}>
+                                    <Col span={24} lg={24}>
                                         <FileInfo
                                             label="Lampiran Assessment"
                                             title={
@@ -261,7 +274,7 @@ const CreateAutoSavePage = (props: TFPKKEditProps) => {
                                         />
                                     </Col>
 
-                                    <Col span={24} lg={12}>
+                                    <Col span={24} lg={24}>
                                         <FileInfo
                                             label="Lampiran Memo Penyaluran"
                                             title={

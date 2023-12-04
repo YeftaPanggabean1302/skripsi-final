@@ -27,17 +27,6 @@ class FpkkDetailResource extends JsonResource
      */
     public function toArray($request)
     {
-        $startDate = null;
-        $endDate = null;
-
-        try {
-            $startDate = $this->implementation_start_date ? Carbon::createFromFormat('M d Y H:i:s:A', $this->implementation_start_date) : null;
-            $endDate = $this->implementation_end_date ? Carbon::createFromFormat('M d Y H:i:s:A', $this->implementation_end_date) : null;
-        } catch(Exception) {
-            $startDate = $this->implementation_start_date;
-            $endDate = $this->implementation_end_date;
-        }
-
         $assessment = null;
         $distributionMemo = null;
         if($this->proposal_id) {
@@ -63,8 +52,8 @@ class FpkkDetailResource extends JsonResource
                 ->value('upload_file')) : null,
             'activity_name' => $this->activity_name,
             'activity_description' => $this->activity_description,
-            'implementation_start_date' => Carbon::parse($startDate)->format('d F Y'),
-            'implementation_end_date' => Carbon::parse($endDate)->format('d F Y'),
+            'implementation_start_date' => $this->implementation_start_date ? Carbon::createFromFormat('M d Y H:i:s:A', $this->implementation_start_date)->translatedFormat('d F Y') : null,
+            'implementation_end_date' => $this->implementation_end_date ? Carbon::createFromFormat('M d Y H:i:s:A', $this->implementation_end_date)->translatedFormat('d F Y') : null,
             'attachment' => attachmentResource(Fpkk::find($this->id)
                 ->attachments()
                 ->latest()

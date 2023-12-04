@@ -250,7 +250,7 @@ const DetailPage = (props: TPropsPKS): JSX.Element => {
                         href: Route.Dashboard,
                     },
                     {
-                        label: "Daftar PKS",
+                        label: "Daftar Perjanjan Kerjasama (PKS)",
                         href: Route.PKS,
                     },
                     {

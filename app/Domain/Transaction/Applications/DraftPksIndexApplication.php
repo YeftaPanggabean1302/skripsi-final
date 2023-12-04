@@ -145,6 +145,14 @@ class DraftPksIndexApplication
             ->when(count($acceptIds) > 0, function (Builder $query) use ($acceptIds) {
                 return $query->whereIn('beneficiary_documents.id', $acceptIds);
             })
+            ->groupBy([
+                'support_documents.id',
+                'proposals.id',
+                'beneficiary_documents.id',
+                'support_documents.name',
+                'attachments.module_id',
+                'attachments.module_type',
+            ])
             ->orderByDesc('proposals.id');
 
         return Paginator::paginate($queryData, $request->page, $request->per_page);

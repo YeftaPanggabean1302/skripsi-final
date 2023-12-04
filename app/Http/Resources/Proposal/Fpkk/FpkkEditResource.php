@@ -18,17 +18,6 @@ class FpkkEditResource extends JsonResource
      */
     public function toArray($request)
     {
-        $startDate = null;
-        $endDate = null;
-
-        try {
-            $startDate = $this->implementation_start_date ? Carbon::createFromFormat('M d Y H:i:s:A', $this->implementation_start_date) : null;
-            $endDate = $this->implementation_end_date ? Carbon::createFromFormat('M d Y H:i:s:A', $this->implementation_end_date) : null;
-        } catch(Exception) {
-            $startDate = $this->implementation_start_date;
-            $endDate = $this->implementation_end_date;
-        }
-
         return [
             'id' => $this->id,
             'fpkk_number' => $this->fpkk_number,
@@ -36,8 +25,8 @@ class FpkkEditResource extends JsonResource
             'proposal_number_name' => $this->proposal_id ? $this->proposal->proposal_number . ' ' . $this->proposal->title : null,
             'activity_name' => $this->activity_name,
             'activity_description' => $this->activity_description,
-            'implementation_start_date' => $startDate,
-            'implementation_end_date' => $endDate,
+            'implementation_start_date' => $this->implementation_start_date ? Carbon::createFromFormat('M d Y H:i:s:A', $this->implementation_start_date)->format('Y-m-d') : null,
+            'implementation_end_date' => $this->implementation_end_date ? Carbon::createFromFormat('M d Y H:i:s:A', $this->implementation_end_date)->format('Y-m-d') : null,
             'attachment' => attachmentResource(Fpkk::find($this->id)->attachments()->latest()->value('upload_file')),
             'status' => $this->status,
             'proposer_role_name' => User::with('role')->where('id', $this->created_by)->first()->role->name,

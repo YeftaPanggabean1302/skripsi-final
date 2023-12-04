@@ -131,6 +131,10 @@ const EditPage = (props: TFPKKEditProps) => {
 
         payload.allocated_budget = selectedProposal?.budget;
         payload.status = EProposalStatus.Draft;
+        payload.implementation_end_date =
+            payload.implementation_end_date.format("YYYY-MM-DD");
+        payload.implementation_start_date =
+            payload.implementation_start_date.format("YYYY-MM-DD");
 
         Inertia.put(`${EndpointRoute.UpdateFPKK}/${data.data.id}`, payload, {
             onFinish: () => {
@@ -227,7 +231,7 @@ const EditPage = (props: TFPKKEditProps) => {
                             </Form.Item>
                             {selectedProposal && (
                                 <Row gutter={16}>
-                                    <Col span={24} lg={12}>
+                                    <Col span={24} lg={24}>
                                         <FileInfo
                                             label="Lampiran Assessment"
                                             title={
@@ -243,7 +247,7 @@ const EditPage = (props: TFPKKEditProps) => {
                                         />
                                     </Col>
 
-                                    <Col span={24} lg={12}>
+                                    <Col span={24} lg={24}>
                                         <FileInfo
                                             label="Lampiran Memo Penyaluran"
                                             title={

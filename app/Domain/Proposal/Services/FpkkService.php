@@ -68,17 +68,20 @@ class FpkkService extends BaseService
             if(!empty($attrAttchment['upload_file'])) {
                 $this->fpkk->attachments()->create($attrAttchment);
             }
-            $this->fpkk->phases()->create([
-                'role_id' => Role::where('name', RoleList::TJSL_STAFF)->value('id'),
-                'status' => PhaseStatus::PENDING,
-            ]);
-            $this->fpkk->approvals()->create([
-                'state' => ApprovalState::PENDING,
-                'created_by' => Auth::id(),
-            ]);
 
-            if ($status == ProposalStatus::PROCESS) {
-                $this->createFpkkPhases(Fpkk::latest()->value('id'));
+            if ($status !== ProposalStatus::DRAFT) {
+                $this->fpkk->phases()->create([
+                    'role_id' => Role::where('name', RoleList::TJSL_STAFF)->value('id'),
+                    'status' => PhaseStatus::PENDING,
+                ]);
+                $this->fpkk->approvals()->create([
+                    'state' => ApprovalState::PENDING,
+                    'created_by' => Auth::id(),
+                ]);
+
+                if ($status == ProposalStatus::PROCESS) {
+                    $this->createFpkkPhases(Fpkk::latest()->value('id'));
+                }
             }
 
             return $this->findById($this->fpkk->id);
