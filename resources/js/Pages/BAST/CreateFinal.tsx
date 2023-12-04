@@ -164,6 +164,7 @@ const CreateFinal = (props) => {
                                     options={proposalOptions}
                                     optionFilterProp="children"
                                     placeholder="Nomor / Judul Proposal"
+                                    disabled={isLoading}
                                     onChange={() => handleDraft(true)}
                                 />
                             </Form.Item>
@@ -197,6 +198,7 @@ const CreateFinal = (props) => {
                                     module="bast"
                                     prefix="final"
                                     accept=".pdf"
+                                    disabled={isLoading}
                                     templateUrl={props.download_bast_template}
                                     onChange={() => handleDraft(true)}
                                 />
@@ -213,6 +215,7 @@ const CreateFinal = (props) => {
                                     placeholder="Upload File"
                                     fileVersion={1}
                                     noStyle
+                                    disabled={isLoading}
                                     onChange={() => handleDraft(true)}
                                 />
                             </Form.Item>
@@ -228,6 +231,7 @@ const CreateFinal = (props) => {
                                     placeholder="Upload File"
                                     fileVersion={1}
                                     noStyle
+                                    disabled={isLoading}
                                     onChange={() => handleDraft(true)}
                                 />
                             </Form.Item>
@@ -243,6 +247,7 @@ const CreateFinal = (props) => {
                                     placeholder="Upload File"
                                     fileVersion={1}
                                     noStyle
+                                    disabled={isLoading}
                                     onChange={() => handleDraft(true)}
                                 />
                             </Form.Item>
@@ -258,6 +263,7 @@ const CreateFinal = (props) => {
                                     placeholder="Upload File"
                                     fileVersion={1}
                                     noStyle
+                                    disabled={isLoading}
                                     onChange={() => handleDraft(true)}
                                 />
                             </Form.Item>
@@ -267,6 +273,7 @@ const CreateFinal = (props) => {
                                     <Button
                                         type="ghost"
                                         loading={isLoading}
+                                        disabled={isLoading}
                                         onClick={() => handleDraft(false)}
                                     >
                                         Draft
@@ -274,6 +281,7 @@ const CreateFinal = (props) => {
                                     <Button
                                         type="primary"
                                         htmlType="submit"
+                                        disabled={isLoading}
                                         loading={isLoading}
                                     >
                                         Kirim
