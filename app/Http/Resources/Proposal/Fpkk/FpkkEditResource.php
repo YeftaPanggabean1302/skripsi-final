@@ -2,8 +2,6 @@
 
 namespace App\Http\Resources\Proposal\Fpkk;
 
-use Exception;
-use Carbon\Carbon;
 use App\Domain\IAM\Models\User;
 use App\Domain\Proposal\Models\Fpkk;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -25,8 +23,8 @@ class FpkkEditResource extends JsonResource
             'proposal_number_name' => $this->proposal_id ? $this->proposal->proposal_number . ' ' . $this->proposal->title : null,
             'activity_name' => $this->activity_name,
             'activity_description' => $this->activity_description,
-            'implementation_start_date' => $this->implementation_start_date ? Carbon::createFromFormat('M d Y H:i:s:A', $this->implementation_start_date)->format('Y-m-d') : null,
-            'implementation_end_date' => $this->implementation_end_date ? Carbon::createFromFormat('M d Y H:i:s:A', $this->implementation_end_date)->format('Y-m-d') : null,
+            'implementation_start_date' => $this->implementation_start_date ? formatDate($this->implementation_start_date, 'M d Y H:i:s:A') : null,
+            'implementation_end_date' => $this->implementation_end_date ? formatDate($this->implementation_end_date, 'M d Y H:i:s:A') : null,
             'attachment' => attachmentResource(Fpkk::find($this->id)->attachments()->latest()->value('upload_file')),
             'status' => $this->status,
             'proposer_role_name' => User::with('role')->where('id', $this->created_by)->first()->role->name,
