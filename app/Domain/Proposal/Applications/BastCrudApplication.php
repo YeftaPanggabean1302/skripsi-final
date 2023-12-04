@@ -240,7 +240,7 @@ class BastCrudApplication
             ->where([
                 ['status', ProposalStatus::DONE],
                 ['is_proposal_selectable', true],
-                ['allocated_budget', '<=', FpkkBudgetThreshold::ONE_HUNDRED_MILLION]
+                ['allocated_budget', '<', FpkkBudgetThreshold::ONE_HUNDRED_MILLION]
             ])
             ->get();
 

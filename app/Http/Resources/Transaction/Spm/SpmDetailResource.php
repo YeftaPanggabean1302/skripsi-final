@@ -125,7 +125,7 @@ class SpmDetailResource extends JsonResource
         $proposalHasPksCounter = 0;
         if ($duplicateSpmProposalsCount > 0) {
             foreach ($duplicateSpmProposals as $item => $value) {
-                if ((int)$value > FpkkBudgetThreshold::ONE_HUNDRED_MILLION) {
+                if ((int)$value >= FpkkBudgetThreshold::ONE_HUNDRED_MILLION) {
                     $proposalHasPksCounter++;
                 }
             }

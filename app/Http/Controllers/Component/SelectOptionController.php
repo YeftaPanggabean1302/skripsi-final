@@ -272,7 +272,7 @@ class SelectOptionController extends Controller
                 'beneficiary.beneficiaryDocument',
                 'fpkk' => fn ($query) => $query
                     ->where('status', ProposalStatus::DONE)
-                    ->where('allocated_budget', '>', FpkkBudgetThreshold::ONE_HUNDRED_MILLION),
+                    ->where('allocated_budget', '>=', FpkkBudgetThreshold::ONE_HUNDRED_MILLION),
                 'pks',
             ])
             ->has('beneficiary.beneficiaryDocument')
@@ -285,7 +285,7 @@ class SelectOptionController extends Controller
             })
             ->whereHas('fpkk', fn ($query) => $query
                 ->where('status', ProposalStatus::DONE)
-                ->where('allocated_budget', '>', FpkkBudgetThreshold::ONE_HUNDRED_MILLION)
+                ->where('allocated_budget', '>=', FpkkBudgetThreshold::ONE_HUNDRED_MILLION)
             )
             ->when($request->conditional_column && $request->conditional_value, fn($query) => $query->where($request->conditional_column, $request->conditional_value))
             ->where('phase', ProposalStatus::DONE)
@@ -340,7 +340,7 @@ class SelectOptionController extends Controller
             ->with([
                 'fpkk' => fn($query) => $query
                     ->where('status', ProposalStatus::DONE)
-                    ->where('allocated_budget', '>', FpkkBudgetThreshold::ONE_HUNDRED_MILLION),
+                    ->where('allocated_budget', '>=', FpkkBudgetThreshold::ONE_HUNDRED_MILLION),
                 'pks',
             ])
             ->has('fpkk')
@@ -351,7 +351,7 @@ class SelectOptionController extends Controller
             ->when($request->conditional_column && $request->conditional_value, fn($query) => $query->where($request->conditional_column, $request->conditional_value))
             ->whereHas('fpkk', fn($query) => $query
                 ->where('status', ProposalStatus::DONE)
-                ->where('allocated_budget', '>', FpkkBudgetThreshold::ONE_HUNDRED_MILLION)
+                ->where('allocated_budget', '>=', FpkkBudgetThreshold::ONE_HUNDRED_MILLION)
             )
             ->take(10)
             ->get();
