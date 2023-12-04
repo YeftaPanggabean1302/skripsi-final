@@ -364,9 +364,12 @@ const Edit = (props: TDistributionMemoUpdateProps) => {
                                                         proposalMemo={
                                                             props?.proposalMemo
                                                         }
-                                                        valueExists={
-                                                            props.choosenProposal
-                                                        }
+                                                        valueExists={props.choosenProposal
+                                                            .toString()
+                                                            .split(",")
+                                                            .map((item) =>
+                                                                item.toString(),
+                                                            )}
                                                         onPagingChange={(
                                                             page,
                                                             pageSize,

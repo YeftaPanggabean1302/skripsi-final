@@ -4,6 +4,7 @@ namespace App\Domain\Proposal\Applications;
 
 use App\Domain\IAM\Models\Role;
 use App\Domain\IAM\Enums\RoleList;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use App\Events\FPKKHeadcountApproved;
 use App\Domain\Common\Enums\PhaseStatus;
@@ -67,8 +68,8 @@ class FpkkCrudApplication
                 'fpkk_number' => $request->fpkk_number,
                 'allocated_budget' => $request->allocated_budget,
                 'fpkk_type' => $fpkkType,
-                'implementation_start_date' => $request->implementation_start_date,
-                'implementation_end_date' => $request->implementation_end_date,
+                'implementation_start_date' => $request->implementation_start_date ? Carbon::parse($request->implementation_start_date)->toDateString() : null,
+                'implementation_end_date' => $request->implementation_end_date ? Carbon::parse($request->implementation_end_date)->toDateString() : null,
                 'activity_name' => $request->activity_name,
                 'activity_description' => $request->activity_description,
                 'status' => $request->status,
@@ -97,8 +98,8 @@ class FpkkCrudApplication
             'fpkk_number' => $request->fpkk_number,
             'fpkk_type' => $fpkkType,
             'allocated_budget' => $request->allocated_budget,
-            'implementation_start_date' => $request->implementation_start_date,
-            'implementation_end_date' => $request->implementation_end_date,
+            'implementation_start_date' => $request->implementation_start_date ? Carbon::parse($request->implementation_start_date)->toDateString() : null,
+            'implementation_end_date' => $request->implementation_end_date ? Carbon::parse($request->implementation_end_date)->toDateString() : null,
             'activity_name' => $request->activity_name,
             'activity_description' => $request->activity_description,
             'proposal_id' => $request->proposal_id,
@@ -192,8 +193,8 @@ class FpkkCrudApplication
                 'fpkk_number' => $request->fpkk_number,
                 'fpkk_type' => $fpkkType,
                 'allocated_budget' => $request->allocated_budget,
-                'implementation_start_date' => $request->implementation_start_date,
-                'implementation_end_date' => $request->implementation_end_date,
+                'implementation_start_date' => $request->implementation_start_date ? Carbon::parse($request->implementation_start_date)->toDateString() : null,
+                'implementation_end_date' => $request->implementation_end_date ? Carbon::parse($request->implementation_end_date)->toDateString() : null,
                 'activity_name' => $request->activity_name,
                 'activity_description' => $request->activity_description,
                 'proposal_id' => $request->proposal_id,

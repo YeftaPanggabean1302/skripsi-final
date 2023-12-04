@@ -397,9 +397,12 @@ const CreateAutoSavePage = (props: TDistributionMemoUpdateProps) => {
                                                         proposalMemo={
                                                             props?.proposalMemo
                                                         }
-                                                        valueExists={
-                                                            props.choosenProposal
-                                                        }
+                                                        valueExists={props.choosenProposal
+                                                            .toString()
+                                                            .split(",")
+                                                            .map((item) =>
+                                                                item.toString(),
+                                                            )}
                                                         onChange={() =>
                                                             onDraft(true)
                                                         }

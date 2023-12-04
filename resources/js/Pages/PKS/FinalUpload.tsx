@@ -2,10 +2,7 @@ import { Main } from "@/Layouts/Main";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { Button, Col, Form, Row, Space } from "antd";
 import { useForm } from "react-hook-form";
-
 import { Inertia } from "@inertiajs/inertia";
-import ContainerForm from "@/Components/Form/Components/Container";
-
 import { Route } from "@/Enums/Route";
 import { useLoading } from "@/Modules/Common";
 import { TDataFinalUploadPKSForm } from "@/Modules/PKS";
@@ -63,7 +60,7 @@ const PKSFinalUpload = (props: PKSFinalUploadProps): JSX.Element => {
                         href: Route.Dashboard,
                     },
                     {
-                        label: "Daftar PKS",
+                        label: "Daftar Perjanjan Kerjasama (PKS)",
                         href: Route.PKS,
                     },
                     {

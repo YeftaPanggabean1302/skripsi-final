@@ -23,6 +23,7 @@ import { useFetch } from "@/Utils/hooks";
 import Axios from "axios";
 import ZenContainer from "@/Components/Container/ZenContainer";
 import { debounce } from "@/Utils/debounce";
+import { formatDate } from "@/Utils/Date";
 
 const schema: yup.SchemaOf<TFormFPKK> = yup.object().shape({
     fpkk_number: yup.string().required("Field Nomor wajib diisi"),
@@ -112,10 +113,12 @@ const EditPage = (props: TFPKKEditProps) => {
             props.data.data.status === EFPKKStatus.Done
                 ? EFPKKStatus.Done
                 : EProposalStatus.Process;
-        payload.implementation_end_date =
-            payload.implementation_end_date.format("YYYY-MM-DD");
-        payload.implementation_start_date =
-            payload.implementation_start_date.format("YYYY-MM-DD");
+        payload.implementation_end_date = formatDate(
+            payload.implementation_end_date,
+        );
+        payload.implementation_start_date = formatDate(
+            payload.implementation_start_date,
+        );
 
         Inertia.put(`${EndpointRoute.UpdateFPKK}/${data.data.id}`, payload, {
             onFinish: () => {
@@ -131,6 +134,12 @@ const EditPage = (props: TFPKKEditProps) => {
 
         payload.allocated_budget = selectedProposal?.budget;
         payload.status = EProposalStatus.Draft;
+        payload.implementation_end_date = formatDate(
+            payload.implementation_end_date,
+        );
+        payload.implementation_start_date = formatDate(
+            payload.implementation_start_date,
+        );
 
         Inertia.put(`${EndpointRoute.UpdateFPKK}/${data.data.id}`, payload, {
             onFinish: () => {
@@ -227,7 +236,7 @@ const EditPage = (props: TFPKKEditProps) => {
                             </Form.Item>
                             {selectedProposal && (
                                 <Row gutter={16}>
-                                    <Col span={24} lg={12}>
+                                    <Col span={24} lg={24}>
                                         <FileInfo
                                             label="Lampiran Assessment"
                                             title={
@@ -243,7 +252,7 @@ const EditPage = (props: TFPKKEditProps) => {
                                         />
                                     </Col>
 
-                                    <Col span={24} lg={12}>
+                                    <Col span={24} lg={24}>
                                         <FileInfo
                                             label="Lampiran Memo Penyaluran"
                                             title={

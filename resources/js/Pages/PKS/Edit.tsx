@@ -3,17 +3,14 @@ import { Inertia } from "@inertiajs/inertia";
 import {
     Button,
     Col,
-    Divider,
     Form,
     Input,
-    Modal,
     Row,
     Select,
     Space,
     TableColumnsType,
     TablePaginationConfig,
     Typography,
-    notification,
 } from "antd";
 import React, { useState } from "react";
 import * as yup from "yup";
@@ -24,7 +21,6 @@ import UploadTemplateInput from "@/Components/Form/Inputs/UploadTemplateInput";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { docFileType, IPaginateResponse, useLoading } from "@/Modules/Common";
 import {
-    DraftPKSProposal,
     TCreateDraftPKS,
     TDataDetailDraftPKS,
     TDraftPKSDocument,
@@ -32,13 +28,14 @@ import {
 import { setServerError, useServerError } from "@/Utils/error";
 import { useDidUpdateEffect } from "@/Utils/hooks";
 import { createYupSync } from "@/Utils/utils";
-import { ExclamationCircleFilled, PlusOutlined } from "@ant-design/icons";
-import { InertiaLink, Link } from "@inertiajs/inertia-react";
+import { PlusOutlined } from "@ant-design/icons";
+import { Link } from "@inertiajs/inertia-react";
 import Axios from "axios";
 import { PKSStatus } from "@/Modules/PKS";
 import MainContent from "@/Components/Container/MainContent";
 import GhostContainer from "@/Components/Container/GhostContainer";
 import BorderedContainer from "@/Components/Container/BorderedContainer";
+import ActionBeneficiaryDocument from "@/Components/DataTable/ActionBeneficiaryDocument";
 
 const schema: yup.SchemaOf<TCreateDraftPKS> = yup.object().shape({
     pks_status: yup.string(),
@@ -58,7 +55,7 @@ const yupSync = createYupSync(schema);
 
 interface TEditPKS {
     data: TDataDetailDraftPKS;
-    list_beneficiary_documents: IPaginateResponse<DraftPKSProposal>;
+    list_beneficiary_documents: IPaginateResponse<TDraftPKSDocument>;
     beneficiary_company_name?: string;
     download_template_pks?: string;
 }
@@ -70,7 +67,6 @@ const EditPKS = (props: TEditPKS): JSX.Element => {
     const isFeedback = props.data.status === PKSStatus.FeedbackPKS;
     const isDraft = props.data.status === PKSStatus.DraftPKS;
     const isProcess = props.data.status === PKSStatus.ProcessUpdatePKS;
-    const isStrictEdit = !isFeedback && !isDraft && !isProcess;
     const isProcessEdit = (!isFeedback && !isDraft) || isProcess;
 
     const [form] = Form.useForm();
@@ -106,11 +102,11 @@ const EditPKS = (props: TEditPKS): JSX.Element => {
         () => [
             {
                 title: "Dokumen Pendukung",
-                dataIndex: "name",
-                key: "name",
+                dataIndex: "support_documents_name",
+                key: "support_documents_name",
                 render: (value, record) => (
                     <Typography.Text type="secondary" underline>
-                        {record.name}
+                        {record.support_documents_name}
                     </Typography.Text>
                 ),
             },
@@ -119,14 +115,16 @@ const EditPKS = (props: TEditPKS): JSX.Element => {
                 dataIndex: "attachment",
                 key: "attachment",
                 render: (value, record) => (
-                    <Typography.Text
+                    <Typography.Link
                         italic
                         style={{
                             color: "#007AA9",
                         }}
+                        href={record.attachment.upload_file_url}
+                        target="_blank"
                     >
-                        {record.attachment}
-                    </Typography.Text>
+                        {record.attachment.upload_file}
+                    </Typography.Link>
                 ),
             },
             {
@@ -134,76 +132,19 @@ const EditPKS = (props: TEditPKS): JSX.Element => {
                 dataIndex: "",
                 key: "x",
                 render: (_, record, i) => (
-                    <>
-                        {!isStrictEdit && (
-                            <Space key={i} split={<Divider type="vertical" />}>
-                                <InertiaLink
-                                    href={`${Route.PKS}/beneficiaries/${props.data.beneficiary_id}/edit-document/${record.support_document_id}?pks_id=${props.data.id}&beneficiary_document_id=${record.beneficiary_documents_id}`}
-                                >
-                                    <Typography.Text
-                                        style={{
-                                            color: "var(--blue-primary-5)",
-                                        }}
-                                    >
-                                        Edit
-                                    </Typography.Text>
-                                </InertiaLink>
-                                <Button
-                                    type="link"
-                                    style={{
-                                        height: 0,
-                                        padding: 0,
-                                        fontSize: "12px",
-                                        outline: "none",
-                                        border: "none",
-                                    }}
-                                    onClick={(e) =>
-                                        handleDeleteDocumentInRowTable(
-                                            e,
-                                            record,
-                                        )
-                                    }
-                                >
-                                    <Typography.Text type="danger">
-                                        Hapus
-                                    </Typography.Text>
-                                </Button>
-                            </Space>
-                        )}
-                    </>
+                    <ActionBeneficiaryDocument
+                        record={record}
+                        key={i}
+                        beneficiaryId={props.data.beneficiary_id}
+                        module="pks_id"
+                        moduleId={props.data.id}
+                        moduleRoute={Route.PKS}
+                    />
                 ),
             },
         ],
         [],
     );
-
-    const handleDeleteDocumentInRowTable = (
-        e: React.MouseEvent<HTMLElement>,
-        record: TDraftPKSDocument,
-    ) => {
-        e.preventDefault();
-        Modal.confirm({
-            title: "Anda yakin ingin menghapus dokumen ini?",
-            icon: <ExclamationCircleFilled />,
-            okText: "Ya",
-            okType: "primary",
-            cancelText: "Tidak",
-            centered: true,
-            onOk() {
-                Inertia.delete(
-                    `${EndpointRoute.CreateBeneficiaryDocument}/${props.data.beneficiary_id}/detach_document/${record.support_document_id}?pks_id=${props.data.id}&beneficiary_document_id=${record.beneficiary_documents_id}`,
-                    {
-                        onError: (err) => {
-                            notification["error"]({
-                                message: "Error",
-                                description: err.message,
-                            });
-                        },
-                    },
-                );
-            },
-        });
-    };
 
     // Handle Server Validation Errors
     useServerError((error) => {
@@ -273,6 +214,14 @@ const EditPKS = (props: TEditPKS): JSX.Element => {
                         href: Route.Dashboard,
                     },
                     {
+                        label: "Daftar Perjanjan Kerjasama (PKS)",
+                        href: Route.PKS,
+                    },
+                    {
+                        label: "Detail PKS",
+                        href: `${Route.PKS}/${props.data?.id}`,
+                    },
+                    {
                         label: `${isFeedback ? "Revisi PKS" : "Edit PKS"}`,
                         href: null,
                     },
@@ -330,7 +279,11 @@ const EditPKS = (props: TEditPKS): JSX.Element => {
                             size="large"
                             style={{ display: "flex", width: "100%" }}
                         >
-                            <BorderedContainer type="inner" title="Detail PKS">
+                            <BorderedContainer
+                                type="inner"
+                                title="Detail PKS"
+                                headStyle={{ display: "none" }}
+                            >
                                 <Row gutter={30}>
                                     <Col span={24} md={{ span: 12 }}>
                                         <Form.Item name="pks_status" hidden>
@@ -513,10 +466,7 @@ const EditPKS = (props: TEditPKS): JSX.Element => {
                                 extra={
                                     <Button
                                         type="primary"
-                                        disabled={
-                                            isStrictEdit ||
-                                            !props.data?.beneficiary_id
-                                        }
+                                        disabled={!props.data?.beneficiary_id}
                                     >
                                         <Link
                                             href={`${Route.PKS}/beneficiaries/${props.data?.beneficiary_id}/add-document?pks_id=${props.data?.id}`}
@@ -532,15 +482,12 @@ const EditPKS = (props: TEditPKS): JSX.Element => {
                                     rules={[yupSync("support_document_ids")]}
                                 >
                                     <SelectTable
-                                        disabled={isStrictEdit}
                                         className="card-table"
                                         columns={columns}
                                         dataSource={props.list_beneficiary_documents.items.map(
                                             (doc) => ({
                                                 key: doc.beneficiary_documents_id,
-                                                name: doc.support_documents_name,
-                                                attachment:
-                                                    doc.attachment.upload_file,
+                                                ...doc,
                                             }),
                                         )}
                                         onTableChange={handleTableChange}
