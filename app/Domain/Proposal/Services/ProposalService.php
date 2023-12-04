@@ -2,10 +2,12 @@
 
 namespace App\Domain\Proposal\Services;
 
-use App\Domain\MasterData\Models\Location;
-use App\Domain\Proposal\Models\Proposal;
+use Illuminate\Support\Str;
 use App\Shareds\BaseService;
 use Illuminate\Support\Facades\DB;
+use App\Domain\Proposal\Models\Proposal;
+use App\Domain\MasterData\Models\Location;
+use Carbon\Carbon;
 
 class ProposalService extends BaseService
 {
@@ -45,9 +47,11 @@ class ProposalService extends BaseService
     {
         return DB::transaction(function () use ($attributeValues) {
             // update region value in table location
-            $region = $attributeValues['region'];
-            Location::where('id', $attributeValues['location_id'])->update(['region' => $region]);
-            unset($attributeValues['region']);
+            if (isset($attributeValues['region'])) {
+                $region = $attributeValues['region'];
+                Location::where('id', $attributeValues['location_id'])->update(['region' => $region]);
+                unset($attributeValues['region']);
+            }
 
             return tap($this->proposal->newModelInstance($attributeValues), function (Proposal $instance) {
                 activity()->disableLogging();
@@ -65,23 +69,27 @@ class ProposalService extends BaseService
      *
      * @param Proposal $proposal
      * @param array $attributeValues
-     * @return void
+     * @return Proposal
      * @throws \Throwable
      */
-    public function updateWithLog(Proposal $proposal, array $attributeValues): void
+    public function updateWithLog(Proposal $proposal, array $attributeValues): Proposal
     {
-        DB::transaction(function () use ($proposal, $attributeValues) {
+        return DB::transaction(function () use ($proposal, $attributeValues) {
             // update region value in table location
-            $region = $attributeValues['region'];
-            Location::where('id', $attributeValues['location_id'])->update(['region' => $region]);
-            unset($attributeValues['region']);
+            if (isset($attributeValues['region'])) {
+                $region = $attributeValues['region'];
+                Location::where('id', $attributeValues['location_id'])->update(['region' => $region]);
+                unset($attributeValues['region']);
+            }
 
             activity()->disableLogging();
-            return tap($proposal->update($attributeValues), function () use ($proposal) {
+            tap($proposal->update($attributeValues), function () use ($proposal) {
                 activity()->enableLogging();
                 activityLogCustom($proposal->is_draft, $proposal, 'Data proposal telah diperbaharui dengan status draft', 'updated');
                 activityLogCustom(!$proposal->is_draft, $proposal, 'Data proposal telah diperbaharui', 'updated');
             });
+
+            return $proposal;
         });
     }
 
@@ -103,5 +111,29 @@ class ProposalService extends BaseService
             activity()->enableLogging();
             activityLogCustom(true, $proposal, 'Update survey lapangan menjadi ' . ($proposal->need_a_survey ? 'aktif' : 'tidak aktif'), 'updated');
         });
+    }
+
+    /**
+     * Generate number proposal
+     *
+     * @return string
+     */
+    public function generateNumber(): string
+    {
+        $currentFullYear = Carbon::now()->year;
+        $currentYear = Carbon::now()->format('y');
+        $currentMonth = Carbon::now()->format('m');
+
+        $proposal = $this->proposal->select('proposal_number')->whereYear('created_at', $currentFullYear)->orderByDesc('id')->first();
+        if (!$proposal) {
+            return "PROP-001/TJSL/{$currentMonth}{$currentYear}";
+        }
+
+        $proposalNumberExploded = explode('-', $proposal->proposal_number);
+        $proposalNumberFormat = end($proposalNumberExploded);
+        $proposalNumberFormatExploded = explode('/', $proposalNumberFormat);
+        $generatedNumber = str_pad(((int)$proposalNumberFormatExploded[0] + 1), 3, '0', STR_PAD_LEFT);
+
+        return "PROP-{$generatedNumber}/TJSL/{$currentMonth}{$currentYear}";
     }
 }

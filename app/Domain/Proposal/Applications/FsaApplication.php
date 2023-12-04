@@ -41,7 +41,7 @@ class FsaApplication
     {
         $attributes = collect($attributes);
 
-        return $this->fsaService->createWithAttachment(
+        return $this->fsaService->createSkipApproval(
             $attributes->except('upload_file')->toArray(),
             $attributes->only('upload_file')->toArray(),
         );
@@ -68,58 +68,9 @@ class FsaApplication
      */
     public function update(int $id, array $attributes): void
     {
-        $this->find($id);
-
-        $attributes = collect($attributes);
-
         $this->fsaService->updateWithAttachment(
             $this->find($id),
-            $attributes->except('upload_file')->toArray(),
-            $attributes->only('upload_file')->toArray(),
+            $attributes,
         );
-    }
-
-    /**
-     * Fungsi ini untuk menjalankan perintah bahwa data ini di setujui
-     *
-     * @param int $id
-     * @return void
-     * @throws \Throwable
-     */
-    public function approved(int $id): void
-    {
-        $fsa = $this->find($id);
-
-        $this->fsaService->approved($fsa);
-    }
-
-    /**
-     * Fungsi ini untuk menjalankan perintah bahwa data ini di tolak
-     *
-     * @param int $id
-     * @param array $attributes
-     * @return void
-     * @throws \Throwable
-     */
-    public function rejected(int $id, array $attributes): void
-    {
-        $fsa = $this->find($id);
-
-        $this->fsaService->rejected($fsa, $attributes);
-    }
-
-    /**
-     * Fungsi ini untuk menjalankan update final upload
-     *
-     * @param int $id
-     * @param array $attributes
-     * @return void
-     * @throws \Throwable
-     */
-    public function finalUpload(int $id, array $attributes): void
-    {
-        $fsa = $this->find($id);
-
-        $this->fsaService->finalUpload($fsa, collect($attributes)->only('upload_file')->toArray());
     }
 }

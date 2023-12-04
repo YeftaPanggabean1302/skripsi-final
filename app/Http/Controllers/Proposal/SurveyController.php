@@ -8,12 +8,9 @@ use App\Domain\Proposal\Applications\SurveyApplication;
 use App\Domain\Proposal\Enums\ConditionType;
 use App\Domain\Proposal\Enums\ProposalStatus;
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Proposal\Survey\SurveyApprovalRequest;
-use App\Http\Requests\Proposal\Survey\SurveyFinalUploadRequest;
 use App\Http\Requests\Proposal\Survey\SurveyProcessRequest;
 use App\Http\Requests\Proposal\Survey\SurveyUpdateRequest;
 use App\Http\Resources\Proposal\DetailResource as ProposalDetailResource;
-use App\Http\Resources\Proposal\Survey\DetailResource as SurveyDetailResource;
 use App\Http\Resources\Proposal\Survey\EditResource;
 use App\Shareds\ApplicationLayer;
 use Illuminate\Http\RedirectResponse;
@@ -43,11 +40,13 @@ class SurveyController extends Controller
             'download_template_survey' => $this->surveyApplication->getFileLinkTemplateForm(),
             'proposal' => new ProposalDetailResource($proposal),
             'conditions' => convertToSelectOptions(ConditionType::getValues()),
+            'approval_state_options' => convertToSelectOptions([ApprovalState::APPROVED, ApprovalState::REJECTED]),
+            'is_exists' => $proposal->survey()->exists(),
         ]);
     }
 
     /**
-     * Aksi submited saat proses FSA
+     * Aksi submited saat proses Survey with condition skip approval
      *
      * @param SurveyProcessRequest $request
      * @param int $proposal_id
@@ -59,8 +58,9 @@ class SurveyController extends Controller
         $proposal_id = (int) $proposal_id;
         $proposal = $this->proposalCrudApplication->find($proposal_id);
         if ($proposal->survey()->exists()) {
-            return ApplicationLayer::responseSuccess("/proposals/{$proposal_id}", 'Gagal menyimpan data survey karena sudah ada');
+            return ApplicationLayer::responseSuccess("/proposals/{$proposal_id}", 'Gagal menyimpan data survey karena proses survey pada proposal tersebut telah dilakukan');
         }
+
         $this->surveyApplication->create($request->validated());
 
         return ApplicationLayer::responseSuccess("/proposals/{$proposal_id}", 'Proses Survey berhasil dibuat');
@@ -77,21 +77,17 @@ class SurveyController extends Controller
     {
         $proposal = $this->proposalCrudApplication->find((int) $proposal_id);
         $survey = $this->surveyApplication->find((int) $id);
-
-        if ($survey->status !== ProposalStatus::DRAFT) {
-            abort(403);
-        }
+        abort_if(!in_array($survey->status, [ProposalStatus::DONE]), 403);
 
         return Inertia::render('Proposals/Surveys/Edit', [
             'download_template_fsa' => $this->surveyApplication->getFileLinkTemplateForm(),
             'proposal' => new ProposalDetailResource($proposal),
-            'conditions' => convertToSelectOptions(ConditionType::getValues()),
             'survey' => new EditResource($survey),
         ]);
     }
 
     /**
-     * Aksi submited saat proses FSA
+     * Aksi submited saat proses Survey
      *
      * @param SurveyUpdateRequest $request
      * @param int $proposal_id
@@ -102,75 +98,12 @@ class SurveyController extends Controller
     public function update(SurveyUpdateRequest $request, $proposal_id, $id): Redirector|RedirectResponse
     {
         $proposal = $this->proposalCrudApplication->find((int) $proposal_id);
-        if ($proposal->survey->status === ProposalStatus::APPROVAL) {
+        if (!in_array($proposal->survey->status, [ProposalStatus::DONE])) {
             return ApplicationLayer::responseSuccess("/proposals/{$proposal->id}", 'Gagal memperbaharui data survey karena data sedang dalam proses persetujuan');
         }
+
         $this->surveyApplication->update((int) $id, $request->validated());
 
         return ApplicationLayer::responseSuccess("/proposals/{$proposal->id}", 'Proses Survey berhasil diperbaharui');
-    }
-
-    /**
-     * Menampilkan halaman detail
-     *
-     * @param int $proposal_id
-     * @param int $id
-     * @return Response
-     */
-    public function show($proposal_id, $id): Response
-    {
-        $proposal = $this->proposalCrudApplication->find((int) $proposal_id);
-        $survey = $this->surveyApplication->find((int) $id);
-
-        return Inertia::render('Proposals/Surveys/Show', [
-            'download_template_survey' => $this->surveyApplication->getFileLinkTemplateForm(),
-            'proposal' => new ProposalDetailResource($proposal),
-            'conditions' => convertToSelectOptions(ConditionType::getValues()),
-            'survey' => new SurveyDetailResource($survey),
-            'approval_state_options' => convertToSelectOptions([ApprovalState::APPROVED, ApprovalState::REJECTED]),
-        ]);
-    }
-
-    /**
-     * Aksi approval
-     *
-     * @param SurveyApprovalRequest $request
-     * @param int $proposal_id
-     * @param int $id
-     * @return RedirectResponse|Redirector
-     * @throws \Throwable
-     */
-    public function approval(SurveyApprovalRequest $request, $proposal_id, $id): RedirectResponse|Redirector
-    {
-        $proposal_id = (int) $proposal_id;
-        $id = (int) $id;
-
-        $this->proposalCrudApplication->find($proposal_id);
-        $this->surveyApplication->find($id);
-
-        if ($request->input('approve') === ApprovalState::APPROVED) {
-            $this->surveyApplication->approved($id);
-        } else {
-            $this->surveyApplication->rejected($id, $request->validated());
-        }
-
-        return ApplicationLayer::responseSuccess("/proposals/{$proposal_id}", "Proses Survey berhasil {$request->input('approve')}");
-    }
-
-    /**
-     * Aksi ini untuk menjalankan proses final upload
-     *
-     * @param SurveyFinalUploadRequest $request
-     * @param int $proposal_id
-     * @param int $id
-     * @return RedirectResponse|Redirector
-     * @throws \Throwable
-     */
-    public function finalUpload(SurveyFinalUploadRequest $request, $proposal_id, $id): RedirectResponse|Redirector
-    {
-        $proposal_id = (int) $proposal_id;
-        $this->surveyApplication->finalUpload((int) $id, $request->validated());
-
-        return ApplicationLayer::responseSuccess("/proposals/{$proposal_id}", "Final upload survey berhasil");
     }
 }

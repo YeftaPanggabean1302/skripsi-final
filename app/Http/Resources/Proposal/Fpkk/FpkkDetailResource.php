@@ -2,8 +2,6 @@
 
 namespace App\Http\Resources\Proposal\Fpkk;
 
-use Exception;
-use Carbon\Carbon;
 use App\Domain\IAM\Models\User;
 use App\Domain\Proposal\Models\Fpkk;
 use App\Domain\Proposal\Models\Assessment;
@@ -27,40 +25,33 @@ class FpkkDetailResource extends JsonResource
      */
     public function toArray($request)
     {
-        $startDate = null;
-        $endDate = null;
-
-        try {
-            $startDate = Carbon::createFromFormat('M d Y H:i:s:A', $this->implementation_start_date);
-            $endDate = Carbon::createFromFormat('M d Y H:i:s:A', $this->implementation_end_date);
-        } catch(Exception) {
-            $startDate = $this->implementation_start_date;
-            $endDate = $this->implementation_end_date;
+        $assessment = null;
+        $distributionMemo = null;
+        if($this->proposal_id) {
+            $assessment = Assessment::where('proposal_id', $this->proposal_id)->first();
+            $distributionMemo = DistributionMemo::whereHas('proposalMemo', function ($query) {
+                return $query->where('proposal_id', $this->proposal_id);
+            })->first();
         }
-
-        $assessment = Assessment::where('proposal_id', $this->proposal_id)->first();
-        $distributionMemo = DistributionMemo::whereHas('proposalMemo', function ($query) {
-            return $query->where('proposal_id', $this->proposal_id);
-        })->first();
 
         return [
             'id' => $this->id,
             'fpkk_number' => $this->fpkk_number,
             'allocated_budget' => $this->allocated_budget,
-            'proposal_name' => $this->proposal->proposal_number .' - '. $this->proposal->title,
-            'proposal_id' => $this->proposal->id,
-            'assessment_attachment' => attachmentResource($assessment
+            'proposal_name' => $this->proposal ? $this->proposal->proposal_number .' - '. $this->proposal->title : null,
+            'proposal_id' => $this->proposal ? $this->proposal->id : null,
+            'assessment_attachment' => $assessment ? attachmentResource($assessment
                 ->attachments()
                 ->latest()
-                ->value('upload_file')),
+                ->value('upload_file')) : null,
             'memo_attachment' => $distributionMemo ? attachmentResource($distributionMemo
                 ->attachments()
                 ->latest()
                 ->value('upload_file')) : null,
             'activity_name' => $this->activity_name,
             'activity_description' => $this->activity_description,
-            'implementation_start_date' => Carbon::parse($startDate)->format('d F Y'),
-            'implementation_end_date' => Carbon::parse($endDate)->format('d F Y'),
+            'implementation_start_date' => $this->implementation_start_date ? formatDate($this->implementation_start_date, 'M d Y H:i:s:A', 'd F Y') : null,
+            'implementation_end_date' => $this->implementation_end_date ? formatDate($this->implementation_end_date, 'M d Y H:i:s:A', 'd F Y') : null,
             'attachment' => attachmentResource(Fpkk::find($this->id)
                 ->attachments()
                 ->latest()

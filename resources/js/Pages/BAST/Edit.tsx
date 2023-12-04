@@ -1,6 +1,5 @@
 import MainContent from "@/Components/Container/MainContent";
 import ZenContainer from "@/Components/Container/ZenContainer";
-import Container from "@/Components/Form/Components/Container";
 import UploadTemplateInput from "@/Components/Form/Inputs/UploadTemplateInput";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
@@ -30,7 +29,7 @@ const schema: yup.SchemaOf<TFormBast> = yup.object().shape({
 
 const yupSync = createYupSync(schema);
 
-type EditBastProps = {
+type TEditBastProps = {
     data: {
         data: TDataBAST;
     };
@@ -39,7 +38,7 @@ type EditBastProps = {
     id: string;
 };
 
-const Edit = (props: EditBastProps) => {
+const Edit = (props: TEditBastProps) => {
     const {
         data: { data: bast },
     } = props;
@@ -119,6 +118,10 @@ const Edit = (props: EditBastProps) => {
                         { label: "Dashboard", href: Route.Dashboard },
                         { label: "Daftar BAST", href: Route.BAST },
                         {
+                            label: "Detail BAST",
+                            href: `${Route.BAST}/${props.id}`,
+                        },
+                        {
                             label: isDraft ? "Edit BAST" : "Revisi BAST",
                             href: null,
                         },
@@ -192,17 +195,21 @@ const Edit = (props: EditBastProps) => {
                                     prefix="attachment"
                                     accept={docFileType}
                                     templateUrl={props.download_bast_template}
-                                    defaultFileList={[
-                                        {
-                                            uid: bast?.id.toString(),
-                                            name: bast?.attachment?.upload_file,
-                                            fileName:
-                                                bast?.attachment?.upload_file,
-                                            status: "done",
-                                            url: bast?.attachment
-                                                ?.upload_file_url,
-                                        },
-                                    ]}
+                                    {...(bast.attachment.upload_file && {
+                                        defaultFileList: [
+                                            {
+                                                uid: bast?.id.toString(),
+                                                name: bast?.attachment
+                                                    ?.upload_file,
+                                                fileName:
+                                                    bast?.attachment
+                                                        ?.upload_file,
+                                                status: "done",
+                                                url: bast?.attachment
+                                                    ?.upload_file_url,
+                                            },
+                                        ],
+                                    })}
                                 />
                             </Form.Item>
 

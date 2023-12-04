@@ -6,6 +6,7 @@ use App\Domain\Transaction\Enums\LegalReviewStatus;
 use App\Domain\Transaction\Enums\LegalReviewSubmissionStatus;
 use App\Domain\Transaction\Models\LegalReviewSubmission;
 use App\Domain\Transaction\Services\LegalReviewSubmissionService;
+use App\Http\Requests\Transaction\LegalReviewSubmission\FormCreateAutosaveRequest;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
@@ -46,6 +47,18 @@ class LegalReviewSubmissionCrudApplication
         );
     }
 
+    public function createOrUpdateAutosave(FormCreateAutosaveRequest $request): LegalReviewSubmission
+    {
+        $id = $request->input('id');
+
+        if(!empty($id)) {
+            $this->update($id, $request->validated());
+            return $this->find($id);
+        }
+
+        return $this->create($request->validated());
+    }
+
     /**
      * Fungsi ini untuk memperbaharui data berdasarkan ID
      *
@@ -84,9 +97,7 @@ class LegalReviewSubmissionCrudApplication
     public function queryDataByUserId(bool $is_create = false): Builder|LegalReviewSubmission
     {
         return $this->queryDataByStatusDone()
-            ->with(['legalReviews' => function ($query) {
-                $query->where('status', LegalReviewStatus::DRAFT);
-            }])
+            ->with(['legalReviews'])
             ->when($is_create, fn ($query) => $query->doesntHave('legalReviews'))
             ->whereHas('legalReviewSubmissionPksUser', fn ($query) => $query->where('user_id', Auth::id()));
     }

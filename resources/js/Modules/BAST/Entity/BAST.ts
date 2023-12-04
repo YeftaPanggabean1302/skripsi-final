@@ -50,6 +50,20 @@ export type TFormBast = {
     status: string;
 };
 
+export type TFormBastFinal = {
+    bast_number: string;
+    company_name: string;
+    secondary_party: string;
+    proposal_id: number;
+    attachment?: string;
+    upload_file?: string;
+    status: string;
+    rab?: string;
+    receipt?: string;
+    accountBook?: string;
+    invoice?: string;
+};
+
 export type TProposalBast = {
     beneficiary: string;
     id: number;

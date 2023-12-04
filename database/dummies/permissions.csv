@@ -1,6 +1,11 @@
-Dashboard,Dashboard
-Dashboard,Download Chart Graphic
-Dashboard,Pengaturan Tampilan Dashboard
+Dashboard,Dashboard Jumlah Proposal
+Dashboard,Dashboard Jumlah Realisasi Program
+Dashboard,Dashboard Presentase Realisasi Anggaran
+Dashboard,Dashboard Rekap Progres Program
+Dashboard,Dashboard Anggaran
+Dashboard,Dashboard Program Berdasarkan Stakeholder
+Dashboard,Dashboard Anggaran Per Wilayah
+Dashboard,Dashboard Sebaran Wilayah Bantuan
 Sektor,Daftar Sektor
 Sektor,Tambah Sektor
 Sektor,Detail Sektor
@@ -66,28 +71,22 @@ Proposal,Detail Proposal
 Proposal,Edit Proposal
 Proposal,Hapus Proposal
 Proposal,Proses FSA
-Proposal,Detail FSA
-Proposal,Keputusan FSA
+Proposal,Edit FSA
 Proposal,Download FSA Final
-Proposal,Upload FSA Final
 Proposal,Proses Survey Lapangan
-Proposal,Detail Survey Lapangan
-Proposal,Keputusan Survey Lapangan
+Proposal,Edit Survey Lapangan
 Proposal,Download Survey Final
-Proposal,Upload Survey Lapangan Final
 Proposal,Proses Assessment
 Proposal,Detail Assessment
 Proposal,Edit Assessment
-Proposal,Keputusan Assessment
 Proposal,Download Assessment Final
-Proposal,Upload Assessment Final
+Proposal,Edit Proposal Setelah Proposal Selesai
 Memo Penyaluran,Daftar Memo Penyaluran
 Memo Penyaluran,Tambah Memo Penyaluran
 Memo Penyaluran,Detail Memo Penyaluran
 Memo Penyaluran,Edit Memo Penyaluran
 Memo Penyaluran,Hapus Memo Penyaluran
-Memo Penyaluran,Keputusan Memo Penyaluran
-Memo Penyaluran,Upload Memo Penyaluran Final
+Memo Penyaluran,Edit Memo Penyaluran Setelah Memo Penyaluran Selesai
 FPKK,Daftar FPKK
 FPKK,Tambah FPKK
 FPKK,Detail FPKK
@@ -97,6 +96,7 @@ FPKK,Menambah Beban Headcount
 FPKK,Menyetujui Beban Headcount
 FPKK,Keputusan FPKK
 FPKK,Upload FPKK Final
+FPKK,Edit FPKK Setelah FPKK Selesai
 Draft PKS,Daftar Draft PKS
 Draft PKS,Tambah Draft PKS
 Draft PKS,Edit Draft PKS
@@ -109,6 +109,7 @@ PKS,Edit PKS
 PKS,Keputusan PKS
 PKS,Upload PKS Final
 PKS,Upload PKS Verbal
+PKS,Edit PKS Setelah PKS Selesai
 Pengajuan Legal Review,Daftar Pengajuan Legal Review
 Pengajuan Legal Review,Tambah Pengajuan Legal Review
 Pengajuan Legal Review,Detail Pengajuan Legal Review
@@ -117,6 +118,7 @@ Pengajuan Legal Review,Hapus Pengajuan Legal Review
 Pengajuan Legal Review,Keputusan Pengajuan Legal Review
 Pengajuan Legal Review,Penunjukkan PIC Legal Review
 Pengajuan Legal Review,Upload Pengajuan Legal Review Final
+Pengajuan Legal Review,Edit Pengajuan Legal Review Setelah Pengajuan Legal Review Selesai
 Legal Review,Daftar Legal Review
 Legal Review,Tambah Legal Review
 Legal Review,Detail Legal Review
@@ -124,6 +126,7 @@ Legal Review,Edit Legal Review
 Legal Review,Hapus Legal Review
 Legal Review,Keputusan Legal Review
 Legal Review,Upload Legal Review Final
+Legal Review,Edit Legal Review Setelah Legal Review Selesai
 BAST,Daftar BAST
 BAST,Tambah BAST
 BAST,Detail BAST
@@ -131,6 +134,7 @@ BAST,Edit BAST
 BAST,Hapus BAST
 BAST,Keputusan BAST
 BAST,Upload BAST Final
+BAST,Edit BAST Setelah BAST Selesai
 SPM/PUM,Daftar SPM/PUM
 SPM/PUM,Tambah SPM/PUM
 SPM/PUM,Detail SPM/PUM
@@ -138,6 +142,7 @@ SPM/PUM,Edit SPM/PUM
 SPM/PUM,Hapus SPM/PUM
 SPM/PUM,Keputusan SPM/PUM
 SPM/PUM,Upload SPM/PUM Final
+SPM/PUM,Edit SPM/PUM Setelah SPM/PUM Selesai
 Pemantauan Program,Daftar Pemantauan Program
 Pemantauan Program,Tambah Pemantauan Program
 Pemantauan Program,Detail Pemantauan Program

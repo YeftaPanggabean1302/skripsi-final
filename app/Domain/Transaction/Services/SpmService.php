@@ -40,6 +40,32 @@ class SpmService extends BaseService
     }
 
     /**
+     * conditional update proposal selectability or assignment
+     *
+     * @param boolean $condition
+     * @param integer $proposalId
+     * @param array $valuesTrue
+     * @param array $valuesFalse
+     * @return void
+     */
+    public function conditionalUpdateToAssignedProposal(bool $condition, int $proposalId, array $valuesTrue, array $valuesFalse): void
+    {
+        if ($condition) {
+            updateProposalSelectability(
+                $valuesTrue,
+                Bast::class,
+                $proposalId,
+            );
+        } else {
+            updateProposalSelectability(
+                $valuesFalse,
+                Fpkk::class,
+                $proposalId,
+            );
+        }
+    }
+
+    /**
      * Create new data with attachment
      *
      * @param array $attributes
@@ -50,45 +76,48 @@ class SpmService extends BaseService
     public function createWithAttachment(array $attributes, array $attrAttchment): void
     {
         DB::transaction(function () use ($attributes, $attrAttchment) {
-            $proposal = Proposal::where('id', $attributes['proposal_id'])->first();
-            if ($proposal->type == ProposalType::TJSL) {
-                updateProposalSelectability(
-                    ['is_proposal_selectable' => false],
-                    Bast::class,
-                    $proposal->id,
-                );
-            } else {
-                updateProposalSelectability(
-                    ['is_proposal_selectable' => false],
-                    Fpkk::class,
-                    $proposal->id,
-                );
+            $latestSpm = $this->spm->create($attributes);
+            $latestSpmId = $latestSpm->id;
+
+            // jika ada request proposal_id untuk pengecekan type proposal dan di update berdasarkan proposal
+            if ($latestSpm->status === ProposalStatus::APPROVAL) {
+                if(isset($attributes['proposal_id']) && !empty($attributes['proposal_id'])) {
+                    $proposal = Proposal::find($attributes['proposal_id']);
+                    $this->conditionalUpdateToAssignedProposal(
+                        $proposal->type === ProposalType::TJSL, $proposal->id,
+                        ['is_proposal_selectable' => false],
+                        ['is_proposal_selectable' => false],
+                    );
+                }
             }
 
-            $this->spm->fill($attributes)->saveOrFail();
-            $latestSpmId = Spm::latest()->value('id');
+            if(!empty($attrAttchment['upload_file'])) {
+                $this->spm->attachments()->create($attrAttchment);
+            }
 
-            $this->spm->attachments()->create($attrAttchment);
-            $this->spm->phases()->create([
-                'role_id' => Role::where('name', RoleList::TJSL_STAFF)->value('id'),
-                'status' => PhaseStatus::PENDING,
-            ]);
-            $this->spm->approvals()->create([
-                'state' => ApprovalState::PENDING,
-                'created_by' => Auth::id(),
-            ]);
+            // menjalankan proses approval
+            if ($latestSpm->status === ProposalStatus::APPROVAL) {
+                $this->spm->phases()->create([
+                    'role_id' => Role::where('name', RoleList::TJSL_STAFF)->value('id'),
+                    'status' => PhaseStatus::PENDING,
+                ]);
+                $this->spm->approvals()->create([
+                    'state' => ApprovalState::PENDING,
+                    'created_by' => Auth::id(),
+                ]);
 
-            if ($attributes['beneficiary_document_ids']) {
+                if ($latestSpm->status === ProposalStatus::APPROVAL) {
+                    $this->createSpmPhase($latestSpmId);
+                    event(new ApprovalEvent(
+                        $this->spm,
+                        RoleList::TJSL_COORDINATOR,
+                        TriggerModuleName::APPROVAL
+                    ));
+                }
+            }
+
+            if (isset($attributes['beneficiary_document_ids']) && count($attributes['beneficiary_document_ids']) > 0) {
                 $this->storeDocumentIds($latestSpmId, $attributes['beneficiary_document_ids']);
-            }
-
-            if ($attributes['status'] == ProposalStatus::APPROVAL) {
-                $this->createSpmPhase($latestSpmId);
-                event(new ApprovalEvent(
-                    $this->spm,
-                    RoleList::TJSL_COORDINATOR,
-                    TriggerModuleName::APPROVAL
-                ));
             }
         });
     }
@@ -107,47 +136,47 @@ class SpmService extends BaseService
     {
         DB::transaction(function () use ($spm, $attributes, $attrAttchment, $status) {
             $oldSpm = $spm->replicate();
-            $spm->fill($attributes)->updateOrFail();
+            if ($status === ProposalStatus::DONE) {
+                $spm->update(collect($attributes)->except('status', 'proposal_id')->toArray());
+            } else {
+                $spm->update($attributes);
+            }
 
-            if ($oldSpm->proposal_id != $attributes['proposal_id']) {
-                if ($oldSpm->proposal->type == ProposalType::TJSL) {
-                    updateProposalSelectability(
-                        ['is_proposal_selectable' => true],
-                        Bast::class,
-                        $oldSpm->proposal_id,
-                    );
-                } else {
-                    updateProposalSelectability(
-                        ['is_proposal_selectable' => true],
-                        Fpkk::class,
-                        $oldSpm->proposal_id,
-                    );
-                }
+            // jika ada perubahan proposal_id
+            if(isset($attributes['proposal_id']) && !empty($attributes['proposal_id'])) {
+                // jika proposal_id sebelumnya tidak sama dengan proposal_id yang baru
+                if ($oldSpm->proposal_id != $attributes['proposal_id']) {
+                    // jika proposal_id sebelumnya tidak kosong, maka update proposal_id sebelumnya menjadi selectable
+                    if($oldSpm->proposal) {
+                        $this->conditionalUpdateToAssignedProposal(
+                            $oldSpm->proposal->type == ProposalType::TJSL, $oldSpm->proposal_id,
+                            ['is_proposal_selectable' => true],
+                            ['is_proposal_selectable' => true],
+                        );
+                    }
 
-                $proposal = Proposal::where('id', $attributes['proposal_id'])->first();
-                if ($proposal->type == ProposalType::TJSL) {
-                    updateProposalSelectability(
-                        ['is_proposal_selectable' => false],
-                        Bast::class,
-                        $proposal->id,
-                    );
-                } else {
-                    updateProposalSelectability(
-                        ['is_proposal_selectable' => false],
-                        Fpkk::class,
-                        $proposal->id,
-                    );
+                    // jika proposal_id yang baru tidak kosong, maka update proposal_id yang baru menjadi tidak selectable
+                    if ($proposal = Proposal::find($attributes['proposal_id'])) {
+                        $this->conditionalUpdateToAssignedProposal(
+                            $proposal->type == ProposalType::TJSL, $proposal->id,
+                            ['is_proposal_selectable' => false],
+                            ['is_proposal_selectable' => false],
+                        );
+                    }
                 }
             }
 
-            if (count($attrAttchment) > 0) {
+            // jika ada perubahan upload_file
+            if(!empty($attrAttchment['upload_file'])) {
                 $spm->attachments()->create($attrAttchment);
             }
 
+            // jika ada perubahan beneficiary_document_ids
             if (!empty($attributes['beneficiary_document_ids'])) {
                 $this->updateDocumentIds($spm, $attributes['beneficiary_document_ids']);
             }
 
+            // jika ada perubahan status
             if ($status == ProposalStatus::APPROVAL) {
                 if ($oldSpm->status == ProposalStatus::DRAFT) {
                     $spm->update([
@@ -170,6 +199,29 @@ class SpmService extends BaseService
                 }
             }
         });
+    }
+
+    /**
+     * Create new data with attachment
+     *
+     * @param array $attributes
+     * @param array $attrAttchment
+     * @param int|null $id
+     * @return void
+     * @throws \Throwable
+     */
+    public function createOrUpdateWithAttachment(array $attributes, array $attrAttchment, ?int $id = null): Spm
+    {
+        if(!empty($id)) {
+            $spm = $this->findById($id);
+            $this->updateWithAttachment($spm, $attributes, $attrAttchment, $attributes['status']);
+
+            return $this->findById($id);
+        }
+
+        $this->createWithAttachment($attributes, $attrAttchment);
+
+        return $this->findById($this->spm->latest()->value('id'));
     }
 
     /**
@@ -405,7 +457,7 @@ class SpmService extends BaseService
      * Fungsi ini mencari spm tipe berapa
      *
      * @param float $budget
-     * @param return int
+     * @return int
      * @throws \Throwable
      */
     public function determineSpmType(float $budget): int

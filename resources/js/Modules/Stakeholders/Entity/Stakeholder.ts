@@ -1,4 +1,3 @@
-import { SelectOption } from "@/Components/Form/Inputs/SelectInput";
 import { IPaginateResponse } from "@/Modules/Common";
 import { TUserInfo } from "@/Modules/User";
 
@@ -12,7 +11,6 @@ export type TDataStakeholder = {
     email2?: string;
     email3?: string;
     email4?: string;
-    title: string;
     institution?: string;
     directorate?: string;
     address: string;
@@ -38,7 +36,6 @@ export type TDataStakeholder = {
 export type TFormStakeholder = Pick<
     TDataStakeholder,
     | "proposer"
-    | "title"
     | "department"
     | "scr"
     | "institution"
@@ -94,5 +91,4 @@ type ErrorResponse = {
 
 export type TPropsFormStakeholder = {
     error: ErrorResponse | null;
-    titles: SelectOption[];
 };

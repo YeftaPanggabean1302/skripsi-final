@@ -1,18 +1,22 @@
+/* eslint-disable @typescript-eslint/naming-convention */
 import PKSCard from "@/Components/Detail/PKS/PKSCard";
 import PKSHeader from "@/Components/Detail/PKS/PKSHeader";
-import { Route } from "@/Enums/Route";
+import { EndpointRoute, Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
-import { TDataPKS, TPKSDocument } from "@/Modules/PKS";
-import { PlusOutlined } from "@ant-design/icons";
-import { Link } from "@inertiajs/inertia-react";
+import { PKSStatus, TDataPKS, TPKSDocument } from "@/Modules/PKS";
+import { ExclamationCircleFilled, PlusOutlined } from "@ant-design/icons";
+import { InertiaLink, Link } from "@inertiajs/inertia-react";
 import {
     Button,
     Col,
+    Divider,
+    Modal,
     Row,
     Space,
     Table,
     TableColumnsType,
     Typography,
+    notification,
 } from "antd";
 import React from "react";
 import {
@@ -31,6 +35,9 @@ import LoghistoryFile from "@/Components/List/LogHistoryFile";
 import LogReminderList from "@/Components/List/LogReminder";
 import BorderedContainer from "@/Components/Container/BorderedContainer";
 import { TLegalReviewAttachment } from "@/Modules/LegalReview";
+import { Inertia } from "@inertiajs/inertia";
+import { checkPermission } from "@/Utils/utils";
+import { Permission } from "@/Enums/Permission";
 
 interface IPaginateFilesResponse {
     meta: IPaginationMeta;
@@ -60,6 +67,26 @@ const DetailPage = (props: TPropsPKS): JSX.Element => {
     const roleId = props.user.info.role.id;
     const roleName = props.user.info.role.name;
     const rolePhaseId = data.phases?.role_id;
+
+    const handlePermissionEditDraft = () => {
+        if (
+            checkPermission(permissions, Permission.editPks) &&
+            data.status === PKSStatus.DraftPKS
+        ) {
+            return true;
+        }
+        return false;
+    };
+
+    const handlePermissionEditDone = () => {
+        if (
+            checkPermission(permissions, Permission.editPksSetelahPksSelesai) &&
+            data.status === PKSStatus.UploadVerbalSheetPKS
+        ) {
+            return true;
+        }
+        return false;
+    };
 
     const beneficiaryColumns: TableColumnsType<TPKSDocument> = React.useMemo(
         () => [
@@ -93,9 +120,90 @@ const DetailPage = (props: TPropsPKS): JSX.Element => {
                     </Typography.Link>
                 ),
             },
+            {
+                title: "Aksi",
+                dataIndex: "",
+                key: "x",
+                render: (_, record, i) => (
+                    <Space key={i} split={<Divider type="vertical" />}>
+                        {handlePermissionEditDraft() && (
+                            <InertiaLink
+                                href={`${Route.PKS}/beneficiaries/${data.beneficiary_id}/edit-document/${record.support_document_id}?pks_id=${data.id}&beneficiary_document_id=${record.beneficiary_documents_id}`}
+                            >
+                                <Typography.Text
+                                    style={{
+                                        color: "var(--blue-primary-5)",
+                                    }}
+                                >
+                                    Edit
+                                </Typography.Text>
+                            </InertiaLink>
+                        )}
+                        {handlePermissionEditDone() && (
+                            <InertiaLink
+                                href={`${Route.PKS}/beneficiaries/${data.beneficiary_id}/edit-document/${record.support_document_id}?pks_id=${data.id}&beneficiary_document_id=${record.beneficiary_documents_id}`}
+                            >
+                                <Typography.Text
+                                    style={{
+                                        color: "var(--blue-primary-5)",
+                                    }}
+                                >
+                                    Edit
+                                </Typography.Text>
+                            </InertiaLink>
+                        )}
+
+                        <Button
+                            type="link"
+                            style={{
+                                height: 0,
+                                padding: 0,
+                                fontSize: "12px",
+                                outline: "none",
+                                border: "none",
+                            }}
+                            onClick={(e) =>
+                                handleDeleteDocumentInRowTable(e, record)
+                            }
+                        >
+                            <Typography.Text type="danger">
+                                Hapus
+                            </Typography.Text>
+                        </Button>
+                    </Space>
+                ),
+            },
         ],
         [],
     );
+
+    const handleDeleteDocumentInRowTable = (
+        e: React.MouseEvent<HTMLElement>,
+        record: TPKSDocument,
+    ) => {
+        e.preventDefault();
+        Modal.confirm({
+            title: "Anda yakin ingin menghapus dokumen ini?",
+            icon: <ExclamationCircleFilled />,
+            okText: "Ya",
+            okType: "primary",
+            cancelText: "Tidak",
+            centered: true,
+            onOk() {
+                Inertia.delete(
+                    `${EndpointRoute.CreateBeneficiaryDocument}/${props.data.beneficiary_id}/detach_document/${record.support_document_id}?pks_id=${props.data.id}&beneficiary_document_id=${record.beneficiary_documents_id}`,
+                    {
+                        onError: (err) => {
+                            notification["error"]({
+                                message: "Error",
+                                description: err.message,
+                            });
+                        },
+                    },
+                );
+            },
+        });
+    };
 
     const legalReviewAttachmentColumns: TableColumnsType<TLegalReviewAttachment> =
         React.useMemo(
@@ -142,7 +250,7 @@ const DetailPage = (props: TPropsPKS): JSX.Element => {
                         href: Route.Dashboard,
                     },
                     {
-                        label: "Daftar PKS",
+                        label: "Daftar Perjanjan Kerjasama (PKS)",
                         href: Route.PKS,
                     },
                     {
@@ -189,7 +297,7 @@ const DetailPage = (props: TPropsPKS): JSX.Element => {
                                         disabled={!data.beneficiary_id}
                                     >
                                         <Link
-                                            href={`${Route.Beneficiary}/${data.beneficiary_id}/add_document`}
+                                            href={`${Route.PKS}/beneficiaries/${data.beneficiary_id}/add-document?pks_id=${data.id}`}
                                         >
                                             <PlusOutlined className="data-table-menu__add-button__icon" />
                                             Tambah Dokumen
@@ -212,6 +320,7 @@ const DetailPage = (props: TPropsPKS): JSX.Element => {
                                 bodyStyle={{
                                     padding: "0",
                                 }}
+                                style={{ display: "none" }}
                                 title="Daftar Dokumen Pendukung - Legal Review"
                             >
                                 <Table

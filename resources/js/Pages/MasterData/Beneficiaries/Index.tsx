@@ -52,20 +52,6 @@ const BeneficieriesPage = ({
                     </>
                 ),
             },
-            {
-                title: "PIC 2",
-                dataIndex: "pic_2",
-                key: "pic_2",
-                render: (value, record) => (
-                    <>
-                        <Typography.Text>{record.pic_name2}</Typography.Text>
-                        <br />
-                        <Typography.Text type="secondary">
-                            {record.position2}
-                        </Typography.Text>
-                    </>
-                ),
-            },
         ],
         [],
     );

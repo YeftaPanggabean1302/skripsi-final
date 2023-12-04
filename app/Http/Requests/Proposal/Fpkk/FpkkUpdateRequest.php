@@ -25,7 +25,7 @@ class FpkkUpdateRequest extends FormRequest
     {
         return [
             'fpkk_number' => ['required', 'string'],
-            'allocated_budget' => ['required', 'numeric'],
+            'allocated_budget' => ['required_if:status,=,Draft', 'numeric'],
             'implementation_start_date' => ['required', 'date'],
             'implementation_end_date' => ['required', 'date'],
             'activity_name' => ['required', 'string'],

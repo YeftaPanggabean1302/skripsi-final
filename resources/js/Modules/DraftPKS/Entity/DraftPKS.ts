@@ -66,6 +66,7 @@ export type TCreateDraftPKS = {
 
 export type DraftPKSProposal = {
     beneficiary_documents_id: number;
+    support_document_id: number;
     support_documents_name: string;
     attachment: {
         upload_file: string;
@@ -77,10 +78,14 @@ export type TDraftPKSDocument = {
     key: number;
     id: number;
     name: string;
+    support_documents_name: string;
     attachment: {
         upload_file: string;
+        upload_file_url: string;
     };
     status: string;
+    beneficiary_documents_id: number;
+    support_document_id: number;
 };
 export enum DraftPKSStatus {
     DRAFT = "Draft",

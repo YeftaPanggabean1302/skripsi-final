@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Transaction\LegalReview;
 
 use App\Domain\Transaction\Enums\LegalReviewStatus;
+use App\Domain\Transaction\Models\LegalReview;
 use Illuminate\Foundation\Http\FormRequest;
 
 class FormUpdateRequest extends FormRequest
@@ -24,6 +25,15 @@ class FormUpdateRequest extends FormRequest
      */
     public function rules(): array
     {
+        $legalReview = LegalReview::find($this->id);
+        if ($legalReview->status === LegalReviewStatus::PROCESS_UPDATE_PKS) {
+            return [
+                'legal_review_number' => ['required', 'unique:legal_reviews,legal_review_number,' . $this->id],
+                'description' => ['required'],
+                'upload_file' => ['nullable'],
+            ];
+        }
+
         return [
             'legal_review_number' => ['required', 'unique:legal_reviews,legal_review_number,' . $this->id],
             'legal_review_submission_id' => ['required'],

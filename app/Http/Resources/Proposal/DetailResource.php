@@ -2,20 +2,21 @@
 
 namespace App\Http\Resources\Proposal;
 
-use App\Domain\ActivityLog\Traits\HasActivities;
-use App\Domain\Approval\Enums\ApprovalState;
-use App\Domain\Proposal\Enums\ProposalPhaseType;
-use App\Domain\Proposal\Enums\ProposalStatus;
-use App\Domain\Proposal\Enums\ProposalType;
-use App\Domain\Proposal\Models\Assessment;
+use Illuminate\Support\Str;
 use App\Domain\Proposal\Models\Fsa;
 use App\Domain\Proposal\Models\Survey;
-use App\Http\Resources\Common\Attachment\AttachmentResource;
-use App\Http\Resources\Notification\ReminderLog\ReminderLogArrayResource;
+use Spatie\Activitylog\Models\Activity;
+use App\Domain\Proposal\Models\Assessment;
+use App\Domain\Proposal\Enums\ProposalType;
 use Illuminate\Contracts\Support\Arrayable;
+use App\Domain\Approval\Enums\ApprovalState;
+use App\Domain\Proposal\Enums\ProposalStatus;
+use App\Domain\ActivityLog\Traits\HasActivities;
+use App\Domain\Proposal\Enums\ProposalPhaseType;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Collection as SupportCollection;
-use Spatie\Activitylog\Models\Activity;
+use App\Http\Resources\Common\Attachment\AttachmentResource;
+use App\Http\Resources\Notification\ReminderLog\ReminderLogArrayResource;
 
 /**
  * @method Survey survey()
@@ -52,7 +53,7 @@ class DetailResource extends JsonResource
             'beneficiary_address' => $this->beneficiary?->address ?? '-',
             'number_of_beneficiary' => $this->number_of_beneficiary,
             'sector_name' => $this->sector?->name ?? '-',
-            'location_province' => $this->location->province,
+            'location_province' => $this->location?->province,
             'status' => $this->is_draft ? 'Draft' : 'Proses ' . $this->phase,
             'phase' => $this->phase,
             'type' => $this->type,
@@ -77,7 +78,35 @@ class DetailResource extends JsonResource
             'assessment_feedback' => $this->getAssessmentFeedback(),
             'attachments' => AttachmentResource::collection($this->allAttachments()),
             'reminder_logs' => ReminderLogArrayResource::collection($this->reminderLogs()),
+            'stage_options' => $this->getStageOptions(),
         ];
+    }
+
+    /**
+     * Define stage options for proposal is done status
+     *
+     * @return array
+     */
+    private function getStageOptions(): array
+    {
+        $fsa = $this->fsa()->first();
+        $survey = $this->survey()->first();
+        $assessment = $this->assessment()->first();
+
+        return collect([
+            ...[$fsa ? [
+                'label' => ProposalPhaseType::FSA,
+                'value' => route('proposals.fsa.edit', ['proposal_id' => $this->id, 'id' => $fsa->id]),
+            ] : []],
+            ...[$survey ? [
+                'label' => Str::title(ProposalPhaseType::SURVEY),
+                'value' => route('proposals.survey.edit', ['proposal_id' => $this->id, 'id' => $survey->id]),
+            ] : []],
+            ...[$assessment ? [
+                'label' => Str::title(ProposalPhaseType::ASSESSMENT),
+                'value' => route('proposals.assessment.edit', ['proposal_id' => $this->id, 'id' => $assessment->id]),
+            ] : []]
+        ])->filter()->values()->toArray();
     }
 
     /**

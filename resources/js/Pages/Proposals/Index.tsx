@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import React from "react";
 import { TableColumnsType, Tag } from "antd";
 import { Inertia } from "@inertiajs/inertia";
 import { Main } from "@/Layouts/Main";
@@ -11,7 +11,6 @@ import {
     TableColumn,
     EProposalPhaseType,
     EProposalStatus,
-    filterStatusOptions,
     filterPhaseOptions,
 } from "@/Modules/Proposals";
 import { Route } from "@/Enums/Route";
@@ -34,39 +33,44 @@ const IndexPage = (props: TPropsProposals): JSX.Element => {
         Permission.tambahProposal,
     );
 
-    const getStatus = (record: TDataProposal): EProposalStatus => {
-        let status = undefined;
-        if (record.phase === EProposalPhaseType.FSA) status = record.status_fsa;
-        if (record.phase === EProposalPhaseType.SURVEY)
-            status = record.status_survey;
-        if (record.phase === EProposalPhaseType.ASSESSMENT)
-            status = record.status_assessment;
-        if (record.phase === EProposalPhaseType.DONE)
-            status = EProposalStatus.Done;
-        if (status === null && !record.is_draft) status = "Proses";
-        if (status === null && record.is_draft) status = "Draft";
-        return status;
+    const getStatus = (record: TDataProposal): string => {
+        if (record.is_draft) {
+            return "Draft";
+        }
+
+        switch (record.phase) {
+            case EProposalPhaseType.FSA:
+                return record.status_fsa ?? "Proses";
+
+            case EProposalPhaseType.SURVEY:
+                return record.status_survey ?? "Proses";
+
+            case EProposalPhaseType.ASSESSMENT:
+                return record.status_assessment ?? "Proses";
+
+            case EProposalPhaseType.DONE:
+                return EProposalStatus.Done;
+
+            default:
+                return "Draft";
+        }
     };
 
     const getPhase = (record: TDataProposal) => {
-        const phase =
-            record.phase === EProposalPhaseType.FSA
-                ? record.phase
-                : toCapitalCase(record.phase);
-
-        if (record.phase === EProposalPhaseType.DONE) return "";
-        return !record.is_draft ? phase : "";
-    };
-
-    const proposalStatusOptions = useMemo(() => {
-        if (!filters.phase) return [];
-        if (filters.phase !== "ASSESSMENT") {
-            return filterStatusOptions.filter(
-                (status) => status.value !== "Masukan",
-            );
+        if (record.is_draft) {
+            return "Proposal";
         }
-        return filterStatusOptions;
-    }, [filters.phase]);
+
+        if (record.phase) {
+            if (record.phase === EProposalPhaseType.FSA) {
+                return record.phase;
+            } else if (record.phase === EProposalPhaseType.DONE) {
+                return "";
+            } else {
+                return !record.is_draft ? toCapitalCase(record.phase) : "";
+            }
+        }
+    };
 
     useDidUpdateEffect(() => {
         Inertia.visit(window.location.pathname, {
@@ -81,13 +85,6 @@ const IndexPage = (props: TPropsProposals): JSX.Element => {
         return setQueryParams({
             page: "1",
             search: text,
-        });
-    };
-
-    const handleStatusFilter = (text: string) => {
-        return setQueryParams({
-            page: "1",
-            status: text,
         });
     };
 
@@ -138,7 +135,6 @@ const IndexPage = (props: TPropsProposals): JSX.Element => {
                         handleSearch,
                     }}
                     actions={{
-                        filterText: "Status",
                         ...(isHasPermissionCreate
                             ? {
                                   createDataLink: Route.CreateProposal,
@@ -156,15 +152,6 @@ const IndexPage = (props: TPropsProposals): JSX.Element => {
                                 value={filters.phase}
                                 onChange={handlePhaseFilter}
                                 options={filterPhaseOptions}
-                            />
-
-                            <SelectFilter
-                                filterText="Status"
-                                disabled={!filters.phase}
-                                value={filters.status}
-                                allowClear={true}
-                                onChange={handleStatusFilter}
-                                options={proposalStatusOptions}
                             />
                         </>
                     }

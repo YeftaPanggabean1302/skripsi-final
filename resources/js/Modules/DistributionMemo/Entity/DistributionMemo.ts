@@ -48,6 +48,7 @@ export type TProposalMemo = {
     total_budget: string;
     proposer: string;
     location_province: string;
+    beneficiary_company_name: string;
 };
 
 type ErrorResponse = {
@@ -64,12 +65,12 @@ export type TDistributionMemoCreateProps = {
 
 export type TDistributionMemoUpdateProps = {
     proposalMemo: IPaginateResponse<TProposalMemo>;
+    proposalMemoExists?: IPaginateResponse<TProposalMemo>;
     choosenProposal: string[];
     memo: {
         data: TDataMemo;
     };
-    // TODO change data type
-    error: any;
+    templateForm?: string;
 };
 
 export type TProposalRecap = {

@@ -7,8 +7,8 @@ export type TDataBeneficiaryDocument = CommonType & {
 };
 
 export type TFormBeneficiaryDocument = {
-    support_document_id: number;
-    module: string;
+    support_document: string;
+    // module: string;
     attachment: string;
 };
 

@@ -3,6 +3,7 @@ export const filterPhaseOptions = [
     { label: "Survey", value: "SURVEY" },
     { label: "Assessment", value: "ASSESSMENT" },
     { label: "Done", value: "DONE" },
+    { label: "Ditolak", value: "DITOLAK" },
 ];
 
 export const filterStatusOptions = [

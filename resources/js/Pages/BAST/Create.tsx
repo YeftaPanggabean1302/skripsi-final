@@ -1,6 +1,5 @@
 import MainContent from "@/Components/Container/MainContent";
 import ZenContainer from "@/Components/Container/ZenContainer";
-import Container from "@/Components/Form/Components/Container";
 import UploadTemplateInput from "@/Components/Form/Inputs/UploadTemplateInput";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
@@ -9,9 +8,11 @@ import { docFileType, useLoading } from "@/Modules/Common";
 import { setServerError, useServerError } from "@/Utils/error";
 import { createYupSync } from "@/Utils/utils";
 import { Inertia } from "@inertiajs/inertia";
-import { Button, Form, Input, Row, Select, Space } from "antd";
+import { Button, Form, Input, Row, Select, Space, notification } from "antd";
+import Axios from "axios";
 import React from "react";
 import * as yup from "yup";
+import { debounce } from "../../Utils/debounce";
 
 const schema: yup.SchemaOf<TFormBast> = yup.object().shape({
     bast_number: yup.string().required("Field No wajib diisi"),
@@ -55,20 +56,43 @@ const Create = (props) => {
         );
     });
 
-    const handleDraft = async () => {
-        await form.validateFields();
+    const handleDraft = debounce(async (isAutosave = false) => {
+        if (!isAutosave) {
+            await form.validateFields();
 
-        setIsLoading(true);
-        const data = form.getFieldsValue();
-        data.attachment = data.upload_file;
-        data.status = EBastStatus.Draft;
+            setIsLoading(true);
+            const data = form.getFieldsValue();
+            data.attachment = data.upload_file;
+            data.status = EBastStatus.Draft;
 
-        Inertia.post(EndpointRoute.CreateBAST, data, {
-            onFinish: () => {
-                setIsLoading(false);
-            },
-        });
-    };
+            Inertia.post(EndpointRoute.CreateBAST, data, {
+                onFinish: () => {
+                    setIsLoading(false);
+                },
+            });
+        } else {
+            setIsLoading(true);
+
+            const data = form.getFieldsValue();
+            data.attachment = data.upload_file;
+            data.status = EBastStatus.Draft;
+
+            await Axios.post(EndpointRoute.CreateBAST, data)
+                .then((res) => {
+                    setIsLoading(false);
+                    Inertia.replace(
+                        `${Route.CreateBASTAutosave}/${res.data.data.id}`,
+                    );
+                })
+                .catch((err) => {
+                    setIsLoading(false);
+                    notification["error"]({
+                        message: "Error",
+                        description: err.message,
+                    });
+                });
+        }
+    }, 500);
 
     const proposalOptions = React.useMemo(() => {
         return props?.proposals?.map((proposal) => ({
@@ -109,7 +133,10 @@ const Create = (props) => {
                                 label="No"
                                 rules={[yupSync("bast_number")]}
                             >
-                                <Input placeholder="Nomor, Contoh: 12/SMI/TJSL/2022" />
+                                <Input
+                                    placeholder="Nomor, Contoh: 12/SMI/TJSL/2022"
+                                    onBlur={() => handleDraft(true)}
+                                />
                             </Form.Item>
                             <Form.Item
                                 name="proposal_id"
@@ -120,6 +147,7 @@ const Create = (props) => {
                                     options={proposalOptions}
                                     optionFilterProp="children"
                                     placeholder="Nomor / Judul Proposal"
+                                    onSelect={() => handleDraft(true)}
                                 />
                             </Form.Item>
                             <Form.Item
@@ -153,6 +181,7 @@ const Create = (props) => {
                                     prefix="attachment"
                                     accept={docFileType}
                                     templateUrl={props.download_bast_template}
+                                    onChange={() => handleDraft(true)}
                                 />
                             </Form.Item>
 
@@ -161,7 +190,7 @@ const Create = (props) => {
                                     <Button
                                         type="ghost"
                                         loading={isLoading}
-                                        onClick={handleDraft}
+                                        onClick={() => handleDraft(false)}
                                     >
                                         Draft
                                     </Button>

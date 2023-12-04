@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/naming-convention */
 import { Inertia } from "@inertiajs/inertia";
 import {
     Button,
@@ -15,16 +16,11 @@ import React, { useState } from "react";
 import * as yup from "yup";
 
 import { Main } from "@/Layouts/Main";
-
-import BoxContainer from "@/Components/Container/BoxContainer";
-import Container from "@/Components/Container/Container";
 import SelectTable from "@/Components/Form/Inputs/SelectTable";
 import UploadTemplateInput from "@/Components/Form/Inputs/UploadTemplateInput";
-import HeaderTitle from "@/Components/Text/HeaderTitle";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { docFileType, IPaginateResponse, useLoading } from "@/Modules/Common";
 import {
-    DraftPKSProposal,
     TCreateDraftPKS,
     TDataDetailDraftPKS,
     TDraftPKSDocument,
@@ -39,6 +35,7 @@ import { PKSStatus } from "@/Modules/PKS";
 import MainContent from "@/Components/Container/MainContent";
 import GhostContainer from "@/Components/Container/GhostContainer";
 import BorderedContainer from "@/Components/Container/BorderedContainer";
+import ActionBeneficiaryDocument from "@/Components/DataTable/ActionBeneficiaryDocument";
 
 const schema: yup.SchemaOf<TCreateDraftPKS> = yup.object().shape({
     pks_status: yup.string(),
@@ -56,21 +53,21 @@ const schema: yup.SchemaOf<TCreateDraftPKS> = yup.object().shape({
 
 const yupSync = createYupSync(schema);
 
-interface IEditPKS {
+interface TEditPKS {
     data: TDataDetailDraftPKS;
-    list_beneficiary_documents: IPaginateResponse<DraftPKSProposal>;
+    list_beneficiary_documents: IPaginateResponse<TDraftPKSDocument>;
     beneficiary_company_name?: string;
     download_template_pks?: string;
 }
 
-const EditPKS = (props: IEditPKS): JSX.Element => {
+const EditPKS = (props: TEditPKS): JSX.Element => {
     const { isLoading, setIsLoading } = useLoading();
     const queryParams = new URLSearchParams(window.location.search);
 
     const isFeedback = props.data.status === PKSStatus.FeedbackPKS;
     const isDraft = props.data.status === PKSStatus.DraftPKS;
     const isProcess = props.data.status === PKSStatus.ProcessUpdatePKS;
-    const isStrictEdit = !isFeedback && !isDraft && !isProcess;
+    const isProcessEdit = (!isFeedback && !isDraft) || isProcess;
 
     const [form] = Form.useForm();
     const [proposals, setProposals] = useState([
@@ -105,11 +102,11 @@ const EditPKS = (props: IEditPKS): JSX.Element => {
         () => [
             {
                 title: "Dokumen Pendukung",
-                dataIndex: "name",
-                key: "name",
+                dataIndex: "support_documents_name",
+                key: "support_documents_name",
                 render: (value, record) => (
                     <Typography.Text type="secondary" underline>
-                        {record.name}
+                        {record.support_documents_name}
                     </Typography.Text>
                 ),
             },
@@ -118,14 +115,31 @@ const EditPKS = (props: IEditPKS): JSX.Element => {
                 dataIndex: "attachment",
                 key: "attachment",
                 render: (value, record) => (
-                    <Typography.Text
+                    <Typography.Link
                         italic
                         style={{
                             color: "#007AA9",
                         }}
+                        href={record.attachment.upload_file_url}
+                        target="_blank"
                     >
-                        {record.attachment}
-                    </Typography.Text>
+                        {record.attachment.upload_file}
+                    </Typography.Link>
+                ),
+            },
+            {
+                title: "Aksi",
+                dataIndex: "",
+                key: "x",
+                render: (_, record, i) => (
+                    <ActionBeneficiaryDocument
+                        record={record}
+                        key={i}
+                        beneficiaryId={props.data.beneficiary_id}
+                        module="pks_id"
+                        moduleId={props.data.id}
+                        moduleRoute={Route.PKS}
+                    />
                 ),
             },
         ],
@@ -200,6 +214,14 @@ const EditPKS = (props: IEditPKS): JSX.Element => {
                         href: Route.Dashboard,
                     },
                     {
+                        label: "Daftar Perjanjan Kerjasama (PKS)",
+                        href: Route.PKS,
+                    },
+                    {
+                        label: "Detail PKS",
+                        href: `${Route.PKS}/${props.data?.id}`,
+                    },
+                    {
                         label: `${isFeedback ? "Revisi PKS" : "Edit PKS"}`,
                         href: null,
                     },
@@ -231,7 +253,7 @@ const EditPKS = (props: IEditPKS): JSX.Element => {
                         }`}
                         extra={
                             <Space direction="horizontal">
-                                {!isStrictEdit && (
+                                {!isProcessEdit && (
                                     <Button
                                         loading={isLoading}
                                         onClick={handleDraft}
@@ -257,7 +279,11 @@ const EditPKS = (props: IEditPKS): JSX.Element => {
                             size="large"
                             style={{ display: "flex", width: "100%" }}
                         >
-                            <BorderedContainer type="inner" title="Detail PKS">
+                            <BorderedContainer
+                                type="inner"
+                                title="Detail PKS"
+                                headStyle={{ display: "none" }}
+                            >
                                 <Row gutter={30}>
                                     <Col span={24} md={{ span: 12 }}>
                                         <Form.Item name="pks_status" hidden>
@@ -272,7 +298,7 @@ const EditPKS = (props: IEditPKS): JSX.Element => {
                                         </Form.Item>
                                         <Form.Item
                                             name="proposal_id"
-                                            label="Nomor/Judul Proposal"
+                                            label="Nomor - Judul Proposal"
                                             rules={[yupSync("proposal_id")]}
                                         >
                                             <Select
@@ -282,7 +308,7 @@ const EditPKS = (props: IEditPKS): JSX.Element => {
                                                 onSearch={handleSearchProposal}
                                                 onSelect={handleSelectProposal}
                                                 options={proposals}
-                                                disabled={isStrictEdit}
+                                                disabled={isProcessEdit}
                                             />
                                         </Form.Item>
                                         <Form.Item label="Penerima Bantuan">
@@ -302,50 +328,132 @@ const EditPKS = (props: IEditPKS): JSX.Element => {
                                             label="Tentang"
                                             rules={[yupSync("description")]}
                                         >
-                                            <Input.TextArea
-                                                disabled={isStrictEdit}
-                                            />
+                                            <Input.TextArea />
                                         </Form.Item>
                                         <Form.Item
                                             name="upload_file"
-                                            label="Lampiran PKS"
+                                            label={`${
+                                                props.data.status ===
+                                                PKSStatus.ApprovedPKS
+                                                    ? "Final "
+                                                    : ""
+                                            }Lampiran PKS`}
                                             rules={[yupSync("upload_file")]}
                                         >
                                             <UploadTemplateInput
-                                                accept={docFileType}
+                                                accept={
+                                                    props.data.status ===
+                                                    PKSStatus.ApprovedPKS
+                                                        ? ".pdf"
+                                                        : docFileType
+                                                }
                                                 module="pks"
-                                                prefix="attachment"
+                                                prefix={
+                                                    props.data.status ===
+                                                    PKSStatus.ApprovedPKS
+                                                        ? "final"
+                                                        : "attachment"
+                                                }
                                                 error=""
                                                 label=""
                                                 placeholder="Tambah File"
-                                                defaultFileList={[
-                                                    {
-                                                        name:
-                                                            props.data
-                                                                .attachment_sheets
-                                                                ?.length &&
-                                                            props.data
-                                                                .attachment_sheets[
-                                                                props.data
-                                                                    .attachment_sheets
-                                                                    ?.length - 1
-                                                            ]?.upload_file,
-                                                        uid:
-                                                            props.data
-                                                                .attachment_sheets
-                                                                ?.length &&
-                                                            props.data
-                                                                .attachment_sheets[
-                                                                props.data
-                                                                    .attachment_sheets
-                                                                    ?.length - 1
-                                                            ]?.upload_file,
-                                                    },
-                                                ]}
+                                                {...(props.data.status ===
+                                                PKSStatus.ApprovedPKS
+                                                    ? {
+                                                          defaultFileList: [
+                                                              {
+                                                                  uid: props.data.id.toFixed(),
+                                                                  name:
+                                                                      props.data
+                                                                          .attachment_finals
+                                                                          ?.length &&
+                                                                      props.data
+                                                                          .attachment_finals[
+                                                                          props
+                                                                              .data
+                                                                              .attachment_finals
+                                                                              ?.length -
+                                                                              1
+                                                                      ]
+                                                                          ?.upload_file,
+                                                                  preview:
+                                                                      props.data
+                                                                          .attachment_finals
+                                                                          ?.length &&
+                                                                      props.data
+                                                                          .attachment_finals[
+                                                                          props
+                                                                              .data
+                                                                              .attachment_finals
+                                                                              ?.length -
+                                                                              1
+                                                                      ]
+                                                                          ?.upload_file_url,
+                                                                  url:
+                                                                      props.data
+                                                                          .attachment_finals
+                                                                          ?.length &&
+                                                                      props.data
+                                                                          .attachment_finals[
+                                                                          props
+                                                                              .data
+                                                                              .attachment_finals
+                                                                              ?.length -
+                                                                              1
+                                                                      ]
+                                                                          ?.upload_file_url,
+                                                              },
+                                                          ],
+                                                      }
+                                                    : {
+                                                          defaultFileList: [
+                                                              {
+                                                                  uid: props.data.id.toFixed(),
+                                                                  name:
+                                                                      props.data
+                                                                          .attachment_sheets
+                                                                          ?.length &&
+                                                                      props.data
+                                                                          .attachment_sheets[
+                                                                          props
+                                                                              .data
+                                                                              .attachment_sheets
+                                                                              ?.length -
+                                                                              1
+                                                                      ]
+                                                                          ?.upload_file,
+                                                                  preview:
+                                                                      props.data
+                                                                          .attachment_sheets
+                                                                          ?.length &&
+                                                                      props.data
+                                                                          .attachment_sheets[
+                                                                          props
+                                                                              .data
+                                                                              .attachment_sheets
+                                                                              ?.length -
+                                                                              1
+                                                                      ]
+                                                                          ?.upload_file_url,
+                                                                  url:
+                                                                      props.data
+                                                                          .attachment_sheets
+                                                                          ?.length &&
+                                                                      props.data
+                                                                          .attachment_sheets[
+                                                                          props
+                                                                              .data
+                                                                              .attachment_sheets
+                                                                              ?.length -
+                                                                              1
+                                                                      ]
+                                                                          ?.upload_file_url,
+                                                              },
+                                                          ],
+                                                      })}
                                                 templateUrl={
                                                     props.download_template_pks
                                                 }
-                                                disabled={isStrictEdit}
                                             />
                                         </Form.Item>
                                     </Col>
@@ -358,13 +466,10 @@ const EditPKS = (props: IEditPKS): JSX.Element => {
                                 extra={
                                     <Button
                                         type="primary"
-                                        disabled={
-                                            isStrictEdit ||
-                                            !props.data?.beneficiary_id
-                                        }
+                                        disabled={!props.data?.beneficiary_id}
                                     >
                                         <Link
-                                            href={`${Route.Beneficiary}/${props.data?.beneficiary_id}/add_document`}
+                                            href={`${Route.PKS}/beneficiaries/${props.data?.beneficiary_id}/add-document?pks_id=${props.data?.id}`}
                                         >
                                             <PlusOutlined className="data-table-menu__add-button__icon" />
                                             Tambah Dokumen
@@ -377,15 +482,12 @@ const EditPKS = (props: IEditPKS): JSX.Element => {
                                     rules={[yupSync("support_document_ids")]}
                                 >
                                     <SelectTable
-                                        disabled={isStrictEdit}
                                         className="card-table"
                                         columns={columns}
                                         dataSource={props.list_beneficiary_documents.items.map(
                                             (doc) => ({
                                                 key: doc.beneficiary_documents_id,
-                                                name: doc.support_documents_name,
-                                                attachment:
-                                                    doc.attachment.upload_file,
+                                                ...doc,
                                             }),
                                         )}
                                         onTableChange={handleTableChange}

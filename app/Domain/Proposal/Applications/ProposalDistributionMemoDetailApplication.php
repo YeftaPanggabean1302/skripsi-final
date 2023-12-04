@@ -2,6 +2,8 @@
 
 namespace App\Domain\Proposal\Applications;
 
+use App\Domain\Proposal\Enums\ProposalStatus;
+use App\Domain\Proposal\Enums\ProposalType;
 use App\Shareds\Paginator;
 use App\Http\Requests\DataTableRequest;
 use App\Domain\Proposal\Models\Proposal;
@@ -12,7 +14,10 @@ class ProposalDistributionMemoDetailApplication
     const ALLOW_TO_SORT_AND_SEARCH = [
     ];
 
-    public function __construct(private ProposalDistributionMemo $proposalMemo)
+    public function __construct(
+        private ProposalDistributionMemo $proposalMemo,
+        private Proposal $proposal,
+    )
     {
     }
 
@@ -31,36 +36,48 @@ class ProposalDistributionMemoDetailApplication
         $sort = getValueOrDefault($request->sort, self::ALLOW_TO_SORT_AND_SEARCH, 'id');
 
         $queryData = $this->proposalMemo
+            ->with(['proposal', 'proposal.location', 'proposal.sector', 'proposal.beneficiary'])
             ->where('distribution_memo_id', $id)
-            ->with('proposal')
-            ->with('proposal.sector')
-            ->with('proposal.location')
-
-            /**TODO: un-comment if stakeholder functionality is done
-            ->with('stakeholder')
-             */
-
             ->when($request->search, function ($query, $search) {
                 $concat = resolveConcat(self::ALLOW_TO_SORT_AND_SEARCH);
 
-                return $query->whereRaw("{$concat} like '%{$search}%'")
-                    ->orWhereHas('proposal', function ($query) use ($search) {
-                        return $query->where('title', 'like', "%{$search}%");
-                    })
-                    ->orWhereHas('proposal.location', function ($query) use ($search) {
-                        return $query->where('region', 'like', "%{$search}%");
-                    })
-                    ->orWhereHas('proposal.sector', function ($query) use ($search) {
-                        return $query->where('name', 'like', "%{$search}%");
-                    });
-                    // TODO: un-comment if stakeholder functionality is done
-                    // ->orWhereHas('stakeholder', function ($query) use ($search) {
-                    //     return $query->where('proposer', 'like', "%{$search}%");
-                    // });
-                    
+                return $query
+                    ->whereRaw("{$concat} like '%{$search}%'")
+                    ->orWhereHas('proposal', fn ($query) => $query->where('title', 'like', "%{$search}%"))
+                    ->orWhereHas('proposal.location', fn ($query) => $query->where('region', 'like', "%{$search}%"))
+                    ->orWhereHas('proposal.sector', fn ($query) => $query->where('name', 'like', "%{$search}%"))
+                    ->orWhereHas('proposal.beneficiary', fn ($query) => $query->where('company_name', 'like', "%{$search}%"));
             })
             ->orderBy($sort, $order);
 
         return Paginator::paginate($queryData, $request->page, $request->per_page);
+    }
+
+    /**
+     * Menampilkan data proposal yang ada di proposal distribution memo
+     *
+     * @param DataTableRequest $request
+     * @param integer $id
+     * @return \Illuminate\Database\Eloquent\Collection
+     */
+    public function fetchProposalExists(int $id): \Illuminate\Database\Eloquent\Collection
+    {
+        $queryData = $this->proposal
+            ->with([
+                'location',
+                'sector',
+                'assessment',
+                'beneficiary',
+                'proposalMemo' => fn ($query) => $query->where('distribution_memo_id', $id),
+            ])
+            ->where([
+                ['is_rejected', false],
+                ['type', ProposalType::TJSL],
+            ])
+            ->where(fn ($query) => $query->where('is_assigned_to_memo', true))
+            ->whereHas('assessment', fn ($query) => $query->where('status', ProposalStatus::DONE))
+            ->whereHas('proposalMemo', fn ($query) => $query->where('distribution_memo_id', $id));
+
+        return $queryData->get();
     }
 }

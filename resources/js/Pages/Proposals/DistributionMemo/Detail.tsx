@@ -1,6 +1,5 @@
 import LogCollapse from "@/Components/Collapse/LogCollapse";
 import BorderedContainer from "@/Components/Container/BorderedContainer";
-import Container from "@/Components/Container/Container";
 import MainContent from "@/Components/Container/MainContent";
 import DistributionMemoCard from "@/Components/Detail/DistributionMemo/DistributionMemoCard";
 import DistributionMemoHeader from "@/Components/Detail/DistributionMemo/DistributionMemoHeader";
@@ -46,13 +45,14 @@ const DetailPage = (props: TDataMemosProps): JSX.Element => {
         <Main title="Detail Memo Penyaluran">
             <MainContent
                 breadcrumbs={[
+                    { label: "Dashboard", href: Route.Dashboard },
                     {
                         label: "Daftar Memo penyaluran",
                         href: Route.DistributionMemo,
                     },
                     {
                         label: "Detail Memo Penyaluran",
-                        href: `${Route.DistributionMemo}/${memo?.data.id}`,
+                        href: null,
                     },
                 ]}
             >

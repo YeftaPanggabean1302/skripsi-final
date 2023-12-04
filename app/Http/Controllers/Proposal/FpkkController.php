@@ -15,6 +15,7 @@ use App\Http\Requests\DataTableRequest;
 use App\Http\Requests\MasterData\Headcount\HeadcountApprovalRequest;
 use App\Http\Requests\Proposal\Fpkk\AddHeadcountRequest;
 use App\Http\Requests\Proposal\Fpkk\FpkkApprovalRequest;
+use App\Http\Requests\Proposal\Fpkk\FpkkCreateAutosaveRequest;
 use App\Http\Requests\Proposal\Fpkk\FpkkCreateRequest;
 use App\Http\Requests\Proposal\Fpkk\FpkkFinalUploadRequest;
 use App\Http\Requests\Proposal\Fpkk\FpkkUpdateRequest;
@@ -25,6 +26,7 @@ use App\Http\Resources\Proposal\Fpkk\FpkkDetailResource;
 use App\Http\Resources\Proposal\Fpkk\FpkkEditResource;
 use App\Http\Resources\Proposal\Fpkk\FpkkIndexCollection;
 use App\Shareds\ApplicationLayer;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
 use Illuminate\Support\Facades\Auth;
@@ -252,9 +254,9 @@ class FpkkController extends Controller
      * Action create new data
      *
      * @param FpkkCreateRequest $request
-     * @return \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+     * @return RedirectResponse|Redirector
      */
-    public function store(FpkkCreateRequest $request): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+    public function store(FpkkCreateRequest $request): RedirectResponse|Redirector
     {
         $this->fpkkCrudApplication->create($request);
 
@@ -265,9 +267,9 @@ class FpkkController extends Controller
      * Action add headcount data
      *
      * @param AddHeadcountRequest $request
-     * @return \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+     * @return RedirectResponse|Redirector
      */
-    public function addHeadcount(AddHeadcountRequest $request, $id): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+    public function addHeadcount(AddHeadcountRequest $request, $id): RedirectResponse|Redirector
     {
         $id = (int) $id;
 
@@ -281,12 +283,11 @@ class FpkkController extends Controller
      *
      * @param FpkkUpdateRequest $request
      * @param int $id
-     * @return \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+     * @return RedirectResponse|Redirector
      */
-    public function update(FpkkUpdateRequest $request, $id): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+    public function update(FpkkUpdateRequest $request, $id): RedirectResponse|Redirector
     {
         $id = (int) $id;
-
         $this->fpkkCrudApplication->update($id, $request);
 
         return ApplicationLayer::responseSuccess("/fpkks/{$id}", 'Data fpkk berhasil di perbaharui');
@@ -371,5 +372,33 @@ class FpkkController extends Controller
         $this->fpkkCrudApplication->finalUpload($request, $id);
 
         return ApplicationLayer::responseSuccess("/fpkks/{$id}", "Final upload memo penyaluran berhasil");
+    }
+
+    public function createAutosavePage($id): Response
+    {
+        $data = $this->fpkkCrudApplication->find((int) $id);
+
+        abort_if(!in_array($data->status, [ProposalStatus::DRAFT, ProposalStatus::FEEDBACK]) && Auth::user()->role->name !== User::find($data->created_by)->role->name, 403);
+
+        $props = [
+            'data' => new FpkkEditResource($data),
+            'proposals' => $this->fpkkCrudApplication->getProcessedProposals($data->proposal_id),
+            'fpkkAttachmentTemplate' => $this->fpkkCrudApplication->getFileLinkTemplateForm()
+        ];
+
+        return Inertia::render('FPKK/CreateAutoSave', $props);
+    }
+
+    /**
+     * Action create autosave
+     *
+     * @param FpkkCreateAutosaveRequest $request
+     * @return JsonResponse
+     */
+    public function autosave(FpkkCreateAutosaveRequest $request): JsonResponse
+    {
+        $data = $this->fpkkCrudApplication->createOrUpdateAutosave($request);
+
+        return ApplicationLayer::responseJsonSuccess((new FpkkDetailResource($data))->toArray($request));
     }
 }

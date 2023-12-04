@@ -10,4 +10,5 @@ class ProposalPhaseType extends Enum
     const SURVEY = 'SURVEY';
     const ASSESSMENT = 'ASSESSMENT';
     const DONE = 'DONE';
+    const REJECTED = 'DITOLAK';
 }

@@ -13,6 +13,7 @@ use App\Domain\Proposal\Models\Bast;
 use App\Http\Requests\Transaction\Spm\SpmCreateRequest;
 use App\Http\Requests\Transaction\Spm\SpmUpdateRequest;
 use App\Http\Requests\Transaction\Spm\SpmApprovalRequest;
+use App\Http\Requests\Transaction\Spm\SpmCreateAutosaveRequest;
 use App\Http\Requests\Transaction\Spm\SpmFinalUploadRequest;
 
 class SpmCrudApplication
@@ -61,7 +62,31 @@ class SpmCrudApplication
             [
                 'upload_file' => $request->attachment
             ],
-            $request['status']
+        );
+    }
+
+    public function createOrUpdate(SpmCreateAutosaveRequest $request): Spm
+    {
+        $spmType = null;
+        if ($request['payment_amount'] > SpmBudgetThreshold::TWO_HUNDRED_MILLION) {
+            $spmType = $this->spmService->determineSpmType($request['payment_amount']);
+        }
+
+        return $this->spmService->createOrUpdateWithAttachment(
+            [
+                'spm_number' => $request->spm_number,
+                'spm_type' => $spmType,
+                'beneficiary_name' => $request->beneficiary_name,
+                'payment_amount' => $request->payment_amount,
+                'payment_type' => $request->payment_type,
+                'status' => $request->status,
+                'proposal_id' => $request->proposal_id,
+                'beneficiary_document_ids' => $request->beneficiary_document_ids,
+            ],
+            [
+                'upload_file' => $request->attachment
+            ],
+            $request->get('id')
         );
     }
 
@@ -152,13 +177,15 @@ class SpmCrudApplication
      * @return void
      * @throws \Throwable
      */
-    public function delete(int $id, int $proposalId): void
+    public function delete(int $id, int $proposalId = null): void
     {
-        updateProposalSelectability(
-            ['is_proposal_selectable' => true],
-            Bast::class,
-            $proposalId
-        );
+        if($proposalId) {
+            updateProposalSelectability(
+                ['is_proposal_selectable' => true],
+                Bast::class,
+                $proposalId
+            );
+        }
 
         $this->spmService->delete($id);
     }

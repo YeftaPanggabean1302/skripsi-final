@@ -22,4 +22,11 @@ class PermissionService extends BaseService
     {
         return $this->permission->whereIn('key', $keys)->get();
     }
+
+    public function getPermissionByRole(int $roleId): \Illuminate\Database\Eloquent\Collection | array
+    {
+        return $this->permission->whereHas('roles', function ($query) use ($roleId) {
+            $query->where('role_id', $roleId);
+        })->get();
+    }
 }

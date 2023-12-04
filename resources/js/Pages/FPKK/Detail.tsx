@@ -138,6 +138,13 @@ const DetailPage = (props: IPropsDetailFPKK) => {
         data.data.status === EFPKKStatus.Draft &&
         data.data.proposer_role_name === user.info.role.name;
 
+    const isHasPermissionEditDoneFPKK =
+        checkPermission(
+            user.info.role.permissions,
+            Permission.editFpkkSetelahFpkkSelesai,
+        ) &&
+        data.data.status === EFPKKStatus.Done &&
+        data.data.proposer_role_name === user.info.role.name;
     const isHasPermissionReviseFPKK =
         checkPermission(user.info.role.permissions, Permission.editFpkk) &&
         data.data.status === EFPKKStatus.Feedback &&
@@ -223,6 +230,11 @@ const DetailPage = (props: IPropsDetailFPKK) => {
                                         )}
 
                                         {isHasPermissionEditFPKK && (
+                                            <Button onClick={handleEdit}>
+                                                Edit
+                                            </Button>
+                                        )}
+                                        {isHasPermissionEditDoneFPKK && (
                                             <Button onClick={handleEdit}>
                                                 Edit
                                             </Button>
@@ -439,16 +451,16 @@ const DetailPage = (props: IPropsDetailFPKK) => {
                                             <Col span={15}>
                                                 <Typography.Link
                                                     href={
-                                                        data.data.attachment
-                                                            .upload_file_url
+                                                        data.data?.attachment
+                                                            ?.upload_file_url
                                                     }
                                                     target="_blank"
                                                     className="purple-text"
                                                     italic
                                                 >
                                                     {
-                                                        data.data.attachment
-                                                            .upload_file
+                                                        data.data?.attachment
+                                                            ?.upload_file
                                                     }
                                                 </Typography.Link>
                                             </Col>

@@ -267,3 +267,28 @@ if (!function_exists('reminderLog')) {
         ]);
     }
 }
+
+if (!function_exists('formatDate')) {
+    /**
+     * Format date
+     *
+     * @param string|null $date
+     * @param string|null $fromFormat
+     * @param string|null $toFormat
+     * @return string|null
+     */
+    function formatDate(?string $date = null, ?string $fromFormat = null, ?string $toFormat = 'Y-m-d'): ?string
+    {
+        $output_date = null;
+
+        if ($output_date) {
+            if ($fromFormat) {
+                $output_date = Carbon::createFromFormat($fromFormat, $date)->format($toFormat);
+            } else {
+                $output_date = Carbon::parse($date)->format($toFormat);
+            }
+        }
+
+        return $output_date;
+    }
+}

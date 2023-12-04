@@ -2,6 +2,7 @@
 
 namespace App\Domain\Proposal\Applications;
 
+use App\Domain\Proposal\Models\Bast;
 use App\Domain\Proposal\Models\Fpkk;
 use App\Domain\Proposal\Models\Proposal;
 use App\Domain\Proposal\Enums\ProposalType;
@@ -16,6 +17,7 @@ use App\Domain\Transaction\Models\Pks;
 use App\Http\Requests\Proposal\Bast\BastCreateRequest;
 use App\Http\Requests\Proposal\Bast\BastUpdateRequest;
 use App\Http\Requests\Proposal\Bast\BastApprovalRequest;
+use App\Http\Requests\Proposal\Bast\BastCreateAutosaveRequest;
 use App\Http\Requests\Proposal\Bast\BastFinalUploadRequest;
 
 class BastCrudApplication
@@ -27,20 +29,72 @@ class BastCrudApplication
     }
 
     /**
-     * Create new data from attributes
+     * Create data from attributes with skip approval
      *
-     * @return void
+     * @param BastCreateRequest $request
+     * @param boolean $skipApproval
+     * @return Bast
      */
-    public function create(BastCreateRequest $request): void
+    public function create(BastCreateRequest $request, bool $skipApproval = false): Bast
     {
-        $this->bastService->createWithAttachment(
-            [
-                'bast_number' => $request->bast_number,
-                'company_name' => $request->company_name,
-                'secondary_party' => $request->secondary_party,
-                'status' => $request->status,
-                'proposal_id' => $request->proposal_id,
-            ],
+        $attributes = $request->only('bast_number', 'company_name', 'secondary_party', 'status', 'proposal_id');
+        $attachments = [
+            'upload_file' => $request->attachment,
+            'rab' => $request->rab,
+            'receipt' => $request->receipt,
+            'account' => $request->accountBook,
+            'invoice' => $request->invoice,
+        ];
+
+        if ($skipApproval) {
+            return $this->bastService->createWithSkipApproval($attributes, $attachments);
+        }
+
+        return $this->bastService->createWithAttachment(
+            $attributes,
+            ['upload_file' => $request->attachment]
+        );
+    }
+
+    public function createOrUpdateAutosave(BastCreateAutosaveRequest $request, bool $skipApproval = false): Bast
+    {
+        $attributes = $request->only('bast_number', 'company_name', 'secondary_party', 'status', 'proposal_id');
+        $attachments = [
+            'upload_file' => $request->attachment,
+            'rab' => $request->rab,
+            'receipt' => $request->receipt,
+            'account' => $request->accountBook,
+            'invoice' => $request->invoice,
+        ];
+
+        $id = $request->id;
+
+        if (!empty($id)) {
+            if ($skipApproval) {
+                $this->bastService->updateWithSkipApproval(
+                    $this->find($id),
+                    $attributes,
+                    $attachments
+                );
+            } else {
+                $this->bastService->updateWithAttachment(
+                    $this->find($id),
+                    $attributes,
+                    ['upload_file' => $request->attachment],
+                    $request->status
+                );
+            }
+
+
+            return $this->find($request->id);
+        }
+
+        if ($skipApproval) {
+            return $this->bastService->createWithSkipApproval($attributes, $attachments);
+        }
+
+        return $this->bastService->createWithAttachment(
+            $attributes,
             ['upload_file' => $request->attachment]
         );
     }
@@ -63,17 +117,28 @@ class BastCrudApplication
      * @param array $attributeValues
      * @return void
      */
-    public function update(int $id, BastUpdateRequest $request): void
+    public function update(int $id, BastUpdateRequest $request, bool $skipApproval = false): void
     {
+        $attributes = $request->only('bast_number', 'company_name', 'secondary_party', 'status', 'proposal_id');
+        $attachments = [
+            'upload_file' => $request->attachment,
+            'rab' => $request->rab,
+            'receipt' => $request->receipt,
+            'account' => $request->accountBook,
+            'invoice' => $request->invoice,
+        ];
+
+        if ($skipApproval) {
+            $this->bastService->updateWithSkipApproval(
+                $this->find($id),
+                $attributes,
+                $attachments
+            );
+        }
+
         $this->bastService->updateWithAttachment(
             $this->find($id),
-            [
-                'bast_number' => $request->bast_number,
-                'company_name' => $request->company_name,
-                'secondary_party' => $request->secondary_party,
-                'status' => $request->status,
-                'proposal_id' => $request->proposal_id,
-            ],
+            $attributes,
             ['upload_file' => $request->attachment],
             $request->status
         );
@@ -146,13 +211,15 @@ class BastCrudApplication
      * @return void
      * @throws \Throwable
      */
-    public function delete(int $id, int $proposalId): void
+    public function delete(int $id, int $proposalId = null): void
     {
-        updateProposalSelectability(
-            ['is_proposal_selectable' => true],
-            Fpkk::class,
-            $proposalId
-        );
+        if($proposalId) {
+            updateProposalSelectability(
+                ['is_proposal_selectable' => true],
+                Fpkk::class,
+                $proposalId
+            );
+        }
 
         $this->bastService->delete($id);
     }
@@ -173,7 +240,7 @@ class BastCrudApplication
             ->where([
                 ['status', ProposalStatus::DONE],
                 ['is_proposal_selectable', true],
-                ['allocated_budget', '<=', FpkkBudgetThreshold::ONE_HUNDRED_MILLION]
+                ['allocated_budget', '<', FpkkBudgetThreshold::ONE_HUNDRED_MILLION]
             ])
             ->get();
 

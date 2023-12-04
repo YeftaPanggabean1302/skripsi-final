@@ -9,10 +9,16 @@ import {
     Checkbox,
     Select,
     Input,
+    notification,
 } from "antd";
 import * as yup from "yup";
 import { Inertia } from "@inertiajs/inertia";
-import { TDataEditProposal, TDataFormProposal } from "@/Modules/Proposals";
+import {
+    EProposalPhaseType,
+    EProposalStatus,
+    TDataEditProposal,
+    TDataFormProposal,
+} from "@/Modules/Proposals";
 import { TSelectOption, useLoading } from "@/Modules/Common";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { useServerFormError } from "@/Utils/error";
@@ -28,6 +34,8 @@ import { Permission } from "@/Enums/Permission";
 import { TDataUser } from "@/Modules/User";
 import MainContent from "@/Components/Container/MainContent";
 import ZenContainer from "@/Components/Container/ZenContainer";
+import NProgress from "nprogress";
+import { debounce } from "../../Utils/debounce";
 
 const schema: yup.SchemaOf<TDataFormProposal> = yup.object().shape({
     proposal_number: yup.string().required("Field nomor proposal wajib diisi"),
@@ -88,7 +96,6 @@ const Edit = (props: TPropsCreatePage) => {
     const [locationOptions, setLocationOptions] = React.useState([
         { value: data.location_id, label: data.location_name },
     ]);
-    const [locationRegion, setLocatonRegion] = React.useState();
     const [departmentOptions, setDepartmentOptions] = React.useState([]);
     const [proposerOptions, setProposerOptions] = React.useState([
         { value: data.stakeholder_id, label: data.stakeholder_proposer },
@@ -115,36 +122,76 @@ const Edit = (props: TPropsCreatePage) => {
                 ...data,
                 need_a_survey:
                     data.type === "TJSL" ? data.need_a_survey : false,
+                is_done: EProposalPhaseType.DONE === props.data.status,
             },
             {
                 onFinish: () => {
                     setIsLoading(false);
                 },
-            },
-        );
-    };
-
-    const handleDraft = async () => {
-        await form.validateFields();
-        setIsLoading(true);
-
-        const data = form.getFieldsValue();
-
-        Inertia.put(
-            `${EndpointRoute.UpdateProposal}/${props.data.id}`,
-            {
-                ...data,
-                need_a_survey:
-                    data.type === "TJSL" ? data.need_a_survey : false,
-                is_draft: true,
-            },
-            {
-                onFinish: () => {
+                onError: (err) => {
                     setIsLoading(false);
+                    notification["error"]({
+                        message: "Error",
+                        description: err.message,
+                    });
                 },
             },
         );
     };
+
+    const handleDraft = debounce(async (isAutosave = false) => {
+        if (!isAutosave) {
+            await form.validateFields();
+            setIsLoading(true);
+
+            const data = form.getFieldsValue();
+
+            Inertia.put(
+                `${EndpointRoute.UpdateProposal}/${props.data.id}`,
+                {
+                    ...data,
+                    need_a_survey:
+                        data.type === "TJSL" ? data.need_a_survey : false,
+                    is_draft: true,
+                },
+                {
+                    onFinish: () => {
+                        setIsLoading(false);
+                    },
+                    onError: (err) => {
+                        setIsLoading(false);
+                        notification["error"]({
+                            message: "Error",
+                            description: err.message,
+                        });
+                    },
+                },
+            );
+        } else {
+            NProgress.start();
+            const data = form.getFieldsValue();
+
+            await Axios.post(
+                `${EndpointRoute.CreateProposalAutosave}/${props.data.id}`,
+                {
+                    ...data,
+                    need_a_survey:
+                        data.type === "TJSL" ? data.need_a_survey : false,
+                    is_draft: true,
+                },
+            )
+                .then(() => {
+                    NProgress.done();
+                })
+                .catch((err) => {
+                    NProgress.done();
+                    notification["error"]({
+                        message: "Error",
+                        description: err.message,
+                    });
+                });
+        }
+    }, 500);
 
     // Handle Server Validation Errors
     useServerFormError(form);
@@ -210,11 +257,11 @@ const Edit = (props: TPropsCreatePage) => {
     };
 
     useEffect(() => {
-        handleSectorOptions(data.sector_name);
+        handleSectorOptions("");
         handleLocationOptions("");
-        handleBeneficiaryOptions(data.beneficiary_company_name);
-        handleStakeholderInstitutionOptions(data.stakeholder_institution);
-        handleStakeholderProposerOptions(data.stakeholder_proposer);
+        handleBeneficiaryOptions("");
+        handleStakeholderInstitutionOptions("");
+        handleStakeholderProposerOptions("");
         handleGetRegionByLocation(data.location_id);
     }, []);
 
@@ -224,6 +271,10 @@ const Edit = (props: TPropsCreatePage) => {
                 <MainContent
                     breadcrumbs={[
                         { label: "Daftar Proposal", href: Route.Proposals },
+                        {
+                            label: "Detail Proposal",
+                            href: `${Route.Proposals}/${data.id}`,
+                        },
                         { label: "Edit Proposal", href: null },
                     ]}
                 >
@@ -259,7 +310,7 @@ const Edit = (props: TPropsCreatePage) => {
                                 label="No Proposal"
                                 required
                             >
-                                <Input placeholder="Nomor Proposal" />
+                                <Input placeholder="Nomor Proposal" readOnly />
                             </Form.Item>
 
                             <Row gutter={16}>
@@ -278,6 +329,11 @@ const Edit = (props: TPropsCreatePage) => {
                                             notFoundContent={null}
                                             defaultActiveFirstOption={false}
                                             filterOption={false}
+                                            disabled={
+                                                props.data.status ===
+                                                EProposalPhaseType.DONE
+                                            }
+                                            onChange={() => handleDraft(true)}
                                         />
                                     </Form.Item>
                                 </Col>
@@ -296,6 +352,11 @@ const Edit = (props: TPropsCreatePage) => {
                                             notFoundContent={null}
                                             defaultActiveFirstOption={false}
                                             filterOption={false}
+                                            disabled={
+                                                props.data.status ===
+                                                EProposalPhaseType.DONE
+                                            }
+                                            onChange={() => handleDraft(true)}
                                         />
                                     </Form.Item>
                                 </Col>
@@ -329,6 +390,11 @@ const Edit = (props: TPropsCreatePage) => {
                                             notFoundContent={null}
                                             defaultActiveFirstOption={false}
                                             filterOption={false}
+                                            disabled={
+                                                props.data.status ===
+                                                EProposalPhaseType.DONE
+                                            }
+                                            onChange={() => handleDraft(true)}
                                         />
                                     </Form.Item>
                                 </Col>
@@ -348,6 +414,11 @@ const Edit = (props: TPropsCreatePage) => {
                                             notFoundContent={null}
                                             defaultActiveFirstOption={false}
                                             filterOption={false}
+                                            disabled={
+                                                props.data.status ===
+                                                EProposalPhaseType.DONE
+                                            }
+                                            onChange={() => handleDraft(true)}
                                         />
                                     </Form.Item>
                                 </Col>
@@ -359,7 +430,10 @@ const Edit = (props: TPropsCreatePage) => {
                                 label="Judul Proposal"
                                 required
                             >
-                                <Input placeholder="Judul Proposal" />
+                                <Input
+                                    placeholder="Judul Proposal"
+                                    onBlur={() => handleDraft(true)}
+                                />
                             </Form.Item>
 
                             <Form.Item
@@ -372,6 +446,8 @@ const Edit = (props: TPropsCreatePage) => {
                                     placeholder="Tipe Proposal"
                                     options={proposal_types}
                                     defaultActiveFirstOption={false}
+                                    onChange={() => handleDraft(true)}
+                                    disabled={!props.data.is_draft}
                                 />
                             </Form.Item>
 
@@ -381,7 +457,10 @@ const Edit = (props: TPropsCreatePage) => {
                                 label="Rincian Kegiatan"
                                 required
                             >
-                                <Input.TextArea placeholder="Rincian Kegiatan" />
+                                <Input.TextArea
+                                    placeholder="Rincian Kegiatan"
+                                    onBlur={() => handleDraft(true)}
+                                />
                             </Form.Item>
 
                             <Form.Item
@@ -393,6 +472,7 @@ const Edit = (props: TPropsCreatePage) => {
                                 <InputNumber
                                     placeholder="Jumlah Penerima Manfaat"
                                     style={{ width: "100%" }}
+                                    onBlur={() => handleDraft(true)}
                                 />
                             </Form.Item>
 
@@ -412,6 +492,7 @@ const Edit = (props: TPropsCreatePage) => {
                                     filterOption={false}
                                     onChange={(values) => {
                                         handleGetRegionByLocation(values);
+                                        handleDraft(true);
                                     }}
                                 />
                             </Form.Item>
@@ -428,6 +509,7 @@ const Edit = (props: TPropsCreatePage) => {
                                     notFoundContent={null}
                                     defaultActiveFirstOption={false}
                                     filterOption={false}
+                                    onChange={() => handleDraft(true)}
                                 />
                             </Form.Item>
 
@@ -446,6 +528,7 @@ const Edit = (props: TPropsCreatePage) => {
                                     parser={(value) =>
                                         value?.replace(anyComma, "")
                                     }
+                                    onBlur={() => handleDraft(true)}
                                 />
                             </Form.Item>
 
@@ -455,7 +538,12 @@ const Edit = (props: TPropsCreatePage) => {
                                     name="need_a_survey"
                                     valuePropName="checked"
                                 >
-                                    <Checkbox>Memerlukan survey</Checkbox>
+                                    <Checkbox
+                                        onChange={() => handleDraft(true)}
+                                        disabled={!props.data.is_draft}
+                                    >
+                                        Memerlukan survey
+                                    </Checkbox>
                                 </Form.Item>
                             )}
 
@@ -466,14 +554,18 @@ const Edit = (props: TPropsCreatePage) => {
                                     </Button>
                                     {isHasPermissionEdit && (
                                         <>
-                                            <Button
-                                                type="dashed"
-                                                htmlType="button"
-                                                loading={isLoading}
-                                                onClick={handleDraft}
-                                            >
-                                                Draft
-                                            </Button>
+                                            {props.data.is_draft && (
+                                                <Button
+                                                    type="dashed"
+                                                    htmlType="button"
+                                                    loading={isLoading}
+                                                    onClick={() =>
+                                                        handleDraft()
+                                                    }
+                                                >
+                                                    Draft
+                                                </Button>
+                                            )}
                                             <Button
                                                 type="primary"
                                                 htmlType="submit"

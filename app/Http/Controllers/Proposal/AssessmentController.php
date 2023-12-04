@@ -5,17 +5,12 @@ namespace App\Http\Controllers\Proposal;
 use App\Domain\Approval\Enums\ApprovalState;
 use App\Domain\Proposal\Applications\AssessmentApplication;
 use App\Domain\Proposal\Applications\ProposalCrudApplication;
-use App\Domain\Proposal\Enums\HandoverMethod;
 use App\Domain\Proposal\Enums\HandoverType;
 use App\Domain\Proposal\Enums\ProposalStatus;
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Proposal\Assessment\AssessmentApprovalRequest;
-use App\Http\Requests\Proposal\Assessment\AssessmentFeedbackRequest;
-use App\Http\Requests\Proposal\Assessment\AssessmentFinalUploadRequest;
 use App\Http\Requests\Proposal\Assessment\AssessmentProcessRequest;
 use App\Http\Requests\Proposal\Assessment\AssessmentUpdateRequest;
 use App\Http\Resources\Proposal\Assessment\DetailResource as AssessmentDetailResource;
-use App\Http\Resources\Proposal\Assessment\FeedbackResource;
 use App\Http\Resources\Proposal\DetailResource as ProposalDetailResource;
 use App\Shareds\ApplicationLayer;
 use Illuminate\Http\RedirectResponse;
@@ -45,7 +40,8 @@ class AssessmentController extends Controller
             'download_template_assessment' => $this->assessmentApplication->getFileLinkTemplateForm(),
             'proposal' => new ProposalDetailResource($proposal),
             'handover_types' => convertToSelectOptions(HandoverType::getValues()),
-            'handover_methods' => convertToSelectOptions(HandoverMethod::getValues()),
+            'approval_state_options' => convertToSelectOptions([ApprovalState::APPROVED, ApprovalState::REJECTED]),
+            'is_exists' => $proposal->assessment()->exists(),
         ]);
     }
 
@@ -64,6 +60,7 @@ class AssessmentController extends Controller
         if ($proposal->assessment()->exists()) {
             return ApplicationLayer::responseSuccess("/proposals/{$proposal_id}", 'Gagal menyimpan data assessment karena sudah ada');
         }
+
         $this->assessmentApplication->create($request->validated());
 
         return ApplicationLayer::responseSuccess("/proposals/{$proposal_id}", 'Proses assessment berhasil dibuat');
@@ -80,16 +77,12 @@ class AssessmentController extends Controller
     {
         $proposal = $this->proposalCrudApplication->find((int) $proposal_id);
         $assessment = $this->assessmentApplication->find((int) $id);
-
-        if (!in_array($assessment->status, [ProposalStatus::DRAFT, ProposalStatus::FEEDBACK])) {
-            abort(404);
-        }
+        abort_if(!in_array($assessment->status, [ProposalStatus::DONE]), 403);
 
         return Inertia::render('Proposals/Assessments/Edit', [
             'download_template_assessment' => $this->assessmentApplication->getFileLinkTemplateForm(),
             'proposal' => new ProposalDetailResource($proposal),
             'handover_types' => convertToSelectOptions(HandoverType::getValues()),
-            'handover_methods' => convertToSelectOptions(HandoverMethod::getValues()),
             'assessment' => new AssessmentDetailResource($assessment),
         ]);
     }
@@ -106,117 +99,12 @@ class AssessmentController extends Controller
     public function update(AssessmentUpdateRequest $request, $proposal_id, $id): Redirector|RedirectResponse
     {
         $proposal = $this->proposalCrudApplication->find((int) $proposal_id);
-        if ($proposal->assessment->status === ProposalStatus::APPROVAL) {
+        if (!in_array($proposal->assessment->status, [ProposalStatus::DONE])) {
             return ApplicationLayer::responseSuccess("/proposals/{$proposal->id}", 'Gagal memperbaharui data assessment karena data sedang dalam proses persetujuan');
         }
+
         $this->assessmentApplication->update((int) $id, $request->validated());
 
         return ApplicationLayer::responseSuccess("/proposals/{$proposal->id}", 'Proses assessment berhasil diperbaharui');
-    }
-
-    /**
-     * Menampilkan halaman detail
-     *
-     * @param int $proposal_id
-     * @param int $id
-     * @return Response
-     */
-    public function show($proposal_id, $id): Response
-    {
-        $proposal = $this->proposalCrudApplication->find((int) $proposal_id);
-        $assessment = $this->assessmentApplication->find((int) $id);
-
-        return Inertia::render('Proposals/Assessments/Show', [
-            'download_template_assessment' => $this->assessmentApplication->getFileLinkTemplateForm(),
-            'proposal' => new ProposalDetailResource($proposal),
-            'assessment' => new AssessmentDetailResource($assessment),
-            'approval_state_options' => convertToSelectOptions([ApprovalState::APPROVED, ApprovalState::REJECTED, ApprovalState::FEEDBACK]),
-        ]);
-    }
-
-    /**
-     * Aksi approval
-     *
-     * @param AssessmentApprovalRequest $request
-     * @param int $proposal_id
-     * @param int $id
-     * @return RedirectResponse|Redirector
-     * @throws \Throwable
-     */
-    public function approval(AssessmentApprovalRequest $request, $proposal_id, $id): RedirectResponse|Redirector
-    {
-        $id = (int) $id;
-        $proposal_id = (int) $proposal_id;
-
-        $this->proposalCrudApplication->find($proposal_id);
-
-        if ($request->input('approve') === ApprovalState::APPROVED) {
-            $this->assessmentApplication->approved($id);
-        } elseif ($request->input('approve') === ApprovalState::REJECTED) {
-            $this->assessmentApplication->rejected($id, $request->validated());
-        } elseif ($request->input('approve') === ApprovalState::FEEDBACK) {
-            $this->assessmentApplication->feedback($id, $request->only('notes'));
-        }
-
-        return ApplicationLayer::responseSuccess("/proposals/{$proposal_id}", "Proses assessment berhasil {$request->input('approve')}");
-    }
-
-    /**
-     * Menampilkan halaman revisi assessment
-     *
-     * @param int $proposal_id
-     * @param int $id
-     * @return Response
-     */
-    public function feedback($proposal_id, $id): Response
-    {
-        $proposal = $this->proposalCrudApplication->find((int) $proposal_id);
-        $assessment = $this->assessmentApplication->find((int) $id);
-
-        if ($assessment->status !== ApprovalState::FEEDBACK) {
-            abort(404);
-        }
-
-        return Inertia::render('Proposals/Assessments/Feedback', [
-            'download_template_assessment' => $this->assessmentApplication->getFileLinkTemplateForm(),
-            'proposal' => new ProposalDetailResource($proposal),
-            'handover_types' => convertToSelectOptions(HandoverType::getValues()),
-            'handover_methods' => convertToSelectOptions(HandoverMethod::getValues()),
-            'assessment' => new FeedbackResource($assessment),
-        ]);
-    }
-
-    /**
-     * Aksi submited saat update proses feedback assessment
-     *
-     * @param AssessmentFeedbackRequest $request
-     * @param int $proposal_id
-     * @param int $id
-     * @return Redirector|RedirectResponse
-     * @throws \Throwable
-     */
-    public function processFeedback(AssessmentFeedbackRequest $request, $proposal_id, $id)
-    {
-        $proposal = $this->proposalCrudApplication->find((int) $proposal_id);
-        $this->assessmentApplication->processRevision((int) $id, $request->validated());
-
-        return ApplicationLayer::responseSuccess("/proposals/{$proposal->id}", 'Proses revisi assessment berhasil diperbaharui');
-    }
-
-    /**
-     * Aksi ini untuk menjalankan proses final upload
-     *
-     * @param AssessmentFinalUploadRequest $request
-     * @param int $proposal_id
-     * @param int $id
-     * @return RedirectResponse|Redirector
-     * @throws \Throwable
-     */
-    public function finalUpload(AssessmentFinalUploadRequest $request, $proposal_id, $id): RedirectResponse|Redirector
-    {
-        $proposal_id = (int) $proposal_id;
-        $this->assessmentApplication->finalUpload((int) $id, $request->validated());
-
-        return ApplicationLayer::responseSuccess("/proposals/{$proposal_id}", "Final upload assessment berhasil");
     }
 }

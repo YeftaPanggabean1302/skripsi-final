@@ -208,6 +208,16 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
         [],
     );
 
+    const hasPermissionLastStatusEdit = useMemo(
+        () =>
+            data.status === ELegalReviewSubmissionStatus.CREATED_LEGAL_REVIEW &&
+            checkPermission(
+                permissions,
+                Permission.editPengajuanLegalReviewSetelahPengajuanLegalReviewSelesai,
+            ),
+        [data.status, permissions, props.user.info.role.id],
+    );
+
     const hasPermissionRevision = useMemo(
         () =>
             data.status ===
@@ -290,6 +300,11 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                                                     Hapus
                                                 </Button>
                                             </>
+                                        )}
+                                        {hasPermissionLastStatusEdit && (
+                                            <Button onClick={handleButtonEdit}>
+                                                Edit
+                                            </Button>
                                         )}
                                         {hasPermissionRevision && (
                                             <Button
@@ -382,10 +397,10 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                                                                 ?.length
                                                                 ? data
                                                                       .attachment_finals[0]
-                                                                      .upload_file_url
+                                                                      ?.upload_file_url
                                                                 : data
                                                                       .attachment_sheets[0]
-                                                                      .upload_file_url
+                                                                      ?.upload_file_url
                                                         }
                                                         italic
                                                     >
@@ -393,10 +408,10 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                                                             ?.length
                                                             ? data
                                                                   .attachment_finals[0]
-                                                                  .upload_file
+                                                                  ?.upload_file
                                                             : data
                                                                   .attachment_sheets[0]
-                                                                  .upload_file}
+                                                                  ?.upload_file}
                                                     </Typography.Link>
                                                 </Col>
                                             </Row>

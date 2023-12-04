@@ -18,6 +18,7 @@ import {
     Row,
     Space,
     Typography,
+    notification,
 } from "antd";
 import React from "react";
 import * as yup from "yup";
@@ -28,6 +29,8 @@ import { createYupSync } from "@/Utils/utils";
 import MainContent from "@/Components/Container/MainContent";
 import GhostContainer from "@/Components/Container/GhostContainer";
 import BorderedContainer from "@/Components/Container/BorderedContainer";
+import Axios from "axios";
+import { debounce } from "../../../Utils/debounce";
 
 const schema: yup.SchemaOf<TDataFormMemo> = yup.object().shape({
     memo_number: yup.string().required("Field nomor wajib diisi"),
@@ -61,7 +64,6 @@ const Create = (props: TDistributionMemoCreateProps) => {
 
     const [form] = Form.useForm();
     const watchProposalArray = Form.useWatch("proposalArray", form);
-    const watchBatch = Form.useWatch("batch", form);
 
     const queryParams = new URLSearchParams(window.location.search);
     const [filters, setFilters] = React.useState({
@@ -92,7 +94,7 @@ const Create = (props: TDistributionMemoCreateProps) => {
 
         const updatedData = {
             ...data,
-            status: MemoStatus.NeedApproval,
+            status: MemoStatus.Done,
         };
 
         Inertia.post(`${EndpointRoute.CreateDistributionMemo}`, updatedData, {
@@ -102,24 +104,54 @@ const Create = (props: TDistributionMemoCreateProps) => {
         });
     };
 
-    const onDraft = async () => {
-        await form.validateFields();
+    const onDraft = debounce(async (isAutoSave = false) => {
+        if (!isAutoSave) {
+            form.validateFields();
 
-        setIsDraftLoading(true);
+            setIsDraftLoading(true);
 
-        const data = form.getFieldsValue();
+            const data = form.getFieldsValue();
 
-        const updatedData = {
-            ...data,
-            status: MemoStatus.DraftMemo,
-        };
+            const updatedData = {
+                ...data,
+                status: MemoStatus.DraftMemo,
+            };
 
-        Inertia.post(`${EndpointRoute.CreateDistributionMemo}`, updatedData, {
-            onFinish: () => {
-                setIsDraftLoading(false);
-            },
-        });
-    };
+            await Inertia.post(
+                `${EndpointRoute.CreateDistributionMemo}`,
+                updatedData,
+                {
+                    onFinish: () => {
+                        setIsDraftLoading(false);
+                    },
+                },
+            );
+        } else {
+            setIsDraftLoading(true);
+            const data = form.getFieldsValue();
+            const updatedData = {
+                ...data,
+                status: MemoStatus.DraftMemo,
+            };
+            await Axios.post(
+                EndpointRoute.CreateAutosaveDistributionMemo,
+                updatedData,
+            )
+                .then((res) => {
+                    setIsDraftLoading(false);
+                    Inertia.replace(
+                        `${Route.CreateDistributionMemoAutosave}/${res.data.data.id}`,
+                    );
+                })
+                .catch((err) => {
+                    setIsDraftLoading(false);
+                    notification["error"]({
+                        message: "Error",
+                        description: err.message,
+                    });
+                });
+        }
+    }, 500);
 
     const onSearch = (text: string) => {
         return setFilters({ ...filters, page: "1", search: text });
@@ -130,13 +162,14 @@ const Create = (props: TDistributionMemoCreateProps) => {
             <Main title="Tambah Memo Penyaluran">
                 <MainContent
                     breadcrumbs={[
+                        { label: "Dashboard", href: Route.Dashboard },
                         {
                             label: "Daftar Memo penyaluran",
                             href: Route.DistributionMemo,
                         },
                         {
                             label: "Tambah Memo Penyaluran",
-                            href: Route.CreateDistributionMemo,
+                            href: null,
                         },
                     ]}
                 >
@@ -155,7 +188,7 @@ const Create = (props: TDistributionMemoCreateProps) => {
                                     <Button
                                         loading={isDraftLoading}
                                         type="dashed"
-                                        onClick={onDraft}
+                                        onClick={() => onDraft(false)}
                                         size="large"
                                     >
                                         Draft
@@ -179,6 +212,7 @@ const Create = (props: TDistributionMemoCreateProps) => {
                                 <BorderedContainer
                                     type="inner"
                                     title="Detail Pengajuan Legal Review"
+                                    headStyle={{ display: "none" }}
                                 >
                                     <Row gutter={30}>
                                         <Col span={24} lg={8}>
@@ -187,7 +221,10 @@ const Create = (props: TDistributionMemoCreateProps) => {
                                                 name="memo_number"
                                                 label="Nomor"
                                             >
-                                                <Input placeholder="Nomor" />
+                                                <Input
+                                                    placeholder="Nomor"
+                                                    onBlur={() => onDraft(true)}
+                                                />
                                             </Form.Item>
                                         </Col>
                                         <Col span={24} lg={8}>
@@ -196,7 +233,10 @@ const Create = (props: TDistributionMemoCreateProps) => {
                                                 name="batch"
                                                 label="Tahapan"
                                             >
-                                                <Input placeholder="Tahapan" />
+                                                <Input
+                                                    placeholder="Tahapan"
+                                                    onBlur={() => onDraft(true)}
+                                                />
                                             </Form.Item>
                                         </Col>
                                         <Col span={24} lg={8}>
@@ -208,6 +248,7 @@ const Create = (props: TDistributionMemoCreateProps) => {
                                                 <InputNumber
                                                     placeholder="Tahun"
                                                     style={{ width: "100%" }}
+                                                    onBlur={() => onDraft(true)}
                                                 />
                                             </Form.Item>
                                         </Col>
@@ -222,6 +263,7 @@ const Create = (props: TDistributionMemoCreateProps) => {
                                                 <Input.TextArea
                                                     rows={3}
                                                     placeholder="Perihal"
+                                                    onBlur={() => onDraft(true)}
                                                 />
                                             </Form.Item>
                                         </Col>
@@ -241,7 +283,7 @@ const Create = (props: TDistributionMemoCreateProps) => {
                                                             lineHeight: "40px",
                                                         }}
                                                     >
-                                                        Lampiran Memo
+                                                        Final Lampiran Memo
                                                     </Typography.Text>
                                                 </Col>
                                                 <Col span={24} lg={{ span: 0 }}>
@@ -252,7 +294,7 @@ const Create = (props: TDistributionMemoCreateProps) => {
                                                                 "nowrap",
                                                         }}
                                                     >
-                                                        Lampiran Memo
+                                                        Final Lampiran Memo
                                                     </Typography.Text>
                                                 </Col>
                                                 <Col flex="auto">
@@ -267,12 +309,15 @@ const Create = (props: TDistributionMemoCreateProps) => {
                                                     >
                                                         <UploadTemplateInput
                                                             module="distribution-memo"
-                                                            prefix="attachment"
+                                                            prefix="final"
                                                             fileVersion={1}
-                                                            placeholder="Tambah File"
+                                                            placeholder="Upload File"
                                                             accept={docFileType}
                                                             templateUrl={
                                                                 props?.templateForm
+                                                            }
+                                                            onChange={() =>
+                                                                onDraft(true)
                                                             }
                                                         />
                                                     </Form.Item>
@@ -316,6 +361,27 @@ const Create = (props: TDistributionMemoCreateProps) => {
                                                 proposalMemo={
                                                     props?.proposalMemo
                                                 }
+                                                onChange={() => onDraft(true)}
+                                                onPagingChange={(
+                                                    page,
+                                                    pageSize,
+                                                ) => {
+                                                    Inertia.visit(
+                                                        window.location
+                                                            .pathname,
+                                                        {
+                                                            data: {
+                                                                page: page,
+                                                                per_page:
+                                                                    pageSize,
+                                                            },
+                                                            preserveState: true,
+                                                            preserveScroll:
+                                                                true,
+                                                            replace: true,
+                                                        },
+                                                    );
+                                                }}
                                             />
                                         </Form.Item>
                                     </BorderedContainer>

@@ -2,8 +2,6 @@ import { Main } from "@/Layouts/Main";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { Button, Col, Form, Row, Space } from "antd";
 import { useForm } from "react-hook-form";
-
-import ContainerForm from "@/Components/Form/Components/Container";
 import { Inertia } from "@inertiajs/inertia";
 
 import ControlledFileInput from "@/Components/Form/ControlledInputs/ControlledFileInput";
@@ -65,7 +63,7 @@ const UploadVerbalSheet = (props: UploadVerbalSheetProps): JSX.Element => {
                         href: Route.Dashboard,
                     },
                     {
-                        label: "Daftar PKS",
+                        label: "Daftar Perjanjan Kerjasama (PKS)",
                         href: Route.PKS,
                     },
                     {

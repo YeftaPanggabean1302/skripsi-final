@@ -1,3 +1,5 @@
+import moment from "moment";
+
 export const getRangeYears = (minYear: number, maxYear: number) => {
     const lengthYear = maxYear - minYear + 1;
 
@@ -9,4 +11,15 @@ export const getRangeYears = (minYear: number, maxYear: number) => {
         };
     });
     return years;
+};
+
+/**
+ * Get formatted date
+ *
+ * @param date
+ * @param formatDate
+ * @returns
+ */
+export const formatDate = (date: Date, formatDate = "YYYY-MM-DD"): string|null => {
+    return date ? moment(date).format(formatDate) : null;
 };

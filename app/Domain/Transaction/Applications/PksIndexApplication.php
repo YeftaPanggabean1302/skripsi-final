@@ -31,9 +31,10 @@ class PksIndexApplication
         $sort = getValueOrDefault($request->sort, ['pks_number'], 'id');
 
         $queryData = $this->pks
-            ->distinct()
             ->select([
-                'pks.*',
+                'pks.id',
+                'pks.pks_number',
+                'pks.status',
                 'beneficiaries.company_name as beneficiary_company_name',
                 'proposals.title as proposal_title',
                 'proposals.approved_budget as proposal_approved_budget',
@@ -67,6 +68,18 @@ class PksIndexApplication
                 fn ($query) => $query->where('pks.status', $request->status),
                 fn ($query) => $query->whereNotIn('pks.status', DraftPksStatusEnum::getValues())
             )
+            ->groupBy([
+                'pks.id',
+                'pks.pks_number',
+                'pks.status',
+                'beneficiaries.company_name',
+                'proposals.title',
+                'proposals.approved_budget',
+                'attachment_sheets.module_id',
+                'attachment_sheets.module_type',
+                'attachment_finals.module_id',
+                'attachment_finals.module_type',
+            ])
             ->orderBy($sort, $order);
 
         return Paginator::paginate($queryData, $request->page, $request->per_page);

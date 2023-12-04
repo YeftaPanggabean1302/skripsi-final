@@ -3,22 +3,28 @@
 namespace App\Http\Controllers\Transaction;
 
 use App\Domain\ActivityLog\Services\SpmLogService;
+use App\Domain\MasterData\Services\BeneficiaryService;
+use App\Domain\MasterData\Services\SupportDocumentService;
 use App\Domain\Proposal\Applications\ProposalCrudApplication;
 use App\Domain\Proposal\Enums\ProposalStatus;
+use App\Domain\Proposal\Models\Proposal;
 use App\Domain\Transaction\Applications\SpmCrudApplication;
 use App\Domain\Transaction\Applications\SpmIndexApplication;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\DataTableRequest;
 use App\Http\Requests\Transaction\Spm\SpmApprovalRequest;
+use App\Http\Requests\Transaction\Spm\SpmCreateAutosaveRequest;
 use App\Http\Requests\Transaction\Spm\SpmCreateRequest;
 use App\Http\Requests\Transaction\Spm\SpmFinalUploadRequest;
 use App\Http\Requests\Transaction\Spm\SpmUpdateRequest;
+use App\Http\Resources\MasterData\SupportDocument\SupportDocumentResource;
 use App\Http\Resources\Notification\ReminderLog\ReminderLogResource;
 use App\Http\Resources\Proposal\Fpkk\CurrentPhaseResource;
 use App\Http\Resources\Transaction\Spm\SpmDetailResource;
 use App\Http\Resources\Transaction\Spm\SpmEditResource;
 use App\Http\Resources\Transaction\Spm\SpmIndexCollection;
 use App\Shareds\ApplicationLayer;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
 use Illuminate\Support\Facades\Auth;
@@ -32,6 +38,8 @@ class SpmController extends Controller
         private readonly SpmCrudApplication $spmCrudApplication,
         private readonly ProposalCrudApplication $proposalCrudApplication,
         private readonly SpmLogService $spmLogService,
+        private readonly BeneficiaryService $beneficiaryService,
+        private readonly SupportDocumentService $supportDocumentService,
     ) {
     }
 
@@ -65,6 +73,26 @@ class SpmController extends Controller
         ]);
     }
 
+    public function createAutosavePage($id): Response
+    {
+        $id = (int) $id;
+        $spmData = $this->spmCrudApplication->find($id);
+        $proposalData = $spmData->proposal_id ? $this->proposalCrudApplication->find($spmData->proposal_id) : new Proposal();
+        $proposalData->current_spm_id = $id;
+        $statuses = [ProposalStatus::DRAFT, ProposalStatus::FEEDBACK, ProposalStatus::DONE];
+
+        abort_if(!in_array($spmData->status, $statuses), 404);
+
+        $props = [
+            'data' => new SpmEditResource($proposalData),
+            'spmAttachmentTemplate' => $this->spmCrudApplication->getFileLinkTemplateForm(),
+            'paymentTypes' => ['Tunai', 'Transfer'],
+            'proposals' => $this->spmCrudApplication->getFinalProposals($spmData->proposal_id),
+        ];
+
+        return Inertia::render('SPM/CreateAutoSave', $props);
+    }
+
     /**
      * Show detail page
      *
@@ -75,9 +103,9 @@ class SpmController extends Controller
     {
         $id = (int) $id;
         $spmData = $this->spmCrudApplication->find($id);
-        $proposalData = $this->proposalCrudApplication->find($spmData->proposal_id);
+        $proposalData = $spmData->proposal_id ? $this->proposalCrudApplication->find($spmData->proposal_id) : new Proposal();
         $proposalData->current_spm_id = $id;
-        $currentPhase = $this->spmCrudApplication->getCurrentPhase($spmData, $spmData->status);
+        $currentPhase = $this->spmCrudApplication->getCurrentPhase($spmData);
 
         $props = [
             'data' => new SpmDetailResource($proposalData),
@@ -100,9 +128,9 @@ class SpmController extends Controller
     {
         $id = (int) $id;
         $spmData = $this->spmCrudApplication->find($id);
-        $proposalData = $this->proposalCrudApplication->find($spmData->proposal_id);
+        $proposalData = $spmData->proposal_id ? $this->proposalCrudApplication->find($spmData->proposal_id) : new Proposal();
         $proposalData->current_spm_id = $id;
-        $statuses = [ProposalStatus::DRAFT, ProposalStatus::FEEDBACK];
+        $statuses = [ProposalStatus::DRAFT, ProposalStatus::FEEDBACK, ProposalStatus::DONE];
 
         abort_if(!in_array($spmData->status, $statuses), 404);
 
@@ -125,7 +153,7 @@ class SpmController extends Controller
     public function decision($id): Response
     {
         $spmData = $this->spmCrudApplication->find((int) $id);
-        $currentPhase = $this->spmCrudApplication->getCurrentPhase($spmData, $spmData->status);
+        $currentPhase = $this->spmCrudApplication->getCurrentPhase($spmData);
         if ($currentPhase == null) {
             abort_if($spmData->status !== ProposalStatus::APPROVAL, 403);
         } else {
@@ -183,13 +211,22 @@ class SpmController extends Controller
      * Action create new data
      *
      * @param SpmCreateRequest $request
-     * @return \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+     * @return RedirectResponse|Redirector
      */
-    public function store(SpmCreateRequest $request): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+    public function store(SpmCreateRequest $request): RedirectResponse|Redirector
     {
         $this->spmCrudApplication->create($request);
-
         return ApplicationLayer::responseSuccess('/spm', 'Data Spm berhasil di tambahkan dengan status ' . $request['status'] . ' Spm');
+    }
+
+    public function autosave(SpmCreateAutosaveRequest $request): JsonResponse
+    {
+        $data = $this->spmCrudApplication->createOrUpdate($request);
+        $id = $data->id;
+
+        return ApplicationLayer::responseJsonSuccess([
+            'id' => $id
+        ]);
     }
 
     /**
@@ -197,9 +234,9 @@ class SpmController extends Controller
      *
      * @param SpmUpdateRequest $request
      * @param int $id
-     * @return \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+     * @return RedirectResponse|Redirector
      */
-    public function update(SpmUpdateRequest $request, $id): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+    public function update(SpmUpdateRequest $request, $id): RedirectResponse|Redirector
     {
         $id = (int) $id;
         $this->spmCrudApplication->update($id, $request);
@@ -260,5 +297,43 @@ class SpmController extends Controller
         $this->spmCrudApplication->delete($id, $selectedProposalId);
 
         return ApplicationLayer::responseSuccess('/spm', 'Data proposal berhasil di hapus');
+    }
+
+    /**
+     * Render form add document
+     *
+     * @param integer $id
+     * @return Response
+     */
+    public function addDocument($beneficiary_id): Response
+    {
+        $beneficiary_id = (int) $beneficiary_id;
+        $this->beneficiaryService->findById($beneficiary_id);
+
+        $props = [
+            'supportDocument' => $this->beneficiaryService->getUnselectedSupportDocument($beneficiary_id),
+            'beneficiaryId' => $beneficiary_id
+        ];
+
+        return Inertia::render('MasterData/Beneficiaries/Documents/FormBeneficiaryDocument', $props);
+    }
+
+    /**
+     * Render form edit document
+     *
+     * @param string $beneficiary_id
+     * @param string $document_id
+     * @return Response
+     */
+    public function editDocument($beneficiary_id, $document_id): Response
+    {
+        $beneficiary_id = (int) $beneficiary_id;
+        $this->beneficiaryService->findById($beneficiary_id);
+        $supportDocument = $this->supportDocumentService->findById((int) $document_id);
+
+        return Inertia::render('MasterData/Beneficiaries/Documents/Edit', [
+            'supportDocument' => new SupportDocumentResource($supportDocument),
+            'beneficiaryId' => $beneficiary_id
+        ]);
     }
 }

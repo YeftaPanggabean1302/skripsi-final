@@ -1,5 +1,15 @@
 import { Inertia } from "@inertiajs/inertia";
-import { Button, Col, DatePicker, Form, Input, Row, Select, Space } from "antd";
+import {
+    Button,
+    Col,
+    DatePicker,
+    Form,
+    Input,
+    Row,
+    Select,
+    Space,
+    notification,
+} from "antd";
 import React, { useMemo, useState } from "react";
 import * as yup from "yup";
 
@@ -18,11 +28,12 @@ import { useFetch } from "@/Utils/hooks";
 import Axios from "axios";
 import ZenContainer from "@/Components/Container/ZenContainer";
 import { debounce } from "@/Utils/debounce";
+import { formatDate } from "@/Utils/Date";
 
-interface IFPKKCreateProps {
+type TFPKKCreateProps = {
     proposals: TDataFPKKProposal[];
     fpkkAttachmentTemplate: string;
-}
+};
 
 const schema: yup.SchemaOf<TFormFPKK> = yup.object().shape({
     fpkk_number: yup.string().required("Field Nomor wajib diisi"),
@@ -56,7 +67,7 @@ const schema: yup.SchemaOf<TFormFPKK> = yup.object().shape({
 
 const yupSync = createYupSync(schema);
 
-const CreatePage = (props: IFPKKCreateProps) => {
+const CreatePage = (props: TFPKKCreateProps) => {
     const { isLoading, setIsLoading } = useLoading();
     const [proposalKeyword, setProposalKeyword] = useState();
     const [form] = Form.useForm();
@@ -84,10 +95,10 @@ const CreatePage = (props: IFPKKCreateProps) => {
 
         data.allocated_budget = selectedProposal.budget;
         data.status = EProposalStatus.Process;
-        data.implementation_end_date =
-            data.implementation_end_date.format("YYYY-MM-DD");
-        data.implementation_start_date =
-            data.implementation_start_date.format("YYYY-MM-DD");
+        data.implementation_end_date = formatDate(data.implementation_end_date);
+        data.implementation_start_date = formatDate(
+            data.implementation_start_date,
+        );
 
         Inertia.post(EndpointRoute.CreateFPKK, data, {
             onFinish: () => {
@@ -96,20 +107,54 @@ const CreatePage = (props: IFPKKCreateProps) => {
         });
     };
 
-    const handleDraft = async () => {
-        await form.validateFields();
-        const data = form.getFieldsValue();
-        setIsLoading(true);
+    const handleDraft = debounce(async (isAutosave = false) => {
+        if (!isAutosave) {
+            await form.validateFields();
+            const data = form.getFieldsValue();
+            setIsLoading(true);
 
-        data.allocated_budget = selectedProposal.budget;
-        data.status = EProposalStatus.Draft;
+            data.allocated_budget = selectedProposal.budget;
+            data.status = EProposalStatus.Draft;
+            data.implementation_end_date = formatDate(
+                data.implementation_end_date,
+            );
+            data.implementation_start_date = formatDate(
+                data.implementation_start_date,
+            );
 
-        Inertia.post(EndpointRoute.CreateFPKK, data, {
-            onFinish: () => {
-                setIsLoading(false);
-            },
-        });
-    };
+            Inertia.post(EndpointRoute.CreateFPKK, data, {
+                onFinish: () => {
+                    setIsLoading(false);
+                },
+            });
+        } else {
+            setIsLoading(true);
+            const data = form.getFieldsValue();
+            data.allocated_budget = selectedProposal?.budget ?? null;
+            data.status = EProposalStatus.Draft;
+            data.implementation_end_date = formatDate(
+                data.implementation_end_date,
+            );
+            data.implementation_start_date = formatDate(
+                data.implementation_start_date,
+            );
+
+            await Axios.post(EndpointRoute.CreateAutosaveFPKK, data)
+                .then((res) => {
+                    setIsLoading(false);
+                    Inertia.replace(
+                        `${Route.CreateFPKKAutosave}/${res.data.data.id}`,
+                    );
+                })
+                .catch((err) => {
+                    setIsLoading(false);
+                    notification["error"]({
+                        message: "Error",
+                        description: err.message,
+                    });
+                });
+        }
+    }, 500);
 
     // Handle Server Validation Errors
     useServerError((error) => {
@@ -122,7 +167,6 @@ const CreatePage = (props: IFPKKCreateProps) => {
             ]),
         );
     });
-
     return (
         <>
             <Main title="Tambah Formulir Persetujuan Kegiatan Kesekretariatan">
@@ -147,7 +191,10 @@ const CreatePage = (props: IFPKKCreateProps) => {
                                 label="Nomor"
                                 name="fpkk_number"
                             >
-                                <Input placeholder="Masukkan Nomor" />
+                                <Input
+                                    placeholder="Masukkan Nomor"
+                                    onBlur={() => handleDraft(true)}
+                                />
                             </Form.Item>
                             <Form.Item
                                 rules={[yupSync("proposal_id")]}
@@ -164,6 +211,7 @@ const CreatePage = (props: IFPKKCreateProps) => {
                                     loading={proposals.isLoading}
                                     onSearch={handleProposalOptions}
                                     showSearch
+                                    onSelect={() => handleDraft(true)}
                                     notFoundContent={null}
                                     defaultActiveFirstOption={false}
                                     filterOption={false}
@@ -172,7 +220,7 @@ const CreatePage = (props: IFPKKCreateProps) => {
                             </Form.Item>
                             {selectedProposal && (
                                 <Row gutter={16}>
-                                    <Col span={24} lg={12}>
+                                    <Col span={24} lg={24}>
                                         <FileInfo
                                             label="Lampiran Assessment"
                                             title={
@@ -188,7 +236,7 @@ const CreatePage = (props: IFPKKCreateProps) => {
                                         />
                                     </Col>
 
-                                    <Col span={24} lg={12}>
+                                    <Col span={24} lg={24}>
                                         <FileInfo
                                             label="Lampiran Memo Penyaluran"
                                             title={
@@ -209,7 +257,10 @@ const CreatePage = (props: IFPKKCreateProps) => {
                                 name="activity_name"
                                 label="Nama Kegiatan"
                             >
-                                <Input placeholder="Masukkan Nama Kegiatan" />
+                                <Input
+                                    placeholder="Masukkan Nama Kegiatan"
+                                    onBlur={() => handleDraft(true)}
+                                />
                             </Form.Item>
 
                             <Form.Item
@@ -217,7 +268,10 @@ const CreatePage = (props: IFPKKCreateProps) => {
                                 name="activity_description"
                                 label="Uraian Kegiatan"
                             >
-                                <Input.TextArea placeholder="Masukkan Uraian Kegiatan" />
+                                <Input.TextArea
+                                    placeholder="Masukkan Uraian Kegiatan"
+                                    onBlur={() => handleDraft(true)}
+                                />
                             </Form.Item>
 
                             <Row gutter={16}>
@@ -234,6 +288,7 @@ const CreatePage = (props: IFPKKCreateProps) => {
                                         <DatePicker
                                             style={{ width: "100%" }}
                                             placeholder="Mulai Pelaksanaan Program"
+                                            onChange={() => handleDraft(true)}
                                         />
                                     </Form.Item>
                                 </Col>
@@ -252,6 +307,7 @@ const CreatePage = (props: IFPKKCreateProps) => {
                                         <DatePicker
                                             style={{ width: "100%" }}
                                             placeholder="Selesai Pelaksanaan Program"
+                                            onChange={() => handleDraft(true)}
                                         />
                                     </Form.Item>
                                 </Col>
@@ -268,12 +324,16 @@ const CreatePage = (props: IFPKKCreateProps) => {
                                     module="fpkk"
                                     prefix="attachment"
                                     templateUrl={props.fpkkAttachmentTemplate}
+                                    onChange={() => handleDraft(true)}
                                 />
                             </Form.Item>
 
                             <Row justify="start">
                                 <Space>
-                                    <Button type="ghost" onClick={handleDraft}>
+                                    <Button
+                                        type="ghost"
+                                        onClick={() => handleDraft(false)}
+                                    >
                                         Draft
                                     </Button>
                                     <Button type="primary" htmlType="submit">

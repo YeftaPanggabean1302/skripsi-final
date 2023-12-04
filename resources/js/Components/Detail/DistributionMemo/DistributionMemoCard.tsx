@@ -37,7 +37,7 @@ const DistributionMemoCard: React.FC<IDistributionMemoCardProps> = ({
                         </Col>
                         <Col span={15}>
                             <Typography.Text>
-                                {`${memo?.batch} - ${memo?.year}`}
+                                {`${memo?.batch ?? ""} - ${memo?.year ?? ""}`}
                             </Typography.Text>
                         </Col>
                     </Row>
