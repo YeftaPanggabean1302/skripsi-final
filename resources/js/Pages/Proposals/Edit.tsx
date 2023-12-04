@@ -82,25 +82,6 @@ type TPropsCreatePage = {
     };
 };
 
-const getStatus = (record: TDataEditProposal): string => {
-    switch (record.status) {
-        case EProposalPhaseType.FSA:
-            return EProposalPhaseType.DONE;
-
-        case EProposalPhaseType.SURVEY:
-            return EProposalPhaseType.DONE;
-
-        case EProposalPhaseType.ASSESSMENT:
-            return EProposalPhaseType.DONE;
-
-        case EProposalPhaseType.DONE:
-            return EProposalStatus.Done;
-
-        default:
-            return EProposalStatus.Draft;
-    }
-};
-
 const Edit = (props: TPropsCreatePage) => {
     // eslint-disable-next-line @typescript-eslint/naming-convention
     const { data, proposal_types, region_options } = props;
