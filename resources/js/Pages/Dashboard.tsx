@@ -14,9 +14,9 @@ import GroupBarChart from "@/Components/Chart/GroupBar";
 import HeaderTitle from "@/Components/Text/HeaderTitle";
 
 interface IDistributionMemoCommitmentPercentageRow {
-    region: string;
-    commitment: number;
-    percentage: number;
+    label: string;
+    type: string;
+    value: number;
 }
 
 interface IChartData {
@@ -48,9 +48,7 @@ interface IChartData {
     paid_proposal_by_region: {
         [key: string]: string;
     };
-    distribution_memo_commitment_percentage_table: {
-        data: IDistributionMemoCommitmentPercentageRow[];
-    };
+    distribution_memo_commitment_percentage_table: IDistributionMemoCommitmentPercentageRow[];
     paid_proposal_by_stakeholder: {
         [key: string]: string;
     };
@@ -878,136 +876,63 @@ const Dashboard = (props: TDashboardProps): JSX.Element => {
                             </Card>
                         </Col>
                     )}
-                    <Col span={24} lg={{ span: 24 }}>
-                        <Card title="Sebaran Wilayah Bantuan">
-                            <Row gutter={[0, 8]}>
-                                <Col
-                                    span={24}
-                                    lg={{ span: 24 }}
-                                    style={{
-                                        height: "426px",
-                                    }}
-                                >
-                                    <Row
-                                        justify="center"
-                                        style={{ textAlign: "center" }}
+                    {chart?.distribution_memo_commitment_percentage_table !=
+                        null && (
+                        <Col span={24} lg={{ span: 24 }}>
+                            <Card title="Sebaran Wilayah Bantuan">
+                                <Row gutter={[0, 8]}>
+                                    <Col
+                                        span={24}
+                                        lg={{ span: 24 }}
+                                        style={{
+                                            height: "426px",
+                                        }}
                                     >
-                                        <Col span={24} lg={{ span: 24 }}>
-                                            <HeaderTitle
-                                                title="PERBANDINGAN ANGGARAN (NON-SMI
-                                                BERBAGI & DBUN)"
-                                            />
-                                        </Col>
-                                    </Row>
-                                    <Row>
-                                        <Col
-                                            span={24}
-                                            lg={{ span: 24 }}
-                                            style={{
-                                                textAlign: "center",
-                                                display: "flex",
-                                                justifyContent: "center",
-                                            }}
+                                        <Row
+                                            justify="center"
+                                            style={{ textAlign: "center" }}
                                         >
-                                            <GroupBarChart
-                                                data={[
-                                                    {
-                                                        label: "Bencana Alam",
-                                                        type: "Anggaran",
-                                                        value: 1800,
-                                                    },
-                                                    {
-                                                        label: "Bencana Alam",
-                                                        type: "Komitmen",
-                                                        value: 1260,
-                                                    },
-                                                    {
-                                                        label: "Pendidikan dan/atau pelatihan",
-                                                        type: "Anggaran",
-                                                        value: 1800,
-                                                    },
-                                                    {
-                                                        label: "Pendidikan dan/atau pelatihan",
-                                                        type: "Komitmen",
-                                                        value: 1300,
-                                                    },
-                                                    {
-                                                        label: "Peningkatan Kesehatan",
-                                                        type: "Anggaran",
-                                                        value: 950,
-                                                    },
-                                                    {
-                                                        label: "Peningkatan Kesehatan",
-                                                        type: "Komitmen",
-                                                        value: 900,
-                                                    },
-                                                    {
-                                                        label: "Pengembangan Prasarana dan/atau Sarana Umum",
-                                                        type: "Anggaran",
-                                                        value: 1500,
-                                                    },
-                                                    {
-                                                        label: "Pengembangan Prasarana dan/atau Sarana Umum",
-                                                        type: "Komitmen",
-                                                        value: 2390,
-                                                    },
-                                                    {
-                                                        label: "Sarana Ibadah",
-                                                        type: "Anggaran",
-                                                        value: 1170,
-                                                    },
-                                                    {
-                                                        label: "Sarana Ibadah",
-                                                        type: "Komitmen",
-                                                        value: 3100,
-                                                    },
-                                                    {
-                                                        label: "Pengentasan Kemiskinan",
-                                                        type: "Anggaran",
-                                                        value: 2170,
-                                                    },
-                                                    {
-                                                        label: "Pengentasan Kemiskinan",
-                                                        type: "Komitmen",
-                                                        value: 2100,
-                                                    },
-                                                    {
-                                                        label: "Sund.",
-                                                        type: "Anggaran",
-                                                        value: 4170,
-                                                    },
-                                                    {
-                                                        label: "Sund.",
-                                                        type: "Komitmen",
-                                                        value: 1100,
-                                                    },
-                                                    {
-                                                        label: "Okelah.",
-                                                        type: "Anggaran",
-                                                        value: 1270,
-                                                    },
-                                                    {
-                                                        label: "Okelah.",
-                                                        type: "Komitmen",
-                                                        value: 1400,
-                                                    },
-                                                ]}
-                                                isGroup={true}
-                                                xField={"value"}
-                                                yField={"label"}
-                                                seriesField={"type"}
-                                                height={356}
-                                                color={["#4287f5", "#f78411"]}
-                                                legend={{
-                                                    position: "top-left",
+                                            <Col span={24} lg={{ span: 24 }}>
+                                                <HeaderTitle
+                                                    title="PERBANDINGAN ANGGARAN (NON-SMI
+                                                    BERBAGI & DBUN)"
+                                                />
+                                            </Col>
+                                        </Row>
+                                        <Row>
+                                            <Col
+                                                span={24}
+                                                lg={{ span: 24 }}
+                                                style={{
+                                                    textAlign: "center",
+                                                    display: "flex",
+                                                    justifyContent: "center",
                                                 }}
-                                            />
-                                        </Col>
-                                    </Row>
-                                </Col>
-                            </Row>
-                        </Card>
-                    </Col>
+                                            >
+                                                <GroupBarChart
+                                                    data={
+                                                        chart?.distribution_memo_commitment_percentage_table
+                                                    }
+                                                    isGroup={true}
+                                                    xField={"value"}
+                                                    yField={"label"}
+                                                    seriesField={"type"}
+                                                    height={356}
+                                                    color={[
+                                                        "#4287f5",
+                                                        "#f78411",
+                                                    ]}
+                                                    legend={{
+                                                        position: "top-left",
+                                                    }}
+                                                />
+                                            </Col>
+                                        </Row>
+                                    </Col>
+                                </Row>
+                            </Card>
+                        </Col>
+                    )}
                 </Row>
             </MainContent>
         </Main>
