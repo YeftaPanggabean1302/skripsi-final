@@ -74,6 +74,12 @@ class ProposalService extends BaseService
      */
     public function updateWithLog(Proposal $proposal, array $attributeValues): Proposal
     {
+        if ($proposal->phase === ProposalPhaseType::DONE && $attributeValues['proposed_budget'] > $proposal->approved_budget) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'proposed_budget' => 'Nilai yang diminta tidak boleh melebihi nilai yang disetujui yaitu ' . numberFormatId($proposal->approved_budget),
+            ]);
+        }
+
         return DB::transaction(function () use ($proposal, $attributeValues) {
             // update region value in table location
             if (isset($attributeValues['region'])) {
