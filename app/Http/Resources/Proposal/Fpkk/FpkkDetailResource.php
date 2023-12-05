@@ -7,6 +7,7 @@ use App\Domain\Proposal\Models\Fpkk;
 use App\Domain\Proposal\Models\Assessment;
 use App\Domain\Proposal\Models\DistributionMemo;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Facades\Log;
 
 class FpkkDetailResource extends JsonResource
 {
@@ -33,6 +34,11 @@ class FpkkDetailResource extends JsonResource
                 return $query->where('proposal_id', $this->proposal_id);
             })->first();
         }
+
+        Log::debug([
+            'implementation_start_date' => formatDate($this->implementation_start_date, 'M d Y H:i:s:A', 'd F Y'),
+            'implementation_end_date' => formatDate($this->implementation_end_date, 'M d Y H:i:s:A', 'd F Y')
+        ]);
 
         return [
             'id' => $this->id,
