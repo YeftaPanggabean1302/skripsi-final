@@ -2,6 +2,7 @@
 
 namespace App\Domain\Dashboard\Services;
 
+use App\Domain\MasterData\Models\Sector;
 use Carbon\Carbon;
 use App\Domain\Proposal\Models\Proposal;
 use App\Domain\Proposal\Enums\ProposalStatus;
@@ -99,5 +100,66 @@ class DistributionMemoCommitmentChartService
         $results = collect($results)->sortByDesc('percentage')->values()->toArray();
 
         return ['data' => $results];
+    }
+
+    /**
+     * This function is used to get distribution memo commitment percentage by sector with table
+     *
+     * @param Carbon $startDate
+     * @param Carbon $endDate
+     * @return array
+     */
+    public function getBarChartData(Carbon $startDate, Carbon $endDate, string $year)
+    {
+        $data = [];
+        $sectors = Sector::select('id', 'name')->where('year', $year)->where('is_active', true)->get()->pluck('name', 'id');
+
+        foreach($sectors as $key => $value) {
+            $data['komitmen_'.$key] = [
+                'id' => $key,
+                'label' => $value,
+                'type' => 'Komitmen',
+                'value' => 0
+            ];
+
+            $data['anggaran_'.$key] = [
+                'id' => $key,
+                'label' => $value,
+                'type' => 'Anggaran',
+                'value' => 0
+            ];
+        }
+
+        $proposalDistributionMemos = ProposalDistributionMemo::with([
+            'proposal',
+            'proposal.sector'
+        ])
+        ->whereHas('distributionMemo', function ($query) use ($startDate, $endDate) {
+            $query->where('status', ProposalStatus::DONE)
+                ->whereBetween('created_at', [$startDate, $endDate]);
+        })->whereBetween('created_at', [$startDate, $endDate])
+        ->get();
+
+        foreach($proposalDistributionMemos as $key => $value) {
+            $sectorId = $value->proposal->sector->id;
+            $data['komitmen_'.$sectorId]['value'] += $value->budget_realization;
+        }
+
+        $sectorBudgets = Sector::select('id', 'budget_amount')->where('year', $year)->where('is_active', true)->get()->pluck('budget_amount', 'id');
+
+        foreach($sectorBudgets as $key => $value) {
+            $data['anggaran_'.$key]['value'] += $value;
+        }
+
+        $resultData = [];
+        foreach($data as $key => $value) {
+            array_push($resultData, [
+                'label' => $value['label'],
+                'type' => $value['type'],
+                'value' => $value['value']
+            ]);
+        }
+
+        return $resultData;
     }
 }
