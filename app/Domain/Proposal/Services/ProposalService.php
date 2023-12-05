@@ -2,11 +2,11 @@
 
 namespace App\Domain\Proposal\Services;
 
-use Illuminate\Support\Str;
 use App\Shareds\BaseService;
 use Illuminate\Support\Facades\DB;
 use App\Domain\Proposal\Models\Proposal;
 use App\Domain\MasterData\Models\Location;
+use App\Domain\Proposal\Enums\ProposalPhaseType;
 use Carbon\Carbon;
 
 class ProposalService extends BaseService
@@ -83,7 +83,11 @@ class ProposalService extends BaseService
             }
 
             activity()->disableLogging();
-            tap($proposal->update($attributeValues), function () use ($proposal) {
+            tap($proposal->update([
+                ...collect($attributeValues)->except('phase', 'is_draft')->toArray(),
+                'phase' => $proposal->phase === ProposalPhaseType::DONE ? ProposalPhaseType::DONE : $attributeValues['phase'],
+                'is_draft' => !$proposal->is_draft ? false : $attributeValues['is_draft'],
+            ]), function () use ($proposal) {
                 activity()->enableLogging();
                 activityLogCustom($proposal->is_draft, $proposal, 'Data proposal telah diperbaharui dengan status draft', 'updated');
                 activityLogCustom(!$proposal->is_draft, $proposal, 'Data proposal telah diperbaharui', 'updated');
