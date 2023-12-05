@@ -281,11 +281,11 @@ if (!function_exists('formatDate')) {
     {
         $output_date = null;
 
-        if ($output_date) {
-            if ($fromFormat) {
-                $output_date = Carbon::createFromFormat($fromFormat, $date)->format($toFormat);
+        if ($date) {
+            if (!empty($fromFormat)) {
+                $output_date = Carbon::createFromFormat($fromFormat, $date)->translatedFormat($toFormat);
             } else {
-                $output_date = Carbon::parse($date)->format($toFormat);
+                $output_date = Carbon::parse($date)->translatedFormat($toFormat);
             }
         }
 
