@@ -10,6 +10,8 @@ import Card from "@/Modules/Dashboard/Components/Card";
 import { FilterForm } from "@/Modules/Dashboard/Components";
 import { Main } from "@/Layouts/Main";
 import MainContent from "@/Components/Container/MainContent";
+import GroupBarChart from "@/Components/Chart/GroupBar";
+import HeaderTitle from "@/Components/Text/HeaderTitle";
 
 interface IDistributionMemoCommitmentPercentageRow {
     region: string;
@@ -876,91 +878,136 @@ const Dashboard = (props: TDashboardProps): JSX.Element => {
                             </Card>
                         </Col>
                     )}
-                    {chart?.distribution_memo_commitment_percentage != null && (
-                        <Col
-                            span={24}
-                            lg={{ span: 24 }}
-                            style={{ height: "auto" }}
-                        >
-                            <Card title="Sebaran Wilayah Bantuan">
-                                <Row gutter={[0, 8]}>
-                                    <Col
-                                        span={24}
-                                        lg={{ span: 8 }}
-                                        style={{ height: "216px" }}
+                    <Col span={24} lg={{ span: 24 }}>
+                        <Card title="Sebaran Wilayah Bantuan">
+                            <Row gutter={[0, 8]}>
+                                <Col
+                                    span={24}
+                                    lg={{ span: 24 }}
+                                    style={{
+                                        height: "426px",
+                                    }}
+                                >
+                                    <Row
+                                        justify="center"
+                                        style={{ textAlign: "center" }}
                                     >
-                                        <Row>
-                                            <Col span={24} lg={{ span: 24 }}>
-                                                <PieChart
-                                                    data={Object.keys(
-                                                        chart.distribution_memo_commitment_percentage,
-                                                    ).map((key) => ({
-                                                        type: key,
-                                                        value: Number(
-                                                            chart
-                                                                .distribution_memo_commitment_percentage[
-                                                                key
-                                                            ],
-                                                        ),
-                                                    }))}
-                                                    angleField="value"
-                                                    colorField="type"
-                                                    color={generatePalette(
-                                                        Object.keys(
-                                                            chart.distribution_memo_commitment_percentage,
-                                                        ),
-                                                    )}
-                                                    label={{
-                                                        type: "inner",
-                                                        offset: "-50%",
-                                                        content: "{value}%",
-                                                        style: {
-                                                            textAlign: "center",
-                                                            fontSize: 10,
-                                                        },
-                                                    }}
-                                                    tooltip={{
-                                                        formatter: (datum) => {
-                                                            return {
-                                                                name: datum.type,
-                                                                value:
-                                                                    datum.value +
-                                                                    "%",
-                                                            };
-                                                        },
-                                                    }}
-                                                    height={194}
-                                                />
-                                            </Col>
-                                            <Col
-                                                span={24}
-                                                lg={{ span: 24 }}
-                                                style={{
-                                                    textAlign: "center",
+                                        <Col span={24} lg={{ span: 24 }}>
+                                            <HeaderTitle
+                                                title="PERBANDINGAN ANGGARAN (NON-SMI
+                                                BERBAGI & DBUN)"
+                                            />
+                                        </Col>
+                                    </Row>
+                                    <Row>
+                                        <Col
+                                            span={24}
+                                            lg={{ span: 24 }}
+                                            style={{
+                                                textAlign: "center",
+                                                display: "flex",
+                                                justifyContent: "center",
+                                            }}
+                                        >
+                                            <GroupBarChart
+                                                data={[
+                                                    {
+                                                        label: "Bencana Alam",
+                                                        type: "Anggaran",
+                                                        value: 1800,
+                                                    },
+                                                    {
+                                                        label: "Bencana Alam",
+                                                        type: "Komitmen",
+                                                        value: 1260,
+                                                    },
+                                                    {
+                                                        label: "Pendidikan dan/atau pelatihan",
+                                                        type: "Anggaran",
+                                                        value: 1800,
+                                                    },
+                                                    {
+                                                        label: "Pendidikan dan/atau pelatihan",
+                                                        type: "Komitmen",
+                                                        value: 1300,
+                                                    },
+                                                    {
+                                                        label: "Peningkatan Kesehatan",
+                                                        type: "Anggaran",
+                                                        value: 950,
+                                                    },
+                                                    {
+                                                        label: "Peningkatan Kesehatan",
+                                                        type: "Komitmen",
+                                                        value: 900,
+                                                    },
+                                                    {
+                                                        label: "Pengembangan Prasarana dan/atau Sarana Umum",
+                                                        type: "Anggaran",
+                                                        value: 1500,
+                                                    },
+                                                    {
+                                                        label: "Pengembangan Prasarana dan/atau Sarana Umum",
+                                                        type: "Komitmen",
+                                                        value: 2390,
+                                                    },
+                                                    {
+                                                        label: "Sarana Ibadah",
+                                                        type: "Anggaran",
+                                                        value: 1170,
+                                                    },
+                                                    {
+                                                        label: "Sarana Ibadah",
+                                                        type: "Komitmen",
+                                                        value: 3100,
+                                                    },
+                                                    {
+                                                        label: "Pengentasan Kemiskinan",
+                                                        type: "Anggaran",
+                                                        value: 2170,
+                                                    },
+                                                    {
+                                                        label: "Pengentasan Kemiskinan",
+                                                        type: "Komitmen",
+                                                        value: 2100,
+                                                    },
+                                                    {
+                                                        label: "Sund.",
+                                                        type: "Anggaran",
+                                                        value: 4170,
+                                                    },
+                                                    {
+                                                        label: "Sund.",
+                                                        type: "Komitmen",
+                                                        value: 1100,
+                                                    },
+                                                    {
+                                                        label: "Okelah.",
+                                                        type: "Anggaran",
+                                                        value: 1270,
+                                                    },
+                                                    {
+                                                        label: "Okelah.",
+                                                        type: "Komitmen",
+                                                        value: 1400,
+                                                    },
+                                                ]}
+                                                isGroup={true}
+                                                xField={"value"}
+                                                yField={"label"}
+                                                seriesField={"type"}
+                                                height={356}
+                                                color={["#4287f5", "#f78411"]}
+                                                legend={{
+                                                    position: "top-left",
                                                 }}
-                                            >
-                                                <Typography.Text>
-                                                    Sebaran Wilayah Bantuan{" "}
-                                                    {new Date().getFullYear()}
-                                                </Typography.Text>
-                                            </Col>
-                                        </Row>
-                                    </Col>
-                                    <Col span={24} lg={{ span: 16 }}>
-                                        <Table
-                                            columns={distributionMemoColumns}
-                                            dataSource={
-                                                chart
-                                                    .distribution_memo_commitment_percentage_table
-                                                    ?.data
-                                            }
-                                            pagination={false}
-                                        />
-                                    </Col>
-                                </Row>
-                            </Card>
-                        </Col>
-                    )}
+                                            />
+                                        </Col>
+                                    </Row>
+                                </Col>
+                            </Row>
+                        </Card>
+                    </Col>
                 </Row>
             </MainContent>
         </Main>
