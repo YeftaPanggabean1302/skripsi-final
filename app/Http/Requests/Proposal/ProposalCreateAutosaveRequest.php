@@ -78,7 +78,6 @@ class ProposalCreateAutosaveRequest extends FormRequest
                 'need_a_survey' => $this->input('type') === ProposalType::TJSL
                     ? $this->input('need_a_survey') ?? false
                     : false,
-                'approved_budget' => 0,
             ]
         );
     }

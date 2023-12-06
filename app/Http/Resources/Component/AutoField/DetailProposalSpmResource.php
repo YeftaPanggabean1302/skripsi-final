@@ -129,12 +129,12 @@ class DetailProposalSpmResource extends JsonResource
                         ->first()
                         ->upload_file
                 ) : null,
-                'pks_attachment' => attachmentResource(
+                'pks_attachment' => $correctPksData ? attachmentResource(
                     $correctPksData
-                        ->attachmentSheets()
+                        ->attachmentFinals()
                         ->first()
                         ->upload_file
-                ),
+                ) : null,
                 'fpkk_allocated_budget' => isset($fpkkData[$duplicateSpmProposalsCount]) ? $fpkkData[$duplicateSpmProposalsCount]->allocated_budget : 0,
                 'distribution_memo_attachment' => isset($distributionMemo[$duplicateSpmProposalsCount]) ? attachmentResource(
                     $distributionMemo[$duplicateSpmProposalsCount]->attachments->first()->upload_file
