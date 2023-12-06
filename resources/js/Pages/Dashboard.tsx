@@ -10,11 +10,13 @@ import Card from "@/Modules/Dashboard/Components/Card";
 import { FilterForm } from "@/Modules/Dashboard/Components";
 import { Main } from "@/Layouts/Main";
 import MainContent from "@/Components/Container/MainContent";
+import GroupBarChart from "@/Components/Chart/GroupBar";
+import HeaderTitle from "@/Components/Text/HeaderTitle";
 
 interface IDistributionMemoCommitmentPercentageRow {
-    region: string;
-    commitment: number;
-    percentage: number;
+    label: string;
+    type: string;
+    value: number;
 }
 
 interface IChartData {
@@ -46,9 +48,7 @@ interface IChartData {
     paid_proposal_by_region: {
         [key: string]: string;
     };
-    distribution_memo_commitment_percentage_table: {
-        data: IDistributionMemoCommitmentPercentageRow[];
-    };
+    distribution_memo_commitment_percentage_table: IDistributionMemoCommitmentPercentageRow[];
     paid_proposal_by_stakeholder: {
         [key: string]: string;
     };
@@ -876,86 +876,58 @@ const Dashboard = (props: TDashboardProps): JSX.Element => {
                             </Card>
                         </Col>
                     )}
-                    {chart?.distribution_memo_commitment_percentage != null && (
-                        <Col
-                            span={24}
-                            lg={{ span: 24 }}
-                            style={{ height: "auto" }}
-                        >
+                    {chart?.distribution_memo_commitment_percentage_table !=
+                        null && (
+                        <Col span={24} lg={{ span: 24 }}>
                             <Card title="Sebaran Wilayah Bantuan">
                                 <Row gutter={[0, 8]}>
                                     <Col
                                         span={24}
-                                        lg={{ span: 8 }}
-                                        style={{ height: "216px" }}
+                                        lg={{ span: 24 }}
+                                        style={{
+                                            height: "426px",
+                                        }}
                                     >
-                                        <Row>
+                                        <Row
+                                            justify="center"
+                                            style={{ textAlign: "center" }}
+                                        >
                                             <Col span={24} lg={{ span: 24 }}>
-                                                <PieChart
-                                                    data={Object.keys(
-                                                        chart.distribution_memo_commitment_percentage,
-                                                    ).map((key) => ({
-                                                        type: key,
-                                                        value: Number(
-                                                            chart
-                                                                .distribution_memo_commitment_percentage[
-                                                                key
-                                                            ],
-                                                        ),
-                                                    }))}
-                                                    angleField="value"
-                                                    colorField="type"
-                                                    color={generatePalette(
-                                                        Object.keys(
-                                                            chart.distribution_memo_commitment_percentage,
-                                                        ),
-                                                    )}
-                                                    label={{
-                                                        type: "inner",
-                                                        offset: "-50%",
-                                                        content: "{value}%",
-                                                        style: {
-                                                            textAlign: "center",
-                                                            fontSize: 10,
-                                                        },
-                                                    }}
-                                                    tooltip={{
-                                                        formatter: (datum) => {
-                                                            return {
-                                                                name: datum.type,
-                                                                value:
-                                                                    datum.value +
-                                                                    "%",
-                                                            };
-                                                        },
-                                                    }}
-                                                    height={194}
+                                                <HeaderTitle
+                                                    title="PERBANDINGAN ANGGARAN (NON-SMI
+                                                    BERBAGI & DBUN)"
                                                 />
                                             </Col>
+                                        </Row>
+                                        <Row>
                                             <Col
                                                 span={24}
                                                 lg={{ span: 24 }}
                                                 style={{
                                                     textAlign: "center",
+                                                    display: "flex",
+                                                    justifyContent: "center",
                                                 }}
                                             >
-                                                <Typography.Text>
-                                                    Sebaran Wilayah Bantuan{" "}
-                                                    {new Date().getFullYear()}
-                                                </Typography.Text>
+                                                <GroupBarChart
+                                                    data={
+                                                        chart?.distribution_memo_commitment_percentage_table
+                                                    }
+                                                    isGroup={true}
+                                                    xField={"value"}
+                                                    yField={"label"}
+                                                    seriesField={"type"}
+                                                    height={356}
+                                                    color={[
+                                                        "#4287f5",
+                                                        "#f78411",
+                                                    ]}
+                                                    legend={{
+                                                        position: "top-left",
+                                                    }}
+                                                />
                                             </Col>
                                         </Row>
-                                    </Col>
-                                    <Col span={24} lg={{ span: 16 }}>
-                                        <Table
-                                            columns={distributionMemoColumns}
-                                            dataSource={
-                                                chart
-                                                    .distribution_memo_commitment_percentage_table
-                                                    ?.data
-                                            }
-                                            pagination={false}
-                                        />
                                     </Col>
                                 </Row>
                             </Card>
