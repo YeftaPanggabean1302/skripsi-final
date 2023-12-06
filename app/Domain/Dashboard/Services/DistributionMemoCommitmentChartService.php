@@ -112,7 +112,7 @@ class DistributionMemoCommitmentChartService
     public function getBarChartData(Carbon $startDate, Carbon $endDate, string $year)
     {
         // get all sectors
-        $sectors = Sector::select('id', 'name')->where('year', $year)->where('is_active', true)->get();
+        $sectors = Sector::select('id', 'name', 'budget_amount')->where('year', $year)->where('is_active', true)->get();
         // get all distribution memo with status done
         $proposalDistributionMemos = ProposalDistributionMemo::with([
             'proposal',
@@ -123,8 +123,6 @@ class DistributionMemoCommitmentChartService
                 ->whereBetween('created_at', [$startDate, $endDate]);
         })->whereBetween('created_at', [$startDate, $endDate])
         ->get();
-        // get all sector budgets
-        $sectorBudgets = Sector::select('id', 'budget_amount')->where('year', $year)->where('is_active', true)->get();
 
         // mapping commitment data
         $commitmentInitialDatas = [];
@@ -156,7 +154,7 @@ class DistributionMemoCommitmentChartService
         foreach($sectors as $value) {
             // get all sector budget by sector id
             $sectorId = $value->id;
-            $sectorBudgetBySectorId = $sectorBudgets ? $sectorBudgets->filter(function($sub) use($sectorId) {
+            $sectorBudgetBySectorId = $sectors ? $sectors->filter(function($sub) use($sectorId) {
                 return $sub->id == $sectorId;
             }) : null;
 
