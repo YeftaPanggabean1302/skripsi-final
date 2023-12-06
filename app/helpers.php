@@ -283,8 +283,8 @@ if (!function_exists('formatDate')) {
             return null;
         }
 
-        if (DateTime::createFromFormat('M j Y h:i:s:A', $date)) {
-            return Carbon::createFromFormat('M j Y h:i:s:A', $date)->translatedFormat($toFormat);
+        if (DateTime::createFromFormat($fromFormat, $date)) {
+            return Carbon::createFromFormat($fromFormat, $date)->translatedFormat($toFormat);
         }
 
         return Carbon::parse($date)->translatedFormat($toFormat);
