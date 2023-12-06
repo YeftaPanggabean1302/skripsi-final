@@ -273,22 +273,20 @@ if (!function_exists('formatDate')) {
      * Format date
      *
      * @param string|null $date
-     * @param string|null $fromFormat
-     * @param string|null $toFormat
-     * @return string|null
+     * @param string $fromFormat
+     * @param string $toFormat
+     * @return string
      */
-    function formatDate(?string $date = null, ?string $fromFormat = null, ?string $toFormat = 'Y-m-d'): ?string
+    function formatDate(?string $date, string $fromFormat, string $toFormat): ?string
     {
-        $output_date = null;
-
-        if ($date) {
-            if (!empty($fromFormat)) {
-                $output_date = Carbon::createFromFormat($fromFormat, $date)->translatedFormat($toFormat);
-            } else {
-                $output_date = Carbon::parse($date)->translatedFormat($toFormat);
-            }
+        if (empty($date)) {
+            return null;
         }
 
-        return $output_date;
+        if (DateTime::createFromFormat('M j Y h:i:s:A', $date)) {
+            return Carbon::createFromFormat('M j Y h:i:s:A', $date)->translatedFormat($toFormat);
+        }
+
+        return Carbon::parse($date)->translatedFormat($toFormat);
     }
 }
