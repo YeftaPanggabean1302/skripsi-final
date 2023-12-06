@@ -186,13 +186,10 @@ const EditDraftPKS = (props: IEditDraftPKS): JSX.Element => {
     };
 
     const handleSearchProposal = (keyword?: string) => {
-        Axios.post(
-            `${EndpointRoute.SelectOptionsProposalsBeneficiaryDocument}`,
-            {
-                keyword: keyword,
-                columns: "proposal_number",
-            },
-        ).then((res) => {
+        Axios.post(`${EndpointRoute.SelectOptionsProposalsFpkkApproved}`, {
+            keyword: keyword,
+            columns: "proposal_number",
+        }).then((res) => {
             setProposals(res.data.data);
         });
     };
