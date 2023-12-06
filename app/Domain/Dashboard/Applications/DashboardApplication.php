@@ -68,7 +68,7 @@ class DashboardApplication
             'paid_proposal_by_region' => in_array('paid_proposal_by_region', $activeCharts) && in_array(PermissionConstant::DASHBOARD_ANGGARAN_PER_WILAYAH, $permissions) ?
             $this->paidProposalByRegionChartService->getChartData($startDate, $endDate) : null,
 
-            'distribution_memo_commitment_percentage_table' => in_array('distribution_memo_commitment_percentage_table', $activeCharts)
+            'distribution_memo_commitment_percentage_table' => in_array('distribution_memo_commitment_percentage_table', $activeCharts) &&  in_array(PermissionConstant::DASHBOARD_SEBARAN_WILAYAH_BANTUAN, $permissions)
                 ? $this->distributionMemoCommitmentChartService->getBarChartData($startDate, $endDate, $year)
                 : null,
 

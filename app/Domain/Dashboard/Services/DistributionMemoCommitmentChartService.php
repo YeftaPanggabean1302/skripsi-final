@@ -111,25 +111,9 @@ class DistributionMemoCommitmentChartService
      */
     public function getBarChartData(Carbon $startDate, Carbon $endDate, string $year)
     {
-        $data = [];
-        $sectors = Sector::select('id', 'name')->where('year', $year)->where('is_active', true)->get()->pluck('name', 'id');
-
-        foreach($sectors as $key => $value) {
-            $data['komitmen_'.$key] = [
-                'id' => $key,
-                'label' => $value,
-                'type' => 'Komitmen',
-                'value' => 0
-            ];
-
-            $data['anggaran_'.$key] = [
-                'id' => $key,
-                'label' => $value,
-                'type' => 'Anggaran',
-                'value' => 0
-            ];
-        }
-
+        // get all sectors
+        $sectors = Sector::select('id', 'name', 'budget_amount')->where('year', $year)->where('is_active', true)->get();
+        // get all distribution memo with status done
         $proposalDistributionMemos = ProposalDistributionMemo::with([
             'proposal',
             'proposal.sector'
@@ -140,25 +124,57 @@ class DistributionMemoCommitmentChartService
         })->whereBetween('created_at', [$startDate, $endDate])
         ->get();
 
-        foreach($proposalDistributionMemos as $key => $value) {
-            $sectorId = $value->proposal->sector->id;
-            $data['komitmen_'.$sectorId]['value'] += $value->budget_realization;
+        // mapping commitment data
+        $commitmentInitialDatas = [];
+        foreach($sectors as $value) {
+            // get all proposal distribution memo by sector id
+            $sectorId = $value->id;
+            $proposalDistributionMemoBySectorId = $proposalDistributionMemos ? $proposalDistributionMemos->filter(function($sub) use($sectorId) {
+                return $sub->proposal->sector->id == $sectorId;
+            }) : null;
+
+            $tempMemo = [
+                'label' => $value->name,
+                'type' => 'Komitmen',
+                'value' => 0
+            ];
+            // if get all proposal distribution memo by sector id available map budget realization to array temp 
+            if(!empty($proposalDistributionMemoBySectorId)) {
+                foreach($proposalDistributionMemoBySectorId as $proposalDistributionMemoBySector) {
+                    $tempMemo['value'] += $proposalDistributionMemoBySector->budget_realization;
+                }
+            } 
+
+            // push to commitment initial data array
+            array_push($commitmentInitialDatas, $tempMemo);
+        }
+        
+        // mapping anggaran data
+        $sectorBudgetInitialDatas = [];
+        foreach($sectors as $value) {
+            // get all sector budget by sector id
+            $sectorId = $value->id;
+            $sectorBudgetBySectorId = $sectors ? $sectors->filter(function($sub) use($sectorId) {
+                return $sub->id == $sectorId;
+            }) : null;
+
+            $tempSectorBudget = [
+                'label' => $value->name,
+                'type' => 'Anggaran',
+                'value' => 0
+            ];
+            // if get all sector budget by sector id available map budget amount to array temp 
+            if($sectorBudgetBySectorId) {
+                foreach($sectorBudgetBySectorId as $sectorBudgetBySector) {
+                    $tempSectorBudget['value'] += $sectorBudgetBySector->budget_amount;
+                }
+            } 
+
+            // push to sector budget initial data data array
+            array_push($sectorBudgetInitialDatas, $tempSectorBudget);
         }
 
-        $sectorBudgets = Sector::select('id', 'budget_amount')->where('year', $year)->where('is_active', true)->get()->pluck('budget_amount', 'id');
-
-        foreach($sectorBudgets as $key => $value) {
-            $data['anggaran_'.$key]['value'] += $value;
-        }
-
-        $resultData = [];
-        foreach($data as $key => $value) {
-            array_push($resultData, [
-                'label' => $value['label'],
-                'type' => $value['type'],
-                'value' => $value['value']
-            ]);
-        }
+        $resultData = array_merge($commitmentInitialDatas, $sectorBudgetInitialDatas);
 
         return $resultData;
     }
