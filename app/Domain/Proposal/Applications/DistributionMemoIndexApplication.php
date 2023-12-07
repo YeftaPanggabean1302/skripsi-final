@@ -40,7 +40,7 @@ class DistributionMemoIndexApplication
                 'distribution_memos.year',
                 'distribution_memos.status',
                 DB::raw('COUNT(proposal_distribution_memos.proposal_id) AS total'),
-                'attachment_file.upload_file as upload_file'
+                'attachment_file.upload_file as upload_file',
             ])
             ->leftJoin('attachments as attachment_file', function (JoinClause $join) {
                 $join->on('attachment_file.module_id', '=', 'distribution_memos.id')
@@ -68,7 +68,7 @@ class DistributionMemoIndexApplication
                 'distribution_memos.batch',
                 'distribution_memos.year',
                 'distribution_memos.status',
-                'attachment_file.upload_file'
+                'attachment_file.upload_file',
             ])
             ->orderBy($sort, $order);
 
