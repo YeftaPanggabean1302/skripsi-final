@@ -22,7 +22,7 @@ class MemoIndexResource extends JsonResource
             'status' => $this->status,
             'total_proposal' => $this->total,
             'attachment_url' => $this->upload_file ? attachmentResource($this->upload_file) : null,
-            'attachment' => $this->upload_file ? $this->upload_file : null,
+            'attachment' => $this->upload_file ?? null,
         ];
     }
 }
