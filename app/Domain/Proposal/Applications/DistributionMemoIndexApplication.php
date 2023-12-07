@@ -6,6 +6,7 @@ use App\Shareds\Paginator;
 use Illuminate\Support\Facades\DB;
 use App\Http\Requests\DataTableRequest;
 use App\Domain\Proposal\Models\DistributionMemo;
+use Illuminate\Database\Query\JoinClause;
 
 class DistributionMemoIndexApplication
 {
@@ -39,11 +40,12 @@ class DistributionMemoIndexApplication
                 'distribution_memos.year',
                 'distribution_memos.status',
                 DB::raw('COUNT(proposal_distribution_memos.proposal_id) AS total'),
-                DB::raw('(SELECT TOP 1 attachments.upload_file FROM attachments WHERE attachments.module_id = attachment_file.module_id AND attachments.module_type = attachment_file.module_type ORDER BY attachments.id DESC) AS upload_file'),
+                'attachment_file.upload_file as upload_file'
             ])
-            ->leftJoin('attachments as attachment_file', function ($join) {
+            ->leftJoin('attachments as attachment_file', function (JoinClause $join) {
                 $join->on('attachment_file.module_id', '=', 'distribution_memos.id')
-                    ->where('attachment_file.module_type', '=', DistributionMemo::class);
+                    ->where('attachment_file.module_type', '=', DistributionMemo::class)
+                    ->where('attachment_file.id', DB::raw('(SELECT TOP 1 id FROM attachments WHERE module_id = distribution_memos.id AND module_type = \''.DistributionMemo::class.'\' ORDER BY id DESC)'));
             })
             ->leftJoin('proposal_distribution_memos', 'proposal_distribution_memos.distribution_memo_id', '=', 'distribution_memos.id')
             ->when($request->search, function ($query, $search) {
@@ -66,9 +68,7 @@ class DistributionMemoIndexApplication
                 'distribution_memos.batch',
                 'distribution_memos.year',
                 'distribution_memos.status',
-                'distribution_memos.total',
-                'attachment_file.module_id',
-                'attachment_file.module_type',
+                'attachment_file.upload_file'
             ])
             ->orderBy($sort, $order);
 
