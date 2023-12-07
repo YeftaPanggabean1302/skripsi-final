@@ -58,8 +58,9 @@ class DistributionMemoCrudApplication
                     $request->only('upload_file')
                 );
 
-                if($proposalArray !== null) {
+                if(isset($proposalArray) && count($proposalArray) > 0) {
                     $this->proposalMemoCrudApplication->update($request->proposalArray, $id);
+                    $this->updateTotalAndCommitment($id);
                 }
             });
 
@@ -78,10 +79,10 @@ class DistributionMemoCrudApplication
                 'status' => $request->status
             ], $request->only('upload_file'));
 
-            if($proposalArray !== null) {
+            if(isset($proposalArray) && count($proposalArray) > 0) {
                 $this->proposalMemoCrudApplication->create($request->proposalArray, $createdMemo->id);
+                $this->updateTotalAndCommitment($createdMemo->id);
             }
-            $this->updateTotalAndCommitment($createdMemo->id);
 
             return $createdMemo;
         });
