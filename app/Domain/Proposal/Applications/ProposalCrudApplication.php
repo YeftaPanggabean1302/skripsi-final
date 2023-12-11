@@ -58,11 +58,10 @@ class ProposalCrudApplication
      */
     public function updateOrCreate(int|null $id, array $attributeValues): Proposal
     {
-        activity()->disableLogging();
         if ($id && $proposal = $this->proposalService->findByIdWithoutError($id)) {
-            return $this->proposalService->updateWithLog($proposal, $attributeValues);
+            return $this->proposalService->updateWithLog($proposal, $attributeValues, true);
         } else {
-            return $this->proposalService->createWithLog($attributeValues);
+            return $this->proposalService->createWithLog($attributeValues, true);
         }
     }
 

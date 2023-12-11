@@ -40,12 +40,13 @@ class ProposalService extends BaseService
      * Create proposal with custom log activity
      *
      * @param array $attributeValues
+     * @param bool $isAutosave
      * @return Proposal
      * @throws \Throwable
      */
-    public function createWithLog(array $attributeValues): Proposal
+    public function createWithLog(array $attributeValues, bool $isAutosave = false): Proposal
     {
-        return DB::transaction(function () use ($attributeValues) {
+        return DB::transaction(function () use ($attributeValues, $isAutosave) {
             // update region value in table location
             if (isset($attributeValues['region'])) {
                 $region = $attributeValues['region'];
@@ -53,13 +54,20 @@ class ProposalService extends BaseService
                 unset($attributeValues['region']);
             }
 
-            return tap($this->proposal->newModelInstance($attributeValues), function (Proposal $instance) {
+            \Log::channel('transaction')->info('proposal-create', [
+                'requests' => $attributeValues
+            ]);
+            return tap($this->proposal->newModelInstance($attributeValues), function (Proposal $instance) use ($isAutosave) {
                 activity()->disableLogging();
                 $instance->save();
 
-                activity()->enableLogging();
-                activityLogCustom($instance->is_draft, $instance, 'Data proposal baru telah ditambahkan dengan status draft');
-                activityLogCustom(!$instance->is_draft, $instance, 'Data proposal baru telah ditambahkan');
+                if (!$isAutosave) {
+                    activity()->enableLogging();
+                    activityLogCustom($instance->is_draft, $instance, 'Data proposal baru telah ditambahkan dengan status draft');
+                    activityLogCustom(!$instance->is_draft, $instance, 'Data proposal baru telah ditambahkan');
+                } else {
+                    activityLogCustom($instance->is_draft, $instance, 'Data proposal baru telah ditambahkan dengan status draft', 'autosave');
+                }
             });
         });
     }
@@ -69,12 +77,13 @@ class ProposalService extends BaseService
      *
      * @param Proposal $proposal
      * @param array $attributeValues
+     * @param bool $isAutosave
      * @return Proposal
      * @throws \Throwable
      */
-    public function updateWithLog(Proposal $proposal, array $attributeValues): Proposal
+    public function updateWithLog(Proposal $proposal, array $attributeValues, $isAutosave = false): Proposal
     {
-        return DB::transaction(function () use ($proposal, $attributeValues) {
+        return DB::transaction(function () use ($proposal, $attributeValues, $isAutosave) {
             // update region value in table location
             if (isset($attributeValues['region'])) {
                 $region = $attributeValues['region'];
@@ -83,14 +92,20 @@ class ProposalService extends BaseService
             }
 
             activity()->disableLogging();
+            \Log::channel('transaction')->info('proposal-update', [
+                'exists' => $proposal->toArray(),
+                'requests' => $attributeValues
+            ]);
             tap($proposal->update([
                 ...collect($attributeValues)->except('phase', 'is_draft')->toArray(),
                 'phase' => $proposal->phase === ProposalPhaseType::DONE ? ProposalPhaseType::DONE : $attributeValues['phase'],
                 'is_draft' => !$proposal->is_draft ? false : $attributeValues['is_draft'],
-            ]), function () use ($proposal) {
-                activity()->enableLogging();
-                activityLogCustom($proposal->is_draft, $proposal, 'Data proposal telah diperbaharui dengan status draft', 'updated');
-                activityLogCustom(!$proposal->is_draft, $proposal, 'Data proposal telah diperbaharui', 'updated');
+            ]), function () use ($proposal, $isAutosave) {
+                if (!$isAutosave) {
+                    activity()->enableLogging();
+                    activityLogCustom($proposal->is_draft, $proposal, 'Data proposal telah diperbaharui dengan status draft', 'updated');
+                    activityLogCustom(!$proposal->is_draft, $proposal, 'Data proposal telah diperbaharui', 'updated');
+                }
             });
 
             return $proposal;
