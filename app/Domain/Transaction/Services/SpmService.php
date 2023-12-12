@@ -132,9 +132,12 @@ class SpmService extends BaseService
      * @return void
      * @throws \Throwable
      */
-    public function updateWithAttachment(Spm $spm, array $attributes, array $attrAttchment, string $status): void
+    public function updateWithAttachment(Spm $spm, array $attributes, array $attrAttchment, string $status, bool $isAutosave = false): void
     {
-        DB::transaction(function () use ($spm, $attributes, $attrAttchment, $status) {
+        DB::transaction(function () use ($spm, $attributes, $attrAttchment, $status, $isAutosave) {
+            requestLogTransaction('spm-update', $attributes, $spm->toArray());
+            activity()->disableLogging();
+
             $oldSpm = $spm->replicate();
             if ($status === ProposalStatus::DONE) {
                 $spm->update(collect($attributes)->except('status', 'proposal_id')->toArray());
@@ -198,6 +201,11 @@ class SpmService extends BaseService
                     $this->resolveFeedback($spm->id);
                 }
             }
+
+            if(!$isAutosave) {
+                activity()->enableLogging();
+                activityLogCustom(true, $spm, 'Mengubah data SPM', 'updated');
+            }
         });
     }
 
@@ -210,7 +218,7 @@ class SpmService extends BaseService
      * @return void
      * @throws \Throwable
      */
-    public function createOrUpdateWithAttachment(array $attributes, array $attrAttchment, ?int $id = null): Spm
+    public function createOrUpdateAutosaveWithAttachment(array $attributes, array $attrAttchment, ?int $id = null): Spm
     {
         if(!empty($id)) {
             $spm = $this->findById($id);

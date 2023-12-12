@@ -2,15 +2,15 @@ import { yupResolver } from "@hookform/resolvers/yup";
 import { Button, Form, Row, Space, Typography } from "antd";
 import React from "react";
 import { useForm } from "react-hook-form";
-import { Main } from "../../../Layouts/Main";
+import { Main } from "@/Layouts/Main";
 
 import { TDataBeneficiary, TFormBeneficiary } from "@/Modules/Beneficiary";
 import { Inertia } from "@inertiajs/inertia";
 import * as yup from "yup";
-import ControlledTextInput from "../../../Components/Form/ControlledInputs/ControlledTextInput";
-import { EndpointRoute, Route } from "../../../Enums/Route";
-import { useLoading } from "../../../Modules/Common";
-import { setServerError, useServerError } from "../../../Utils/error";
+import ControlledTextInput from "@/Components/Form/ControlledInputs/ControlledTextInput";
+import { EndpointRoute, Route } from "@/Enums/Route";
+import { useLoading } from "@/Modules/Common";
+import { setServerError, useServerError } from "@/Utils/error";
 import MainContent from "@/Components/Container/MainContent";
 import ZenContainer from "@/Components/Container/ZenContainer";
 
@@ -122,8 +122,8 @@ const FormBeneficiary = (props: TPropsBeneficiary): JSX.Element => {
                         <ControlledTextInput
                             control={control}
                             name="pic_name1"
-                            label="PIC 1"
-                            placeholder="PIC 1"
+                            label="PIC"
+                            placeholder="PIC"
                         />
 
                         <ControlledTextInput
@@ -142,8 +142,8 @@ const FormBeneficiary = (props: TPropsBeneficiary): JSX.Element => {
                         <ControlledTextInput
                             control={control}
                             name="position1"
-                            label="Jabatan 1"
-                            placeholder="Jabatan 1"
+                            label="Jabatan"
+                            placeholder="Jabatan"
                         />
                         <Row style={{ marginTop: "20px" }}>
                             <Typography.Title level={5}>

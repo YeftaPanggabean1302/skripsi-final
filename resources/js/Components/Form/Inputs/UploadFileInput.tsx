@@ -11,6 +11,7 @@ import {
 } from "antd";
 import { EndpointRoute } from "@/Enums/Route";
 import Axios from "axios";
+import { useLoading } from "@/Modules/Common";
 
 type UploadFileInputProps = UploadProps &
     FormItemProps & {
@@ -45,6 +46,7 @@ const UploadFileInput = forwardRef(
         ref: LegacyRef<HTMLInputElement>,
     ): JSX.Element => {
         const [fileList, setFileList] = React.useState(defaultFileList || []);
+        const { isLoading, setIsLoading } = useLoading();
 
         const mergeUploadProps: UploadProps = {
             accept: accept,
@@ -73,13 +75,17 @@ const UploadFileInput = forwardRef(
                     }
                 }
 
+                setIsLoading(true);
+
                 Axios.post(EndpointRoute.UploadFile, formData)
                     .then((res) => {
                         onChange(res.data.url);
                         setFileList([res.data]);
                         onSuccess(null, res.data);
+                        setIsLoading(false);
                     })
                     .catch((error) => {
+                        setIsLoading(false);
                         if (error.response?.status === 422) {
                             message.error(
                                 error.response.data.errors.upload_file[0],

@@ -74,7 +74,8 @@ class BastCrudApplication
                 $this->bastService->updateWithSkipApproval(
                     $this->find($id),
                     $attributes,
-                    $attachments
+                    $attachments,
+                    true
                 );
             } else {
                 $this->bastService->updateWithAttachment(

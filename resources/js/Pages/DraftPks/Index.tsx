@@ -89,7 +89,7 @@ const DraftPKS = (props: TPropsDraftPKS): JSX.Element => {
     );
 
     return (
-        <Main title="Draft Perjanjian Kerjasama">
+        <Main title="Draft Perjanjian Kerja Sama (PKS)">
             <MainContent
                 breadcrumbs={[
                     {
@@ -97,7 +97,7 @@ const DraftPKS = (props: TPropsDraftPKS): JSX.Element => {
                         href: Route.Dashboard,
                     },
                     {
-                        label: "Daftar Draft Perjanjian Kerjasama (PKS)",
+                        label: "Daftar Draft Perjanjian Kerja Sama (PKS)",
                         href: Route.DraftPKS,
                     },
                 ]}

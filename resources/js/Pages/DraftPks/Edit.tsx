@@ -35,7 +35,7 @@ import MainContent from "@/Components/Container/MainContent";
 import GhostContainer from "@/Components/Container/GhostContainer";
 import BorderedContainer from "@/Components/Container/BorderedContainer";
 import ActionBeneficiaryDocument from "@/Components/DataTable/ActionBeneficiaryDocument";
-import { debounce } from "../../Utils/debounce";
+import { debounce } from "@/Utils/debounce";
 import NProgress from "nprogress";
 
 const schema: yup.SchemaOf<TCreateDraftPKS> = yup.object().shape({
@@ -229,7 +229,7 @@ const EditDraftPKS = (props: IEditDraftPKS): JSX.Element => {
         autoSaveDraft();
     };
     return (
-        <Main title="Draft Perjanjian Kerjasama">
+        <Main title="Draft Perjanjian Kerja Sama (PKS)">
             <MainContent
                 breadcrumbs={[
                     {
@@ -237,7 +237,7 @@ const EditDraftPKS = (props: IEditDraftPKS): JSX.Element => {
                         href: Route.Dashboard,
                     },
                     {
-                        label: "Daftar Draft Perjanjian Kerjasama (PKS)",
+                        label: "Daftar Draft Perjanjian Kerja Sama (PKS)",
                         href: Route.DraftPKS,
                     },
                     {
@@ -266,7 +266,7 @@ const EditDraftPKS = (props: IEditDraftPKS): JSX.Element => {
                     layout="vertical"
                 >
                     <GhostContainer
-                        title="Edit Draft Perjanjian Kerjasama (PKS)"
+                        title="Edit Draft Perjanjian Kerja Sama (PKS)"
                         extra={
                             <Space direction="horizontal">
                                 <Button

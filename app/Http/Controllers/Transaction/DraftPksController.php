@@ -147,7 +147,7 @@ class DraftPksController extends Controller
 
     public function autosave(FormAutosaveRequest $request): JsonResponse
     {
-        $data = $this->draftPksCrudApplication->createOrUpdate($request->validated());
+        $data = $this->draftPksCrudApplication->createOrUpdateAutosave($request->validated());
         return ApplicationLayer::responseJsonSuccess((new DetailResource($data))->toArray($request));
     }
 

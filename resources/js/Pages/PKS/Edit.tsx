@@ -206,7 +206,7 @@ const EditPKS = (props: TEditPKS): JSX.Element => {
     };
 
     return (
-        <Main title="Perjanjian Kerjasama">
+        <Main title="Perjanjian Kerja Sama (PKS)">
             <MainContent
                 breadcrumbs={[
                     {
@@ -214,7 +214,7 @@ const EditPKS = (props: TEditPKS): JSX.Element => {
                         href: Route.Dashboard,
                     },
                     {
-                        label: "Daftar Perjanjan Kerjasama (PKS)",
+                        label: "Daftar Perjanjan Kerja Sama (PKS)",
                         href: Route.PKS,
                     },
                     {
@@ -248,8 +248,8 @@ const EditPKS = (props: TEditPKS): JSX.Element => {
                     <GhostContainer
                         title={`${
                             isFeedback
-                                ? "Revisi Perjanjian Kerjasama (PKS)"
-                                : "Edit Perjanjian Kerjasama (PKS)"
+                                ? "Revisi Perjanjian Kerja Sama (PKS)"
+                                : "Edit Perjanjian Kerja Sama (PKS)"
                         }`}
                         extra={
                             <Space direction="horizontal">

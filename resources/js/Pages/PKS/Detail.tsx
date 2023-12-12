@@ -242,7 +242,7 @@ const DetailPage = (props: TPropsPKS): JSX.Element => {
         );
 
     return (
-        <Main title="Perjanjian Kerjasama">
+        <Main title="Perjanjian Kerja Sama (PKS)">
             <MainContent
                 breadcrumbs={[
                     {
@@ -250,7 +250,7 @@ const DetailPage = (props: TPropsPKS): JSX.Element => {
                         href: Route.Dashboard,
                     },
                     {
-                        label: "Daftar Perjanjan Kerjasama (PKS)",
+                        label: "Daftar Perjanjan Kerja Sama (PKS)",
                         href: Route.PKS,
                     },
                     {

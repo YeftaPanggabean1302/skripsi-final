@@ -678,7 +678,7 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                             >
                                                 <Col span={9}>
                                                     <Typography.Text type="secondary">
-                                                        PIC Staff TJLS
+                                                        PIC Staff TJSL
                                                     </Typography.Text>
                                                 </Col>
                                                 <Col span={15}>
