@@ -134,7 +134,7 @@ const CreateLegalReviewSubmissions = (
         setServerError(error, () => null);
     });
 
-    const handleDraft = debounce(async (isAutoSave = false) => {
+    const handleDraft = async (isAutoSave = false) => {
         if (!isAutoSave) {
             await form.validateFields();
 
@@ -158,7 +158,6 @@ const CreateLegalReviewSubmissions = (
                 { ...data, is_draft: true },
             )
                 .then((res) => {
-                    setIsLoading(false);
                     Inertia.replace(
                         `${Route.LegalReviewSubmissionCreateAutosave}/${res.data.data.id}`,
                     );
@@ -171,7 +170,7 @@ const CreateLegalReviewSubmissions = (
                     });
                 });
         }
-    }, 500);
+    };
 
     return (
         <>

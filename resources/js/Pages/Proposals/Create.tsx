@@ -121,7 +121,7 @@ const Create = (props: TPropsCreatePage) => {
         );
     };
 
-    const handleDraft = debounce(async (isAutosave = false) => {
+    const handleDraft = async (isAutosave = false) => {
         if (!isAutosave) {
             await form.validateFields();
             setIsLoading(true);
@@ -160,7 +160,6 @@ const Create = (props: TPropsCreatePage) => {
                 is_redirect: true,
             })
                 .then((res) => {
-                    setIsLoading(false);
                     Inertia.replace(
                         `${Route.CreateProposalAutosave}/${res.data.data.id}`,
                     );
@@ -173,7 +172,7 @@ const Create = (props: TPropsCreatePage) => {
                     });
                 });
         }
-    }, 500);
+    };
 
     // Handle Server Validation Errors
     useServerFormError(form);

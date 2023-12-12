@@ -107,7 +107,7 @@ const CreatePage = (props: TFPKKCreateProps) => {
         });
     };
 
-    const handleDraft = debounce(async (isAutosave = false) => {
+    const handleDraft = async (isAutosave = false) => {
         if (!isAutosave) {
             await form.validateFields();
             const data = form.getFieldsValue();
@@ -141,7 +141,6 @@ const CreatePage = (props: TFPKKCreateProps) => {
 
             await Axios.post(EndpointRoute.CreateAutosaveFPKK, data)
                 .then((res) => {
-                    setIsLoading(false);
                     Inertia.replace(
                         `${Route.CreateFPKKAutosave}/${res.data.data.id}`,
                     );
@@ -154,7 +153,7 @@ const CreatePage = (props: TFPKKCreateProps) => {
                     });
                 });
         }
-    }, 500);
+    };
 
     // Handle Server Validation Errors
     useServerError((error) => {

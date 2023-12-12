@@ -148,7 +148,7 @@ const CreateDraftPKS = (props: ICreateDraftPKSPage): JSX.Element => {
         );
     };
 
-    const autoSaveDraft = debounce(async () => {
+    const autoSaveDraft = async () => {
         setIsLoading(true);
         const pks = form.getFieldsValue();
         await Axios.post(`${EndpointRoute.AutoSaveDraftPKS}`, {
@@ -156,12 +156,11 @@ const CreateDraftPKS = (props: ICreateDraftPKSPage): JSX.Element => {
             ...pks,
             is_draft: true,
         }).then((res) => {
-            setIsLoading(false);
             Inertia.replace(
                 `${Route.CreateDraftPKSAutosave}/${res.data.data.id}`,
             );
         });
-    }, 500);
+    };
 
     const handleSearchProposal = (keyword?: string) => {
         Axios.post(`${EndpointRoute.SelectOptionsProposalsFpkkApproved}`, {
