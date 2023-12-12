@@ -104,7 +104,7 @@ const Create = (props: TDistributionMemoCreateProps) => {
         });
     };
 
-    const onDraft = debounce(async (isAutoSave = false) => {
+    const onDraft = async (isAutoSave = false) => {
         if (!isAutoSave) {
             form.validateFields();
 
@@ -138,7 +138,6 @@ const Create = (props: TDistributionMemoCreateProps) => {
                 updatedData,
             )
                 .then((res) => {
-                    setIsDraftLoading(false);
                     Inertia.replace(
                         `${Route.CreateDistributionMemoAutosave}/${res.data.data.id}`,
                     );
@@ -151,7 +150,7 @@ const Create = (props: TDistributionMemoCreateProps) => {
                     });
                 });
         }
-    }, 500);
+    };
 
     const onSearch = (text: string) => {
         return setFilters({ ...filters, page: "1", search: text });

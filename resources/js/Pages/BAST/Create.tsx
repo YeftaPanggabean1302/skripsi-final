@@ -56,7 +56,7 @@ const Create = (props) => {
         );
     });
 
-    const handleDraft = debounce(async (isAutosave = false) => {
+    const handleDraft = async (isAutosave = false) => {
         if (!isAutosave) {
             await form.validateFields();
 
@@ -79,7 +79,6 @@ const Create = (props) => {
 
             await Axios.post(EndpointRoute.CreateBAST, data)
                 .then((res) => {
-                    setIsLoading(false);
                     Inertia.replace(
                         `${Route.CreateBASTAutosave}/${res.data.data.id}`,
                     );
@@ -92,7 +91,7 @@ const Create = (props) => {
                     });
                 });
         }
-    }, 500);
+    };
 
     const proposalOptions = React.useMemo(() => {
         return props?.proposals?.map((proposal) => ({

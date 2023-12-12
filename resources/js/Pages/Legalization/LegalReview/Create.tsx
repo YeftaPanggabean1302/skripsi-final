@@ -114,7 +114,7 @@ const Create = (props: ICreateLegalReviewProps) => {
         );
     });
 
-    const handleDraft = debounce(async (isAutoSave = false) => {
+    const handleDraft = async (isAutoSave = false) => {
         if (!isAutoSave) {
             await form.validateFields();
 
@@ -138,7 +138,6 @@ const Create = (props: ICreateLegalReviewProps) => {
                 is_draft: true,
             })
                 .then((res) => {
-                    setIsLoading(false);
                     Inertia.replace(
                         `${Route.LegalReviewCreateAutosave}/${res.data.data.id}`,
                     );
@@ -151,7 +150,7 @@ const Create = (props: ICreateLegalReviewProps) => {
                     });
                 });
         }
-    }, 500);
+    };
 
     return (
         <>
