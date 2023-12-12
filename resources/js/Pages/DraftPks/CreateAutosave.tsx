@@ -222,7 +222,7 @@ const EditDraftPKS = (props: IEditDraftPKS): JSX.Element => {
     };
 
     return (
-        <Main title="Draft Perjanjian Kerjasama">
+        <Main title="Draft Perjanjian Kerja Sama (PKS)">
             <MainContent
                 breadcrumbs={[
                     {
@@ -230,7 +230,7 @@ const EditDraftPKS = (props: IEditDraftPKS): JSX.Element => {
                         href: Route.Dashboard,
                     },
                     {
-                        label: "Daftar Draft Perjanjian Kerjasama (PKS)",
+                        label: "Daftar Draft Perjanjian Kerja Sama (PKS)",
                         href: Route.DraftPKS,
                     },
                     {
@@ -259,7 +259,7 @@ const EditDraftPKS = (props: IEditDraftPKS): JSX.Element => {
                     layout="vertical"
                 >
                     <GhostContainer
-                        title="Tambah Draft Perjanjian Kerjasama (PKS)"
+                        title="Tambah Draft Perjanjian Kerja Sama (PKS)"
                         extra={
                             <Space direction="horizontal">
                                 <Button
