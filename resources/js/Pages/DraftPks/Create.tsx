@@ -26,7 +26,7 @@ import { useDidUpdateEffect } from "@/Utils/hooks";
 import MainContent from "@/Components/Container/MainContent";
 import GhostContainer from "@/Components/Container/GhostContainer";
 import BorderedContainer from "@/Components/Container/BorderedContainer";
-import { debounce } from "../../Utils/debounce";
+import { debounce } from "@/Utils/debounce";
 
 interface ICreateDraftPKSPage {
     list_beneficiary_documents: IPaginateResponse<TDraftPKSDocument>;
@@ -191,7 +191,7 @@ const CreateDraftPKS = (props: ICreateDraftPKSPage): JSX.Element => {
     };
 
     return (
-        <Main title="Draft Perjanjian Kerjasama">
+        <Main title="Draft Perjanjian Kerja Sama (PKS)">
             <MainContent
                 breadcrumbs={[
                     {
@@ -199,7 +199,7 @@ const CreateDraftPKS = (props: ICreateDraftPKSPage): JSX.Element => {
                         href: null,
                     },
                     {
-                        label: "Daftar Draft Perjanjian Kerjasama (PKS)",
+                        label: "Daftar Draft Perjanjian Kerja Sama (PKS)",
                         href: Route.DraftPKS,
                     },
                     {
@@ -222,7 +222,7 @@ const CreateDraftPKS = (props: ICreateDraftPKSPage): JSX.Element => {
                     }}
                 >
                     <GhostContainer
-                        title="Tambah Draft Perjanjian Kerjasama (PKS)"
+                        title="Tambah Draft Perjanjian Kerja Sama (PKS)"
                         extra={
                             <Space direction="horizontal">
                                 <Button

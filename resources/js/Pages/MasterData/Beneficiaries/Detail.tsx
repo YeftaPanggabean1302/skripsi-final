@@ -131,6 +131,7 @@ const DetailPage = (props: TPropsBeneficiary): JSX.Element => {
                         onClick={() =>
                             handleDeleteBeneficiaryDocument(record?.id)
                         }
+                        alt="remove-icon"
                     />
                 ),
             },
@@ -215,10 +216,10 @@ const DetailPage = (props: TPropsBeneficiary): JSX.Element => {
                             <Descriptions.Item label="Alamat">
                                 {data?.address}
                             </Descriptions.Item>
-                            <Descriptions.Item label="Nama PIC 1">
+                            <Descriptions.Item label="Nama PIC">
                                 {data?.pic_name1}
                             </Descriptions.Item>
-                            <Descriptions.Item label="Jabatan PIC 1">
+                            <Descriptions.Item label="Jabatan PIC">
                                 {data?.position1}
                             </Descriptions.Item>
                             <Descriptions.Item label="Nama Akun Yayasan">

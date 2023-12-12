@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/naming-convention */
 import { TableColumnsType, Typography } from "antd";
 import React from "react";
 import DataTable from "@/Components/DataTable/DataTable";
@@ -40,7 +41,7 @@ const BeneficieriesPage = ({
                 sorter: true,
             },
             {
-                title: "PIC 1",
+                title: "PIC",
                 key: "pic_1",
                 render: (value, record) => (
                     <>
