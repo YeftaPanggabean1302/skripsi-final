@@ -29,9 +29,12 @@ class DistributionMemoService extends BaseService
      * @param array $attrAttachments
      * @return void
      */
-    public function updateWithAttachment(DistributionMemo $distributionMemo, array $attrDistributionMemo, array $attrAttachments = []): void
+    public function updateWithAttachment(DistributionMemo $distributionMemo, array $attrDistributionMemo, array $attrAttachments = [], bool $isAutosave = false): void
     {
-        DB::transaction(function () use ($distributionMemo, $attrDistributionMemo, $attrAttachments) {
+        requestLogTransaction('distribution-memo-update', $attrDistributionMemo, $distributionMemo->toArray());
+
+        DB::transaction(function () use ($distributionMemo, $attrDistributionMemo, $attrAttachments, $isAutosave) {
+            activity()->disableLogging();
             $distributionMemo->update($attrDistributionMemo);
 
             if(!empty($attrAttachments['upload_file'])) {
@@ -43,6 +46,11 @@ class DistributionMemoService extends BaseService
                     'attachment_final_id' => $distributionMemo->attachments()->latest()->value('id'),
                     'status' => ProposalStatus::DONE
                 ]);
+            }
+
+            if(!$isAutosave) {
+                activity()->enableLogging();
+                activityLogCustom(true, $distributionMemo, 'Mengubah data Memo Penyaluran', 'updated');
             }
         });
     }

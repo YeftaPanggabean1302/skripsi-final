@@ -99,9 +99,13 @@ class FpkkService extends BaseService
      * @return void
      * @throws \Throwable
      */
-    public function updateWithAttachment(Fpkk $fpkk, array $attributes, array $attrAttchment, string $status): void
+    public function updateWithAttachment(Fpkk $fpkk, array $attributes, array $attrAttchment, string $status, bool $isAutosave = false): void
     {
-        DB::transaction(function () use ($fpkk, $attributes, $attrAttchment, $status) {
+        requestLogTransaction('fpkk-update', $attributes, $fpkk->toArray());
+
+        DB::transaction(function () use ($fpkk, $attributes, $attrAttchment, $status, $isAutosave) {
+            activity()->disableLogging();
+
             $oldFpkk = $fpkk->replicate();
             if ($fpkk->status == ProposalStatus::DONE) {
                 $fpkk->update(collect($attributes)->except('proposal_id', 'status', 'allocated_budget')->toArray());
@@ -153,6 +157,11 @@ class FpkkService extends BaseService
 
                     $this->resolveFeedback($fpkk->id);
                 }
+            }
+
+            if(!$isAutosave) {
+                activity()->enableLogging();
+                activityLogCustom(true, $fpkk, 'Mengubah data FPKK', 'updated');
             }
         });
     }

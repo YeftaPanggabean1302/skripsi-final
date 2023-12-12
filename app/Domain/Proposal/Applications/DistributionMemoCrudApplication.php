@@ -55,7 +55,8 @@ class DistributionMemoCrudApplication
                         'description' => $request->description,
                         'status' => $request->status
                     ],
-                    $request->only('upload_file')
+                    $request->only('upload_file'),
+                    true
                 );
 
                 if(isset($proposalArray) && count($proposalArray) > 0) {

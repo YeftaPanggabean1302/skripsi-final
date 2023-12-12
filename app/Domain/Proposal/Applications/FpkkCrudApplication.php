@@ -114,7 +114,8 @@ class FpkkCrudApplication
                 [
                     'upload_file' => $request->attachment
                 ],
-                $request->status
+                $request->status,
+                true
             );
 
             return $this->find($id);

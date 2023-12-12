@@ -349,9 +349,13 @@ class BastService extends BaseService
      * @param array $attrAttachments
      * @return void
      */
-    public function updateWithSkipApproval(Bast $bast, array $attrBast, array $attrAttachments): void
+    public function updateWithSkipApproval(Bast $bast, array $attrBast, array $attrAttachments, bool $isAutosave = false): void
     {
-        DB::transaction(function () use ($bast, $attrBast, $attrAttachments) {
+        DB::transaction(function () use ($bast, $attrBast, $attrAttachments, $isAutosave) {
+            requestLogTransaction('bast-update', $attrBast, $bast->toArray());
+                    
+            activity()->disableLogging();
+
             $oldBast = $bast->replicate();
             $bast->update($attrBast);
 
@@ -430,6 +434,11 @@ class BastService extends BaseService
                         }
                     }
                 }
+            }
+
+            if(!$isAutosave) {
+                activity()->enableLogging();
+                activityLogCustom(true, $bast, 'Mengubah data BAST', 'updated');
             }
 
             return $bast;

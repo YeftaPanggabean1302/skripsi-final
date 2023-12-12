@@ -221,7 +221,7 @@ class SpmController extends Controller
 
     public function autosave(SpmCreateAutosaveRequest $request): JsonResponse
     {
-        $data = $this->spmCrudApplication->createOrUpdate($request);
+        $data = $this->spmCrudApplication->createOrUpdateAutosave($request);
         $id = $data->id;
 
         return ApplicationLayer::responseJsonSuccess([
