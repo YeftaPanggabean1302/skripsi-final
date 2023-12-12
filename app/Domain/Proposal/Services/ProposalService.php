@@ -8,6 +8,7 @@ use App\Domain\Proposal\Models\Proposal;
 use App\Domain\MasterData\Models\Location;
 use App\Domain\Proposal\Enums\ProposalPhaseType;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\Log;
 
 class ProposalService extends BaseService
 {
@@ -54,15 +55,13 @@ class ProposalService extends BaseService
                 unset($attributeValues['region']);
             }
 
-            \Log::channel('transaction')->info('proposal-create', [
-                'requests' => $attributeValues
-            ]);
+            requestLogTransaction('proposal-create', attributeValues:$attributeValues);
             return tap($this->proposal->newModelInstance($attributeValues), function (Proposal $instance) use ($isAutosave) {
                 activity()->disableLogging();
                 $instance->save();
 
+                activity()->enableLogging();
                 if (!$isAutosave) {
-                    activity()->enableLogging();
                     activityLogCustom($instance->is_draft, $instance, 'Data proposal baru telah ditambahkan dengan status draft');
                     activityLogCustom(!$instance->is_draft, $instance, 'Data proposal baru telah ditambahkan');
                 } else {
@@ -92,10 +91,7 @@ class ProposalService extends BaseService
             }
 
             activity()->disableLogging();
-            \Log::channel('transaction')->info('proposal-update', [
-                'exists' => $proposal->toArray(),
-                'requests' => $attributeValues
-            ]);
+            requestLogTransaction('proposal-update', $attributeValues, $proposal->toArray());
             tap($proposal->update([
                 ...collect($attributeValues)->except('phase', 'is_draft')->toArray(),
                 'phase' => $proposal->phase === ProposalPhaseType::DONE ? ProposalPhaseType::DONE : $attributeValues['phase'],
@@ -143,16 +139,18 @@ class ProposalService extends BaseService
         $currentYear = Carbon::now()->format('y');
         $currentMonth = Carbon::now()->format('m');
 
+        $generatedNumber = '';
         $proposal = $this->proposal->select('proposal_number')->whereYear('created_at', $currentFullYear)->orderByDesc('id')->first();
         if (!$proposal) {
-            return "PROP-001/TJSL/{$currentMonth}{$currentYear}";
+            $generatedNumber = "001";
+        } else {
+            $proposalNumberExploded = explode('-', $proposal->proposal_number);
+            $proposalNumberFormat = end($proposalNumberExploded);
+            $proposalNumberFormatExploded = explode('/', $proposalNumberFormat);
+            
+            $generatedNumber = str_pad(((int)$proposalNumberFormatExploded[0] + 1), 3, '0', STR_PAD_LEFT);
         }
 
-        $proposalNumberExploded = explode('-', $proposal->proposal_number);
-        $proposalNumberFormat = end($proposalNumberExploded);
-        $proposalNumberFormatExploded = explode('/', $proposalNumberFormat);
-        $generatedNumber = str_pad(((int)$proposalNumberFormatExploded[0] + 1), 3, '0', STR_PAD_LEFT);
-
-        return "PROP-{$generatedNumber}/TJSL/{$currentMonth}{$currentYear}";
+        return "PROP-{$generatedNumber}/SMI/TJSL/{$currentMonth}{$currentYear}";
     }
 }

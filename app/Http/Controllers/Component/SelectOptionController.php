@@ -450,7 +450,7 @@ class SelectOptionController extends Controller
      */
     public function fpkkGetProposals(SelectOptionRequest $request): JsonResponse
     {
-        $getProposals = $this->fpkkService->getProposalsData($request->proposal_id);
+        $getProposals = $this->fpkkService->getProposalsData((int)$request->proposal_id);
         if ($request->has('search') && !empty($request->search)) {
             $getProposals = collect($getProposals)->filter(function ($row) use ($request) {
                 return stripos($row['name'], $request->search) !== false;

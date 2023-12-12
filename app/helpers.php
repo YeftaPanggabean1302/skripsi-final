@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Collection;
 use App\Domain\MasterData\Models\TemplateForm;
 use App\Domain\Notification\Models\ReminderLog;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Log;
 
 if (!function_exists('getValueOrDefault')) {
     /**
@@ -247,6 +248,30 @@ if (!function_exists('activityLogCustom')) {
                 ->event($event)
                 ->log($description);
         }
+    }
+}
+
+if (!function_exists('requestLogTransaction')) {
+    /**
+     * Custom log transaction method 
+     *
+     * @param boolean $condition
+     * @param Model $model
+     * @param string $description
+     * @return void
+     */
+    function requestLogTransaction(string $messageEvent, array $attributeValues = [], array $existData = []): void
+    {
+        $data = [];
+        if(count($attributeValues) > 0) {
+            $data['requests'] = $attributeValues;
+        }
+
+        if(count($existData) > 0) {
+            $data['exist'] = $existData;
+        }
+
+        Log::channel('transaction')->info($messageEvent, $data);
     }
 }
 

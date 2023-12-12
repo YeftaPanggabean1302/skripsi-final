@@ -52,7 +52,7 @@ class LegalReviewSubmissionCrudApplication
         $id = $request->input('id');
 
         if(!empty($id)) {
-            $this->update($id, $request->validated());
+            $this->update($id, $request->validated(), true);
             return $this->find($id);
         }
 
@@ -67,7 +67,7 @@ class LegalReviewSubmissionCrudApplication
      * @return void
      * @throws \Throwable
      */
-    public function update(int $id, array $attributes): void
+    public function update(int $id, array $attributes, bool $isAutosave = false): void
     {
         $attributes = collect($attributes);
 
@@ -76,6 +76,7 @@ class LegalReviewSubmissionCrudApplication
             $attributes->except('upload_file', 'pks_ids')->toArray(),
             $attributes->only('pks_ids')->flatten()->values()->toArray(),
             $attributes->only('upload_file')->toArray(),
+            $isAutosave
         );
     }
 

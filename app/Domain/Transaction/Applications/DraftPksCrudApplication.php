@@ -43,7 +43,7 @@ class DraftPksCrudApplication
         );
     }
 
-    public function createOrUpdate(array $attributes): Pks {
+    public function createOrUpdateAutosave(array $attributes): Pks {
         $attributes = collect($attributes);
 
         return $this->draftPksService->createOrUpdateWithAttachment(
@@ -51,6 +51,7 @@ class DraftPksCrudApplication
             $attributes->only('support_document_ids')->flatten()->values()->toArray(),
             $attributes->only('upload_file')->toArray(),
             $attributes->get('id'),
+            true
         );
     }
 
