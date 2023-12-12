@@ -17,7 +17,7 @@ class HeadcountLogService
     /**
      * Get selected headcount logs
      * fungsi ini hanya akan mengambil 10 log terbaru
-     * 
+     *
      * @param int $id
      * @return array
      * @throws \Throwable
@@ -32,19 +32,20 @@ class HeadcountLogService
             ->latest()
             ->take(10)
             ->get();
-        
+
         $headcountTransactionLogs = HeadcountTransactionLog::get();
 
         $mergedData = collect($headcountActivity)->merge($headcountTransactionLogs)->sortByDesc('created_at');
 
         foreach ($mergedData as $item) {
-            
+
             if ($item->budget_amount) {
-                $causer = User::where('id', $item->created_by)->with('role')->first();
-                $activities[] = insertLogArray($item->description,
-                    $item->created_at,
-                    $causer
-                );  
+                if ($causer = User::where('id', $item->created_by)->with('role')->first()) {
+                    $activities[] = insertLogArray($item->description,
+                        $item->created_at,
+                        $causer
+                    );
+                }
                 continue;
             }
 
@@ -56,7 +57,7 @@ class HeadcountLogService
                 $user
             );
         }
-        
+
         return collect($activities)->take(10)->toArray();
     }
 }

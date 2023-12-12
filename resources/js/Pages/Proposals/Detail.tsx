@@ -427,7 +427,7 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                             {isPermissionEditStage() &&
                                                 editStage && (
                                                     <Button
-                                                        type={"primary"}
+                                                        type="primary"
                                                         onClick={
                                                             handleEditStage
                                                         }
@@ -438,7 +438,7 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                             {isPermissionEditStage() &&
                                                 !editStage && (
                                                     <Button
-                                                        type={"primary"}
+                                                        type="primary"
                                                         onClick={
                                                             handleEditStage
                                                         }
