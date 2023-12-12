@@ -249,7 +249,14 @@ const CreateAutoSavePage = (props: IEditLegalReviewProps) => {
                             <Form.Item label="Lampiran Draft PKS">
                                 {detailPksData?.data.data.attachment_sheets[0]
                                     ?.upload_file ? (
-                                    <Anchor>
+                                    <Anchor
+                                        affix={false}
+                                        getCurrentAnchor={() =>
+                                            detailPksData?.data.data
+                                                .attachment_sheets[0]
+                                                ?.upload_file_url
+                                        }
+                                    >
                                         <Anchor.Link
                                             title={
                                                 detailPksData?.data.data

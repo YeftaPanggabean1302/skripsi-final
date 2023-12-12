@@ -50,7 +50,7 @@ const Edit = (props: TEditBastProps) => {
     const onSubmit = (data) => {
         setIsLoading(true);
         data.attachment = data.upload_file;
-        data.status = EBastStatus.Process;
+        data.status = EBastStatus.Done;
 
         Inertia.put(`${EndpointRoute.UpdateBAST}/${props.id}`, data, {
             onFinish: () => {

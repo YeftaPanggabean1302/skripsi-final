@@ -225,7 +225,14 @@ const Create = (props: ICreateLegalReviewProps) => {
                             </Form.Item>
                             {detailPksData && (
                                 <Form.Item label="Lampiran Draft PKS">
-                                    <Anchor>
+                                    <Anchor
+                                        affix={false}
+                                        getCurrentAnchor={() =>
+                                            detailPksData?.data.data
+                                                .attachment_sheets[0]
+                                                ?.upload_file_url
+                                        }
+                                    >
                                         <Anchor.Link
                                             title={
                                                 detailPksData?.data.data

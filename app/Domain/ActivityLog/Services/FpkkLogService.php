@@ -21,7 +21,7 @@ class FpkkLogService
     /**
      * Get selected fpkk logs
      * fungsi ini hanya akan mengambil 10 log terbaru
-     * 
+     *
      * @param int $id
      * @return array
      * @throws \Throwable
@@ -50,7 +50,7 @@ class FpkkLogService
             ->latest()
             ->take(10)
             ->get();
-        
+
         $mergedData = collect($fpkkPhaseData)->merge($fpkkActivity)->sortByDesc('date');
 
         foreach ($mergedData as $item) {
@@ -72,6 +72,10 @@ class FpkkLogService
             }
 
             $properties = $item->properties->toArray();
+            if (!array_key_exists('attributes', $properties)) {
+                continue;
+            }
+
             $user = $item->causer_type::with('role')->find($item->causer_id);
             $isStatusPropertyExist = isset($item->properties['attributes']['status']);
             $isOldStatusPropertyExist = isset($item->properties['old']['status']);
@@ -100,7 +104,7 @@ class FpkkLogService
                 );
             }
 
-            if (array_key_exists('headcount_status', $properties['attributes']) || array_key_exists('headcount_status', $properties['old'])) {         
+            if (array_key_exists('headcount_status', $properties['attributes']) || array_key_exists('headcount_status', $properties['old'])) {
                 if (array_key_exists('old', $properties) && $properties['old']['headcount_status'] == null) {
                     $activities[] = insertLogArray(
                         'Data Headcount FPKK ditambahkan',
@@ -145,7 +149,7 @@ class FpkkLogService
 
     /**
      * Get selected FPKK attachment history
-     * 
+     *
      * @param int $id
      * @return array
      * @throws \Throwable

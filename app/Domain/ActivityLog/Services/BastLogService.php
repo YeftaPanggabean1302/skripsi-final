@@ -17,7 +17,7 @@ class BastLogService
     /**
      * Get selected bast logs
      * fungsi ini hanya akan mengambil 10 log terbaru
-     * 
+     *
      * @param int $id
      * @return array
      * @throws \Throwable
@@ -32,9 +32,13 @@ class BastLogService
             ->latest()
             ->take(10)
             ->get();
-        
+
         foreach ($bastActivity as $item) {
             $properties = $item->properties->toArray();
+
+            if (!array_key_exists('attributes', $properties)) {
+                continue;
+            }
 
             $user = $item->causer_type::find($item->causer_id);
 
@@ -88,7 +92,7 @@ class BastLogService
 
     /**
      * Get selected Bast attachment history
-     * 
+     *
      * @param int $id
      * @return array
      * @throws \Throwable

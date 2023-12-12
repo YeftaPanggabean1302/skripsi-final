@@ -120,7 +120,7 @@ return [
 
         'transaction' => [
             'driver' => 'single',
-            'path' => storage_path('logs/transaction-' . date('Y-m-d') . '.log'),
+            'path' => storage_path('logs/transactions/transaction-' . date('Y-m-d') . '.log'),
             'level' => 'info',
         ],
     ],
