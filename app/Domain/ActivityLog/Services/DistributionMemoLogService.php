@@ -17,7 +17,7 @@ class DistributionMemoLogService
     /**
      * Get selected distribution memo logs
      * fungsi ini hanya akan mengambil 10 log terbaru
-     * 
+     *
      * @param int $id
      * @return array
      * @throws \Throwable
@@ -36,6 +36,10 @@ class DistributionMemoLogService
 
         foreach ($distributionMemoActivity as $item) {
             $properties = $item->properties->toArray();
+
+            if (!array_key_exists('attributes', $properties)) {
+                continue;
+            }
 
             $user = $item->causer_type::find($item->causer_id);
 
@@ -70,7 +74,7 @@ class DistributionMemoLogService
                     $user
                 );
             }
-            
+
             if (array_key_exists('status', $properties['attributes']) && in_array($properties['attributes']['status'], [ProposalStatus::DRAFT, ProposalStatus::FEEDBACK]) && str_contains($item->description, 'Perbaharui')) {
                 $activities[] = insertLogArray(
                     $item->description,
@@ -91,7 +95,7 @@ class DistributionMemoLogService
 
      /**
      * Get selected distribution memo attachment history
-     * 
+     *
      * @param int $id
      * @return array
      * @throws \Throwable
@@ -103,12 +107,12 @@ class DistributionMemoLogService
 
         $distributionMemoAttachments = $distributionMemo->attachments()
             ->select('upload_file', 'created_by', 'created_at')
-            ->get();  
+            ->get();
 
-        foreach ($distributionMemoAttachments as $item) { 
+        foreach ($distributionMemoAttachments as $item) {
 
             $user = User::with('role')->where('id', $item->created_by)->first();
-            
+
             $data[] = [
                 'attachment' => attachmentResource($item->upload_file),
                 'causer_name' => $user->name,
@@ -116,7 +120,7 @@ class DistributionMemoLogService
                 'created_at' => $item->created_at->format('d F Y')
             ];
         }
-           
+
         return $data;
     }
 }

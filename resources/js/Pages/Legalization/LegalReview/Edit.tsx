@@ -247,7 +247,14 @@ const Edit = (props: TEditLegalReviewProps) => {
                                 detailPksData?.data?.data?.attachment_sheets
                                     ?.length > 0 && (
                                     <Form.Item label="Lampiran Draft PKS">
-                                        <Anchor>
+                                        <Anchor
+                                            affix={false}
+                                            getCurrentAnchor={() =>
+                                                detailPksData?.data.data
+                                                    .attachment_sheets[0]
+                                                    ?.upload_file_url
+                                            }
+                                        >
                                             <Anchor.Link
                                                 title={
                                                     detailPksData?.data.data

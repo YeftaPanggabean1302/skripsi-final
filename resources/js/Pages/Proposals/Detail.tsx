@@ -424,20 +424,28 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                                         }
                                                     />
                                                 )}
-                                            {isPermissionEditStage() && (
-                                                <Button
-                                                    onClick={
-                                                        editStage
-                                                            ? handleEditStage
-                                                            : handleButtonEdit
-                                                    }
-                                                >
-                                                    Edit{" "}
-                                                    {editStage
-                                                        ? "Stage"
-                                                        : "Proposal"}
-                                                </Button>
-                                            )}
+                                            {isPermissionEditStage() &&
+                                                editStage && (
+                                                    <Button
+                                                        type={"primary"}
+                                                        onClick={
+                                                            handleEditStage
+                                                        }
+                                                    >
+                                                        Edit Stage
+                                                    </Button>
+                                                )}
+                                            {isPermissionEditStage() &&
+                                                !editStage && (
+                                                    <Button
+                                                        type={"primary"}
+                                                        onClick={
+                                                            handleEditStage
+                                                        }
+                                                    >
+                                                        Edit Proposal
+                                                    </Button>
+                                                )}
                                             {data.is_draft &&
                                                 checkPermission(
                                                     permissions,

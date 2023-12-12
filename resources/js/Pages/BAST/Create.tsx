@@ -35,7 +35,7 @@ const Create = (props) => {
     const onSubmit = (data) => {
         setIsLoading(true);
         data.attachment = data.upload_file;
-        data.status = EBastStatus.Process;
+        data.status = EBastStatus.Done;
 
         Inertia.post(EndpointRoute.CreateBAST, data, {
             onFinish: () => {
