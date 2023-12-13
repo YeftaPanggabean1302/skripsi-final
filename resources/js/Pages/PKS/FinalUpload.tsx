@@ -60,7 +60,7 @@ const PKSFinalUpload = (props: PKSFinalUploadProps): JSX.Element => {
                         href: Route.Dashboard,
                     },
                     {
-                        label: "Daftar Perjanjan Kerja Sama (PKS)",
+                        label: "Daftar Perjanjian Kerja Sama (PKS)",
                         href: Route.PKS,
                     },
                     {
