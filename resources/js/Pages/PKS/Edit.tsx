@@ -19,12 +19,7 @@ import { Main } from "@/Layouts/Main";
 import SelectTable from "@/Components/Form/Inputs/SelectTable";
 import UploadTemplateInput from "@/Components/Form/Inputs/UploadTemplateInput";
 import { EndpointRoute, Route } from "@/Enums/Route";
-import {
-    allFileType,
-    docFileType,
-    IPaginateResponse,
-    useLoading,
-} from "@/Modules/Common";
+import { allFileType, IPaginateResponse, useLoading } from "@/Modules/Common";
 import {
     TCreateDraftPKS,
     TDataDetailDraftPKS,
