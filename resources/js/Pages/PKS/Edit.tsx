@@ -458,6 +458,7 @@ const EditPKS = (props: TEditPKS): JSX.Element => {
                                 type="inner"
                                 title="Daftar Dokumen Pendukung"
                                 bodyStyle={{ padding: 0 }}
+                                style={{ display: "none" }}
                                 extra={
                                     <Button
                                         type="primary"
