@@ -1,7 +1,7 @@
 import DistributionMemoProposalRecap from "@/Components/Detail/DistributionMemo/DistributionMemoProposalRecap";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
-import { docFileType, useLoading } from "@/Modules/Common";
+import { allFileType, docFileType, useLoading } from "@/Modules/Common";
 import {
     MemoStatus,
     TDataFormMemo,
@@ -315,7 +315,7 @@ const CreateAutoSavePage = (props: TDistributionMemoUpdateProps) => {
                                                             prefix="final"
                                                             fileVersion={1}
                                                             placeholder="Upload File"
-                                                            accept={docFileType}
+                                                            accept={allFileType}
                                                             {...(props?.memo
                                                                 ?.data
                                                                 ?.attachment && {

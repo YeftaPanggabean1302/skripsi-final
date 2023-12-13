@@ -4,7 +4,7 @@ import UploadTemplateInput from "@/Components/Form/Inputs/UploadTemplateInput";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
 import { EBastStatus, TFormBast } from "@/Modules/BAST";
-import { docFileType, useLoading } from "@/Modules/Common";
+import { allFileType, docFileType, useLoading } from "@/Modules/Common";
 import { setServerError, useServerError } from "@/Utils/error";
 import { createYupSync } from "@/Utils/utils";
 import { Inertia } from "@inertiajs/inertia";
@@ -178,7 +178,7 @@ const Create = (props) => {
                                     placeholder="Tambah File"
                                     module="bast"
                                     prefix="attachment"
-                                    accept={docFileType}
+                                    accept={allFileType}
                                     templateUrl={props.download_bast_template}
                                     onChange={() => handleDraft(true)}
                                 />

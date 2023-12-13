@@ -22,7 +22,7 @@ import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
 import ControlledFileInput from "@/Components/Form/ControlledInputs/ControlledFileInput";
-import { docFileType, useLoading } from "@/Modules/Common";
+import { allFileType, docFileType, useLoading } from "@/Modules/Common";
 import { Inertia } from "@inertiajs/inertia";
 import { setServerError, useServerError } from "@/Utils/error";
 import { TDataUser } from "@/Modules/User";
@@ -244,7 +244,7 @@ const Edit = (props: TPropsSurvey) => {
                                                     lg={{ span: "auto" }}
                                                 >
                                                     <ControlledFileInput
-                                                        accept={docFileType}
+                                                        accept={allFileType}
                                                         placeholder="Upload File"
                                                         label=""
                                                         control={control}

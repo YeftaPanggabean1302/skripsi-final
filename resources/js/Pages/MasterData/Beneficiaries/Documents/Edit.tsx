@@ -10,7 +10,7 @@ import { Inertia } from "@inertiajs/inertia";
 import * as yup from "yup";
 import Container from "@/Components/Container/Container";
 import { EndpointRoute, Route } from "@/Enums/Route";
-import { useLoading } from "@/Modules/Common";
+import { allFileType, useLoading } from "@/Modules/Common";
 import { setServerError, useServerError } from "@/Utils/error";
 import { TDataSupportDocument } from "@/Modules/SupportDocument";
 import ControlledFileInput from "@/Components/Form/ControlledInputs/ControlledFileInput";
@@ -206,7 +206,7 @@ const Edit = (props: TPropsBeneficiaryDocument): JSX.Element => {
                                                         prefix="attachment"
                                                         accept={
                                                             choosenDocument?.document_types ||
-                                                            ".pdf,.png,.docx,.jpg,.csv,.xlsx,.xls,.zip"
+                                                            allFileType
                                                         }
                                                         {...(supportDocument.attachment
                                                             ? {

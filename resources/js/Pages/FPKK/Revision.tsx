@@ -7,7 +7,7 @@ import ContainerForm from "@/Components/Form/Components/Container";
 import FileInfo from "@/Components/Text/FileInfo";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
-import { useLoading } from "@/Modules/Common";
+import { allFileType, useLoading } from "@/Modules/Common";
 import { setServerError, useServerError } from "@/Utils/error";
 import { TDataFPKK, TFormFPKK } from "@/Modules/FPKK";
 import { createYupSync } from "@/Utils/utils";
@@ -259,7 +259,7 @@ const RevisionPage = (props: IPropsEditFPKK) => {
                                     placeholder="Tambah File"
                                     module="fpkk"
                                     prefix="attachment"
-                                    accept=".docx,.doc"
+                                    accept={allFileType}
                                     defaultFileList={[
                                         {
                                             name: data.data.attachment

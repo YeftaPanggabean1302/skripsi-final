@@ -10,7 +10,7 @@ import {
     notification,
 } from "antd";
 import { Inertia } from "@inertiajs/inertia";
-import { docFileType, useLoading } from "@/Modules/Common";
+import { allFileType, docFileType, useLoading } from "@/Modules/Common";
 import { setServerError, useServerError } from "@/Utils/error";
 import { Main } from "@/Layouts/Main";
 import { EndpointRoute, Route } from "@/Enums/Route";
@@ -282,12 +282,7 @@ const Edit = (props: TEditLegalReviewProps) => {
                                 rules={[yupSync("upload_file")]}
                             >
                                 <UploadTemplateInput
-                                    accept={
-                                        props.data.status ===
-                                        ELegalReviewStatus.PROCESS_UPDATE_PKS
-                                            ? ".pdf"
-                                            : docFileType
-                                    }
+                                    accept={allFileType}
                                     module="legal-review"
                                     prefix={
                                         props.data.status ===

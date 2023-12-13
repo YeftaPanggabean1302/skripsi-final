@@ -11,7 +11,12 @@ import {
     notification,
 } from "antd";
 import { Inertia } from "@inertiajs/inertia";
-import { docFileType, IPaginateResponse, useLoading } from "@/Modules/Common";
+import {
+    allFileType,
+    docFileType,
+    IPaginateResponse,
+    useLoading,
+} from "@/Modules/Common";
 import { setServerError, useServerError } from "@/Utils/error";
 import { Main } from "@/Layouts/Main";
 import { EndpointRoute, Route } from "@/Enums/Route";
@@ -256,7 +261,7 @@ const CreateLegalReviewSubmissions = (
                                                 rules={[yupSync("upload_file")]}
                                             >
                                                 <UploadTemplateInput
-                                                    accept={docFileType}
+                                                    accept={allFileType}
                                                     module="legal-review-submission"
                                                     prefix="attachment"
                                                     error=""

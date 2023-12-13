@@ -8,7 +8,7 @@ import ControlledTextInput from "@/Components/Form/ControlledInputs/ControlledTe
 import DownloadIcon from "@/Components/Icon/DownloadIcon";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
-import { docFileType, useLoading } from "@/Modules/Common";
+import { allFileType, docFileType, useLoading } from "@/Modules/Common";
 import {
     SPMStatus,
     TDataFormSPM,
@@ -591,7 +591,7 @@ const Create = (props: TPropsCreateSPM) => {
                                                                 prefix="attachment"
                                                                 fileVersion={1}
                                                                 accept={
-                                                                    docFileType
+                                                                    allFileType
                                                                 }
                                                                 uploadProps={{
                                                                     className:

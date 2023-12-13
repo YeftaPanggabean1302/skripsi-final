@@ -4,7 +4,7 @@ import { Button, Col, Form, Row, Space } from "antd";
 import { useForm } from "react-hook-form";
 import { Inertia } from "@inertiajs/inertia";
 import { Route } from "@/Enums/Route";
-import { useLoading } from "@/Modules/Common";
+import { allFileType, useLoading } from "@/Modules/Common";
 import { TDataFinalUploadPKSForm } from "@/Modules/PKS";
 import { setServerError, useServerError } from "@/Utils/error";
 import { Typography } from "antd";
@@ -106,7 +106,7 @@ const PKSFinalUpload = (props: PKSFinalUploadProps): JSX.Element => {
                                     module="pks"
                                     prefix="final"
                                     fileVersion={1}
-                                    accept=".pdf"
+                                    accept={allFileType}
                                 />
                             </Col>
                         </Row>

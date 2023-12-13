@@ -10,7 +10,7 @@ import {
     notification,
 } from "antd";
 import { Inertia } from "@inertiajs/inertia";
-import { docFileType, useLoading } from "@/Modules/Common";
+import { allFileType, docFileType, useLoading } from "@/Modules/Common";
 import { setServerError, useServerError } from "@/Utils/error";
 import { Main } from "@/Layouts/Main";
 import { EndpointRoute, Route } from "@/Enums/Route";
@@ -281,7 +281,7 @@ const CreateAutoSavePage = (props: IEditLegalReviewProps) => {
                                 rules={[yupSync("upload_file")]}
                             >
                                 <UploadTemplateInput
-                                    accept={docFileType}
+                                    accept={allFileType}
                                     module="legal-review"
                                     prefix="attachment"
                                     placeholder="Tambah File"

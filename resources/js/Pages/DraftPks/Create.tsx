@@ -15,7 +15,12 @@ import { Inertia } from "@inertiajs/inertia";
 import * as yup from "yup";
 import { Main } from "@/Layouts/Main";
 import { EndpointRoute, Route } from "@/Enums/Route";
-import { docFileType, IPaginateResponse, useLoading } from "@/Modules/Common";
+import {
+    allFileType,
+    docFileType,
+    IPaginateResponse,
+    useLoading,
+} from "@/Modules/Common";
 import { setServerError, useServerError } from "@/Utils/error";
 import Axios from "axios";
 import { createYupSync } from "@/Utils/utils";
@@ -305,7 +310,7 @@ const CreateDraftPKS = (props: ICreateDraftPKSPage): JSX.Element => {
                                             rules={[yupSync("upload_file")]}
                                         >
                                             <UploadTemplateInput
-                                                accept={docFileType}
+                                                accept={allFileType}
                                                 module="draft-pks"
                                                 prefix="attachment"
                                                 error=""

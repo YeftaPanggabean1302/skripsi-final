@@ -18,7 +18,7 @@ import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
 import ControlledFileInput from "@/Components/Form/ControlledInputs/ControlledFileInput";
-import { pdfFileType, useLoading } from "@/Modules/Common";
+import { allFileType, pdfFileType, useLoading } from "@/Modules/Common";
 import { Inertia } from "@inertiajs/inertia";
 import { setServerError, useServerError } from "@/Utils/error";
 import { TDataUser } from "@/Modules/User";
@@ -248,7 +248,7 @@ const Edit = (props: TPropsFsa) => {
                                                     lg={{ span: "auto" }}
                                                 >
                                                     <ControlledFileInput
-                                                        accept={pdfFileType}
+                                                        accept={allFileType}
                                                         placeholder="Upload File"
                                                         label=""
                                                         control={control}

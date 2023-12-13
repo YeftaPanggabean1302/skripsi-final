@@ -3,7 +3,7 @@ import ZenContainer from "@/Components/Container/ZenContainer";
 import UploadTemplateInput from "@/Components/Form/Inputs/UploadTemplateInput";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
-import { useLoading } from "@/Modules/Common";
+import { allFileType, useLoading } from "@/Modules/Common";
 import { setServerError, useServerError } from "@/Utils/error";
 import { createYupSync } from "@/Utils/utils";
 import { Inertia } from "@inertiajs/inertia";
@@ -124,7 +124,7 @@ const Final = (props: TPropsLegalReviewFinalProps) => {
                                                 module="legal-review"
                                                 prefix="final"
                                                 placeholder="Tambah File"
-                                                accept=".pdf"
+                                                accept={allFileType}
                                             />
                                         </Form.Item>
                                     </Col>
@@ -190,6 +190,9 @@ const Final = (props: TPropsLegalReviewFinalProps) => {
                                                                                 module="legal-review"
                                                                                 prefix="final-files"
                                                                                 placeholder="Tambah File"
+                                                                                accept={
+                                                                                    allFileType
+                                                                                }
                                                                             />
                                                                         </Form.Item>
                                                                     </Form.Item>
