@@ -15,7 +15,7 @@ import * as yup from "yup";
 import FileInfo from "@/Components/Text/FileInfo";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
-import { docFileType, useLoading } from "@/Modules/Common";
+import { allFileType, docFileType, useLoading } from "@/Modules/Common";
 import { setServerError, useServerError } from "@/Utils/error";
 import { TDataFPKK, TDataFPKKProposal, TFormFPKK } from "@/Modules/FPKK";
 import { createYupSync } from "@/Utils/utils";
@@ -352,7 +352,7 @@ const CreateAutoSavePage = (props: TFPKKEditProps) => {
                             >
                                 <UploadTemplateInput
                                     placeholder="Tambah File"
-                                    accept={docFileType}
+                                    accept={allFileType}
                                     module="fpkk"
                                     prefix="attachment"
                                     {...(data.data?.attachment?.upload_file && {

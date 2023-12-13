@@ -21,7 +21,7 @@ import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
 import ControlledFileInput from "@/Components/Form/ControlledInputs/ControlledFileInput";
 import { SelectOption } from "@/Components/Form/Inputs/SelectInput";
-import { docFileType, useLoading } from "@/Modules/Common";
+import { allFileType, docFileType, useLoading } from "@/Modules/Common";
 import { Inertia } from "@inertiajs/inertia";
 import { setServerError, useServerError } from "@/Utils/error";
 import { EApprovalState } from "@/Modules/Approvals";
@@ -301,7 +301,7 @@ const Process = (props: TPropsSurvey) => {
                                                         lg={{ span: "auto" }}
                                                     >
                                                         <ControlledFileInput
-                                                            accept={docFileType}
+                                                            accept={allFileType}
                                                             placeholder="Upload File"
                                                             label=""
                                                             control={control}

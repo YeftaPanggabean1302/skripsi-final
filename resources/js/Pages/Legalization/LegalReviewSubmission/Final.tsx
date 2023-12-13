@@ -4,7 +4,7 @@ import Container from "@/Components/Form/Components/Container";
 import UploadTemplateInput from "@/Components/Form/Inputs/UploadTemplateInput";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
-import { useLoading } from "@/Modules/Common";
+import { allFileType, useLoading } from "@/Modules/Common";
 import { setServerError, useServerError } from "@/Utils/error";
 import { createYupSync } from "@/Utils/utils";
 import { Inertia } from "@inertiajs/inertia";
@@ -98,7 +98,7 @@ const Final = (props: TPropsLegalReviewFinalProps) => {
                                                 prefix="final"
                                                 module="legal-review-submission"
                                                 placeholder="Tambah File"
-                                                accept=".pdf"
+                                                accept={allFileType}
                                             />
                                         </Form.Item>
                                     </Col>

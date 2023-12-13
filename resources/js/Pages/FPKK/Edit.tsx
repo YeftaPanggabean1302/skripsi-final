@@ -5,7 +5,7 @@ import * as yup from "yup";
 import FileInfo from "@/Components/Text/FileInfo";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
-import { docFileType, useLoading } from "@/Modules/Common";
+import { allFileType, docFileType, useLoading } from "@/Modules/Common";
 import { setServerError, useServerError } from "@/Utils/error";
 import {
     EFPKKStatus,
@@ -332,11 +332,7 @@ const EditPage = (props: TFPKKEditProps) => {
                             >
                                 <UploadTemplateInput
                                     placeholder="Tambah File"
-                                    accept={
-                                        data.data?.status === EFPKKStatus.Done
-                                            ? ".pdf"
-                                            : docFileType
-                                    }
+                                    accept={allFileType}
                                     module={
                                         data.data?.status === EFPKKStatus.Done
                                             ? "final"

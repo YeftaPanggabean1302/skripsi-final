@@ -16,7 +16,7 @@ import * as yup from "yup";
 import FileInfo from "@/Components/Text/FileInfo";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
-import { docFileType, useLoading } from "@/Modules/Common";
+import { allFileType, docFileType, useLoading } from "@/Modules/Common";
 import { setServerError, useServerError } from "@/Utils/error";
 import { TDataFPKKProposal, TFormFPKK } from "@/Modules/FPKK";
 import { createYupSync } from "@/Utils/utils";
@@ -318,7 +318,7 @@ const CreatePage = (props: TFPKKCreateProps) => {
                                 name="attachment"
                             >
                                 <UploadTemplateInput
-                                    accept={docFileType}
+                                    accept={allFileType}
                                     placeholder="Tambah File"
                                     module="fpkk"
                                     prefix="attachment"

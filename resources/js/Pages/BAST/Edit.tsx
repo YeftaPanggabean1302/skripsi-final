@@ -9,7 +9,7 @@ import {
     TFormBast,
     TProposalBast,
 } from "@/Modules/BAST";
-import { docFileType, useLoading } from "@/Modules/Common";
+import { allFileType, docFileType, useLoading } from "@/Modules/Common";
 import { setServerError, useServerError } from "@/Utils/error";
 import { createYupSync } from "@/Utils/utils";
 import { Inertia } from "@inertiajs/inertia";
@@ -193,7 +193,7 @@ const Edit = (props: TEditBastProps) => {
                                     placeholder="Tambah File"
                                     module="bast"
                                     prefix="attachment"
-                                    accept={docFileType}
+                                    accept={allFileType}
                                     templateUrl={props.download_bast_template}
                                     {...(bast.attachment.upload_file && {
                                         defaultFileList: [

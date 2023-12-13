@@ -5,7 +5,7 @@ import { useForm } from "react-hook-form";
 import { Inertia } from "@inertiajs/inertia";
 import ControlledFileInput from "@/Components/Form/ControlledInputs/ControlledFileInput";
 import { Route } from "@/Enums/Route";
-import { pdfFileType, useLoading } from "@/Modules/Common";
+import { allFileType, pdfFileType, useLoading } from "@/Modules/Common";
 import { setServerError, useServerError } from "@/Utils/error";
 import { Typography } from "antd";
 import React from "react";
@@ -100,7 +100,7 @@ const BastFinalUpload = (props: SPMFinalUploadProps): JSX.Element => {
                                     module="spm"
                                     prefix="final"
                                     fileVersion={1}
-                                    accept={pdfFileType}
+                                    accept={allFileType}
                                 />
                             </Col>
                         </Row>
