@@ -30,15 +30,15 @@ class CommitmentBudgetChartService
         $commitmentTjslSum = DistributionMemo::where('status', ProposalStatus::DONE)
             ->whereBetween('updated_at', [$startDate, $endDate])
             ->sum('commitment');
-        
+
         $commitmentSmiShareSum = Proposal::whereBetween('updated_at', [$startDate, $endDate])
             ->where([
                 ['phase', ProposalPhaseType::DONE],
                 ['type', ProposalType::SMI_SHARE]])
             ->sum('approved_budget');
-        
+
         $commitmentSum = $commitmentTjslSum + $commitmentSmiShareSum;
-        
+
         $allocatedSectorBudgetSum = Sector::where('year', $startDate->year)
             ->sum('budget_amount');
 
@@ -137,7 +137,7 @@ class CommitmentBudgetChartService
                 ['type', ProposalType::SMI_SHARE]])
             ->select('id', 'approved_budget as budget')
             ->get();
-        
+
         if ($approvedTjslProposal == null && $approvedSmiShareProposal == null) {
             foreach ($selectedYearSectorNames as $key => $value) {
                 $data[$key] = 0;
@@ -148,20 +148,17 @@ class CommitmentBudgetChartService
         $mergedProposals = collect($approvedTjslProposal)->merge($approvedSmiShareProposal);
 
         foreach ($mergedProposals as $item) {
-            
-            $proposal = Proposal::where('id', $item->id)
-                ->with('sector')
-                ->first();
+            if ($proposal = Proposal::with('sector')->where('id', $item->id)->first()) {
+                if (empty($proposal->sector)) {
+                    continue;
+                }
 
-            if ($proposal->sector == null) {
-                continue;
+                if (!array_key_exists($proposal->sector->name, $data)) {
+                    $data[$proposal->sector->name] = round($item->budget);
+                    continue;
+                }
+                $data[$proposal->sector->name] += round($item->budget);
             }
-
-            if (!array_key_exists($proposal->sector->name, $data)) {
-                $data[$proposal->sector->name] = round($item->budget);
-                continue;
-            }
-            $data[$proposal->sector->name] += round($item->budget);
         }
 
         $data = array_merge($selectedYearSectorNames, $data);
