@@ -148,7 +148,8 @@ class CommitmentBudgetChartService
         $mergedProposals = collect($approvedTjslProposal)->merge($approvedSmiShareProposal);
 
         foreach ($mergedProposals as $item) {
-            if ($proposal = Proposal::with('sector')->where('id', $item->id)->first()) {
+            $proposal = Proposal::with('sector')->where('id', $item->id)->first();
+            if ($proposal) {
                 if (empty($proposal->sector)) {
                     continue;
                 }
