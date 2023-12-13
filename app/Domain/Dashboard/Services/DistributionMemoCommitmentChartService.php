@@ -130,7 +130,7 @@ class DistributionMemoCommitmentChartService
             // get all proposal distribution memo by sector id
             $sectorId = $value->id;
             $proposalDistributionMemoBySectorId = $proposalDistributionMemos ? $proposalDistributionMemos->filter(function($sub) use($sectorId) {
-                return $sub->proposal->sector->id == $sectorId;
+                return $sub->proposal?->sector?->id == $sectorId;
             }) : null;
 
             $tempMemo = [
@@ -138,17 +138,17 @@ class DistributionMemoCommitmentChartService
                 'type' => 'Komitmen',
                 'value' => 0
             ];
-            // if get all proposal distribution memo by sector id available map budget realization to array temp 
+            // if get all proposal distribution memo by sector id available map budget realization to array temp
             if(!empty($proposalDistributionMemoBySectorId)) {
                 foreach($proposalDistributionMemoBySectorId as $proposalDistributionMemoBySector) {
                     $tempMemo['value'] += $proposalDistributionMemoBySector->budget_realization;
                 }
-            } 
+            }
 
             // push to commitment initial data array
             array_push($commitmentInitialDatas, $tempMemo);
         }
-        
+
         // mapping anggaran data
         $sectorBudgetInitialDatas = [];
         foreach($sectors as $value) {
@@ -163,12 +163,12 @@ class DistributionMemoCommitmentChartService
                 'type' => 'Anggaran',
                 'value' => 0
             ];
-            // if get all sector budget by sector id available map budget amount to array temp 
+            // if get all sector budget by sector id available map budget amount to array temp
             if($sectorBudgetBySectorId) {
                 foreach($sectorBudgetBySectorId as $sectorBudgetBySector) {
                     $tempSectorBudget['value'] += $sectorBudgetBySector->budget_amount;
                 }
-            } 
+            }
 
             // push to sector budget initial data data array
             array_push($sectorBudgetInitialDatas, $tempSectorBudget);
