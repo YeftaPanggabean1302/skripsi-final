@@ -28,9 +28,9 @@ class PksIndexApplication
     public function fetch(DataTableRequest $request): Paginator
     {
         $order = getValueOrDefault($request->order, ['desc', 'asc'], 'desc');
-        $sort = getValueOrDefault($request->sort, ['pks_number'], 'id');
+        $sort = getValueOrDefault($request->sort, ['pks.pks_number'], 'pks.id');
 
-        $queryData = $this->pks
+        $queryData = DB::table('pks')
             ->select([
                 'pks.id',
                 'pks.pks_number',
@@ -38,20 +38,20 @@ class PksIndexApplication
                 'beneficiaries.company_name as beneficiary_company_name',
                 'proposals.title as proposal_title',
                 'proposals.approved_budget as proposal_approved_budget',
-                DB::raw('(SELECT TOP 1 at.upload_file FROM attachments AS at WHERE at.module_id = attachment_sheets.module_id AND at.module_type = attachment_sheets.module_type ORDER BY at.id DESC) AS attachment_sheets_upload_file'),
-                DB::raw('(SELECT TOP 1 at.upload_file FROM attachments AS at WHERE at.module_id = attachment_finals.module_id AND at.module_type = attachment_finals.module_type ORDER BY at.id DESC) AS attachment_finals_upload_file'),
+                'attachment_sheets.upload_file as attachment_sheets_upload_file',
+                'attachment_finals.upload_file as attachment_finals_upload_file',
             ])
             ->leftJoin('proposals', 'pks.proposal_id', '=', 'proposals.id')
             ->leftJoin('beneficiaries', 'proposals.beneficiary_id', '=', 'beneficiaries.id')
             ->leftJoin('attachments as attachment_sheets', function (JoinClause $join) {
                 $join->on('attachment_sheets.module_id', '=', 'pks.id')
                     ->where('attachment_sheets.module_type', '=', Pks::class . '.sheet')
-                    ->orderByDesc('attachment_sheets.id');
+                    ->where('attachment_sheets.id', DB::raw('(SELECT TOP 1 id FROM attachments WHERE module_id = pks.id AND module_type = \''.Pks::class.'.sheet\' ORDER BY id DESC)'));
             })
             ->leftJoin('attachments as attachment_finals', function (JoinClause $join) {
                 $join->on('attachment_finals.module_id', '=', 'pks.id')
                     ->where('attachment_finals.module_type', '=', Pks::class . '.final')
-                    ->orderByDesc('attachment_finals.id');
+                    ->where('attachment_finals.id', DB::raw('(SELECT TOP 1 id FROM attachments WHERE module_id = pks.id AND module_type = \''.Pks::class.'.final\' ORDER BY id DESC)'));
             })
             ->when($request->search, function ($query, $search) {
                 return $query->where(function ($query) use ($search) {
@@ -68,6 +68,7 @@ class PksIndexApplication
                 fn ($query) => $query->where('pks.status', $request->status),
                 fn ($query) => $query->whereNotIn('pks.status', DraftPksStatusEnum::getValues())
             )
+            ->whereNull('pks.deleted_at')
             ->groupBy([
                 'pks.id',
                 'pks.pks_number',
@@ -75,10 +76,8 @@ class PksIndexApplication
                 'beneficiaries.company_name',
                 'proposals.title',
                 'proposals.approved_budget',
-                'attachment_sheets.module_id',
-                'attachment_sheets.module_type',
-                'attachment_finals.module_id',
-                'attachment_finals.module_type',
+                'attachment_sheets.upload_file',
+                'attachment_finals.upload_file',
             ])
             ->orderBy($sort, $order);
 

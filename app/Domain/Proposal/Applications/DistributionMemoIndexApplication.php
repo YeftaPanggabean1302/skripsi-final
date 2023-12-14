@@ -6,7 +6,6 @@ use App\Shareds\Paginator;
 use Illuminate\Support\Facades\DB;
 use App\Http\Requests\DataTableRequest;
 use App\Domain\Proposal\Models\DistributionMemo;
-use Illuminate\Database\Query\JoinClause;
 
 class DistributionMemoIndexApplication
 {
@@ -32,7 +31,7 @@ class DistributionMemoIndexApplication
             'distribution_memos.batch',
         ], 'distribution_memos.id');
 
-        $queryData = $this->distributionMemo
+        $queryData = DB::table('distribution_memos')
             ->select([
                 'distribution_memos.id',
                 'distribution_memos.memo_number',
@@ -42,7 +41,7 @@ class DistributionMemoIndexApplication
                 DB::raw('COUNT(proposal_distribution_memos.proposal_id) AS total'),
                 'attachment_file.upload_file as upload_file',
             ])
-            ->leftJoin('attachments as attachment_file', function (JoinClause $join) {
+            ->leftJoin('attachments as attachment_file', function (\Illuminate\Database\Query\JoinClause $join) {
                 $join->on('attachment_file.module_id', '=', 'distribution_memos.id')
                     ->where('attachment_file.module_type', '=', DistributionMemo::class)
                     ->where('attachment_file.id', DB::raw('(SELECT TOP 1 id FROM attachments WHERE module_id = distribution_memos.id AND module_type = \''.DistributionMemo::class.'\' ORDER BY id DESC)'));
@@ -62,6 +61,7 @@ class DistributionMemoIndexApplication
             ->when($request->year, function($query, $year) {
                 return $query->where('year', $year);
             })
+            ->whereNull('distribution_memos.deleted_at')
             ->groupBy([
                 'distribution_memos.id',
                 'distribution_memos.memo_number',
