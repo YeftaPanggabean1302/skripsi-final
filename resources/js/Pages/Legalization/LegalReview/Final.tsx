@@ -6,6 +6,7 @@ import { Main } from "@/Layouts/Main";
 import { allFileType, useLoading } from "@/Modules/Common";
 import { setServerError, useServerError } from "@/Utils/error";
 import { createYupSync } from "@/Utils/utils";
+import { CloseOutlined } from "@ant-design/icons";
 import { Inertia } from "@inertiajs/inertia";
 import { Button, Col, Form, Input, Row, Space, Typography } from "antd";
 import React from "react";
@@ -36,19 +37,11 @@ const schema: yup.SchemaOf<FormFinalLegalReview> = yup.object().shape({
     ),
 });
 
-const formItemLayoutWithLabel = {
-    wrapperCol: { span: 24 },
-};
-const formItemLayoutWithOutLabel = {
-    wrapperCol: { span: 24 },
-};
-
 const yupSync = createYupSync(schema);
 
 const Final = (props: TPropsLegalReviewFinalProps) => {
     const { isLoading, setIsLoading } = useLoading();
     const [form] = Form.useForm();
-    const { error } = props;
 
     const onSubmit = (payload) => {
         setIsLoading(true);
@@ -186,14 +179,35 @@ const Final = (props: TPropsLegalReviewFinalProps) => {
                                                                                 ),
                                                                             ]}
                                                                         >
-                                                                            <UploadTemplateInput
-                                                                                module="legal-review"
-                                                                                prefix="final-files"
-                                                                                placeholder="Tambah File"
-                                                                                accept={
-                                                                                    allFileType
-                                                                                }
-                                                                            />
+                                                                            <Row justify="space-between">
+                                                                                <Col>
+                                                                                    <UploadTemplateInput
+                                                                                        module="legal-review"
+                                                                                        prefix="final-files"
+                                                                                        placeholder="Tambah File"
+                                                                                        accept={
+                                                                                            allFileType
+                                                                                        }
+                                                                                    />
+                                                                                </Col>
+                                                                                <Col
+                                                                                    style={{
+                                                                                        marginLeft:
+                                                                                            "-15px",
+                                                                                    }}
+                                                                                >
+                                                                                    <Button
+                                                                                        onClick={() =>
+                                                                                            remove(
+                                                                                                i,
+                                                                                            )
+                                                                                        }
+                                                                                        danger
+                                                                                    >
+                                                                                        <CloseOutlined />
+                                                                                    </Button>
+                                                                                </Col>
+                                                                            </Row>
                                                                         </Form.Item>
                                                                     </Form.Item>
                                                                 </Col>
