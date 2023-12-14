@@ -15,7 +15,12 @@ import { Inertia } from "@inertiajs/inertia";
 import * as yup from "yup";
 import { Main } from "@/Layouts/Main";
 import { EndpointRoute, Route } from "@/Enums/Route";
-import { docFileType, IPaginateResponse, useLoading } from "@/Modules/Common";
+import {
+    allFileType,
+    docFileType,
+    IPaginateResponse,
+    useLoading,
+} from "@/Modules/Common";
 import { setServerError, useServerError } from "@/Utils/error";
 import Axios from "axios";
 import { createYupSync } from "@/Utils/utils";
@@ -148,7 +153,7 @@ const CreateDraftPKS = (props: ICreateDraftPKSPage): JSX.Element => {
         );
     };
 
-    const autoSaveDraft = debounce(async () => {
+    const autoSaveDraft = async () => {
         setIsLoading(true);
         const pks = form.getFieldsValue();
         await Axios.post(`${EndpointRoute.AutoSaveDraftPKS}`, {
@@ -156,12 +161,11 @@ const CreateDraftPKS = (props: ICreateDraftPKSPage): JSX.Element => {
             ...pks,
             is_draft: true,
         }).then((res) => {
-            setIsLoading(false);
             Inertia.replace(
                 `${Route.CreateDraftPKSAutosave}/${res.data.data.id}`,
             );
         });
-    }, 500);
+    };
 
     const handleSearchProposal = (keyword?: string) => {
         Axios.post(`${EndpointRoute.SelectOptionsProposalsFpkkApproved}`, {
@@ -212,6 +216,7 @@ const CreateDraftPKS = (props: ICreateDraftPKSPage): JSX.Element => {
                     colon={false}
                     form={form}
                     style={{ marginTop: "-16px" }}
+                    disabled={isLoading}
                     onFinish={handleSubmit}
                     layout="vertical"
                     initialValues={{
@@ -306,7 +311,7 @@ const CreateDraftPKS = (props: ICreateDraftPKSPage): JSX.Element => {
                                             rules={[yupSync("upload_file")]}
                                         >
                                             <UploadTemplateInput
-                                                accept={docFileType}
+                                                accept={allFileType}
                                                 module="draft-pks"
                                                 prefix="attachment"
                                                 error=""

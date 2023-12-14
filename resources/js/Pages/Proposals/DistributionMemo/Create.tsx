@@ -1,7 +1,7 @@
 import DistributionMemoProposalRecap from "@/Components/Detail/DistributionMemo/DistributionMemoProposalRecap";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
-import { docFileType, useLoading } from "@/Modules/Common";
+import { allFileType, docFileType, useLoading } from "@/Modules/Common";
 import {
     MemoStatus,
     TDataFormMemo,
@@ -104,7 +104,7 @@ const Create = (props: TDistributionMemoCreateProps) => {
         });
     };
 
-    const onDraft = debounce(async (isAutoSave = false) => {
+    const onDraft = async (isAutoSave = false) => {
         if (!isAutoSave) {
             form.validateFields();
 
@@ -138,7 +138,6 @@ const Create = (props: TDistributionMemoCreateProps) => {
                 updatedData,
             )
                 .then((res) => {
-                    setIsDraftLoading(false);
                     Inertia.replace(
                         `${Route.CreateDistributionMemoAutosave}/${res.data.data.id}`,
                     );
@@ -151,7 +150,7 @@ const Create = (props: TDistributionMemoCreateProps) => {
                     });
                 });
         }
-    }, 500);
+    };
 
     const onSearch = (text: string) => {
         return setFilters({ ...filters, page: "1", search: text });
@@ -312,7 +311,7 @@ const Create = (props: TDistributionMemoCreateProps) => {
                                                             prefix="final"
                                                             fileVersion={1}
                                                             placeholder="Upload File"
-                                                            accept={docFileType}
+                                                            accept={allFileType}
                                                             templateUrl={
                                                                 props?.templateForm
                                                             }

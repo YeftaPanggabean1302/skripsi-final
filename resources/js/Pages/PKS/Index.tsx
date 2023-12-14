@@ -90,7 +90,7 @@ const PKS = (props: TPropsPKS): JSX.Element => {
                         href: Route.Dashboard,
                     },
                     {
-                        label: "Daftar Perjanjan Kerjas Sama (PKS)",
+                        label: "Daftar Perjanjian Kerja Sama (PKS)",
                         href: Route.PKS,
                     },
                 ]}

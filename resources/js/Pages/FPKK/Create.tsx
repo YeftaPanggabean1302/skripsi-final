@@ -16,7 +16,7 @@ import * as yup from "yup";
 import FileInfo from "@/Components/Text/FileInfo";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
-import { docFileType, useLoading } from "@/Modules/Common";
+import { allFileType, docFileType, useLoading } from "@/Modules/Common";
 import { setServerError, useServerError } from "@/Utils/error";
 import { TDataFPKKProposal, TFormFPKK } from "@/Modules/FPKK";
 import { createYupSync } from "@/Utils/utils";
@@ -107,7 +107,7 @@ const CreatePage = (props: TFPKKCreateProps) => {
         });
     };
 
-    const handleDraft = debounce(async (isAutosave = false) => {
+    const handleDraft = async (isAutosave = false) => {
         if (!isAutosave) {
             await form.validateFields();
             const data = form.getFieldsValue();
@@ -141,7 +141,6 @@ const CreatePage = (props: TFPKKCreateProps) => {
 
             await Axios.post(EndpointRoute.CreateAutosaveFPKK, data)
                 .then((res) => {
-                    setIsLoading(false);
                     Inertia.replace(
                         `${Route.CreateFPKKAutosave}/${res.data.data.id}`,
                     );
@@ -154,7 +153,7 @@ const CreatePage = (props: TFPKKCreateProps) => {
                     });
                 });
         }
-    }, 500);
+    };
 
     // Handle Server Validation Errors
     useServerError((error) => {
@@ -319,7 +318,7 @@ const CreatePage = (props: TFPKKCreateProps) => {
                                 name="attachment"
                             >
                                 <UploadTemplateInput
-                                    accept={docFileType}
+                                    accept={allFileType}
                                     placeholder="Tambah File"
                                     module="fpkk"
                                     prefix="attachment"

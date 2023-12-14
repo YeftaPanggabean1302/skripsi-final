@@ -10,7 +10,7 @@ import {
     notification,
 } from "antd";
 import { Inertia } from "@inertiajs/inertia";
-import { docFileType, useLoading } from "@/Modules/Common";
+import { allFileType, docFileType, useLoading } from "@/Modules/Common";
 import { setServerError, useServerError } from "@/Utils/error";
 import { Main } from "@/Layouts/Main";
 import { EndpointRoute, Route } from "@/Enums/Route";
@@ -114,7 +114,7 @@ const Create = (props: ICreateLegalReviewProps) => {
         );
     });
 
-    const handleDraft = debounce(async (isAutoSave = false) => {
+    const handleDraft = async (isAutoSave = false) => {
         if (!isAutoSave) {
             await form.validateFields();
 
@@ -138,7 +138,6 @@ const Create = (props: ICreateLegalReviewProps) => {
                 is_draft: true,
             })
                 .then((res) => {
-                    setIsLoading(false);
                     Inertia.replace(
                         `${Route.LegalReviewCreateAutosave}/${res.data.data.id}`,
                     );
@@ -151,7 +150,7 @@ const Create = (props: ICreateLegalReviewProps) => {
                     });
                 });
         }
-    }, 500);
+    };
 
     return (
         <>
@@ -174,6 +173,7 @@ const Create = (props: ICreateLegalReviewProps) => {
                         colon={false}
                         onFinish={onSubmit}
                         layout="vertical"
+                        disabled={isLoading}
                     >
                         <ZenContainer title="Tambah Legal Review">
                             <Form.Item
@@ -225,7 +225,14 @@ const Create = (props: ICreateLegalReviewProps) => {
                             </Form.Item>
                             {detailPksData && (
                                 <Form.Item label="Lampiran Draft PKS">
-                                    <Anchor>
+                                    <Anchor
+                                        affix={false}
+                                        getCurrentAnchor={() =>
+                                            detailPksData?.data.data
+                                                .attachment_sheets[0]
+                                                ?.upload_file_url
+                                        }
+                                    >
                                         <Anchor.Link
                                             title={
                                                 detailPksData?.data.data
@@ -248,7 +255,7 @@ const Create = (props: ICreateLegalReviewProps) => {
                                 rules={[yupSync("upload_file")]}
                             >
                                 <UploadTemplateInput
-                                    accept={docFileType}
+                                    accept={allFileType}
                                     module="legal-review"
                                     prefix="attachment"
                                     placeholder="Tambah File"

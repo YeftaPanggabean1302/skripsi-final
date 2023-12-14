@@ -4,7 +4,7 @@ import UploadTemplateInput from "@/Components/Form/Inputs/UploadTemplateInput";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
 import { EBastStatus, TFormBast } from "@/Modules/BAST";
-import { docFileType, useLoading } from "@/Modules/Common";
+import { allFileType, docFileType, useLoading } from "@/Modules/Common";
 import { setServerError, useServerError } from "@/Utils/error";
 import { createYupSync } from "@/Utils/utils";
 import { Inertia } from "@inertiajs/inertia";
@@ -35,7 +35,7 @@ const Create = (props) => {
     const onSubmit = (data) => {
         setIsLoading(true);
         data.attachment = data.upload_file;
-        data.status = EBastStatus.Process;
+        data.status = EBastStatus.Done;
 
         Inertia.post(EndpointRoute.CreateBAST, data, {
             onFinish: () => {
@@ -56,7 +56,7 @@ const Create = (props) => {
         );
     });
 
-    const handleDraft = debounce(async (isAutosave = false) => {
+    const handleDraft = async (isAutosave = false) => {
         if (!isAutosave) {
             await form.validateFields();
 
@@ -79,7 +79,6 @@ const Create = (props) => {
 
             await Axios.post(EndpointRoute.CreateBAST, data)
                 .then((res) => {
-                    setIsLoading(false);
                     Inertia.replace(
                         `${Route.CreateBASTAutosave}/${res.data.data.id}`,
                     );
@@ -92,7 +91,7 @@ const Create = (props) => {
                     });
                 });
         }
-    }, 500);
+    };
 
     const proposalOptions = React.useMemo(() => {
         return props?.proposals?.map((proposal) => ({
@@ -126,6 +125,7 @@ const Create = (props) => {
                         colon={false}
                         onFinish={onSubmit}
                         layout="vertical"
+                        disabled={isLoading}
                     >
                         <ZenContainer title="Tambah BAST">
                             <Form.Item
@@ -179,7 +179,7 @@ const Create = (props) => {
                                     placeholder="Tambah File"
                                     module="bast"
                                     prefix="attachment"
-                                    accept={docFileType}
+                                    accept={allFileType}
                                     templateUrl={props.download_bast_template}
                                     onChange={() => handleDraft(true)}
                                 />

@@ -8,7 +8,7 @@ import ContainerForm from "@/Components/Form/Components/Container";
 
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
-import { useLoading } from "@/Modules/Common";
+import { allFileType, useLoading } from "@/Modules/Common";
 import { setServerError, useServerError } from "@/Utils/error";
 import UploadFileInput from "@/Components/Form/Inputs/UploadFileInput";
 import { createYupSync } from "@/Utils/utils";
@@ -112,7 +112,7 @@ const UploadFinalPage = (props: FPKKUploadFinalProps) => {
                                             module="fpkk"
                                             prefix="final"
                                             error=""
-                                            accept=".pdf"
+                                            accept={allFileType}
                                         />
                                     </Form.Item>
                                 </Col>

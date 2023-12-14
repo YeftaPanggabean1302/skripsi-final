@@ -8,7 +8,7 @@ import ControlledTextInput from "@/Components/Form/ControlledInputs/ControlledTe
 import DownloadIcon from "@/Components/Icon/DownloadIcon";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
-import { docFileType, useLoading } from "@/Modules/Common";
+import { allFileType, docFileType, useLoading } from "@/Modules/Common";
 import {
     SPMStatus,
     TDataFormSPM,
@@ -178,7 +178,7 @@ const Create = (props: TPropsCreateSPM) => {
         autoSaveDraft();
     };
 
-    const autoSaveDraft = debounce(async () => {
+    const autoSaveDraft = async () => {
         setIsDraftLoading(true);
         const data = getValues();
         if (data.upload_file) {
@@ -189,7 +189,6 @@ const Create = (props: TPropsCreateSPM) => {
             ...data,
         })
             .then((res) => {
-                setIsDraftLoading(false);
                 setIdSPM(res.data.data.id);
                 Inertia.replace(
                     `${Route.CreateSPMAutosave}/${res.data.data.id}`,
@@ -202,7 +201,7 @@ const Create = (props: TPropsCreateSPM) => {
                     description: err.message,
                 });
             });
-    }, 500);
+    };
 
     return (
         <>
@@ -592,7 +591,7 @@ const Create = (props: TPropsCreateSPM) => {
                                                                 prefix="attachment"
                                                                 fileVersion={1}
                                                                 accept={
-                                                                    docFileType
+                                                                    allFileType
                                                                 }
                                                                 uploadProps={{
                                                                     className:

@@ -8,7 +8,7 @@ import ControlledTextInput from "@/Components/Form/ControlledInputs/ControlledTe
 import DownloadIcon from "@/Components/Icon/DownloadIcon";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
-import { docFileType, useLoading } from "@/Modules/Common";
+import { allFileType, useLoading } from "@/Modules/Common";
 import {
     SPMStatus,
     TDataFormSPM,
@@ -704,10 +704,7 @@ const Edit = (props: TPropsEditSPM) => {
                                                                 }
                                                                 fileVersion={1}
                                                                 accept={
-                                                                    data.status ===
-                                                                    SPMStatus.Done
-                                                                        ? "pdf"
-                                                                        : docFileType
+                                                                    allFileType
                                                                 }
                                                                 {...(data
                                                                     ?.spm_attachment
@@ -804,6 +801,7 @@ const Edit = (props: TPropsEditSPM) => {
                                     type="inner"
                                     title="Daftar Dokumen Pendukung"
                                     bodyStyle={{ padding: 0 }}
+                                    style={{ display: "none" }}
                                     extra={
                                         <Button
                                             type="primary"

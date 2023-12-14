@@ -104,6 +104,10 @@ class PksLogService
 
             $properties = $item['properties'];
 
+            if (!array_key_exists('attributes', $properties)) {
+                continue;
+            }
+
             if ($properties != null && array_key_exists('status', $properties['attributes'])) {
                 switch ($properties['attributes']['status']) {
                     case PksStatusEnum::PKS_FEEDBACK:

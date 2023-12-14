@@ -11,7 +11,12 @@ import {
     notification,
 } from "antd";
 import { Inertia } from "@inertiajs/inertia";
-import { docFileType, IPaginateResponse, useLoading } from "@/Modules/Common";
+import {
+    allFileType,
+    docFileType,
+    IPaginateResponse,
+    useLoading,
+} from "@/Modules/Common";
 import { setServerError, useServerError } from "@/Utils/error";
 import { Main } from "@/Layouts/Main";
 import { EndpointRoute, Route } from "@/Enums/Route";
@@ -134,7 +139,7 @@ const CreateLegalReviewSubmissions = (
         setServerError(error, () => null);
     });
 
-    const handleDraft = debounce(async (isAutoSave = false) => {
+    const handleDraft = async (isAutoSave = false) => {
         if (!isAutoSave) {
             await form.validateFields();
 
@@ -158,7 +163,6 @@ const CreateLegalReviewSubmissions = (
                 { ...data, is_draft: true },
             )
                 .then((res) => {
-                    setIsLoading(false);
                     Inertia.replace(
                         `${Route.LegalReviewSubmissionCreateAutosave}/${res.data.data.id}`,
                     );
@@ -171,7 +175,7 @@ const CreateLegalReviewSubmissions = (
                     });
                 });
         }
-    }, 500);
+    };
 
     return (
         <>
@@ -191,6 +195,7 @@ const CreateLegalReviewSubmissions = (
                         colon={false}
                         onFinish={onSubmit}
                         layout="vertical"
+                        disabled={isLoading}
                     >
                         <GhostContainer
                             title="Tambah Pengajuan Legal Review"
@@ -257,7 +262,7 @@ const CreateLegalReviewSubmissions = (
                                                 rules={[yupSync("upload_file")]}
                                             >
                                                 <UploadTemplateInput
-                                                    accept={docFileType}
+                                                    accept={allFileType}
                                                     module="legal-review-submission"
                                                     prefix="attachment"
                                                     error=""

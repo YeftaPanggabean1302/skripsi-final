@@ -10,7 +10,7 @@ import {
     TFormBast,
     TProposalBast,
 } from "@/Modules/BAST";
-import { useLoading } from "@/Modules/Common";
+import { allFileType, useLoading } from "@/Modules/Common";
 import { setServerError, useServerError } from "@/Utils/error";
 import { createYupSync } from "@/Utils/utils";
 import { Inertia } from "@inertiajs/inertia";
@@ -58,7 +58,7 @@ const CreateAutoSave = (props: TEditBastProps) => {
     const onSubmit = (data) => {
         setIsLoading(true);
         data.attachment = data.upload_file;
-        data.status = EBastStatus.Process;
+        data.status = EBastStatus.Done;
 
         Inertia.put(`${EndpointRoute.UpdateBAST}/${props.id}`, data, {
             onFinish: () => {
@@ -223,7 +223,7 @@ const CreateAutoSave = (props: TEditBastProps) => {
                                     placeholder="Upload File"
                                     module="bast"
                                     prefix="final"
-                                    accept=".pdf"
+                                    accept={allFileType}
                                     templateUrl={props.download_bast_template}
                                     {...(bast?.attachment?.upload_file && {
                                         defaultFileList: [

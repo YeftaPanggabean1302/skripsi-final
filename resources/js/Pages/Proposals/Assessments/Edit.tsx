@@ -15,7 +15,7 @@ import {
 import Title from "antd/lib/typography/Title";
 import * as yup from "yup";
 import { SelectOption } from "@/Components/Form/Inputs/SelectInput";
-import { docFileType, useLoading } from "@/Modules/Common";
+import { allFileType, docFileType, useLoading } from "@/Modules/Common";
 import { Inertia } from "@inertiajs/inertia";
 import { setServerError, useServerError } from "@/Utils/error";
 import { TFormAssessmentWithApproval } from "@/Modules/Proposals/Entity/Assessment";
@@ -357,7 +357,7 @@ const Edit = (props: TPropsAssessment) => {
                                                     lg={{ span: "auto" }}
                                                 >
                                                     <ControlledFileInput
-                                                        accept={docFileType}
+                                                        accept={allFileType}
                                                         placeholder="Upload File"
                                                         label=""
                                                         control={control}

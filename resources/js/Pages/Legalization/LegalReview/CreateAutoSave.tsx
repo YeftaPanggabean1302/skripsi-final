@@ -10,7 +10,7 @@ import {
     notification,
 } from "antd";
 import { Inertia } from "@inertiajs/inertia";
-import { docFileType, useLoading } from "@/Modules/Common";
+import { allFileType, docFileType, useLoading } from "@/Modules/Common";
 import { setServerError, useServerError } from "@/Utils/error";
 import { Main } from "@/Layouts/Main";
 import { EndpointRoute, Route } from "@/Enums/Route";
@@ -249,7 +249,14 @@ const CreateAutoSavePage = (props: IEditLegalReviewProps) => {
                             <Form.Item label="Lampiran Draft PKS">
                                 {detailPksData?.data.data.attachment_sheets[0]
                                     ?.upload_file ? (
-                                    <Anchor>
+                                    <Anchor
+                                        affix={false}
+                                        getCurrentAnchor={() =>
+                                            detailPksData?.data.data
+                                                .attachment_sheets[0]
+                                                ?.upload_file_url
+                                        }
+                                    >
                                         <Anchor.Link
                                             title={
                                                 detailPksData?.data.data
@@ -274,7 +281,7 @@ const CreateAutoSavePage = (props: IEditLegalReviewProps) => {
                                 rules={[yupSync("upload_file")]}
                             >
                                 <UploadTemplateInput
-                                    accept={docFileType}
+                                    accept={allFileType}
                                     module="legal-review"
                                     prefix="attachment"
                                     placeholder="Tambah File"

@@ -17,7 +17,7 @@ import {
 } from "@/Modules/SPM";
 import { statusSPMColors } from "@/Modules/SPM/Data/Status";
 import { checkPermission, toCurrency } from "@/Utils/utils";
-import { ExclamationCircleFilled } from "@ant-design/icons";
+import { ExclamationCircleFilled, PlusOutlined } from "@ant-design/icons";
 import { Inertia } from "@inertiajs/inertia";
 import {
     Button,
@@ -30,6 +30,7 @@ import {
     Typography,
 } from "antd";
 import React from "react";
+import { Link } from "@inertiajs/inertia-react";
 
 const DetailPage = (props: TPropsSPMDetail) => {
     const { data, user, logs } = props;
@@ -581,6 +582,22 @@ const DetailPage = (props: TPropsSPMDetail) => {
                                         padding: "0",
                                     }}
                                     title="Daftar Dokumen Pendukung"
+                                    extra={
+                                        <Button
+                                            type="primary"
+                                            disabled={
+                                                !data?.beneficiary
+                                                    ?.beneficiary_id
+                                            }
+                                        >
+                                            <Link
+                                                href={`${Route.SPM}/beneficiaries/${data?.beneficiary?.beneficiary_id}/add-document?spm_id=${data.spm_data.spm_id}`}
+                                            >
+                                                <PlusOutlined className="data-table-menu__add-button__icon" />
+                                                Tambah Dokumen
+                                            </Link>
+                                        </Button>
+                                    }
                                 >
                                     <Table
                                         className="card-table"

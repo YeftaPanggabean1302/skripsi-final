@@ -10,7 +10,7 @@ import {
     notification,
 } from "antd";
 import { Inertia } from "@inertiajs/inertia";
-import { docFileType, useLoading } from "@/Modules/Common";
+import { allFileType, docFileType, useLoading } from "@/Modules/Common";
 import { setServerError, useServerError } from "@/Utils/error";
 import { Main } from "@/Layouts/Main";
 import { EndpointRoute, Route } from "@/Enums/Route";
@@ -247,7 +247,14 @@ const Edit = (props: TEditLegalReviewProps) => {
                                 detailPksData?.data?.data?.attachment_sheets
                                     ?.length > 0 && (
                                     <Form.Item label="Lampiran Draft PKS">
-                                        <Anchor>
+                                        <Anchor
+                                            affix={false}
+                                            getCurrentAnchor={() =>
+                                                detailPksData?.data.data
+                                                    .attachment_sheets[0]
+                                                    ?.upload_file_url
+                                            }
+                                        >
                                             <Anchor.Link
                                                 title={
                                                     detailPksData?.data.data
@@ -275,12 +282,7 @@ const Edit = (props: TEditLegalReviewProps) => {
                                 rules={[yupSync("upload_file")]}
                             >
                                 <UploadTemplateInput
-                                    accept={
-                                        props.data.status ===
-                                        ELegalReviewStatus.PROCESS_UPDATE_PKS
-                                            ? ".pdf"
-                                            : docFileType
-                                    }
+                                    accept={allFileType}
                                     module="legal-review"
                                     prefix={
                                         props.data.status ===

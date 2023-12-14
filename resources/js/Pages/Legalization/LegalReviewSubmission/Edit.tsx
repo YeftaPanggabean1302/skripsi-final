@@ -10,7 +10,12 @@ import {
     TablePaginationConfig,
 } from "antd";
 import { Inertia } from "@inertiajs/inertia";
-import { docFileType, IPaginateResponse, useLoading } from "@/Modules/Common";
+import {
+    allFileType,
+    docFileType,
+    IPaginateResponse,
+    useLoading,
+} from "@/Modules/Common";
 import { setServerError, useServerError } from "@/Utils/error";
 import { Main } from "@/Layouts/Main";
 import { EndpointRoute, Route } from "@/Enums/Route";
@@ -244,12 +249,7 @@ const Update = (props: TUpdateLegalReviewSubmissionProps) => {
                                                 rules={[yupSync("upload_file")]}
                                             >
                                                 <UploadTemplateInput
-                                                    accept={
-                                                        props.data.status ===
-                                                        ELegalReviewSubmissionStatus.CREATED_LEGAL_REVIEW
-                                                            ? ".pdf"
-                                                            : docFileType
-                                                    }
+                                                    accept={allFileType}
                                                     module="legal-review-submission"
                                                     prefix={
                                                         ELegalReviewSubmissionStatus.CREATED_LEGAL_REVIEW

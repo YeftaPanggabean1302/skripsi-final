@@ -6,7 +6,7 @@ import { Inertia } from "@inertiajs/inertia";
 
 import ControlledFileInput from "@/Components/Form/ControlledInputs/ControlledFileInput";
 import { Route } from "@/Enums/Route";
-import { docFileType, useLoading } from "@/Modules/Common";
+import { allFileType, docFileType, useLoading } from "@/Modules/Common";
 import { TDataFinalUploadPKSForm } from "@/Modules/PKS";
 import { TUserInfo } from "@/Modules/User";
 import { setServerError, useServerError } from "@/Utils/error";
@@ -63,7 +63,7 @@ const UploadVerbalSheet = (props: UploadVerbalSheetProps): JSX.Element => {
                         href: Route.Dashboard,
                     },
                     {
-                        label: "Daftar Perjanjan Kerja Sama (PKS)",
+                        label: "Daftar Perjanjian Kerja Sama (PKS)",
                         href: Route.PKS,
                     },
                     {
@@ -111,7 +111,7 @@ const UploadVerbalSheet = (props: UploadVerbalSheetProps): JSX.Element => {
                                     labelCol={{ xs: 24 }}
                                     module="pks"
                                     prefix="verbal"
-                                    accept={docFileType}
+                                    accept={allFileType}
                                     fileVersion={1}
                                 />
                             </Col>

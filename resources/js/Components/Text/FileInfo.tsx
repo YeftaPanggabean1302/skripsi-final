@@ -35,7 +35,6 @@ const FileInfo: React.FC<IFileInfoProps> = ({
                                 href={link}
                                 target="_blank"
                                 style={{
-                                    color: "#333333",
                                     fontStyle: "italic",
                                 }}
                             >
@@ -44,7 +43,6 @@ const FileInfo: React.FC<IFileInfoProps> = ({
                         ) : (
                             <Typography.Text
                                 style={{
-                                    color: "#333333",
                                     fontStyle: "italic",
                                 }}
                             >

@@ -10,7 +10,7 @@ import {
     TFormBastFinal,
     TProposalBast,
 } from "@/Modules/BAST";
-import { useLoading } from "@/Modules/Common";
+import { allFileType, useLoading } from "@/Modules/Common";
 import { setServerError, useServerError } from "@/Utils/error";
 import { createYupSync } from "@/Utils/utils";
 import { Inertia } from "@inertiajs/inertia";
@@ -239,7 +239,7 @@ const EditFinal = (props: EditBastProps) => {
                                     placeholder="Upload File"
                                     module="bast"
                                     prefix="final"
-                                    accept=".pdf"
+                                    accept={allFileType}
                                     templateUrl={props.download_bast_template}
                                     {...(bast?.attachment && {
                                         defaultFileList: [

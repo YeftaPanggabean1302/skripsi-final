@@ -19,7 +19,7 @@ import { Main } from "@/Layouts/Main";
 import SelectTable from "@/Components/Form/Inputs/SelectTable";
 import UploadTemplateInput from "@/Components/Form/Inputs/UploadTemplateInput";
 import { EndpointRoute, Route } from "@/Enums/Route";
-import { docFileType, IPaginateResponse, useLoading } from "@/Modules/Common";
+import { allFileType, IPaginateResponse, useLoading } from "@/Modules/Common";
 import {
     TCreateDraftPKS,
     TDataDetailDraftPKS,
@@ -214,7 +214,7 @@ const EditPKS = (props: TEditPKS): JSX.Element => {
                         href: Route.Dashboard,
                     },
                     {
-                        label: "Daftar Perjanjan Kerja Sama (PKS)",
+                        label: "Daftar Perjanjian Kerja Sama (PKS)",
                         href: Route.PKS,
                     },
                     {
@@ -341,12 +341,7 @@ const EditPKS = (props: TEditPKS): JSX.Element => {
                                             rules={[yupSync("upload_file")]}
                                         >
                                             <UploadTemplateInput
-                                                accept={
-                                                    props.data.status ===
-                                                    PKSStatus.ApprovedPKS
-                                                        ? ".pdf"
-                                                        : docFileType
-                                                }
+                                                accept={allFileType}
                                                 module="pks"
                                                 prefix={
                                                     props.data.status ===
@@ -463,6 +458,7 @@ const EditPKS = (props: TEditPKS): JSX.Element => {
                                 type="inner"
                                 title="Daftar Dokumen Pendukung"
                                 bodyStyle={{ padding: 0 }}
+                                style={{ display: "none" }}
                                 extra={
                                     <Button
                                         type="primary"
