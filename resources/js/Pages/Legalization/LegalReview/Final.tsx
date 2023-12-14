@@ -6,6 +6,7 @@ import { Main } from "@/Layouts/Main";
 import { allFileType, useLoading } from "@/Modules/Common";
 import { setServerError, useServerError } from "@/Utils/error";
 import { createYupSync } from "@/Utils/utils";
+import { CloseOutlined } from "@ant-design/icons";
 import { Inertia } from "@inertiajs/inertia";
 import { Button, Col, Form, Input, Row, Space, Typography } from "antd";
 import React from "react";
@@ -203,7 +204,7 @@ const Final = (props: TPropsLegalReviewFinalProps) => {
                                                                                         }
                                                                                         danger
                                                                                     >
-                                                                                        X
+                                                                                        <CloseOutlined />
                                                                                     </Button>
                                                                                 </Col>
                                                                             </Row>
