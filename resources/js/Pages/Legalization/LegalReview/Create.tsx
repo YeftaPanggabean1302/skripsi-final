@@ -173,6 +173,7 @@ const Create = (props: ICreateLegalReviewProps) => {
                         colon={false}
                         onFinish={onSubmit}
                         layout="vertical"
+                        disabled={isLoading}
                     >
                         <ZenContainer title="Tambah Legal Review">
                             <Form.Item

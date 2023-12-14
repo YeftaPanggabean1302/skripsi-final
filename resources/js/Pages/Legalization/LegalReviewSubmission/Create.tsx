@@ -195,6 +195,7 @@ const CreateLegalReviewSubmissions = (
                         colon={false}
                         onFinish={onSubmit}
                         layout="vertical"
+                        disabled={isLoading}
                     >
                         <GhostContainer
                             title="Tambah Pengajuan Legal Review"

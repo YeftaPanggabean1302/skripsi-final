@@ -216,6 +216,7 @@ const CreateDraftPKS = (props: ICreateDraftPKSPage): JSX.Element => {
                     colon={false}
                     form={form}
                     style={{ marginTop: "-16px" }}
+                    disabled={isLoading}
                     onFinish={handleSubmit}
                     layout="vertical"
                     initialValues={{

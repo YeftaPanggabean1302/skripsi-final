@@ -125,6 +125,7 @@ const Create = (props) => {
                         colon={false}
                         onFinish={onSubmit}
                         layout="vertical"
+                        disabled={isLoading}
                     >
                         <ZenContainer title="Tambah BAST">
                             <Form.Item
