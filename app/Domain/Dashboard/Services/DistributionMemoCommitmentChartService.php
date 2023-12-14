@@ -40,6 +40,10 @@ class DistributionMemoCommitmentChartService
 
         foreach ($doneCommitmentData as $item) {
             $proposal = Proposal::with('location')->find($item->id);
+            if (!$proposal?->location?->region) {
+                continue;
+            }
+
             $data[$proposal->location->region] += (float)$item->budget;
         }
 
