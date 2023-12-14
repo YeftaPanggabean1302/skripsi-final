@@ -443,7 +443,7 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                                     <Button
                                                         type="primary"
                                                         onClick={
-                                                            handleEditStage
+                                                            handleButtonEdit
                                                         }
                                                     >
                                                         Edit Proposal
