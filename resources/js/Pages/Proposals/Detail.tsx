@@ -435,10 +435,11 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                                         Edit Stage
                                                     </Button>
                                                 )}
-                                            {data.phase ===
-                                                EProposalPhaseType.DONE &&
-                                                isPermissionEditStage() &&
-                                                !editStage && (
+                                            {(data.is_draft ||
+                                                data.phase ===
+                                                    EProposalPhaseType.DONE) &&
+                                                !editStage &&
+                                                isPermissionEditStage() && (
                                                     <Button
                                                         type="primary"
                                                         onClick={
