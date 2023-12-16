@@ -149,12 +149,12 @@ if (!function_exists('insertLogArray')) {
      */
     function insertLogArray(string $description, Carbon $date, User|Role|null $user): array
     {
-        $logData = $user ?? [
+        $logData = $user ? [
             'description' => $description,
             'causer_name' => $user->name,
             'causer_role' => $user->role->name ?? $user->name ,
             'created_at' => $date->format('d F Y'),
-        ];
+        ] : [];
 
         return $logData;
     }
