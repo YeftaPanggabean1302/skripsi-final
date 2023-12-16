@@ -43,7 +43,7 @@ class BodyTemplateLegalReviewSubmissionModule extends BaseGenerateBodyNotificati
      */
     protected function requestName(): string
     {
-        return $this->event->data->createdBy->name;
+        return $this->event->data->createdBy?->name;
     }
 
     /**

@@ -5,7 +5,7 @@ import * as yup from "yup";
 import FileInfo from "@/Components/Text/FileInfo";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
-import { allFileType, docFileType, useLoading } from "@/Modules/Common";
+import { allFileType, useLoading } from "@/Modules/Common";
 import { setServerError, useServerError } from "@/Utils/error";
 import {
     EFPKKStatus,
@@ -165,6 +165,7 @@ const EditPage = (props: TFPKKEditProps) => {
             <Main title="Update Formulir Persetujuan Kegiatan Kesekretariatan">
                 <MainContent
                     breadcrumbs={[
+                        { label: "Dashboard", href: Route.Dashboard },
                         { label: "Daftar FPKK", href: Route.FPKK },
                         {
                             label: "Detail FPKK",

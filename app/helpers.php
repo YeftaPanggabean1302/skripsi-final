@@ -147,14 +147,14 @@ if (!function_exists('insertLogArray')) {
      * @return array
      * @throws \Throwable
      */
-    function insertLogArray(string $description, Carbon $date, User|Role $user): array
+    function insertLogArray(string $description, Carbon $date, User|Role|null $user): array
     {
-        $logData = [
+        $logData = $user ? [
             'description' => $description,
             'causer_name' => $user->name,
             'causer_role' => $user->role->name ?? $user->name ,
             'created_at' => $date->format('d F Y'),
-        ];
+        ] : [];
 
         return $logData;
     }
@@ -253,7 +253,7 @@ if (!function_exists('activityLogCustom')) {
 
 if (!function_exists('requestLogTransaction')) {
     /**
-     * Custom log transaction method 
+     * Custom log transaction method
      *
      * @param boolean $condition
      * @param Model $model

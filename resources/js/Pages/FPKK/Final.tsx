@@ -4,8 +4,6 @@ import React from "react";
 
 import * as yup from "yup";
 
-import ContainerForm from "@/Components/Form/Components/Container";
-
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
 import { allFileType, useLoading } from "@/Modules/Common";
@@ -16,8 +14,9 @@ import { TDataUser } from "@/Modules/User";
 import MainContent from "@/Components/Container/MainContent";
 import ZenContainer from "@/Components/Container/ZenContainer";
 
-// TODO change data
-const schema: yup.SchemaOf<any> = yup.object().shape({
+const schema: yup.SchemaOf<{
+    attachment: string;
+}> = yup.object().shape({
     attachment: yup.string().required("Field Upload FPKK Final wajib diisi"),
 });
 
@@ -68,6 +67,7 @@ const UploadFinalPage = (props: FPKKUploadFinalProps) => {
             <Main title="Formulir Persetujuan Kegiatan Kesekretariatan">
                 <MainContent
                     breadcrumbs={[
+                        { label: "Dashboard", href: Route.Dashboard },
                         { label: "Daftar FPKK", href: Route.FPKK },
                         {
                             label: "Detail FPKK",
