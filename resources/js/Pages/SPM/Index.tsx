@@ -61,7 +61,7 @@ const IndexPage = (props: TPropsSPM): JSX.Element => {
                             color: "#007AA9",
                         }}
                     >
-                        {record.attachment || "-"}
+                        {record.attachment.upload_file || "-"}
                     </Typography.Text>
                 ),
             },

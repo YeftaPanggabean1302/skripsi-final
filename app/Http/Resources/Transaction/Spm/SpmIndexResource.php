@@ -20,7 +20,7 @@ class SpmIndexResource extends JsonResource
             'spm_number' => $this->spm_number,
             'beneficiary_name' => $this->beneficiary_name,
             'payment_amount' => $this->payment_amount,
-            'attachment' => Spm::find($this->id)->attachments()->latest()->value('upload_file'),
+            'attachment' => attachmentResource($this->upload_file),
             'status' => $this->status
         ];
     }
