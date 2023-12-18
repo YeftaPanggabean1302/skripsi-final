@@ -1,7 +1,7 @@
 import DistributionMemoProposalRecap from "@/Components/Detail/DistributionMemo/DistributionMemoProposalRecap";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
-import { allFileType, docFileType, useLoading } from "@/Modules/Common";
+import { allFileType, useLoading } from "@/Modules/Common";
 import {
     MemoStatus,
     TDataFormMemo,
@@ -20,10 +20,9 @@ import {
     Row,
     Space,
     Typography,
-    notification,
 } from "antd";
 import React from "react";
-import { useServerFormError } from "@/Utils/error";
+import { setAxiosServerError, useServerFormError } from "@/Utils/error";
 import UploadTemplateInput from "@/Components/Form/Inputs/UploadTemplateInput";
 import DistributionMemoProposalListInput from "@/Modules/DistributionMemo/Component/DistributionMemoProposalListInput";
 import MainContent from "@/Components/Container/MainContent";
@@ -148,11 +147,16 @@ const CreateAutoSavePage = (props: TDistributionMemoUpdateProps) => {
                     NProgress.done();
                 })
                 .catch((err) => {
+                    setIsDraftLoading(false);
                     NProgress.done();
-                    notification["error"]({
-                        message: "Error",
-                        description: err.message,
-                    });
+                    setAxiosServerError(err.response, (key, obj) =>
+                        form.setFields([
+                            {
+                                name: key,
+                                errors: [obj.message],
+                            },
+                        ]),
+                    );
                 });
         }
     }, 500);

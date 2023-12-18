@@ -1,7 +1,7 @@
 import DistributionMemoProposalRecap from "@/Components/Detail/DistributionMemo/DistributionMemoProposalRecap";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
-import { allFileType, docFileType, useLoading } from "@/Modules/Common";
+import { allFileType, useLoading } from "@/Modules/Common";
 import {
     MemoStatus,
     TDataFormMemo,
@@ -18,11 +18,10 @@ import {
     Row,
     Space,
     Typography,
-    notification,
 } from "antd";
 import React from "react";
 import * as yup from "yup";
-import { useServerFormError } from "@/Utils/error";
+import { setAxiosServerError, useServerFormError } from "@/Utils/error";
 import UploadTemplateInput from "@/Components/Form/Inputs/UploadTemplateInput";
 import DistributionMemoProposalListInput from "@/Modules/DistributionMemo/Component/DistributionMemoProposalListInput";
 import { createYupSync } from "@/Utils/utils";
@@ -30,7 +29,6 @@ import MainContent from "@/Components/Container/MainContent";
 import GhostContainer from "@/Components/Container/GhostContainer";
 import BorderedContainer from "@/Components/Container/BorderedContainer";
 import Axios from "axios";
-import { debounce } from "../../../Utils/debounce";
 
 const schema: yup.SchemaOf<TDataFormMemo> = yup.object().shape({
     memo_number: yup.string().required("Field nomor wajib diisi"),
@@ -144,10 +142,14 @@ const Create = (props: TDistributionMemoCreateProps) => {
                 })
                 .catch((err) => {
                     setIsDraftLoading(false);
-                    notification["error"]({
-                        message: "Error",
-                        description: err.message,
-                    });
+                    setAxiosServerError(err.response, (key, obj) =>
+                        form.setFields([
+                            {
+                                name: key,
+                                errors: [obj.message],
+                            },
+                        ]),
+                    );
                 });
         }
     };
