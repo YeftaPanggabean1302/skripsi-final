@@ -10,8 +10,12 @@ import {
     notification,
 } from "antd";
 import { Inertia } from "@inertiajs/inertia";
-import { allFileType, docFileType, useLoading } from "@/Modules/Common";
-import { setServerError, useServerError } from "@/Utils/error";
+import { allFileType, useLoading } from "@/Modules/Common";
+import {
+    setAxiosServerError,
+    setServerError,
+    useServerError,
+} from "@/Utils/error";
 import { Main } from "@/Layouts/Main";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import UploadTemplateInput from "@/Components/Form/Inputs/UploadTemplateInput";
@@ -24,7 +28,6 @@ import { useFetch } from "@/Utils/hooks";
 import { TDataUser } from "@/Modules/User";
 import MainContent from "@/Components/Container/MainContent";
 import ZenContainer from "@/Components/Container/ZenContainer";
-import { debounce } from "../../../Utils/debounce";
 
 interface ICreateLegalReviewProps {
     user: {
@@ -144,10 +147,14 @@ const Create = (props: ICreateLegalReviewProps) => {
                 })
                 .catch((err) => {
                     setIsLoading(false);
-                    notification["error"]({
-                        message: "Error",
-                        description: err.message,
-                    });
+                    setAxiosServerError(err.response, (key, obj) =>
+                        form.setFields([
+                            {
+                                name: key,
+                                errors: [obj.message],
+                            },
+                        ]),
+                    );
                 });
         }
     };

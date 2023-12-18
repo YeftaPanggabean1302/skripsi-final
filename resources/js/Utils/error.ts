@@ -3,6 +3,7 @@ import { FormInstance, notification } from "antd";
 import { useEffect } from "react";
 import { FieldValues, Path, UseFormSetError } from "react-hook-form";
 import { ErrorType } from "../Modules/Common";
+import {  AxiosResponse } from "axios";
 
 export const useServerFormError = (form: FormInstance<any>) => {
   // Handle Server Validation Errors
@@ -42,6 +43,26 @@ export const setServerError = <TFieldValues extends FieldValues>(
     notification.open({
       message: "Error",
       description: error.message,
+    });
+  }
+};
+
+export const setAxiosServerError = <TFieldValues extends FieldValues>(
+  error: AxiosResponse,
+  setError: UseFormSetError<TFieldValues>,
+): void => {
+  if (error?.status === 422 && Object.keys(error?.data.errors)?.length > 0) {
+    // set server error validation
+    Object.keys(error?.data.errors).map((key: Path<TFieldValues>) => {
+      setError(key, {
+        type: "server",
+        message: error?.data.errors[key],
+      });
+    });
+  } else if (error?.data.message) {
+    notification.open({
+      message: "Error",
+      description: error.data.message,
     });
   }
 };
