@@ -255,7 +255,7 @@ const FilterForm = (props: { permissions: string[] }) => {
                                                     Permission.dashboardSebaranWilayahBantuan,
                                                 ) && (
                                                     <Col span={24}>
-                                                        <Checkbox value="distribution_memo_commitment_percentage">
+                                                        <Checkbox value="distribution_memo_commitment_percentage_table">
                                                             Sebaran Wilayah
                                                             Bantuan
                                                         </Checkbox>
