@@ -1,17 +1,12 @@
 import React from "react";
-import {
-    Button,
-    Row,
-    Form,
-    Space,
-    Input,
-    Select,
-    Anchor,
-    notification,
-} from "antd";
+import { Button, Row, Form, Space, Input, Select, Anchor } from "antd";
 import { Inertia } from "@inertiajs/inertia";
-import { allFileType, docFileType, useLoading } from "@/Modules/Common";
-import { setServerError, useServerError } from "@/Utils/error";
+import { allFileType, useLoading } from "@/Modules/Common";
+import {
+    setAxiosServerError,
+    setServerError,
+    useServerError,
+} from "@/Utils/error";
 import { Main } from "@/Layouts/Main";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import UploadTemplateInput from "@/Components/Form/Inputs/UploadTemplateInput";
@@ -152,10 +147,14 @@ const CreateAutoSavePage = (props: IEditLegalReviewProps) => {
                 })
                 .catch((err) => {
                     NProgress.done();
-                    notification["error"]({
-                        message: "Error",
-                        description: err.message,
-                    });
+                    setAxiosServerError(err.response, (key, obj) =>
+                        form.setFields([
+                            {
+                                name: key,
+                                errors: [obj.message],
+                            },
+                        ]),
+                    );
                 });
         }
     }, 500);
