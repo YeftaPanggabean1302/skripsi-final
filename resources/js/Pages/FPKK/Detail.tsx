@@ -1,5 +1,4 @@
 import LogCollapse from "@/Components/Collapse/LogCollapse";
-import Container from "@/Components/Container/Container";
 import MainContent from "@/Components/Container/MainContent";
 import DetailHeader from "@/Components/Header/DetailHeader";
 import LogActivityList from "@/Components/List/LogActivity";
@@ -22,7 +21,7 @@ import { TDataUser } from "@/Modules/User";
 import { checkPermission, toCurrency } from "@/Utils/utils";
 import { ExclamationCircleFilled } from "@ant-design/icons";
 import { Inertia } from "@inertiajs/inertia";
-import { Button, Card, Col, Modal, Row, Space, Tag, Typography } from "antd";
+import { Button, Card, Col, Modal, Row, Typography } from "antd";
 import React from "react";
 
 interface IPropsDetailFPKK {
@@ -160,10 +159,11 @@ const DetailPage = (props: IPropsDetailFPKK) => {
             <Main title="Detail Formulir Persetujuan Kegiatan Kesekretariatan">
                 <MainContent
                     breadcrumbs={[
+                        { label: "Dashboard", href: Route.Dashboard },
                         { label: "Daftar FPKK", href: Route.FPKK },
                         {
                             label: "Detail FPKK",
-                            href: `${Route.FPKK}/${data?.data.id}`,
+                            href: null,
                         },
                     ]}
                 >

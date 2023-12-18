@@ -35,11 +35,6 @@ class FpkkDetailResource extends JsonResource
             })->first();
         }
 
-        Log::debug([
-            'implementation_start_date' => formatDate($this->implementation_start_date, 'M d Y H:i:s:A', 'd F Y'),
-            'implementation_end_date' => formatDate($this->implementation_end_date, 'M d Y H:i:s:A', 'd F Y')
-        ]);
-
         return [
             'id' => $this->id,
             'fpkk_number' => $this->fpkk_number,

@@ -353,7 +353,7 @@ class BastService extends BaseService
     {
         DB::transaction(function () use ($bast, $attrBast, $attrAttachments, $isAutosave) {
             requestLogTransaction('bast-update', $attrBast, $bast->toArray());
-                    
+
             activity()->disableLogging();
 
             $oldBast = $bast->replicate();
@@ -418,7 +418,6 @@ class BastService extends BaseService
             if(!empty($attrAttachments)) {
                 foreach ($attrAttachments as $key => $value) {
                     if ($key === 'upload_file' && !empty($value)) {
-                        Log::debug('upload_file', [$key, $value]);
                         $bast->attachments()->updateOrCreate([$key => $value]);
                     }
 

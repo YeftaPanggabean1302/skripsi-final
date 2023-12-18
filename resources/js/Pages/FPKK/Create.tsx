@@ -171,8 +171,9 @@ const CreatePage = (props: TFPKKCreateProps) => {
             <Main title="Tambah Formulir Persetujuan Kegiatan Kesekretariatan">
                 <MainContent
                     breadcrumbs={[
+                        { label: "Dashboard", href: Route.Dashboard },
                         { label: "Daftar FPKK", href: Route.FPKK },
-                        { label: "Tambah FPKK", href: Route.CreateFPKK },
+                        { label: "Tambah FPKK", href: null },
                     ]}
                 >
                     <Form

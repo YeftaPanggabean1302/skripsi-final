@@ -78,7 +78,7 @@ abstract class BaseGenerateBodyNotification
         $approval = $this->event->data->approvals()->first();
 
         $this->setResults([
-            'approval_name' => $approval?->approvedBy->name,
+            'approval_name' => $approval?->approvedBy?->name,
             'request_status' => $approval?->state,
         ]);
 
@@ -96,7 +96,7 @@ abstract class BaseGenerateBodyNotification
 
         $this->setResults([
             'feedback_notes' => $approval?->notes,
-            'approval_name' => $approval?->approvedBy->name,
+            'approval_name' => $approval?->approvedBy?->name,
             'request_status' => $approval?->state,
         ]);
 
