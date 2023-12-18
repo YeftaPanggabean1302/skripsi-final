@@ -2,6 +2,9 @@
 
 namespace App\Http\Requests\Auth;
 
+use Adldap\Auth\BindException;
+use Adldap\Auth\PasswordRequiredException;
+use Adldap\Auth\UsernameRequiredException;
 use Adldap\Laravel\Facades\Adldap;
 use App\Domain\IAM\Models\User;
 use Illuminate\Auth\Events\Lockout;
@@ -9,6 +12,7 @@ use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -27,7 +31,7 @@ class LoginRequest extends FormRequest
      *
      * @return bool
      */
-    public function authorize()
+    public function authorize(): bool
     {
         return true;
     }
@@ -37,7 +41,7 @@ class LoginRequest extends FormRequest
      *
      * @return array
      */
-    public function rules()
+    public function rules(): array
     {
         return [
             'username' => ['required', 'string'],
@@ -49,6 +53,9 @@ class LoginRequest extends FormRequest
      * Cek validasi user login
      *
      * @return void
+     * @throws BindException
+     * @throws PasswordRequiredException
+     * @throws UsernameRequiredException
      */
     public function authenticate(): void
     {
@@ -57,7 +64,7 @@ class LoginRequest extends FormRequest
         if (config('smi.ldap_auth')) {
             $this->validateInLdap();
         } else {
-            $this->validateInDb();
+            $this->validateInDb(true);
         }
 
         $this->checkSessionUserHasLogged();
@@ -103,13 +110,18 @@ class LoginRequest extends FormRequest
     /**
      * Validasi user di database
      *
+     * @param bool $withPassword
      * @return void
      */
-    private function validateInDb(): void
+    private function validateInDb(bool $withPassword = false): void
     {
         $this->user_login = User::active()
             ->whereUsername($this->input('username'))
             ->first();
+
+        if ($withPassword && $this->user_login && !Hash::check($this->input('password'), $this->user_login->password)) {
+            $this->failedMessage();
+        }
 
         if (!$this->user_login) {
             $this->failedMessage(trans('auth.user-not-active'));
@@ -120,6 +132,9 @@ class LoginRequest extends FormRequest
      * Validasi user di server LDAP
      *
      * @return void
+     * @throws BindException
+     * @throws PasswordRequiredException
+     * @throws UsernameRequiredException
      */
     private function validateInLdap(): void
     {
@@ -134,9 +149,9 @@ class LoginRequest extends FormRequest
      * Menampilkan pesan gagal & menambah hit per submit
      *
      * @param string|null|null $message
-     * @return ValidationException
+     * @return void
      */
-    private function failedMessage(string|null $message = null): ValidationException
+    private function failedMessage(string|null $message = null): void
     {
         RateLimiter::hit($this->throttleKey());
 

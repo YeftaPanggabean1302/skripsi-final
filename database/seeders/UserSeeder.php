@@ -27,6 +27,7 @@ class UserSeeder extends Seeder
             'role_id' => $role->id,
             'username' => 'admin',
             'is_active' => true,
+            'password' => bcrypt('admin123'),
         ]);
     }
 }
