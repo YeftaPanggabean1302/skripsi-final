@@ -50,7 +50,7 @@ class DistributionMemoAutosaveRequest extends FormRequest
     {
         return [
             'memo_number' => 'Nomor distribusi memo',
-            'batch' => 'Kelompok',
+            'batch' => 'Tahapan',
             'year' => 'Tahun',
             'description' => 'Perihal',
             'upload_file' => 'Final Lampiran',
