@@ -33,9 +33,12 @@ class UpdatePermission20112023Seeder extends Seeder
         $queryChangePermissions = Permission::whereIn('key', array_keys($changePermissions))->get();
         if ($queryChangePermissions->count() > 0) {
             foreach ($queryChangePermissions as $permission) {
-                $permission->name = $changePermissions[$permission->key][0];
-                $permission->key = $changePermissions[$permission->key][1];
-                $permission->save();
+                $checkPermission = Permission::where('key', $changePermissions[$permission->key][1])->exists();
+                if (!$checkPermission) {
+                    $permission->name = $changePermissions[$permission->key][0];
+                    $permission->key = $changePermissions[$permission->key][1];
+                    $permission->save();
+                }
             }
         }
 
