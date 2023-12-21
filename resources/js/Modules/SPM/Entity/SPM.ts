@@ -11,6 +11,7 @@ export type TDataSPMProposal = {
     assessment_attachment: TAttachment;
     bast_attachment: TAttachment;
     beneficiary: {
+        id:string;
         company_name: string;
         bank_ref_name: string;
         bank_name: string;
@@ -59,6 +60,7 @@ export type TPropsSPMDetail = {
             created_by: number;
         };
         beneficiary: {
+            beneficiary_id: string;
             bank_account_number: string;
             bank_branch_office: string;
             bank_name: string;
@@ -104,6 +106,7 @@ export type TDataFormSPM = {
 export type TSPMProposalBeneficiaryDocument = {
     document_attachment: TAttachment;
     document_id: number;
+    support_document_id: number;
     document_name: string;
     is_selected?: boolean;
 };

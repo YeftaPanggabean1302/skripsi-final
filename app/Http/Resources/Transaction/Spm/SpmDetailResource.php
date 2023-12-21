@@ -28,7 +28,7 @@ class SpmDetailResource extends JsonResource
     public function toArray($request): array|\JsonSerializable|Arrayable
     {
         $spmData = Spm::find($this->current_spm_id);
-        $spmFeedbackNote = $spmData->approvals()->first()->notes;
+        $spmFeedbackNote = $spmData->approvals()->first()?->notes;
         $attachmentData = $this->getCorrectAttachmentData($spmData->created_at);
 
         return [
@@ -44,16 +44,18 @@ class SpmDetailResource extends JsonResource
             'proposal_id' => $this->id,
             'proposal_name' => $this->proposal_number . ' - ' . $this->title,
             'beneficiary' => [
+                'beneficiary_id' => $this->beneficiary?->id ?? '-',
                 'bank_ref_name' => $this->beneficiary?->bank_ref_name ?? '-',
                 'bank_name' => $this->beneficiary?->bank_name ?? '-',
                 'bank_account_number' => $this->beneficiary?->bank_account_number ?? '-',
                 'bank_branch_office' => $this->beneficiary?->bank_branch_office ?? '-',
             ],
-            'assessment_attachment' => $this->whenLoaded('assessment', attachmentResource($this->assessment->attachments()->first()->upload_file)),
+            'assessment_attachment' => $this->assessment ? $this->whenLoaded('assessment', attachmentResource($this->assessment->attachments()->first()->upload_file)) : null,
             'pks_attachment' => $this->whenLoaded('pks', $attachmentData['pks_attachment']),
-            'fpkk_attachment' => $this->whenLoaded('fpkk', $attachmentData['fpkk_attachment']),
             'bast_attachment' => $this->whenLoaded('bast', $attachmentData['bast_attachment']),
-            'spm_attachment' => attachmentResource($spmData->attachments()->first()->upload_file),
+            'fpkk_attachment' => $this->whenLoaded('fpkk', $attachmentData['fpkk_attachment']),
+            'distribution_memo_attachment' => !empty($attachmentData['distribution_memo_attachment']) ? $this->whenLoaded('proposalMemo', $attachmentData['distribution_memo_attachment']) : null,
+            'spm_attachment' => $spmData->attachments()->first() ? attachmentResource($spmData->attachments()->first()->upload_file) : null,
             'listBeneficiaryDocuments' => $this->whenLoaded('beneficiary', $this->selectedBeneficiaryDocumentResource()),
             'payment_amount' => $spmData->payment_amount,
             'status' => $spmData->status,
@@ -75,6 +77,7 @@ class SpmDetailResource extends JsonResource
                 'document_id' => $item->id,
                 'beneficiary_id' => $item->beneficiary?->id ?? '-',
                 'document_name' => $item->supportDocument?->name ?? '-',
+                'support_document_id' => $item->supportDocument?->id,
                 'document_attachment' => attachmentResource($item->attachments()->first()->upload_file)
             ];
         })->toArray();
@@ -91,6 +94,7 @@ class SpmDetailResource extends JsonResource
         $fpkkData = $this->fpkk()->get();
         $bastData = $this->bast()->get();
         $pksData = $this->pks()->get();
+        $distributionMemo = $this->proposalMemo()->first()?->distributionMemo()->get();
 
         $duplicateSpmProposals = Spm::where([
             ['proposal_id', $this->proposal_id],
@@ -121,7 +125,7 @@ class SpmDetailResource extends JsonResource
         $proposalHasPksCounter = 0;
         if ($duplicateSpmProposalsCount > 0) {
             foreach ($duplicateSpmProposals as $item => $value) {
-                if ((int)$value > FpkkBudgetThreshold::ONE_HUNDRED_MILLION) {
+                if ((int)$value >= FpkkBudgetThreshold::ONE_HUNDRED_MILLION) {
                     $proposalHasPksCounter++;
                 }
             }
@@ -135,21 +139,24 @@ class SpmDetailResource extends JsonResource
                     $fpkkData[$duplicateSpmProposalsCount]
                         ->attachments()
                         ->first()
-                        ->upload_file
+                        ?->upload_file
                 ) : null,
                 'bast_attachment' => isset($bastData[$duplicateSpmProposalsCount]) ? attachmentResource(
                     $bastData[$duplicateSpmProposalsCount]
                         ->attachments()
                         ->first()
-                        ->upload_file
+                        ?->upload_file
                 ) : null,
                 'pks_attachment' => attachmentResource(
                     $correctPksData
                         ->attachmentFinals()
                         ->first()
-                        ->upload_file
+                        ?->upload_file
                 ),
                 'fpkk_allocated_budget' => isset($fpkkData[$duplicateSpmProposalsCount]) ? $fpkkData[$duplicateSpmProposalsCount]->allocated_budget : null,
+                'distribution_memo_attachment' => isset($distributionMemo[$duplicateSpmProposalsCount]) ? attachmentResource(
+                    $distributionMemo[$duplicateSpmProposalsCount]->attachments->first()->upload_file
+                ) : null,
             ];
         } else {
             $data = [
@@ -157,16 +164,19 @@ class SpmDetailResource extends JsonResource
                     $fpkkData[$duplicateSpmProposalsCount]
                         ->attachments()
                         ->first()
-                        ->upload_file
+                        ?->upload_file
                 ) : null,
                 'bast_attachment' => isset($bastData[$duplicateSpmProposalsCount]) ? attachmentResource(
                     $bastData[$duplicateSpmProposalsCount]
                         ->attachments()
                         ->first()
-                        ->upload_file
+                        ?->upload_file
                 ) : null,
                 'pks_attachment' => null,
                 'fpkk_allocated_budget' => isset($fpkkData[$duplicateSpmProposalsCount]) ? $fpkkData[$duplicateSpmProposalsCount]->allocated_budget : null,
+                'distribution_memo_attachment' => isset($distributionMemo[$duplicateSpmProposalsCount]) ? attachmentResource(
+                    $distributionMemo[$duplicateSpmProposalsCount]->attachments->first()->upload_file
+                ) : null,
             ];
         }
 

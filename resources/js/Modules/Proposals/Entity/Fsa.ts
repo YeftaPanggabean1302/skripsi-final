@@ -1,6 +1,9 @@
 export type TFormFsa = {
     condition: string;
     upload_file: string;
+    approve?: string;
+    rejected_number: string;
+    with_rejected_document: boolean;
 };
 
 export type TApprovalFSA = {

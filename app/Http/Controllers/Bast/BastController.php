@@ -6,10 +6,10 @@ use App\Domain\ActivityLog\Services\BastLogService;
 use App\Domain\Proposal\Applications\BastCrudApplication;
 use App\Domain\Proposal\Applications\BastIndexApplication;
 use App\Domain\Proposal\Enums\ProposalStatus;
-use App\Domain\Proposal\Models\Bast;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\DataTableRequest;
 use App\Http\Requests\Proposal\Bast\BastApprovalRequest;
+use App\Http\Requests\Proposal\Bast\BastCreateAutosaveRequest;
 use App\Http\Requests\Proposal\Bast\BastCreateRequest;
 use App\Http\Requests\Proposal\Bast\BastFinalUploadRequest;
 use App\Http\Requests\Proposal\Bast\BastUpdateRequest;
@@ -18,6 +18,7 @@ use App\Http\Resources\Proposal\Bast\BastDetailResource;
 use App\Http\Resources\Proposal\Bast\BastEditResource;
 use App\Http\Resources\Proposal\Bast\BastIndexCollection;
 use App\Shareds\ApplicationLayer;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
 use Inertia\Inertia;
@@ -56,8 +57,20 @@ class BastController extends Controller
      */
     public function create(): Response
     {
-        return Inertia::render('BAST/Create', [
+        return Inertia::render('BAST/CreateFinal', [
             'proposals' => $this->bastCrudApplication->getProcessedProposals(),
+            'download_bast_template' => $this->bastCrudApplication->getFileLinkTemplateForm()
+        ]);
+    }
+
+    public function autosavePage($id): Response 
+    {
+        $bast = $this->bastCrudApplication->find((int) $id);
+
+        return Inertia::render('BAST/CreateAutosave', [
+            'data' => new BastEditResource($bast),
+            'id' => $bast->id,
+            'proposals' => $this->bastCrudApplication->getProcessedProposals($bast->proposal_id),
             'download_bast_template' => $this->bastCrudApplication->getFileLinkTemplateForm()
         ]);
     }
@@ -91,7 +104,7 @@ class BastController extends Controller
     {
         $bast = $this->bastCrudApplication->find((int) $id);
 
-        return Inertia::render('BAST/Edit', [
+        return Inertia::render('BAST/EditFinal', [
             'data' => new BastEditResource($bast),
             'id' => $bast->id,
             'proposals' => $this->bastCrudApplication->getProcessedProposals($bast->proposal_id),
@@ -132,16 +145,26 @@ class BastController extends Controller
      * Action create new data
      *
      * @param BastCreateRequest $request
-     * @return \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+     * @return Redirector|RedirectResponse
      */
-    public function store(BastCreateRequest $request): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+    public function store(BastCreateRequest $request): Redirector|RedirectResponse
     {
-        $this->bastCrudApplication->create($request);
+        $latestBast = $this->bastCrudApplication->create($request, true);
 
-        $latestBastId = Bast::latest()->first()->id;
-        $this->bastCrudApplication->createNewApproval($latestBastId);
+        return ApplicationLayer::responseSuccess("/basts/{$latestBast->id}", 'Data Bast berhasil di tambahkan');
+    }
+    
+    /**
+     * Action create autosave
+     *
+     * @param BastCreateAutosaveRequest $request
+     * @return JsonResponse
+     */
+    public function autosave(BastCreateAutosaveRequest $request): JsonResponse
+    {
+        $latestBast = $this->bastCrudApplication->createOrUpdateAutosave($request, true);
 
-        return ApplicationLayer::responseSuccess('/basts', 'Data Bast berhasil di tambahkan');
+        return ApplicationLayer::responseJsonSuccess((new BastDetailResource($latestBast))->toArray($request));
     }
 
     /**
@@ -149,13 +172,13 @@ class BastController extends Controller
      *
      * @param BastUpdateRequest $request
      * @param int $id
-     * @return \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+     * @return Redirector|RedirectResponse
      */
-    public function update(BastUpdateRequest $request, $id): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+    public function update(BastUpdateRequest $request, $id): Redirector|RedirectResponse
     {
-        $this->bastCrudApplication->update((int) $id, $request);
+        $this->bastCrudApplication->update((int) $id, $request, true);
 
-        return ApplicationLayer::responseSuccess('/basts', 'Data bast berhasil di perbaharui');
+        return ApplicationLayer::responseSuccess("/basts/{$id}", 'Data bast berhasil di perbaharui');
     }
 
     /**

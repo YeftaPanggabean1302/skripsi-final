@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/naming-convention */
 import { TableColumnsType, Tag, Typography } from "antd";
 import React from "react";
 

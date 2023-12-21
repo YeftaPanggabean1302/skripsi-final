@@ -1,5 +1,6 @@
-import React, { forwardRef, Ref } from "react";
-import { Form, SelectProps, InputRef, Select, ColProps } from "antd";
+import React, { Ref, forwardRef } from "react";
+import { Form, SelectProps, Select, ColProps, InputRef } from "antd";
+import { Rule } from "antd/lib/form";
 
 export type SelectOption = {
     label: number | string;
@@ -12,6 +13,7 @@ type SelectInputProps = SelectProps & {
     options: SelectOption[];
     labelCol?: ColProps;
     required?: boolean;
+    rules?: Rule[];
 };
 
 const SelectInput: React.FC<SelectInputProps> = forwardRef(
@@ -22,13 +24,14 @@ const SelectInput: React.FC<SelectInputProps> = forwardRef(
             label,
             value,
             onChange,
-            onBlur,
             options,
             labelCol = { xs: 24 },
             disabled,
             required = false,
+            rules,
             ...rest
         }: SelectInputProps,
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars, no-unused-vars, unused-imports/no-unused-vars
         ref: Ref<InputRef>,
     ) => (
         <Form.Item
@@ -37,24 +40,24 @@ const SelectInput: React.FC<SelectInputProps> = forwardRef(
             help={error && error}
             labelCol={labelCol}
             required={required}
+            rules={rules}
         >
             <Select
                 {...rest}
                 value={value}
                 placeholder={placeholder}
                 onChange={onChange}
+                disabled={disabled}
             >
-                {options.map((option) => {
-                    return (
-                        <Select.Option
-                            value={option.value}
-                            key={option.value}
-                            disabled={disabled}
-                        >
-                            {option.label}
-                        </Select.Option>
-                    );
-                })}
+                {options.map((option) => (
+                    <Select.Option
+                        value={option.value}
+                        key={option.value}
+                        disabled={disabled}
+                    >
+                        {option.label}
+                    </Select.Option>
+                ))}
             </Select>
         </Form.Item>
     ),

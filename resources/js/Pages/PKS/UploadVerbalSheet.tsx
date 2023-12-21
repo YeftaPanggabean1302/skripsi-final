@@ -2,13 +2,11 @@ import { Main } from "@/Layouts/Main";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { Button, Col, Form, Row, Space } from "antd";
 import { useForm } from "react-hook-form";
-
-import ContainerForm from "@/Components/Form/Components/Container";
 import { Inertia } from "@inertiajs/inertia";
 
 import ControlledFileInput from "@/Components/Form/ControlledInputs/ControlledFileInput";
 import { Route } from "@/Enums/Route";
-import { docFileType, useLoading } from "@/Modules/Common";
+import { allFileType, docFileType, useLoading } from "@/Modules/Common";
 import { TDataFinalUploadPKSForm } from "@/Modules/PKS";
 import { TUserInfo } from "@/Modules/User";
 import { setServerError, useServerError } from "@/Utils/error";
@@ -57,7 +55,7 @@ const UploadVerbalSheet = (props: UploadVerbalSheetProps): JSX.Element => {
     };
 
     return (
-        <Main title="Perjanjian Kerjasama">
+        <Main title="Perjanjian Kerja Sama (PKS)">
             <MainContent
                 breadcrumbs={[
                     {
@@ -65,7 +63,7 @@ const UploadVerbalSheet = (props: UploadVerbalSheetProps): JSX.Element => {
                         href: Route.Dashboard,
                     },
                     {
-                        label: "Daftar PKS",
+                        label: "Daftar Perjanjian Kerja Sama (PKS)",
                         href: Route.PKS,
                     },
                     {
@@ -113,7 +111,7 @@ const UploadVerbalSheet = (props: UploadVerbalSheetProps): JSX.Element => {
                                     labelCol={{ xs: 24 }}
                                     module="pks"
                                     prefix="verbal"
-                                    accept={docFileType}
+                                    accept={allFileType}
                                     fileVersion={1}
                                 />
                             </Col>

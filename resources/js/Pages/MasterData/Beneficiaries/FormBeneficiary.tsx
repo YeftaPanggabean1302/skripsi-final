@@ -2,15 +2,15 @@ import { yupResolver } from "@hookform/resolvers/yup";
 import { Button, Form, Row, Space, Typography } from "antd";
 import React from "react";
 import { useForm } from "react-hook-form";
-import { Main } from "../../../Layouts/Main";
+import { Main } from "@/Layouts/Main";
 
 import { TDataBeneficiary, TFormBeneficiary } from "@/Modules/Beneficiary";
 import { Inertia } from "@inertiajs/inertia";
 import * as yup from "yup";
-import ControlledTextInput from "../../../Components/Form/ControlledInputs/ControlledTextInput";
-import { EndpointRoute, Route } from "../../../Enums/Route";
-import { useLoading } from "../../../Modules/Common";
-import { setServerError, useServerError } from "../../../Utils/error";
+import ControlledTextInput from "@/Components/Form/ControlledInputs/ControlledTextInput";
+import { EndpointRoute, Route } from "@/Enums/Route";
+import { useLoading } from "@/Modules/Common";
+import { setServerError, useServerError } from "@/Utils/error";
 import MainContent from "@/Components/Container/MainContent";
 import ZenContainer from "@/Components/Container/ZenContainer";
 
@@ -18,14 +18,12 @@ const schema: yup.SchemaOf<TFormBeneficiary> = yup.object().shape({
     beneficiary_number: yup.string().nullable(true),
     company_name: yup.string().required("Field name wajib diisi"),
     pic_name1: yup.string().nullable(true),
-    pic_name2: yup.string().nullable(true),
     bank_ref_name: yup.string().nullable(true),
     address: yup.string().nullable(true),
     bank_account_number: yup.string().nullable(true),
     bank_name: yup.string().nullable(true),
     bank_branch_office: yup.string().nullable(true),
     position1: yup.string().nullable(true),
-    position2: yup.string().nullable(true),
 });
 
 type TPropsBeneficiary = {
@@ -42,8 +40,8 @@ const FormBeneficiary = (props: TPropsBeneficiary): JSX.Element => {
         resolver: yupResolver(schema),
         defaultValues: isUpdate
             ? {
-                ...props.data,
-            }
+                  ...props.data,
+              }
             : {},
     });
 
@@ -124,15 +122,8 @@ const FormBeneficiary = (props: TPropsBeneficiary): JSX.Element => {
                         <ControlledTextInput
                             control={control}
                             name="pic_name1"
-                            label="PIC 1"
-                            placeholder="PIC 1"
-                        />
-
-                        <ControlledTextInput
-                            control={control}
-                            name="pic_name2"
-                            label="PIC 2"
-                            placeholder="PIC 2"
+                            label="PIC"
+                            placeholder="PIC"
                         />
 
                         <ControlledTextInput
@@ -151,16 +142,9 @@ const FormBeneficiary = (props: TPropsBeneficiary): JSX.Element => {
                         <ControlledTextInput
                             control={control}
                             name="position1"
-                            label="Jabatan 1"
-                            placeholder="Jabatan 1"
+                            label="Jabatan"
+                            placeholder="Jabatan"
                         />
-                        <ControlledTextInput
-                            control={control}
-                            name="position2"
-                            label="Jabatan 2"
-                            placeholder="Jabatan 2"
-                        />
-
                         <Row style={{ marginTop: "20px" }}>
                             <Typography.Title level={5}>
                                 Rekening Penerima Bantuan

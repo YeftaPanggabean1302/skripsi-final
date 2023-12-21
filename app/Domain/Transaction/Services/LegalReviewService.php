@@ -59,7 +59,9 @@ class LegalReviewService extends BaseService
                 activityLogCustom($instance->status === LegalReviewStatus::DRAFT, $instance, 'Data legal review telah dibuat dengan status draft');
                 activityLogCustom($instance->status === LegalReviewStatus::APPROVAL_LEGAL_REVIEW, $instance, 'Data legal review telah dibuat dengan status pengajuan persetujuan');
 
-                $instance->attachmentSheets()->create($attrAttachment);
+                if(!empty($attrAttachment['upload_file'])) {
+                    $instance->attachmentSheets()->create($attrAttachment);
+                }
 
                 if ($instance->status === LegalReviewStatus::APPROVAL_LEGAL_REVIEW) {
                     $this->updateOrCreateApproval($instance);
@@ -82,19 +84,31 @@ class LegalReviewService extends BaseService
      * @return void
      * @throws \Throwable
      */
-    public function updateWithAttachment(int $id, array $attrLegalReviews, array $attrAttachment): void
+    public function updateWithAttachment(int $id, array $attrLegalReviews, array $attrAttachment, bool $isAutosave = false): void
     {
-        DB::transaction(function () use ($id, $attrLegalReviews, $attrAttachment) {
-            return tap($this->legalReview->findOrFail($id), function ($instance) use ($attrLegalReviews, $attrAttachment) {
-                activity()->disableLogging();
-                $instance->update($attrLegalReviews);
+        DB::transaction(function () use ($id, $attrLegalReviews, $attrAttachment, $isAutosave) {
+            return tap($this->legalReview->findOrFail($id), function ($instance) use ($attrLegalReviews, $attrAttachment, $isAutosave) {
+                requestLogTransaction('legal-review-update', $attrLegalReviews, $instance->toArray());
 
-                activity()->enableLogging();
-                activityLogCustom($instance->status === LegalReviewStatus::DRAFT, $instance, 'Data legal review telah diperbaharui dengan status draft', 'updated');
-                activityLogCustom($instance->status === LegalReviewStatus::APPROVAL_LEGAL_REVIEW, $instance, 'Data legal review telah diperbaharui dengan status pengajuan persetujuan', 'updated');
+                activity()->disableLogging();
+                if ($instance->status === LegalReviewStatus::PROCESS_UPDATE_PKS) {
+                    $instance->update(collect($attrLegalReviews)->except('status')->toArray());
+                } else {
+                    $instance->update($attrLegalReviews);
+                }
+                
+                if(!$isAutosave) {
+                    activity()->enableLogging();
+                    activityLogCustom($instance->status === LegalReviewStatus::DRAFT, $instance, 'Data legal review telah diperbaharui dengan status draft', 'updated');
+                    activityLogCustom($instance->status === LegalReviewStatus::APPROVAL_LEGAL_REVIEW, $instance, 'Data legal review telah diperbaharui dengan status pengajuan persetujuan', 'updated');
+                }
 
                 if (!empty($attrAttachment['upload_file'])) {
-                    $instance->attachmentSheets()->create($attrAttachment);
+                    if ($instance->status === LegalReviewStatus::PROCESS_UPDATE_PKS) {
+                        $instance->attachmentFinals()->create($attrAttachment);
+                    } else {
+                        $instance->attachmentSheets()->create($attrAttachment);
+                    }
                 }
 
                 if ($instance->status === LegalReviewStatus::APPROVAL_LEGAL_REVIEW) {

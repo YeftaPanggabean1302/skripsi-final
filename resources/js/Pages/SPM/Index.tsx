@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/naming-convention */
 import { TableColumnsType, Tag, Typography } from "antd";
 import React from "react";
 import DataTable from "@/Components/DataTable/DataTable";
@@ -104,7 +105,10 @@ const IndexPage = (props: TPropsSPM): JSX.Element => {
     return (
         <Main title="Surat Perintah Membayar">
             <MainContent
-                breadcrumbs={[{ label: "Daftar SPM", href: Route.SPM }]}
+                breadcrumbs={[
+                    { label: "Dashboard", href: Route.Dashboard },
+                    { label: "Daftar SPM", href: null },
+                ]}
             >
                 <DataTable
                     loading={false}

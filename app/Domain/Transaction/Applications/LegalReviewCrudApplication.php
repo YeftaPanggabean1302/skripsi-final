@@ -4,6 +4,7 @@ namespace App\Domain\Transaction\Applications;
 
 use App\Domain\Transaction\Models\LegalReview;
 use App\Domain\Transaction\Services\LegalReviewService;
+use App\Http\Requests\Transaction\LegalReview\FormCreateAutosaveRequest;
 use Illuminate\Database\Eloquent\Model;
 
 class LegalReviewCrudApplication
@@ -50,7 +51,7 @@ class LegalReviewCrudApplication
      * @return void
      * @throws \Throwable
      */
-    public function update(int $id, array $attributes): void
+    public function update(int $id, array $attributes, bool $isAutosave = false): void
     {
         $attributes = collect($attributes);
 
@@ -58,7 +59,20 @@ class LegalReviewCrudApplication
             $id,
             $attributes->except('upload_file')->toArray(),
             $attributes->only('upload_file')->toArray(),
+            $isAutosave
         );
+    }
+    
+    public function createOrUpdateAutosave(FormCreateAutosaveRequest $request): LegalReview
+    {
+        $id = $request->input('id');
+        if ($id) {
+            $this->update($id, $request->validated(), true);
+
+            return $this->find($id);
+        } 
+
+        return $this->create($request->validated());
     }
 
     /**

@@ -5,7 +5,7 @@ import ContainerForm from "@/Components/Form/Components/Container";
 import { Inertia } from "@inertiajs/inertia";
 
 import { Route } from "@/Enums/Route";
-import { pdfFileType, useLoading } from "@/Modules/Common";
+import { allFileType, pdfFileType, useLoading } from "@/Modules/Common";
 import { useServerFormError } from "@/Utils/error";
 import { Typography } from "antd";
 import React from "react";
@@ -99,7 +99,7 @@ const BastFinalUpload = (props: BastFinalUploadProps): JSX.Element => {
                                             prefix="final"
                                             placeholder="Tambah File"
                                             fileVersion={1}
-                                            accept={pdfFileType}
+                                            accept={allFileType}
                                             noStyle
                                         />
                                     </Form.Item>

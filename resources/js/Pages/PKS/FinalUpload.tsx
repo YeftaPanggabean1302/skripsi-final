@@ -2,12 +2,9 @@ import { Main } from "@/Layouts/Main";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { Button, Col, Form, Row, Space } from "antd";
 import { useForm } from "react-hook-form";
-
 import { Inertia } from "@inertiajs/inertia";
-import ContainerForm from "@/Components/Form/Components/Container";
-
 import { Route } from "@/Enums/Route";
-import { useLoading } from "@/Modules/Common";
+import { allFileType, useLoading } from "@/Modules/Common";
 import { TDataFinalUploadPKSForm } from "@/Modules/PKS";
 import { setServerError, useServerError } from "@/Utils/error";
 import { Typography } from "antd";
@@ -55,7 +52,7 @@ const PKSFinalUpload = (props: PKSFinalUploadProps): JSX.Element => {
     };
 
     return (
-        <Main title="Perjanjian Kerjasama">
+        <Main title="Perjanjian Kerja Sama (PKS)">
             <MainContent
                 breadcrumbs={[
                     {
@@ -63,7 +60,7 @@ const PKSFinalUpload = (props: PKSFinalUploadProps): JSX.Element => {
                         href: Route.Dashboard,
                     },
                     {
-                        label: "Daftar PKS",
+                        label: "Daftar Perjanjian Kerja Sama (PKS)",
                         href: Route.PKS,
                     },
                     {
@@ -109,7 +106,7 @@ const PKSFinalUpload = (props: PKSFinalUploadProps): JSX.Element => {
                                     module="pks"
                                     prefix="final"
                                     fileVersion={1}
-                                    accept=".pdf"
+                                    accept={allFileType}
                                 />
                             </Col>
                         </Row>

@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Collection;
 use App\Domain\MasterData\Models\TemplateForm;
 use App\Domain\Notification\Models\ReminderLog;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Log;
 
 if (!function_exists('getValueOrDefault')) {
     /**
@@ -146,14 +147,14 @@ if (!function_exists('insertLogArray')) {
      * @return array
      * @throws \Throwable
      */
-    function insertLogArray(string $description, Carbon $date, User|Role $user): array
+    function insertLogArray(string $description, Carbon $date, User|Role|null $user): array
     {
-        $logData = [
+        $logData = $user ? [
             'description' => $description,
             'causer_name' => $user->name,
             'causer_role' => $user->role->name ?? $user->name ,
             'created_at' => $date->format('d F Y'),
-        ];
+        ] : [];
 
         return $logData;
     }
@@ -250,6 +251,30 @@ if (!function_exists('activityLogCustom')) {
     }
 }
 
+if (!function_exists('requestLogTransaction')) {
+    /**
+     * Custom log transaction method
+     *
+     * @param boolean $condition
+     * @param Model $model
+     * @param string $description
+     * @return void
+     */
+    function requestLogTransaction(string $messageEvent, array $attributeValues = [], array $existData = []): void
+    {
+        $data = [];
+        if(count($attributeValues) > 0) {
+            $data['requests'] = $attributeValues;
+        }
+
+        if(count($existData) > 0) {
+            $data['exist'] = $existData;
+        }
+
+        Log::channel('transaction')->info($messageEvent, $data);
+    }
+}
+
 if (!function_exists('reminderLog')) {
     /**
      * Create reminder log
@@ -265,5 +290,28 @@ if (!function_exists('reminderLog')) {
             'module_type' => $model::class,
             'description' => $description,
         ]);
+    }
+}
+
+if (!function_exists('formatDate')) {
+    /**
+     * Format date
+     *
+     * @param string|null $date
+     * @param string $fromFormat
+     * @param string $toFormat
+     * @return string
+     */
+    function formatDate(?string $date, string $fromFormat, string $toFormat): ?string
+    {
+        if (empty($date)) {
+            return null;
+        }
+
+        if (DateTime::createFromFormat($fromFormat, $date)) {
+            return Carbon::createFromFormat($fromFormat, $date)->translatedFormat($toFormat);
+        }
+
+        return Carbon::parse($date)->translatedFormat($toFormat);
     }
 }

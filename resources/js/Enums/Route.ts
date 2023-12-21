@@ -52,10 +52,12 @@ export const Route = {
 
     Proposals: "/proposals",
     CreateProposal: "/proposals/create",
+    CreateProposalAutosave: "/proposals/create-autosave",
     UpdateProposal: "/proposals/update",
 
     LegalReview: "/legal-reviews",
     LegalReviewCreate: "/legal-reviews/create",
+    LegalReviewCreateAutosave: "/legal-reviews/autosave",
     LegalReviewUpdate: "/legal-reviews/update",
     LegalReviewRevision: "/legal-reviews/revision",
     LegalReviewFinal: "/legal-reviews/final",
@@ -63,6 +65,7 @@ export const Route = {
 
     LegalReviewSubmission: "/legal-review-submissions",
     LegalReviewSubmissionCreate: "/legal-review-submissions/create",
+    LegalReviewSubmissionCreateAutosave: "/legal-review-submissions/autosave",
     LegalReviewSubmissionUpdate: "/legal-review-submissions/update",
     LegalReviewSubmissionRevision: "/legal-review-submissions/revision",
     LegalReviewSubmissionFinal: "/legal-review-submissions/final",
@@ -70,12 +73,14 @@ export const Route = {
 
     BAST: "/basts",
     CreateBAST: "/basts/create",
+    CreateBASTAutosave: "/basts/autosave",
     DecisionBAST: "/basts/decision",
     UpdateBAST: "/basts/update",
     FinalBast: "/basts/final",
 
     DistributionMemo: "/distribution-memos",
     CreateDistributionMemo: "/distribution-memos/create",
+    CreateDistributionMemoAutosave: "/distribution-memos/autosave",
     UpdateDistributionMemo: "/distribution-memos/update",
     DeleteDistributionMemo: "/distribution-memos/delete",
 
@@ -84,6 +89,7 @@ export const Route = {
 
     FPKK: "/fpkks",
     CreateFPKK: "/fpkks/create",
+    CreateFPKKAutosave: "/fpkks/autosave",
     UpdateFPKK: "/fpkks/update",
     RevisionFPKK: "/fpkks/revision",
     UploadFinalFPKK: "/fpkks/final",
@@ -99,6 +105,7 @@ export const Route = {
 
     SPM: "/spm",
     CreateSPM: "/spm/create",
+    CreateSPMAutosave: "/spm/autosave",
     DecisionSPM: "/spm/decision",
     UpdateSPM: "/spm/update",
     RevisionSPM: "/spm/revision",
@@ -109,7 +116,9 @@ export const Route = {
 
     DraftPKS: "/draft-pks",
     CreateDraftPKS: "/draft-pks/create",
+    CreateDraftPKSAutosave: "/draft-pks/autosave",
     UpdateDraftPKS: "/draft-pks/update",
+    DocumentDraftPKS: "/draft-pks/beneficiaries",
 
     Reminder: "/reminders",
     CreateReminder: "/reminders/create",
@@ -187,11 +196,13 @@ export const EndpointRoute = {
     UpdateBeneficiaryDocument: "/beneficiary_documents/update",
 
     CreateProposal: "/proposals/create",
+    CreateProposalAutosave: "/proposals/create-autosave",
     UpdateProposal: "/proposals/update",
     DeleteProposal: "/proposals/delete",
     UpdateToggleSurvey: "/proposals/toggle-survey",
 
     CreateDistributionMemo: "/distribution-memos/create",
+    CreateAutosaveDistributionMemo: "/distribution-memos/autosave",
     UpdateDistributionMemo: "/distribution-memos/update",
     DeleteDistributionMemo: "/distribution-memos/delete",
 
@@ -231,6 +242,7 @@ export const EndpointRoute = {
     AutoFieldRegionByLocation: "/components/auto-field/get-region-by-location",
 
     CreateFPKK: "/fpkks/create",
+    CreateAutosaveFPKK: "/fpkks/autosave",
     UpdateFPKK: "/fpkks/update",
     DeleteFPKK: "/fpkks/delete",
     ApprovalFPKK: "/fpkks/approval",
@@ -242,6 +254,7 @@ export const EndpointRoute = {
     SelectOptionsProposals: "/components/select-options/proposals",
     GetProposalDetail: "/components/auto-field/detail-proposal-pks",
 
+    AutoSaveSPM: "/spm/autosave",
     SPM: "/spm",
     CreateSPM: "/spm/create",
     UpdateSPM: "/spm/update",
@@ -251,6 +264,7 @@ export const EndpointRoute = {
     UpdatePKS: "/pks/update",
     UploadPKS: "/pks/upload",
 
+    AutoSaveDraftPKS: "/draft-pks/autosave",
     CreateDraftPKS: "/draft-pks/create",
     UpdateDraftPKS: "/draft-pks/update",
     DeleteDraftPKS: "/draft-pks/delete",
@@ -260,10 +274,12 @@ export const EndpointRoute = {
         "/components/select-options/proposals-fpkk-approved",
 
     CreateBAST: "/basts/create",
+    CreateAutosaveBAST: "/basts/autosave",
     UpdateBAST: "/basts/update",
     DeleteBAST: "/basts/delete",
 
     LegalReviewSubmissionCreate: "/legal-review-submissions/create",
+    LegalReviewSubmissionCreateAutosave: "/legal-review-submissions/autosave",
     LegalReviewSubmissionUpdate: "/legal-review-submissions/update",
     LegalReviewSubmissionDelete: "/legal-review-submissions/delete",
     LegalReviewSubmissionFinal: "/legal-review-submissions/final",
@@ -271,6 +287,7 @@ export const EndpointRoute = {
     LegalReviewSubmissionAddPicDh: "/add-pic-dh",
 
     LegalReviewCreate: "/legal-reviews/create",
+    LegalReviewCreateAutosave: "/legal-reviews/autosave",
     LegalReviewUpdate: "/legal-reviews/update",
     LegalReviewFinal: "/legal-reviews/final",
     LegalReviewDelete: "/legal-reviews/delete",

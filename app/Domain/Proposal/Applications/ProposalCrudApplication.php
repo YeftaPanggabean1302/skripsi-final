@@ -50,6 +50,22 @@ class ProposalCrudApplication
     }
 
     /**
+     * Update or create data from attributes
+     *
+     * @param int|null $id
+     * @param array $attributeValues
+     * @return Proposal
+     */
+    public function updateOrCreate(int|null $id, array $attributeValues): Proposal
+    {
+        if ($id && $proposal = $this->proposalService->findByIdWithoutError($id)) {
+            return $this->proposalService->updateWithLog($proposal, $attributeValues, true);
+        } else {
+            return $this->proposalService->createWithLog($attributeValues, true);
+        }
+    }
+
+    /**
      * Delete data by ID
      *
      * @param int $id

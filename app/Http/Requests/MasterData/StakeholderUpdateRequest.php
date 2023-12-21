@@ -24,7 +24,6 @@ class StakeholderUpdateRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'title' => ['required'],
             'name' => ['required'],
             'department' => ['required'],
             'scr' => ['required'],
@@ -56,7 +55,6 @@ class StakeholderUpdateRequest extends FormRequest
     public function attributes(): array
     {
         return [
-            'title' => 'Gelar',
             'name' => 'CP Stakeholder',
             'department' => 'Jabatan',
             'scr' => 'SCR',

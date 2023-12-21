@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/naming-convention */
 import { TableColumnsType, Tag, Typography } from "antd";
 import React from "react";
 
@@ -91,9 +92,10 @@ const FPKKPage = ({ data, fpkkStatuses, user }: TPropsFPKKs): JSX.Element => {
         <Main title="Daftar Formulir Persetujuan Kegiatan Kesekretariatan">
             <MainContent
                 breadcrumbs={[
+                    { label: "Dashboard", href: Route.Dashboard },
                     {
                         label: "Daftar FPKK",
-                        href: Route.FPKK,
+                        href: null,
                     },
                 ]}
             >

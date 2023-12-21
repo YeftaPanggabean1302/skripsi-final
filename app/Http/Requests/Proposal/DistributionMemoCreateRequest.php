@@ -36,7 +36,8 @@ class DistributionMemoCreateRequest extends FormRequest
             'year' => ['required', 'numeric'],
             'description' => ['required'],
             'status' => ['required'],
-            'upload_file' => ['required']
+            'upload_file' => ['required'],
+            'proposalArray.*' => ['required'],
         ];
     }
 
@@ -49,10 +50,11 @@ class DistributionMemoCreateRequest extends FormRequest
     {
         return [
             'memo_number' => 'Nomor distribusi memo',
-            'batch' => 'Kelompok',
+            'batch' => 'Tahapan',
             'year' => 'Tahun',
             'description' => 'Perihal',
-            'upload_file' => 'Lampiran'
+            'upload_file' => 'Final Lampiran',
+            'proposalArray' => 'Data Proposal',
         ];
     }
 }

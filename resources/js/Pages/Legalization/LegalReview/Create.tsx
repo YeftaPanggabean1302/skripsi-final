@@ -1,8 +1,21 @@
 import React from "react";
-import { Button, Row, Form, Space, Input, Select, Anchor } from "antd";
+import {
+    Button,
+    Row,
+    Form,
+    Space,
+    Input,
+    Select,
+    Anchor,
+    notification,
+} from "antd";
 import { Inertia } from "@inertiajs/inertia";
-import { docFileType, useLoading } from "@/Modules/Common";
-import { setServerError, useServerError } from "@/Utils/error";
+import { allFileType, useLoading } from "@/Modules/Common";
+import {
+    setAxiosServerError,
+    setServerError,
+    useServerError,
+} from "@/Utils/error";
 import { Main } from "@/Layouts/Main";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import UploadTemplateInput from "@/Components/Form/Inputs/UploadTemplateInput";
@@ -104,20 +117,46 @@ const Create = (props: ICreateLegalReviewProps) => {
         );
     });
 
-    const handleDraft = async () => {
-        form.validateFields();
+    const handleDraft = async (isAutoSave = false) => {
+        if (!isAutoSave) {
+            await form.validateFields();
 
-        setIsLoading(true);
-        const data = form.getFieldsValue();
-        Inertia.post(
-            EndpointRoute.LegalReviewCreate,
-            { ...data, is_draft: true },
-            {
-                onFinish: () => {
-                    setIsLoading(false);
+            setIsLoading(true);
+            const data = form.getFieldsValue();
+            Inertia.post(
+                EndpointRoute.LegalReviewCreate,
+                { ...data, is_draft: true },
+                {
+                    onFinish: () => {
+                        setIsLoading(false);
+                    },
                 },
-            },
-        );
+            );
+        } else {
+            setIsLoading(true);
+            const data = form.getFieldsValue();
+
+            await Axios.post(EndpointRoute.LegalReviewCreateAutosave, {
+                ...data,
+                is_draft: true,
+            })
+                .then((res) => {
+                    Inertia.replace(
+                        `${Route.LegalReviewCreateAutosave}/${res.data.data.id}`,
+                    );
+                })
+                .catch((err) => {
+                    setIsLoading(false);
+                    setAxiosServerError(err.response, (key, obj) =>
+                        form.setFields([
+                            {
+                                name: key,
+                                errors: [obj.message],
+                            },
+                        ]),
+                    );
+                });
+        }
     };
 
     return (
@@ -141,6 +180,7 @@ const Create = (props: ICreateLegalReviewProps) => {
                         colon={false}
                         onFinish={onSubmit}
                         layout="vertical"
+                        disabled={isLoading}
                     >
                         <ZenContainer title="Tambah Legal Review">
                             <Form.Item
@@ -148,7 +188,7 @@ const Create = (props: ICreateLegalReviewProps) => {
                                 label="Nomor"
                                 rules={[yupSync("legal_review_number")]}
                             >
-                                <Input />
+                                <Input onBlur={() => handleDraft(true)} />
                             </Form.Item>
                             <Form.Item
                                 name="legal_review_submission_id"
@@ -156,14 +196,15 @@ const Create = (props: ICreateLegalReviewProps) => {
                                 rules={[yupSync("legal_review_submission_id")]}
                             >
                                 <Select
-                                    onChange={() =>
+                                    onChange={() => {
                                         form.setFields([
                                             {
                                                 name: "pks_id",
                                                 value: undefined,
                                             },
-                                        ])
-                                    }
+                                        ]);
+                                        handleDraft(true);
+                                    }}
                                     options={
                                         props.select_option_legal_review_submissions
                                     }
@@ -174,18 +215,31 @@ const Create = (props: ICreateLegalReviewProps) => {
                                 label="Nomor / Judul Proposal"
                                 rules={[yupSync("pks_id")]}
                             >
-                                <Select options={draftPksData?.data.data} />
+                                <Select
+                                    options={draftPksData?.data.data}
+                                    onChange={() => handleDraft(true)}
+                                />
                             </Form.Item>
                             <Form.Item
                                 name="description"
                                 label="Perihal"
                                 rules={[yupSync("description")]}
                             >
-                                <Input.TextArea rows={4} />
+                                <Input.TextArea
+                                    rows={4}
+                                    onBlur={() => handleDraft(true)}
+                                />
                             </Form.Item>
                             {detailPksData && (
                                 <Form.Item label="Lampiran Draft PKS">
-                                    <Anchor>
+                                    <Anchor
+                                        affix={false}
+                                        getCurrentAnchor={() =>
+                                            detailPksData?.data.data
+                                                .attachment_sheets[0]
+                                                ?.upload_file_url
+                                        }
+                                    >
                                         <Anchor.Link
                                             title={
                                                 detailPksData?.data.data
@@ -208,19 +262,23 @@ const Create = (props: ICreateLegalReviewProps) => {
                                 rules={[yupSync("upload_file")]}
                             >
                                 <UploadTemplateInput
-                                    accept={docFileType}
+                                    accept={allFileType}
                                     module="legal-review"
                                     prefix="attachment"
                                     placeholder="Tambah File"
                                     templateUrl={
                                         props.download_template_legal_review
                                     }
+                                    onChange={() => handleDraft(true)}
                                 />
                             </Form.Item>
 
                             <Row justify="start">
                                 <Space>
-                                    <Button type="ghost" onClick={handleDraft}>
+                                    <Button
+                                        type="ghost"
+                                        onClick={() => handleDraft(false)}
+                                    >
                                         Simpan
                                     </Button>
                                     <Button

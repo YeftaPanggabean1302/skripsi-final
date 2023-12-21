@@ -10,14 +10,16 @@ import Card from "@/Modules/Dashboard/Components/Card";
 import { FilterForm } from "@/Modules/Dashboard/Components";
 import { Main } from "@/Layouts/Main";
 import MainContent from "@/Components/Container/MainContent";
+import GroupBarChart from "@/Components/Chart/GroupBar";
+import HeaderTitle from "@/Components/Text/HeaderTitle";
 
 interface IDistributionMemoCommitmentPercentageRow {
-    region: string;
-    commitment: number;
-    percentage: number;
+    label: string;
+    type: string;
+    value: number;
 }
 
-interface IDashboardProps {
+interface IChartData {
     budget_realization_percentage: number;
     total_program_realization: number;
     total_proposal: number;
@@ -46,9 +48,7 @@ interface IDashboardProps {
     paid_proposal_by_region: {
         [key: string]: string;
     };
-    distribution_memo_commitment_percentage_table: {
-        data: IDistributionMemoCommitmentPercentageRow[];
-    };
+    distribution_memo_commitment_percentage_table: IDistributionMemoCommitmentPercentageRow[];
     paid_proposal_by_stakeholder: {
         [key: string]: string;
     };
@@ -56,6 +56,11 @@ interface IDashboardProps {
         [key: string]: number;
     };
 }
+
+type TDashboardProps = {
+    chart: IChartData;
+    permissions: string[];
+};
 
 const distributionMemoColumns = [
     {
@@ -74,18 +79,20 @@ const distributionMemoColumns = [
     },
 ];
 
-const Dashboard = (props: IDashboardProps): JSX.Element => {
+const Dashboard = (props: TDashboardProps): JSX.Element => {
+    const { chart, permissions } = props;
+
     return (
         <Main title="Dashboard">
             <MainContent>
                 <Row gutter={[24, 24]}>
                     <Col span={24} lg={{ span: 24 }}>
-                        <FilterForm />
+                        <FilterForm permissions={permissions} />
                     </Col>
-                    {props?.total_proposal != null && (
+                    {chart?.total_proposal != null && (
                         <Col span={24} lg={{ span: 8 }}>
                             <TinyCard
-                                data={props.total_proposal}
+                                data={chart.total_proposal}
                                 title="Jumlah Proposal"
                                 linkDetail="/proposals"
                                 style={{
@@ -97,10 +104,10 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                             />
                         </Col>
                     )}
-                    {props?.total_program_realization != null && (
+                    {chart?.total_program_realization != null && (
                         <Col span={24} lg={{ span: 8 }}>
                             <TinyCard
-                                data={props.total_program_realization}
+                                data={chart.total_program_realization}
                                 title="Jumlah Realisasi Program"
                                 linkDetail="/spm"
                                 icon={
@@ -109,14 +116,14 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                             />
                         </Col>
                     )}
-                    {props?.budget_realization_percentage != null && (
+                    {chart?.budget_realization_percentage != null && (
                         <Col
                             span={24}
                             lg={{ span: 8 }}
                             style={{ height: "auto" }}
                         >
                             <TinyCard
-                                data={`${props.budget_realization_percentage}%`}
+                                data={`${chart.budget_realization_percentage}%`}
                                 title="Presentase Realisasi Anggaran"
                                 style={{
                                     height: "100%",
@@ -128,7 +135,7 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                             />
                         </Col>
                     )}
-                    {props?.proposal_progress_percentages != null && (
+                    {chart?.proposal_progress_percentages != null && (
                         <Col span={24} lg={{ span: 24 }}>
                             <Card title="Rekap Progres Program">
                                 <Row gutter={[0, 8]}>
@@ -137,11 +144,11 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                             <Col span={24} lg={{ span: 24 }}>
                                                 <DonutChart
                                                     data={Object.keys(
-                                                        props.proposal_progress_percentages,
+                                                        chart.proposal_progress_percentages,
                                                     ).map((key) => ({
                                                         type: key,
                                                         value: Number(
-                                                            props
+                                                            chart
                                                                 .proposal_progress_percentages[
                                                                 key
                                                             ],
@@ -149,7 +156,7 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                                     }))}
                                                     color={generatePalette(
                                                         Object.keys(
-                                                            props.proposal_progress_percentages,
+                                                            chart.proposal_progress_percentages,
                                                         ),
                                                     )}
                                                     angleField="value"
@@ -183,11 +190,11 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                     <Col span={24} lg={{ span: 16 }}>
                                         <BarHorizontalChart
                                             data={Object.keys(
-                                                props.proposal_progress_percentages,
+                                                chart.proposal_progress_percentages,
                                             ).map((key) => ({
                                                 type: key,
                                                 value: Number(
-                                                    props
+                                                    chart
                                                         .proposal_progress_percentages[
                                                         key
                                                     ],
@@ -195,14 +202,14 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                             }))}
                                             color={(xField) => {
                                                 const index = Object.keys(
-                                                    props.proposal_progress_percentages,
+                                                    chart.proposal_progress_percentages,
                                                 ).findIndex(
                                                     (val) =>
                                                         xField.type === val,
                                                 );
                                                 return generatePalette(
                                                     Object.keys(
-                                                        props.proposal_progress_percentages,
+                                                        chart.proposal_progress_percentages,
                                                     ),
                                                 )[index];
                                             }}
@@ -233,7 +240,7 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                         </Col>
                     )}
 
-                    {props?.commitment_budget != null && (
+                    {chart?.commitment_budget != null && (
                         <>
                             <Col span={24} lg={{ span: 12 }}>
                                 <Card title="Presentase Anggaran Alokasi : Komitmen">
@@ -249,7 +256,7 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                                             {
                                                                 type: "used",
                                                                 value: Number(
-                                                                    props
+                                                                    chart
                                                                         .commitment_budget
                                                                         .pie_chart_1
                                                                         .used,
@@ -258,7 +265,7 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                                             {
                                                                 type: "unused",
                                                                 value: Number(
-                                                                    props
+                                                                    chart
                                                                         .commitment_budget
                                                                         .pie_chart_1
                                                                         .unused,
@@ -335,7 +342,7 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                                                     level={3}
                                                                 >
                                                                     {Number(
-                                                                        props
+                                                                        chart
                                                                             .commitment_budget
                                                                             .pie_chart_1
                                                                             .unused,
@@ -364,7 +371,7 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                                                     level={3}
                                                                 >
                                                                     {Number(
-                                                                        props
+                                                                        chart
                                                                             .commitment_budget
                                                                             .pie_chart_1
                                                                             .used,
@@ -383,12 +390,12 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                         <Col span={24} lg={{ span: 12 }}>
                                             <BarHorizontalChart
                                                 data={Object.keys(
-                                                    props.commitment_budget
+                                                    chart.commitment_budget
                                                         .graphic_chart_1,
                                                 ).map((key) => ({
                                                     type: key,
                                                     value: Number(
-                                                        props.commitment_budget
+                                                        chart.commitment_budget
                                                             .graphic_chart_1[
                                                             key
                                                         ],
@@ -443,7 +450,7 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                                             {
                                                                 type: "used",
                                                                 value: Number(
-                                                                    props
+                                                                    chart
                                                                         .commitment_budget
                                                                         .pie_chart_2
                                                                         .used,
@@ -452,7 +459,7 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                                             {
                                                                 type: "unused",
                                                                 value: Number(
-                                                                    props
+                                                                    chart
                                                                         .commitment_budget
                                                                         .pie_chart_2
                                                                         .unused,
@@ -540,7 +547,7 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                                                     level={3}
                                                                 >
                                                                     {Number(
-                                                                        props
+                                                                        chart
                                                                             .commitment_budget
                                                                             .pie_chart_2
                                                                             .unused,
@@ -569,7 +576,7 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                                                     level={3}
                                                                 >
                                                                     {Number(
-                                                                        props
+                                                                        chart
                                                                             .commitment_budget
                                                                             .pie_chart_2
                                                                             .used,
@@ -589,12 +596,12 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                         <Col span={24} lg={{ span: 12 }}>
                                             <BarHorizontalChart
                                                 data={Object.keys(
-                                                    props.commitment_budget
+                                                    chart.commitment_budget
                                                         .graphic_chart_2,
                                                 ).map((key) => ({
                                                     type: key,
                                                     value: Number(
-                                                        props.commitment_budget
+                                                        chart.commitment_budget
                                                             .graphic_chart_2[
                                                             key
                                                         ],
@@ -636,7 +643,7 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                             </Col>
                         </>
                     )}
-                    {props?.paid_proposal_by_stakeholder != null && (
+                    {chart?.paid_proposal_by_stakeholder != null && (
                         <Col span={24} lg={{ span: 16 }}>
                             <Card title="Program Berdasarkan Stakeholder">
                                 <Row gutter={[0, 8]}>
@@ -649,11 +656,11 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                             <Col span={24} lg={{ span: 24 }}>
                                                 <DonutChart
                                                     data={Object.keys(
-                                                        props.paid_proposal_by_stakeholder,
+                                                        chart.paid_proposal_by_stakeholder,
                                                     ).map((key) => ({
                                                         type: key,
                                                         value: Number(
-                                                            props
+                                                            chart
                                                                 .paid_proposal_by_stakeholder[
                                                                 key
                                                             ],
@@ -661,7 +668,7 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                                     }))}
                                                     color={generatePalette(
                                                         Object.keys(
-                                                            props.paid_proposal_by_stakeholder,
+                                                            chart.paid_proposal_by_stakeholder,
                                                         ),
                                                     )}
                                                     tooltip={{
@@ -697,11 +704,11 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                         <div style={{ height: "216px" }}>
                                             <BarHorizontalChart
                                                 data={Object.keys(
-                                                    props.paid_proposal_by_stakeholder,
+                                                    chart.paid_proposal_by_stakeholder,
                                                 ).map((key) => ({
                                                     type: key,
                                                     value: Number(
-                                                        props
+                                                        chart
                                                             .paid_proposal_by_stakeholder[
                                                             key
                                                         ],
@@ -709,7 +716,7 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                                 }))}
                                                 pattern={(row) => {
                                                     const index = Object.keys(
-                                                        props.paid_proposal_by_stakeholder,
+                                                        chart.paid_proposal_by_stakeholder,
                                                     ).findIndex(
                                                         (val) =>
                                                             row.type === val,
@@ -721,7 +728,7 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                                             backgroundColor:
                                                                 generatePalette(
                                                                     Object.keys(
-                                                                        props.paid_proposal_by_stakeholder,
+                                                                        chart.paid_proposal_by_stakeholder,
                                                                     ),
                                                                 )[index],
                                                             size: 0,
@@ -753,7 +760,7 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                                     ) => {
                                                         const index =
                                                             Object.keys(
-                                                                props.paid_proposal_by_stakeholder,
+                                                                chart.paid_proposal_by_stakeholder,
                                                             ).findIndex(
                                                                 (val) =>
                                                                     originalItems[0]
@@ -767,7 +774,7 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                                                 ...originalItems[0],
                                                                 color: generatePalette(
                                                                     Object.keys(
-                                                                        props.paid_proposal_by_stakeholder,
+                                                                        chart.paid_proposal_by_stakeholder,
                                                                     ),
                                                                 )[index],
                                                             },
@@ -782,7 +789,7 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                             </Card>
                         </Col>
                     )}
-                    {props?.paid_proposal_by_region != null && (
+                    {chart?.paid_proposal_by_region != null && (
                         <Col
                             span={24}
                             lg={{ span: 8 }}
@@ -803,11 +810,11 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                             column: 1,
                                         }}
                                         dataSource={Object.keys(
-                                            props.paid_proposal_by_region,
+                                            chart.paid_proposal_by_region,
                                         ).map((key) => ({
                                             title: key,
                                             percentage: Number(
-                                                props.paid_proposal_by_region[
+                                                chart.paid_proposal_by_region[
                                                     key
                                                 ],
                                             ),
@@ -853,7 +860,7 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                                         color={[
                                                             generatePalette(
                                                                 Object.keys(
-                                                                    props.paid_proposal_by_region,
+                                                                    chart.paid_proposal_by_region,
                                                                 ),
                                                             )[i],
                                                             "#E8EDF3",
@@ -869,86 +876,58 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                             </Card>
                         </Col>
                     )}
-                    {props?.distribution_memo_commitment_percentage != null && (
-                        <Col
-                            span={24}
-                            lg={{ span: 24 }}
-                            style={{ height: "auto" }}
-                        >
+                    {chart?.distribution_memo_commitment_percentage_table !=
+                        null && (
+                        <Col span={24} lg={{ span: 24 }}>
                             <Card title="Sebaran Wilayah Bantuan">
                                 <Row gutter={[0, 8]}>
                                     <Col
                                         span={24}
-                                        lg={{ span: 8 }}
-                                        style={{ height: "216px" }}
+                                        lg={{ span: 24 }}
+                                        style={{
+                                            height: "426px",
+                                        }}
                                     >
-                                        <Row>
+                                        <Row
+                                            justify="center"
+                                            style={{ textAlign: "center" }}
+                                        >
                                             <Col span={24} lg={{ span: 24 }}>
-                                                <PieChart
-                                                    data={Object.keys(
-                                                        props.distribution_memo_commitment_percentage,
-                                                    ).map((key) => ({
-                                                        type: key,
-                                                        value: Number(
-                                                            props
-                                                                .distribution_memo_commitment_percentage[
-                                                                key
-                                                            ],
-                                                        ),
-                                                    }))}
-                                                    angleField="value"
-                                                    colorField="type"
-                                                    color={generatePalette(
-                                                        Object.keys(
-                                                            props.distribution_memo_commitment_percentage,
-                                                        ),
-                                                    )}
-                                                    label={{
-                                                        type: "inner",
-                                                        offset: "-50%",
-                                                        content: "{value}%",
-                                                        style: {
-                                                            textAlign: "center",
-                                                            fontSize: 10,
-                                                        },
-                                                    }}
-                                                    tooltip={{
-                                                        formatter: (datum) => {
-                                                            return {
-                                                                name: datum.type,
-                                                                value:
-                                                                    datum.value +
-                                                                    "%",
-                                                            };
-                                                        },
-                                                    }}
-                                                    height={194}
+                                                <HeaderTitle
+                                                    title="PERBANDINGAN ANGGARAN (NON-SMI
+                                                    BERBAGI & DBUN)"
                                                 />
                                             </Col>
+                                        </Row>
+                                        <Row>
                                             <Col
                                                 span={24}
                                                 lg={{ span: 24 }}
                                                 style={{
                                                     textAlign: "center",
+                                                    display: "flex",
+                                                    justifyContent: "center",
                                                 }}
                                             >
-                                                <Typography.Text>
-                                                    Sebaran Wilayah Bantuan{" "}
-                                                    {new Date().getFullYear()}
-                                                </Typography.Text>
+                                                <GroupBarChart
+                                                    data={
+                                                        chart?.distribution_memo_commitment_percentage_table
+                                                    }
+                                                    isGroup={true}
+                                                    xField={"value"}
+                                                    yField={"label"}
+                                                    seriesField={"type"}
+                                                    height={356}
+                                                    color={[
+                                                        "#4287f5",
+                                                        "#f78411",
+                                                    ]}
+                                                    legend={{
+                                                        position: "top-left",
+                                                    }}
+                                                />
                                             </Col>
                                         </Row>
-                                    </Col>
-                                    <Col span={24} lg={{ span: 16 }}>
-                                        <Table
-                                            columns={distributionMemoColumns}
-                                            dataSource={
-                                                props
-                                                    .distribution_memo_commitment_percentage_table
-                                                    ?.data
-                                            }
-                                            pagination={false}
-                                        />
                                     </Col>
                                 </Row>
                             </Card>

@@ -1,13 +1,19 @@
-import { Col, Row, Space, Typography } from "antd";
+import { Space, Typography } from "antd";
 import React from "react";
 
 interface IFileInfoProps {
     title?: string;
     label?: string;
     link?: string;
+    isBoldLabel?: boolean;
 }
 
-const FileInfo: React.FC<IFileInfoProps> = ({ title, label, link }) => {
+const FileInfo: React.FC<IFileInfoProps> = ({
+    title,
+    label,
+    link,
+    isBoldLabel = false,
+}) => {
     return (
         <Space direction="vertical" size={0}>
             <Typography.Text
@@ -16,7 +22,7 @@ const FileInfo: React.FC<IFileInfoProps> = ({ title, label, link }) => {
                     marginBottom: "5px",
                 }}
             >
-                {label}
+                {isBoldLabel ? <b>{label}</b> : label}
             </Typography.Text>
             <Space size={23} style={{ margin: "10px 0 20px 0" }}>
                 <div>
@@ -29,7 +35,6 @@ const FileInfo: React.FC<IFileInfoProps> = ({ title, label, link }) => {
                                 href={link}
                                 target="_blank"
                                 style={{
-                                    color: "#333333",
                                     fontStyle: "italic",
                                 }}
                             >
@@ -38,7 +43,6 @@ const FileInfo: React.FC<IFileInfoProps> = ({ title, label, link }) => {
                         ) : (
                             <Typography.Text
                                 style={{
-                                    color: "#333333",
                                     fontStyle: "italic",
                                 }}
                             >

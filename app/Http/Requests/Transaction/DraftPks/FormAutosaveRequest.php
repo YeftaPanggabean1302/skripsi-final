@@ -1,12 +1,11 @@
 <?php
 
-namespace App\Http\Requests\Proposal\Assessment;
+namespace App\Http\Requests\Transaction\DraftPks;
 
-use App\Domain\Proposal\Enums\HandoverType;
-use App\Domain\Proposal\Enums\ProposalStatus;
+use App\Domain\Transaction\Enums\DraftPksStatusEnum;
 use Illuminate\Foundation\Http\FormRequest;
 
-class AssessmentFeedbackRequest extends FormRequest
+class FormAutosaveRequest extends FormRequest
 {
     /**
      * Determine if the user is authorized to make this request.
@@ -26,11 +25,12 @@ class AssessmentFeedbackRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'handover_type' => ['required'],
-            'handover_method' => ['nullable'],
-            'stage_percentage' => ['required_if:handover_type,=,' . HandoverType::TERMIN],
+            'id' => ['nullable'],
+            'pks_number' => ['nullable'],
+            'proposal_id' => ['nullable'],
+            'description' => ['nullable'],
             'upload_file' => ['nullable'],
-            'approved_budget' => ['required'],
+            'support_document_ids' => ['nullable', 'array'],
         ];
     }
 
@@ -42,11 +42,11 @@ class AssessmentFeedbackRequest extends FormRequest
     public function attributes(): array
     {
         return [
-            'handover_type' => 'Tipe Penyerahan',
-            'handover_method' => 'Metode Serah Terima',
-            'stage_percentage' => 'Prosentase Tahapan',
-            'upload_file' => 'File Assessment',
-            'approved_budget' => 'Anggaran yang di setujui',
+            'pks_number' => 'Nomor Draft PKS',
+            'proposal_id' => 'Nomor - Judul Proposal',
+            'description' => 'Tentang',
+            'upload_file' => 'Lampiran Draft PKS',
+            'support_document_ids' => 'Daftar Dokumen Pendukung',
         ];
     }
 
@@ -58,9 +58,7 @@ class AssessmentFeedbackRequest extends FormRequest
     protected function passedValidation(): void
     {
         $this->merge([
-            'id' => (int)$this->id,
-            'proposal_id' => (int)$this->proposal_id,
-            'status' => ProposalStatus::APPROVAL,
+            'status' => $this->is_draft ? DraftPksStatusEnum::DRAFT : DraftPksStatusEnum::LEGAL_REVIEW_REQUEST,
         ]);
     }
 
@@ -74,8 +72,6 @@ class AssessmentFeedbackRequest extends FormRequest
         return array_merge(
             parent::validated(),
             [
-                'id' => $this->input('id'),
-                'proposal_id' => $this->input('proposal_id'),
                 'status' => $this->input('status'),
             ]
         );

@@ -15,6 +15,9 @@ export type TDataProposal = {
     title: string;
     is_rejected: boolean;
     is_draft: boolean;
+    type: string;
+    created_at: string;
+    year: string;
 };
 
 export type TDataFormProposal = {
@@ -52,6 +55,8 @@ export type TDataEditProposal = {
     need_a_survey: boolean;
     stakeholder_institution: string | null;
     stakeholder_proposer: string | null;
+    is_draft: boolean;
+    status?: EProposalPhaseType;
 };
 
 export type TDataProposalDetail = {
@@ -60,24 +65,24 @@ export type TDataProposalDetail = {
     beneficiary_address: string | null;
     created_at: string | Date;
     created_by_name: string;
-    description: string;
+    description: string | null;
     id: number;
     is_draft: boolean;
     is_rejected: boolean;
-    location_province: string;
+    location_province: string | null;
     need_a_survey: boolean;
-    number_of_beneficiary: string;
-    proposal_number: string;
+    number_of_beneficiary: string | null;
+    proposal_number: string | null;
     proposed_budget: number;
-    sector_name: string;
+    sector_name: string | null;
     stakeholder_institution: string | null;
     stakeholder_proposer: string | null;
-    status_survey: string;
-    status_fsa: string;
-    status_assessment: string;
-    phase: string;
-    title: string;
-    type: string;
+    status_survey: string | null;
+    status_fsa: string | null;
+    status_assessment: string | null;
+    phase: string | null;
+    title: string | null;
+    type: string | null;
     updated_at: string | Date;
     url_type_tjsl: string | null;
     url_type_smi_share: string | null;
@@ -99,6 +104,10 @@ export type TDataProposalDetail = {
     activities: TProposalActivity[];
     attachments: TProposalAttachment[];
     reminder_logs: LogReminder[];
+    stage_options?: {
+        label: string;
+        value: string;
+    }[]
 };
 
 export type TPropsProposals = {
@@ -126,6 +135,7 @@ export enum EProposalPhaseType {
     SURVEY = "SURVEY",
     ASSESSMENT = "ASSESSMENT",
     DONE = "DONE",
+    DITOLAK = "DITOLAK",
 }
 
 export enum EProposalStatus {

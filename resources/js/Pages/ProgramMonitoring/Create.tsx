@@ -3,7 +3,7 @@ import ZenContainer from "@/Components/Container/ZenContainer";
 import UploadTemplateInput from "@/Components/Form/Inputs/UploadTemplateInput";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
-import { pdfFileType, useLoading } from "@/Modules/Common";
+import { allFileType, pdfFileType, useLoading } from "@/Modules/Common";
 import {
     TFormProgramMonitoring,
     TPropsCreateProgramMonitoring,
@@ -174,7 +174,7 @@ const Create = (props: TPropsCreateProgramMonitoring) => {
                                     module="program-monitoring"
                                     prefix="attachment"
                                     fileVersion={1}
-                                    accept={pdfFileType}
+                                    accept={allFileType}
                                     templateUrl={props.template}
                                 />
                             </Form.Item>

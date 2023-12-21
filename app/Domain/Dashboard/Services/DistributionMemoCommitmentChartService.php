@@ -2,6 +2,7 @@
 
 namespace App\Domain\Dashboard\Services;
 
+use App\Domain\MasterData\Models\Sector;
 use Carbon\Carbon;
 use App\Domain\Proposal\Models\Proposal;
 use App\Domain\Proposal\Enums\ProposalStatus;
@@ -39,6 +40,10 @@ class DistributionMemoCommitmentChartService
 
         foreach ($doneCommitmentData as $item) {
             $proposal = Proposal::with('location')->find($item->id);
+            if (!$proposal?->location?->region) {
+                continue;
+            }
+
             $data[$proposal->location->region] += (float)$item->budget;
         }
 
@@ -99,5 +104,82 @@ class DistributionMemoCommitmentChartService
         $results = collect($results)->sortByDesc('percentage')->values()->toArray();
 
         return ['data' => $results];
+    }
+
+    /**
+     * This function is used to get distribution memo commitment percentage by sector with table
+     *
+     * @param Carbon $startDate
+     * @param Carbon $endDate
+     * @return array
+     */
+    public function getBarChartData(Carbon $startDate, Carbon $endDate, string $year)
+    {
+        // get all sectors
+        $sectors = Sector::select('id', 'name', 'budget_amount')->where('year', $year)->where('is_active', true)->get();
+        // get all distribution memo with status done
+        $proposalDistributionMemos = ProposalDistributionMemo::with([
+            'proposal',
+            'proposal.sector'
+        ])
+        ->whereHas('distributionMemo', function ($query) use ($startDate, $endDate) {
+            $query->where('status', ProposalStatus::DONE)
+                ->whereBetween('created_at', [$startDate, $endDate]);
+        })->whereBetween('created_at', [$startDate, $endDate])
+        ->get();
+
+        // mapping commitment data
+        $commitmentInitialDatas = [];
+        foreach($sectors as $value) {
+            // get all proposal distribution memo by sector id
+            $sectorId = $value->id;
+            $proposalDistributionMemoBySectorId = $proposalDistributionMemos ? $proposalDistributionMemos->filter(function($sub) use($sectorId) {
+                return $sub->proposal?->sector?->id == $sectorId;
+            }) : null;
+
+            $tempMemo = [
+                'label' => $value->name,
+                'type' => 'Komitmen',
+                'value' => 0
+            ];
+            // if get all proposal distribution memo by sector id available map budget realization to array temp
+            if(!empty($proposalDistributionMemoBySectorId)) {
+                foreach($proposalDistributionMemoBySectorId as $proposalDistributionMemoBySector) {
+                    $tempMemo['value'] += $proposalDistributionMemoBySector->budget_realization;
+                }
+            }
+
+            // push to commitment initial data array
+            array_push($commitmentInitialDatas, $tempMemo);
+        }
+
+        // mapping anggaran data
+        $sectorBudgetInitialDatas = [];
+        foreach($sectors as $value) {
+            // get all sector budget by sector id
+            $sectorId = $value->id;
+            $sectorBudgetBySectorId = $sectors ? $sectors->filter(function($sub) use($sectorId) {
+                return $sub->id == $sectorId;
+            }) : null;
+
+            $tempSectorBudget = [
+                'label' => $value->name,
+                'type' => 'Anggaran',
+                'value' => 0
+            ];
+            // if get all sector budget by sector id available map budget amount to array temp
+            if($sectorBudgetBySectorId) {
+                foreach($sectorBudgetBySectorId as $sectorBudgetBySector) {
+                    $tempSectorBudget['value'] += $sectorBudgetBySector->budget_amount;
+                }
+            }
+
+            // push to sector budget initial data data array
+            array_push($sectorBudgetInitialDatas, $tempSectorBudget);
+        }
+
+        $resultData = array_merge($commitmentInitialDatas, $sectorBudgetInitialDatas);
+
+        return $resultData;
     }
 }

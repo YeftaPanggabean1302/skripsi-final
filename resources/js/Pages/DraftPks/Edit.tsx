@@ -10,24 +10,28 @@ import {
     TablePaginationConfig,
     Typography,
 } from "antd";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Inertia } from "@inertiajs/inertia";
 import * as yup from "yup";
 
 import { Main } from "@/Layouts/Main";
 
 import { EndpointRoute, Route } from "@/Enums/Route";
-import { docFileType, IPaginateResponse, useLoading } from "@/Modules/Common";
+import {
+    allFileType,
+    docFileType,
+    IPaginateResponse,
+    useLoading,
+} from "@/Modules/Common";
 import { setServerError, useServerError } from "@/Utils/error";
 import {
-    DraftPKSProposal,
+    DraftPKSStatus,
     TCreateDraftPKS,
     TDataDetailDraftPKS,
     TDraftPKSDocument,
 } from "@/Modules/DraftPKS";
 import Axios from "axios";
 import { createYupSync } from "@/Utils/utils";
-import { Link } from "@inertiajs/inertia-react";
 import { PlusOutlined } from "@ant-design/icons";
 import SelectTable from "@/Components/Form/Inputs/SelectTable";
 import UploadTemplateInput from "@/Components/Form/Inputs/UploadTemplateInput";
@@ -35,6 +39,9 @@ import { useDidUpdateEffect } from "@/Utils/hooks";
 import MainContent from "@/Components/Container/MainContent";
 import GhostContainer from "@/Components/Container/GhostContainer";
 import BorderedContainer from "@/Components/Container/BorderedContainer";
+import ActionBeneficiaryDocument from "@/Components/DataTable/ActionBeneficiaryDocument";
+import { debounce } from "@/Utils/debounce";
+import NProgress from "nprogress";
 
 const schema: yup.SchemaOf<TCreateDraftPKS> = yup.object().shape({
     pks_number: yup.string(),
@@ -53,7 +60,7 @@ const yupSync = createYupSync(schema);
 
 interface IEditDraftPKS {
     data: TDataDetailDraftPKS;
-    list_beneficiary_documents: IPaginateResponse<DraftPKSProposal>;
+    list_beneficiary_documents: IPaginateResponse<TDraftPKSDocument>;
     beneficiary_company_name?: string;
     download_template_pks?: string;
     beneficiary_id?: string;
@@ -96,11 +103,11 @@ const EditDraftPKS = (props: IEditDraftPKS): JSX.Element => {
         () => [
             {
                 title: "Dokumen Pendukung",
-                dataIndex: "name",
-                key: "name",
+                dataIndex: "support_documents_name",
+                key: "support_documents_name",
                 render: (value, record) => (
                     <Typography.Text type="secondary" underline>
-                        {record.name}
+                        {record.support_documents_name}
                     </Typography.Text>
                 ),
             },
@@ -109,14 +116,31 @@ const EditDraftPKS = (props: IEditDraftPKS): JSX.Element => {
                 dataIndex: "attachment",
                 key: "attachment",
                 render: (value, record) => (
-                    <Typography.Text
+                    <Typography.Link
                         italic
                         style={{
                             color: "#007AA9",
                         }}
+                        href={record.attachment.upload_file_url}
+                        target="_blank"
                     >
-                        {record.attachment}
-                    </Typography.Text>
+                        {record.attachment.upload_file}
+                    </Typography.Link>
+                ),
+            },
+            {
+                title: "Aksi",
+                dataIndex: "",
+                key: "x",
+                render: (value, record, i) => (
+                    <ActionBeneficiaryDocument
+                        record={record}
+                        key={i}
+                        beneficiaryId={props.data.beneficiary_id}
+                        module="draft_pks_id"
+                        moduleId={props.data.id}
+                        moduleRoute={Route.DraftPKS}
+                    />
                 ),
             },
         ],
@@ -167,7 +191,7 @@ const EditDraftPKS = (props: IEditDraftPKS): JSX.Element => {
         );
     };
 
-    const handleSearchProposal = (keyword: string) => {
+    const handleSearchProposal = (keyword?: string) => {
         Axios.post(
             `${EndpointRoute.SelectOptionsProposalsBeneficiaryDocument}`,
             {
@@ -179,20 +203,51 @@ const EditDraftPKS = (props: IEditDraftPKS): JSX.Element => {
         });
     };
 
+    useEffect(() => {
+        if (props.data.status === DraftPKSStatus.DRAFT) {
+            handleSearchProposal();
+        }
+    }, []);
+
     const handleSelectProposal = (id: number) => {
         setFilters({
             ...filters,
             proposal_id: id,
         });
+        autoSaveDraft();
     };
 
+    const autoSaveDraft = debounce(async () => {
+        const pks = form.getFieldsValue();
+        NProgress.start();
+        await Axios.post(`${EndpointRoute.AutoSaveDraftPKS}`, {
+            id: props.data.id,
+            ...pks,
+            is_draft: true,
+        }).then(() => {
+            NProgress.done();
+        });
+    }, 500);
+
+    const handleDescriptionBlur = async () => {
+        await form.validateFields(["description"]);
+        autoSaveDraft();
+    };
     return (
-        <Main title="Draft Perjanjian Kerjasama">
+        <Main title="Draft Perjanjian Kerja Sama (PKS)">
             <MainContent
                 breadcrumbs={[
                     {
                         label: "Dashboard",
                         href: Route.Dashboard,
+                    },
+                    {
+                        label: "Daftar Draft Perjanjian Kerja Sama (PKS)",
+                        href: Route.DraftPKS,
+                    },
+                    {
+                        label: "Detail Draft PKS",
+                        href: `${Route.DraftPKS}/${props.data.id}`,
                     },
                     {
                         label: "Edit Draft PKS",
@@ -216,7 +271,7 @@ const EditDraftPKS = (props: IEditDraftPKS): JSX.Element => {
                     layout="vertical"
                 >
                     <GhostContainer
-                        title="Edit Draft Perjanjian Kerjasama (PKS)"
+                        title="Edit Draft Perjanjian Kerja Sama (PKS)"
                         extra={
                             <Space direction="horizontal">
                                 <Button
@@ -246,6 +301,7 @@ const EditDraftPKS = (props: IEditDraftPKS): JSX.Element => {
                             <BorderedContainer
                                 type="inner"
                                 title="Detail Draft PKS"
+                                headStyle={{ display: "none" }}
                             >
                                 <Row gutter={30}>
                                     <Col span={24} md={{ span: 12 }}>
@@ -254,11 +310,14 @@ const EditDraftPKS = (props: IEditDraftPKS): JSX.Element => {
                                             label="Nomor"
                                             rules={[yupSync("pks_number")]}
                                         >
-                                            <Input placeholder="436/PKS/WR III/UI/2021" />
+                                            <Input
+                                                placeholder="436/PKS/WR III/UI/2021"
+                                                onBlur={handleDescriptionBlur}
+                                            />
                                         </Form.Item>
                                         <Form.Item
                                             name="proposal_id"
-                                            label="Nomor/Judul Proposal"
+                                            label="Nomor - Judul Proposal"
                                             rules={[yupSync("proposal_id")]}
                                         >
                                             <Select
@@ -286,7 +345,9 @@ const EditDraftPKS = (props: IEditDraftPKS): JSX.Element => {
                                             label="Tentang"
                                             rules={[yupSync("description")]}
                                         >
-                                            <Input.TextArea />
+                                            <Input.TextArea
+                                                onBlur={handleDescriptionBlur}
+                                            />
                                         </Form.Item>
                                         <Form.Item
                                             name="upload_file"
@@ -294,36 +355,67 @@ const EditDraftPKS = (props: IEditDraftPKS): JSX.Element => {
                                             rules={[yupSync("upload_file")]}
                                         >
                                             <UploadTemplateInput
-                                                accept={docFileType}
+                                                accept={allFileType}
                                                 module="draft-pks"
                                                 prefix="attachment"
                                                 error=""
                                                 label=""
                                                 placeholder="Tambah File"
-                                                defaultFileList={[
-                                                    {
-                                                        name:
-                                                            props.data
-                                                                .attachment_sheets
-                                                                ?.length &&
-                                                            props.data
-                                                                .attachment_sheets[
+                                                onChange={() => {
+                                                    autoSaveDraft();
+                                                }}
+                                                {...(props.data
+                                                    .attachment_sheets.length >
+                                                    0 && {
+                                                    defaultFileList: [
+                                                        {
+                                                            name:
                                                                 props.data
                                                                     .attachment_sheets
-                                                                    ?.length - 1
-                                                            ]?.upload_file,
-                                                        uid:
-                                                            props.data
-                                                                .attachment_sheets
-                                                                ?.length &&
-                                                            props.data
-                                                                .attachment_sheets[
+                                                                    ?.length &&
+                                                                props.data
+                                                                    .attachment_sheets[
+                                                                    props.data
+                                                                        .attachment_sheets
+                                                                        ?.length -
+                                                                        1
+                                                                ]?.upload_file,
+                                                            uid:
                                                                 props.data
                                                                     .attachment_sheets
-                                                                    ?.length - 1
-                                                            ]?.upload_file,
-                                                    },
-                                                ]}
+                                                                    ?.length &&
+                                                                props.data
+                                                                    .attachment_sheets[
+                                                                    props.data
+                                                                        .attachment_sheets
+                                                                        ?.length -
+                                                                        1
+                                                                ]?.upload_file,
+                                                            preview:
+                                                                props.data
+                                                                    .attachment_sheets
+                                                                    ?.length &&
+                                                                props.data
+                                                                    .attachment_sheets[
+                                                                    props.data
+                                                                        .attachment_sheets
+                                                                        ?.length -
+                                                                        1
+                                                                ]?.upload_file,
+                                                            url:
+                                                                props.data
+                                                                    .attachment_sheets
+                                                                    ?.length &&
+                                                                props.data
+                                                                    .attachment_sheets[
+                                                                    props.data
+                                                                        .attachment_sheets
+                                                                        ?.length -
+                                                                        1
+                                                                ]?.upload_file,
+                                                        },
+                                                    ],
+                                                })}
                                                 templateUrl={
                                                     props.download_template_pks
                                                 }
@@ -340,13 +432,15 @@ const EditDraftPKS = (props: IEditDraftPKS): JSX.Element => {
                                     <Button
                                         type="primary"
                                         disabled={!props.beneficiary_id}
+                                        onClick={() => {
+                                            autoSaveDraft();
+                                            Inertia.visit(
+                                                `${Route.DraftPKS}/beneficiaries/${props.beneficiary_id}/add-document?draft_pks_id=${props.data.id}`,
+                                            );
+                                        }}
                                     >
-                                        <Link
-                                            href={`${Route.Beneficiary}/${props.beneficiary_id}/add_document`}
-                                        >
-                                            <PlusOutlined className="data-table-menu__add-button__icon" />
-                                            Tambah Dokumen
-                                        </Link>
+                                        <PlusOutlined className="data-table-menu__add-button__icon" />
+                                        Tambah Dokumen
                                     </Button>
                                 }
                             >
@@ -363,9 +457,7 @@ const EditDraftPKS = (props: IEditDraftPKS): JSX.Element => {
                                         dataSource={props.list_beneficiary_documents.items.map(
                                             (doc) => ({
                                                 key: doc.beneficiary_documents_id,
-                                                name: doc.support_documents_name,
-                                                attachment:
-                                                    doc.attachment.upload_file,
+                                                ...doc,
                                             }),
                                         )}
                                         onTableChange={handleTableChange}

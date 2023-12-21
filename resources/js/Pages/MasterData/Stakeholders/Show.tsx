@@ -1,4 +1,3 @@
-import Container from "@/Components/Container/Container";
 import MainContent from "@/Components/Container/MainContent";
 import { Permission } from "@/Enums/Permission";
 import { EndpointRoute, Route } from "@/Enums/Route";
@@ -114,7 +113,7 @@ const DetailPage = (props: TPropsStakeholder): JSX.Element => {
                                     bordered
                                 >
                                     <Descriptions.Item label="Nama Pengusul">
-                                        {`${data.title} ${data.proposer}`}
+                                        {data.proposer}
                                     </Descriptions.Item>
                                     <Descriptions.Item label="Jabatan">
                                         {data.department}

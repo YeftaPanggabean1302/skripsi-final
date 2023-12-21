@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Transaction;
 use App\Domain\ActivityLog\Services\PksLogService;
 use App\Domain\Approval\Enums\ApprovalState;
 use App\Domain\MasterData\Enums\TemplateFormNameType;
+use App\Domain\MasterData\Services\BeneficiaryService;
+use App\Domain\MasterData\Services\SupportDocumentService;
 use App\Domain\Transaction\Applications\DraftPksIndexApplication;
 use App\Domain\Transaction\Applications\PksCrudApplication;
 use App\Domain\Transaction\Applications\PksIndexApplication;
@@ -17,6 +19,7 @@ use App\Http\Requests\Approval\FormApprovalRequest;
 use App\Http\Requests\DataTableRequest;
 use App\Http\Requests\Transaction\Pks\FormUpdateRequest;
 use App\Http\Resources\Common\Attachment\AttachmentCollection;
+use App\Http\Resources\MasterData\SupportDocument\SupportDocumentResource;
 use App\Http\Resources\Transaction\DraftPks\Beneficiary\BeneficiaryDocumentCollection;
 use App\Http\Resources\Transaction\DraftPks\IndexCollection;
 use App\Http\Resources\Transaction\Pks\DetailResource;
@@ -36,6 +39,8 @@ class PksController extends Controller
         private readonly PksService               $pksService,
         private readonly DraftPksIndexApplication $draftPksIndexApplication,
         private readonly PksLogService            $pksLogService,
+        private readonly BeneficiaryService       $beneficiaryService,
+        private readonly SupportDocumentService   $supportDocumentService
     ) {
     }
 
@@ -71,7 +76,8 @@ class PksController extends Controller
         $list_beneficiary_documents = $this->draftPksIndexApplication->fetchBeneficiaryDocumentsByProposalId(
             $request,
             $pks->proposal_id,
-            $pks->beneficiaryDocuments()->pluck('beneficiary_document_id')->toArray()
+            $pks->beneficiaryDocuments()->pluck('beneficiary_document_id')->toArray(),
+            true
         );
         $listLegalReviewAdditionalFiles = $this->draftPksIndexApplication->fetchLegalReviewAdditionalFiles($request, $pks->id);
 
@@ -103,7 +109,12 @@ class PksController extends Controller
             PksStatusEnum::PKS_FEEDBACK,
             PksStatusEnum::PKS_APPROVED,
         ]), 404);
-        $list_beneficiary_documents = $this->draftPksIndexApplication->fetchBeneficiaryDocumentsByProposalId($request, $pks->proposal_id);
+        $list_beneficiary_documents = $this->draftPksIndexApplication->fetchBeneficiaryDocumentsByProposalId(
+            $request,
+            $pks->proposal_id,
+            $pks->beneficiaryDocuments()->pluck('beneficiary_document_id')->toArray(),
+            true
+        );
 
         return Inertia::render('PKS/Edit', [
             'data' => new EditResource($pks),
@@ -234,5 +245,40 @@ class PksController extends Controller
         $this->pksService->uploadVerbal($id, $request->only('upload_file'));
 
         return ApplicationLayer::responseSuccess("/pks/{$id}", 'Upload Verbal PKS berhasil ditambahkan');
+    }
+
+    /**
+     * Render form add document
+     *
+     * @param integer $id
+     * @return Response
+     */
+    public function addDocument($beneficiary_id): Response
+    {
+        $beneficiary_id = (int) $beneficiary_id;
+        $this->beneficiaryService->findById($beneficiary_id);
+
+        return Inertia::render('MasterData/Beneficiaries/Documents/FormBeneficiaryDocument', [
+            'beneficiaryId' => $beneficiary_id
+        ]);
+    }
+
+    /**
+     * Render form edit document
+     *
+     * @param string $beneficiary_id
+     * @param string $document_id
+     * @return Response
+     */
+    public function editDocument($beneficiary_id, $document_id): Response
+    {
+        $beneficiary_id = (int) $beneficiary_id;
+        $this->beneficiaryService->findById($beneficiary_id);
+        $supportDocument = $this->supportDocumentService->findById((int) $document_id);
+
+        return Inertia::render('MasterData/Beneficiaries/Documents/Edit', [
+            'supportDocument' => new SupportDocumentResource($supportDocument),
+            'beneficiaryId' => $beneficiary_id
+        ]);
     }
 }

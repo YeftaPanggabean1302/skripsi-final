@@ -1,8 +1,7 @@
 import LogCollapse from "@/Components/Collapse/LogCollapse";
 import BorderedContainer from "@/Components/Container/BorderedContainer";
-import BoxContainer from "@/Components/Container/BoxContainer";
-import Container from "@/Components/Container/Container";
 import MainContent from "@/Components/Container/MainContent";
+import ActionBeneficiaryDocument from "@/Components/DataTable/ActionBeneficiaryDocument";
 import DetailHeader from "@/Components/Header/DetailHeader";
 import LogActivityList from "@/Components/List/LogActivity";
 import LoghistoryFile from "@/Components/List/LogHistoryFile";
@@ -18,25 +17,23 @@ import {
 } from "@/Modules/SPM";
 import { statusSPMColors } from "@/Modules/SPM/Data/Status";
 import { checkPermission, toCurrency } from "@/Utils/utils";
-import { ExclamationCircleFilled } from "@ant-design/icons";
+import { ExclamationCircleFilled, PlusOutlined } from "@ant-design/icons";
 import { Inertia } from "@inertiajs/inertia";
 import {
     Button,
-    Card,
     Col,
     Modal,
     Row,
     Space,
     Table,
     TableColumnsType,
-    Tag,
     Typography,
 } from "antd";
 import React from "react";
+import { Link } from "@inertiajs/inertia-react";
 
 const DetailPage = (props: TPropsSPMDetail) => {
     const { data, user, logs } = props;
-
     const permissions = props.user.info.role.permissions;
 
     const columns: TableColumnsType<TSPMProposalBeneficiaryDocument> =
@@ -67,6 +64,21 @@ const DetailPage = (props: TPropsSPMDetail) => {
                         >
                             {record.document_attachment?.upload_file}
                         </Typography.Link>
+                    ),
+                },
+                {
+                    title: "Aksi",
+                    dataIndex: "",
+                    key: "x",
+                    render: (value, record, i) => (
+                        <ActionBeneficiaryDocument
+                            record={record}
+                            key={i}
+                            beneficiaryId={data.beneficiary.beneficiary_id}
+                            module="spm_id"
+                            moduleId={data.spm_data.spm_id}
+                            moduleRoute={Route.SPM}
+                        />
                     ),
                 },
             ],
@@ -109,6 +121,12 @@ const DetailPage = (props: TPropsSPMDetail) => {
         data.status === SPMStatus.Approval &&
         currentPhasePermission;
 
+    const isShowEditDone =
+        checkPermission(
+            permissions,
+            Permission.editSpmpumSetelahSpmpumSelesai,
+        ) && data.status === SPMStatus.Done;
+
     const isShowEdit =
         checkPermission(permissions, Permission.editSpmpum) &&
         data.status === SPMStatus.Draft;
@@ -130,10 +148,11 @@ const DetailPage = (props: TPropsSPMDetail) => {
             <Main title="Detail Surat Perintah Membayar">
                 <MainContent
                     breadcrumbs={[
+                        { label: "Dashboard", href: Route.Dashboard },
                         { label: "Daftar SPM", href: Route.SPM },
                         {
                             label: "Detail SPM",
-                            href: `${Route.SPM}/${data.spm_data.spm_id}`,
+                            href: null,
                         },
                     ]}
                 >
@@ -185,6 +204,18 @@ const DetailPage = (props: TPropsSPMDetail) => {
                                         )}
 
                                         {isShowEdit && (
+                                            <Button
+                                                type="ghost"
+                                                onClick={() =>
+                                                    Inertia.visit(
+                                                        `${Route.UpdateSPM}/${data.spm_data?.spm_id}`,
+                                                    )
+                                                }
+                                            >
+                                                Edit
+                                            </Button>
+                                        )}
+                                        {isShowEditDone && (
                                             <Button
                                                 type="ghost"
                                                 onClick={() =>
@@ -551,6 +582,22 @@ const DetailPage = (props: TPropsSPMDetail) => {
                                         padding: "0",
                                     }}
                                     title="Daftar Dokumen Pendukung"
+                                    extra={
+                                        <Button
+                                            type="primary"
+                                            disabled={
+                                                !data?.beneficiary
+                                                    ?.beneficiary_id
+                                            }
+                                        >
+                                            <Link
+                                                href={`${Route.SPM}/beneficiaries/${data?.beneficiary?.beneficiary_id}/add-document?spm_id=${data.spm_data.spm_id}`}
+                                            >
+                                                <PlusOutlined className="data-table-menu__add-button__icon" />
+                                                Tambah Dokumen
+                                            </Link>
+                                        </Button>
+                                    }
                                 >
                                     <Table
                                         className="card-table"

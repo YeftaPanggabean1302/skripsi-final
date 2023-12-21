@@ -2,18 +2,21 @@
 
 namespace App\Domain\Proposal\Applications;
 
-use App\Domain\Approval\Enums\ApprovalState;
-use App\Domain\Proposal\Enums\ProposalPhaseType;
-use App\Domain\Proposal\Enums\ProposalStatus;
-use App\Domain\Proposal\Models\Proposal;
-use App\Http\Requests\DataTableRequest;
 use App\Shareds\Paginator;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use App\Http\Requests\DataTableRequest;
+use App\Domain\Proposal\Models\Proposal;
+use App\Domain\Approval\Enums\ApprovalState;
+use App\Domain\Proposal\Enums\ProposalStatus;
+use App\Domain\Proposal\Enums\ProposalPhaseType;
 
 class ProposalIndexApplication
 {
     const ALLOW_TO_SORT_AND_SEARCH = [
         'title',
         'proposal_number',
+        'proposals.status'
     ];
 
     public function __construct(private readonly Proposal $proposal)
@@ -46,6 +49,7 @@ class ProposalIndexApplication
                 'fsas.status as fsas_status',
                 'surveys.status as surveys_status',
                 'assessments.status as assessments_status',
+                DB::raw("FORMAT(proposals.created_at, 'yyyy') as year")
             ])
             ->leftJoin('stakeholders', 'proposals.stakeholder_id', '=', 'stakeholders.id')
             ->leftJoin('beneficiaries', 'proposals.beneficiary_id', '=', 'beneficiaries.id')
@@ -63,7 +67,16 @@ class ProposalIndexApplication
                     ->orWhere('locations.province', 'like', "%{$search}%");
             })
             ->when($request->phase, function ($query) use ($phase) {
-                return $query->where('phase', $phase);
+                if ($phase === Str::lower(ProposalPhaseType::REJECTED)) {
+                    return $query->where(
+                        fn ($query) => $query
+                            ->where('fsas.status', 'like',"%{$phase}%")
+                            ->orWhere('surveys.status', 'like',"%{$phase}%")
+                            ->orWhere('assessments.status', 'like',"%{$phase}%")
+                    );
+                } else {
+                    return $query->where('phase', $phase);
+                }
             })
             ->when($request->phase && $request->phase !== ProposalPhaseType::DONE && $request->status, function ($query) use ($request, $phase) {
                 if ($request->status === ApprovalState::REJECTED) {
@@ -76,7 +89,20 @@ class ProposalIndexApplication
                     return $query->where("{$phase}s.status", $request->status);
                 }
             })
-            ->orderBy($sort, $order);
+            ->when($sort === 'year',
+                fn ($query) => $query->orderBy('year', 'desc')->where('phase', ProposalStatus::DONE),
+            )->when($sort === 'status',
+                fn ($query) => $query->orderByRaw("
+                    CASE
+                        WHEN proposals.phase = '".ProposalPhaseType::DONE."' THEN 1
+                        WHEN proposals.phase = '".ProposalPhaseType::ASSESSMENT."' THEN 2
+                        WHEN proposals.phase = '".ProposalPhaseType::SURVEY."' THEN 3
+                        WHEN proposals.phase = '".ProposalPhaseType::FSA."' THEN 4
+                        WHEN proposals.phase = '".ProposalPhaseType::REJECTED."' THEN 5
+                    END ".$order."
+                "),
+                fn ($query) => $query->orderBy($sort, $order)
+            );
 
         return Paginator::paginate($queryData, $request->page, $request->per_page);
     }

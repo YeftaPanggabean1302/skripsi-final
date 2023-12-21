@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/naming-convention */
 import { Inertia } from "@inertiajs/inertia";
 import { TableColumnsType, Tag, Typography } from "antd";
 import {
@@ -84,13 +85,13 @@ const DistributionMemo = (props: TPropsMemo): JSX.Element => {
                 ),
             },
             {
-                title: "Tahap",
+                title: "Tahapan",
                 key: "batch",
                 dataIndex: "batch",
                 sorter: true,
                 render: (_, record) => (
                     <Typography.Text>
-                        {`${record.batch} - ${record.year}` || "-"}
+                        {`${record.batch ?? ""} - ${record.year ?? ""}`}
                     </Typography.Text>
                 ),
             },
@@ -176,12 +177,13 @@ const DistributionMemo = (props: TPropsMemo): JSX.Element => {
     );
 
     return (
-        <Main title="Memo Penyaluran">
+        <Main title="Daftar Memo Penyaluran">
             <MainContent
                 breadcrumbs={[
+                    { label: "Dashboard", href: Route.Dashboard },
                     {
                         label: "Daftar Memo penyaluran",
-                        href: Route.DistributionMemo,
+                        href: null,
                     },
                 ]}
             >

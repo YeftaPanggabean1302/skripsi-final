@@ -8,7 +8,7 @@ import ContainerForm from "@/Components/Form/Components/Container";
 
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
-import { pdfFileType, useLoading } from "@/Modules/Common";
+import { allFileType, useLoading } from "@/Modules/Common";
 import { useServerFormError } from "@/Utils/error";
 import UploadFileInput from "@/Components/Form/Inputs/UploadFileInput";
 import { createYupSync } from "@/Utils/utils";
@@ -57,6 +57,7 @@ const FPKKDocumentCompletion = (props: FPKKDocumentCompletionProps) => {
             <Main title="Formulir Persetujuan Kegiatan Kesekretariatan">
                 <MainContent
                     breadcrumbs={[
+                        { label: "Dashboard", href: Route.Dashboard },
                         { label: "Daftar FPKK", href: Route.FPKK },
                         {
                             label: "Detail FPKK",
@@ -102,7 +103,7 @@ const FPKKDocumentCompletion = (props: FPKKDocumentCompletionProps) => {
                                             module="fpkk"
                                             prefix="document-completion"
                                             error=""
-                                            accept={pdfFileType}
+                                            accept={allFileType}
                                         />
                                     </Form.Item>
                                 </Col>

@@ -43,7 +43,7 @@ class BodyTemplateSpmModule extends BaseGenerateBodyNotification
      */
     protected function requestName(): string
     {
-        return $this->event->data->createdBy->name;
+        return $this->event->data->createdBy?->name;
     }
 
     /**

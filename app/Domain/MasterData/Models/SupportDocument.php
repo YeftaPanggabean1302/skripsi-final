@@ -45,4 +45,14 @@ class SupportDocument extends Model
     {
         return $this->belongsTo(BeneficiaryDocument::class, 'support_document_id');
     }
+
+    /**
+     * Define a one-to-many relationship.
+     *
+     * @return  \Illuminate\Database\Eloquent\Relations\HasMany
+     */
+    public function beneficiaryDocuments(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(BeneficiaryDocument::class, 'support_document_id');
+    }
 }

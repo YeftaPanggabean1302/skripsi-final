@@ -18,6 +18,11 @@ class AddHeaderSecurityMiddleware
     public function handle(Request $request, Closure $next)
     {
         $response = $next($request);
+
+        if (config('app.env') === 'local') {
+            return $response;
+        }
+
         $response->header('Strict-Transport-Security', 'max-age=' . Carbon::now()->subYears(1)->diffInSeconds());
         $response->header('X-Permitted-Cross-Domain-Policies', 'none');
         $response->header('Referrer-Policy', 'no-referrer-when-downgrade');

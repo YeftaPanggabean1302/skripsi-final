@@ -3,47 +3,96 @@
 namespace App\Domain\Proposal\Applications;
 
 use App\Domain\Proposal\Models\Proposal;
-use App\Domain\Approval\Enums\ApprovalState;
 use App\Domain\Proposal\Models\DistributionMemo;
 use App\Domain\MasterData\Enums\TemplateFormNameType;
 use App\Domain\MasterData\Services\TemplateFormService;
 use App\Domain\Proposal\Models\ProposalDistributionMemo;
 use App\Domain\Proposal\Services\DistributionMemoService;
+use App\Http\Requests\Proposal\DistributionMemoCreateAutosaveRequest;
 use App\Http\Requests\Proposal\DistributionMemoCreateRequest;
 use App\Http\Requests\Proposal\DistributionMemoUpdateRequest;
-use App\Http\Requests\Proposal\DistributionMemoApprovalRequest;
-use App\Http\Requests\Proposal\DistributionMemoFinalUploadRequest;
+use Illuminate\Support\Facades\DB;
 
 class DistributionMemoCrudApplication
 {
     public function __construct(
         private readonly DistributionMemoService $distributionMemoService,
         private readonly TemplateFormService $templateFormService,
+        private readonly ProposalDistributionMemoCrudApplication $proposalMemoCrudApplication,
     )
     {
     }
 
     /**
-     * Create new data from attributes
+     * Create new data from attributes with condition skip approval
      *
-     * @return void
+     * @param DistributionMemoCreateRequest $request
+     * @return DistributionMemo
      */
-    public function create(DistributionMemoCreateRequest $request): void
+    public function create(DistributionMemoCreateRequest $request): DistributionMemo
     {
-        $this->distributionMemoService->createWithAttachment(
-            [
+        $attributes = $request->only('memo_number', 'batch', 'year', 'description', 'status');
+        $uploadFile = $request->only('upload_file');
+
+        return $this->distributionMemoService->createWithSkipApproval($attributes, $uploadFile);
+    }
+
+    public function createOrUpdateAutosave(DistributionMemoCreateAutosaveRequest $request): DistributionMemo
+    {
+        $id = $request->id;
+
+        // Jika id tidak kosong, maka update data
+        if(!empty($id)) {
+            DB::transaction(function() use($request, $id) {
+                $proposalArray = $request->proposalArray;
+
+                $this->distributionMemoService->updateWithAttachment(
+                    $this->find($id),
+                    [
+                        'memo_number' => $request->memo_number,
+                        'batch' => $request->batch,
+                        'year' => $request->year,
+                        'description' => $request->description,
+                        'status' => $request->status
+                    ],
+                    $request->only('upload_file'),
+                    true
+                );
+
+                if(isset($proposalArray) && count($proposalArray) > 0) {
+                    $this->proposalMemoCrudApplication->update($request->proposalArray, $id);
+                    $this->updateTotalAndCommitment($id);
+                }
+            });
+
+            return $this->find($id);
+        } 
+
+        // Jika id kosong, maka buat data baru
+        $latestMemo = DB::transaction(function () use ($request) {
+            $proposalArray = $request->proposalArray;
+
+            $createdMemo = $this->distributionMemoService->createWithSkipApproval([
                 'memo_number' => $request->memo_number,
                 'batch' => $request->batch,
                 'year' => $request->year,
                 'description' => $request->description,
                 'status' => $request->status
-            ],
-            ['upload_file' => $request->upload_file]
-        );
+            ], $request->only('upload_file'));
+
+            if(isset($proposalArray) && count($proposalArray) > 0) {
+                $this->proposalMemoCrudApplication->create($request->proposalArray, $createdMemo->id);
+                $this->updateTotalAndCommitment($createdMemo->id);
+            }
+
+            return $createdMemo;
+        });
+
+        return $latestMemo;
     }
 
     /**
-     * This function will always be called after the creation of a new Proposal 
+     * This function will always be called after the creation of a new Proposal
      * Distribution Memo data
      *
      * @return void
@@ -113,14 +162,14 @@ class DistributionMemoCrudApplication
     {
         $this->distributionMemoService->updateWithAttachment(
             $this->find($id),
-        [
-            'memo_number' => $request->memo_number,
-            'batch' => $request->batch,
-            'year' => $request->year,
-            'description' => $request->description,
-            'status' => $request->status
-        ],
-        ['upload_file' => $request->upload_file]
+            [
+                'memo_number' => $request->memo_number,
+                'batch' => $request->batch,
+                'year' => $request->year,
+                'description' => $request->description,
+                'status' => $request->status
+            ],
+            ['upload_file' => $request->upload_file]
         );
     }
 
@@ -140,63 +189,5 @@ class DistributionMemoCrudApplication
             ]);
         }
         $this->distributionMemoService->delete($id);
-    }
-
-    /**
-     * Fungsi ini untuk membuat data approval baru
-     *
-     * @param int $proposal_id
-     * @return void
-     */
-    public function createNewApproval(int $id): void
-    {
-        $distributionMemo = $this->distributionMemoService->findById($id);
-        $distributionMemo->approvals()->create([
-            'state' => ApprovalState::PENDING,
-            'created_by' => $distributionMemo->created_by,
-        ]);
-    }
-
-    /**
-     * Fungsi ini untuk menjalankan perintah bahwa data ini di setujui
-     *
-     * @param int $id
-     * @return void
-     * @throws \Throwable
-     */
-    public function approved(int $id): void
-    {
-        $this->distributionMemoService->approved($id);
-    }
-
-    /**
-     * Fungsi ini untuk menjalankan perintah bahwa data ini perlu revisi
-     *
-     * @param int $id
-     * @return void
-     * @throws \Throwable
-     */
-    public function feedback(int $id, DistributionMemoApprovalRequest $request): void
-    {
-        $this->distributionMemoService->feedback($id, 
-        [
-            'notes' => $request->notes,
-        ]);
-    }
-
-    /**
-     * Fungsi ini untuk upload dokumen final memo penyaluran yang dipilih
-     *
-     * @param DistributionMemoFinalUploadRequest $request
-     * @param int $id
-     * @return void
-     * @throws \Throwable
-     */
-    public function finalUpload(DistributionMemoFinalUploadRequest $request, $id): void
-    {
-        $this->distributionMemoService->finalUpload($id, 
-        [
-            'upload_file' => $request->upload_file,
-        ]);
     }
 }

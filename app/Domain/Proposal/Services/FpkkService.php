@@ -52,41 +52,42 @@ class FpkkService extends BaseService
      * @return void
      * @throws \Throwable
      */
-    public function createWithAttachment(array $attributes, array $attrAttchment, string $status): void
+    public function createWithAttachment(array $attributes, array $attrAttchment, string $status): Fpkk
     {
-        DB::transaction(function () use ($attributes, $attrAttchment, $status) {
+        $fpkk = DB::transaction(function () use ($attributes, $attrAttchment, $status) {
             $proposal = Proposal::where('id', $attributes['proposal_id'])->first();
             if ($status == ProposalStatus::PROCESS) {
-                if ($proposal->type == ProposalType::TJSL) {
-                    updateProposalSelectability(
-                        ['is_assigned_to_fpkk' => true],
-                        ProposalDistributionMemo::class,
-                        $proposal->id,
-                    );
-                } else {
-                    updateProposalSelectability(
-                        ['is_proposal_selectable' => false],
-                        Assessment::class,
-                        $proposal->id,
-                    );
-                }
+                $this->conditionalUpdateToAssignedProposal(
+                    $proposal->type == ProposalType::TJSL, $proposal->id,
+                    ['is_assigned_to_fpkk' => true],
+                    ['is_proposal_selectable' => false],
+                );
             }
 
             $this->fpkk->fill($attributes)->saveOrFail();
-            $this->fpkk->attachments()->create($attrAttchment);
-            $this->fpkk->phases()->create([
-                'role_id' => Role::where('name', RoleList::TJSL_STAFF)->value('id'),
-                'status' => PhaseStatus::PENDING,
-            ]);
-            $this->fpkk->approvals()->create([
-                'state' => ApprovalState::PENDING,
-                'created_by' => Auth::id(),
-            ]);
-
-            if ($status == ProposalStatus::PROCESS) {
-                $this->createFpkkPhases(Fpkk::latest()->value('id'));
+            if(!empty($attrAttchment['upload_file'])) {
+                $this->fpkk->attachments()->create($attrAttchment);
             }
+
+            if ($status !== ProposalStatus::DRAFT) {
+                $this->fpkk->phases()->create([
+                    'role_id' => Role::where('name', RoleList::TJSL_STAFF)->value('id'),
+                    'status' => PhaseStatus::PENDING,
+                ]);
+                $this->fpkk->approvals()->create([
+                    'state' => ApprovalState::PENDING,
+                    'created_by' => Auth::id(),
+                ]);
+
+                if ($status == ProposalStatus::PROCESS) {
+                    $this->createFpkkPhases(Fpkk::latest()->value('id'));
+                }
+            }
+
+            return $this->findById($this->fpkk->id);
         });
+
+        return $fpkk;
     }
 
     /**
@@ -98,44 +99,49 @@ class FpkkService extends BaseService
      * @return void
      * @throws \Throwable
      */
-    public function updateWithAttachment(Fpkk $fpkk, array $attributes, array $attrAttchment, string $status): void
+    public function updateWithAttachment(Fpkk $fpkk, array $attributes, array $attrAttchment, string $status, bool $isAutosave = false): void
     {
-        DB::transaction(function () use ($fpkk, $attributes, $attrAttchment, $status) {
+        requestLogTransaction('fpkk-update', $attributes, $fpkk->toArray());
+
+        DB::transaction(function () use ($fpkk, $attributes, $attrAttchment, $status, $isAutosave) {
+            activity()->disableLogging();
+
             $oldFpkk = $fpkk->replicate();
-            $fpkk->fill($attributes)->updateOrFail();
+            if ($fpkk->status == ProposalStatus::DONE) {
+                $fpkk->update(collect($attributes)->except('proposal_id', 'status', 'allocated_budget')->toArray());
+            } else {
+                $fpkk->update($attributes);
+            }
 
-            if ($oldFpkk->proposal_id != $attributes['proposal_id'] && $status == ProposalStatus::PROCESS) {
-                if ($oldFpkk->proposal->type == ProposalType::TJSL) {
-                    updateProposalSelectability(
-                        ['is_assigned_to_fpkk' => false],
-                        ProposalDistributionMemo::class,
-                        $oldFpkk->proposal_id,
-                    );
+            if ($status == ProposalStatus::PROCESS) {
+                if ($oldFpkk->proposal_id != $attributes['proposal_id']) {
+                    if ($oldFpkk->proposal) {
+                        $this->conditionalUpdateToAssignedProposal(
+                            $oldFpkk->proposal->type == ProposalType::TJSL, $oldFpkk->proposal_id,
+                            ['is_assigned_to_fpkk' => false],
+                            ['is_proposal_selectable' => true],
+                        );
+                    }
+
+                    if ($proposal = Proposal::find($attributes['proposal_id'])) {
+                        $this->conditionalUpdateToAssignedProposal(
+                            $proposal->type == ProposalType::TJSL, $proposal->id,
+                            ['is_assigned_to_fpkk' => true],
+                            ['is_proposal_selectable' => false],
+                        );
+                    }
                 } else {
-                    updateProposalSelectability(
-                        ['is_proposal_selectable' => true],
-                        Assessment::class,
-                        $oldFpkk->proposal_id,
-                    );
-                }
-
-                $proposal = Proposal::where('id', $attributes['proposal_id'])->first();
-                if ($proposal->type == ProposalType::TJSL) {
-                    updateProposalSelectability(
+                    $this->conditionalUpdateToAssignedProposal(
+                        $fpkk->proposal->type == ProposalType::TJSL, $fpkk->proposal_id,
                         ['is_assigned_to_fpkk' => true],
-                        ProposalDistributionMemo::class,
-                        $proposal->id,
-                    );
-                } else {
-                    updateProposalSelectability(
                         ['is_proposal_selectable' => false],
-                        Assessment::class,
-                        $proposal->id,
                     );
                 }
             }
 
-            $fpkk->attachments()->create($attrAttchment);
+            if(!empty($attrAttchment['upload_file'])) {
+                $fpkk->attachments()->create($attrAttchment);
+            }
 
             if ($status == ProposalStatus::PROCESS) {
                 if ($oldFpkk->status == ProposalStatus::DRAFT) {
@@ -152,7 +158,38 @@ class FpkkService extends BaseService
                     $this->resolveFeedback($fpkk->id);
                 }
             }
+
+            if(!$isAutosave) {
+                activity()->enableLogging();
+                activityLogCustom(true, $fpkk, 'Mengubah data FPKK', 'updated');
+            }
         });
+    }
+
+    /**
+     * conditional update proposal selectability or assignment
+     *
+     * @param bool $condition
+     * @param integer $proposalId
+     * @param array $valuesTrue
+     * @param array $valuesFalse
+     * @return void
+     */
+    public function conditionalUpdateToAssignedProposal(bool $condition, int $proposalId, array $valuesTrue, array $valuesFalse): void
+    {
+        if ($condition) {
+            updateProposalSelectability(
+                $valuesTrue,
+                ProposalDistributionMemo::class,
+                $proposalId
+            );
+        } else {
+            updateProposalSelectability(
+                $valuesFalse,
+                Assessment::class,
+                $proposalId
+            );
+        }
     }
 
     /**

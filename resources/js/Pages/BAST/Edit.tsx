@@ -1,6 +1,5 @@
 import MainContent from "@/Components/Container/MainContent";
 import ZenContainer from "@/Components/Container/ZenContainer";
-import Container from "@/Components/Form/Components/Container";
 import UploadTemplateInput from "@/Components/Form/Inputs/UploadTemplateInput";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
@@ -10,7 +9,7 @@ import {
     TFormBast,
     TProposalBast,
 } from "@/Modules/BAST";
-import { docFileType, useLoading } from "@/Modules/Common";
+import { allFileType, docFileType, useLoading } from "@/Modules/Common";
 import { setServerError, useServerError } from "@/Utils/error";
 import { createYupSync } from "@/Utils/utils";
 import { Inertia } from "@inertiajs/inertia";
@@ -30,7 +29,7 @@ const schema: yup.SchemaOf<TFormBast> = yup.object().shape({
 
 const yupSync = createYupSync(schema);
 
-type EditBastProps = {
+type TEditBastProps = {
     data: {
         data: TDataBAST;
     };
@@ -39,7 +38,7 @@ type EditBastProps = {
     id: string;
 };
 
-const Edit = (props: EditBastProps) => {
+const Edit = (props: TEditBastProps) => {
     const {
         data: { data: bast },
     } = props;
@@ -51,7 +50,7 @@ const Edit = (props: EditBastProps) => {
     const onSubmit = (data) => {
         setIsLoading(true);
         data.attachment = data.upload_file;
-        data.status = EBastStatus.Process;
+        data.status = EBastStatus.Done;
 
         Inertia.put(`${EndpointRoute.UpdateBAST}/${props.id}`, data, {
             onFinish: () => {
@@ -118,6 +117,10 @@ const Edit = (props: EditBastProps) => {
                     breadcrumbs={[
                         { label: "Dashboard", href: Route.Dashboard },
                         { label: "Daftar BAST", href: Route.BAST },
+                        {
+                            label: "Detail BAST",
+                            href: `${Route.BAST}/${props.id}`,
+                        },
                         {
                             label: isDraft ? "Edit BAST" : "Revisi BAST",
                             href: null,
@@ -190,19 +193,23 @@ const Edit = (props: EditBastProps) => {
                                     placeholder="Tambah File"
                                     module="bast"
                                     prefix="attachment"
-                                    accept={docFileType}
+                                    accept={allFileType}
                                     templateUrl={props.download_bast_template}
-                                    defaultFileList={[
-                                        {
-                                            uid: bast?.id.toString(),
-                                            name: bast?.attachment?.upload_file,
-                                            fileName:
-                                                bast?.attachment?.upload_file,
-                                            status: "done",
-                                            url: bast?.attachment
-                                                ?.upload_file_url,
-                                        },
-                                    ]}
+                                    {...(bast.attachment.upload_file && {
+                                        defaultFileList: [
+                                            {
+                                                uid: bast?.id.toString(),
+                                                name: bast?.attachment
+                                                    ?.upload_file,
+                                                fileName:
+                                                    bast?.attachment
+                                                        ?.upload_file,
+                                                status: "done",
+                                                url: bast?.attachment
+                                                    ?.upload_file_url,
+                                            },
+                                        ],
+                                    })}
                                 />
                             </Form.Item>
 

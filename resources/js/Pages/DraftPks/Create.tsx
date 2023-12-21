@@ -13,30 +13,28 @@ import {
 import React, { useEffect, useState } from "react";
 import { Inertia } from "@inertiajs/inertia";
 import * as yup from "yup";
-
 import { Main } from "@/Layouts/Main";
-
 import { EndpointRoute, Route } from "@/Enums/Route";
-import { docFileType, IPaginateResponse, useLoading } from "@/Modules/Common";
+import {
+    allFileType,
+    docFileType,
+    IPaginateResponse,
+    useLoading,
+} from "@/Modules/Common";
 import { setServerError, useServerError } from "@/Utils/error";
 import Axios from "axios";
 import { createYupSync } from "@/Utils/utils";
-import {
-    DraftPKSProposal,
-    TCreateDraftPKS,
-    TDraftPKSDocument,
-} from "@/Modules/DraftPKS";
-import { Link } from "@inertiajs/inertia-react";
-import { PlusOutlined } from "@ant-design/icons";
+import { TCreateDraftPKS, TDraftPKSDocument } from "@/Modules/DraftPKS";
 import SelectTable from "@/Components/Form/Inputs/SelectTable";
 import UploadTemplateInput from "@/Components/Form/Inputs/UploadTemplateInput";
 import { useDidUpdateEffect } from "@/Utils/hooks";
 import MainContent from "@/Components/Container/MainContent";
 import GhostContainer from "@/Components/Container/GhostContainer";
 import BorderedContainer from "@/Components/Container/BorderedContainer";
+import { debounce } from "@/Utils/debounce";
 
-interface ICreateDraftPKS {
-    list_beneficiary_documents: IPaginateResponse<DraftPKSProposal>;
+interface ICreateDraftPKSPage {
+    list_beneficiary_documents: IPaginateResponse<TDraftPKSDocument>;
     beneficiary_company_name?: string;
     beneficiary_id?: string;
     download_template_pks?: string;
@@ -44,15 +42,15 @@ interface ICreateDraftPKS {
 
 const schema: yup.SchemaOf<TCreateDraftPKS> = yup.object().shape({
     pks_number: yup.string(),
-    description: yup.string().required("Field Tentang wajib diisi"),
-    proposal_id: yup.number().required("Field Proposal wajib diisi"),
-    upload_file: yup.string().required("Field Lampiran wajib diisi"),
+    description: yup.string(),
+    proposal_id: yup.number(),
+    upload_file: yup.string(),
     support_document_ids: yup.array(),
 });
 
 const yupSync = createYupSync(schema);
 
-const CreateDraftPKS = (props: ICreateDraftPKS): JSX.Element => {
+const CreateDraftPKS = (props: ICreateDraftPKSPage): JSX.Element => {
     const { isLoading, setIsLoading } = useLoading();
 
     const queryParams = new URLSearchParams(window.location.search);
@@ -155,6 +153,20 @@ const CreateDraftPKS = (props: ICreateDraftPKS): JSX.Element => {
         );
     };
 
+    const autoSaveDraft = async () => {
+        setIsLoading(true);
+        const pks = form.getFieldsValue();
+        await Axios.post(`${EndpointRoute.AutoSaveDraftPKS}`, {
+            id: 0,
+            ...pks,
+            is_draft: true,
+        }).then((res) => {
+            Inertia.replace(
+                `${Route.CreateDraftPKSAutosave}/${res.data.data.id}`,
+            );
+        });
+    };
+
     const handleSearchProposal = (keyword?: string) => {
         Axios.post(`${EndpointRoute.SelectOptionsProposalsFpkkApproved}`, {
             keyword: keyword,
@@ -169,14 +181,21 @@ const CreateDraftPKS = (props: ICreateDraftPKS): JSX.Element => {
             ...filters,
             proposal_id: id,
         });
+
+        autoSaveDraft();
     };
 
     useEffect(() => {
         handleSearchProposal();
     }, []);
 
+    const handleDescriptionBlur = async () => {
+        await form.validateFields(["description"]);
+        autoSaveDraft();
+    };
+
     return (
-        <Main title="Draft Perjanjian Kerjasama">
+        <Main title="Draft Perjanjian Kerja Sama (PKS)">
             <MainContent
                 breadcrumbs={[
                     {
@@ -184,7 +203,7 @@ const CreateDraftPKS = (props: ICreateDraftPKS): JSX.Element => {
                         href: null,
                     },
                     {
-                        label: "Daftar Draft Perjanjian Kerjasama (PKS)",
+                        label: "Daftar Draft Perjanjian Kerja Sama (PKS)",
                         href: Route.DraftPKS,
                     },
                     {
@@ -197,6 +216,7 @@ const CreateDraftPKS = (props: ICreateDraftPKS): JSX.Element => {
                     colon={false}
                     form={form}
                     style={{ marginTop: "-16px" }}
+                    disabled={isLoading}
                     onFinish={handleSubmit}
                     layout="vertical"
                     initialValues={{
@@ -207,7 +227,7 @@ const CreateDraftPKS = (props: ICreateDraftPKS): JSX.Element => {
                     }}
                 >
                     <GhostContainer
-                        title="Tambah Draft Perjanjian Kerjasama (PKS)"
+                        title="Tambah Draft Perjanjian Kerja Sama (PKS)"
                         extra={
                             <Space direction="horizontal">
                                 <Button
@@ -237,6 +257,7 @@ const CreateDraftPKS = (props: ICreateDraftPKS): JSX.Element => {
                             <BorderedContainer
                                 type="inner"
                                 title="Detail Draft PKS"
+                                headStyle={{ display: "none" }}
                             >
                                 <Row gutter={30}>
                                     <Col span={24} md={{ span: 12 }}>
@@ -245,11 +266,14 @@ const CreateDraftPKS = (props: ICreateDraftPKS): JSX.Element => {
                                             label="Nomor"
                                             rules={[yupSync("pks_number")]}
                                         >
-                                            <Input placeholder="436/PKS/WR III/UI/2021" />
+                                            <Input
+                                                placeholder="436/PKS/WR III/UI/2021"
+                                                onBlur={handleDescriptionBlur}
+                                            />
                                         </Form.Item>
                                         <Form.Item
                                             name="proposal_id"
-                                            label="Nomor/Judul Proposal"
+                                            label="Nomor - Judul Proposal"
                                             rules={[yupSync("proposal_id")]}
                                         >
                                             <Select
@@ -277,7 +301,9 @@ const CreateDraftPKS = (props: ICreateDraftPKS): JSX.Element => {
                                             label="Tentang"
                                             rules={[yupSync("description")]}
                                         >
-                                            <Input.TextArea />
+                                            <Input.TextArea
+                                                onBlur={handleDescriptionBlur}
+                                            />
                                         </Form.Item>
                                         <Form.Item
                                             name="upload_file"
@@ -285,7 +311,7 @@ const CreateDraftPKS = (props: ICreateDraftPKS): JSX.Element => {
                                             rules={[yupSync("upload_file")]}
                                         >
                                             <UploadTemplateInput
-                                                accept={docFileType}
+                                                accept={allFileType}
                                                 module="draft-pks"
                                                 prefix="attachment"
                                                 error=""
@@ -294,6 +320,9 @@ const CreateDraftPKS = (props: ICreateDraftPKS): JSX.Element => {
                                                 templateUrl={
                                                     props.download_template_pks
                                                 }
+                                                onChange={() => {
+                                                    autoSaveDraft();
+                                                }}
                                             />
                                         </Form.Item>
                                     </Col>
@@ -304,19 +333,6 @@ const CreateDraftPKS = (props: ICreateDraftPKS): JSX.Element => {
                                 type="inner"
                                 bodyStyle={{ padding: 0 }}
                                 title="Daftar Dokumen Pendukung"
-                                extra={
-                                    <Button
-                                        type="primary"
-                                        disabled={!props.beneficiary_id}
-                                    >
-                                        <Link
-                                            href={`${Route.Beneficiary}/${props.beneficiary_id}/add_document`}
-                                        >
-                                            <PlusOutlined className="data-table-menu__add-button__icon" />
-                                            Tambah Dokumen
-                                        </Link>
-                                    </Button>
-                                }
                             >
                                 <Form.Item
                                     name="support_document_ids"
@@ -328,9 +344,7 @@ const CreateDraftPKS = (props: ICreateDraftPKS): JSX.Element => {
                                         dataSource={props.list_beneficiary_documents.items.map(
                                             (doc) => ({
                                                 key: doc.beneficiary_documents_id,
-                                                name: doc.support_documents_name,
-                                                attachment:
-                                                    doc.attachment?.upload_file,
+                                                ...doc,
                                             }),
                                         )}
                                         onTableChange={handleTableChange}

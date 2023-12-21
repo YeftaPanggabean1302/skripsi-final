@@ -117,6 +117,12 @@ return [
             'path' => storage_path('logs/reminder/reminder-' . date('Y-m-d') . '.log'),
             'level' => 'info',
         ],
+
+        'transaction' => [
+            'driver' => 'single',
+            'path' => storage_path('logs/transactions/transaction-' . date('Y-m-d') . '.log'),
+            'level' => 'info',
+        ],
     ],
 
 ];

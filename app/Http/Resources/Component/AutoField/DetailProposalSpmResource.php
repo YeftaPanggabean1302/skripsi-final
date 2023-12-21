@@ -33,6 +33,7 @@ class DetailProposalSpmResource extends JsonResource
             'proposal_name' => $this->proposal_number . ' - ' . $this->title,
             'payment_amount' => $attachmentData['fpkk_allocated_budget'],
             'beneficiary' => [
+                'id' => $this->beneficiary?->id ?? null,
                 'company_name' => $this->beneficiary?->company_name ?? '-',
                 'bank_ref_name' => $this->beneficiary?->bank_ref_name ?? '-',
                 'bank_name' => $this->beneficiary?->bank_name ?? '-',
@@ -45,7 +46,7 @@ class DetailProposalSpmResource extends JsonResource
             'fpkk_attachment' => $this->whenLoaded('fpkk', $attachmentData['fpkk_attachment']),
             'bast_attachment' => $this->whenLoaded('bast', $attachmentData['bast_attachment']),
             'distribution_memo_attachment' => !empty($attachmentData['distribution_memo_attachment']) ? $this->whenLoaded('proposalMemo', $attachmentData['distribution_memo_attachment']) : null,
-            'listBeneficiaryDocuments' => $this->whenLoaded('beneficiary', $this->beneficiaryDocumentResource()),
+            'listBeneficiaryDocuments' => [],
         ];
     }
 
@@ -106,7 +107,7 @@ class DetailProposalSpmResource extends JsonResource
         $proposalHasPksCounter = 0;
         if ($duplicateSpmProposalsCount > 0) {
             foreach ($duplicateSpmProposals as $item => $value) {
-                if ((int)$value > FpkkBudgetThreshold::ONE_HUNDRED_MILLION) {
+                if ((int)$value >= FpkkBudgetThreshold::ONE_HUNDRED_MILLION) {
                     $proposalHasPksCounter++;
                 }
             }
@@ -128,12 +129,12 @@ class DetailProposalSpmResource extends JsonResource
                         ->first()
                         ->upload_file
                 ) : null,
-                'pks_attachment' => attachmentResource(
+                'pks_attachment' => $correctPksData ? attachmentResource(
                     $correctPksData
-                        ->attachmentSheets()
+                        ->attachmentFinals()
                         ->first()
                         ->upload_file
-                ),
+                ) : null,
                 'fpkk_allocated_budget' => isset($fpkkData[$duplicateSpmProposalsCount]) ? $fpkkData[$duplicateSpmProposalsCount]->allocated_budget : 0,
                 'distribution_memo_attachment' => isset($distributionMemo[$duplicateSpmProposalsCount]) ? attachmentResource(
                     $distributionMemo[$duplicateSpmProposalsCount]->attachments->first()->upload_file

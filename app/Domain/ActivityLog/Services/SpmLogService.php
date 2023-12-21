@@ -72,6 +72,10 @@ class SpmLogService
 
             $properties = $item->properties->toArray();
 
+            if (!array_key_exists('attributes', $properties)) {
+                continue;
+            }
+
             $user = $item->causer_type::find($item->causer_id);
 
             if (array_key_exists('status', $properties['attributes'])) {

@@ -24,7 +24,7 @@ class PaidProposalByStakeholderChartService
 
         $stakeholderNames = Stakeholder::where('is_active', 1)
             ->whereBetween('created_at', [$startDate, $endDate])
-            ->pluck('is_active', 'proposer')
+            ->pluck('is_active', 'institution')
             ->toArray();
 
         $spmDoneProposalIds = Spm::where('status', ProposalStatus::DONE)
@@ -42,11 +42,11 @@ class PaidProposalByStakeholderChartService
 
         foreach ($spmDoneProposalIds as $item) {
             if ($proposal = Proposal::with('stakeholder')->has('stakeholder')->find($item)) {
-                if (!array_key_exists($proposal->stakeholder->proposer, $data)) {
-                    $data[$proposal->stakeholder->proposer] = 0;
+                if (!array_key_exists($proposal->stakeholder->institution, $data)) {
+                    $data[$proposal->stakeholder->institution] = 0;
                 }
 
-                $data[$proposal->stakeholder->proposer] += 1;
+                $data[$proposal->stakeholder->institution] += 1;
             }
         }
 

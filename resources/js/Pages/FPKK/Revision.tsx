@@ -2,12 +2,10 @@ import { Inertia } from "@inertiajs/inertia";
 import { Button, Col, DatePicker, Form, Input, Row, Select, Space } from "antd";
 import React from "react";
 import * as yup from "yup";
-
-import ContainerForm from "@/Components/Form/Components/Container";
 import FileInfo from "@/Components/Text/FileInfo";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
-import { useLoading } from "@/Modules/Common";
+import { allFileType, useLoading } from "@/Modules/Common";
 import { setServerError, useServerError } from "@/Utils/error";
 import { TDataFPKK, TFormFPKK } from "@/Modules/FPKK";
 import { createYupSync } from "@/Utils/utils";
@@ -108,6 +106,7 @@ const RevisionPage = (props: IPropsEditFPKK) => {
             <Main title="Revisi Formulir Persetujuan Kegiatan Kesekretariatan">
                 <MainContent
                     breadcrumbs={[
+                        { label: "Dashboard", href: Route.Dashboard },
                         { label: "Daftar FPKK", href: Route.FPKK },
                         {
                             label: "Detail FPKK",
@@ -259,7 +258,7 @@ const RevisionPage = (props: IPropsEditFPKK) => {
                                     placeholder="Tambah File"
                                     module="fpkk"
                                     prefix="attachment"
-                                    accept=".docx,.doc"
+                                    accept={allFileType}
                                     defaultFileList={[
                                         {
                                             name: data.data.attachment

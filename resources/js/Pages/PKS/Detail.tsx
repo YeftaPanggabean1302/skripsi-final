@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/naming-convention */
 import PKSCard from "@/Components/Detail/PKS/PKSCard";
 import PKSHeader from "@/Components/Detail/PKS/PKSHeader";
 import { Route } from "@/Enums/Route";
@@ -31,6 +32,7 @@ import LoghistoryFile from "@/Components/List/LogHistoryFile";
 import LogReminderList from "@/Components/List/LogReminder";
 import BorderedContainer from "@/Components/Container/BorderedContainer";
 import { TLegalReviewAttachment } from "@/Modules/LegalReview";
+import ActionBeneficiaryDocument from "@/Components/DataTable/ActionBeneficiaryDocument";
 
 interface IPaginateFilesResponse {
     meta: IPaginationMeta;
@@ -93,6 +95,21 @@ const DetailPage = (props: TPropsPKS): JSX.Element => {
                     </Typography.Link>
                 ),
             },
+            {
+                title: "Aksi",
+                dataIndex: "",
+                key: "x",
+                render: (_, record, i) => (
+                    <ActionBeneficiaryDocument
+                        record={record}
+                        key={i}
+                        beneficiaryId={props.data.beneficiary_id}
+                        module="pks_id"
+                        moduleId={props.data.id}
+                        moduleRoute={Route.PKS}
+                    />
+                ),
+            },
         ],
         [],
     );
@@ -134,7 +151,7 @@ const DetailPage = (props: TPropsPKS): JSX.Element => {
         );
 
     return (
-        <Main title="Perjanjian Kerjasama">
+        <Main title="Perjanjian Kerja Sama (PKS)">
             <MainContent
                 breadcrumbs={[
                     {
@@ -142,7 +159,7 @@ const DetailPage = (props: TPropsPKS): JSX.Element => {
                         href: Route.Dashboard,
                     },
                     {
-                        label: "Daftar PKS",
+                        label: "Daftar Perjanjian Kerja Sama (PKS)",
                         href: Route.PKS,
                     },
                     {
@@ -189,7 +206,7 @@ const DetailPage = (props: TPropsPKS): JSX.Element => {
                                         disabled={!data.beneficiary_id}
                                     >
                                         <Link
-                                            href={`${Route.Beneficiary}/${data.beneficiary_id}/add_document`}
+                                            href={`${Route.PKS}/beneficiaries/${data.beneficiary_id}/add-document?pks_id=${data.id}`}
                                         >
                                             <PlusOutlined className="data-table-menu__add-button__icon" />
                                             Tambah Dokumen
@@ -212,6 +229,7 @@ const DetailPage = (props: TPropsPKS): JSX.Element => {
                                 bodyStyle={{
                                     padding: "0",
                                 }}
+                                style={{ display: "none" }}
                                 title="Daftar Dokumen Pendukung - Legal Review"
                             >
                                 <Table

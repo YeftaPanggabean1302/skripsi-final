@@ -61,8 +61,13 @@ class LegalReviewSubmissionService extends BaseService
                 activityLogCustom($instance->status === LegalReviewSubmissionStatus::DRAFT, $instance, 'Data pengajuan telah dibuat dengan status draft');
                 activityLogCustom($instance->status === LegalReviewSubmissionStatus::APPROVAL_LEGAL_REVIEW_REQUEST, $instance, 'Data pengajuan telah dibuat dengan status pengajuan persetujuan');
 
-                $instance->legalReviewSubmissionPksUser()->sync($attrPivotIds);
-                $instance->attachmentSheets()->create($attrAttachment);
+                if(!empty($attrPivotIds)) {
+                    $instance->legalReviewSubmissionPksUser()->sync($attrPivotIds);
+                }
+
+                if (!empty($attrAttachment['upload_file'])) {
+                    $instance->attachmentSheets()->create($attrAttachment);
+                }
 
                 if ($instance->status === LegalReviewSubmissionStatus::APPROVAL_LEGAL_REVIEW_REQUEST) {
                     $this->updateOrCreateApproval($instance);
@@ -86,20 +91,33 @@ class LegalReviewSubmissionService extends BaseService
      * @return void
      * @throws \Throwable
      */
-    public function updateWithAttachment(int $id, array $attrLegalReviewSubmission, array $attrPivotIds, array $attrAttachment): void
+    public function updateWithAttachment(int $id, array $attrLegalReviewSubmission, array $attrPivotIds, array $attrAttachment, bool $isAutosave = false): void
     {
-        DB::transaction(function () use ($id, $attrLegalReviewSubmission, $attrPivotIds, $attrAttachment) {
-            return tap($this->legalReviewSubmission->findOrFail($id), function ($instance) use ($attrLegalReviewSubmission, $attrPivotIds, $attrAttachment) {
+        DB::transaction(function () use ($id, $attrLegalReviewSubmission, $attrPivotIds, $attrAttachment, $isAutosave) {
+            return tap($this->legalReviewSubmission->findOrFail($id), function ($instance) use ($attrLegalReviewSubmission, $attrPivotIds, $attrAttachment, $isAutosave) {
+                requestLogTransaction('legal-review-submission-update', $attrLegalReviewSubmission, $instance->toArray());
+
                 activity()->disableLogging();
+
+                if($instance->status === LegalReviewSubmissionStatus::CREATED_LEGAL_REVIEW) {
+                    $attrLegalReviewSubmission['status'] = LegalReviewSubmissionStatus::CREATED_LEGAL_REVIEW;
+                }
+
                 $instance->update($attrLegalReviewSubmission);
 
-                activity()->enableLogging();
-                activityLogCustom($instance->status === LegalReviewSubmissionStatus::DRAFT, $instance, 'Data pengajuan legal review telah diperbaharui dengan status draft', 'updated');
-                activityLogCustom($instance->status === LegalReviewSubmissionStatus::APPROVAL_LEGAL_REVIEW_REQUEST, $instance, 'Data pengajuan legal review telah diperbaharui dengan status pengajuan persetujuan', 'updated');
+                if($instance->status !== LegalReviewSubmissionStatus::CREATED_LEGAL_REVIEW && !$isAutosave) {
+                    activity()->enableLogging();
+                    activityLogCustom($instance->status === LegalReviewSubmissionStatus::DRAFT, $instance, 'Data pengajuan legal review telah diperbaharui dengan status draft', 'updated');
+                    activityLogCustom($instance->status === LegalReviewSubmissionStatus::APPROVAL_LEGAL_REVIEW_REQUEST, $instance, 'Data pengajuan legal review telah diperbaharui dengan status pengajuan persetujuan', 'updated');
+                }
 
                 $instance->legalReviewSubmissionPksUser()->sync($attrPivotIds);
                 if (!empty($attrAttachment['upload_file'])) {
-                    $instance->attachmentSheets()->create($attrAttachment);
+                    if($instance->status === LegalReviewSubmissionStatus::CREATED_LEGAL_REVIEW) {
+                        $instance->attachmentFinals()->create($attrAttachment);
+                    } else {
+                        $instance->attachmentSheets()->create($attrAttachment);
+                    }
                 }
 
                 if ($instance->status === LegalReviewSubmissionStatus::APPROVAL_LEGAL_REVIEW_REQUEST) {
@@ -108,8 +126,15 @@ class LegalReviewSubmissionService extends BaseService
                         $this->createPhases($instance);
                     }
 
-                    if ($phase = $instance->phases()->notApproved()->first()) {
-                        event(new ApprovalEvent($instance, $phase->role->name, TriggerModuleName::APPROVAL));
+                    if ($instance->status === LegalReviewSubmissionStatus::APPROVAL_LEGAL_REVIEW_REQUEST) {
+                        $this->updateOrCreateApproval($instance);
+                        if ($instance->phases()->count() < 1) {
+                            $this->createPhases($instance);
+                        }
+
+                        if ($phase = $instance->phases()->notApproved()->first()) {
+                            event(new ApprovalEvent($instance, $phase->role->name, TriggerModuleName::APPROVAL));
+                        }
                     }
                 }
             });

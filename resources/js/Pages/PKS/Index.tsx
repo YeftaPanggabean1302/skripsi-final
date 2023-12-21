@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/naming-convention */
 import MainContent from "@/Components/Container/MainContent";
 import DataTable from "@/Components/DataTable/DataTable";
 import { Route } from "@/Enums/Route";
@@ -81,12 +82,15 @@ const PKS = (props: TPropsPKS): JSX.Element => {
     };
 
     return (
-        <Main title="Perjanjian Kerjasama">
+        <Main title="Perjanjian Kerja Sama (PKS)">
             <MainContent
                 breadcrumbs={[
-                    { label: "PKS", href: null },
                     {
-                        label: "Daftar Perjanjan Kerjasama (PKS)",
+                        label: "Dashboard",
+                        href: Route.Dashboard,
+                    },
+                    {
+                        label: "Daftar Perjanjian Kerja Sama (PKS)",
                         href: Route.PKS,
                     },
                 ]}

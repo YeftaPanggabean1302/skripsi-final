@@ -1,15 +1,18 @@
 import { Inertia } from "@inertiajs/inertia";
 import { Button, Col, DatePicker, Form, Input, Row, Select, Space } from "antd";
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useState } from "react";
 import * as yup from "yup";
-
-import ContainerForm from "@/Components/Form/Components/Container";
 import FileInfo from "@/Components/Text/FileInfo";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
-import { docFileType, useLoading } from "@/Modules/Common";
+import { allFileType, useLoading } from "@/Modules/Common";
 import { setServerError, useServerError } from "@/Utils/error";
-import { TDataFPKK, TDataFPKKProposal, TFormFPKK } from "@/Modules/FPKK";
+import {
+    EFPKKStatus,
+    TDataFPKK,
+    TDataFPKKProposal,
+    TFormFPKK,
+} from "@/Modules/FPKK";
 import { createYupSync } from "@/Utils/utils";
 import { EProposalStatus } from "@/Modules/Proposals";
 import { TDataUser } from "@/Modules/User";
@@ -20,6 +23,7 @@ import { useFetch } from "@/Utils/hooks";
 import Axios from "axios";
 import ZenContainer from "@/Components/Container/ZenContainer";
 import { debounce } from "@/Utils/debounce";
+import { formatDate } from "@/Utils/Date";
 
 const schema: yup.SchemaOf<TFormFPKK> = yup.object().shape({
     fpkk_number: yup.string().required("Field Nomor wajib diisi"),
@@ -47,11 +51,15 @@ const schema: yup.SchemaOf<TFormFPKK> = yup.object().shape({
         .string()
         .required("Field Uraian Kegiatan wajib diisi"),
     status: yup.string().required("Field Status wajib diisi"),
-    proposal_id: yup.number().required("Field Proposal ID wajib diisi"),
+    proposal_id: yup.string().when("status", {
+        is: EFPKKStatus.Done,
+        then: (schema) => schema.notRequired(),
+        otherwise: (schema) => schema.required("Field Proposal ID wajib diisi"),
+    }),
     attachment: yup.string().required("Field Lampiran FPKK wajib diisi"),
 });
 
-interface IFPKKEditProps {
+type TFPKKEditProps = {
     proposals: TDataFPKKProposal[];
     data: {
         data: TDataFPKK;
@@ -63,29 +71,35 @@ interface IFPKKEditProps {
         info: TDataUser;
     };
     fpkkAttachmentTemplate: string;
-}
+};
 
-const EditPage = (props: IFPKKEditProps) => {
+const EditPage = (props: TFPKKEditProps) => {
     const { data } = props;
     const { isLoading, setIsLoading } = useLoading();
     const [proposalKeyword, setProposalKeyword] = useState();
     const [form] = Form.useForm();
     const watchProposalId = Form.useWatch("proposal_id", form);
-    const proposals = useFetch(["proposals", proposalKeyword], () =>
-        Axios.post(EndpointRoute.SelectOptionsFpkkProposals, {
-            proposal_id: proposalKeyword ? undefined : data.data.proposal_id,
-            search: proposalKeyword,
-        }),
+    const [selectedProposal, setSelectedProposal] = useState(null);
+    const proposals = useFetch(
+        ["proposals", proposalKeyword],
+        () =>
+            props.data.data.status === EFPKKStatus.Draft &&
+            Axios.post(EndpointRoute.SelectOptionsFpkkProposals, {
+                proposal_id:
+                    data.data.status === EFPKKStatus.Done
+                        ? data.data.proposal_id
+                        : proposalKeyword,
+                search: proposalKeyword,
+            }),
     );
     const yupSync = createYupSync(schema);
 
-    const selectedProposal = useMemo(
-        () =>
-            proposals.data?.data?.data?.find(
-                (proposal) => proposal.id === watchProposalId,
-            ),
-        [watchProposalId],
-    );
+    useEffect(() => {
+        const proposal = proposals.data?.data?.data?.find(
+            (p) => p.id === watchProposalId,
+        );
+        setSelectedProposal(proposal);
+    }, [watchProposalId, proposals.data?.data?.data]);
 
     const handleProposalOptions = debounce((keyword) => {
         setProposalKeyword(keyword);
@@ -94,12 +108,17 @@ const EditPage = (props: IFPKKEditProps) => {
     const handleSubmit = (payload) => {
         setIsLoading(true);
 
-        payload.allocated_budget = selectedProposal.budget;
-        payload.status = EProposalStatus.Process;
-        payload.implementation_end_date =
-            payload.implementation_end_date.format("YYYY-MM-DD");
-        payload.implementation_start_date =
-            payload.implementation_start_date.format("YYYY-MM-DD");
+        payload.allocated_budget = selectedProposal?.budget;
+        payload.status =
+            props.data.data.status === EFPKKStatus.Done
+                ? EFPKKStatus.Done
+                : EProposalStatus.Process;
+        payload.implementation_end_date = formatDate(
+            payload.implementation_end_date,
+        );
+        payload.implementation_start_date = formatDate(
+            payload.implementation_start_date,
+        );
 
         Inertia.put(`${EndpointRoute.UpdateFPKK}/${data.data.id}`, payload, {
             onFinish: () => {
@@ -113,8 +132,14 @@ const EditPage = (props: IFPKKEditProps) => {
         const payload = form.getFieldsValue();
         setIsLoading(true);
 
-        payload.allocated_budget = selectedProposal.budget;
+        payload.allocated_budget = selectedProposal?.budget;
         payload.status = EProposalStatus.Draft;
+        payload.implementation_end_date = formatDate(
+            payload.implementation_end_date,
+        );
+        payload.implementation_start_date = formatDate(
+            payload.implementation_start_date,
+        );
 
         Inertia.put(`${EndpointRoute.UpdateFPKK}/${data.data.id}`, payload, {
             onFinish: () => {
@@ -140,6 +165,7 @@ const EditPage = (props: IFPKKEditProps) => {
             <Main title="Update Formulir Persetujuan Kegiatan Kesekretariatan">
                 <MainContent
                     breadcrumbs={[
+                        { label: "Dashboard", href: Route.Dashboard },
                         { label: "Daftar FPKK", href: Route.FPKK },
                         {
                             label: "Detail FPKK",
@@ -155,7 +181,11 @@ const EditPage = (props: IFPKKEditProps) => {
                         style={{ width: "100%" }}
                         initialValues={{
                             ...data.data,
-                            attachment: data.data.attachment.upload_file,
+                            proposal_id:
+                                data.data.status === EFPKKStatus.Done
+                                    ? data.data.proposal_number_name
+                                    : data.data.proposal_id,
+                            attachment: data.data?.attachment?.upload_file,
                             implementation_end_date:
                                 data.data.implementation_end_date &&
                                 moment(
@@ -200,11 +230,14 @@ const EditPage = (props: IFPKKEditProps) => {
                                     defaultActiveFirstOption={false}
                                     filterOption={false}
                                     placeholder="Pilih"
+                                    disabled={
+                                        data.data.status === EFPKKStatus.Done
+                                    }
                                 />
                             </Form.Item>
                             {selectedProposal && (
                                 <Row gutter={16}>
-                                    <Col span={24} lg={12}>
+                                    <Col span={24} lg={24}>
                                         <FileInfo
                                             label="Lampiran Assessment"
                                             title={
@@ -220,7 +253,7 @@ const EditPage = (props: IFPKKEditProps) => {
                                         />
                                     </Col>
 
-                                    <Col span={24} lg={12}>
+                                    <Col span={24} lg={24}>
                                         <FileInfo
                                             label="Lampiran Memo Penyaluran"
                                             title={
@@ -291,33 +324,51 @@ const EditPage = (props: IFPKKEditProps) => {
 
                             <Form.Item
                                 rules={[yupSync("attachment")]}
-                                label="Lampiran FPKK"
+                                label={`${
+                                    data.data?.status === EFPKKStatus.Done
+                                        ? "Final "
+                                        : ""
+                                }Lampiran FPKK`}
                                 name="attachment"
                             >
                                 <UploadTemplateInput
                                     placeholder="Tambah File"
-                                    accept={docFileType}
-                                    module="fpkk"
+                                    accept={allFileType}
+                                    module={
+                                        data.data?.status === EFPKKStatus.Done
+                                            ? "final"
+                                            : "fpkk"
+                                    }
                                     prefix="attachment"
-                                    defaultFileList={[
-                                        {
-                                            name: data.data.attachment
-                                                .upload_file,
-                                            url: data.data.attachment
-                                                .upload_file_url,
-                                            uid: data.data.attachment
-                                                .upload_file,
-                                        },
-                                    ]}
+                                    {...(data.data?.attachment?.upload_file && {
+                                        defaultFileList: [
+                                            {
+                                                name: data.data?.attachment
+                                                    ?.upload_file,
+                                                url: data.data?.attachment
+                                                    ?.upload_file_url,
+                                                preview:
+                                                    data.data?.attachment
+                                                        ?.upload_file_url,
+                                                uid: data.data?.attachment
+                                                    ?.upload_file,
+                                            },
+                                        ],
+                                    })}
                                     templateUrl={props.fpkkAttachmentTemplate}
                                 />
                             </Form.Item>
 
                             <Row justify="start">
                                 <Space>
-                                    <Button type="ghost" onClick={handleDraft}>
-                                        Draft
-                                    </Button>
+                                    {data.data.status === "Draft" && (
+                                        <Button
+                                            type="ghost"
+                                            onClick={handleDraft}
+                                        >
+                                            Draft
+                                        </Button>
+                                    )}
                                     <Button type="primary" htmlType="submit">
                                         Kirim
                                     </Button>

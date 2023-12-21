@@ -73,7 +73,7 @@ const PKSApproval = (props: TPKSApprovalProps): JSX.Element => {
     }, []);
 
     return (
-        <Main title="Perjanjian Kerjasama">
+        <Main title="Perjanjian Kerja Sama (PKS)">
             <MainContent
                 breadcrumbs={[
                     {
@@ -81,7 +81,7 @@ const PKSApproval = (props: TPKSApprovalProps): JSX.Element => {
                         href: Route.Dashboard,
                     },
                     {
-                        label: "Daftar PKS",
+                        label: "Daftar Perjanjian Kerja Sama (PKS)",
                         href: Route.PKS,
                     },
                     {

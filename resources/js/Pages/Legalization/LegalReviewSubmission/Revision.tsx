@@ -11,7 +11,12 @@ import {
     TablePaginationConfig,
 } from "antd";
 import { Inertia } from "@inertiajs/inertia";
-import { docFileType, IPaginateResponse, useLoading } from "@/Modules/Common";
+import {
+    allFileType,
+    docFileType,
+    IPaginateResponse,
+    useLoading,
+} from "@/Modules/Common";
 import { setServerError, useServerError } from "@/Utils/error";
 import { Main } from "@/Layouts/Main";
 import Container from "@/Components/Container/Container";
@@ -209,7 +214,7 @@ const Update = (props: IUpdateLegalReviewSubmissionProps) => {
                                                 rules={[yupSync("upload_file")]}
                                             >
                                                 <UploadTemplateInput
-                                                    accept={docFileType}
+                                                    accept={allFileType}
                                                     module="legal-review-submission"
                                                     prefix="attachment"
                                                     error=""

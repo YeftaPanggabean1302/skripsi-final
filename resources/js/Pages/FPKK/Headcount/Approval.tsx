@@ -1,10 +1,8 @@
 import { Main } from "@/Layouts/Main";
-import { Button, Col, Form, Input, Row, Select, Space } from "antd";
+import { Button, Form, Input, Select, Space } from "antd";
 import React from "react";
 
 import { Inertia } from "@inertiajs/inertia";
-
-import Container from "@/Components/Container/Container";
 import { SelectOption } from "@/Components/Form/Inputs/SelectInput";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { useLoading } from "@/Modules/Common";
@@ -89,6 +87,7 @@ const FPKKApproval = (props: FPKKApprovalProps): JSX.Element => {
         <Main title="Formulir Persetujuan Kegiatan Kesekretariatan">
             <MainContent
                 breadcrumbs={[
+                    { label: "Dashboard", href: Route.Dashboard },
                     { label: "Daftar FPKK", href: Route.FPKK },
                     {
                         label: "Detail FPKK",

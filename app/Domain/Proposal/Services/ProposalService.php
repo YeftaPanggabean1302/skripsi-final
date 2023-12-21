@@ -2,10 +2,13 @@
 
 namespace App\Domain\Proposal\Services;
 
-use App\Domain\MasterData\Models\Location;
-use App\Domain\Proposal\Models\Proposal;
 use App\Shareds\BaseService;
 use Illuminate\Support\Facades\DB;
+use App\Domain\Proposal\Models\Proposal;
+use App\Domain\MasterData\Models\Location;
+use App\Domain\Proposal\Enums\ProposalPhaseType;
+use Carbon\Carbon;
+use Illuminate\Support\Facades\Log;
 
 class ProposalService extends BaseService
 {
@@ -38,24 +41,32 @@ class ProposalService extends BaseService
      * Create proposal with custom log activity
      *
      * @param array $attributeValues
+     * @param bool $isAutosave
      * @return Proposal
      * @throws \Throwable
      */
-    public function createWithLog(array $attributeValues): Proposal
+    public function createWithLog(array $attributeValues, bool $isAutosave = false): Proposal
     {
-        return DB::transaction(function () use ($attributeValues) {
+        return DB::transaction(function () use ($attributeValues, $isAutosave) {
             // update region value in table location
-            $region = $attributeValues['region'];
-            Location::where('id', $attributeValues['location_id'])->update(['region' => $region]);
-            unset($attributeValues['region']);
+            if (isset($attributeValues['region'])) {
+                $region = $attributeValues['region'];
+                Location::where('id', $attributeValues['location_id'])->update(['region' => $region]);
+                unset($attributeValues['region']);
+            }
 
-            return tap($this->proposal->newModelInstance($attributeValues), function (Proposal $instance) {
+            requestLogTransaction('proposal-create', attributeValues:$attributeValues);
+            return tap($this->proposal->newModelInstance($attributeValues), function (Proposal $instance) use ($isAutosave) {
                 activity()->disableLogging();
                 $instance->save();
 
                 activity()->enableLogging();
-                activityLogCustom($instance->is_draft, $instance, 'Data proposal baru telah ditambahkan dengan status draft');
-                activityLogCustom(!$instance->is_draft, $instance, 'Data proposal baru telah ditambahkan');
+                if (!$isAutosave) {
+                    activityLogCustom($instance->is_draft, $instance, 'Data proposal baru telah ditambahkan dengan status draft');
+                    activityLogCustom(!$instance->is_draft, $instance, 'Data proposal baru telah ditambahkan');
+                } else {
+                    activityLogCustom($instance->is_draft, $instance, 'Data proposal baru telah ditambahkan dengan status draft', 'autosave');
+                }
             });
         });
     }
@@ -65,23 +76,35 @@ class ProposalService extends BaseService
      *
      * @param Proposal $proposal
      * @param array $attributeValues
-     * @return void
+     * @param bool $isAutosave
+     * @return Proposal
      * @throws \Throwable
      */
-    public function updateWithLog(Proposal $proposal, array $attributeValues): void
+    public function updateWithLog(Proposal $proposal, array $attributeValues, $isAutosave = false): Proposal
     {
-        DB::transaction(function () use ($proposal, $attributeValues) {
+        return DB::transaction(function () use ($proposal, $attributeValues, $isAutosave) {
             // update region value in table location
-            $region = $attributeValues['region'];
-            Location::where('id', $attributeValues['location_id'])->update(['region' => $region]);
-            unset($attributeValues['region']);
+            if (isset($attributeValues['region'])) {
+                $region = $attributeValues['region'];
+                Location::where('id', $attributeValues['location_id'])->update(['region' => $region]);
+                unset($attributeValues['region']);
+            }
 
             activity()->disableLogging();
-            return tap($proposal->update($attributeValues), function () use ($proposal) {
-                activity()->enableLogging();
-                activityLogCustom($proposal->is_draft, $proposal, 'Data proposal telah diperbaharui dengan status draft', 'updated');
-                activityLogCustom(!$proposal->is_draft, $proposal, 'Data proposal telah diperbaharui', 'updated');
+            requestLogTransaction('proposal-update', $attributeValues, $proposal->toArray());
+            tap($proposal->update([
+                ...collect($attributeValues)->except('phase', 'is_draft')->toArray(),
+                'phase' => $proposal->phase === ProposalPhaseType::DONE ? ProposalPhaseType::DONE : $attributeValues['phase'],
+                'is_draft' => !$proposal->is_draft ? false : $attributeValues['is_draft'],
+            ]), function () use ($proposal, $isAutosave) {
+                if (!$isAutosave) {
+                    activity()->enableLogging();
+                    activityLogCustom($proposal->is_draft, $proposal, 'Data proposal telah diperbaharui dengan status draft', 'updated');
+                    activityLogCustom(!$proposal->is_draft, $proposal, 'Data proposal telah diperbaharui', 'updated');
+                }
             });
+
+            return $proposal;
         });
     }
 
@@ -103,5 +126,31 @@ class ProposalService extends BaseService
             activity()->enableLogging();
             activityLogCustom(true, $proposal, 'Update survey lapangan menjadi ' . ($proposal->need_a_survey ? 'aktif' : 'tidak aktif'), 'updated');
         });
+    }
+
+    /**
+     * Generate number proposal
+     *
+     * @return string
+     */
+    public function generateNumber(): string
+    {
+        $currentFullYear = Carbon::now()->year;
+        $currentYear = Carbon::now()->format('y');
+        $currentMonth = Carbon::now()->format('m');
+
+        $generatedNumber = '';
+        $proposal = $this->proposal->select('proposal_number')->whereYear('created_at', $currentFullYear)->orderByDesc('id')->first();
+        if (!$proposal) {
+            $generatedNumber = "001";
+        } else {
+            $proposalNumberExploded = explode('-', $proposal->proposal_number);
+            $proposalNumberFormat = end($proposalNumberExploded);
+            $proposalNumberFormatExploded = explode('/', $proposalNumberFormat);
+            
+            $generatedNumber = str_pad(((int)$proposalNumberFormatExploded[0] + 1), 3, '0', STR_PAD_LEFT);
+        }
+
+        return "PROP-{$generatedNumber}/SMI/TJSL/{$currentMonth}{$currentYear}";
     }
 }

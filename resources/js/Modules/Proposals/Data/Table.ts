@@ -6,9 +6,21 @@ export const TableColumn = [
         sorter: true,
     },
     {
+        title: "Tahun",
+        key: "year",
+        dataIndex: "year",
+        sorter: true,
+    },
+    {
         title: "Judul Proposal",
         key: "title",
         dataIndex: "title",
+        sorter: true,
+    },
+    {
+        title: "Jenis Proposal",
+        key: "type",
+        dataIndex: "type",
         sorter: true,
     },
     {
@@ -39,6 +51,12 @@ export const TableColumn = [
         title: "Status",
         key: "status",
         dataIndex: "status",
-        sorter: false,
+        sorter: true,
+    },
+    {
+        title: "Tanggal",
+        key: "created_at",
+        dataIndex: "created_at",
+        sorter: true,
     },
 ];

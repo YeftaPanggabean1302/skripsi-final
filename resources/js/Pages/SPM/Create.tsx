@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/naming-convention */
 import BorderedContainer from "@/Components/Container/BorderedContainer";
 import GhostContainer from "@/Components/Container/GhostContainer";
 import MainContent from "@/Components/Container/MainContent";
@@ -7,7 +8,7 @@ import ControlledTextInput from "@/Components/Form/ControlledInputs/ControlledTe
 import DownloadIcon from "@/Components/Icon/DownloadIcon";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
-import { docFileType, useLoading } from "@/Modules/Common";
+import { allFileType, docFileType, useLoading } from "@/Modules/Common";
 import {
     SPMStatus,
     TDataFormSPM,
@@ -17,8 +18,10 @@ import {
 } from "@/Modules/SPM";
 import { setServerError, useServerError } from "@/Utils/error";
 import { toCurrency } from "@/Utils/utils";
+import { PlusOutlined } from "@ant-design/icons";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { Inertia } from "@inertiajs/inertia";
+import { Link } from "@inertiajs/inertia-react";
 import {
     Button,
     Col,
@@ -28,11 +31,13 @@ import {
     Table,
     TableColumnsType,
     Typography,
+    notification,
 } from "antd";
 import Axios from "axios";
 import React from "react";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
+import { debounce } from "../../Utils/debounce";
 
 const schema: yup.SchemaOf<TDataFormSPM> = yup.object().shape({
     spm_number: yup.string().required("Field Nomor Wajib Diisi"),
@@ -54,13 +59,15 @@ const Create = (props: TPropsCreateSPM) => {
     const { isLoading: isDraftLoading, setIsLoading: setIsDraftLoading } =
         useLoading();
     const { proposals, paymentTypes } = props;
+    const [idSPM, setIdSPM] = React.useState<number>(null);
     const [selectedProposal, setSelectedProposal] =
         React.useState<TDataSPMProposal>(null);
 
-    const { handleSubmit, control, setValue } = useForm<TDataFormSPM>({
-        mode: "onChange",
-        resolver: yupResolver(schema),
-    });
+    const { handleSubmit, control, setValue, getValues } =
+        useForm<TDataFormSPM>({
+            mode: "onChange",
+            resolver: yupResolver(schema),
+        });
 
     const handleSave = handleSubmit(async (data) => {
         setIsAddLoading(true);
@@ -157,6 +164,43 @@ const Create = (props: TPropsCreateSPM) => {
         setValue("beneficiary_name", data?.data.beneficiary?.company_name);
         setValue("payment_amount", data?.data.payment_amount);
         setSelectedProposal(data?.data);
+        autoSaveDraft();
+    };
+
+    const handlePaymentTypeChange = async (payment_type: string) => {
+        setValue("payment_type", payment_type);
+        autoSaveDraft();
+    };
+
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const handleUploadFileChange = async (file: any) => {
+        setValue("upload_file", file);
+        autoSaveDraft();
+    };
+
+    const autoSaveDraft = async () => {
+        setIsDraftLoading(true);
+        const data = getValues();
+        if (data.upload_file) {
+            data.attachment = data.upload_file;
+        }
+        data.status = SPMStatus.Draft;
+        await Axios.post(`${EndpointRoute.AutoSaveSPM}`, {
+            ...data,
+        })
+            .then((res) => {
+                setIdSPM(res.data.data.id);
+                Inertia.replace(
+                    `${Route.CreateSPMAutosave}/${res.data.data.id}`,
+                );
+            })
+            .catch((err) => {
+                setIsDraftLoading(false);
+                notification["error"]({
+                    message: "Error",
+                    description: err.message,
+                });
+            });
     };
 
     return (
@@ -164,6 +208,7 @@ const Create = (props: TPropsCreateSPM) => {
             <Main title="Tambah Surat Perintah Membayar">
                 <MainContent
                     breadcrumbs={[
+                        { label: "Dashboard", href: Route.Dashboard },
                         { label: "Daftar SPM", href: Route.SPM },
                         { label: "Tambah SPM", href: null },
                     ]}
@@ -205,6 +250,7 @@ const Create = (props: TPropsCreateSPM) => {
                                 <BorderedContainer
                                     type="inner"
                                     title="Detail Surat Perintah Membayar"
+                                    headStyle={{ display: "none" }}
                                 >
                                     <Row gutter={16}>
                                         <Col span={24} lg={12}>
@@ -213,6 +259,7 @@ const Create = (props: TPropsCreateSPM) => {
                                                 name="spm_number"
                                                 label="Nomor"
                                                 placeholder="Nomor"
+                                                onBlur={autoSaveDraft}
                                                 required
                                             />
                                         </Col>
@@ -442,8 +489,8 @@ const Create = (props: TPropsCreateSPM) => {
                                                     <Typography.Text>
                                                         {selectedProposal?.payment_amount
                                                             ? toCurrency(
-                                                                selectedProposal.payment_amount,
-                                                            )
+                                                                  selectedProposal.payment_amount,
+                                                              )
                                                             : "-"}
                                                     </Typography.Text>
                                                 </Col>
@@ -544,12 +591,15 @@ const Create = (props: TPropsCreateSPM) => {
                                                                 prefix="attachment"
                                                                 fileVersion={1}
                                                                 accept={
-                                                                    docFileType
+                                                                    allFileType
                                                                 }
                                                                 uploadProps={{
                                                                     className:
                                                                         "upload-file-responsive",
                                                                 }}
+                                                                onChange={
+                                                                    handleUploadFileChange
+                                                                }
                                                                 required
                                                             />
                                                         </Col>
@@ -606,6 +656,9 @@ const Create = (props: TPropsCreateSPM) => {
                                                         options={
                                                             paymentTypeOptions
                                                         }
+                                                        onChange={
+                                                            handlePaymentTypeChange
+                                                        }
                                                         required
                                                     />
                                                 </Col>
@@ -617,6 +670,22 @@ const Create = (props: TPropsCreateSPM) => {
                                     type="inner"
                                     title="Daftar Dokumen Pendukung"
                                     bodyStyle={{ padding: 0 }}
+                                    extra={
+                                        <Button
+                                            type="primary"
+                                            disabled={
+                                                !selectedProposal?.beneficiary
+                                                    ?.id && !idSPM
+                                            }
+                                        >
+                                            <Link
+                                                href={`${Route.SPM}/beneficiaries/${selectedProposal?.beneficiary?.id}/add-document?spm_id=${idSPM}`}
+                                            >
+                                                <PlusOutlined className="data-table-menu__add-button__icon" />
+                                                Tambah Dokumen
+                                            </Link>
+                                        </Button>
+                                    }
                                 >
                                     <Table
                                         className="card-table"
@@ -633,6 +702,7 @@ const Create = (props: TPropsCreateSPM) => {
                                                             selectedRow.document_id,
                                                     ),
                                                 );
+                                                autoSaveDraft();
                                             },
                                             getCheckboxProps: (
                                                 record: TSPMProposalBeneficiaryDocument,

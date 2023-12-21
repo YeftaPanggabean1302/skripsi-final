@@ -5,23 +5,26 @@ import {
     Form,
     Space,
     Input,
-    Typography,
     Col,
     TableColumnsType,
     TablePaginationConfig,
 } from "antd";
 import { Inertia } from "@inertiajs/inertia";
-import { docFileType, IPaginateResponse, useLoading } from "@/Modules/Common";
+import {
+    allFileType,
+    docFileType,
+    IPaginateResponse,
+    useLoading,
+} from "@/Modules/Common";
 import { setServerError, useServerError } from "@/Utils/error";
 import { Main } from "@/Layouts/Main";
-import Container from "@/Components/Container/Container";
 import { EndpointRoute, Route } from "@/Enums/Route";
-import BoxContainer from "@/Components/Container/BoxContainer";
-import HeaderTitle from "@/Components/Text/HeaderTitle";
 import SelectTable from "@/Components/Form/Inputs/SelectTable";
 import {
+    ELegalReviewSubmissionStatus,
     TDataLegalReviewSubmissionDetail,
     TFormLegalReviewSubmission,
+    TLegalReviewSubmissionTable,
 } from "@/Modules/LegalReviewSubmission";
 import UploadTemplateInput from "@/Components/Form/Inputs/UploadTemplateInput";
 import { TDataDraftPKS } from "@/Modules/DraftPKS";
@@ -43,13 +46,13 @@ const schema: yup.SchemaOf<TFormLegalReviewSubmission> = yup.object().shape({
 
 const yupSync = createYupSync(schema);
 
-interface IUpdateLegalReviewSubmissionProps {
+type TUpdateLegalReviewSubmissionProps = {
     list_draft_pks: IPaginateResponse<TDataDraftPKS>;
     data: TDataLegalReviewSubmissionDetail;
     download_template_legal_review_submission: string;
-}
+};
 
-const Update = (props: IUpdateLegalReviewSubmissionProps) => {
+const Update = (props: TUpdateLegalReviewSubmissionProps) => {
     const { isLoading, setIsLoading } = useLoading();
     const queryParams = new URLSearchParams(window.location.search);
     const [form] = Form.useForm();
@@ -75,52 +78,53 @@ const Update = (props: IUpdateLegalReviewSubmissionProps) => {
         });
     }, [filters]);
 
-    const columns: TableColumnsType<any> = React.useMemo(
-        () => [
-            {
-                title: "Nomor Draft PKS",
-                key: "pks_number",
-                dataIndex: "pks_number",
-                sorter: true,
-            },
-            {
-                title: "Judul Proposal",
-                key: "proposal_title",
-                dataIndex: "proposal_title",
-                sorter: true,
-            },
-            {
-                title: "Sektor",
-                key: "proposal_sector_name",
-                dataIndex: "proposal_sector_name",
-                sorter: true,
-            },
-            {
-                title: "Jumlah (Rp)",
-                key: "proposal_approved_budget",
-                dataIndex: "proposal_approved_budget",
-                render: (value) => toCurrency(value),
-                sorter: true,
-            },
-            {
-                title: "Penerima Bantuan",
-                key: "beneficiary_company_name",
-                dataIndex: "beneficiary_company_name",
-                sorter: true,
-            },
-            {
-                title: "Wilayah (Kota)",
-                key: "proposal_location_city",
-                dataIndex: "proposal_location_city",
-                sorter: true,
-            },
-        ],
-        [],
-    );
+    const columns: TableColumnsType<TLegalReviewSubmissionTable> =
+        React.useMemo(
+            () => [
+                {
+                    title: "Nomor Draft PKS",
+                    key: "pks_number",
+                    dataIndex: "pks_number",
+                    sorter: true,
+                },
+                {
+                    title: "Judul Proposal",
+                    key: "proposal_title",
+                    dataIndex: "proposal_title",
+                    sorter: true,
+                },
+                {
+                    title: "Sektor",
+                    key: "proposal_sector_name",
+                    dataIndex: "proposal_sector_name",
+                    sorter: true,
+                },
+                {
+                    title: "Jumlah (Rp)",
+                    key: "proposal_approved_budget",
+                    dataIndex: "proposal_approved_budget",
+                    render: (value) => toCurrency(value),
+                    sorter: true,
+                },
+                {
+                    title: "Penerima Bantuan",
+                    key: "beneficiary_company_name",
+                    dataIndex: "beneficiary_company_name",
+                    sorter: true,
+                },
+                {
+                    title: "Wilayah (Kota)",
+                    key: "proposal_location_city",
+                    dataIndex: "proposal_location_city",
+                    sorter: true,
+                },
+            ],
+            [],
+        );
 
-    const onSubmit = (data) => {
+    const onSubmit = async (data) => {
         setIsLoading(true);
-        Inertia.put(
+        await Inertia.put(
             `${EndpointRoute.LegalReviewSubmissionUpdate}/${props.data.id}`,
             data,
             {
@@ -159,8 +163,12 @@ const Update = (props: IUpdateLegalReviewSubmissionProps) => {
                     breadcrumbs={[
                         { label: "Dashboard", href: Route.Dashboard },
                         {
-                            label: "Pengajuan Legal Review",
+                            label: "Daftar Pengajuan Legal Review",
                             href: Route.LegalReviewSubmission,
+                        },
+                        {
+                            label: "Detail Pengajuan Legal Review",
+                            href: `${Route.LegalReviewSubmission}/${props.data.id}`,
                         },
                         { label: "Edit Pengajuan Legal Review", href: null },
                     ]}
@@ -181,12 +189,15 @@ const Update = (props: IUpdateLegalReviewSubmissionProps) => {
                             title="Edit Pengajuan Legal Review"
                             extra={
                                 <Space direction="horizontal">
-                                    <Button
-                                        loading={isLoading}
-                                        onClick={handleDraft}
-                                    >
-                                        Draft
-                                    </Button>
+                                    {props.data.status !==
+                                        ELegalReviewSubmissionStatus.CREATED_LEGAL_REVIEW && (
+                                        <Button
+                                            loading={isLoading}
+                                            onClick={handleDraft}
+                                        >
+                                            Draft
+                                        </Button>
+                                    )}
                                     <Button
                                         loading={isLoading}
                                         type="primary"
@@ -204,7 +215,8 @@ const Update = (props: IUpdateLegalReviewSubmissionProps) => {
                             >
                                 <BorderedContainer
                                     type="inner"
-                                    title="Detail Pengajuan Legal Review"
+                                    title="Edit Pengajuan Legal Review"
+                                    headStyle={{ display: "none" }}
                                 >
                                     <Row gutter={30}>
                                         <Col span={24} md={{ span: 12 }}>
@@ -228,29 +240,76 @@ const Update = (props: IUpdateLegalReviewSubmissionProps) => {
                                             </Form.Item>
                                             <Form.Item
                                                 name="upload_file"
-                                                label="Lampiran Pengajuan Legal Review"
+                                                label={`${
+                                                    props.data.status ===
+                                                    ELegalReviewSubmissionStatus.CREATED_LEGAL_REVIEW
+                                                        ? `Final `
+                                                        : ``
+                                                }Lampiran Pengajuan Legal Review`}
                                                 rules={[yupSync("upload_file")]}
                                             >
                                                 <UploadTemplateInput
-                                                    accept={docFileType}
+                                                    accept={allFileType}
                                                     module="legal-review-submission"
-                                                    prefix="attachment"
+                                                    prefix={
+                                                        ELegalReviewSubmissionStatus.CREATED_LEGAL_REVIEW
+                                                            ? "final-"
+                                                            : "attachment"
+                                                    }
                                                     error=""
                                                     label=""
                                                     placeholder="Tambah File"
-                                                    defaultFileList={[
-                                                        {
-                                                            name: props.data
-                                                                .attachment_sheets[0]
-                                                                .upload_file,
-                                                            url: props.data
-                                                                .attachment_sheets[0]
-                                                                .upload_file_url,
-                                                            uid: props.data
-                                                                .attachment_sheets[0]
-                                                                .upload_file,
-                                                        },
-                                                    ]}
+                                                    {...(props.data
+                                                        .attachment_finals[0]
+                                                        ?.upload_file
+                                                        ? {
+                                                              defaultFileList: [
+                                                                  {
+                                                                      name: props
+                                                                          .data
+                                                                          .attachment_finals[0]
+                                                                          ?.upload_file,
+                                                                      url: props
+                                                                          .data
+                                                                          .attachment_finals[0]
+                                                                          ?.upload_file_url,
+                                                                      preview:
+                                                                          props
+                                                                              .data
+                                                                              .attachment_finals[0]
+                                                                              ?.upload_file_url,
+                                                                      uid: props
+                                                                          .data
+                                                                          .attachment_finals[0]
+                                                                          ?.upload_file,
+                                                                  },
+                                                              ],
+                                                          }
+                                                        : props.data
+                                                              .attachment_sheets[0]
+                                                              ?.upload_file && {
+                                                              defaultFileList: [
+                                                                  {
+                                                                      name: props
+                                                                          .data
+                                                                          .attachment_sheets[0]
+                                                                          ?.upload_file,
+                                                                      url: props
+                                                                          .data
+                                                                          .attachment_sheets[0]
+                                                                          ?.upload_file_url,
+                                                                      preview:
+                                                                          props
+                                                                              .data
+                                                                              .attachment_sheets[0]
+                                                                              ?.upload_file_url,
+                                                                      uid: props
+                                                                          .data
+                                                                          .attachment_sheets[0]
+                                                                          ?.upload_file,
+                                                                  },
+                                                              ],
+                                                          })}
                                                     help={undefined}
                                                     style={{ margin: 0 }}
                                                     templateUrl={
@@ -265,7 +324,15 @@ const Update = (props: IUpdateLegalReviewSubmissionProps) => {
                                 <Form.Item style={{ margin: 0 }}>
                                     <BorderedContainer
                                         type="inner"
-                                        bodyStyle={{ padding: 0 }}
+                                        bodyStyle={{
+                                            padding: 0,
+                                        }}
+                                        style={{
+                                            ...(props.data.status !==
+                                                ELegalReviewSubmissionStatus.DRAFT && {
+                                                display: "none",
+                                            }),
+                                        }}
                                         title="Daftar Proposal (Status Draft PKS)"
                                     >
                                         <Form.Item

@@ -10,10 +10,10 @@ class ProposalType extends Enum
     const SMI_SHARE = 'SMI Berbagi';
 
     /**
-     * @param string $type
+     * @param string|null $type
      * @return string|null
      */
-    public static function status(string $type): null|string
+    public static function status(?string $type = null): null|string
     {
         if ($type === self::TJSL) {
             return ProposalPhaseType::FSA;
