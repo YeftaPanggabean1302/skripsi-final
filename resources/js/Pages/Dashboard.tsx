@@ -81,7 +81,53 @@ const distributionMemoColumns = [
 
 const Dashboard = (props: TDashboardProps): JSX.Element => {
     const { chart, permissions } = props;
+    const generateDataValue = () => {
+        return Object.keys(chart.paid_proposal_by_stakeholder).map((key) => ({
+            type: key,
+        }));
+    };
 
+    const generateMatchedTypes = (target, filterProperty) => (datum) => {
+        return target
+            .filter((val) => val[filterProperty].includes(datum))
+            .map((val) => val[filterProperty]);
+    };
+
+    const generateTooltipTitle = generateMatchedTypes(
+        generateDataValue(),
+        "type",
+    );
+
+    const generateTooltipFormatter = (datum) => {
+        const matchedTypes = generateMatchedTypes(
+            generateDataValue(),
+            "type",
+        )(datum);
+        return {
+            name: matchedTypes.join(", "),
+            value: datum.value + "%",
+        };
+    };
+
+    const generateCustomItems = (originalItems) => {
+        const matchedTypes = generateMatchedTypes(
+            generateDataValue(),
+            "type",
+        )(originalItems[0]?.data?.type);
+        const index = Object.keys(chart.paid_proposal_by_stakeholder).findIndex(
+            (val) => val.includes(originalItems[0]?.data?.type),
+        );
+
+        return [
+            {
+                ...originalItems[0],
+                name: matchedTypes.join(", "),
+                color: generatePalette(
+                    Object.keys(chart.paid_proposal_by_stakeholder),
+                )[index],
+            },
+        ];
+    };
     return (
         <Main title="Dashboard">
             <MainContent>
@@ -747,39 +793,11 @@ const Dashboard = (props: TDashboardProps): JSX.Element => {
                                                     },
                                                 }}
                                                 tooltip={{
-                                                    formatter: (datum) => {
-                                                        return {
-                                                            name: datum.type,
-                                                            value:
-                                                                datum.value +
-                                                                "%",
-                                                        };
-                                                    },
-                                                    customItems: (
-                                                        originalItems,
-                                                    ) => {
-                                                        const index =
-                                                            Object.keys(
-                                                                chart.paid_proposal_by_stakeholder,
-                                                            ).findIndex(
-                                                                (val) =>
-                                                                    originalItems[0]
-                                                                        ?.data
-                                                                        ?.type ===
-                                                                    val,
-                                                            );
-
-                                                        return [
-                                                            {
-                                                                ...originalItems[0],
-                                                                color: generatePalette(
-                                                                    Object.keys(
-                                                                        chart.paid_proposal_by_stakeholder,
-                                                                    ),
-                                                                )[index],
-                                                            },
-                                                        ];
-                                                    },
+                                                    title: generateTooltipTitle,
+                                                    formatter:
+                                                        generateTooltipFormatter,
+                                                    customItems:
+                                                        generateCustomItems,
                                                 }}
                                                 scrollbar={{ type: "vertical" }}
                                             />
