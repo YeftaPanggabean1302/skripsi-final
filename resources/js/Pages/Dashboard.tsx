@@ -81,39 +81,22 @@ const distributionMemoColumns = [
 
 const Dashboard = (props: TDashboardProps): JSX.Element => {
     const { chart, permissions } = props;
-    const generateDataValue = () => {
-        return Object.keys(chart.paid_proposal_by_stakeholder).map((key) => ({
-            type: key,
-        }));
+    const generateMatchedTypes = (datum) => {
+        return Object.keys(chart.paid_proposal_by_stakeholder)
+            .filter((val) => val.includes(datum))
+            .join(", ");
     };
-
-    const generateMatchedTypes = (target, filterProperty) => (datum) => {
-        return target
-            .filter((val) => val[filterProperty].includes(datum))
-            .map((val) => val[filterProperty]);
-    };
-
-    const generateTooltipTitle = generateMatchedTypes(
-        generateDataValue(),
-        "type",
-    );
 
     const generateTooltipFormatter = (datum) => {
-        const matchedTypes = generateMatchedTypes(
-            generateDataValue(),
-            "type",
-        )(datum);
+        const matchedTypes = generateMatchedTypes(datum);
         return {
-            name: matchedTypes.join(", "),
+            name: matchedTypes,
             value: datum.value + "%",
         };
     };
 
     const generateCustomItems = (originalItems) => {
-        const matchedTypes = generateMatchedTypes(
-            generateDataValue(),
-            "type",
-        )(originalItems[0]?.data?.type);
+        const matchedTypes = generateMatchedTypes(originalItems[0]?.data?.type);
         const index = Object.keys(chart.paid_proposal_by_stakeholder).findIndex(
             (val) => val.includes(originalItems[0]?.data?.type),
         );
@@ -121,7 +104,7 @@ const Dashboard = (props: TDashboardProps): JSX.Element => {
         return [
             {
                 ...originalItems[0],
-                name: matchedTypes.join(", "),
+                name: matchedTypes,
                 color: generatePalette(
                     Object.keys(chart.paid_proposal_by_stakeholder),
                 )[index],
@@ -752,7 +735,7 @@ const Dashboard = (props: TDashboardProps): JSX.Element => {
                                                 data={Object.keys(
                                                     chart.paid_proposal_by_stakeholder,
                                                 ).map((key) => ({
-                                                    type: key,
+                                                    type: key.substring(0, 35),
                                                     value: Number(
                                                         chart
                                                             .paid_proposal_by_stakeholder[
@@ -793,7 +776,7 @@ const Dashboard = (props: TDashboardProps): JSX.Element => {
                                                     },
                                                 }}
                                                 tooltip={{
-                                                    title: generateTooltipTitle,
+                                                    title: generateMatchedTypes,
                                                     formatter:
                                                         generateTooltipFormatter,
                                                     customItems:
