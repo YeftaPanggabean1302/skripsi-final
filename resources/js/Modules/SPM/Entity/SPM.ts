@@ -28,7 +28,7 @@ export type TDataSPMProposal = {
 };
 
 export type TDataSPM = {
-    attachment: string;
+    attachment: TAttachment;
     beneficiary_name: string;
     id: number;
     payment_amount: string;
