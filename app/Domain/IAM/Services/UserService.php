@@ -42,7 +42,7 @@ class UserService extends BaseService
      */
     public function ldapSearchByUsername(string $keyword, array $select = ['*']): Builder
     {
-        return Adldap::search()->select($select)->where('givenname', 'starts_with', $keyword);
+        return Adldap::search()->select($select)->where('name', 'starts_with', $keyword);
     }
 
     /**
