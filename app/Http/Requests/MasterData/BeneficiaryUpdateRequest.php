@@ -24,7 +24,7 @@ class BeneficiaryUpdateRequest extends FormRequest
     public function rules()
     {
         return [
-            'beneficiary_number' => ['string'],
+            'beneficiary_number' => ['string', 'unique:beneficiaries,beneficiary_number,' . $this->route('id') . ',id'],
             'company_name' => ['required', 'string', 'max:100'],
             'address' => ['string', 'max:100'],
             'pic_name1' => ['string', 'max:100'],
