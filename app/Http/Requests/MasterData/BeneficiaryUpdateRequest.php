@@ -24,13 +24,11 @@ class BeneficiaryUpdateRequest extends FormRequest
     public function rules()
     {
         return [
-            'beneficiary_number' => ['string', 'unique:beneficiaries,beneficiary_number,' . $this->route('id') . ',id'],
+            'beneficiary_number' => ['nullable', 'unique:beneficiaries,beneficiary_number,' . (int)$this->route('id') . ',id'],
             'company_name' => ['required', 'string', 'max:100'],
             'address' => ['string', 'max:100'],
             'pic_name1' => ['string', 'max:100'],
-            'pic_name2' => ['string', 'max:100'],
             'position1' => ['string', 'max:100'],
-            'position2' => ['string', 'max:100'],
             'bank_ref_name' => ['string', 'max:100'],
             'bank_name' => ['string', 'max:100'],
             'bank_account_number' => ['string', 'max:30'],
@@ -49,10 +47,8 @@ class BeneficiaryUpdateRequest extends FormRequest
             'beneficiary_number' => 'Nomor',
             'company_name' => 'Nama Penerima Bantuan',
             'address' => 'Alamat',
-            'pic_name1' => 'Nama PIC 1',
-            'pic_name2' => 'Nama PIC 2',
-            'position1' => 'Jabatan PIC 1',
-            'position2' => 'Jabatan PIC 2',
+            'pic_name1' => 'Nama PIC',
+            'position1' => 'Jabatan PIC',
             'bank_ref_name' => 'Nama Akun',
             'bank_name' => 'Nama Bank',
             'bank_account_number' => 'Nomor Rekening',
