@@ -82,7 +82,11 @@ class SelectOptionController extends Controller
         $keyword = $request->keyword;
         $concat = resolveConcat($request->columns ?? 'province');
 
-        $keywords = explode('-', $keyword);
+        $keywords = null;
+        // check keyword not null or empty
+        if ($keyword) {
+            $keywords = explode('-', $keyword);
+        }
 
         $query = $this->locationService->model
             ->when($keywords, function ($query) use ($keywords, $concat) {
