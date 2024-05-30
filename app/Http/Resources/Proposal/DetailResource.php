@@ -121,13 +121,13 @@ class DetailResource extends JsonResource
         $assessment = $this->assessment()->first();
 
         if ($fsa && $fsa->status !== ProposalStatus::DONE && $this->phase == ProposalPhaseType::FSA) {
-            $url = route('proposals.fsa.show', ['proposal_id' => $this->id, 'id' => $fsa->id]);
+            $url = route('proposals.fsa.process', ['proposal_id' => $this->id, 'id' => $fsa->id]);
         } elseif ($survey && $survey->status !== ProposalStatus::DONE && $this->need_a_survey && $this->phase == ProposalPhaseType::SURVEY) {
-            $url = route('proposals.survey.show', ['proposal_id' => $this->id, 'id' => $survey->id]);
+            $url = route('proposals.survey.process', ['proposal_id' => $this->id, 'id' => $survey->id]);
         } elseif ($this->need_a_survey && $this->phase == ProposalPhaseType::SURVEY) {
             $url = route('proposals.survey.process', ['proposal_id' => $this->id]);
         } elseif ($assessment && $assessment->status !== ProposalStatus::DONE && $this->phase == ProposalPhaseType::ASSESSMENT) {
-            $url = route('proposals.assessment.show', ['proposal_id' => $this->id, 'id' => $assessment->id]);
+            $url = route('proposals.assessment.process', ['proposal_id' => $this->id, 'id' => $assessment->id]);
         } elseif ($this->phase == ProposalPhaseType::ASSESSMENT) {
             $url = route('proposals.assessment.process', ['proposal_id' => $this->id]);
         } else {

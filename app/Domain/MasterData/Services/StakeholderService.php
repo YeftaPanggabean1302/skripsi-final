@@ -182,11 +182,11 @@ class StakeholderService
             if ($shermaStakeholder = ShermaStakeholder::find($sherma_stakeholder_id)) {
                 $shermaStakeholder->fill($arrays);
 
-                if ($shermaStakeholder->isDirty() && $isUpdate) {
+                if ($shermaStakeholder->isDirty('name') && $isUpdate) {
                     // update to local stakeholder & update to sherma stakeholder
                     $stakeholder->update();
                     $shermaStakeholder->update();
-                } elseif ($shermaStakeholder->isDirty() && !$isUpdate) {
+                } elseif ($shermaStakeholder->isDirty('name') && !$isUpdate) {
                     // update to local stakeholder from sherma
                     $newShermaStakeholder = ShermaStakeholder::find($sherma_stakeholder_id);
                     $stakeholder->update($this->reverceToKeys($newShermaStakeholder, $shermaStakeholder->getDirty()));
