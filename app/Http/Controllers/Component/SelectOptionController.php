@@ -18,6 +18,7 @@ use App\Domain\Transaction\Enums\LegalReviewStatus;
 use App\Domain\Transaction\Enums\PksStatusEnum;
 use App\Domain\Transaction\Services\DraftPksService;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Component\SelectOptionLocationRequest;
 use App\Http\Requests\Component\SelectOptionRequest;
 use App\Shareds\ApplicationLayer;
 use Illuminate\Http\JsonResponse;
@@ -73,17 +74,28 @@ class SelectOptionController extends Controller
     /**
      * Component select options get data locations by keyword
      *
-     * @param SelectOptionRequest $request
+     * @param SelectOptionLocationRequest $request
      * @return JsonResponse
      */
-    public function locations(SelectOptionRequest $request): JsonResponse
+    public function locations(SelectOptionLocationRequest $request): JsonResponse
     {
         $keyword = $request->keyword;
         $concat = resolveConcat($request->columns ?? 'province');
 
+        $keywords = null;
+        // check keyword not null or empty
+        if ($keyword) {
+            $keywords = explode('-', $keyword);
+        }
+
         $query = $this->locationService->model
-            ->when($keyword, function ($query) use ($keyword, $concat) {
-                return $query->whereRaw("{$concat} like '%{$keyword}%'");
+            ->when($keywords, function ($query) use ($keywords, $concat) {
+                return $query->where(function ($query) use ($keywords, $concat) {
+                    foreach ($keywords as $keyword) {
+                        $keyword = trim($keyword);
+                        $query->whereRaw("{$concat} like '%{$keyword}%'");
+                    }
+                });
             })
             ->when($request->condition_column && $request->condition_value, fn($query) => $query->where($request->condition_column, $request->condition_value))
             ->take(10)
