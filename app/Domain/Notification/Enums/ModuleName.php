@@ -38,7 +38,6 @@ class ModuleName extends Enum
             case self::FSA:
             case self::SURVEY:
             case self::FPKK:
-            case self::BAST:
             case self::SPM_PUM:
                 $roles[] = RoleList::TJSL_COORDINATOR;
                 break;
