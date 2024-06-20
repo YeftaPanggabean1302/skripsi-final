@@ -37,7 +37,6 @@ class ModuleName extends Enum
             case self::ASSESSMENT:
             case self::FSA:
             case self::SURVEY:
-            case self::DISTRIBUTION_MEMO:
             case self::FPKK:
             case self::BAST:
             case self::SPM_PUM:
@@ -78,7 +77,6 @@ class ModuleName extends Enum
             case self::FSA:
             case self::SURVEY:
                 $triggers = [
-                    TriggerModuleName::APPROVAL,
                     TriggerModuleName::APPROVED_REJECTED,
                 ];
                 break;
