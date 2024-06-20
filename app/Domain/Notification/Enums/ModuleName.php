@@ -75,6 +75,7 @@ class ModuleName extends Enum
         switch ($module) {
             case self::FSA:
             case self::SURVEY:
+            case self::ASSESSMENT:
                 $triggers = [
                     TriggerModuleName::APPROVED_REJECTED,
                 ];
