@@ -55,7 +55,7 @@ class NotificationSettingController extends Controller
     public function create()
     {
         $moduleNameValues = collect(ModuleName::getValues())->filter(function (string $value) {
-            return in_array($value, [ModuleName::BAST, ModuleName::DISTRIBUTION_MEMO]);
+            return !in_array($value, [ModuleName::BAST, ModuleName::DISTRIBUTION_MEMO]);
         })->values()->toArray();
 
         return Inertia::render('Notifications/Create', [
@@ -89,7 +89,7 @@ class NotificationSettingController extends Controller
     {
         $data = $this->notificationSettingCrudApplication->findById((int) $id);
         $moduleNameValues = collect(ModuleName::getValues())->filter(function (string $value) {
-            return in_array($value, [ModuleName::BAST, ModuleName::DISTRIBUTION_MEMO]);
+            return !in_array($value, [ModuleName::BAST, ModuleName::DISTRIBUTION_MEMO]);
         })->values()->toArray();
 
         return Inertia::render('Notifications/Edit', [
