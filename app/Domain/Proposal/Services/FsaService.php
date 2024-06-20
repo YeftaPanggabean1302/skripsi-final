@@ -11,8 +11,11 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Builder;
 use App\Domain\Approval\Enums\ApprovalState;
+use App\Domain\IAM\Enums\RoleList;
+use App\Domain\Notification\Enums\TriggerModuleName;
 use App\Domain\Proposal\Enums\ProposalStatus;
 use App\Domain\Proposal\Enums\ProposalPhaseType;
+use App\Events\ApprovalEvent;
 
 class FsaService extends BaseService
 {
@@ -47,6 +50,7 @@ class FsaService extends BaseService
             if (!empty($attrAttchment['upload_file'])) {
                 $fsa->attachments()->create($attrAttchment);
                 activityLogCustom($fsa->status === ProposalStatus::DONE, $fsa->proposal, 'Proses FSA berhasil diperbaharui', 'updated');
+                event(new ApprovalEvent($fsa, RoleList::TJSL_COORDINATOR, TriggerModuleName::APPROVED_REJECTED));
             }
         });
     }
@@ -152,6 +156,8 @@ class FsaService extends BaseService
                     // proses create log & approval is rejected
                     activityLogCustom($instance->status === ProposalStatus::REJECTED, $instance->proposal, 'Proses FSA telah ditolak', 'rejected');
                 }
+
+                event(new ApprovalEvent($instance, RoleList::TJSL_COORDINATOR, TriggerModuleName::APPROVED_REJECTED));
             });
         });
     }

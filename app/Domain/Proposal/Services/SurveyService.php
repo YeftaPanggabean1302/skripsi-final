@@ -11,8 +11,11 @@ use App\Domain\Proposal\Models\Survey;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Builder;
 use App\Domain\Approval\Enums\ApprovalState;
+use App\Domain\IAM\Enums\RoleList;
+use App\Domain\Notification\Enums\TriggerModuleName;
 use App\Domain\Proposal\Enums\ProposalStatus;
 use App\Domain\Proposal\Enums\ProposalPhaseType;
+use App\Events\ApprovalEvent;
 
 class SurveyService extends BaseService
 {
@@ -47,6 +50,7 @@ class SurveyService extends BaseService
             if (!empty($attrAttchment['upload_file'])) {
                 $survey->attachments()->create($attrAttchment);
                 activityLogCustom($survey->status === ProposalStatus::DONE, $survey->proposal, 'Proses survey berhasil diperbaharui', 'updated');
+                event(new ApprovalEvent($survey, RoleList::TJSL_COORDINATOR, TriggerModuleName::APPROVED_REJECTED));
             }
         });
     }
@@ -150,6 +154,8 @@ class SurveyService extends BaseService
                     // proses create log & approval is rejected
                     activityLogCustom($instance->status === ProposalStatus::REJECTED, $instance->proposal, 'Proses survey telah ditolak', 'rejected');
                 }
+
+                event(new ApprovalEvent($instance, RoleList::TJSL_COORDINATOR, TriggerModuleName::APPROVED_REJECTED));
             });
         });
     }
