@@ -15,6 +15,7 @@ use App\Http\Resources\Notification\NotificationSetting\EditResource;
 use App\Http\Resources\Notification\NotificationSetting\IndexCollection;
 use App\Shareds\ApplicationLayer;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Arr;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -53,8 +54,12 @@ class NotificationSettingController extends Controller
      */
     public function create()
     {
+        $moduleNameValues = collect(ModuleName::getValues())->filter(function (string $value) {
+            return !in_array($value, [ModuleName::BAST, ModuleName::DISTRIBUTION_MEMO]);
+        })->values()->toArray();
+
         return Inertia::render('Notifications/Create', [
-            'module_options' => convertToSelectOptions(ModuleName::getValues()),
+            'module_options' => convertToSelectOptions($moduleNameValues),
             'whatsapp_template_options' => convertToSelectOptions($this->notificationSettingCrudApplication->getWhatsappTemplateOptions(), 'id', 'name'),
         ]);
     }
@@ -83,9 +88,12 @@ class NotificationSettingController extends Controller
     public function edit($id)
     {
         $data = $this->notificationSettingCrudApplication->findById((int) $id);
+        $moduleNameValues = collect(ModuleName::getValues())->filter(function (string $value) {
+            return !in_array($value, [ModuleName::BAST, ModuleName::DISTRIBUTION_MEMO]);
+        })->values()->toArray();
 
         return Inertia::render('Notifications/Edit', [
-            'module_options' => convertToSelectOptions(ModuleName::getValues()),
+            'module_options' => convertToSelectOptions($moduleNameValues),
             'data' => new EditResource($data),
             'whatsapp_template_options' => convertToSelectOptions($this->notificationSettingCrudApplication->getWhatsappTemplateOptions(), 'id', 'name'),
         ]);

@@ -3,7 +3,8 @@
 namespace App\Domain\Notification\Generates;
 
 use App\Domain\Notification\Services\BaseGenerateBodyNotification;
-use Illuminate\Support\Str;
+use App\Domain\Proposal\Enums\ProposalPhaseType;
+use App\Domain\Proposal\Enums\ProposalType;
 
 class BodyTemplateProposalModule extends BaseGenerateBodyNotification
 {
@@ -24,6 +25,20 @@ class BodyTemplateProposalModule extends BaseGenerateBodyNotification
      */
     protected function requestType(): string
     {
+        if (!$this->event->data->proposal->is_rejected) {
+            if ($this->event->data->proposal->type === ProposalType::TJSL && $this->event->data->proposal->need_a_survey) {
+                if ($this->event->data->proposal->phase === ProposalPhaseType::SURVEY) {
+                    return ProposalPhaseType::FSA;
+                } elseif ($this->event->data->proposal->phase === ProposalPhaseType::ASSESSMENT) {
+                    return ProposalPhaseType::SURVEY;
+                } else {
+                    return ProposalPhaseType::DONE;
+                }
+            } elseif (in_array($this->event->data->proposal->type, [ProposalType::TJSL, ProposalType::SMI_SHARE]) && !$this->event->data->proposal->need_a_survey) {
+                return $this->event->data->proposal->phase === ProposalPhaseType::ASSESSMENT ? ProposalPhaseType::FSA : ProposalPhaseType::DONE;
+            }
+        }
+
         return $this->event->data->proposal->phase;
     }
 
@@ -54,12 +69,6 @@ class BodyTemplateProposalModule extends BaseGenerateBodyNotification
      */
     protected function linkOriginal(): string
     {
-        $phase = Str::lower($this->event->data->proposal->phase);
-        $url = "/proposals/{$this->event->data->proposal->id}";
-        if (!$this->event->data->proposal->is_rejected) {
-            $url = "/proposals/{$this->event->data->proposal->id}/$phase-detail/{$this->event->data->id}";
-        }
-
-        return url($url);
+        return url("/proposals/{$this->event->data->proposal->id}");
     }
 }

@@ -12,8 +12,11 @@ use App\Domain\IAM\Services\RoleService;
 use Illuminate\Database\Eloquent\Builder;
 use App\Domain\Proposal\Models\Assessment;
 use App\Domain\Approval\Enums\ApprovalState;
+use App\Domain\IAM\Enums\RoleList;
+use App\Domain\Notification\Enums\TriggerModuleName;
 use App\Domain\Proposal\Enums\ProposalStatus;
 use App\Domain\Proposal\Enums\ProposalPhaseType;
+use App\Events\ApprovalEvent;
 
 class AssessmentService extends BaseService
 {
@@ -50,6 +53,7 @@ class AssessmentService extends BaseService
             if (!empty($attrAttchment['upload_file'])) {
                 $assessment->attachments()->create($attrAttchment);
                 activityLogCustom($assessment->status === ProposalStatus::DONE, $assessment->proposal, 'Proses assessment berhasil diperbaharui', 'updated');
+                event(new ApprovalEvent($assessment, RoleList::TJSL_COORDINATOR, TriggerModuleName::APPROVED_REJECTED));
             }
         });
     }
@@ -159,6 +163,8 @@ class AssessmentService extends BaseService
                     // proses create log & approval is rejected
                     activityLogCustom($instance->status === ProposalStatus::REJECTED, $instance->proposal, 'Proses assessment telah ditolak', 'rejected');
                 }
+
+                event(new ApprovalEvent($instance, RoleList::TJSL_COORDINATOR, TriggerModuleName::APPROVED_REJECTED));
             });
         });
     }
