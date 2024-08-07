@@ -9,6 +9,7 @@
     "license": "MIT",
     "require": {
         "php": "^8.0",
+        "24slides/laravel-saml2": "^2.4",
         "adldap2/adldap2-laravel": "^6.1",
         "barryvdh/laravel-dompdf": "^2.0",
         "bensampo/laravel-enum": "4.2.0",

@@ -91,6 +91,53 @@ class EventServiceProvider extends ServiceProvider
      */
     public function boot()
     {
-        //
+        parent::boot();
+        Event::listen(\Slides\Saml2\Events\SignedIn::class, function (
+            \Slides\Saml2\Events\SignedIn $event
+        ) {
+            $messageId = $event->getAuth()->getLastMessageId();
+
+            // your own code preventing reuse of a $messageId to stop replay attacks
+            $samlUser = $event->getSaml2User();
+
+            $userData = [
+                "id" => $samlUser->getUserId(),
+                "attributes" => $samlUser->getAttributes(),
+                "assertion" => $samlUser->getRawSamlAssertion(),
+            ];
+
+            $email =
+                $userData["attributes"][
+                    "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress"
+                ][0];
+            logger($email);
+
+            // get nik from email
+            $arrayEmail = explode("@", $email);
+            $nik = $arrayEmail[0];
+            logger($nik);
+
+            if (is_numeric($nik)) {
+                $user = User::where("nik", $nik)->first();
+            } else {
+                $user = User::where("email", $email)->first();
+            }
+            logger($user);
+
+            if (!@$user || !isset($user)) {
+                session()->flash("login_error", __("auth.failed"));
+                return redirect()->route("home");
+            }
+
+            // Login a user.
+            Auth::login($user);
+        });
+
+        Event::listen("Slides\Saml2\Events\SignedOut", function (
+            SignedOut $event
+        ) {
+            Auth::logout();
+            Session::save();
+        });
     }
 }
