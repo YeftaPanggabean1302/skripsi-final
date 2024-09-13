@@ -33,6 +33,8 @@ use App\Listeners\LegalReviewSubmission\LegalReviewSubmissionSendToPicDhListener
 use Illuminate\Foundation\Support\Providers\EventServiceProvider as ServiceProvider;
 use App\Listeners\LegalReviewSubmission\LegalReviewSubmissionApprovedRejectedListener;
 use App\Listeners\LegalReviewSubmission\LegalReviewSubmissionFeedbackRevisionListener;
+use Illuminate\Support\Facades\Event;
+
 
 class EventServiceProvider extends ServiceProvider
 {
