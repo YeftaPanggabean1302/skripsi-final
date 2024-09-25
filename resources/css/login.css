@@ -13,3 +13,8 @@
   border-radius: 15px;
   transition: all 0.3s;
 }
+.button-submit {
+  margin: auto;
+  background: #0b173d;
+  border-radius: 32px;
+}
