@@ -18,6 +18,8 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::redirect('/', '/dashboard');
+Route::get('/landing', [DashboardController::class, 'landing']);
+Route::get('/tjsl', [DashboardController::class, 'index']);
 Route::get('/404', [ErrorController::class, 'notFoundError']);
 Route::get('/403', [ErrorController::class, 'forbiddenError']);
 Route::get('/500', [ErrorController::class, 'serverError']);

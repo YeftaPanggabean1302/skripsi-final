@@ -77,12 +77,14 @@ const Login = (): JSX.Element => {
         style={{
           width: "100vw",
           minHeight: "100vh",
-          backgroundImage: "url('/images/Background.png')",
+          backgroundImage: "url('/images/Background.png') rgba(2, 2, 2, 0.46)",
+          // backgroundSize: "cover",
+          backgroundBlendMode: "multiply",
         }}
       >
         <div className="auth-inner">
           <Row>
-            <Col sm={18} xs={24} lg={18}>
+            <Col xs={24} sm={24} md={20} lg={18}>
               <Row
                 justify="center"
                 align="middle"
@@ -98,19 +100,22 @@ const Login = (): JSX.Element => {
                       fontWeight: "bold",
                       fontSize: "48",
                       marginTop: "0.25rem",
+                      padding: "0.25rem",
                     }}
                   >
                     Selamat Datang
                   </Typography.Title>
-                  <Space align="center" direction="vertical" size={10}></Space>
-                  <Typography.Paragraph
+                  <Typography.Title
+                    level={4}
                     style={{
                       fontSize: "24",
+                      margin: "0.1rem",
+                      padding: "0.25rem",
                     }}
                   >
-                    di Sistem Manajemen Tanggung Jawab {"\n"}Sosial dan
+                    di Sistem Manajemen Tanggung Jawab {"\n"} Sosial dan
                     Lingkungan
-                  </Typography.Paragraph>
+                  </Typography.Title>
                 </Row>
                 <Row justify="center" style={{ width: "100%" }}>
                   <Col lg={18} xs={24} sm={18}>
@@ -167,7 +172,7 @@ const Login = (): JSX.Element => {
                 </Row>
               </Row>
             </Col>
-            <Col sm={6} xs={0} lg={6}>
+            <Col lg={6} hidden-sm hidden-xs>
               <Row justify="center" style={{ marginTop: "5rem" }}>
                 <img src="/images/logo_app.png" alt="" />
               </Row>

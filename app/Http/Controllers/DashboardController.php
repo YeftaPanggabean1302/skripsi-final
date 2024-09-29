@@ -31,9 +31,14 @@ class DashboardController extends Controller
         $permissions = $role->permissions->pluck('key')->toArray();
         $chart = $this->dashboardApplication->fetch($request, $permissions);
 
-    return Inertia::render('Dashboard', [
-            'chart' => $chart,
-            'permissions' => $permissions
-        ]);
+        return Inertia::render('Dashboard', [
+                'chart' => $chart,
+                'permissions' => $permissions
+            ]);
+    }
+
+    public function landing():Response
+    {
+        return Inertia::render('Landing');
     }
 }
