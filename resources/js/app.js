@@ -5,6 +5,11 @@ import { render } from "react-dom";
 import "moment/locale/id";
 import "../css/app.less";
 
+import "@fontsource/poppins"; // Defaults to weight 400
+import "@fontsource/poppins/400.css"; // Specify weight
+import "@fontsource/poppins/400-italic.css"; // Specify weight and stylep
+
+
 const app = document.getElementById("app");
 
 InertiaProgress.init({

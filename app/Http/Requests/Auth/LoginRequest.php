@@ -61,11 +61,11 @@ class LoginRequest extends FormRequest
     {
         $this->ensureIsNotRateLimited();
 
-        if (config('smi.ldap_auth')) {
-            $this->validateInLdap();
-        } else {
+        // if (config('smi.ldap_auth')) {
+        //     $this->validateInLdap();
+        // } else {
             $this->validateInDb(true);
-        }
+        // }
 
         $this->checkSessionUserHasLogged();
 

@@ -77,8 +77,7 @@ const Login = (): JSX.Element => {
         style={{
           width: "100vw",
           minHeight: "100vh",
-          backgroundImage: "url('/images/Background.png') rgba(2, 2, 2, 0.46)",
-          // backgroundSize: "cover",
+          backgroundImage: "url('/images/Background-2.png')",
           backgroundBlendMode: "multiply",
         }}
       >

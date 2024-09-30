@@ -1,0 +1,53 @@
+@media only screen and (max-width: 1200px) {
+  .login-illustration-image {
+    width: 50%;
+  }
+}
+
+.container_title {
+  position: absolute;
+  left: 79px;
+  top: 747px;
+  width: 100%;
+  background: rgba(255, 255, 255, 0);
+  border-radius: 0px;
+  display: flex;
+  align-items: start;
+  align-content: start;
+  justify-items: start;
+  justify-content: start;
+  row-gap: 48px;
+  flex-direction: column-reverse;
+  flex-wrap: nowrap;
+  flex-grow: 1;
+
+}
+
+.tjsl_link {
+  position: absolute;
+  left: 79px;
+  top: 864px;
+  width: 100%;
+  background: #042660;
+  border-radius: 40px;
+  box-shadow: 0px 4px 4px 0px rgba(0, 0, 0, 0.25);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  align-content: center;
+  justify-items: center;
+  justify-content: center;
+  column-gap: 10px;
+  padding: 24px 56px 24px 56px;
+  flex-direction: row-reverse;
+  flex-wrap: nowrap;
+  flex-grow: 1;
+}
+
+.container_map {
+  position: absolute;
+  left: 77px;
+  top: 96px;
+  width: 1286.52px;
+  height: 556.19px;
+}
