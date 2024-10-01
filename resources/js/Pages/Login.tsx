@@ -78,7 +78,7 @@ const Login = (): JSX.Element => {
           width: "100vw",
           minHeight: "100vh",
           backgroundImage: "url('/images/Background-2.png')",
-          backgroundBlendMode: "multiply",
+          backgroundColor: "rgba(0,0,0,0.6)",
         }}
       >
         <div className="auth-inner">
@@ -112,7 +112,7 @@ const Login = (): JSX.Element => {
                       padding: "0.25rem",
                     }}
                   >
-                    di Sistem Manajemen Tanggung Jawab {"\n"} Sosial dan
+                    di Sistem Manajemen Tanggung Jawab {"\n"}Sosial dan
                     Lingkungan
                   </Typography.Title>
                 </Row>

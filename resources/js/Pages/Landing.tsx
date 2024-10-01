@@ -25,40 +25,35 @@ const Landing = (): JSX.Element => {
   return (
     <>
       <Head title="Landing Page" />
-
       <Row
         style={{
           width: "100vw",
           minHeight: "100vh",
-          background: "url('/images/Background-2.png')",
-          backgroundBlendMode: "multiply",
+          backgroundImage: "url('/images/Background-2.png')",
+          backgroundBlendMode: "darken",
+          backgroundColor: "rgba(0,0,0,0.7)",
         }}
       >
-        <Row>
-          <Col sm={18} xs={24} lg={18}>
-            <Row justify="center" align="middle" className="container_map">
-              <Row justify="center" className="container_title">
-                <Typography.Title
-                  level={3}
-                  style={{
-                    fontWeight: "bold",
-                    fontSize: "48",
-                    marginTop: "0.25rem",
-                    padding: "0.25rem",
-                  }}
-                >
-                  Pilih tujuan halaman Anda dengan klik pada tombol di bawah
-                </Typography.Title>
-              </Row>
-              <Row justify="center"></Row>
-              <Row justify="center" style={{ width: "100%" }}>
-                <Col lg={18} xs={24} sm={18}></Col>
-              </Row>
+        <Row className="container_map"></Row>
+        <Row className="container_title">
+          <Col md={12} lg={12}>
+            <Row className="title_text">
+              Pilih tujuan halaman Anda dengan {"\n"}klik pada tombol di bawah
+            </Row>
+            <Row>
+              <Col xs={12} sm={12} md={6} lg={6} className="tjsl_loc">
+                <Button size="large" type="primary" className="btn_tjsl">
+                  TJSL
+                </Button>
+              </Col>
+              <Col xs={12} sm={12} md={6} lg={6} className="pumk_loc">
+                <Button size="large" type="primary" className="btn_tjsl">
+                  PUMK
+                </Button>
+              </Col>
             </Row>
           </Col>
-        </Row>
-        <Row justify="center">
-          <Col></Col>
+          <Col md={12} lg={12}></Col>
         </Row>
       </Row>
     </>
