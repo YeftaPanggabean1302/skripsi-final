@@ -3,11 +3,10 @@
     width: 50%;
   }
 }
-
 .container_title {
   position: absolute;
   left: 79px;
-  top: 747px;
+  top: 600px;
   width: 100%;
   background: rgba(255, 255, 255, 0);
   border-radius: 0px;
@@ -33,7 +32,7 @@
   caret-color: rgba(255, 255, 255, 1);
   text-decoration: none;
   letter-spacing: 0px;
-  font-size: 32px;
+  font-size: 1.5em;
   font-family: "Poppins";
   font-style: normal;
   font-weight: 400;
@@ -46,20 +45,24 @@
   height: 60%;
 }
 
-.tjsl_loc {
-  position: absolute;
-  left: 79px;
-}
-
 .btn_tjsl {
-  /* background: #ffffff; */
   border-radius: 40px;
   box-shadow: 0px 4px 4px 0px rgba(0, 0, 0, 0.25);
-  padding: 24px 56px 24px 56px;
-  width: 100%;
+  color: #122a29;
+  background-color: #ffffff;
+  font-size: 1.5em;
+  min-width: 5em;
+  min-height: 2.25em;
+  font-weight: bold;
+  text-align: center;
 }
 
 .pumk_loc {
   position: absolute;
-  left: 332px;
+  left: 200px;
+}
+
+.btn_tjsl::selection {
+  color: #ffffff;
+  background: #042660;
 }

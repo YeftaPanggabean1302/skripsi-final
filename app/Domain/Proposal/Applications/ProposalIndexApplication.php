@@ -49,7 +49,7 @@ class ProposalIndexApplication
                 'fsas.status as fsas_status',
                 'surveys.status as surveys_status',
                 'assessments.status as assessments_status',
-                DB::raw("FORMAT(proposals.created_at, 'yyyy') as year")
+                DB::raw("to_char(proposals.created_at, 'yyyy') as year")
             ])
             ->leftJoin('stakeholders', 'proposals.stakeholder_id', '=', 'stakeholders.id')
             ->leftJoin('beneficiaries', 'proposals.beneficiary_id', '=', 'beneficiaries.id')

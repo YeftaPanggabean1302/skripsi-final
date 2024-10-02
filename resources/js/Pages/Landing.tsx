@@ -1,7 +1,6 @@
 import React, { useEffect } from "react";
 import { Row, Form, Button, Col, Typography, Space, Checkbox } from "antd";
 import { Head } from "@inertiajs/inertia-react";
-
 import "../../css/landing.css";
 
 import { useLoading } from "@/Modules/Common";
@@ -22,6 +21,7 @@ const Landing = (): JSX.Element => {
       clearTimeout(timeout);
     };
   }, []);
+
   return (
     <>
       <Head title="Landing Page" />
@@ -41,16 +41,26 @@ const Landing = (): JSX.Element => {
               Pilih tujuan halaman Anda dengan {"\n"}klik pada tombol di bawah
             </Row>
             <Row>
-              <Col xs={12} sm={12} md={6} lg={6} className="tjsl_loc">
-                <Button size="large" type="primary" className="btn_tjsl">
-                  TJSL
+              <div className="tjsl_loc">
+                <Button
+                  className="btn_tjsl"
+                  type="primary"
+                  size="large"
+                  style={{ width: "6em" }}
+                >
+                  <a href="/tjsl">TJSL</a>
                 </Button>
-              </Col>
-              <Col xs={12} sm={12} md={6} lg={6} className="pumk_loc">
-                <Button size="large" type="primary" className="btn_tjsl">
+              </div>
+              <div className="pumk_loc">
+                <Button
+                  className="btn_tjsl"
+                  type="primary"
+                  size="large"
+                  style={{ width: "6em" }}
+                >
                   PUMK
                 </Button>
-              </Col>
+              </div>
             </Row>
           </Col>
           <Col md={12} lg={12}></Col>
