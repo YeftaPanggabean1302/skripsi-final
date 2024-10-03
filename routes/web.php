@@ -25,7 +25,7 @@ Route::get('/403', [ErrorController::class, 'forbiddenError']);
 Route::get('/500', [ErrorController::class, 'serverError']);
 Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');
 Route::post('/login', [LoginController::class, 'login']);
-Route::get('/force/logout/{username}', [LoginController::class, 'forceLogout']);
+Route::get('/force/logout/{username}', [LoginControlller::class, 'forceLogout']);
 
 Route::middleware('auth')->group(function () {
 

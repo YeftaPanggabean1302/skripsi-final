@@ -6,21 +6,19 @@
 .container_title {
   position: absolute;
   left: 79px;
-  width: 100%;
+  width: 100vw;
   background: rgba(255, 255, 255, 0);
   border-radius: 0px;
   display: flex;
   align-items: start;
   align-content: start;
-  justify-items: start;
-  justify-content: start;
   row-gap: 48px;
   flex-direction: column-reverse;
   flex-wrap: nowrap;
   flex-grow: 1;
   color: rgba(255, 255, 255, 1);
   text-transform: none;
-  bottom: 60px;
+  bottom: 80px;
 }
 
 .title_text {
@@ -40,10 +38,8 @@
 
 .container_map {
   position: absolute;
-  left: 77px;
-  top: 80px;
-  width: 90%;
-  height: 80%;
+  width: 100vw;
+  min-height: 75vh;
   align-items: center;
   justify-content: center;
 }

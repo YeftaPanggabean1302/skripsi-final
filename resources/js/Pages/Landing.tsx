@@ -4,7 +4,7 @@ import { Head } from "@inertiajs/inertia-react";
 import "../../css/landing.css";
 import Indonesia from "@svg-maps/indonesia";
 import { SVGMap } from "react-svg-map";
-import "react-svg-map/lib/index.css";
+import "../../css/map.css";
 
 import { useLoading } from "@/Modules/Common";
 
@@ -34,14 +34,14 @@ const Landing = (): JSX.Element => {
           minHeight: "100vh",
           backgroundImage: "url('/images/Background-2.png')",
           backgroundBlendMode: "darken",
-          backgroundColor: "rgba(0,0,0,0.7)",
+          backgroundColor: "rgba(0,0,0,0.77)",
         }}
       >
         <Row className="container_map">
           <SVGMap map={Indonesia} />
         </Row>
         <Row className="container_title">
-          <Col md={12} lg={12}>
+          <Col md = { 12} lg = { 12} sm = { 12} xs = { 12}>
             <Row className="title_text">
               Pilih tujuan halaman Anda dengan {"\n"}klik pada tombol di bawah
             </Row>
@@ -68,7 +68,8 @@ const Landing = (): JSX.Element => {
               </div>
             </Row>
           </Col>
-          <Col md={12} lg={12}></Col>
+            < Col md = { 12} lg = { 12} sm = { 12} xs = { 12} >
+            </Col>
         </Row>
       </Row>
     </>
