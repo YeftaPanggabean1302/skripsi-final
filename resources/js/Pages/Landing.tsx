@@ -2,6 +2,9 @@ import React, { useEffect } from "react";
 import { Row, Form, Button, Col, Typography, Space, Checkbox } from "antd";
 import { Head } from "@inertiajs/inertia-react";
 import "../../css/landing.css";
+import Indonesia from "@svg-maps/indonesia";
+import { SVGMap } from "react-svg-map";
+import "react-svg-map/lib/index.css";
 
 import { useLoading } from "@/Modules/Common";
 
@@ -34,7 +37,9 @@ const Landing = (): JSX.Element => {
           backgroundColor: "rgba(0,0,0,0.7)",
         }}
       >
-        <Row className="container_map"></Row>
+        <Row className="container_map">
+          <SVGMap map={Indonesia} />
+        </Row>
         <Row className="container_title">
           <Col md={12} lg={12}>
             <Row className="title_text">
