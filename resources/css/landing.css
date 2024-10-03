@@ -31,10 +31,11 @@
   caret-color: rgba(255, 255, 255, 1);
   text-decoration: none;
   letter-spacing: 0px;
-  font-size: 1.5em;
+  font-size: 2em;
   font-family: "Poppins";
   font-style: normal;
   font-weight: 400;
+  white-space: 1em;
 }
 
 .container_map {

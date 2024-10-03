@@ -39,6 +39,7 @@ class DashboardController extends Controller
 
     public function landing():Response
     {
+        $user = Auth::user();
         return Inertia::render('Landing');
     }
 }

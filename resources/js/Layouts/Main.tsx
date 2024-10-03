@@ -200,6 +200,11 @@ export const Main: React.FC<MainProps> = ({ children, title }) => {
 
     const items = userInfo
         ? [
+            getItem(
+                <MenuLabel label="Home" />,
+                Route.Home,
+                <MenuIcon icon={<DashboardIcon />} />,
+            ),
               getItem(
                   <MenuLabel label="Dashboard" />,
                   Route.Dashboard,

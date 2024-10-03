@@ -286,3 +286,9 @@ export const generatePalette = (arr: string[]): string[] => {
 
 export const normalizeArticle = (article: string) =>
     `<div style="white-space: pre;">${article}</div>`;
+
+
+export const getLocationId = (location: any) => {
+    const locationId = location.target.id;
+    return locationId;
+};

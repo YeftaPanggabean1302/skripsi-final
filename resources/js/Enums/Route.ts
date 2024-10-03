@@ -3,6 +3,7 @@ export const Route = {
   Logout: "/logout",
   Login: "/login",
   Landing: "/landing",
+  Home: "/",
 
   User: "/users",
   CreateUser: "/users/create",

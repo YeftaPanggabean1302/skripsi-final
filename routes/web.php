@@ -17,19 +17,23 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
-Route::redirect('/', '/dashboard');
+Route::redirect('/', '/landing');
 
-Route::get('/tjsl', [DashboardController::class, 'index']);
+
 Route::get('/404', [ErrorController::class, 'notFoundError']);
 Route::get('/403', [ErrorController::class, 'forbiddenError']);
 Route::get('/500', [ErrorController::class, 'serverError']);
-Route::get('/landing', [DashboardController::class, 'landing'])->name('landing');
 Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');
 Route::post('/login', [LoginController::class, 'login']);
 Route::get('/force/logout/{username}', [LoginController::class, 'forceLogout']);
 
 Route::middleware('auth')->group(function () {
+
+    Route::get('/landing', [DashboardController::class, 'landing'])->name('landing');
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    // TJSL dashboard page
+    Route::get('/tjsl', [DashboardController::class, 'index']); 
+    
 
     Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
 

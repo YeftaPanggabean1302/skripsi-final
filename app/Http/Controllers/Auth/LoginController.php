@@ -60,7 +60,7 @@ class LoginController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect('/');
+        return redirect('/login');
     }
 
     /**
@@ -74,6 +74,6 @@ class LoginController extends Controller
         $user = User::where('username', $username)->firstOrFail();
         DB::table('sessions')->where('user_id', $user->id)->delete();
 
-        return redirect('/');
+        return redirect('/login');
     }
 }
