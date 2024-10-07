@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { Row, Form, Button, Col, Typography, Space, Checkbox } from "antd";
 import { Head } from "@inertiajs/inertia-react";
 import "../../css/landing.css";
@@ -9,7 +9,22 @@ import "../../css/map.css";
 import { useLoading } from "@/Modules/Common";
 
 const Landing = (): JSX.Element => {
-  const { isLoading, setIsLoading } = useLoading();
+  const [selectedRegion, setSelectedRegion] = useState(null);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+
+  // Handle region click
+  const handleRegionClick = (event) => {
+    const regionName = event.target.getAttribute("name");
+    setSelectedRegion(regionName);
+    setIsModalOpen(true);
+    // console.log(regionName);
+  };
+
+  // Close the modal
+  const closeModal = () => {
+    setIsModalOpen(false);
+    setSelectedRegion(null);
+  };
 
   // Handle Server Validation Errors
   useEffect(() => {
@@ -38,10 +53,19 @@ const Landing = (): JSX.Element => {
         }}
       >
         <Row className="container_map">
-          <SVGMap map={Indonesia} />
+          <SVGMap map={Indonesia} onLocationClick={handleRegionClick} />
+          {isModalOpen && (
+            <div className="map-overlay" onClick={closeModal}>
+              <div className="map-content" onClick={(e) => e.stopPropagation()}>
+                <h2>{selectedRegion}</h2>
+                <p>Details about {selectedRegion}</p>
+                <button onClick={closeModal}>Close</button>
+              </div>
+            </div>
+          )}
         </Row>
         <Row className="container_title">
-          <Col md = { 12} lg = { 12} sm = { 12} xs = { 12}>
+          <Col md={12} lg={12} sm={12} xs={12}>
             <Row className="title_text">
               Pilih tujuan halaman Anda dengan {"\n"}klik pada tombol di bawah
             </Row>
@@ -68,8 +92,7 @@ const Landing = (): JSX.Element => {
               </div>
             </Row>
           </Col>
-            < Col md = { 12} lg = { 12} sm = { 12} xs = { 12} >
-            </Col>
+          <Col md={12} lg={12} sm={12} xs={12}></Col>
         </Row>
       </Row>
     </>
