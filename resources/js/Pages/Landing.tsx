@@ -8,7 +8,12 @@ import "../../css/map.css";
 
 import { useLoading } from "@/Modules/Common";
 
-const Landing = (): JSX.Element => {
+type TLandingProps = {
+  permissions: string[];
+};
+
+const Landing = (props: TLandingProps): JSX.Element => {
+  const { permissions } = props;
   const [selectedRegion, setSelectedRegion] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
 
@@ -57,8 +62,9 @@ const Landing = (): JSX.Element => {
           {isModalOpen && (
             <div className="map-overlay" onClick={closeModal}>
               <div className="map-content" onClick={(e) => e.stopPropagation()}>
+                <h4>Provinsi</h4>
                 <h2>{selectedRegion}</h2>
-                <p>Details about {selectedRegion}</p>
+                {/* <p>Details about {selectedRegion}</p> */}
                 <button onClick={closeModal}>Close</button>
               </div>
             </div>
@@ -69,7 +75,7 @@ const Landing = (): JSX.Element => {
             <Row className="title_text">
               Pilih tujuan halaman Anda dengan {"\n"}klik pada tombol di bawah
             </Row>
-            <Row>
+            <Row style={{ marginTop: "20px" }}>
               <div className="tjsl_loc">
                 <Button
                   className="btn_tjsl"

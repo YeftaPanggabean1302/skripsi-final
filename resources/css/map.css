@@ -35,17 +35,23 @@
 }
 
 .map-content {
-  background-color: white;
+  background-color: #f0f0f0;
   padding: 20px;
   border-radius: 5px;
-  width: 300px;
+  width: 400px;
+  height: 243px;
   max-width: 80%;
   box-shadow: 0px 4px 15px rgba(0, 0, 0, 0.3);
   position: relative;
+  color: #233656;
 }
-
+.map-content h4 {
+  margin-top: 0;
+  text-align: center;
+}
 .map-content h2 {
   margin-top: 0;
+  text-align: center;
 }
 
 .map-content button {

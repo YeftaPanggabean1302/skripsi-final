@@ -21,8 +21,7 @@ class DashboardApplication
         private readonly PaidProposalByStakeholderChartService $paidProposalByStakeholderChartService,
         private readonly PaidProposalByRegionChartService $paidProposalByRegionChartService,
         private readonly DistributionMemoCommitmentChartService $distributionMemoCommitmentChartService,
-    ) {
-    }
+    ) {}
 
     /**
      * Menampilkan data semua berdasarkan request
@@ -45,28 +44,28 @@ class DashboardApplication
 
         $data = [
             'total_proposal' => in_array('total_proposal', $activeCharts) && in_array(PermissionConstant::DASHBOARD_JUMLAH_PROPOSAL, $permissions) ?
-            $this->summaryChartService->totalProposal($startDate, $endDate) : null,
+                $this->summaryChartService->totalProposal($startDate, $endDate) : null,
 
             'total_program_realization' => in_array('total_program_realization', $activeCharts) && in_array(PermissionConstant::DASHBOARD_JUMLAH_REALISASI_PROGRAM, $permissions) ?
-            $this->summaryChartService->totalProgramRealization($startDate, $endDate) : null,
+                $this->summaryChartService->totalProgramRealization($startDate, $endDate) : null,
 
-            'budget_realization_percentage' => in_array('budget_realization_percentage', $activeCharts) && in_array(PermissionConstant::DASHBOARD_PRESENTASE_REALISASI_ANGGARAN, $permissions)?
-            $this->summaryChartService->budgetRealizationPercentage($startDate, $endDate) : null,
+            'budget_realization_percentage' => in_array('budget_realization_percentage', $activeCharts) && in_array(PermissionConstant::DASHBOARD_PRESENTASE_REALISASI_ANGGARAN, $permissions) ?
+                $this->summaryChartService->budgetRealizationPercentage($startDate, $endDate) : null,
 
             'proposal_progress_percentages' => in_array('proposal_progress_percentages', $activeCharts) && in_array(PermissionConstant::DASHBOARD_REKAP_PROGRES_PROGRAM, $permissions) ?
-            $this->summaryChartService->proposalProgressPercentages($startDate, $endDate) : null,
+                $this->summaryChartService->proposalProgressPercentages($startDate, $endDate) : null,
 
             'commitment_budget' => in_array('commitment_budget', $activeCharts) && in_array(PermissionConstant::DASHBOARD_ANGGARAN, $permissions) ?
-            $this->commitmentBudgetChartService->getChartData($startDate, $endDate) : null,
+                $this->commitmentBudgetChartService->getChartData($startDate, $endDate) : null,
 
             'paid_proposal_by_stakeholder' => in_array('paid_proposal_by_stakeholder', $activeCharts) && in_array(PermissionConstant::DASHBOARD_PROGRAM_BERDASARKAN_STAKEHOLDER, $permissions) ?
-            $this->paidProposalByStakeholderChartService->getChartData($startDate, $endDate) : null,
+                $this->paidProposalByStakeholderChartService->getChartData($startDate, $endDate) : null,
 
             'paid_proposal_by_province' => in_array('paid_proposal_by_province', $activeCharts) ?
-            $this->paidProposalByProvinceChartService->getChartData($startDate, $endDate) : null,
+                $this->paidProposalByProvinceChartService->getChartData($startDate, $endDate) : null,
 
             'paid_proposal_by_region' => in_array('paid_proposal_by_region', $activeCharts) && in_array(PermissionConstant::DASHBOARD_ANGGARAN_PER_WILAYAH, $permissions) ?
-            $this->paidProposalByRegionChartService->getChartData($startDate, $endDate) : null,
+                $this->paidProposalByRegionChartService->getChartData($startDate, $endDate) : null,
 
             'distribution_memo_commitment_percentage_table' => in_array('distribution_memo_commitment_percentage_table', $activeCharts) &&  in_array(PermissionConstant::DASHBOARD_SEBARAN_WILAYAH_BANTUAN, $permissions)
                 ? $this->distributionMemoCommitmentChartService->getBarChartData($startDate, $endDate, $year)

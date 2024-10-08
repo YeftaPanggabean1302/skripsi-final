@@ -14,9 +14,7 @@ class DashboardController extends Controller
     public function __construct(
         private readonly DashboardApplication $dashboardApplication,
         private readonly PermissionService $permissionService
-    )
-    {
-    }
+    ) {}
 
     /**
      * Menampilkan halaman dashboard
@@ -32,14 +30,18 @@ class DashboardController extends Controller
         $chart = $this->dashboardApplication->fetch($request, $permissions);
 
         return Inertia::render('Dashboard', [
-                'chart' => $chart,
-                'permissions' => $permissions
-            ]);
+            'chart' => $chart,
+            'permissions' => $permissions
+        ]);
     }
 
-    public function landing():Response
+    public function landing(): Response
     {
         $user = Auth::user();
-        return Inertia::render('Landing');
+        $role = $user->role;
+        $permissions = $role->permissions->pluck('key')->toArray();
+        return Inertia::render('Landing', [
+            'permissions' => $permissions
+        ]);
     }
 }
