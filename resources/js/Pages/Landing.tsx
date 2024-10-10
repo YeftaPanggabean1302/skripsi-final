@@ -10,25 +10,48 @@ import { useLoading } from "@/Modules/Common";
 
 type TLandingProps = {
   permissions: string[];
+  dash_data: [];
 };
 
 const Landing = (props: TLandingProps): JSX.Element => {
-  const { permissions } = props;
-  const [selectedRegion, setSelectedRegion] = useState(null);
-  const [isModalOpen, setIsModalOpen] = useState(false);
+  const { dash_data, permissions } = props;
+  const [selectedProvince, setSelectedProvince] = useState(null);
+  const [modalVisible, setModalVisible] = useState(false);
+
+  const provinceData = dash_data.reduce((acc, curr) => {
+    const province = curr.province;
+
+    if (!acc[province]) {
+      acc[province] = {
+        province: province,
+        total_beneficiaries: 0,
+        total_proposed_budget: 0,
+        total_approved_budget: 0,
+      };
+    }
+
+    acc[province].total_beneficiaries += parseInt(
+      curr.number_of_beneficiary,
+      10,
+    );
+    acc[province].total_proposed_budget += parseInt(curr.proposed_budget, 10);
+    acc[province].total_approved_budget += parseInt(curr.approved_budget, 10);
+
+    return acc;
+  }, {} as { [key: string]: { province: string; total_beneficiaries: number; total_proposed_budget: number; total_approved_budget: number } });
 
   // Handle region click
-  const handleRegionClick = (event) => {
-    const regionName = event.target.getAttribute("name");
-    setSelectedRegion(regionName);
-    setIsModalOpen(true);
-    // console.log(regionName);
+  const handleLocationClick = (event) => {
+    const provinceName = event.target.getAttribute("name");
+    if (provinceData[provinceName]) {
+      setSelectedProvince(provinceData[provinceName]);
+      setModalVisible(true);
+    }
   };
 
-  // Close the modal
+  // Function to close the modal
   const closeModal = () => {
-    setIsModalOpen(false);
-    setSelectedRegion(null);
+    setModalVisible(false);
   };
 
   // Handle Server Validation Errors
@@ -58,14 +81,46 @@ const Landing = (props: TLandingProps): JSX.Element => {
         }}
       >
         <Row className="container_map">
-          <SVGMap map={Indonesia} onLocationClick={handleRegionClick} />
-          {isModalOpen && (
+          <SVGMap map={Indonesia} onLocationClick={handleLocationClick} />
+          {modalVisible && selectedProvince && (
             <div className="map-overlay" onClick={closeModal}>
               <div className="map-content" onClick={(e) => e.stopPropagation()}>
-                <h4>Provinsi</h4>
-                <h2>{selectedRegion}</h2>
+                <h3>Provinsi</h3>
+                <h1>{selectedProvince.province}</h1>
                 {/* <p>Details about {selectedRegion}</p> */}
-                <button onClick={closeModal}>Close</button>
+                <Col lg={6} hidden-sm hidden-xs></Col>
+                <Col lg={18} md={20} xs={24} sm={24}>
+                  <Row>
+                    <h2>Total Dana TJSL Tersalur</h2>
+                  </Row>
+                  <Row>
+                    <h2>
+                      {selectedProvince.total_approved_budget.toLocaleString(
+                        "id-ID",
+                        { style: "currency", currency: "IDR" },
+                      )}
+                    </h2>
+                  </Row>
+                  {/* <p>
+                  Total Beneficiaries: {selectedProvince.total_beneficiaries}
+                </p>
+                <p>
+                  Total Proposed Budget:{" "}
+                  {selectedProvince.total_proposed_budget.toLocaleString(
+                    "id-ID",
+                    { style: "currency", currency: "IDR" },
+                  )}
+                </p>
+                <p>
+                  Total Approved Budget:{" "}
+                  {selectedProvince.total_approved_budget.toLocaleString(
+                    "id-ID",
+                    { style: "currency", currency: "IDR" },
+                  )}
+                </p> */}
+                </Col>
+
+                {/* <button onClick={closeModal}>Close</button> */}
               </div>
             </div>
           )}
