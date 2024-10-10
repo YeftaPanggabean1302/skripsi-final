@@ -18,27 +18,36 @@ const Landing = (props: TLandingProps): JSX.Element => {
   const [selectedProvince, setSelectedProvince] = useState(null);
   const [modalVisible, setModalVisible] = useState(false);
 
-  const provinceData = dash_data.reduce((acc, curr) => {
-    const province = curr.province;
+  const provinceData = dash_data.reduce(
+    (acc, curr) => {
+      const province = curr.province;
 
-    if (!acc[province]) {
-      acc[province] = {
-        province: province,
-        total_beneficiaries: 0,
-        total_proposed_budget: 0,
-        total_approved_budget: 0,
+      if (!acc[province]) {
+        acc[province] = {
+          province: province,
+          // total_beneficiaries: 0,
+          // total_proposed_budget: 0,
+          total_approved_budget: 0,
+          city_count: 0,
+        };
+      }
+
+      // acc[province].total_beneficiaries += parseInt(curr.number_of_beneficiary,10,);
+      // acc[province].total_proposed_budget += parseInt(curr.proposed_budget, 10);
+      acc[province].total_approved_budget += parseInt(curr.approved_budget, 10);
+      acc[province].city_count += 1;
+      return acc;
+    },
+    {} as {
+      [key: string]: {
+        province: string;
+        // total_beneficiaries: number;
+        // total_proposed_budget: number;
+        total_approved_budget: number;
+        city_count: number;
       };
-    }
-
-    acc[province].total_beneficiaries += parseInt(
-      curr.number_of_beneficiary,
-      10,
-    );
-    acc[province].total_proposed_budget += parseInt(curr.proposed_budget, 10);
-    acc[province].total_approved_budget += parseInt(curr.approved_budget, 10);
-
-    return acc;
-  }, {} as { [key: string]: { province: string; total_beneficiaries: number; total_proposed_budget: number; total_approved_budget: number } });
+    },
+  );
 
   // Handle region click
   const handleLocationClick = (event) => {
@@ -84,41 +93,28 @@ const Landing = (props: TLandingProps): JSX.Element => {
           <SVGMap map={Indonesia} onLocationClick={handleLocationClick} />
           {modalVisible && selectedProvince && (
             <div className="map-overlay" onClick={closeModal}>
-              <div className="map-content" onClick={(e) => e.stopPropagation()}>
+              <div
+                className="map-content"
+                justify="center"
+                onClick={(e) => e.stopPropagation()}
+              >
                 <h3>Provinsi</h3>
-                <h1>{selectedProvince.province}</h1>
-                {/* <p>Details about {selectedRegion}</p> */}
-                <Col lg={6} hidden-sm hidden-xs></Col>
-                <Col lg={18} md={20} xs={24} sm={24}>
-                  <Row>
-                    <h2>Total Dana TJSL Tersalur</h2>
-                  </Row>
-                  <Row>
+                <h2>{selectedProvince.province}</h2>
+                <Row justify="center" text-align="center">
+                  <Col lg={8} md={6} hidden-sm hidden-xs>
+                    <h1>{selectedProvince.city_count}</h1>
+                    <h4>Kota & Kabupaten Terbantu</h4>
+                  </Col>
+                  <Col lg={16} md={18} xs={24} sm={24}>
+                    <h3>Total Dana TJSL Tersalur</h3>
                     <h2>
                       {selectedProvince.total_approved_budget.toLocaleString(
                         "id-ID",
                         { style: "currency", currency: "IDR" },
                       )}
                     </h2>
-                  </Row>
-                  {/* <p>
-                  Total Beneficiaries: {selectedProvince.total_beneficiaries}
-                </p>
-                <p>
-                  Total Proposed Budget:{" "}
-                  {selectedProvince.total_proposed_budget.toLocaleString(
-                    "id-ID",
-                    { style: "currency", currency: "IDR" },
-                  )}
-                </p>
-                <p>
-                  Total Approved Budget:{" "}
-                  {selectedProvince.total_approved_budget.toLocaleString(
-                    "id-ID",
-                    { style: "currency", currency: "IDR" },
-                  )}
-                </p> */}
-                </Col>
+                  </Col>
+                </Row>
 
                 {/* <button onClick={closeModal}>Close</button> */}
               </div>

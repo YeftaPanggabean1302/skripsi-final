@@ -23,6 +23,10 @@
 }
 
 .map-overlay {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background-color: #fff;
   position: fixed;
   top: 0;
   left: 0;
@@ -38,20 +42,38 @@
   background-color: #f0f0f0;
   padding: 20px;
   border-radius: 5px;
-  width: 400px;
-  height: 243px;
-  max-width: 80%;
+  width: 600px;
+  height: 400px;
+  max-width: 90%;
   box-shadow: 0px 4px 15px rgba(0, 0, 0, 0.3);
   position: relative;
   color: #233656;
+  justify-content: center;
+  font-family: "Poppins";
 }
+
 .map-content h4 {
+  font-size: 1.25em;
   margin-top: 0;
   text-align: center;
+}
+.map-content h3 {
+  font-size: 1.75em;
+  text-align: center;
+  font-weight: 400;
 }
 .map-content h2 {
+  font-size: 2.5em;
   margin-top: 0;
   text-align: center;
+  font-weight: 800;
+}
+.map-content h1 {
+  font-size: 4em;
+  margin: 0;
+  text-align: center;
+  justify-content: center;
+  font-weight: 800;
 }
 
 .map-content button {

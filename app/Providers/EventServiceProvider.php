@@ -34,6 +34,10 @@ use Illuminate\Foundation\Support\Providers\EventServiceProvider as ServiceProvi
 use App\Listeners\LegalReviewSubmission\LegalReviewSubmissionApprovedRejectedListener;
 use App\Listeners\LegalReviewSubmission\LegalReviewSubmissionFeedbackRevisionListener;
 use Illuminate\Support\Facades\Event;
+use App\Domain\IAM\Models\User;
+use Illuminate\Support\Facades\Auth;
+use Slides\Saml2\Events\SignedOut;
+use Illuminate\Support\Facades\Session;
 
 
 class EventServiceProvider extends ServiceProvider
