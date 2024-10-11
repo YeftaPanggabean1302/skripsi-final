@@ -3,7 +3,7 @@ import { Row, Form, Button, Col, Typography, Space, Checkbox } from "antd";
 import { Head } from "@inertiajs/inertia-react";
 import "../../css/landing.css";
 import Indonesia from "@svg-maps/indonesia";
-import { SVGMap } from "react-svg-map";
+import { SVGMap, Location, Tooltip } from "react-svg-map";
 import "../../css/map.css";
 
 import { useLoading } from "@/Modules/Common";
@@ -90,7 +90,13 @@ const Landing = (props: TLandingProps): JSX.Element => {
         }}
       >
         <Row className="container_map">
-          <SVGMap map={Indonesia} onLocationClick={handleLocationClick} />
+          <SVGMap map={Indonesia} onLocationClick={handleLocationClick}>
+            {Indonesia.locations.map((location, index) => (
+              <Location key={index} {...location}>
+                <circle cx={0} cy={0} r={2} fill="red" />
+              </Location>
+            ))}
+          </SVGMap>
           {modalVisible && selectedProvince && (
             <div className="map-overlay" onClick={closeModal}>
               <div

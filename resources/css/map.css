@@ -58,22 +58,22 @@
   text-align: center;
 }
 .map-content h3 {
-  font-size: 1.75em;
+  font-size: 1.5em;
   text-align: center;
-  font-weight: 400;
+  font-weight: 700;
 }
 .map-content h2 {
-  font-size: 2.5em;
+  font-size: 2em;
   margin-top: 0;
   text-align: center;
-  font-weight: 800;
+  font-weight: bolder;
 }
 .map-content h1 {
-  font-size: 4em;
+  font-size: 4.25em;
   margin: 0;
   text-align: center;
   justify-content: center;
-  font-weight: 800;
+  font-weight: bolder;
 }
 
 .map-content button {
