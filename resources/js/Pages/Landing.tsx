@@ -99,11 +99,7 @@ const Landing = (props: TLandingProps): JSX.Element => {
           </SVGMap>
           {modalVisible && selectedProvince && (
             <div className="map-overlay" onClick={closeModal}>
-              <div
-                className="map-content"
-                justify="center"
-                onClick={(e) => e.stopPropagation()}
-              >
+              <div className="map-content" onClick={(e) => e.stopPropagation()}>
                 <h3>Provinsi</h3>
                 <h2>{selectedProvince.province}</h2>
                 <Row justify="center" text-align="center">
