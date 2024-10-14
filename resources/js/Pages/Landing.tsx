@@ -103,12 +103,23 @@ const Landing = (props: TLandingProps): JSX.Element => {
                 <h3>Provinsi</h3>
                 <h2>{selectedProvince.province}</h2>
                 <Row justify="center" text-align="center">
-                  <Col lg={8} md={6} hidden-sm hidden-xs>
+                  <Col
+                    lg={8}
+                    md={6}
+                    style={{ padding: "5%", backgroundColor: "#E3E3E3" }}
+                  >
                     <h1>{selectedProvince.city_count}</h1>
                     <h4>Kota & Kabupaten Terbantu</h4>
                   </Col>
                   <Col lg={16} md={18} xs={24} sm={24}>
                     <h3>Total Dana TJSL Tersalur</h3>
+                    <h2>
+                      {selectedProvince.total_approved_budget.toLocaleString(
+                        "id-ID",
+                        { style: "currency", currency: "IDR" },
+                      )}
+                    </h2>
+                    <h3>Total Dana PUMK Tersalur</h3>
                     <h2>
                       {selectedProvince.total_approved_budget.toLocaleString(
                         "id-ID",

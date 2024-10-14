@@ -18,7 +18,7 @@
   flex-grow: 1;
   color: rgba(255, 255, 255, 1);
   text-transform: none;
-  bottom: 80px;
+  bottom: 40px;
 }
 
 .title_text {
@@ -29,7 +29,7 @@
   caret-color: rgba(255, 255, 255, 1);
   text-decoration: none;
   letter-spacing: 0px;
-  font-size: 2em;
+  font-size: 1.75em;
   font-family: "Poppins";
   font-style: normal;
   font-weight: 400;
@@ -42,6 +42,7 @@
   min-height: 75vh;
   align-items: center;
   justify-content: center;
+  padding: 5%;
 }
 
 .btn_tjsl {

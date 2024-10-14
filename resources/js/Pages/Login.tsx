@@ -82,13 +82,9 @@ const Login = (): JSX.Element => {
         }}
       >
         <div className="auth-inner">
-          <Row>
-            <Col xs={24} sm={24} md={20} lg={18}>
-              <Row
-                justify="center"
-                align="middle"
-                style={{ height: "100%", flexDirection: "column" }}
-              >
+          <Row style={{ flexDirection: "column" }}>
+            <Col xs={24} sm={24} md={18} lg={18}>
+              <Row justify="center" align="middle" style={{ height: "100%" }}>
                 <Row justify="center" style={{ marginTop: "1rem" }}>
                   <img src="/images/logo_smi.png" alt="" />
                 </Row>
@@ -110,6 +106,7 @@ const Login = (): JSX.Element => {
                       fontSize: "24",
                       margin: "0.1rem",
                       padding: "0.25rem",
+                      align: "center",
                     }}
                   >
                     di Sistem Manajemen Tanggung Jawab {"\n"}Sosial dan
@@ -171,7 +168,7 @@ const Login = (): JSX.Element => {
                 </Row>
               </Row>
             </Col>
-            <Col lg={6} hidden-sm hidden-xs>
+            <Col lg={6} md={6} hidden-sm hidden-xs>
               <Row justify="center" style={{ marginTop: "5rem" }}>
                 <img src="/images/logo_app.png" alt="" />
               </Row>
