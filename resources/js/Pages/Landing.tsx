@@ -18,6 +18,10 @@ const Landing = (props: TLandingProps): JSX.Element => {
   const [selectedProvince, setSelectedProvince] = useState(null);
   const [modalVisible, setModalVisible] = useState(false);
 
+  const target = 2580000000;
+
+  let totalApprovedBudget = 0;
+
   const provinceData = dash_data.reduce(
     (acc, curr) => {
       const province = curr.province;
@@ -48,6 +52,10 @@ const Landing = (props: TLandingProps): JSX.Element => {
       };
     },
   );
+
+  dash_data.forEach((item) => {
+    totalApprovedBudget += parseInt(item.approved_budget);
+  });
 
   // Handle region click
   const handleLocationClick = (event) => {
@@ -105,13 +113,15 @@ const Landing = (props: TLandingProps): JSX.Element => {
                 <Row justify="center" text-align="center">
                   <Col
                     lg={8}
-                    md={6}
-                    style={{ padding: "5%", backgroundColor: "#E3E3E3" }}
+                    md={8}
+                    xs="hidden"
+                    sm="hidden"
+                    style={{ padding: "1%", backgroundColor: "#E3E3E3" }}
                   >
                     <h1>{selectedProvince.city_count}</h1>
                     <h4>Kota & Kabupaten Terbantu</h4>
                   </Col>
-                  <Col lg={16} md={18} xs={24} sm={24}>
+                  <Col lg={18} md={18} xs={24} sm={24}>
                     <h3>Total Dana TJSL Tersalur</h3>
                     <h2>
                       {selectedProvince.total_approved_budget.toLocaleString(
@@ -162,7 +172,49 @@ const Landing = (props: TLandingProps): JSX.Element => {
               </div>
             </Row>
           </Col>
-          <Col md={12} lg={12} sm={12} xs={12}></Col>
+          <Col
+            md={12}
+            lg={12}
+            sm={12}
+            xs={12}
+            style={{ textAlign: "center", backgroundColor: "#000000" }}
+          >
+            <Row className="title_text">Progress Penyaluran Dana TJSL 2024</Row>
+            <Row>
+              <Col className="text_capaian" md={12} lg={12} sm={12} xs={12}>
+                <h3>Capaian Terakhir </h3>
+                <h3>
+                  {totalApprovedBudget.toLocaleString("id-ID", {
+                    style: "currency",
+                    currency: "IDR",
+                  })}
+                </h3>
+              </Col>
+              <Col className="text_target" md={12} lg={12} sm={12} xs={12}>
+                <h3>Target</h3>
+                <h3>
+                  {target.toLocaleString("id-ID", {
+                    style: "currency",
+                    currency: "IDR",
+                  })}
+                </h3>
+              </Col>
+            </Row>
+
+            <Row>
+              <Col md={18} xl={18}>
+                <div className="w3-light-grey w3-round-xlarge">
+                  <div
+                    className="w3-container w3-blue w3-round-xlarge"
+                    style={{ width: (totalApprovedBudget / target) * 100 }}
+                  >
+                    75%
+                  </div>
+                </div>
+              </Col>
+              <Col md={6} xl={6}></Col>
+            </Row>
+          </Col>
         </Row>
       </Row>
     </>
