@@ -177,7 +177,11 @@ const Landing = (props: TLandingProps): JSX.Element => {
             lg={12}
             sm={12}
             xs={12}
-            style={{ textAlign: "center", backgroundColor: "#000000" }}
+            style={{
+              textAlign: "center",
+              backgroundColor: "#000000",
+              padding: "1% 2%",
+            }}
           >
             <Row className="title_text">Progress Penyaluran Dana TJSL 2024</Row>
             <Row>
