@@ -206,9 +206,11 @@ const Landing = (props: TLandingProps): JSX.Element => {
                 <div className="w3-light-grey w3-round-xlarge">
                   <div
                     className="w3-container w3-blue w3-round-xlarge"
-                    style={{ width: (totalApprovedBudget / target) * 100 }}
+                    style={{
+                      width: (totalApprovedBudget / target) * 100 + "%",
+                    }}
                   >
-                    75%
+                    {(totalApprovedBudget / target) * 100} %
                   </div>
                 </div>
               </Col>
