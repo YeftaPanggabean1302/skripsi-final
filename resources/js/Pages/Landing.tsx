@@ -60,8 +60,23 @@ const Landing = (props: TLandingProps): JSX.Element => {
   // Handle region click
   const handleLocationClick = (event) => {
     const provinceName = event.target.getAttribute("name");
-    console.log(provinceName);
-    console.log(provinceData);
+
+    if (provinceName === "Jakarta Raya") {
+      const provName = "DKI Jakarta";
+      if (provinceData[provName]) {
+        setSelectedProvince(provinceData[provName]);
+        setModalVisible(true);
+      }
+    }
+
+    if (provinceName === "Yogyakarta") {
+      const provName = "DI Yogyakarta";
+      if (provinceData[provName]) {
+        setSelectedProvince(provinceData[provName]);
+        setModalVisible(true);
+      }
+    }
+
     if (provinceData[provinceName]) {
       setSelectedProvince(provinceData[provinceName]);
       setModalVisible(true);
