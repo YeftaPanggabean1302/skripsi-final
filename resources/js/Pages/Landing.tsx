@@ -226,7 +226,7 @@ const Landing = (props: TLandingProps): JSX.Element => {
               <Col md={18} xl={18}>
                 <div className="w3-light-grey w3-round-xlarge">
                   <div
-                    className="w3-container w3-blue w3-round-xlarge"
+                    className="w3-container w3-gradien w3-round-xlarge"
                     style={{
                       width:
                         Math.round((totalApprovedBudget / target) * 100) + "%",

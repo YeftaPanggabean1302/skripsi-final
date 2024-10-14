@@ -134,3 +134,15 @@
   color: #fff !important;
   background-color: #2196f3 !important;
 }
+
+.w3-gradien,
+.w3-hover-gradien:hover {
+  color: #fff !important;
+  background: rgb(36, 11, 0);
+  background: linear-gradient(
+    90deg,
+    rgba(36, 11, 0, 1) 0%,
+    rgba(113, 121, 9, 1) 35%,
+    rgba(0, 212, 255, 1) 100%
+  );
+}
