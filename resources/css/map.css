@@ -51,7 +51,10 @@
   justify-content: center;
   font-family: "Poppins";
 }
-
+.map_row {
+  display: flex;
+  min-width: 0;
+}
 .map-content h4 {
   font-size: 1.25em;
   margin-top: 0;

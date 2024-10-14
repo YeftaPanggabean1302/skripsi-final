@@ -60,6 +60,8 @@ const Landing = (props: TLandingProps): JSX.Element => {
   // Handle region click
   const handleLocationClick = (event) => {
     const provinceName = event.target.getAttribute("name");
+    console.log(provinceName);
+    console.log(provinceData);
     if (provinceData[provinceName]) {
       setSelectedProvince(provinceData[provinceName]);
       setModalVisible(true);
@@ -99,18 +101,18 @@ const Landing = (props: TLandingProps): JSX.Element => {
       >
         <Row className="container_map">
           <SVGMap map={Indonesia} onLocationClick={handleLocationClick}>
-            {Indonesia.locations.map((location, index) => (
+            {/* {Indonesia.locations.map((location, index) => (
               <Location key={index} {...location}>
-                <circle cx={0} cy={0} r={2} fill="red" />
+                <circle cx={2} cy={2} r={2} fill="red" />
               </Location>
-            ))}
+            ))} */}
           </SVGMap>
           {modalVisible && selectedProvince && (
             <div className="map-overlay" onClick={closeModal}>
               <div className="map-content" onClick={(e) => e.stopPropagation()}>
                 <h3>Provinsi</h3>
                 <h2>{selectedProvince.province}</h2>
-                <Row justify="center" text-align="center">
+                <div className="map_row" justify="center" text-align="center">
                   <Col
                     lg={8}
                     md={8}
@@ -137,7 +139,7 @@ const Landing = (props: TLandingProps): JSX.Element => {
                       )}
                     </h2>
                   </Col>
-                </Row>
+                </div>
 
                 {/* <button onClick={closeModal}>Close</button> */}
               </div>
@@ -211,10 +213,11 @@ const Landing = (props: TLandingProps): JSX.Element => {
                   <div
                     className="w3-container w3-blue w3-round-xlarge"
                     style={{
-                      width: (totalApprovedBudget / target) * 100 + "%",
+                      width:
+                        Math.round((totalApprovedBudget / target) * 100) + "%",
                     }}
                   >
-                    {(totalApprovedBudget / target) * 100} %
+                    {Math.round((totalApprovedBudget / target) * 100)} %
                   </div>
                 </div>
               </Col>
