@@ -125,6 +125,9 @@ const Landing = (props: TLandingProps): JSX.Element => {
           {modalVisible && selectedProvince && (
             <div className="map-overlay" onClick={closeModal}>
               <div className="map-content" onClick={(e) => e.stopPropagation()}>
+                <span className="close" onClick={closeModal}>
+                  &times;
+                </span>
                 <h3>Provinsi</h3>
                 <h2>{selectedProvince.province}</h2>
                 <div className="map_row" justify="center" text-align="center">
@@ -195,12 +198,13 @@ const Landing = (props: TLandingProps): JSX.Element => {
             sm={12}
             xs={12}
             style={{
-              textAlign: "center",
               backgroundColor: "#1D1D1D",
               padding: "1% 2%",
             }}
           >
-            <Row className="title_text">Progress Penyaluran Dana TJSL 2024</Row>
+            <Row className="text_target_capaian">
+              Progress Penyaluran Dana TJSL 2024
+            </Row>
             <Row>
               <Col className="text_capaian" md={12} lg={12} sm={12} xs={12}>
                 <h3>Capaian Terakhir </h3>

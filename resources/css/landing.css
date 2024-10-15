@@ -43,11 +43,10 @@
   letter-spacing: 0px;
   font-size: 1.75em;
   font-family: "Poppins";
-  font-style: normal;
-  font-weight: 400;
+  font-style: bold;
   white-space: 1em;
   paddding: 20;
-  background-color: #000000;
+  text-align: center;
 }
 
 .text_capaian h3 {
@@ -140,4 +139,12 @@
   color: #fff !important;
   background: rgb(36, 11, 0);
   background: linear-gradient(90deg, #ff6417 0%, #7000ff 100%);
+}
+.close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  cursor: pointer;
+  font-size: 20px;
+  color: red;
 }
