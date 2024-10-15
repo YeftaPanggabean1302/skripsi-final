@@ -172,7 +172,7 @@ const Landing = (props: TLandingProps): JSX.Element => {
                   className="btn_tjsl"
                   type="primary"
                   size="large"
-                  style={{ width: "6em" }}
+                  style={{ width: "8em", height: "3em" }}
                 >
                   <a href="/tjsl">TJSL</a>
                 </Button>
@@ -182,7 +182,7 @@ const Landing = (props: TLandingProps): JSX.Element => {
                   className="btn_tjsl"
                   type="primary"
                   size="large"
-                  style={{ width: "6em" }}
+                  style={{ width: "8em", height: "3em" }}
                 >
                   PUMK
                 </Button>
@@ -196,7 +196,7 @@ const Landing = (props: TLandingProps): JSX.Element => {
             xs={12}
             style={{
               textAlign: "center",
-              backgroundColor: "#000000",
+              backgroundColor: "#1D1D1D",
               padding: "1% 2%",
             }}
           >

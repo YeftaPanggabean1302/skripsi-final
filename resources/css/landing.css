@@ -16,7 +16,7 @@
   row-gap: 48px;
   color: rgba(255, 255, 255, 1);
   text-transform: none;
-  bottom: 40px;
+  bottom: 30px;
 }
 
 .title_text {
@@ -54,7 +54,7 @@
   line-break: auto;
   color: rgba(255, 255, 255, 1);
   row-gap: 48px;
-  font-size: 12pt;
+  font-size: 11pt;
   text-align: left;
 }
 .text_target h3 {
@@ -139,10 +139,5 @@
 .w3-hover-gradien:hover {
   color: #fff !important;
   background: rgb(36, 11, 0);
-  background: linear-gradient(
-    90deg,
-    rgba(36, 11, 0, 1) 0%,
-    rgba(113, 121, 9, 1) 35%,
-    rgba(0, 212, 255, 1) 100%
-  );
+  background: linear-gradient(90deg, #ff6417 0%, #7000ff 100%);
 }
