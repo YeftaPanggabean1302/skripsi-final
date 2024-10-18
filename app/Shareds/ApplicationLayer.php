@@ -36,7 +36,7 @@ class ApplicationLayer
     public static function responseError(string $path, int $statusCode, string $message): Redirector|RedirectResponse
     {
         return redirect($path, 'error', [
-            'statusCode' => $statusCode,
+            'statusCode' => (int)$statusCode,
             'message' => $message
         ]);
     }

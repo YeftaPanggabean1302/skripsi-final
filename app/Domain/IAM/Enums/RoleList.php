@@ -21,4 +21,5 @@ class RoleList extends Enum
     const OPERATIONAL_DIRECTOR = 'Direktur Operasional';
     const OTHER_DIRECTOR = 'Direktur Lainnya';
     const MEMO_STAFF = 'Staff Memo';
+    const SUPER_ADMIN = 'Super Admin';
 }

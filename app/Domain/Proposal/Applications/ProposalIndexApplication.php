@@ -32,7 +32,7 @@ class ProposalIndexApplication
      * @param DataTableRequest $request
      * @return Paginator
      */
-    public function fetch(DataTableRequest $request): Paginator
+    public function fetch(DataTableRequest $request,  ?int $userId): Paginator
     {
         $order = getValueOrDefault($request->order, ['desc', 'asc'], 'desc');
         $sort = getValueOrDefault($request->sort, self::ALLOW_TO_SORT_AND_SEARCH, 'id');
@@ -57,6 +57,9 @@ class ProposalIndexApplication
             ->leftJoin('fsas', 'fsas.proposal_id', '=', 'proposals.id')
             ->leftJoin('surveys', 'surveys.proposal_id', '=', 'proposals.id')
             ->leftJoin('assessments', 'assessments.proposal_id', '=', 'proposals.id')
+            ->when($userId, function ($query, $userId) {
+                return $query->where('proposals.created_by', $userId);
+            })
             ->when($request->search, function ($query, $search) {
                 return $query
                     ->where('proposals.title', 'like', "%{$search}%")

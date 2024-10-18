@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Proposal;
 
+use App\Domain\IAM\Enums\RoleList;
 use Illuminate\Http\JsonResponse;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -23,6 +24,9 @@ use App\Http\Requests\Proposal\ProposalUpdateRequest;
 use App\Domain\Proposal\Applications\ProposalCrudApplication;
 use App\Http\Requests\Proposal\ProposalCreateAutosaveRequest;
 use App\Domain\Proposal\Applications\ProposalIndexApplication;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
+
 
 class ProposalController extends Controller
 {
@@ -41,7 +45,11 @@ class ProposalController extends Controller
      */
     public function index(DataTableRequest $request): Response
     {
-        $data = $this->proposalIndexApplication->fetch($request);
+        $user = Auth::user();
+        $role = $user->role->name;
+        $userId = $role !== RoleList::SUPER_ADMIN ? $user->id : null;
+
+        $data = $this->proposalIndexApplication->fetch($request, $userId);
         $proposal_phases = ProposalPhaseType::getValues();
 
         return Inertia::render('Proposals/Index', [
@@ -72,7 +80,11 @@ class ProposalController extends Controller
      */
     public function show($id): Response
     {
-        $proposal = $this->proposalCrudApplication->find((int) $id);
+        $user = Auth::user();
+        $role = $user->role->name;
+        $userId = $role !== RoleList::SUPER_ADMIN ? $user->id : null;
+
+        $proposal = $this->proposalCrudApplication->findByIdAndUserId((int) $id, $userId);
 
         return Inertia::render('Proposals/Detail', [
             'data' => new DetailResource($proposal),

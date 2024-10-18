@@ -82,98 +82,97 @@ const Login = (): JSX.Element => {
         }}
       >
         <div className="auth-inner">
-          <Row style={{ flexDirection: "column" }}>
-            <Col xs={24} sm={24} md={18} lg={18}>
-              <Row justify="center" align="middle" style={{ height: "100%" }}>
-                <Row justify="center" style={{ marginTop: "1rem" }}>
-                  <img src="/images/logo_smi.png" alt="" />
-                </Row>
-                <Row justify="center">
-                  <Typography.Title
-                    level={2}
-                    style={{
-                      fontWeight: "bold",
-                      fontSize: "48",
-                      marginTop: "0.25rem",
-                      padding: "0.25rem",
+          <Col xs={24} sm={24} md={18} lg={18}>
+            <Row justify="center" align="middle" style={{ height: "100%" }}>
+              <Row justify="center" style={{ marginTop: "1rem" }}>
+                <img src="/images/logo_smi.png" alt="" />
+              </Row>
+              <Row justify="center">
+                <Typography.Title
+                  level={2}
+                  style={{
+                    fontWeight: "bold",
+                    fontSize: "48",
+                    marginTop: "0.25rem",
+                    padding: "0.25rem",
+                  }}
+                >
+                  Selamat Datang
+                </Typography.Title>
+                <Typography.Title
+                  level={4}
+                  style={{
+                    fontSize: "24",
+                    margin: "0.1rem",
+                    padding: "0.25rem",
+                    textAlign: "center",
+                  }}
+                >
+                  di Sistem Manajemen Tanggung Jawab {"\n"}Sosial dan Lingkungan
+                </Typography.Title>
+              </Row>
+              <Row justify="center" style={{ width: "100%" }}>
+                <Col lg={18} xs={24} sm={18}>
+                  <Form
+                    form={form}
+                    labelAlign="left"
+                    colon={false}
+                    layout="vertical"
+                    style={{ width: "100%" }}
+                    initialValues={{
+                      username: rememberedUser?.username || "",
+                      password: rememberedUser?.password || "",
+                      remember: rememberedUser?.remember || false,
                     }}
+                    onFinish={onSubmit}
+                    disabled={isLoading}
                   >
-                    Selamat Datang
-                  </Typography.Title>
-                  <Typography.Title
-                    level={4}
-                    style={{
-                      fontSize: "24",
-                      margin: "0.1rem",
-                      padding: "0.25rem",
-                      align: "center",
-                    }}
-                  >
-                    di Sistem Manajemen Tanggung Jawab {"\n"}Sosial dan
-                    Lingkungan
-                  </Typography.Title>
-                </Row>
-                <Row justify="center" style={{ width: "100%" }}>
-                  <Col lg={18} xs={24} sm={18}>
-                    <Form
-                      form={form}
-                      labelAlign="left"
-                      colon={false}
-                      layout="vertical"
-                      style={{ width: "100%" }}
-                      initialValues={{
-                        username: rememberedUser?.username || "",
-                        password: rememberedUser?.password || "",
-                        remember: rememberedUser?.remember || false,
-                      }}
-                      onFinish={onSubmit}
-                      disabled={isLoading}
+                    <Form.Item
+                      rules={[yupSync("username")]}
+                      name="username"
+                      label="Username"
                     >
-                      <Form.Item
-                        rules={[yupSync("username")]}
-                        name="username"
-                        label="Username"
-                      >
-                        <Input placeholder="Username" />
-                      </Form.Item>
-                      <Form.Item
-                        rules={[yupSync("password")]}
-                        name="password"
-                        label="Password"
-                      >
-                        <Input.Password placeholder="Password" />
-                      </Form.Item>
-                      <Form.Item
-                        rules={[yupSync("remember")]}
-                        name="remember"
-                        valuePropName="checked"
-                      >
-                        <Checkbox disabled={isLoading}>Ingat Saya</Checkbox>
-                      </Form.Item>
-                      <Button
-                        className="button-submit"
-                        size="large"
-                        type="primary"
-                        htmlType="submit"
-                        loading={isLoading}
-                        disabled={isLoading}
-                        style={{
-                          width: "100%",
-                        }}
-                      >
-                        Login
-                      </Button>
-                    </Form>
-                  </Col>
-                </Row>
+                      <Input placeholder="Username" />
+                    </Form.Item>
+                    <Form.Item
+                      rules={[yupSync("password")]}
+                      name="password"
+                      label="Password"
+                    >
+                      <Input.Password placeholder="Password" />
+                    </Form.Item>
+                    <Form.Item
+                      rules={[yupSync("remember")]}
+                      name="remember"
+                      valuePropName="checked"
+                    >
+                      <Checkbox disabled={isLoading}>Ingat Saya</Checkbox>
+                    </Form.Item>
+                    <Button
+                      className="button-submit"
+                      size="large"
+                      type="primary"
+                      htmlType="submit"
+                      loading={isLoading}
+                      disabled={isLoading}
+                      style={{
+                        width: "100%",
+                      }}
+                    >
+                      Login
+                    </Button>
+                  </Form>
+                </Col>
               </Row>
-            </Col>
-            <Col lg={6} md={6} hidden-sm hidden-xs>
-              <Row justify="center" style={{ marginTop: "5rem" }}>
-                <img src="/images/logo_app.png" alt="" />
-              </Row>
-            </Col>
-          </Row>
+            </Row>
+          </Col>
+          <Col lg={6} md={6} hidden-sm hidden-xs>
+            <Row
+              style={{ padding: "10%", justifyItems: "center", marginTop: 20 }}
+            >
+              <img src="/images/logo_app.png" alt="" />
+            </Row>
+          </Col>
         </div>
       </Row>
     </>

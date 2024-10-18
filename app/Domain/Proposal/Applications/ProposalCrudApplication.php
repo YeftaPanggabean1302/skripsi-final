@@ -35,6 +35,16 @@ class ProposalCrudApplication
         return $this->proposalService->findById($id);
     }
 
+    public function findByIdAndUserId(int $id, ?int $userId): Proposal
+    {
+        if (!$userId) {
+            return $this->proposalService->findById($id);
+        }
+
+        return $this->proposalService->findByIdAndUserId($id, $userId);
+    }
+
+
     /**
      * Update data from attributes
      *

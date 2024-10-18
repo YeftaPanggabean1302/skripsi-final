@@ -93,7 +93,7 @@ class ProposalService extends BaseService
             activity()->disableLogging();
             requestLogTransaction('proposal-update', $attributeValues, $proposal->toArray());
             tap($proposal->update([
-                ...collect($attributeValues)->except('phase', 'is_draft')->toArray(),
+                ...collect($attributeValues)->except('phase', 'is_draft', 'proposal_number')->toArray(),
                 'phase' => $proposal->phase === ProposalPhaseType::DONE ? ProposalPhaseType::DONE : $attributeValues['phase'],
                 'is_draft' => !$proposal->is_draft ? false : $attributeValues['is_draft'],
             ]), function () use ($proposal, $isAutosave) {
@@ -147,10 +147,16 @@ class ProposalService extends BaseService
             $proposalNumberExploded = explode('-', $proposal->proposal_number);
             $proposalNumberFormat = end($proposalNumberExploded);
             $proposalNumberFormatExploded = explode('/', $proposalNumberFormat);
-            
+
             $generatedNumber = str_pad(((int)$proposalNumberFormatExploded[0] + 1), 3, '0', STR_PAD_LEFT);
         }
 
         return "PROP-{$generatedNumber}/SMI/TJSL/{$currentMonth}{$currentYear}";
     }
+
+    public function findByIdAndUserId(int $id, int $userId): Proposal
+    {
+        return $this->proposal->where('id', $id)->where('created_by', $userId)->with($this->with)->firstOrFail();
+    }
+
 }

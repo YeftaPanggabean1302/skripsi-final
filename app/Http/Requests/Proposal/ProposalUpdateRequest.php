@@ -33,10 +33,10 @@ class ProposalUpdateRequest extends FormRequest
             'title' => ['required'],
             'type' => ['required'],
             'description' => ['required'],
-            'number_of_beneficiary' => ['required', 'numeric'],
+            'number_of_beneficiary' => ['required', 'numeric', 'min:0'],
             'location_id' => ['required', 'integer'],
             'region' => ['required', 'string'],
-            'proposed_budget' => ['required', 'numeric'],
+            'proposed_budget' => ['required', 'numeric', 'min:0'],
             'need_a_survey' => ['nullable', 'boolean'],
         ];
     }

@@ -32,10 +32,10 @@ class ProposalCreateAutosaveRequest extends FormRequest
             'title' => ['nullable', 'string', 'max:255'],
             'type' => ['nullable', 'string', 'max:20'],
             'description' => ['nullable', 'string'], // long text
-            'number_of_beneficiary' => ['nullable', 'numeric'],
+            'number_of_beneficiary' => ['nullable', 'numeric', 'min:0'],
             'location_id' => ['nullable', 'integer'],
             'region' => ['nullable', 'string', 'max:255'],
-            'proposed_budget' => ['nullable', 'numeric'],
+            'proposed_budget' => ['nullable', 'numeric', 'min:0'],
             'need_a_survey' => ['nullable', 'boolean'],
         ];
     }

@@ -32,10 +32,10 @@ class ProposalCreateRequest extends FormRequest
             'title' => ['required', 'string', 'max:255'],
             'type' => ['required', 'string', 'max:20'],
             'description' => ['required', 'string'], // long text
-            'number_of_beneficiary' => ['required', 'numeric'],
+            'number_of_beneficiary' => ['required', 'numeric', 'min:0'],
             'location_id' => ['required', 'integer'],
             'region' => ['required', 'string', 'max:255'],
-            'proposed_budget' => ['required', 'numeric'],
+            'proposed_budget' => ['required', 'numeric', 'min:0'],
             'need_a_survey' => ['nullable', 'boolean'],
         ];
     }

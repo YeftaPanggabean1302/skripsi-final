@@ -15,6 +15,7 @@ use App\Http\Resources\Proposal\DetailResource as ProposalDetailResource;
 use App\Shareds\ApplicationLayer;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -59,6 +60,12 @@ class AssessmentController extends Controller
         $proposal = $this->proposalCrudApplication->find($proposal_id);
         if ($proposal->assessment()->exists()) {
             return ApplicationLayer::responseSuccess("/proposals/{$proposal_id}", 'Gagal menyimpan data assessment karena sudah ada');
+        }
+
+        if ($proposal->proposed_budget < $request->approved_budget) {
+            throw ValidationException::withMessages([
+                'approved_budget' => 'Anggaran yang disetujui tidak boleh lebih besar dari anggaran yang diajukan'
+            ]);
         }
 
         $this->assessmentApplication->create($request->validated());
