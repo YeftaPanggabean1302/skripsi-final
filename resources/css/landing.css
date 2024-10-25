@@ -95,51 +95,6 @@
   background: #042660;
 }
 
-.w3-light-grey,
-.w3-hover-light-grey:hover,
-.w3-light-gray,
-.w3-hover-light-gray:hover {
-  color: #000 !important;
-  background-color: #f1f1f1 !important;
-  width: 100%;
-}
-.w3-round-small {
-  border-radius: 2px;
-}
-.w3-round,
-.w3-round-medium {
-  border-radius: 4px;
-}
-.w3-round-large {
-  border-radius: 8px;
-}
-.w3-round-xlarge {
-  border-radius: 16px;
-}
-.w3-round-xxlarge {
-  border-radius: 32px;
-}
-
-.w3-container,
-.w3-panel {
-  padding: 0.01em 16px;
-}
-.w3-panel {
-  margin-top: 16px;
-  margin-bottom: 16px;
-}
-.w3-blue,
-.w3-hover-blue:hover {
-  color: #fff !important;
-  background-color: #2196f3 !important;
-}
-
-.w3-gradien,
-.w3-hover-gradien:hover {
-  color: #fff !important;
-  background: rgb(36, 11, 0);
-  background: linear-gradient(90deg, #ff6417 0%, #7000ff 100%);
-}
 .close {
   position: absolute;
   top: 10px;
@@ -147,4 +102,24 @@
   cursor: pointer;
   font-size: 20px;
   color: red;
+}
+
+progress {
+  border-radius: 32px;
+  width: 98%;
+  height: 40px;
+  /* box-shadow: 1px 1px 4px rgba(0, 0, 0, 0.2); */
+}
+progress::-webkit-progress-bar {
+  background-color: #ffffff;
+  /* background-color: linear-gradient(90deg, #ff6417 0%, #7000ff 100%); */
+  border-radius: 32px;
+}
+progress::-webkit-progress-value {
+  background: linear-gradient(90deg, #ff6417 0%, #7000ff 100%);
+  border-radius: 32px;
+  /* box-shadow: 1px 1px 5px 3px rgba(255, 0, 0, 0.8); */
+}
+progress::-moz-progress-bar {
+  /* style rules */
 }
