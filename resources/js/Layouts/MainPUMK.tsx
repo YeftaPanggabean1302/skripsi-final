@@ -89,17 +89,15 @@ const MainPUMK: React.FC<MainProps> = ({ children, title }) => {
                                 <ul className="sub-menu children dropdown-menu">
                                     <li>
                                         <i className="fa fa-puzzle-piece"></i>
-                                        <a href="ui-buttons.html">Assessment</a>
+                                        <a href="#">Assessment</a>
                                     </li>
                                     <li>
                                         <i className="fa fa-id-badge"></i>
-                                        <a href="ui-badges.html">
-                                            Memo Penyalur
-                                        </a>
+                                        <a href="#">Memo Penyalur</a>
                                     </li>
                                     <li>
                                         <i className="fa fa-bars"></i>
-                                        <a href="ui-tabs.html">PKS</a>
+                                        <a href="#">PKS</a>
                                     </li>
                                     <li>
                                         <i className="fa fa-share-square-o"></i>
@@ -109,15 +107,15 @@ const MainPUMK: React.FC<MainProps> = ({ children, title }) => {
                                     </li>
                                     <li>
                                         <i className="fa fa-id-card-o"></i>
-                                        <a href="ui-cards.html">FPKK</a>
+                                        <a href="#">FPKK</a>
                                     </li>
                                     <li>
                                         <i className="fa fa-exclamation-triangle"></i>
-                                        <a href="ui-alerts.html">SPM/PUM</a>
+                                        <a href="#">SPM/PUM</a>
                                     </li>
                                     <li>
                                         <i className="fa fa-spinner"></i>
-                                        <a href="ui-progressbar.html">BAST</a>
+                                        <a href="#">BAST</a>
                                     </li>
                                 </ul>
                             </li>
