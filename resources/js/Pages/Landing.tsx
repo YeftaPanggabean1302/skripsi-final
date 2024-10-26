@@ -211,7 +211,7 @@ const Landing = (props: TLandingProps): JSX.Element => {
                                     size="large"
                                     style={{ width: "8em", height: "3em" }}
                                 >
-                                    PUMK
+                                    <a href="/pumk">PUMK</a>
                                 </Button>
                             </div>
                         </Row>
