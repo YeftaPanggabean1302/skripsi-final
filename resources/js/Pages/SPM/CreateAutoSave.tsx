@@ -649,7 +649,7 @@ const CreateAutoSave = (props: TPropsEditSPM) => {
                                                                 span: "auto",
                                                             }}
                                                         >
-                                                            <ControlledFileInput
+                                                            {/* <ControlledFileInput
                                                                 placeholder="Tambah File"
                                                                 label=""
                                                                 control={
@@ -693,7 +693,7 @@ const CreateAutoSave = (props: TPropsEditSPM) => {
                                                                 onChange={
                                                                     handleUploadFileChange
                                                                 }
-                                                            />
+                                                            /> */}
                                                         </Col>
 
                                                         <Col

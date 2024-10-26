@@ -91,7 +91,7 @@ const BastFinalUpload = (props: SPMFinalUploadProps): JSX.Element => {
                             </Col>
 
                             <Col>
-                                <ControlledFileInput
+                                {/* <ControlledFileInput
                                     placeholder="Tambah File"
                                     label=""
                                     control={control}
@@ -101,7 +101,7 @@ const BastFinalUpload = (props: SPMFinalUploadProps): JSX.Element => {
                                     prefix="final"
                                     fileVersion={1}
                                     accept={allFileType}
-                                />
+                                /> */}
                             </Col>
                         </Row>
 

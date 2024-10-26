@@ -24,7 +24,7 @@ const Landing = (props: TLandingProps): JSX.Element => {
 
     const provinceData = dash_data.reduce(
         (acc, curr) => {
-            const province = curr.province;
+            const province = ""; //curr.province;
 
             if (!acc[province]) {
                 acc[province] = {
@@ -39,7 +39,7 @@ const Landing = (props: TLandingProps): JSX.Element => {
             // acc[province].total_beneficiaries += parseInt(curr.number_of_beneficiary,10,);
             // acc[province].total_proposed_budget += parseInt(curr.proposed_budget, 10);
             acc[province].total_approved_budget += parseInt(
-                curr.approved_budget,
+                "", // curr.approved_budget,
                 10,
             );
             acc[province].city_count += 1;
@@ -57,7 +57,7 @@ const Landing = (props: TLandingProps): JSX.Element => {
     );
 
     dash_data.forEach((item) => {
-        totalApprovedBudget += parseInt(item.approved_budget);
+        totalApprovedBudget += 0; //parseInt(item.approved_budget);
     });
 
     // Handle region click

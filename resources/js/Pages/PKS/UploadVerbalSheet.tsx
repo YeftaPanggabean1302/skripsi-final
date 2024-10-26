@@ -103,7 +103,7 @@ const UploadVerbalSheet = (props: UploadVerbalSheetProps): JSX.Element => {
                             </Col>
 
                             <Col>
-                                <ControlledFileInput
+                                {/* <ControlledFileInput
                                     placeholder="Tambah File"
                                     label=""
                                     control={control}
@@ -113,7 +113,7 @@ const UploadVerbalSheet = (props: UploadVerbalSheetProps): JSX.Element => {
                                     prefix="verbal"
                                     accept={allFileType}
                                     fileVersion={1}
-                                />
+                                /> */}
                             </Col>
                         </Row>
 

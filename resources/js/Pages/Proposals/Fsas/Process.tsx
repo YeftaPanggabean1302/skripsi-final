@@ -303,7 +303,7 @@ const Process = (props: TPropsFsa) => {
                                                         md={16}
                                                         lg={{ span: "auto" }}
                                                     >
-                                                        <ControlledFileInput
+                                                        {/* <ControlledFileInput
                                                             accept={allFileType}
                                                             placeholder="Upload File"
                                                             label=""
@@ -318,7 +318,7 @@ const Process = (props: TPropsFsa) => {
                                                                 className:
                                                                     "upload-file-responsive",
                                                             }}
-                                                        />
+                                                        /> */}
                                                     </Col>
                                                 </Row>
                                             </Col>

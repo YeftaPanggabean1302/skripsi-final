@@ -27,23 +27,24 @@ const ControlledMultipleCheckbox = <T,>({
     });
 
     return (
-        <Controller
-            control={control}
-            name={name}
-            render={({ field, fieldState: { error } }) => (
-                <MultipleCheckboxInput
-                    {...field}
-                    {...rest}
-                    label={label}
-                    error={error?.message}
-                    replace={replace}
-                    title={title}
-                    showLabel={showLabel}
-                    currentValue={currentValue}
-                    checked={(field.value as unknown as never) || rest.value}
-                />
-            )}
-        />
+        <></>
+        // <Controller
+        //     control={control}
+        //     name={name}
+        //     render={({ field, fieldState: { error } }) => (
+        //         <MultipleCheckboxInput
+        //             {...field}
+        //             {...rest}
+        //             label={label}
+        //             error={error?.message}
+        //             replace={replace}
+        //             title={title}
+        //             showLabel={showLabel}
+        //             currentValue={currentValue}
+        //             checked={(field.value as unknown as never) || rest.value}
+        //         />
+        //     )}
+        // />
     );
 };
 

@@ -190,7 +190,7 @@ const FormBeneficiary = (props: TPropsBeneficiaryDocument): JSX.Element => {
                                                     </Space>
                                                 </Col>
                                                 <Col md={{ span: 14 }}>
-                                                    <ControlledFileInput
+                                                    {/* <ControlledFileInput
                                                         placeholder="Tambah File"
                                                         label=""
                                                         control={control}
@@ -202,7 +202,7 @@ const FormBeneficiary = (props: TPropsBeneficiaryDocument): JSX.Element => {
                                                             showUpload
                                                         }
                                                         accept={allFileType}
-                                                    />
+                                                    /> */}
                                                 </Col>
                                             </Row>
                                         </Col>

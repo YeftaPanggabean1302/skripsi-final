@@ -243,7 +243,7 @@ const Edit = (props: TPropsSurvey) => {
                                                     md={16}
                                                     lg={{ span: "auto" }}
                                                 >
-                                                    <ControlledFileInput
+                                                    {/* <ControlledFileInput
                                                         accept={allFileType}
                                                         placeholder="Upload File"
                                                         label=""
@@ -284,7 +284,7 @@ const Edit = (props: TPropsSurvey) => {
                                                                       ],
                                                               }
                                                             : {})}
-                                                    />
+                                                    /> */}
                                                 </Col>
                                             </Row>
                                         </Col>
