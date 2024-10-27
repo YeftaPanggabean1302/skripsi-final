@@ -5,7 +5,7 @@ const Index = () => {
     return (
         <>
             <MainPUMK title="Dashboard">
-                <span>Hello</span>
+                <span> </span>
             </MainPUMK>
         </>
     );

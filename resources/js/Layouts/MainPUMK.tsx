@@ -93,7 +93,9 @@ const MainPUMK: React.FC<MainProps> = ({ children, title }) => {
                                     </li>
                                     <li>
                                         <i className="fa fa-id-badge"></i>
-                                        <a href="#">Memo Penyalur</a>
+                                        <a href="pumk/memo-penyalur">
+                                            Memo Penyalur
+                                        </a>
                                     </li>
                                     <li>
                                         <i className="fa fa-bars"></i>
@@ -288,7 +290,7 @@ const MainPUMK: React.FC<MainProps> = ({ children, title }) => {
                                 >
                                     <img
                                         className="user-avatar rounded-circle"
-                                        src="images/smi-logo.svg"
+                                        src="/images/smi-logo.svg"
                                         alt="User Avatar"
                                     />{" "}
                                 </a>
@@ -364,14 +366,20 @@ const MainPUMK: React.FC<MainProps> = ({ children, title }) => {
                         <div className="page-header float-right">
                             <div className="page-title">
                                 <ol className="breadcrumb text-right">
-                                    <li className="active">{title}</li>
+                                    <li>
+                                        <a href="#">Dashboard</a>
+                                    </li>
+                                    <li>
+                                        <a href="#">Forms</a>
+                                    </li>
+                                    <li className="active">Basic</li>
                                 </ol>
                             </div>
                         </div>
                     </div>
                 </div>
 
-                {children}
+                <div className="content mt-3">{children}</div>
             </div>
         </div>
     );
