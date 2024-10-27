@@ -5,7 +5,7 @@ import { RoutePUMK } from "@/Enums/RoutePUMK";
 
 const Index = () => {
     return (
-        <MainPUMK title="Main Penyaluran">
+        <MainPUMK title="Main Penyaluran" secondTitle="Dashboard">
             <TablePUMK linkAdd={`${RoutePUMK.CreateMemoPenyaluran}`} />
         </MainPUMK>
     );

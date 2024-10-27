@@ -6,9 +6,10 @@ import { EndpointRoute } from "@/Enums/Route";
 type MainProps = {
     children: React.ReactNode;
     title: string;
+    secondTitle: string;
 };
 
-const MainPUMK: React.FC<MainProps> = ({ children, title }) => {
+const MainPUMK: React.FC<MainProps> = ({ children, title, secondTitle }) => {
     const [isOpen, setIsOpen] = useState(false);
 
     const handleToggle = () => {
@@ -367,12 +368,11 @@ const MainPUMK: React.FC<MainProps> = ({ children, title }) => {
                             <div className="page-title">
                                 <ol className="breadcrumb text-right">
                                     <li>
-                                        <a href="#">Dashboard</a>
+                                        <a href="#">{title}</a>
                                     </li>
-                                    <li>
-                                        <a href="#">Forms</a>
+                                    <li className="active">
+                                        <a href="#">{secondTitle}</a>
                                     </li>
-                                    <li className="active">Basic</li>
                                 </ol>
                             </div>
                         </div>
