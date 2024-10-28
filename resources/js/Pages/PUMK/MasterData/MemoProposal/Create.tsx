@@ -1,7 +1,7 @@
 import { CancelButton } from "@/Components/PUMK/Components/Buttons/CancelButton";
 import { DraftButton } from "@/Components/PUMK/Components/Buttons/DraftButtons";
 import { SubmitButton } from "@/Components/PUMK/Components/Buttons/SubmitButton";
-import { CardForm } from "@/Components/PUMK/Components/Forms/CardForm";
+import { CardForm } from "@/Components/PUMK/Components/Cards/CardForm";
 import InputForm from "@/Components/PUMK/Components/Forms/InputForms";
 import TextAreaForm from "@/Components/PUMK/Components/Forms/TextAreaForm";
 import MainPUMK from "@/Layouts/MainPUMK";
