@@ -18,13 +18,13 @@ const Landing = (props: TLandingProps): JSX.Element => {
   const [selectedProvince, setSelectedProvince] = useState(null);
   const [modalVisible, setModalVisible] = useState(false);
 
-  const target = 2580000000;
+  const target: number = 2580000000;
 
   let totalApprovedBudget = 0;
 
   const provinceData = dash_data.reduce(
     (acc, curr) => {
-      const province = curr.province;
+      const province : string = curr.province;
 
       if (!acc[province]) {
         acc[province] = {
@@ -59,7 +59,7 @@ const Landing = (props: TLandingProps): JSX.Element => {
 
   // Handle region click
   const handleLocationClick = (event) => {
-    const provinceName = event.target.getAttribute("name");
+    const provinceName : string = event.target.getAttribute("name");
 
     if (provinceName === "Jakarta Raya") {
       const provName = "DKI Jakarta";
