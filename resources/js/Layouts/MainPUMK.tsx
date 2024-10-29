@@ -71,7 +71,7 @@ const MainPUMK: React.FC<MainProps> = ({ children, title, secondTitle }) => {
                                 <Link href="/">
                                     {" "}
                                     <i className="menu-icon fa fa-dashboard"></i>
-                                    Dashboard{" "}
+                                    Dashboard 123{" "}
                                 </Link>
                             </li>
                             <h3 className="menu-title">Master Data</h3>
