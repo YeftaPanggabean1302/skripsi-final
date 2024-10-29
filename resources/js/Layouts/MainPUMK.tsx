@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { InertiaHead } from "@inertiajs/inertia-react";
+import { InertiaHead, Link } from "@inertiajs/inertia-react";
 import { Inertia } from "@inertiajs/inertia";
 import { EndpointRoute } from "@/Enums/Route";
 
@@ -68,11 +68,11 @@ const MainPUMK: React.FC<MainProps> = ({ children, title, secondTitle }) => {
                     >
                         <ul className="nav navbar-nav">
                             <li className="active">
-                                <a href="index.html">
+                                <Link href="/">
                                     {" "}
                                     <i className="menu-icon fa fa-dashboard"></i>
-                                    {title}{" "}
-                                </a>
+                                    Dashboard{" "}
+                                </Link>
                             </li>
                             <h3 className="menu-title">Master Data</h3>
                             <li className="menu-item-has-children dropdown">
@@ -90,13 +90,15 @@ const MainPUMK: React.FC<MainProps> = ({ children, title, secondTitle }) => {
                                 <ul className="sub-menu children dropdown-menu">
                                     <li>
                                         <i className="fa fa-puzzle-piece"></i>
-                                        <a href="#">Assessment</a>
+                                        <Link href="/pumk/assessment">
+                                            Assessment
+                                        </Link>
                                     </li>
                                     <li>
                                         <i className="fa fa-id-badge"></i>
-                                        <a href="pumk/memo-penyalur">
+                                        <Link href="/pumk/memo-penyalur">
                                             Memo Penyalur
-                                        </a>
+                                        </Link>
                                     </li>
                                     <li>
                                         <i className="fa fa-bars"></i>
