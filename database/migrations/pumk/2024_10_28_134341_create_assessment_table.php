@@ -16,7 +16,7 @@ class CreateAssessmentTable extends Migration
         Schema::create('assessment_pumk', function (Blueprint $table) {
             $table->id();
             $table->foreignId('lembaga_penyalur_pumk_id');
-            $table->string("nama_file_assessmen", 50);
+            $table->string("nama_file_assessment", 50);
             $table->date("tanggal_assessment");
             $table->string("tahun_penyaluran", 10);
             $table->string("sektor_bantuan", 10);

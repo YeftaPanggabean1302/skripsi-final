@@ -1,0 +1,6 @@
+export const TableColumn = [
+    { header: "Nama File", accessorKey: "nama_file_assessment" },
+    { header: "Tanggal Assessment", accessorKey: "tanggal_assessment" },
+    { header: "Tahun Penyaluran", accessorKey: "tahun_penyaluran" },
+    { header: "Sektor Bantuan", accessorKey: "sektor_bantuan" },
+];
