@@ -12,5 +12,5 @@ export const RoutePUMK = {
 };
 
 export const EndPointRoutePumk = {
-
+    AssessmentList : "/pumk/assessment/list"
 };
