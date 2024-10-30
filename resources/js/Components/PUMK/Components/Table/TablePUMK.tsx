@@ -91,6 +91,7 @@ const TablePUMK = ({ linkAdd, columns, apiEndpoint }: TableProps) => {
                                         </li>
                                     </ul>
                                 </nav>
+                                <div>tes</div>
                             </div>
                         </div>
                     </div>

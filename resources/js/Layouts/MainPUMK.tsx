@@ -71,7 +71,7 @@ const MainPUMK: React.FC<MainProps> = ({ children, title, secondTitle }) => {
                                 <Link href="/">
                                     {" "}
                                     <i className="menu-icon fa fa-dashboard"></i>
-                                    Dashboard 123{" "}
+                                    Dashboard{" "}
                                 </Link>
                             </li>
                             <h3 className="menu-title">Master Data</h3>
@@ -112,15 +112,21 @@ const MainPUMK: React.FC<MainProps> = ({ children, title, secondTitle }) => {
                                     </li>
                                     <li>
                                         <i className="fa fa-id-card-o"></i>
-                                        <a href="#">FPKK</a>
+                                        <Link href="/pumk/fpkk">
+                                            FPKK
+                                        </Link>
                                     </li>
                                     <li>
                                         <i className="fa fa-exclamation-triangle"></i>
-                                        <a href="#">SPM/PUM</a>
+                                        <Link href="/pumk/spm-pum">
+                                            SPM/PUM
+                                        </Link>
                                     </li>
                                     <li>
                                         <i className="fa fa-spinner"></i>
-                                        <a href="#">BAST</a>
+                                        <Link href="/pumk/bast">
+                                            BAST
+                                        </Link>
                                     </li>
                                 </ul>
                             </li>
