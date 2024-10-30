@@ -28,7 +28,7 @@ const TextAreaForm = ({
                     rows={3}
                     placeholder={placeholder}
                     value={value}
-                    onChange={(e) => onChange(e.target.value)}
+                    onChange={(e) => onChange}
                     readOnly={readOnly}
                 ></textarea>
             </div>

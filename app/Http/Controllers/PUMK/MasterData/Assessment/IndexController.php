@@ -9,11 +9,13 @@ use Inertia\Inertia;
 
 class IndexController extends Controller
 {
-    public function index() {
+    public function index()
+    {
         return Inertia::render("PUMK/MasterData/Asessment/Index");
     }
 
-    public function list(Request $request)  {
+    public function list(Request $request)
+    {
         $query = Assessment::query();
 
         // Filter by search term if provided
@@ -33,7 +35,14 @@ class IndexController extends Controller
         ];
     }
 
-    public function create() {
+    public function store(Request $request) {
+
+        dd($request->input('form'), $request->file('form'));
+
+    }
+
+    public function create()
+    {
         return Inertia::render("PUMK/MasterData/Asessment/Create");
     }
 }

@@ -25,6 +25,8 @@ Route::middleware(['auth'])->group(function () {
         Route::get("/detail", [AssessmentController::class, 'detail'])->name("assessment.detail");
         Route::get("/edit/{id}", [AssessmentController::class, 'edit'])->name("assessment.edit");
         Route::get("/list", [AssessmentController::class, 'list'])->name("assessment.list");
+
+        Route::post("/create", [AssessmentController::class, 'store']);
     });
 
 });
