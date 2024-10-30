@@ -12,6 +12,7 @@ const Index = () => {
 
     return (
         <MainPUMK title="BAST" secondTitle="Dashboard">
+            <></>
             <TablePUMK
                 linkAdd={`${RoutePUMK.CreateBAST}`}
                 columns={formattedColumns}
