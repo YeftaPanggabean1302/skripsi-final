@@ -22,7 +22,7 @@ class test_data_table_assessment_pumk extends Seeder
         for ($i = 0; $i < 100; $i++) {
             $data[] = [
                 'lembaga_penyalur_pumk_id'  => 1,
-                'nama_file_assessmen'       => "Test " . $i,
+                'nama_file_assessment'       => "Test " . $i,
                 "tanggal_assessment"        => date("Y-m-d H:i:s"),
                 "tahun_penyaluran"          => "2024",
                 "sektor_bantuan"            => "PUMK",
