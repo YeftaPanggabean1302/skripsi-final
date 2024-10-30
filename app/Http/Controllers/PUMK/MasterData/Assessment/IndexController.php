@@ -20,14 +20,14 @@ class IndexController extends Controller
         $query = Assessment::query();
 
         // Filter by search term if provided
-        if ($request->has('search')) {
-            $query->where('nama_file_assessment', 'like', '%' . $request->input('search') . '%');
-        }
+        // if ($request->has('search')) {
+        //     $query->where('nama_file_assessment', 'like', '%' . $request->input('search') . '%');
+        // }
 
-        // Filter by year if provided
-        if ($request->has('year') && $request->input('year') !== 'All') {
-            $query->whereYear('date', $request->input('year'));
-        }
+        // // Filter by year if provided
+        // if ($request->has('year') && $request->input('year') !== 'All') {
+        //     $query->whereYear('date', $request->input('year'));
+        // }
 
         $data = $query->paginate($request->get('per_page', 10));
 

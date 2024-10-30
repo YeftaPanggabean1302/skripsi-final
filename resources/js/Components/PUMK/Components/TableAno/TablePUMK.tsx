@@ -11,8 +11,7 @@ interface TableProps {
     linkAdd: string;
     columns: { key: string; label: string }[];
     apiEndpoint: string;
-    data: DataRow[];
-
+    // data: DataRow[];
 }
 
 const yearList = [
@@ -27,30 +26,37 @@ const TablePUMK = ({ linkAdd, columns, apiEndpoint }: TableProps) => {
     const [data, setData] = useState<DataRow[]>([]);
     const [loading, setLoading] = useState(false);
     const [searchTerm, setSearchTerm] = useState("");
+    const [perpage, setPerPage] = useState("");
     const [yearFilter, setYearFilter] = useState("");
-    const [page, setPage] = useState(1);
-    const [totalPages, setTotalPages] = useState(1);
+    const [paginationLinks, setPaginationLinks] = useState([]);
 
     useEffect(() => {
         fetchData();
-    }, [searchTerm, yearFilter, page]);
+    }, [searchTerm, yearFilter]);
 
-    const fetchData = async () => {
+    const fetchData = async (url = apiEndpoint) => {
         setLoading(true);
         try {
-            const response = await Axios.get(apiEndpoint, {
+            const response = await Axios.get(url, {
                 params: {
                     search: searchTerm,
                     year: yearFilter,
-                    page,
+                    per_page:perpage
                 },
             });
-            setData(response.data.items); // Adjust based on API response structure
-            setTotalPages(response.data.totalPages); // Adjust based on API response structure
+            console.log(response);
+            setData(response.data.data.data); 
+            setPaginationLinks(response.data.data.links); 
         } catch (error) {
             console.error("Error fetching data", error);
         } finally {
             setLoading(false);
+        }
+    };
+
+    const handlePageChange = (url: string | null) => {
+        if (url) {
+            fetchData(url);
         }
     };
 
@@ -68,7 +74,7 @@ const TablePUMK = ({ linkAdd, columns, apiEndpoint }: TableProps) => {
                             onChange={(e) => setSearchTerm(e.target.value)}
                         />
                         <div className="input-group-btn">
-                            <button className="btn btn-primary" onClick={() => setPage(1)}>
+                            <button className="btn btn-primary" onClick={() => fetchData(apiEndpoint)}>
                                 <i className="fa fa-search"></i>
                             </button>
                         </div>
@@ -86,7 +92,7 @@ const TablePUMK = ({ linkAdd, columns, apiEndpoint }: TableProps) => {
                             items={yearList}
                             // onChange={(e) => {
                             //     setYearFilter(e.target.value);
-                            //     setPage(1);
+                            //     fetchData(apiEndpoint);
                             // }}
                         />
                     </div>
@@ -107,15 +113,6 @@ const TablePUMK = ({ linkAdd, columns, apiEndpoint }: TableProps) => {
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    {data.map((row, index) => (
-                                        <tr key={index}>
-                                            {columns.map((col) => (
-                                                <td key={col.accessorKey}>{row[col.accessorKey]}</td>
-                                            ))}
-                                        </tr>
-                                    ))}
-                                </tbody>
-                                {/* <tbody>
                                     {loading ? (
                                         <tr>
                                             <td colSpan={columns.length} className="text-center">
@@ -137,45 +134,26 @@ const TablePUMK = ({ linkAdd, columns, apiEndpoint }: TableProps) => {
                                             </td>
                                         </tr>
                                     )}
-                                </tbody> */}
+                                </tbody>
                             </table>
-
                             {/* Pagination */}
                             <div className="d-flex justify-content-between">
-                                <span>{`Showing page ${page} of ${totalPages}`}</span>
                                 <nav>
                                     <ul className="pagination">
-                                        <li className={`page-item ${page === 1 ? "disabled" : ""}`}>
-                                            <button
-                                                className="page-link"
-                                                onClick={() => setPage((prev) => Math.max(prev - 1, 1))}
-                                            >
-                                                Previous
-                                            </button>
-                                        </li>
-                                        {[...Array(totalPages)].map((_, i) => (
+                                        {paginationLinks.map((link, index) => (
                                             <li
-                                                key={i}
-                                                className={`page-item ${page === i + 1 ? "active" : ""}`}
+                                                key={index}
+                                                className={`page-item ${link.active ? "active" : ""} ${
+                                                    link.url ? "" : "disabled"
+                                                }`}
                                             >
                                                 <button
                                                     className="page-link"
-                                                    onClick={() => setPage(i + 1)}
-                                                >
-                                                    {i + 1}
-                                                </button>
+                                                    onClick={() => handlePageChange(link.url)}
+                                                    dangerouslySetInnerHTML={{ __html: link.label }}
+                                                />
                                             </li>
                                         ))}
-                                        <li
-                                            className={`page-item ${page === totalPages ? "disabled" : ""}`}
-                                        >
-                                            <button
-                                                className="page-link"
-                                                onClick={() => setPage((prev) => Math.min(prev + 1, totalPages))}
-                                            >
-                                                Next
-                                            </button>
-                                        </li>
                                     </ul>
                                 </nav>
                             </div>

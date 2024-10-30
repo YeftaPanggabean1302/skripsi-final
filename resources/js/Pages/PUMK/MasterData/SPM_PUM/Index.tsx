@@ -12,7 +12,7 @@ const Index = () => {
     return (
         <MainPUMK title="SPM_PUM" secondTitle="Dashboard">
             <TablePUMK
-                linkAdd={`${RoutePUMK.CreateSPM_PUM}`}
+                linkAdd={`${RoutePUMK.CreateFPKK}`}
                 columns={formattedColumns}
                 apiEndpoint={`${EndPointRoutePumk.SPM_PUMList}`}
             />
