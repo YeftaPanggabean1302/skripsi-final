@@ -11,7 +11,8 @@ const Create = () => {
     return (
         <MainPUMK title="Memo Penyalur" secondTitle="Tambah Baru Memo Penyalur">
             <CardForm formTitle="Tambah Baru Memo Penyalur">
-                <div className="row justify-content-center">
+                <></>
+                {/* <div className="row justify-content-center">
                     <div className="col-8">
                         <InputForm
                             type="text"
@@ -67,7 +68,7 @@ const Create = () => {
                             <SubmitButton addClass="ml-2" />
                         </div>
                     </div>
-                </div>
+                </div> */}
             </CardForm>
         </MainPUMK>
     );
