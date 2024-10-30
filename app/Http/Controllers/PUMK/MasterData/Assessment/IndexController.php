@@ -4,6 +4,7 @@ namespace App\Http\Controllers\PUMK\MasterData\Assessment;
 
 use App\Domain\PUMK\MasterData\Models\Assessment;
 use App\Http\Controllers\Controller;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
@@ -35,10 +36,41 @@ class IndexController extends Controller
         ];
     }
 
-    public function store(Request $request) {
+    public function store(Request $request)
+    {
+        $formData = $request->input('form');
+        $fileData = $request->file('form');
+        $fileNames = [];
 
-        dd($request->input('form'), $request->file('form'));
+        if (empty($formData) && empty($fileData)) return;
 
+        if (!empty($fileData)):
+
+            foreach ($fileData["upload_file"] as $key => $value) :
+                $fileNames[] = $value->getClientOriginalName();
+                $path = $value->storeAs('uploads', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
+            endforeach;
+
+        endif;
+
+        $save_data = [
+            'lembaga_penyalur_pumk_id'  => 1,
+            'nama_file_assessment'       => $formData['nama_file_assessment'],
+            "tanggal_assessment"        => Carbon::parse($formData['tanggal_assessment'])->format("Y-m-d"),
+            "tahun_penyaluran"          => $formData["tahun_penyaluran"],
+            "sektor_bantuan"            => "PUMK",
+            "jumlah_anggaran"           => (int)$formData["jumlah_anggaran_pumk"],
+            "jumlah_mitra_binaan"       => (int)$formData["jumlah_mitra_binaan"],
+            "upload_file"               => json_encode($fileNames),
+            "created_by"                => 1,
+            "updated_by"                => 1,
+            "created_at"                => date("Y-m-d H:i:s"),
+        ];
+
+        // Save data
+        Assessment::insert($save_data);
+
+        return redirect()->route("pumk.assessment.index");
     }
 
     public function create()
