@@ -1,44 +1,57 @@
 import React, { useEffect, useState } from "react";
 import { Link, usePage } from "@inertiajs/inertia-react";
 import SelectBox from "../Inputs/SelectBox";
-import { HeaderProps } from "@/Modules/PUMK";
-import { useReactTable } from "@tanstack/react-table";
+import Axios from "axios";
 
 interface DataRow {
-    [key: string]: any; // Adjust based on your data structure
+    [key: string]: any;
 }
 
 interface TableProps {
     linkAdd: string;
-    columns: HeaderProps[];
+    columns: { key: string; label: string }[];
     apiEndpoint: string;
+    data: DataRow[];
 }
 
 const yearList = [
+    { value: "2020", label: "2020" },
+    { value: "2021", label: "2021" },
+    { value: "2022", label: "2022" },
+    { value: "2023", label: "2023" },
     { value: "2024", label: "2024" },
-    { value: "2025", label: "2025" },
-    { value: "2026", label: "2026" },
-    { value: "2027", label: "2026" },
 ];
 
 const TablePUMK = ({ linkAdd, columns, apiEndpoint }: TableProps) => {
-    // const {
-    //     getTableProps,
-    //     getTableBodyProps,
-    //     headerGroups,
-    //     rows,
-    //     prepareRow,
-    //     state,
-    //     setGlobalFilter,
-    //   } = useReactTable(
-    //     {
-    //       columns: columns.map(col => ({
-    //         Header: col.header,
-    //         accessor: col.accessorKey,
-    //       })),
-    //       data,
-    //     },
-    //   );
+    const [data, setData] = useState<DataRow[]>([]);
+    const [loading, setLoading] = useState(false);
+    const [searchTerm, setSearchTerm] = useState("");
+    const [yearFilter, setYearFilter] = useState("");
+    const [page, setPage] = useState(1);
+    const [totalPages, setTotalPages] = useState(1);
+
+    useEffect(() => {
+        fetchData();
+    }, [searchTerm, yearFilter, page]);
+
+    const fetchData = async () => {
+        setLoading(true);
+        try {
+            const response = await Axios.get(apiEndpoint, {
+                params: {
+                    search: searchTerm,
+                    year: yearFilter,
+                    page,
+                },
+            });
+            setData(response.data.items); // Adjust based on API response structure
+            setTotalPages(response.data.totalPages); // Adjust based on API response structure
+        } catch (error) {
+            console.error("Error fetching data", error);
+        } finally {
+            setLoading(false);
+        }
+    };
 
     return (
         <>
@@ -48,22 +61,25 @@ const TablePUMK = ({ linkAdd, columns, apiEndpoint }: TableProps) => {
                     <div className="input-group">
                         <input
                             type="text"
-                            id="input1-group2"
-                            name="input1-group2"
                             placeholder="Pencarian data ..."
                             className="form-control"
+                            value={searchTerm}
+                            onChange={(e) => setSearchTerm(e.target.value)}
                         />
                         <div className="input-group-btn">
-                            <button className="btn btn-primary">
+                            <button
+                                className="btn btn-primary"
+                                onClick={() => setPage(1)}
+                            >
                                 <i className="fa fa-search"></i>
                             </button>
                         </div>
                     </div>
                 </div>
                 <div className="col-9 d-flex flex-row-reverse">
-                    <Link href={` ${linkAdd} `}>
+                    <Link href={linkAdd}>
                         <button type="button" className="btn btn-primary">
-                            <i className="fa fa-dot-circle-o"></i> Tambah Baru
+                            <i className="fa fa-plus-circle"></i> Tambah Baru
                         </button>
                     </Link>
                     <div className="mr-3" style={{ width: "6em" }}>
@@ -72,43 +88,118 @@ const TablePUMK = ({ linkAdd, columns, apiEndpoint }: TableProps) => {
                 </div>
             </div>
 
-            {/* Table goses here */}
+            {/* Table */}
             <div className="row mt-3">
                 <div className="col-12">
                     <div className="card">
                         <div className="card-body">
-                            <table></table>
-                            <div className="col-12 d-flex flex-row-reverse">
-                                <nav aria-label="Page navigation example">
+                            <table className="table table-bordered">
+                                <thead>
+                                    <tr>
+                                        {columns.map((col) => (
+                                            <th key={col.key}>{col.label}</th>
+                                        ))}
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {data.map((row, index) => (
+                                        <tr key={index}>
+                                            {columns.map((col) => (
+                                                <td key={col.accessorKey}>
+                                                    {row[col.accessorKey]}
+                                                </td>
+                                            ))}
+                                        </tr>
+                                    ))}
+                                </tbody>
+                                {/* <tbody>
+                                    {loading ? (
+                                        <tr>
+                                            <td colSpan={columns.length} className="text-center">
+                                                Loading...
+                                            </td>
+                                        </tr>
+                                    ) : data.length > 0 ? (
+                                        data.map((row, index) => (
+                                            <tr key={index}>
+                                                {columns.map((col) => (
+                                                    <td key={col.key}>{row[col.key]}</td>
+                                                ))}
+                                            </tr>
+                                        ))
+                                    ) : (
+                                        <tr>
+                                            <td colSpan={columns.length} className="text-center">
+                                                No data available
+                                            </td>
+                                        </tr>
+                                    )}
+                                </tbody> */}
+                            </table>
+
+                            {/* Pagination */}
+                            <div className="d-flex justify-content-between">
+                                <span>{`Showing page ${page} of ${totalPages}`}</span>
+                                <nav>
                                     <ul className="pagination">
-                                        <li className="page-item disabled">
-                                            <a className="page-link" href="#">
+                                        <li
+                                            className={`page-item ${
+                                                page === 1 ? "disabled" : ""
+                                            }`}
+                                        >
+                                            <button
+                                                className="page-link"
+                                                onClick={() =>
+                                                    setPage((prev) =>
+                                                        Math.max(prev - 1, 1),
+                                                    )
+                                                }
+                                            >
                                                 Previous
-                                            </a>
+                                            </button>
                                         </li>
-                                        <li className="page-item">
-                                            <a className="page-link" href="#">
-                                                1
-                                            </a>
-                                        </li>
-                                        <li className="page-item">
-                                            <a className="page-link" href="#">
-                                                2
-                                            </a>
-                                        </li>
-                                        <li className="page-item">
-                                            <a className="page-link" href="#">
-                                                3
-                                            </a>
-                                        </li>
-                                        <li className="page-item">
-                                            <a className="page-link" href="#">
+                                        {[...Array(totalPages)].map((_, i) => (
+                                            <li
+                                                key={i}
+                                                className={`page-item ${
+                                                    page === i + 1
+                                                        ? "active"
+                                                        : ""
+                                                }`}
+                                            >
+                                                <button
+                                                    className="page-link"
+                                                    onClick={() =>
+                                                        setPage(i + 1)
+                                                    }
+                                                >
+                                                    {i + 1}
+                                                </button>
+                                            </li>
+                                        ))}
+                                        <li
+                                            className={`page-item ${
+                                                page === totalPages
+                                                    ? "disabled"
+                                                    : ""
+                                            }`}
+                                        >
+                                            <button
+                                                className="page-link"
+                                                onClick={() =>
+                                                    setPage((prev) =>
+                                                        Math.min(
+                                                            prev + 1,
+                                                            totalPages,
+                                                        ),
+                                                    )
+                                                }
+                                            >
                                                 Next
-                                            </a>
+                                            </button>
                                         </li>
                                     </ul>
                                 </nav>
-                                <div>tes</div>
                             </div>
                         </div>
                     </div>
