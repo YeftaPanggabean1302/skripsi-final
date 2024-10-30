@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 
 interface SelectBoxItem {
     value: string;
@@ -7,24 +7,62 @@ interface SelectBoxItem {
 
 interface SelectFormProps {
     label: string;
-    addClass?: string;
+    addClass?: string; // Optional additional class for styling
     items: SelectBoxItem[];
+    onChange?: (value: string) => void; // Callback to handle value change
+    value?: string; // Selected value
+    required?: boolean; // New prop to indicate if the field is required
 }
 
-const SelectForm = ({ label, addClass = "", items }: SelectFormProps) => {
+const SelectForm: React.FC<SelectFormProps> = ({
+    label,
+    addClass = "",
+    items,
+    onChange,
+    value,
+    required = false, // Default to false
+}) => {
+    const [error, setError] = useState<string | null>(null);
+
+    const handleChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+        const selectedValue = e.target.value;
+        onChange?.(selectedValue); // Call onChange with the selected value
+
+        // Clear the error if a valid selection is made
+        if (required && selectedValue === "") {
+            setError(`${label} is required.`);
+        } else {
+            setError(null);
+        }
+    };
+
     return (
-        <>
-            <div className="form-group">
-                <label>{label}</label>
-                <select className={`form-control ${addClass}`}>
-                    {items.map((item) => (
-                        <option key={item.value} value={item.value}>
-                            {item.label}
-                        </option>
-                    ))}
-                </select>
-            </div>
-        </>
+        <div className={`form-group ${addClass}`}>
+            <label>
+                {label}
+                {required && <span style={{ color: "red" }}> *</span>}{" "}
+                {/* Indicate required field */}
+            </label>
+            <select
+                className={`form-control ${error ? "is-invalid" : ""}`} // Add invalid class if there's an error
+                value={value} // Controlled component
+                onChange={handleChange} // Handle change event
+            >
+                <option value="">Select an option</option>{" "}
+                {/* Placeholder option */}
+                {items.map((item) => (
+                    <option key={item.value} value={item.value}>
+                        {item.label}
+                    </option>
+                ))}
+            </select>
+            {error && (
+                <div className="error-message" style={{ color: "red" }}>
+                    {error}
+                </div>
+            )}{" "}
+            {/* Display error message */}
+        </div>
     );
 };
 
