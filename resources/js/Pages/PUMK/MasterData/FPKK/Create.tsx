@@ -15,10 +15,10 @@ interface FormState {
     nama_file: string;
     tahun_penyaluran: string;
     nomor_fpkk: string;
-    tanggal_fpkk:string;
-    nama_kegiatan:string;
+    tanggal_fpkk: string;
+    nama_kegiatan: string;
     estimasi_biaya: number;
-    waktu_pelaksanaan:string;
+    waktu_pelaksanaan: string;
     upload_file: File[] | null;
 }
 
@@ -57,10 +57,7 @@ const Create = () => {
     };
 
     return (
-        <MainPUMK
-            title="Tambah FPKK"
-            secondTitle="Tambah Baru FPKK"
-        >
+        <MainPUMK title="Tambah FPKK" secondTitle="Tambah Baru FPKK">
             <CardForm formTitle="Tambah FPKK">
                 <div className="row justify-content-center">
                     <div className="col-8">
@@ -85,12 +82,12 @@ const Create = () => {
                 </div>
                 <div className="row justify-content-center">
                     <div className="col-4">
-                    <SelectForm
+                        <SelectForm
                             label="Tahun Penyaluran"
                             items={tahunPenyaluran}
                             onChange={handleChange("tahun_penyaluran")}
                             required={true}
-                        />                        
+                        />
                     </div>
                     <div className="col-4">
                         <InputForm
@@ -114,7 +111,7 @@ const Create = () => {
                             onChange={handleChange("nama_kegiatan")}
                             value={formState.nama_kegiatan}
                             required={true}
-                        />                       
+                        />
                     </div>
                     <div className="col-4">
                         <InputForm
@@ -150,7 +147,6 @@ const Create = () => {
                             name="estimasi_biaya"
                             value={formState.estimasi_biaya}
                             required={true}
-                            
                         />
                     </div>
                     <div className="col-4">
@@ -179,7 +175,7 @@ const Create = () => {
                     <div className="col-8">
                         <div className="form-group">
                             <CancelButton />
-                            <DraftButton addClass="ml-2" />
+                            {/* <DraftButton addClass="ml-2" /> */}
                             <SubmitButton
                                 data={{ form: formState }}
                                 url={EndPointRoutePumk.AssessmentCreate}

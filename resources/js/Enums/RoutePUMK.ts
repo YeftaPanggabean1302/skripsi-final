@@ -30,6 +30,7 @@ export const EndPointRoutePumk = {
     AssessmentList : "/pumk/assessment/list",
     AssessmentCreate : "/pumk/assessment/create",
     AssessmentEdit : "/pumk/assessment/edit",
+    AssessmentDelete : "/pumk/assessment/delete",
 
     FPKKList : "/pumk/fpkk/list",
     FPKKCreate : "/pumk/assessment/create",

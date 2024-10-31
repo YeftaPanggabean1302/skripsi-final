@@ -25,7 +25,7 @@ const Detail = () => {
                         addClass="ml-2"
                         url={``}
                     />
-                    <DeleteButton addClass="ml-2" />
+                    {/* <DeleteButton addClass="ml-2" /> */}
                 </div>
                 <div className="col-12 mt-3">
                     <CardNoHeader>

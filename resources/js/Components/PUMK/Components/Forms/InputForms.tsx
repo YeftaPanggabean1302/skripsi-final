@@ -29,9 +29,10 @@ const InputForm: React.FC<InputFormProperty> = ({
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const newValue =
             type === "number" ? Number(e.target.value) : e.target.value;
+
         onChange?.(newValue);
 
-        // Clear the error if there's a valid input
+        // Validate for required fields
         if (required && !newValue) {
             setError(`${label} is required.`);
         } else {

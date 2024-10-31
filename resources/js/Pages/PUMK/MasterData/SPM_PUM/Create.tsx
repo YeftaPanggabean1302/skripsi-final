@@ -49,10 +49,7 @@ const Create = () => {
     };
 
     return (
-        <MainPUMK
-            title="Tambah SPM/PUM"
-            secondTitle="Tambah Baru SPM/PUM"
-        >
+        <MainPUMK title="Tambah SPM/PUM" secondTitle="Tambah Baru SPM/PUM">
             <CardForm formTitle="Tambah SPM/PUM">
                 <div className="row justify-content-center">
                     <div className="col-8">
@@ -66,12 +63,12 @@ const Create = () => {
                 </div>
                 <div className="row justify-content-center">
                     <div className="col-4">
-                    <SelectForm
+                        <SelectForm
                             label="Tahun Penyaluran"
                             items={tahunPenyaluran}
                             onChange={handleChange("tahun_penyaluran")}
                             required={true}
-                        />                        
+                        />
                     </div>
                     <div className="col-4">
                         <InputForm
@@ -92,7 +89,7 @@ const Create = () => {
                             placeholder={"Masukkan file memo penyaluran"}
                             onChange={handleFileChange}
                             required={true}
-                        />                      
+                        />
                     </div>
                     <div className="col-4">
                         <FileInputForms
@@ -107,7 +104,7 @@ const Create = () => {
                     <div className="col-8">
                         <div className="form-group">
                             <CancelButton />
-                            <DraftButton addClass="ml-2" />
+                            {/* <DraftButton addClass="ml-2" /> */}
                             <SubmitButton
                                 data={{ form: formState }}
                                 url={EndPointRoutePumk.AssessmentCreate}
