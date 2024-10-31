@@ -32,6 +32,9 @@ class test_data_table_assessment_pumk extends Seeder
                 "created_by"                => 1,
                 "updated_by"                => 1,
                 "created_at"                => date("Y-m-d H:i:s"),
+                "status"                    => "selesai",
+                "nama_lembaga"              => "selesai",
+                "alamat_lembaga"            => "assdasdsadaasdd"
             ];
         }
 

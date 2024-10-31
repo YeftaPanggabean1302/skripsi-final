@@ -3,10 +3,12 @@
 namespace App\Http\Controllers\PUMK\MasterData\Assessment;
 
 use App\Domain\PUMK\MasterData\Models\Assessment;
+use App\Domain\PUMK\Traits\LogHistoryTraits;
 use App\Http\Controllers\Controller;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
+use Psr\Log\LoggerTrait;
 
 class IndexController extends Controller
 {
@@ -38,8 +40,9 @@ class IndexController extends Controller
 
     public function store(Request $request)
     {
-        $formData = $request->input('form');
-        $fileData = $request->file('form');
+        $formData   = $request->input('form');
+        $fileData   = $request->file('form');
+        $status     = $request->input("status");
         $fileNames = [];
 
         if (empty($formData) && empty($fileData)) return;
@@ -65,16 +68,95 @@ class IndexController extends Controller
             "created_by"                => 1,
             "updated_by"                => 1,
             "created_at"                => date("Y-m-d H:i:s"),
+            "status"                    => $status
         ];
 
-        // Save data
-        Assessment::insert($save_data);
+        DB::beginTransaction();
+
+        // try {
+        //     // Save data
+        //     $create = Assessment::create($save_data);
+
+        //     // Save Log
+        //     $saveLog = $this->saveLog()
+        // } catch (\Throwable $th) {
+        //     //throw $th;
+        // }
+
 
         return redirect()->route("pumk.assessment.index");
+    }
+
+    public function detail($id)
+    {
+
+        if (empty($id)) return;
+
+        // Get Detail PUMK
+        $details = Assessment::where("id", $id)->first();
+
+        if (empty($details)) return;
+
+        return Inertia::render("PUMK/MasterData/Asessment/Detail", [
+            "details" => $details
+        ]);
     }
 
     public function create()
     {
         return Inertia::render("PUMK/MasterData/Asessment/Create");
+    }
+
+    public function edit($id)
+    {
+        if (empty($id)) return;
+
+        // Get Detail PUMK
+        $details = Assessment::where("id", $id)->first();
+
+        if (empty($details)) return;
+
+        return Inertia::render("PUMK/MasterData/Asessment/Edit", [
+            "details" => $details
+        ]);
+    }
+
+    public function update(Request $request)
+    {
+        $formData   = $request->input('form');
+        $fileData   = $request->file('form');
+        $status     = $request->input("status");
+        $id         = $request->input("id");
+        $fileNames = [];
+
+        if (empty($formData) && empty($fileData)) return;
+
+        if (!empty($fileData)):
+
+            foreach ($fileData["upload_file"] as $key => $value) :
+                $fileNames[] = $value->getClientOriginalName();
+                $path = $value->storeAs('uploads', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
+            endforeach;
+
+        endif;
+
+        $save_data = [
+            'lembaga_penyalur_pumk_id'  => 1,
+            'nama_file_assessment'       => $formData['nama_file_assessment'],
+            "tanggal_assessment"        => Carbon::parse($formData['tanggal_assessment'])->format("Y-m-d"),
+            "tahun_penyaluran"          => $formData["tahun_penyaluran"],
+            "sektor_bantuan"            => "PUMK",
+            "jumlah_anggaran"           => (int)$formData["jumlah_anggaran_pumk"],
+            "jumlah_mitra_binaan"       => (int)$formData["jumlah_mitra_binaan"],
+            "upload_file"               => json_encode($fileNames),
+            "updated_by"                => 1,
+            "updated_at"                => date("Y-m-d H:i:s"),
+            "status"                    => $status
+        ];
+
+        // Save data
+        Assessment::where('id', $id)->update($save_data);
+
+        return redirect()->route("pumk.assessment.index");
     }
 }

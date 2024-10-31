@@ -20,7 +20,11 @@ const Detail = () => {
                 </div>
                 <div className="col-6 d-flex justify-content-end">
                     <DownloadButton />
-                    <EditButton label={"Memo Penyaluran"} addClass="ml-2" />
+                    <EditButton
+                        label={"Memo Penyaluran"}
+                        addClass="ml-2"
+                        url={``}
+                    />
                     <DeleteButton addClass="ml-2" />
                 </div>
                 <div className="col-12 mt-3">
