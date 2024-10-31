@@ -9,24 +9,28 @@ interface DataRow {
 
 interface TableProps {
     linkAdd: string;
-    columns: { key: string; label: string }[];
+    linkDetail: string;
+    columns: { header: string; accessorKey: string }[];
     apiEndpoint: string;
-    data: DataRow[];
 }
 
 const yearList = [
-    { value: "2020", label: "2020" },
-    { value: "2021", label: "2021" },
-    { value: "2022", label: "2022" },
-    { value: "2023", label: "2023" },
     { value: "2024", label: "2024" },
+    { value: "2025", label: "2025" },
+    { value: "2026", label: "2026" },
+    { value: "2027", label: "2027" },
 ];
 
-const TablePUMK = ({ linkAdd, columns, apiEndpoint }: TableProps) => {
+const TablePUMK = ({
+    linkAdd,
+    columns,
+    apiEndpoint,
+    linkDetail,
+}: TableProps) => {
     const [data, setData] = useState<DataRow[]>([]);
     const [loading, setLoading] = useState(false);
     const [searchTerm, setSearchTerm] = useState("");
-    const [yearFilter, setYearFilter] = useState("");
+    const [yearFilter, setYearFilter] = useState<string | number>("");
     const [page, setPage] = useState(1);
     const [totalPages, setTotalPages] = useState(1);
 
@@ -44,8 +48,8 @@ const TablePUMK = ({ linkAdd, columns, apiEndpoint }: TableProps) => {
                     page,
                 },
             });
-            setData(response.data.items); // Adjust based on API response structure
-            setTotalPages(response.data.totalPages); // Adjust based on API response structure
+            setData(response.data.data.data); // Adjust based on API response structure
+            setTotalPages(response.data.data.last_page); // Adjust based on API response structure
         } catch (error) {
             console.error("Error fetching data", error);
         } finally {
@@ -82,8 +86,12 @@ const TablePUMK = ({ linkAdd, columns, apiEndpoint }: TableProps) => {
                             <i className="fa fa-plus-circle"></i> Tambah Baru
                         </button>
                     </Link>
-                    <div className="mr-3" style={{ width: "6em" }}>
-                        <SelectBox label="" items={yearList} />
+                    <div className="mr-3" style={{ width: "8em" }}>
+                        <SelectBox
+                            items={yearList}
+                            onChange={setYearFilter}
+                            defaultValue={yearFilter}
+                        />
                     </div>
                 </div>
             </div>
@@ -97,44 +105,73 @@ const TablePUMK = ({ linkAdd, columns, apiEndpoint }: TableProps) => {
                                 <thead>
                                     <tr>
                                         {columns.map((col) => (
-                                            <th key={col.key}>{col.label}</th>
+                                            <th
+                                                key={col.header}
+                                                className={
+                                                    col.header == "Action"
+                                                        ? "text-center"
+                                                        : ""
+                                                }
+                                            >
+                                                {col.header}
+                                            </th>
                                         ))}
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    {data.map((row, index) => (
-                                        <tr key={index}>
-                                            {columns.map((col) => (
-                                                <td key={col.accessorKey}>
-                                                    {row[col.accessorKey]}
-                                                </td>
-                                            ))}
-                                        </tr>
-                                    ))}
-                                </tbody>
-                                {/* <tbody>
-                                    {loading ? (
+                                    {loading && (
                                         <tr>
-                                            <td colSpan={columns.length} className="text-center">
+                                            <td
+                                                colSpan={columns.length}
+                                                className="text-center"
+                                            >
                                                 Loading...
                                             </td>
                                         </tr>
-                                    ) : data.length > 0 ? (
-                                        data.map((row, index) => (
-                                            <tr key={index}>
-                                                {columns.map((col) => (
-                                                    <td key={col.key}>{row[col.key]}</td>
-                                                ))}
-                                            </tr>
-                                        ))
-                                    ) : (
+                                    )}
+                                    {!loading && data.length == 0 ? (
                                         <tr>
-                                            <td colSpan={columns.length} className="text-center">
+                                            <td
+                                                colSpan={columns.length}
+                                                className="text-center"
+                                            >
                                                 No data available
                                             </td>
                                         </tr>
+                                    ) : (
+                                        data.map((row, index) => (
+                                            <tr key={index}>
+                                                {columns.map((col) => (
+                                                    <td
+                                                        key={col.accessorKey}
+                                                        className={
+                                                            col.accessorKey ==
+                                                            "id"
+                                                                ? "text-center"
+                                                                : ""
+                                                        }
+                                                    >
+                                                        {col.accessorKey ==
+                                                        "id" ? (
+                                                            <Link
+                                                                href={`${linkDetail}/${
+                                                                    row[
+                                                                        col
+                                                                            .accessorKey
+                                                                    ]
+                                                                }`}
+                                                            >
+                                                                <i className="fa fa-arrow-right"></i>
+                                                            </Link>
+                                                        ) : (
+                                                            row[col.accessorKey]
+                                                        )}
+                                                    </td>
+                                                ))}
+                                            </tr>
+                                        ))
                                     )}
-                                </tbody> */}
+                                </tbody>
                             </table>
 
                             {/* Pagination */}
@@ -158,25 +195,82 @@ const TablePUMK = ({ linkAdd, columns, apiEndpoint }: TableProps) => {
                                                 Previous
                                             </button>
                                         </li>
-                                        {[...Array(totalPages)].map((_, i) => (
-                                            <li
-                                                key={i}
-                                                className={`page-item ${
-                                                    page === i + 1
-                                                        ? "active"
-                                                        : ""
-                                                }`}
-                                            >
-                                                <button
-                                                    className="page-link"
-                                                    onClick={() =>
-                                                        setPage(i + 1)
-                                                    }
-                                                >
-                                                    {i + 1}
-                                                </button>
-                                            </li>
-                                        ))}
+                                        {(() => {
+                                            const paginationItems = [];
+                                            let startPage = Math.max(
+                                                1,
+                                                page - 2,
+                                            );
+                                            const endPage = Math.min(
+                                                totalPages,
+                                                startPage + 4,
+                                            );
+
+                                            // Adjust start page if we're near the end
+                                            if (endPage - startPage < 4) {
+                                                startPage = Math.max(
+                                                    1,
+                                                    endPage - 4,
+                                                );
+                                            }
+
+                                            // Generate page numbers
+                                            for (
+                                                let i = startPage;
+                                                i <= endPage;
+                                                i++
+                                            ) {
+                                                paginationItems.push(
+                                                    <li
+                                                        key={i}
+                                                        className={`page-item ${
+                                                            page === i
+                                                                ? "active"
+                                                                : ""
+                                                        }`}
+                                                    >
+                                                        <button
+                                                            className="page-link"
+                                                            onClick={() =>
+                                                                setPage(i)
+                                                            }
+                                                        >
+                                                            {i}
+                                                        </button>
+                                                    </li>,
+                                                );
+                                            }
+
+                                            // Add ellipsis and the last page if needed
+                                            if (endPage < totalPages) {
+                                                paginationItems.push(
+                                                    <li
+                                                        className="page-item disabled"
+                                                        key="ellipsis"
+                                                    >
+                                                        <span className="page-link">
+                                                            ...
+                                                        </span>
+                                                    </li>,
+                                                );
+                                                paginationItems.push(
+                                                    <li className="page-item">
+                                                        <button
+                                                            className="page-link"
+                                                            onClick={() =>
+                                                                setPage(
+                                                                    totalPages,
+                                                                )
+                                                            }
+                                                        >
+                                                            {totalPages}
+                                                        </button>
+                                                    </li>,
+                                                );
+                                            }
+
+                                            return paginationItems;
+                                        })()}
                                         <li
                                             className={`page-item ${
                                                 page === totalPages

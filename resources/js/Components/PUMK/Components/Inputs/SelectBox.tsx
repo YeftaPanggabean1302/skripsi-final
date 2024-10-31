@@ -6,15 +6,32 @@ interface SelectBoxItem {
 }
 
 interface SelectBoxProps {
-    label: string;
+    label?: string;
     addClass?: string;
     items: SelectBoxItem[];
+    defaultValue?: string | number;
+    onChange?: (value: string | number) => void;
 }
 
-const SelectBox = ({ label, addClass = "", items }: SelectBoxProps) => {
+const SelectBox: React.FC<SelectBoxProps> = ({
+    label,
+    addClass = "",
+    items,
+    defaultValue,
+    onChange,
+}) => {
     return (
         <>
-            <select className={`form-control ${addClass}`}>
+            {label && <label>{label}</label>}
+            <select
+                className={`form-control ${addClass}`}
+                value={defaultValue}
+                onChange={(e) => onChange && onChange(e.target.value)}
+                aria-label={label}
+            >
+                <option value="" disabled>
+                    Select an option
+                </option>
                 {items.map((item) => (
                     <option key={item.value} value={item.value}>
                         {item.label}
