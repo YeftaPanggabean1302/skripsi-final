@@ -5,14 +5,13 @@ import { RoutePUMK, EndPointRoutePumk } from "@/Enums/RoutePUMK";
 import { TableColumn } from "@/Modules/PUMK";
 
 const Index = () => {
-    const Columns = useMemo(() => TableColumn, []);
-
     return (
         <MainPUMK title="Asssessment" secondTitle="Dashboard">
             <></>
             {/* <TablePUMK
                 linkAdd={`${RoutePUMK.CreateAsessment}`}
-                columns={Columns}
+                linkDetail={`${RoutePUMK.DetailAssessment}`}
+                columns={TableColumn}
                 apiEndpoint={`${EndPointRoutePumk.AssessmentList}`}
             /> */}
         </MainPUMK>

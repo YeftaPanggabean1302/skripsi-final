@@ -3,4 +3,5 @@ export const TableColumn = [
     { header: "Tanggal Assessment", accessorKey: "tanggal_assessment" },
     { header: "Tahun Penyaluran", accessorKey: "tahun_penyaluran" },
     { header: "Sektor Bantuan", accessorKey: "sektor_bantuan" },
+    { header: "Action", accessorKey : "id" }
 ];
