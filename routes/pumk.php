@@ -25,11 +25,12 @@ Route::middleware(['auth'])->group(function () {
     Route::prefix("assessment")->group(function () {
         Route::get("/", [AssessmentController::class, 'index'])->name("assessment.index");
         Route::get("/create", [AssessmentController::class, 'create'])->name("assessment.create");
-        Route::get("/detail", [AssessmentController::class, 'detail'])->name("assessment.detail");
+        Route::get("/detail/{id}", [AssessmentController::class, 'detail'])->name("assessment.detail");
         Route::get("/edit/{id}", [AssessmentController::class, 'edit'])->name("assessment.edit");
         Route::get("/list", [AssessmentController::class, 'list'])->name("assessment.list");
 
         Route::post("/create", [AssessmentController::class, 'store']);
+        Route::post("/edit", [AssessmentController::class, 'update']);
     });
 
     Route::prefix("fpkk")->group(function () {

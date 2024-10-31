@@ -164,9 +164,13 @@ const Create = () => {
                     <div className="col-8">
                         <div className="form-group">
                             <CancelButton />
-                            <DraftButton addClass="ml-2" />
+                            <DraftButton
+                                data={{ form: formState, status: "draft" }}
+                                url={EndPointRoutePumk.AssessmentCreate}
+                                addClass="ml-2"
+                            />
                             <SubmitButton
-                                data={{ form: formState }}
+                                data={{ form: formState, status: "selesai" }}
                                 url={EndPointRoutePumk.AssessmentCreate}
                                 addClass="ml-2"
                                 // requiredFields={["tahun_penyaluran"]}
