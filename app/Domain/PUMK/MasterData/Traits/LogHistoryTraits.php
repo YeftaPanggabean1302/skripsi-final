@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Domain\PUMK\Traits;
+namespace App\Domain\PUMK\MasterData\Traits;
 
 use App\Domain\PUMK\LogHistory\Models\LogHistory;
 use Carbon\Carbon;
@@ -18,6 +18,7 @@ trait LogHistoryTraits
                 "ids_primary_module"    => $ids_primary_module,
                 "actions"               => $actions,
                 "created_by"            => $created_by,
+                "updated_by"            => $created_by,
                 "created_at"            => Carbon::now()->format("Y-m-d H:i:s")
             ]);
 

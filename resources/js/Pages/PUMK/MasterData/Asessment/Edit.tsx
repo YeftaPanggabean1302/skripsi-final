@@ -16,11 +16,11 @@ interface EditForm {
         tanggal_assessment: string;
         tahun_penyaluran: string;
         nama_lembaga: string;
-        alamat_lembaga_penyalur: string;
+        alamat_lembaga: string;
         sektor_bantuan: string;
         jumlah_anggaran: number;
         status: string;
-        jumlah_mitra_binaan: number;
+        jumlah_mitra_binaan: string;
         upload_file: File[] | null;
     };
 }
@@ -33,7 +33,7 @@ interface FormState {
     alamat_lembaga_penyalur: string;
     sektor_bantuan: string;
     jumlah_anggaran_pumk: number;
-    jumlah_mitra_binaan: number;
+    jumlah_mitra_binaan: string;
     upload_file: File[] | null;
 }
 
@@ -42,6 +42,12 @@ const tahunPenyaluranList = [
     { value: "2025", label: "2025" },
     { value: "2026", label: "2026" },
     { value: "2027", label: "2027" },
+];
+
+const jumlahMitraBinaan = [
+    { value: "< 100", label: "< 100" },
+    { value: "100 > 200", label: "100 > 200" },
+    { value: "200 >=", label: "200 >=" },
 ];
 
 const Edit = ({ details }: EditForm) => {
@@ -53,7 +59,7 @@ const Edit = ({ details }: EditForm) => {
         alamat_lembaga_penyalur: "",
         sektor_bantuan: "PUMK",
         jumlah_anggaran_pumk: 0,
-        jumlah_mitra_binaan: 0,
+        jumlah_mitra_binaan: "",
         upload_file: null,
     });
 
@@ -65,10 +71,10 @@ const Edit = ({ details }: EditForm) => {
             tanggal_assessment: details.tanggal_assessment || "",
             tahun_penyaluran: details.tahun_penyaluran || "",
             nama_lembaga: details.nama_lembaga || "",
-            alamat_lembaga_penyalur: details.alamat_lembaga_penyalur || "",
+            alamat_lembaga_penyalur: details.alamat_lembaga || "",
             sektor_bantuan: details.sektor_bantuan || "PUMK",
             jumlah_anggaran_pumk: details.jumlah_anggaran || 0,
-            jumlah_mitra_binaan: details.jumlah_mitra_binaan || 0,
+            jumlah_mitra_binaan: details.jumlah_mitra_binaan || "",
             upload_file: details.upload_file || null,
         }));
     }, [details]);
@@ -105,7 +111,7 @@ const Edit = ({ details }: EditForm) => {
                 <div className="row justify-content-center">
                     <div className="col-4">
                         <InputForm
-                            type="text"
+                            type="date"
                             label="Tanggal Assessment"
                             placeholder="Masukan tanggal assessment"
                             name="tanggal_assessment"
@@ -171,14 +177,12 @@ const Edit = ({ details }: EditForm) => {
                 </div>
                 <div className="row justify-content-center">
                     <div className="col-4">
-                        <InputForm
-                            type="number"
+                        <SelectForm
                             label="Jumlah Mitra Binaan"
-                            placeholder="Masukan mitra binaan"
-                            name="jumlah_mitra_binaan"
+                            items={jumlahMitraBinaan}
                             onChange={handleChange("jumlah_mitra_binaan")}
-                            value={formState.jumlah_mitra_binaan}
                             required={true}
+                            value={formState.jumlah_mitra_binaan}
                         />
                     </div>
                     <div className="col-4">

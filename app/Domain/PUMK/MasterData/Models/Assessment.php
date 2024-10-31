@@ -10,4 +10,6 @@ class Assessment extends Model
     use HasFactory;
 
     protected $table = "assessment_pumk";
+
+    protected $guarded = ['id'];
 }
