@@ -9,11 +9,12 @@ const Index = () => {
 
     return (
         <MainPUMK title="Asssessment" secondTitle="Dashboard">
-            <TablePUMK
+            <></>
+            {/* <TablePUMK
                 linkAdd={`${RoutePUMK.CreateAsessment}`}
                 columns={Columns}
                 apiEndpoint={`${EndPointRoutePumk.AssessmentList}`}
-            />
+            /> */}
         </MainPUMK>
     );
 };

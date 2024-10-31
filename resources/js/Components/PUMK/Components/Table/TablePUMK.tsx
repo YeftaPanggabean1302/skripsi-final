@@ -104,11 +104,11 @@ const TablePUMK = ({ linkAdd, columns, apiEndpoint }: TableProps) => {
                                 <tbody>
                                     {data.map((row, index) => (
                                         <tr key={index}>
-                                            {columns.map((col) => (
+                                            {/* {columns.map((col) => (
                                                 <td key={col.accessorKey}>
                                                     {row[col.accessorKey]}
                                                 </td>
-                                            ))}
+                                            ))} */}
                                         </tr>
                                     ))}
                                 </tbody>

@@ -39,7 +39,7 @@ const SelectForm: React.FC<SelectFormProps> = ({
     return (
         <div className={`form-group ${addClass}`}>
             <label>
-                {label}
+                <strong>{label}</strong>
                 {required && <span style={{ color: "red" }}> *</span>}{" "}
                 {/* Indicate required field */}
             </label>
