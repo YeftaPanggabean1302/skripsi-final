@@ -38,4 +38,9 @@ class IndexController extends Controller
     public function index() {
         return Inertia::render('PUMK/MasterData/SPM_PUM/Index');
     }
+
+    public function create()
+    {
+        return Inertia::render("PUMK/MasterData/SPM_PUM/Create");
+    }
 }
