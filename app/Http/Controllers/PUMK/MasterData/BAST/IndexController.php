@@ -10,7 +10,10 @@ class IndexController extends Controller
 {
     public function list(Request $request)
     {
-        $query = BastModels::query();
+        // $query = BastModels::query();
+        $query = BastModels::query()
+        ->select('bast_pumk.*', 'assessment_pumk.tahun_penyaluran', 'assessment_pumk.status')
+        ->join('assessment_pumk', 'assessment_pumk.id', '=', 'bast_pumk.assessment_pumk_id');
 
         // Filter by search term if provided
         // if ($request->has('search')) {

@@ -10,8 +10,12 @@ class IndexController extends Controller
 {
     public function list(Request $request)
     {
-        $query = SpmPumModels::query();
+        // $query = SpmPumModels::query();
+        $query = SpmPumModels::query()
+        ->select('spm_pum_pumk.*', 'assessment_pumk.tahun_penyaluran', 'assessment_pumk.nama_lembaga')
+        ->join('assessment_pumk', 'assessment_pumk.id', '=', 'spm_pum_pumk.assessment_pumk_id');
 
+        
         // Filter by search term if provided
         // if ($request->has('search')) {
         //     $query->where('nama_file_assessment', 'like', '%' . $request->input('search') . '%');

@@ -71,7 +71,7 @@ class IndexController extends Controller
             "status"                    => $status
         ];
 
-        DB::beginTransaction();
+        // DB::beginTransaction();
 
         // try {
         //     // Save data
