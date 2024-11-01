@@ -18,7 +18,7 @@ export const RoutePUMK = {
     SPM_PUM : "/pumk/spm_pum",
     CreateSPM_PUM : "/pumk/spm-pum/create",
     DetailSPM_PUM : "/pumk/spm-pum/detail",
-    EditSPM_PUM : "/pumk/spm_pum/edit",
+    EditSPM_PUM : "/pumk/spm-pum/edit",
 
     BAST : "/pumk/spm_pum",
     CreateBAST : "/pumk/bast/create",
@@ -33,11 +33,14 @@ export const EndPointRoutePumk = {
     AssessmentDelete : "/pumk/assessment/delete",
 
     FPKKList : "/pumk/fpkk/list",
-    FPKKCreate : "/pumk/assessment/create",
+    FPKKGetAssessment : "/pumk/fpkk/getAssessment",
+    FPKKCreate : "/pumk/fpkk/create",
 
     SPM_PUMList : "/pumk/spm-pum/list",
-    SPM_PUMCreate : "/pumk/assessment/create",
+    SPM_PUMCreate : "/pumk/spm-pum/create",
+    SPM_PUMGetAssessment : "/pumk/spm-pum/getAssessment",
     
     BASTList : "/pumk/bast/list",
-    BASTCreate : "/pumk/assessment/create",
+    BASTCreate : "/pumk/bast/create",
+    BASTGetAssessment : "/pumk/bast/getAssessment",
 };

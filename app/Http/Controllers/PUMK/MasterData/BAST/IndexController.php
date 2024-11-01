@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\PUMK\MasterData\BAST;
 use App\Domain\PUMK\MasterData\Models\BastModels;
 use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\DB;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
@@ -34,7 +36,55 @@ class IndexController extends Controller
 
     public function store(Request $request) {
 
-        dd($request->input('form'), $request->file('form'));
+        // dd($request->input('form'), $request->file('form'));
+        $formData   = $request->input('form');
+        $fileData   = $request->file('form');
+        // $status     = $request->input("status");
+        $fileNames = [];
+
+        if (empty($formData) && empty($fileData)) return;
+
+        if (!empty($fileData)):
+
+            foreach ($fileData["upload_file"] as $key => $value) :
+                $fileNames[] = $value->getClientOriginalName();
+                $path = $value->storeAs('uploads', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
+            endforeach;
+
+        endif;
+
+        $save_data = [
+            'assessment_pumk_id'        => $formData['file_assessment'],
+            'nama_file_bast'            => $formData['nama_file'],
+            'pihak_pertama'             => $formData['pihak_pertama'],
+            'pihak_kedua'               => $formData['pihak_kedua'],
+            "jumlah_anggaran_pumk"      => (int)$formData["jumlah_anggaran_pumk"],
+            "upload_file"               => json_encode($fileNames),
+            // "status"                    => $status,
+            "created_by"                => 1,
+            "updated_by"                => 1,
+            "created_at"                => date("Y-m-d H:i:s"),
+            // "updated_at"                => date("Y-m-d H:i:s")
+        ];
+
+        // DB::beginTransaction();
+
+        try {
+            // Save data
+            $create = BastModels::create($save_data);
+
+            // Save Log
+            // $saveLog = $this->saveLog('fpkk_pumk', $create->id, "create new record", 1);
+
+            DB::commit();
+        } catch (\Throwable $th) {
+            DB::rollBack();
+
+            dd($th);
+            // throw $th;
+        }
+
+        return redirect()->route("pumk.fpkk.index");
 
     }
 
@@ -45,5 +95,15 @@ class IndexController extends Controller
     public function create()
     {
         return Inertia::render("PUMK/MasterData/BAST/Create");
+    }
+
+    public function getAssessment() {
+        return DB::table('assessment_pumk')
+        ->select('assessment_pumk.id', 'assessment_pumk.nama_file_assessment')
+        ->whereNotIn('assessment_pumk.id', function($query) {
+            $query->select('assessment_pumk_id')
+                  ->from('bast_pumk');
+        })
+        ->get();    
     }
 }

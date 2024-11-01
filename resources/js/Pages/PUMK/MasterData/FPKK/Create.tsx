@@ -8,7 +8,8 @@ import SelectForm from "@/Components/PUMK/Components/Forms/SelectForms";
 import SelectBox from "@/Components/PUMK/Components/Inputs/SelectBox";
 import { EndPointRoutePumk, RoutePUMK } from "@/Enums/RoutePUMK";
 import MainPUMK from "@/Layouts/MainPUMK";
-import React, { useState } from "react";
+import Axios from "axios";
+import React, { useEffect, useState } from "react";
 
 interface FormState {
     file_assessment: string;
@@ -22,6 +23,11 @@ interface FormState {
     upload_file: File[] | null;
 }
 
+interface AssessmentOption {
+    value: string;
+    label: string;
+}
+
 const tahunPenyaluran = [
     { value: "2024", label: "2024" },
     { value: "2025", label: "2025" },
@@ -30,6 +36,10 @@ const tahunPenyaluran = [
 ];
 
 const Create = () => {
+
+    
+    const [assessment, setAssessment] = useState<AssessmentOption[]>([]);
+    const [loading, setLoading] = useState(false);
     const [formState, setFormState] = useState<FormState>({
         file_assessment: "",
         nama_file: "",
@@ -56,6 +66,36 @@ const Create = () => {
         }));
     };
 
+    useEffect(() => {
+        fetchData();
+    }, []);
+
+    const fetchData = async (url = `${EndPointRoutePumk.FPKKGetAssessment}`) => {
+        setLoading(true);
+        try {
+            const response = await Axios.get(url, {
+                params: {
+                    // search: searchTerm,
+                    // year: yearFilter,
+                    // per_page:perpage
+                },
+            });
+            console.log(response);
+            const assessmentData = response.data.map(item => ({
+                value: item.id,
+                label: item.nama_file_assessment,
+            }));
+            setAssessment(assessmentData);
+            // setData(response.data.data.data); 
+            // setPaginationLinks(response.data.data.links); 
+            // setTotalPages(response.data.data.last_page);
+        } catch (error) {
+            console.error("Error fetching data", error);
+        } finally {
+            setLoading(false);
+        }
+    };
+
     return (
         <MainPUMK title="Tambah FPKK" secondTitle="Tambah Baru FPKK">
             <CardForm formTitle="Tambah FPKK">
@@ -63,10 +103,19 @@ const Create = () => {
                     <div className="col-8">
                         <SelectForm
                             label="File Assessment"
-                            items={tahunPenyaluran}
-                            onChange={handleChange("tahun_penyaluran")}
+                            items={assessment}
+                            onChange={handleChange("file_assessment")}
                             required={true}
                         />
+                        {/* <InputForm
+                            type="text"
+                            label="FIle assessment"
+                            placeholder="Masukkan nama file"
+                            name="file_assessment"
+                            onChange={handleChange("file_assessment")}
+                            value={formState.file_assessment}
+                            required={true}
+                        /> */}
                     </div>
                     <div className="col-8">
                         <InputForm
@@ -126,22 +175,9 @@ const Create = () => {
                     </div>
                 </div>
                 <div className="row justify-content-center">
-                    <div className="col-8">
-                        <InputForm
-                            type="text"
-                            label="Nama Kegiatan"
-                            placeholder="Masukkan nama kegiatan"
-                            name="nama_kegiatan"
-                            onChange={handleChange("nama_kegiatan")}
-                            value={formState.nama_kegiatan}
-                            required={true}
-                        />
-                    </div>
-                </div>
-                <div className="row justify-content-center">
                     <div className="col-4">
                         <InputForm
-                            type="text"
+                            type="number"
                             label="Estimasi Biaya"
                             placeholder="Masukkan estimasi biaya"
                             name="estimasi_biaya"
@@ -151,7 +187,7 @@ const Create = () => {
                     </div>
                     <div className="col-4">
                         <InputForm
-                            type="number"
+                            type="date"
                             label="Waktu Pelaksanaan"
                             placeholder="Masukkan waktu pelaksanaan"
                             name="waktu_pelaksanaan"
@@ -181,7 +217,7 @@ const Create = () => {
                                addClass="ml-2" 
                             />
                             <SubmitButton
-                                data={{ form: formState }}
+                                data={{ form: formState, status: "selesai"  }}
                                 url={EndPointRoutePumk.FPKKCreate}
                                 addClass="ml-2"
                                 // requiredFields={["tahun_penyaluran"]}

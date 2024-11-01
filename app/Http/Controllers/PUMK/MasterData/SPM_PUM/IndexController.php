@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\PUMK\MasterData\SPM_PUM;
 use App\Domain\PUMK\MasterData\Models\SpmPumModels;
 use App\Http\Controllers\Controller;
+use Carbon\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
@@ -35,7 +37,69 @@ class IndexController extends Controller
 
     public function store(Request $request) {
 
-        dd($request->input('form'), $request->file('form'));
+        // dd($request->input('form'), $request->file('form'));
+        $formData   = $request->input('form');
+        $fileData   = $request->file('form');
+        $status     = $request->input("status");
+        $fileNamesInvoice = [];
+        $fileNamesKwitansi = [];
+        
+        if (empty($formData) && empty($fileData)) return;
+
+        // Process files for `upload_file_invoice`
+        if (!empty($fileData) && isset($fileData['upload_file_invoice'])) {
+            foreach ($fileData['upload_file_invoice'] as $file) {
+                if ($file) {
+                    $fileNamesInvoice[] = $file->getClientOriginalName();
+                    $path = $file->storeAs('uploads/invoices', $file->getClientOriginalName(), 'public');
+                }
+            }
+        }
+        
+        // Process files for `upload_file_kwitansi`
+        if (!empty($fileData) && isset($fileData['upload_file_kwitansi'])) {
+            foreach ($fileData['upload_file_kwitansi'] as $file) {
+                if ($file) {
+                    $fileNamesKwitansi[] = $file->getClientOriginalName();
+                    $path = $file->storeAs('uploads/kwitansi', $file->getClientOriginalName(), 'public');
+                }
+            }
+        }
+        
+        // Verify if file arrays are populated
+        if (empty($fileNamesInvoice) && empty($fileNamesKwitansi)) {
+            dd("File arrays are empty.");
+        }
+
+        $save_data = [
+            'assessment_pumk_id'        => $formData['file_assessment'],
+            'upload_file_invoice'       => json_encode($fileNamesInvoice),
+            'upload_file_kwitansi'      => json_encode($fileNamesKwitansi),
+            "status"                    => $status,
+            "created_by"                => 1,
+            "updated_by"                => 1,
+            "created_at"                => date("Y-m-d H:i:s"),
+            // "updated_at"                => date("Y-m-d H:i:s")
+        ];
+
+        // DB::beginTransaction();
+
+        try {
+            // Save data
+            $create = SpmPumModels::create($save_data);
+
+            // Save Log
+            // $saveLog = $this->saveLog('fpkk_pumk', $create->id, "create new record", 1);
+
+            DB::commit();
+        } catch (\Throwable $th) {
+            DB::rollBack();
+
+            dd($th);
+            // throw $th;
+        }
+
+        return redirect()->route("pumk.fpkk.index");
 
     }
 
@@ -46,5 +110,15 @@ class IndexController extends Controller
     public function create()
     {
         return Inertia::render("PUMK/MasterData/SPM_PUM/Create");
+    }
+
+    public function getAssessment() {
+        return DB::table('assessment_pumk')
+        ->select('assessment_pumk.id', 'assessment_pumk.nama_file_assessment')
+        ->whereNotIn('assessment_pumk.id', function($query) {
+            $query->select('assessment_pumk_id')
+                  ->from('spm_pum_pumk');
+        })
+        ->get();    
     }
 }

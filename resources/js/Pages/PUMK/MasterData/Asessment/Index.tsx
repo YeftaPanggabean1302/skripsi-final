@@ -7,7 +7,7 @@ import { TableColumn } from "@/Modules/PUMK";
 const Index = () => {
     return (
         <MainPUMK title="Asssessment" secondTitle="Dashboard">
-            <></>
+            {/* <></> */}
             <TablePUMK
                 linkAdd={`${RoutePUMK.CreateAsessment}`}
                 linkDetail={`${RoutePUMK.DetailAssessment}`}
