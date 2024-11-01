@@ -3,15 +3,17 @@
 namespace App\Http\Controllers\PUMK\MasterData\Assessment;
 
 use App\Domain\PUMK\MasterData\Models\Assessment;
-use App\Domain\PUMK\Traits\LogHistoryTraits;
+use App\Domain\PUMK\MasterData\Traits\LogHistoryTraits;
 use App\Http\Controllers\Controller;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
-use Psr\Log\LoggerTrait;
 
 class IndexController extends Controller
 {
+    use LogHistoryTraits;
+
     public function index()
     {
         return Inertia::render("PUMK/MasterData/Asessment/Index");
@@ -63,39 +65,48 @@ class IndexController extends Controller
             "tahun_penyaluran"          => $formData["tahun_penyaluran"],
             "sektor_bantuan"            => "PUMK",
             "jumlah_anggaran"           => (int)$formData["jumlah_anggaran_pumk"],
-            "jumlah_mitra_binaan"       => (int)$formData["jumlah_mitra_binaan"],
+            "jumlah_mitra_binaan"       => $formData["jumlah_mitra_binaan"],
             "upload_file"               => json_encode($fileNames),
             "created_by"                => 1,
             "updated_by"                => 1,
             "created_at"                => date("Y-m-d H:i:s"),
-            "status"                    => $status
+            "status"                    => $status,
+            "nama_lembaga"              => $formData["nama_lembaga"],
+            "alamat_lembaga"            => $formData["alamat_lembaga_penyalur"]
         ];
 
         // DB::beginTransaction();
 
-        // try {
-        //     // Save data
-        //     $create = Assessment::create($save_data);
+        try {
+            // Save data
+            $create = Assessment::create($save_data);
 
-        //     // Save Log
-        //     $saveLog = $this->saveLog()
-        // } catch (\Throwable $th) {
-        //     //throw $th;
-        // }
+            // Save Log
+            $saveLog = $this->saveLog('assessment_pumk', $create->id, "create new record", 1);
 
+            DB::commit();
+        } catch (\Throwable $th) {
+            DB::rollBack();
+
+            dd($th);
+            // throw $th;
+        }
 
         return redirect()->route("pumk.assessment.index");
     }
 
     public function detail($id)
     {
-
-        if (empty($id)) return;
+        if (empty($id)) :
+            return redirect()->route("pumk.assessment.index");
+        endif;
 
         // Get Detail PUMK
         $details = Assessment::where("id", $id)->first();
 
-        if (empty($details)) return;
+        if (empty($details)) :
+            return redirect()->route("pumk.assessment.index");
+        endif;
 
         return Inertia::render("PUMK/MasterData/Asessment/Detail", [
             "details" => $details
@@ -147,16 +158,52 @@ class IndexController extends Controller
             "tahun_penyaluran"          => $formData["tahun_penyaluran"],
             "sektor_bantuan"            => "PUMK",
             "jumlah_anggaran"           => (int)$formData["jumlah_anggaran_pumk"],
-            "jumlah_mitra_binaan"       => (int)$formData["jumlah_mitra_binaan"],
+            "jumlah_mitra_binaan"       => $formData["jumlah_mitra_binaan"],
             "upload_file"               => json_encode($fileNames),
             "updated_by"                => 1,
             "updated_at"                => date("Y-m-d H:i:s"),
-            "status"                    => $status
+            "status"                    => $status,
+            "nama_lembaga"              => $formData["nama_lembaga"],
+            "alamat_lembaga"            => $formData["alamat_lembaga_penyalur"]
         ];
 
-        // Save data
-        Assessment::where('id', $id)->update($save_data);
+        DB::beginTransaction();
+
+        try {
+            // update data
+            $update = Assessment::where('id', $id)->update($save_data);
+
+            $saveLog = $this->saveLog('assessment_pumk', $id, "update record", 1);
+
+            DB::commit();
+        } catch (\Throwable $th) {
+
+            DB::rollBack();
+
+            dd($th);
+            //throw $th;
+        }
 
         return redirect()->route("pumk.assessment.index");
+    }
+
+    public function delete($id)
+    {
+        $checkExist = Assessment::where("id", $id)->first();
+
+        if (empty($checkExist)) return;
+
+        DB::beginTransaction();
+
+        try {
+            Assessment::where("id", $id)->delete();
+            DB::commit();
+
+            return true;
+        } catch (\Throwable $th) {
+            DB::rollBack();
+            return false;
+            //throw $th;
+        }
     }
 }

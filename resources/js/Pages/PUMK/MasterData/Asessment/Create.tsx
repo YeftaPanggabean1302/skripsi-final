@@ -29,6 +29,12 @@ const tahunPenyaluran = [
     { value: "2027", label: "2027" },
 ];
 
+const jumlahMitraBinaan = [
+    { value: "< 100", label: "< 100" },
+    { value: "100 > 200", label: "100 > 200" },
+    { value: "200 >=", label: "200 >=" },
+];
+
 const Create = () => {
     const [formState, setFormState] = useState<FormState>({
         nama_file_assessment: "",
@@ -77,7 +83,7 @@ const Create = () => {
                 <div className="row justify-content-center">
                     <div className="col-4">
                         <InputForm
-                            type="text"
+                            type="date"
                             label="Tanggal Assessment"
                             placeholder="Masukan tanggal assessment"
                             name="tanggal_assessment"
@@ -142,13 +148,10 @@ const Create = () => {
                 </div>
                 <div className="row justify-content-center">
                     <div className="col-4">
-                        <InputForm
-                            type="number"
+                        <SelectForm
                             label="Jumlah Mitra Binaan"
-                            placeholder="Masukan mitra binaan"
-                            name="jumlah_mitra_binaan"
+                            items={jumlahMitraBinaan}
                             onChange={handleChange("jumlah_mitra_binaan")}
-                            value={formState.jumlah_mitra_binaan}
                             required={true}
                         />
                     </div>

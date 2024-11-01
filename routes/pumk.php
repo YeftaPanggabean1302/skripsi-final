@@ -31,6 +31,7 @@ Route::middleware(['auth'])->group(function () {
 
         Route::post("/create", [AssessmentController::class, 'store']);
         Route::post("/edit", [AssessmentController::class, 'update']);
+        Route::post("/delete/{id}", [AssessmentController::class, 'delete']);
     });
 
     Route::prefix("fpkk")->group(function () {

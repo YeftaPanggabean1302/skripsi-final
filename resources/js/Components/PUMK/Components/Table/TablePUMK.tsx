@@ -145,13 +145,13 @@ const TablePUMK = ({
                                                     <td
                                                         key={col.accessorKey}
                                                         className={
-                                                            col.accessorKey ==
+                                                            col.accessorKey ===
                                                             "id"
                                                                 ? "text-center"
                                                                 : ""
                                                         }
                                                     >
-                                                        {col.accessorKey ==
+                                                        {col.accessorKey ===
                                                         "id" ? (
                                                             <Link
                                                                 href={`${linkDetail}/${
@@ -163,6 +163,30 @@ const TablePUMK = ({
                                                             >
                                                                 <i className="fa fa-arrow-right"></i>
                                                             </Link>
+                                                        ) : col.accessorKey ===
+                                                          "status" ? (
+                                                            <button
+                                                                className={
+                                                                    row[
+                                                                        col
+                                                                            .accessorKey
+                                                                    ] ===
+                                                                    "selesai"
+                                                                        ? "btn btn-success"
+                                                                        : "btn btn-secondary"
+                                                                }
+                                                            >
+                                                                {row[
+                                                                    col
+                                                                        .accessorKey
+                                                                ]
+                                                                    .charAt(0)
+                                                                    .toUpperCase() +
+                                                                    row[
+                                                                        col
+                                                                            .accessorKey
+                                                                    ].slice(1)}
+                                                            </button>
                                                         ) : (
                                                             row[col.accessorKey]
                                                         )}
