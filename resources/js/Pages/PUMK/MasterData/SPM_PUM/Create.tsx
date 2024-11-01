@@ -8,7 +8,8 @@ import SelectForm from "@/Components/PUMK/Components/Forms/SelectForms";
 import SelectBox from "@/Components/PUMK/Components/Inputs/SelectBox";
 import { EndPointRoutePumk, RoutePUMK } from "@/Enums/RoutePUMK";
 import MainPUMK from "@/Layouts/MainPUMK";
-import React, { useState } from "react";
+import Axios from "axios";
+import React, { useEffect, useState } from "react";
 
 interface FormState {
     file_assessment: string;
@@ -16,6 +17,11 @@ interface FormState {
     lembaga_penyalur: string;
     upload_file_invoice: File[] | null;
     upload_file_kwitansi: File[] | null;
+}
+
+interface AssessmentOption {
+    value: string;
+    label: string;
 }
 
 const tahunPenyaluran = [
@@ -26,6 +32,8 @@ const tahunPenyaluran = [
 ];
 
 const Create = () => {
+    const [assessment, setAssessment] = useState<AssessmentOption[]>([]);
+    const [loading, setLoading] = useState(false);
     const [formState, setFormState] = useState<FormState>({
         file_assessment: "",
         tahun_penyaluran: "",
@@ -41,11 +49,47 @@ const Create = () => {
         }));
     };
 
-    const handleFileChange = (selectedFiles: File[] | null) => {
+    const handleFileChangeInvoice = (selectedFiles: File[] | null) => {
         setFormState((prevState) => ({
             ...prevState,
-            upload_file: selectedFiles, // Update the upload_files in the state
+            upload_file_invoice: selectedFiles, // Update the upload_files in the state
         }));
+    };
+    const handleFileChangeKwitansi = (selectedFiles: File[] | null) => {
+        setFormState((prevState) => ({
+            ...prevState,
+            upload_file_kwitansi: selectedFiles, // Update the upload_files in the state
+        }));
+    };
+
+    useEffect(() => {
+        fetchData();
+    }, []);
+
+    const fetchData = async (url = `${EndPointRoutePumk.SPM_PUMGetAssessment}`) => {
+        setLoading(true);
+        try {
+            const response = await Axios.get(url, {
+                params: {
+                    // search: searchTerm,
+                    // year: yearFilter,
+                    // per_page:perpage
+                },
+            });
+            console.log(response);
+            const assessmentData = response.data.map(item => ({
+                value: item.id,
+                label: item.nama_file_assessment,
+            }));
+            setAssessment(assessmentData);
+            // setData(response.data.data.data); 
+            // setPaginationLinks(response.data.data.links); 
+            // setTotalPages(response.data.data.last_page);
+        } catch (error) {
+            console.error("Error fetching data", error);
+        } finally {
+            setLoading(false);
+        }
     };
 
     return (
@@ -55,8 +99,8 @@ const Create = () => {
                     <div className="col-8">
                         <SelectForm
                             label="File Assessment"
-                            items={tahunPenyaluran}
-                            onChange={handleChange("tahun_penyaluran")}
+                            items={assessment}
+                            onChange={handleChange("file_assessment")}
                             required={true}
                         />
                     </div>
@@ -85,9 +129,9 @@ const Create = () => {
                 <div className="row justify-content-center">
                     <div className="col-4">
                         <FileInputForms
-                            label="Upload File Injvoice"
+                            label="Upload File Invoice"
                             placeholder={"Masukkan file memo penyaluran"}
-                            onChange={handleFileChange}
+                            onChange={handleFileChangeInvoice}
                             required={true}
                         />
                     </div>
@@ -95,7 +139,7 @@ const Create = () => {
                         <FileInputForms
                             label="Upload File Kwitansi"
                             placeholder={"Masukkan file memo penyaluran"}
-                            onChange={handleFileChange}
+                            onChange={handleFileChangeKwitansi}
                             required={true}
                         />
                     </div>
@@ -104,10 +148,14 @@ const Create = () => {
                     <div className="col-8">
                         <div className="form-group">
                             <CancelButton />
-                            {/* <DraftButton addClass="ml-2" /> */}
+                            <DraftButton 
+                               data={{ form: formState, status: "draft" }}
+                               url={EndPointRoutePumk.SPM_PUMCreate}
+                               addClass="ml-2" 
+                            />
                             <SubmitButton
-                                data={{ form: formState }}
-                                url={EndPointRoutePumk.AssessmentCreate}
+                                data={{ form: formState, status: "selesai"  }}
+                                url={EndPointRoutePumk.SPM_PUMCreate}
                                 addClass="ml-2"
                                 // requiredFields={["tahun_penyaluran"]}
                             />

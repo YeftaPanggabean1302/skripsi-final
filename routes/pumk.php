@@ -40,6 +40,11 @@ Route::middleware(['auth'])->group(function () {
         Route::get("/detail", [FPKKController::class, 'detail'])->name("fpkk.detail");
         Route::get("/edit/{id}", [FPKKController::class, 'edit'])->name("fpkk.edit");
         Route::get("/list", [FPKKController::class, 'list'])->name("fpkk.list");
+        
+        Route::get("/getAssessment", [FPKKController::class, 'getAssessment']);
+        Route::post("/create", [FPKKController::class, 'store']);
+        Route::post("/edit", [FPKKController::class, 'update']);
+        Route::post("/delete/{id}", [FPKKController::class, 'delete']);
     });
 
     Route::prefix("spm-pum")->group(function () {
@@ -48,6 +53,11 @@ Route::middleware(['auth'])->group(function () {
         Route::get("/detail", [SPM_PUMController::class, 'detail'])->name("spm-pum.detail");
         Route::get("/edit/{id}", [SPM_PUMController::class, 'edit'])->name("spm-pum.edit");
         Route::get("/list", [SPM_PUMController::class, 'list'])->name("spm-pum.list");
+
+        Route::get("/getAssessment", [SPM_PUMController::class, 'getAssessment']);
+        Route::post("/create", [SPM_PUMController::class, 'store']);
+        Route::post("/edit", [SPM_PUMController::class, 'update']);
+        Route::post("/delete/{id}", [SPM_PUMController::class, 'delete']);
     });
 
     Route::prefix("bast")->group(function () {
@@ -56,6 +66,11 @@ Route::middleware(['auth'])->group(function () {
         Route::get("/detail", [BASTController::class, 'detail'])->name("bast.detail");
         Route::get("/edit/{id}", [BASTController::class, 'edit'])->name("bast.edit");
         Route::get("/list", [BASTController::class, 'list'])->name("bast.list");
+
+        Route::get("/getAssessment", [BASTController::class, 'getAssessment']);
+        Route::post("/create", [BASTController::class, 'store']);
+        Route::post("/edit", [BASTController::class, 'update']);
+        Route::post("/delete/{id}", [BASTController::class, 'delete']);
     });
 
 });

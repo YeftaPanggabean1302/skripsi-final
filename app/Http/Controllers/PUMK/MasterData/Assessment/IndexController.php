@@ -75,7 +75,7 @@ class IndexController extends Controller
             "alamat_lembaga"            => $formData["alamat_lembaga_penyalur"]
         ];
 
-        DB::beginTransaction();
+        // DB::beginTransaction();
 
         try {
             // Save data
