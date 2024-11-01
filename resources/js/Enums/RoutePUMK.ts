@@ -33,8 +33,10 @@ export const EndPointRoutePumk = {
 
     FPKKList : "/pumk/fpkk/list",
     FPKKCreate : "/pumk/assessment/create",
+
     SPM_PUMList : "/pumk/spm-pum/list",
     SPM_PUMCreate : "/pumk/assessment/create",
+    
     BASTList : "/pumk/bast/list",
     BASTCreate : "/pumk/assessment/create",
 };

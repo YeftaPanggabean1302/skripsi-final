@@ -25,9 +25,9 @@ class IndexController extends Controller
         }
 
         // Filter by year if provided
-        // if ($request->has('year') && $request->input('year') !== 'All') {
-        //     $query->whereYear('date', $request->input('year'));
-        // }
+        if ($request->has('year') && $request->input('year') !== 'All') {
+            $query->whereYear('date', $request->input('year'));
+        }
 
         $data = $query->paginate($request->get('per_page', 10));
 
