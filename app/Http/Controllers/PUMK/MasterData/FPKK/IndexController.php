@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers\PUMK\MasterData\FPKK;
 use App\Domain\PUMK\MasterData\Models\FpkkModels;
+use Carbon\Carbon;
 use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
@@ -25,9 +27,9 @@ class IndexController extends Controller
         }
 
         // Filter by year if provided
-        // if ($request->has('year') && $request->input('year') !== 'All') {
-        //     $query->whereYear('date', $request->input('year'));
-        // }
+        if ($request->has('year') && !empty($request->input('year'))) {
+            $query->where('tahun_penyaluran', $request->input('year'));
+        }
 
         $data = $query->paginate($request->get('per_page', 10));
 
@@ -38,7 +40,57 @@ class IndexController extends Controller
 
     public function store(Request $request) {
 
-        dd($request->input('form'), $request->file('form'));
+        // dd($request->input('form'), $request->file('form'));
+        $formData   = $request->input('form');
+        $fileData   = $request->file('form');
+        $status     = $request->input("status");
+        $fileNames = [];
+
+        if (empty($formData) && empty($fileData)) return;
+
+        if (!empty($fileData)):
+
+            foreach ($fileData["upload_file"] as $key => $value) :
+                $fileNames[] = $value->getClientOriginalName();
+                $path = $value->storeAs('uploads', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
+            endforeach;
+
+        endif;
+
+        $save_data = [
+            'assessment_pumk_id'        => $formData['file_assessment'],
+            'nama_file_fpkk'            => $formData['nama_file'],
+            "nomor_fpkk"                => $formData["nomor_fpkk"],
+            "nama_kegiatan"             => $formData["nama_kegiatan"],
+            "tanggal_fpkk"              => Carbon::parse($formData['tanggal_fpkk'])->format("Y-m-d"),
+            "estimasi_biaya"            => (int)$formData["estimasi_biaya"],
+            "waktu_pelaksanaan"         => Carbon::parse($formData['waktu_pelaksanaan'])->format("Y-m-d"),
+            "upload_file"               => json_encode($fileNames),
+            "status"                    => $status,
+            "created_by"                => 1,
+            "updated_by"                => 1,
+            "created_at"                => date("Y-m-d H:i:s"),
+            // "updated_at"                => date("Y-m-d H:i:s")
+        ];
+
+        // DB::beginTransaction();
+
+        try {
+            // Save data
+            $create = FpkkModels::create($save_data);
+
+            // Save Log
+            // $saveLog = $this->saveLog('fpkk_pumk', $create->id, "create new record", 1);
+
+            DB::commit();
+        } catch (\Throwable $th) {
+            DB::rollBack();
+
+            dd($th);
+            // throw $th;
+        }
+
+        return redirect()->route("pumk.fpkk.index");
 
     }
 
@@ -50,5 +102,15 @@ class IndexController extends Controller
     public function create()
     {
         return Inertia::render("PUMK/MasterData/FPKK/Create");
+    }
+
+    public function getAssessment() {
+        return DB::table('assessment_pumk')
+        ->select('assessment_pumk.id', 'assessment_pumk.nama_file_assessment')
+        ->whereNotIn('assessment_pumk.id', function($query) {
+            $query->select('assessment_pumk_id')
+                  ->from('fpkk_pumk');
+        })
+        ->get();    
     }
 }

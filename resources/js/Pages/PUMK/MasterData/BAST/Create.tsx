@@ -8,7 +8,8 @@ import SelectForm from "@/Components/PUMK/Components/Forms/SelectForms";
 import SelectBox from "@/Components/PUMK/Components/Inputs/SelectBox";
 import { EndPointRoutePumk, RoutePUMK } from "@/Enums/RoutePUMK";
 import MainPUMK from "@/Layouts/MainPUMK";
-import React, { useState } from "react";
+import Axios from "axios";
+import React, { useEffect, useState } from "react";
 
 interface FormState {
     file_assessment: string;
@@ -20,6 +21,11 @@ interface FormState {
     upload_file: File[] | null;
 }
 
+interface AssessmentOption {
+    value: string;
+    label: string;
+}
+
 const tahunPenyaluran = [
     { value: "2024", label: "2024" },
     { value: "2025", label: "2025" },
@@ -28,13 +34,15 @@ const tahunPenyaluran = [
 ];
 
 const Create = () => {
+    const [assessment, setAssessment] = useState<AssessmentOption[]>([]);
+    const [loading, setLoading] = useState(false);
     const [formState, setFormState] = useState<FormState>({
         file_assessment: "",
         nama_file: "",
         tahun_penyaluran: "",
         pihak_pertama: "",
         pihak_kedua: "",
-        jumlah_anggaran_pumk: 0,
+        jumlah_anggaran_pumk: 10,
         upload_file: null,
     });
 
@@ -52,6 +60,36 @@ const Create = () => {
         }));
     };
 
+    useEffect(() => {
+        fetchData();
+    }, []);
+
+    const fetchData = async (url = `${EndPointRoutePumk.BASTGetAssessment}`) => {
+        setLoading(true);
+        try {
+            const response = await Axios.get(url, {
+                params: {
+                    // search: searchTerm,
+                    // year: yearFilter,
+                    // per_page:perpage
+                },
+            });
+            console.log(response);
+            const assessmentData = response.data.map(item => ({
+                value: item.id,
+                label: item.nama_file_assessment,
+            }));
+            setAssessment(assessmentData);
+            // setData(response.data.data.data); 
+            // setPaginationLinks(response.data.data.links); 
+            // setTotalPages(response.data.data.last_page);
+        } catch (error) {
+            console.error("Error fetching data", error);
+        } finally {
+            setLoading(false);
+        }
+    };
+
     return (
         <MainPUMK title="Tambah BAST" secondTitle="Tambah Baru BAST">
             <CardForm formTitle="Tambah BAST">
@@ -59,8 +97,8 @@ const Create = () => {
                     <div className="col-8">
                         <SelectForm
                             label="File Assessment"
-                            items={tahunPenyaluran}
-                            onChange={handleChange("tahun_penyaluran")}
+                            items={assessment}
+                            onChange={handleChange("file_assessment")}
                             required={true}
                         />
                     </div>
@@ -113,7 +151,7 @@ const Create = () => {
                 <div className="row justify-content-center">
                     <div className="col-4">
                         <InputForm
-                            type="text"
+                            type="number"
                             label="Jumlah Anggaran PUMK"
                             placeholder="Masukkan jumlah anggaran PUMK"
                             name="jumlah_anggaran_pumk"
@@ -134,10 +172,14 @@ const Create = () => {
                     <div className="col-8">
                         <div className="form-group">
                             <CancelButton />
-                            {/* <DraftButton addClass="ml-2" /> */}
+                            {/* <DraftButton 
+                               data={{ form: formState, status: "draft" }}
+                               url={EndPointRoutePumk.BASTCreate}
+                               addClass="ml-2" 
+                            /> */}
                             <SubmitButton
                                 data={{ form: formState }}
-                                url={EndPointRoutePumk.AssessmentCreate}
+                                url={EndPointRoutePumk.BASTCreate}
                                 addClass="ml-2"
                                 // requiredFields={["tahun_penyaluran"]}
                             />
