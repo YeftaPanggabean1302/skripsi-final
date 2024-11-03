@@ -101,7 +101,10 @@ const TablePUMK = ({
                 <div className="col-12">
                     <div className="card">
                         <div className="card-body">
-                            <table className="table table-bordered">
+                            <table
+                                className="table table-bordered"
+                                style={{ tableLayout: "auto" }}
+                            >
                                 <thead>
                                     <tr>
                                         {columns.map((col) => (

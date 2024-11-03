@@ -4,6 +4,7 @@ namespace App\Http\Controllers\PUMK\MasterData\Assessment;
 
 use App\Domain\PUMK\MasterData\Models\Assessment;
 use App\Domain\PUMK\MasterData\Traits\LogHistoryTraits;
+use App\Domain\PUMK\MasterData\Traits\NumbersFormat;
 use App\Http\Controllers\Controller;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -13,6 +14,7 @@ use Inertia\Inertia;
 class IndexController extends Controller
 {
     use LogHistoryTraits;
+    use NumbersFormat;
 
     public function index()
     {
@@ -64,7 +66,7 @@ class IndexController extends Controller
             "tanggal_assessment"        => Carbon::parse($formData['tanggal_assessment'])->format("Y-m-d"),
             "tahun_penyaluran"          => $formData["tahun_penyaluran"],
             "sektor_bantuan"            => "PUMK",
-            "jumlah_anggaran"           => (int)$formData["jumlah_anggaran_pumk"],
+            "jumlah_anggaran"           => $this->parseToDecimal($formData["jumlah_anggaran_pumk"]),
             "jumlah_mitra_binaan"       => $formData["jumlah_mitra_binaan"],
             "upload_file"               => json_encode($fileNames),
             "created_by"                => 1,
@@ -157,7 +159,7 @@ class IndexController extends Controller
             "tanggal_assessment"        => Carbon::parse($formData['tanggal_assessment'])->format("Y-m-d"),
             "tahun_penyaluran"          => $formData["tahun_penyaluran"],
             "sektor_bantuan"            => "PUMK",
-            "jumlah_anggaran"           => (int)$formData["jumlah_anggaran_pumk"],
+            "jumlah_anggaran"           => $this->parseToDecimal($formData["jumlah_anggaran_pumk"]),
             "jumlah_mitra_binaan"       => $formData["jumlah_mitra_binaan"],
             "upload_file"               => json_encode($fileNames),
             "updated_by"                => 1,
