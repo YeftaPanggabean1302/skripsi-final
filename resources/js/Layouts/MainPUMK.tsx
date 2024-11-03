@@ -112,9 +112,7 @@ const MainPUMK: React.FC<MainProps> = ({ children, title, secondTitle }) => {
                                     </li>
                                     <li>
                                         <i className="fa fa-id-card-o"></i>
-                                        <Link href="/pumk/fpkk">
-                                            FPKK
-                                        </Link>
+                                        <Link href="/pumk/fpkk">FPKK</Link>
                                     </li>
                                     <li>
                                         <i className="fa fa-exclamation-triangle"></i>
@@ -124,9 +122,7 @@ const MainPUMK: React.FC<MainProps> = ({ children, title, secondTitle }) => {
                                     </li>
                                     <li>
                                         <i className="fa fa-spinner"></i>
-                                        <Link href="/pumk/bast">
-                                            BAST
-                                        </Link>
+                                        <Link href="/pumk/bast">BAST</Link>
                                     </li>
                                 </ul>
                             </li>
@@ -320,7 +316,7 @@ const MainPUMK: React.FC<MainProps> = ({ children, title, secondTitle }) => {
                                 className="language-select dropdown"
                                 id="language-select"
                             >
-                                <a
+                                {/* <a
                                     className="dropdown-toggle mr-2"
                                     href="#"
                                     data-toggle="dropdown"
@@ -329,7 +325,7 @@ const MainPUMK: React.FC<MainProps> = ({ children, title, secondTitle }) => {
                                     aria-expanded="true"
                                 >
                                     <i className="flag-icon flag-icon-ps"></i>
-                                </a>
+                                </a> */}
 
                                 <a
                                     className="dropdown-toggle"

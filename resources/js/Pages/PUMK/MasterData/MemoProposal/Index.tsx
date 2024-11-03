@@ -1,13 +1,18 @@
 import TablePUMK from "@/Components/PUMK/Components/Table/TablePUMK";
 import MainPUMK from "@/Layouts/MainPUMK";
 import React from "react";
-import { RoutePUMK } from "@/Enums/RoutePUMK";
+import { EndPointRoutePumk, RoutePUMK } from "@/Enums/RoutePUMK";
+import { TableColumnMemoProposal } from "@/Modules/PUMK";
 
 const Index = () => {
     return (
-        <MainPUMK title="Main Penyaluran" secondTitle="Dashboard">
-            {/* <TablePUMK linkAdd={`${RoutePUMK.CreateMemoPenyaluran}`} /> */}
-            <></>;
+        <MainPUMK title="Memo Penyaluran" secondTitle="Dashboard">
+            <TablePUMK
+                linkAdd={`${RoutePUMK.CreateMemoPenyaluran}`}
+                linkDetail={`${RoutePUMK.DetailAssessment}`}
+                columns={TableColumnMemoProposal}
+                apiEndpoint={`${EndPointRoutePumk.MemoProposalList}`}
+            />
         </MainPUMK>
     );
 };

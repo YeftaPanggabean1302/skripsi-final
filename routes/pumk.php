@@ -15,11 +15,15 @@ Route::middleware(['auth'])->group(function () {
 
     Route::prefix('memo-penyalur')->group(function () {
 
-        Route::get("/", [MemoPenyaluranController::class, 'index'])->name("pumk.index");
-        Route::get("/create", [MemoPenyaluranController::class, 'create'])->name("pumk.create");
-        Route::get("/detail", [MemoPenyaluranController::class, 'detail'])->name("pumk.detail");
-        Route::get("/edit/{id}", [MemoPenyaluranController::class, 'edit'])->name("pumk.edit");
+        Route::get("/", [MemoPenyaluranController::class, 'index'])->name("memo-penyalur.index");
+        Route::get("/create", [MemoPenyaluranController::class, 'create'])->name("memo-penyalur.create");
+        Route::get("/detail", [MemoPenyaluranController::class, 'detail'])->name("memo-penyalur.detail");
+        Route::get("/edit/{id}", [MemoPenyaluranController::class, 'edit'])->name("memo-penyalur.edit");
+        Route::get("/list", [MemoPenyaluranController::class, 'list'])->name("memo-penyalur.list");
 
+        Route::post("/create", [MemoPenyaluranController::class, 'store']);
+        Route::post("/edit", [MemoPenyaluranController::class, 'update']);
+        Route::post("/delete/{id}", [MemoPenyaluranController::class, 'delete']);
     });
 
     Route::prefix("assessment")->group(function () {
