@@ -6,7 +6,6 @@ import SelectForm from "@/Components/PUMK/Components/Forms/SelectForms";
 import SelectSearch from "@/Components/PUMK/Components/Forms/SelectSearch";
 import MainPUMK from "@/Layouts/MainPUMK";
 import React, { useState } from "react";
-import Typeahead from "react-bootstrap-typeahead/types/core/Typeahead";
 
 const items = [
     { id: 2023, label: "2023" },
@@ -21,8 +20,7 @@ const Create = () => {
         //     ...prevState,
         //     [key]: value,
         // }));
-
-        console.log(value);
+        // console.log(value);
     };
 
     return (
