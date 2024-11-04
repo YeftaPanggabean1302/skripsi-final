@@ -7,6 +7,7 @@ interface TextAreaProps {
     value?: string;
     onChange?: (value: string) => void;
     readOnly?: boolean;
+    name: string;
 }
 
 const TextAreaForm = ({
@@ -15,24 +16,31 @@ const TextAreaForm = ({
     placeholder = "",
     value = "",
     onChange,
-    readOnly,
+    readOnly = false,
+    name,
 }: TextAreaProps) => {
+    const handleChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+        if (onChange) {
+            onChange(e.target.value);
+        }
+    };
+
     return (
-        <>
-            <div className="form-group">
-                <label>
-                    <strong>{label}</strong>
-                </label>
-                <textarea
-                    className={` form-control ${addClass}`}
-                    rows={3}
-                    placeholder={placeholder}
-                    value={value}
-                    onChange={(e) => onChange}
-                    readOnly={readOnly}
-                ></textarea>
-            </div>
-        </>
+        <div className="form-group">
+            <label htmlFor={name}>
+                <strong>{label}</strong>
+            </label>
+            <textarea
+                className={`form-control ${addClass}`}
+                rows={3}
+                placeholder={placeholder}
+                value={value}
+                onChange={handleChange}
+                readOnly={readOnly}
+                name={name}
+                id={name} // Added id for accessibility
+            />
+        </div>
     );
 };
 

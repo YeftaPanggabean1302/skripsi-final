@@ -1,8 +1,8 @@
 import React, { useState } from "react";
 
 interface SelectBoxItem {
-    value: string;
-    label: string;
+    value: string | number;
+    label: string | number;
 }
 
 interface SelectFormProps {

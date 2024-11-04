@@ -77,7 +77,7 @@ class IndexController extends Controller
             "alamat_lembaga"            => $formData["alamat_lembaga_penyalur"]
         ];
 
-        // DB::beginTransaction();
+        DB::beginTransaction();
 
         try {
             // Save data
@@ -109,6 +109,10 @@ class IndexController extends Controller
         if (empty($details)) :
             return redirect()->route("pumk.assessment.index");
         endif;
+
+        $details->tanggal_assessment    = Carbon::parse($details->tanggal_assessment)->format("d-m-Y");
+        $details->jumlah_anggaran       = $this->formatRupiah($details->jumlah_anggaran);
+        $details->upload_file           = implode(",", json_decode($details->upload_file));
 
         return Inertia::render("PUMK/MasterData/Asessment/Detail", [
             "details" => $details
@@ -207,5 +211,18 @@ class IndexController extends Controller
             return false;
             //throw $th;
         }
+    }
+
+    public function detailAssessment(Request $request) {
+
+        $idAssessment = $request->input("id_assessment");
+
+        // Get Details
+        $details = Assessment::where("id", $idAssessment)->first();
+
+        if(empty($details)) return [];
+
+        return $details;
+
     }
 }

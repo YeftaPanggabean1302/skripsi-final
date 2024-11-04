@@ -1,6 +1,7 @@
 <?php
 
 use App\Domain\IAM\Constants\PermissionConstant;
+use App\Domain\PUMK\MasterData\Models\Assessment;
 use App\Http\Controllers\PUMK\DashboardController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\PUMK\MasterData\MemoPenyaluran\IndexController as MemoPenyaluranController;
@@ -36,6 +37,7 @@ Route::middleware(['auth'])->group(function () {
         Route::post("/create", [AssessmentController::class, 'store']);
         Route::post("/edit", [AssessmentController::class, 'update']);
         Route::post("/delete/{id}", [AssessmentController::class, 'delete']);
+        Route::get("/detail-assessment", [AssessmentController::class, 'detailAssessment']);
     });
 
     Route::prefix("fpkk")->group(function () {
@@ -44,7 +46,7 @@ Route::middleware(['auth'])->group(function () {
         Route::get("/detail", [FPKKController::class, 'detail'])->name("fpkk.detail");
         Route::get("/edit/{id}", [FPKKController::class, 'edit'])->name("fpkk.edit");
         Route::get("/list", [FPKKController::class, 'list'])->name("fpkk.list");
-        
+
         Route::get("/getAssessment", [FPKKController::class, 'getAssessment']);
         Route::post("/create", [FPKKController::class, 'store']);
         Route::post("/edit", [FPKKController::class, 'update']);
