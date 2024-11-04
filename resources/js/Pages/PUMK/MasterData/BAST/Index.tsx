@@ -15,6 +15,7 @@ const Index = () => {
             <></>
             <TablePUMK
                 linkAdd={`${RoutePUMK.CreateBAST}`}
+                linkDetail={`${RoutePUMK.DetailBAST}`}
                 columns={formattedColumns}
                 apiEndpoint={`${EndPointRoutePumk.BASTList}`}
             />

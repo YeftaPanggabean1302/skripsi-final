@@ -18,14 +18,20 @@ class IndexController extends Controller
         ->join('assessment_pumk', 'assessment_pumk.id', '=', 'bast_pumk.assessment_pumk_id');
 
         // Filter by search term if provided
-        // if ($request->has('search')) {
-        //     $query->where('nama_file_assessment', 'like', '%' . $request->input('search') . '%');
-        // }
+        if ($request->has('search')) {
+            $search = $request->input('search');
+            $query->where(function ($q) use ($search) {
+                $q->where('nama_file_bast', 'like', '%' . $search . '%')
+                  ->orWhere('tahun_penyaluran', 'like', '%' . $search . '%')
+                //   ->orWhere('tanggal_bast', 'like', '%' . $search . '%');
+                  ->orWhere('status', 'like', '%' . $search . '%');
+            });
+        }
 
-        // // Filter by year if provided
-        // if ($request->has('year') && $request->input('year') !== 'All') {
-        //     $query->whereYear('date', $request->input('year'));
-        // }
+        // Filter by year if provided
+        if ($request->has('year') && !empty($request->input('year'))) {
+            $query->where('tahun_penyaluran', $request->input('year'));
+        }
 
         $data = $query->paginate($request->get('per_page', 10));
 
@@ -105,5 +111,23 @@ class IndexController extends Controller
                   ->from('bast_pumk');
         })
         ->get();    
+    }
+
+    public function detail($id)
+    {
+        if (empty($id)) :
+            return redirect()->route("pumk.bast.index");
+        endif;
+
+        // Get Detail PUMK
+        $details = BastModels::where("id", $id)->first();
+
+        if (empty($details)) :
+            return redirect()->route("pumk.bast.index");
+        endif;
+
+        return Inertia::render("PUMK/MasterData/BAST/Detail", [
+            "details" => $details
+        ]);
     }
 }
