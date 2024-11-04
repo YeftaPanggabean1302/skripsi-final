@@ -1,9 +1,9 @@
 export const RoutePUMK = {
     Dashboard : "/pumk",
-    MemoPenyaluran : "/memo-penyalur",
-    CreateMemoPenyaluran : "/memo-penyalur/create",
-    DetailMemoPenyaluran : "/memo-penyalur/detail",
-    EditMemoPenyaluran : "/memo-penyalur/edit",
+    MemoPenyaluran : "/pumk/memo-penyalur",
+    CreateMemoPenyaluran : "/pumk/memo-penyalur/create",
+    DetailMemoPenyaluran : "/pumk/memo-penyalur/detail",
+    EditMemoPenyaluran : "/pumk/memo-penyalur/edit",
 
     Asessment : "/pumk/assessment",
     CreateAsessment : "/pumk/assessment/create",
@@ -31,6 +31,12 @@ export const EndPointRoutePumk = {
     AssessmentCreate : "/pumk/assessment/create",
     AssessmentEdit : "/pumk/assessment/edit",
     AssessmentDelete : "/pumk/assessment/delete",
+    AssessmentDetail : "/pumk/assessment/detail-assessment",
+
+    MemoProposalList : "/pumk/memo-penyalur/list",
+    MemoProposalCreate : "/pumk/memo-penyalur/create",
+    MemoProposalEdit : "/pumk/memo-penyalur/edit",
+    MemoProposalDelete : "/pumk/memo-penyalur/delete",
 
     FPKKList : "/pumk/fpkk/list",
     FPKKGetAssessment : "/pumk/fpkk/getAssessment",
@@ -39,7 +45,7 @@ export const EndPointRoutePumk = {
     SPM_PUMList : "/pumk/spm-pum/list",
     SPM_PUMCreate : "/pumk/spm-pum/create",
     SPM_PUMGetAssessment : "/pumk/spm-pum/getAssessment",
-    
+
     BASTList : "/pumk/bast/list",
     BASTCreate : "/pumk/bast/create",
     BASTGetAssessment : "/pumk/bast/getAssessment",

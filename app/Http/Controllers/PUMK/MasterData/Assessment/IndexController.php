@@ -4,6 +4,7 @@ namespace App\Http\Controllers\PUMK\MasterData\Assessment;
 
 use App\Domain\PUMK\MasterData\Models\Assessment;
 use App\Domain\PUMK\MasterData\Traits\LogHistoryTraits;
+use App\Domain\PUMK\MasterData\Traits\NumbersFormat;
 use App\Http\Controllers\Controller;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -13,6 +14,7 @@ use Inertia\Inertia;
 class IndexController extends Controller
 {
     use LogHistoryTraits;
+    use NumbersFormat;
 
     public function index()
     {
@@ -64,7 +66,7 @@ class IndexController extends Controller
             "tanggal_assessment"        => Carbon::parse($formData['tanggal_assessment'])->format("Y-m-d"),
             "tahun_penyaluran"          => $formData["tahun_penyaluran"],
             "sektor_bantuan"            => "PUMK",
-            "jumlah_anggaran"           => (int)$formData["jumlah_anggaran_pumk"],
+            "jumlah_anggaran"           => $this->parseToDecimal($formData["jumlah_anggaran_pumk"]),
             "jumlah_mitra_binaan"       => $formData["jumlah_mitra_binaan"],
             "upload_file"               => json_encode($fileNames),
             "created_by"                => 1,
@@ -75,7 +77,7 @@ class IndexController extends Controller
             "alamat_lembaga"            => $formData["alamat_lembaga_penyalur"]
         ];
 
-        // DB::beginTransaction();
+        DB::beginTransaction();
 
         try {
             // Save data
@@ -107,6 +109,10 @@ class IndexController extends Controller
         if (empty($details)) :
             return redirect()->route("pumk.assessment.index");
         endif;
+
+        $details->tanggal_assessment    = Carbon::parse($details->tanggal_assessment)->format("d-m-Y");
+        $details->jumlah_anggaran       = $this->formatRupiah($details->jumlah_anggaran);
+        $details->upload_file           = implode(",", json_decode($details->upload_file));
 
         return Inertia::render("PUMK/MasterData/Asessment/Detail", [
             "details" => $details
@@ -157,7 +163,7 @@ class IndexController extends Controller
             "tanggal_assessment"        => Carbon::parse($formData['tanggal_assessment'])->format("Y-m-d"),
             "tahun_penyaluran"          => $formData["tahun_penyaluran"],
             "sektor_bantuan"            => "PUMK",
-            "jumlah_anggaran"           => (int)$formData["jumlah_anggaran_pumk"],
+            "jumlah_anggaran"           => $this->parseToDecimal($formData["jumlah_anggaran_pumk"]),
             "jumlah_mitra_binaan"       => $formData["jumlah_mitra_binaan"],
             "upload_file"               => json_encode($fileNames),
             "updated_by"                => 1,
@@ -205,5 +211,18 @@ class IndexController extends Controller
             return false;
             //throw $th;
         }
+    }
+
+    public function detailAssessment(Request $request) {
+
+        $idAssessment = $request->input("id_assessment");
+
+        // Get Details
+        $details = Assessment::where("id", $idAssessment)->first();
+
+        if(empty($details)) return [];
+
+        return $details;
+
     }
 }

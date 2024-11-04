@@ -3,6 +3,7 @@ import { DraftButton } from "@/Components/PUMK/Components/Buttons/DraftButtons";
 import { SubmitButton } from "@/Components/PUMK/Components/Buttons/SubmitButton";
 import { CardForm } from "@/Components/PUMK/Components/Cards/CardForm";
 import FileInputForms from "@/Components/PUMK/Components/Forms/FileInputForms";
+import InputDecimalNumber from "@/Components/PUMK/Components/Forms/InputDecimalNumber";
 import InputForm from "@/Components/PUMK/Components/Forms/InputForms";
 import SelectForm from "@/Components/PUMK/Components/Forms/SelectForms";
 import { EndPointRoutePumk } from "@/Enums/RoutePUMK";
@@ -165,10 +166,9 @@ const Edit = ({ details }: EditForm) => {
                         />
                     </div>
                     <div className="col-4">
-                        <InputForm
-                            type="number"
+                        <InputDecimalNumber
                             label="Jumlah Anggaran PUMK"
-                            placeholder="Masukan Jumlah Anggaran PUMK*"
+                            placeholder="Masukan Jumlah Anggaran PUMK"
                             name="jumlah_anggaran_pumk"
                             onChange={handleChange("jumlah_anggaran_pumk")}
                             value={formState.jumlah_anggaran_pumk}

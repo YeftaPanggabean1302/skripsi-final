@@ -51,7 +51,7 @@ const TablePUMK = ({
             setData(response.data.data.data); // Adjust based on API response structure
             setTotalPages(response.data.data.last_page); // Adjust based on API response structure
         } catch (error) {
-            console.error("Error fetching data", error);
+            // console.error("Error fetching data", error);
         } finally {
             setLoading(false);
         }
@@ -101,7 +101,10 @@ const TablePUMK = ({
                 <div className="col-12">
                     <div className="card">
                         <div className="card-body">
-                            <table className="table table-bordered">
+                            <table
+                                className="table table-bordered"
+                                style={{ tableLayout: "auto" }}
+                            >
                                 <thead>
                                     <tr>
                                         {columns.map((col) => (
