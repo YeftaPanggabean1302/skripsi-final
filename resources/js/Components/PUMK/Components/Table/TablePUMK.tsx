@@ -51,7 +51,7 @@ const TablePUMK = ({
             setData(response.data.data.data); // Adjust based on API response structure
             setTotalPages(response.data.data.last_page); // Adjust based on API response structure
         } catch (error) {
-            console.error("Error fetching data", error);
+            // console.error("Error fetching data", error);
         } finally {
             setLoading(false);
         }

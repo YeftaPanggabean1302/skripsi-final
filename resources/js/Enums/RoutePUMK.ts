@@ -31,6 +31,7 @@ export const EndPointRoutePumk = {
     AssessmentCreate : "/pumk/assessment/create",
     AssessmentEdit : "/pumk/assessment/edit",
     AssessmentDelete : "/pumk/assessment/delete",
+    AssessmentDetail : "/pumk/assessment/detail-assessment",
 
     MemoProposalList : "/pumk/memo-penyalur/list",
     MemoProposalCreate : "/pumk/memo-penyalur/create",
@@ -44,7 +45,7 @@ export const EndPointRoutePumk = {
     SPM_PUMList : "/pumk/spm-pum/list",
     SPM_PUMCreate : "/pumk/spm-pum/create",
     SPM_PUMGetAssessment : "/pumk/spm-pum/getAssessment",
-    
+
     BASTList : "/pumk/bast/list",
     BASTCreate : "/pumk/bast/create",
     BASTGetAssessment : "/pumk/bast/getAssessment",

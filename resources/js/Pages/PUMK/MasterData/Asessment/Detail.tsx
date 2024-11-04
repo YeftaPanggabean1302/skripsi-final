@@ -10,8 +10,15 @@ interface DetailProps {
     details: {
         status: string;
         id: number;
-        nama_file_assessment: string;
         jumlah_anggaran: number;
+        nama_file_assessment: string;
+        tanggal_assessment: string;
+        tahun_penyaluran: string;
+        nama_lembaga: string;
+        alamat_lembaga: string;
+        sektor_bantuan: string;
+        jumlah_mitra_binaan: string;
+        upload_file: string;
     };
 }
 
@@ -54,55 +61,103 @@ const Detail = ({ details }: DetailProps) => {
                     <CardNoHeader addClass="mt-3">
                         <div className="col-6">
                             <div className="form-group row">
-                                <label>
-                                    <strong>Nama File Assessment</strong>
-                                </label>
-                                <label>{details.nama_file_assessment}</label>
+                                <div className="col-6">
+                                    <label>
+                                        <strong>Nama File Assessment</strong>
+                                    </label>
+                                </div>
+                                <div className="col-6">
+                                    <label>
+                                        {details.nama_file_assessment}
+                                    </label>
+                                </div>
                             </div>
                             <div className="form-group row">
-                                <label>
-                                    <strong>Tanggal Assessment</strong>
-                                </label>
+                                <div className="col-6">
+                                    <label>
+                                        <strong>Tanggal Assessment</strong>
+                                    </label>
+                                </div>
+                                <div className="col-6">
+                                    <label>{details.tanggal_assessment}</label>
+                                </div>
                             </div>
                             <div className="form-group row">
-                                <label>
-                                    <strong>Tahun Penyaluran PUMK</strong>
-                                </label>
+                                <div className="col-6">
+                                    <label>
+                                        <strong>Tahun Penyaluran</strong>
+                                    </label>
+                                </div>
+                                <div className="col-6">
+                                    <label>{details.tahun_penyaluran}</label>
+                                </div>
                             </div>
                             <div className="form-group row">
-                                <label>
-                                    <strong>Nama Lembaga PUMK</strong>
-                                </label>
+                                <div className="col-6">
+                                    <label>
+                                        <strong>Nama Lembaga PUMK</strong>
+                                    </label>
+                                </div>
+                                <div className="col-6">
+                                    <label>{details.nama_lembaga}</label>
+                                </div>
                             </div>
                             <div className="form-group row">
-                                <label>
-                                    <strong>Alamat Lembaga Penyalur</strong>
-                                </label>
+                                <div className="col-6">
+                                    <label>
+                                        <strong>Alamat Lembaga Penyalur</strong>
+                                    </label>
+                                </div>
+                                <div className="col-6">
+                                    <label>{details.alamat_lembaga}</label>
+                                </div>
                             </div>
                             <div className="form-group row">
-                                <label>
-                                    <strong>Sektor Bantuan</strong>
-                                </label>
+                                <div className="col-6">
+                                    <label>
+                                        <strong>Sektor Bantuan</strong>
+                                    </label>
+                                </div>
+                                <div className="col-6">
+                                    <label>{details.sektor_bantuan}</label>
+                                </div>
                             </div>
                         </div>
                         <div className="col-6">
                             <div className="form-group row">
-                                <label>
-                                    <strong>Jumlah Anggaran PUMK</strong>
-                                </label>
-                                <label>Rp. {details.jumlah_anggaran}</label>
+                                <div className="col-6">
+                                    <label>
+                                        <strong>Jumlah Anggaran PUMK</strong>
+                                    </label>
+                                </div>
+
+                                <div className="col-6">
+                                    <label>Rp. {details.jumlah_anggaran}</label>
+                                </div>
                             </div>
 
                             <div className="form-group row">
-                                <label>
-                                    <strong>Jumlah Mitra Binaan</strong>
-                                </label>
+                                <div className="col-6">
+                                    <label>
+                                        <strong>Jumlah Mitra Binaan</strong>
+                                    </label>
+                                </div>
+
+                                <div className="col-6">
+                                    <label>{details.jumlah_mitra_binaan}</label>
+                                </div>
                             </div>
 
                             <div className="form-group row">
-                                <label>
-                                    <strong>File Assessment</strong>
-                                </label>
+                                <div className="col-6">
+                                    <label>
+                                        <strong>File Assessment</strong>
+                                    </label>
+                                </div>
+
+                                <div className="col-6">
+                                    <label>{details.upload_file}</label>
+                                </div>
                             </div>
                         </div>
                     </CardNoHeader>
