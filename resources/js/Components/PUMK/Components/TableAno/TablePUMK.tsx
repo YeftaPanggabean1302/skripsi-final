@@ -11,6 +11,8 @@ interface TableProps {
     linkAdd: string;
     columns: { key: string; label: string }[];
     apiEndpoint: string;
+    linkDetail:string
+    
     // data: DataRow[];
 }
 
@@ -22,12 +24,12 @@ const yearList = [
     { value: "2024", label: "2024" },
 ];
 
-const TablePUMK = ({ linkAdd, columns, apiEndpoint }: TableProps) => {
+const TablePUMK = ({ linkAdd, columns, apiEndpoint, linkDetail }: TableProps) => {
     const [data, setData] = useState<DataRow[]>([]);
     const [loading, setLoading] = useState(false);
     const [searchTerm, setSearchTerm] = useState("");
     const [perpage, setPerPage] = useState("");
-    const [yearFilter, setYearFilter] = useState("");
+    const [yearFilter, setYearFilter] = useState<string | number>("");
     const [paginationLinks, setPaginationLinks] = useState([]);
     const [page, setPage] = useState(1);
     const [totalPages, setTotalPages] = useState(1);
@@ -93,10 +95,8 @@ const TablePUMK = ({ linkAdd, columns, apiEndpoint }: TableProps) => {
                         <SelectBox
                             label=""
                             items={yearList}
-                            // onChange={(e) => {
-                            //     setYearFilter(e.target.value);
-                            //     fetchData(apiEndpoint);
-                            // }}
+                            onChange={setYearFilter}
+                            defaultValue={yearFilter}
                         />
                     </div>
                 </div>
@@ -148,12 +148,12 @@ const TablePUMK = ({ linkAdd, columns, apiEndpoint }: TableProps) => {
                                                         {col.key ==
                                                         "id" ? (
                                                             <Link
-                                                                href="#"
-                                                                // {`${linkDetail}/${
-                                                                //     row[
-                                                                //         col.key
-                                                                //     ]
-                                                                // }`}
+                                                                href=
+                                                                {`${linkDetail}/${
+                                                                    row[
+                                                                        col.key
+                                                                    ]
+                                                                }`}
                                                             >
                                                                 <i className="fa fa-arrow-right"></i>
                                                             </Link>

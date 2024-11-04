@@ -16,6 +16,7 @@ const Index = () => {
         <MainPUMK title="FPKK" secondTitle="Dashboard">
             <TablePUMK
                 linkAdd={`${RoutePUMK.CreateFPKK}`}
+                linkDetail={`${RoutePUMK.DetailFPKK}`}
                 columns={formattedColumns}
                 apiEndpoint={`${EndPointRoutePumk.FPKKList}`}                
             />

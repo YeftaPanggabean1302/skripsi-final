@@ -19,14 +19,19 @@ class IndexController extends Controller
 
         
         // Filter by search term if provided
-        // if ($request->has('search')) {
-        //     $query->where('nama_file_assessment', 'like', '%' . $request->input('search') . '%');
-        // }
+        if ($request->has('search')) {
+            $search = $request->input('search');
+            $query->where(function ($q) use ($search) {
+                $q->where('assessment_pumk.tahun_penyaluran', 'like', '%' . $search . '%')
+                //   ->orWhere('nama_lembaga', 'like', '%' . $search . '%')
+                  ->orWhere('spm_pum_pumk.status', 'like', '%' . $search . '%');
+            });
+        }
 
-        // // Filter by year if provided
-        // if ($request->has('year') && $request->input('year') !== 'All') {
-        //     $query->whereYear('date', $request->input('year'));
-        // }
+        // Filter by year if provided
+        if ($request->has('year') && !empty($request->input('year'))) {
+            $query->where('tahun_penyaluran', $request->input('year'));
+        }
 
         $data = $query->paginate($request->get('per_page', 10));
 
@@ -120,5 +125,23 @@ class IndexController extends Controller
                   ->from('spm_pum_pumk');
         })
         ->get();    
+    }
+
+    public function detail($id)
+    {
+        if (empty($id)) :
+            return redirect()->route("pumk.spm_pum.index");
+        endif;
+
+        // Get Detail PUMK
+        $details = SPMPUMModels::where("id", $id)->first();
+
+        if (empty($details)) :
+            return redirect()->route("pumk.spm_pum.index");
+        endif;
+
+        return Inertia::render("PUMK/MasterData/SPM_PUM/Detail", [
+            "details" => $details
+        ]);
     }
 }

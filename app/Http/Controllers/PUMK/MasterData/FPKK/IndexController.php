@@ -21,8 +21,10 @@ class IndexController extends Controller
             $search = $request->input('search');
             $query->where(function ($q) use ($search) {
                 $q->where('nama_file_fpkk', 'like', '%' . $search . '%')
-                //   ->orWhere('tahun_penyaluran', 'like', '%' . $search . '%')
-                  ->orWhere('nomor_fpkk', 'like', '%' . $search . '%');
+                  ->orWhere('tahun_penyaluran', 'like', '%' . $search . '%')
+                  ->orWhere('fpkk_pumk.nomor_fpkk', 'like', '%' . $search . '%')
+                  ->orWhere('fpkk_pumk.tanggal_fpkk', 'like', '%' . $search . '%')
+                  ->orWhere('fpkk_pumk.status', 'like', '%' . $search . '%');
             });
         }
 
@@ -112,5 +114,23 @@ class IndexController extends Controller
                   ->from('fpkk_pumk');
         })
         ->get();    
+    }
+    
+    public function detail($id)
+    {
+        if (empty($id)) :
+            return redirect()->route("pumk.fpkk.index");
+        endif;
+
+        // Get Detail PUMK
+        $details = FpkkModels::where("id", $id)->first();
+
+        if (empty($details)) :
+            return redirect()->route("pumk.fpkk.index");
+        endif;
+
+        return Inertia::render("PUMK/MasterData/FPKK/Detail", [
+            "details" => $details
+        ]);
     }
 }

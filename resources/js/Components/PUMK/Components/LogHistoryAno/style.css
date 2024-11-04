@@ -1,0 +1,44 @@
+.log-sidebar {
+    width: 300px;
+    background-color: #f9f9f9;
+    padding: 15px;
+    border-left: 1px solid #ddd;
+    position: fixed;
+    top: 0;
+    right: 0;
+    height: 100%;
+    overflow-y: auto;
+}
+
+.log-section {
+    margin-bottom: 20px;
+}
+
+.log-header {
+    font-size: 1.1em;
+    color: #333;
+    margin-bottom: 10px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+}
+
+.log-header:hover {
+    color: #007bff;
+}
+
+.log-content {
+    list-style-type: none;
+    padding: 0;
+    margin-top: 10px;
+}
+
+.log-content li {
+    margin-bottom: 8px;
+    color: #555;
+}
+
+.log-content li span {
+    font-size: 0.9em;
+    color: #999;
+}
