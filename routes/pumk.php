@@ -9,6 +9,7 @@ use App\Http\Controllers\PUMK\MasterData\Assessment\IndexController as Assessmen
 use App\Http\Controllers\PUMK\MasterData\FPKK\IndexController as FPKKController;
 use App\Http\Controllers\PUMK\MasterData\SPM_PUM\IndexController as SPM_PUMController;
 use App\Http\Controllers\PUMK\MasterData\BAST\IndexController as BASTController;
+use App\Http\Controllers\PUMK\MasterData\PKS\IndexController as PKSController;
 
 Route::middleware(['auth'])->group(function () {
 
@@ -78,5 +79,19 @@ Route::middleware(['auth'])->group(function () {
         Route::post("/edit", [BASTController::class, 'update']);
         Route::post("/delete/{id}", [BASTController::class, 'delete']);
     });
+
+    Route::prefix('pks')->group(function () {
+
+        Route::get("/", [PKSController::class, 'index'])->name("pks.index");
+        Route::get("/create", [PKSController::class, 'create'])->name("pks.create");
+        Route::get("/detail", [PKSController::class, 'detail'])->name("pks.detail");
+        Route::get("/edit/{id}", [PKSController::class, 'edit'])->name("pks.edit");
+        Route::get("/list", [PKSController::class, 'list'])->name("pks.list");
+
+        Route::post("/create", [PKSController::class, 'store']);
+        Route::post("/edit", [PKSController::class, 'update']);
+        Route::post("/delete/{id}", [PKSController::class, 'delete']);
+    });
+
 
 });

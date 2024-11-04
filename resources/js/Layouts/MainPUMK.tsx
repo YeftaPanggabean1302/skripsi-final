@@ -102,7 +102,7 @@ const MainPUMK: React.FC<MainProps> = ({ children, title, secondTitle }) => {
                                     </li>
                                     <li>
                                         <i className="fa fa-bars"></i>
-                                        <a href="#">PKS</a>
+                                        <Link href="/pumk/pks">PKS</Link>
                                     </li>
                                     <li>
                                         <i className="fa fa-share-square-o"></i>

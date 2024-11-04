@@ -18,3 +18,12 @@ export const TableColumnMemoProposal = [
     { header: "Status", accessorKey: "status" },
     { header: "Action", accessorKey: "id" },
 ];
+
+export const TableColumnPks = [
+    { header: "Nama File", accessorKey: "nama_file_memo" },
+    { header: "Tahun Penyaluran", accessorKey: "tahun_penyaluran" },
+    { header: "Nomor PKS", accessorKey: "nomor_pks" },
+    { header: "Tanggal PKS", accessorKey: "tanggal_pks" },
+    { header: "Status", accessorKey: "status" },
+    { header: "Action", accessorKey: "id" },
+];
