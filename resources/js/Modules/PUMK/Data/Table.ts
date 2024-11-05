@@ -20,10 +20,20 @@ export const TableColumnMemoProposal = [
 ];
 
 export const TableColumnPks = [
-    { header: "Nama File", accessorKey: "nama_file_memo" },
+    { header: "Nama File", accessorKey: "nama_file_pks" },
     { header: "Tahun Penyaluran", accessorKey: "tahun_penyaluran" },
     { header: "Nomor PKS", accessorKey: "nomor_pks" },
     { header: "Tanggal PKS", accessorKey: "tanggal_pks" },
     { header: "Status", accessorKey: "status" },
+    { header: "Action", accessorKey: "id" },
+];
+
+
+export const TableLembagaPenyalur = [
+    {header : "Nama Lembaga Penyalur", accessorKey : "nama_lembaga_penyalur"},
+    {header : "Nama PIC", accessorKey : "nama_pic"},
+    {header : "Alamat", accessorKey : "alamat_lembaga_penyalur"},
+    {header : "Nama Lembaga Penyalur", accessorKey : "nama_lembaga_penyalur"},
+    {header : "Jumlah Penyaluran PUMK", accessorKey : "jumlah_penyaluran_pumk"},
     { header: "Action", accessorKey: "id" },
 ];

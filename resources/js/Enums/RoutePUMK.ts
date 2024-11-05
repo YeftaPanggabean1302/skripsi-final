@@ -11,6 +11,11 @@ export const RoutePUMK = {
     DetailAssessment : "/pumk/assessment/detail",
     EditAssessment : "/pumk/assessment/edit",
 
+    LembagaPenyalur: "/pumk/lembaga-penyalur",
+    CreateLembagaPenyalur : "/pumk/lembaga-penyalur/create",
+    DetailLembagaPenyalur : "/pumk/lembaga-penyalur/detail",
+    EditLembagaPenyalur : "/pumk/lembaga-penyalur/edit",
+
     Pks : "/pumk/pks",
     CreatePks : "/pumk/pks/create",
     DetailPks : "/pumk/pks/detail",
@@ -43,6 +48,11 @@ export const EndPointRoutePumk = {
     MemoProposalCreate : "/pumk/memo-penyalur/create",
     MemoProposalEdit : "/pumk/memo-penyalur/edit",
     MemoProposalDelete : "/pumk/memo-penyalur/delete",
+
+    LembagaPenyalurList : "/pumk/lembaga-penyalur/list",
+    LembagaPenyalurCreate : "/pumk/lembaga-penyalur/create",
+    LembagaPenyalurEdit : "/pumk/lembaga-penyalur/edit",
+    LembagaPenyalurDelete : "/pumk/lembaga-penyalur/delete",
 
     PksList : "/pumk/pks/list",
     PksCreate : "/pumk/pks/create",

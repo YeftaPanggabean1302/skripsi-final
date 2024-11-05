@@ -10,6 +10,7 @@ use App\Http\Controllers\PUMK\MasterData\FPKK\IndexController as FPKKController;
 use App\Http\Controllers\PUMK\MasterData\SPM_PUM\IndexController as SPM_PUMController;
 use App\Http\Controllers\PUMK\MasterData\BAST\IndexController as BASTController;
 use App\Http\Controllers\PUMK\MasterData\PKS\IndexController as PKSController;
+use App\Http\Controllers\PUMK\LembagaPenyalur\IndexController as LembagaPenyalurController;
 
 Route::middleware(['auth'])->group(function () {
 
@@ -93,5 +94,22 @@ Route::middleware(['auth'])->group(function () {
         Route::post("/delete/{id}", [PKSController::class, 'delete']);
     });
 
+    Route::prefix("lembaga-penyalur")->group(function () {
+
+        Route::get("/", [LembagaPenyalurController::class, 'index'])->name("lembaga-penyalur.index");
+        Route::get("/create", [LembagaPenyalurController::class, 'create'])->name("lembaga-penyalur.create");
+        Route::get("/detail", [LembagaPenyalurController::class, 'detail'])->name("lembaga-penyalur.detail");
+        Route::get("/edit/{id}", [LembagaPenyalurController::class, 'edit'])->name("lembaga-penyalur.edit");
+        Route::get("/list", [LembagaPenyalurController::class, 'list'])->name("lembaga-penyalur.list");
+
+        Route::post("/create", [LembagaPenyalurController::class, 'store']);
+        Route::post("/edit", [LembagaPenyalurController::class, 'update']);
+        Route::post("/delete/{id}", [LembagaPenyalurController::class, 'delete']);
+    });
+
+    Route::prefix("locations")->group(function () {
+        Route::get("/region", [LembagaPenyalurController::class, 'store']);
+        Route::get("/province", [LembagaPenyalurController::class, 'update']);
+    });
 
 });
