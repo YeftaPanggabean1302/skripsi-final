@@ -6,6 +6,7 @@ use App\Http\Controllers\PUMK\DashboardController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\PUMK\MasterData\MemoPenyaluran\IndexController as MemoPenyaluranController;
 use App\Http\Controllers\PUMK\MasterData\Assessment\IndexController as AssessmentController;
+use App\Http\Controllers\PUMK\MasterData\Verifikasi\IndexController as VerifikasiController;
 use App\Http\Controllers\PUMK\MasterData\FPKK\IndexController as FPKKController;
 use App\Http\Controllers\PUMK\MasterData\SPM_PUM\IndexController as SPM_PUMController;
 use App\Http\Controllers\PUMK\MasterData\BAST\IndexController as BASTController;
@@ -40,6 +41,19 @@ Route::middleware(['auth'])->group(function () {
         Route::post("/edit", [AssessmentController::class, 'update']);
         Route::post("/delete/{id}", [AssessmentController::class, 'delete']);
         Route::get("/detail-assessment", [AssessmentController::class, 'detailAssessment']);
+    });
+
+    Route::prefix("verifikasi")->group(function () {
+        Route::get("/", [VerifikasiController::class, 'index'])->name("verifikasi.index");
+        Route::get("/create", [VerifikasiController::class, 'create'])->name("verifikasi.create");
+        Route::get("/detail/{id}", [VerifikasiController::class, 'detail'])->name("verifikasi.detail");
+        Route::get("/edit/{id}", [VerifikasiController::class, 'edit'])->name("verifikasi.edit");
+        Route::get("/list", [VerifikasiController::class, 'list'])->name("verifikasi.list");
+
+        Route::get("/getAssessment", [VerifikasiController::class, 'getAssessment']);
+        Route::post("/create", [VerifikasiController::class, 'store']);
+        Route::post("/edit", [VerifikasiController::class, 'update']);
+        Route::post("/delete/{id}", [VerifikasiController::class, 'delete']);
     });
 
     Route::prefix("fpkk")->group(function () {

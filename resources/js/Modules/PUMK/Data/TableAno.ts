@@ -1,3 +1,12 @@
+export const TableColumnVerifikasi = [
+    { header: "Nama File", accessorKey: "nama_file_verifikasi" },
+    { header: "Tahun Penyaluran", accessorKey: "tahun_penyaluran" },
+    { header: "Nama Lembaga Penyalur", accessorKey: "nama_lembaga" },
+    { header: "Tanggal Verifikasi ", accessorKey: "tanggal_verifikasi" },
+    { header: "Status ", accessorKey: "status" },
+    { header: "Action", accessorKey: "id" }
+];
+
 export const TableColumnFPKK = [
     { header: "Nama File", accessorKey: "nama_file_fpkk" },
     { header: "Tahun Penyaluran", accessorKey: "tahun_penyaluran" },

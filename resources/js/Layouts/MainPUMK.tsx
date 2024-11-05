@@ -114,9 +114,9 @@ const MainPUMK: React.FC<MainProps> = ({ children, title, secondTitle }) => {
                                     </li>
                                     <li>
                                         <i className="fa fa-share-square-o"></i>
-                                        <a href="ui-social-buttons.html">
+                                        <Link href="/pumk/verifikasi">
                                             Verifikasi
-                                        </a>
+                                        </Link>
                                     </li>
                                     <li>
                                         <i className="fa fa-id-card-o"></i>

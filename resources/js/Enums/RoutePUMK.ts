@@ -20,6 +20,10 @@ export const RoutePUMK = {
     CreatePks : "/pumk/pks/create",
     DetailPks : "/pumk/pks/detail",
     EditPks : "/pumk/pks/edit",
+    Verifikasi : "/pumk/verifikasi",
+    CreateVerifikasi : "/pumk/verifikasi/create",
+    DetailVerifikasi : "/pumk/verifikasi/detail",
+    EditVerifikasi : "/pumk/verifikasi/edit",
 
     FPKK : "/pumk/fpkk",
     CreateFPKK : "/pumk/fpkk/create",
@@ -58,6 +62,10 @@ export const EndPointRoutePumk = {
     PksCreate : "/pumk/pks/create",
     PksEdit : "/pumk/pks/edit",
     PksDelete : "/pumk/pks/delete",
+    VerifikasiList : "/pumk/verifikasi/list",
+
+    VerifikasiGetAssessment : "/pumk/verifikasi/getAssessment",
+    VerifikasiCreate : "/pumk/verifikasi/create",
 
     FPKKList : "/pumk/fpkk/list",
     FPKKGetAssessment : "/pumk/fpkk/getAssessment",
