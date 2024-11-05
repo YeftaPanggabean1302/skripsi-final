@@ -10,6 +10,11 @@ export const RoutePUMK = {
     DetailAssessment : "/pumk/assessment/detail",
     EditAssessment : "/pumk/assessment/edit",
 
+    Verifikasi : "/pumk/verifikasi",
+    CreateVerifikasi : "/pumk/verifikasi/create",
+    DetailVerifikasi : "/pumk/verifikasi/detail",
+    EditVerifikasi : "/pumk/verifikasi/edit",
+
     FPKK : "/pumk/fpkk",
     CreateFPKK : "/pumk/fpkk/create",
     DetailFPKK : "/pumk/fpkk/detail",
@@ -37,6 +42,10 @@ export const EndPointRoutePumk = {
     MemoProposalCreate : "/pumk/memo-penyalur/create",
     MemoProposalEdit : "/pumk/memo-penyalur/edit",
     MemoProposalDelete : "/pumk/memo-penyalur/delete",
+
+    VerifikasiList : "/pumk/verifikasi/list",
+    VerifikasiGetAssessment : "/pumk/verifikasi/getAssessment",
+    VerifikasiCreate : "/pumk/verifikasi/create",
 
     FPKKList : "/pumk/fpkk/list",
     FPKKGetAssessment : "/pumk/fpkk/getAssessment",
