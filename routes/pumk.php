@@ -65,6 +65,7 @@ Route::middleware(['auth'])->group(function () {
         Route::post("/create", [FPKKController::class, 'store']);
         Route::post("/edit", [FPKKController::class, 'update']);
         Route::post("/delete/{id}", [FPKKController::class, 'delete']);
+        Route::get("/detailAssessment", [FPKKController::class, 'detailAssessment']);
     });
 
     Route::prefix("spm-pum")->group(function () {

@@ -12,13 +12,18 @@ interface DetailProps {
         status: string;
         id: number;
         nama_file_assessment: string;
-        jumlah_anggaran: number;
+        nama_file_verifikasi: string;
+        tahun_penyaluran: string;
+        nama_lembaga: string;
+        nomor_perjanjian: string;
+        tanggal_verifikasi: string;
+        upload_file:string;
     };
 }
 
 const Detail = ({ details }: DetailProps) => {
     return (
-        <MainPUMK title="FPKK Detail" secondTitle="Detail FPKK">
+        <MainPUMK title="Verifikasi" secondTitle="Detail Verifikasi">
             <div className="col-10">
                 <div className="col-6">
                     <label>Status Proposal : </label>
@@ -55,62 +60,85 @@ const Detail = ({ details }: DetailProps) => {
                     <CardNoHeader addClass="mt-3">
                         <div className="col-6">
                             <div className="form-group row">
-                                <label>
-                                    <strong>Nama File Assessment</strong>
-                                </label>
-                                <label>{details.nama_file_assessment}</label>
+                                <div className="col-6">
+                                    <label>
+                                        <strong>Nama File Assessment</strong>
+                                    </label>
+                                </div>
+                                <div className="col-6">
+                                    <label>
+                                        {details.nama_file_assessment}
+                                    </label>
+                                </div>
                             </div>
                             <div className="form-group row">
-                                <label>
-                                    <strong>Tanggal Assessment</strong>
-                                </label>
+                                <div className="col-6">
+                                    <label>
+                                        <strong>Nama File</strong>
+                                    </label>
+                                </div>
+                                <div className="col-6">
+                                    <label>{details.nama_file_verifikasi}</label>
+                                </div>
                             </div>
                             <div className="form-group row">
-                                <label>
-                                    <strong>Tahun Penyaluran PUMK</strong>
-                                </label>
+                                <div className="col-6">
+                                    <label>
+                                        <strong>Tahun Penyaluran</strong>
+                                    </label>
+                                </div>
+                                <div className="col-6">
+                                    <label>{details.tahun_penyaluran}</label>
+                                </div>
                             </div>
                             <div className="form-group row">
-                                <label>
-                                    <strong>Nama Lembaga PUMK</strong>
-                                </label>
+                                <div className="col-6">
+                                    <label>
+                                        <strong>Nama Lembaga Penyalur</strong>
+                                    </label>
+                                </div>
+                                <div className="col-6">
+                                    <label>{details.nama_lembaga}</label>
+                                </div>
                             </div>
                             <div className="form-group row">
-                                <label>
-                                    <strong>Alamat Lembaga Penyalur</strong>
-                                </label>
+                                <div className="col-6">
+                                    <label>
+                                        <strong>Nomor Perjanjian</strong>
+                                    </label>
+                                </div>
+                                <div className="col-6">
+                                    <label>{details.nomor_perjanjian}</label>
+                                </div>
                             </div>
+                        {/* </div>
+                        <div className="col-6"> */}
                             <div className="form-group row">
-                                <label>
-                                    <strong>Sektor Bantuan</strong>
-                                </label>
-                            </div>
-                        </div>
-                        <div className="col-6">
-                            <div className="form-group row">
-                                <label>
-                                    <strong>Jumlah Anggaran PUMK</strong>
-                                </label>
-                                <label>Rp. {details.jumlah_anggaran}</label>
+                                <div className="col-6">
+                                    <label>
+                                        <strong>Tanggal Verifikasi</strong>
+                                    </label>
+                                </div>
+
+                                <div className="col-6">
+                                    <label>{details.tanggal_verifikasi}</label>
+                                </div>
                             </div>
 
                             <div className="form-group row">
-                                <label>
-                                    <strong>Jumlah Mitra Binaan</strong>
-                                </label>
-                            </div>
+                                <div className="col-6">
+                                    <label>
+                                        <strong>File Verifikasi</strong>
+                                    </label>
+                                </div>
 
-                            <div className="form-group row">
-                                <label>
-                                    <strong>File Assessment</strong>
-                                </label>
+                                <div className="col-6">
+                                    <label>{details.upload_file}</label>
+                                </div>
                             </div>
                         </div>
                     </CardNoHeader>
                 </div>
-            </div>
-            <div className="col-2">
-                <WorkLogHistory />
             </div>
         </MainPUMK>
     );

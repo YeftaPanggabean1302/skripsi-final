@@ -120,7 +120,12 @@ class IndexController extends Controller
         endif;
 
         // Get Detail PUMK
-        $details = VerifikasiModels::where("id", $id)->first();
+        // $details = VerifikasiModels::where("id", $id)->first();
+        $details = VerifikasiModels::query()
+        ->select('verifikasi_pumk.*', 'assessment_pumk.tahun_penyaluran', 'assessment_pumk.nama_file_assessment', 'assessment_pumk.nama_lembaga')
+        ->join('assessment_pumk', 'assessment_pumk.id', '=', 'verifikasi_pumk.assessment_pumk_id')
+        ->where('verifikasi_pumk.id', $id)
+        ->first();
 
         if (empty($details)) :
             return redirect()->route("pumk.verifikasi.index");

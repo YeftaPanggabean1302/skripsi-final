@@ -3,6 +3,7 @@ import { DraftButton } from "@/Components/PUMK/Components/Buttons/DraftButtons";
 import { SubmitButton } from "@/Components/PUMK/Components/Buttons/SubmitButton";
 import { CardForm } from "@/Components/PUMK/Components/Cards/CardForm";
 import FileInputForms from "@/Components/PUMK/Components/Forms/FileInputForms";
+import InputDecimalNumber from "@/Components/PUMK/Components/Forms/InputDecimalNumber";
 import InputForm from "@/Components/PUMK/Components/Forms/InputForms";
 import SelectForm from "@/Components/PUMK/Components/Forms/SelectForms";
 import SelectBox from "@/Components/PUMK/Components/Inputs/SelectBox";
@@ -35,9 +36,7 @@ const tahunPenyaluran = [
     { value: "2027", label: "2027" },
 ];
 
-const Create = () => {
-
-    
+const Create = () => {    
     const [assessment, setAssessment] = useState<AssessmentOption[]>([]);
     const [loading, setLoading] = useState(false);
     const [formState, setFormState] = useState<FormState>({
@@ -176,11 +175,12 @@ const Create = () => {
                 </div>
                 <div className="row justify-content-center">
                     <div className="col-4">
-                        <InputForm
-                            type="number"
+                        <InputDecimalNumber
+                            // type="number"
                             label="Estimasi Biaya"
                             placeholder="Masukkan estimasi biaya"
                             name="estimasi_biaya"
+                            onChange={handleChange("estimasi_biaya")}
                             value={formState.estimasi_biaya}
                             required={true}
                         />

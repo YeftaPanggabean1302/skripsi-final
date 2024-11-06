@@ -120,7 +120,12 @@ class IndexController extends Controller
         endif;
 
         // Get Detail PUMK
-        $details = BastModels::where("id", $id)->first();
+        // $details = BastModels::where("id", $id)->first();
+        $details = BastModels::query()
+        ->select('bast_pumk.*', 'assessment_pumk.tahun_penyaluran', 'assessment_pumk.jumlah_anggaran')
+        ->join('assessment_pumk', 'assessment_pumk.id', '=', 'bast_pumk.assessment_pumk_id')
+        ->where('bast_pumk.id', $id)
+        ->first();
 
         if (empty($details)) :
             return redirect()->route("pumk.bast.index");

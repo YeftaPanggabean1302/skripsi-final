@@ -46,16 +46,25 @@ export const EndPointRoutePumk = {
     VerifikasiList : "/pumk/verifikasi/list",
     VerifikasiGetAssessment : "/pumk/verifikasi/getAssessment",
     VerifikasiCreate : "/pumk/verifikasi/create",
+    VerifikasiEdit : "/pumk/verifikasi/edit",
+    VerifikasiDelete : "/pumk/verifikasi/delete",
 
     FPKKList : "/pumk/fpkk/list",
     FPKKGetAssessment : "/pumk/fpkk/getAssessment",
     FPKKCreate : "/pumk/fpkk/create",
+    FPKKEdit : "/pumk/fpkk/edit",
+    FPKKDelete : "/pumk/fpkk/delete",
+    FPKKDetailAssessment : "/pumk/fpkk/detailAssessment",
 
     SPM_PUMList : "/pumk/spm-pum/list",
     SPM_PUMCreate : "/pumk/spm-pum/create",
     SPM_PUMGetAssessment : "/pumk/spm-pum/getAssessment",
+    SPM_PUMEdit : "/pumk/spm-pum/edit",
+    SPM_PUMDelete : "/pumk/spm-pum/delete",
 
     BASTList : "/pumk/bast/list",
     BASTCreate : "/pumk/bast/create",
     BASTGetAssessment : "/pumk/bast/getAssessment",
+    BASTEdit : "/pumk/bast/edit",
+    BASTDelete : "/pumk/bast/delete",
 };
