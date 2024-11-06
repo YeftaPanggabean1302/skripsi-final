@@ -239,19 +239,6 @@ class IndexController extends Controller
         }
     }
 
-    // public function detailAssessment(Request $request) {
-
-    //     $idAssessment = $request->input("id_assessment");
-        
-    //     // Get Details
-    //     $details = Assessment::where("id", $idAssessment)->first();
-    //     // dd( $details);
-
-    //     if(empty($details)) return [];
-
-    //     return $details;
-
-    // }
     public function detailAssessment() {
         $query = Assessment::all();
 
