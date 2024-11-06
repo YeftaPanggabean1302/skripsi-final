@@ -11,14 +11,22 @@ interface DetailProps {
     details: {
         status: string;
         id: number;
+        estimasi_biaya: number;
         nama_file_assessment: string;
-        jumlah_anggaran: number;
+        nama_file_fpkk: string;
+        tanggal_assessment: string;
+        tahun_penyaluran: string;
+        nomor_fpkk: string;
+        nama_kegiatan: string;
+        tanggal_fpkk: string;
+        waktu_pelaksanaan: string;
+        upload_file: string;
     };
 }
 
 const Detail = ({ details }: DetailProps) => {
     return (
-        <MainPUMK title="FPKK Detail" secondTitle="Detail FPKK">
+        <MainPUMK title="FPKK" secondTitle="Detail FPKK">
             <div className="col-10">
                 <div className="col-6">
                     <label>Status Proposal : </label>
@@ -41,76 +49,121 @@ const Detail = ({ details }: DetailProps) => {
                 <div className="col-6 d-flex justify-content-end">
                     <DownloadButton />
                     <EditButton
-                        label={"Memo Penyaluran"}
+                        label={"FPKK"}
                         addClass="ml-2"
-                        url={`${RoutePUMK.EditAssessment}/${details.id}`}
+                        url={`${RoutePUMK.EditFPKK}/${details.id}`}
                     />
                     <DeleteButton
                         addClass="ml-2"
-                        apiUrl={`${EndPointRoutePumk.AssessmentDelete}/${details.id}`}
-                        redirectUrl={`${RoutePUMK.Asessment}`}
+                        apiUrl={`${EndPointRoutePumk.FPKKDelete}/${details.id}`}
+                        redirectUrl={`${RoutePUMK.FPKK}`}
                     />
                 </div>
                 <div className="col-12 mt-3">
                     <CardNoHeader addClass="mt-3">
                         <div className="col-6">
                             <div className="form-group row">
-                                <label>
-                                    <strong>Nama File Assessment</strong>
-                                </label>
-                                <label>{details.nama_file_assessment}</label>
+                                <div className="col-6">
+                                    <label>
+                                        <strong>Nama File Assessment</strong>
+                                    </label>
+                                </div>
+                                <div className="col-6">
+                                    <label>
+                                        {details.nama_file_assessment}
+                                    </label>
+                                </div>
                             </div>
                             <div className="form-group row">
-                                <label>
-                                    <strong>Tanggal Assessment</strong>
-                                </label>
+                                <div className="col-6">
+                                    <label>
+                                        <strong>Nama File</strong>
+                                    </label>
+                                </div>
+                                <div className="col-6">
+                                    <label>{details.nama_file_fpkk}</label>
+                                </div>
                             </div>
                             <div className="form-group row">
-                                <label>
-                                    <strong>Tahun Penyaluran PUMK</strong>
-                                </label>
+                                <div className="col-6">
+                                    <label>
+                                        <strong>Tahun Penyaluran</strong>
+                                    </label>
+                                </div>
+                                <div className="col-6">
+                                    <label>{details.tahun_penyaluran}</label>
+                                </div>
                             </div>
                             <div className="form-group row">
-                                <label>
-                                    <strong>Nama Lembaga PUMK</strong>
-                                </label>
+                                <div className="col-6">
+                                    <label>
+                                        <strong>Nomor FPKK</strong>
+                                    </label>
+                                </div>
+                                <div className="col-6">
+                                    <label>{details.nomor_fpkk}</label>
+                                </div>
                             </div>
                             <div className="form-group row">
-                                <label>
-                                    <strong>Alamat Lembaga Penyalur</strong>
-                                </label>
+                                <div className="col-6">
+                                    <label>
+                                        <strong>Nama Kegiatan</strong>
+                                    </label>
+                                </div>
+                                <div className="col-6">
+                                    <label>{details.nama_kegiatan}</label>
+                                </div>
                             </div>
                             <div className="form-group row">
-                                <label>
-                                    <strong>Sektor Bantuan</strong>
-                                </label>
+                                <div className="col-6">
+                                    <label>
+                                        <strong>Tanggal FPKK</strong>
+                                    </label>
+                                </div>
+                                <div className="col-6">
+                                    <label>{details.tanggal_fpkk}</label>
+                                </div>
                             </div>
-                        </div>
-                        <div className="col-6">
+                        {/* </div>
+                        <div className="col-6"> */}
                             <div className="form-group row">
-                                <label>
-                                    <strong>Jumlah Anggaran PUMK</strong>
-                                </label>
-                                <label>Rp. {details.jumlah_anggaran}</label>
+                                <div className="col-6">
+                                    <label>
+                                        <strong>Estimasi Biaya</strong>
+                                    </label>
+                                </div>
+
+                                <div className="col-6">
+                                    <label>Rp. {details.estimasi_biaya}</label>
+                                </div>
                             </div>
 
                             <div className="form-group row">
-                                <label>
-                                    <strong>Jumlah Mitra Binaan</strong>
-                                </label>
+                                <div className="col-6">
+                                    <label>
+                                        <strong>Waktu Pelaksanaan</strong>
+                                    </label>
+                                </div>
+
+                                <div className="col-6">
+                                    <label>{details.waktu_pelaksanaan}</label>
+                                </div>
                             </div>
 
                             <div className="form-group row">
-                                <label>
-                                    <strong>File Assessment</strong>
-                                </label>
+                                <div className="col-6">
+                                    <label>
+                                        <strong>File FPKK</strong>
+                                    </label>
+                                </div>
+
+                                <div className="col-6">
+                                    <label>{details.upload_file}</label>
+                                </div>
                             </div>
                         </div>
                     </CardNoHeader>
                 </div>
-            </div>
-            <div className="col-2">
-                <WorkLogHistory />
             </div>
         </MainPUMK>
     );
