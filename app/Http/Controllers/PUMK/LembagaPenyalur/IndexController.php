@@ -150,6 +150,7 @@ class IndexController extends Controller
         $query = LembagaPenyalurModels::query()
             ->join('lembaga_penyaluran_details_pumk', 'lembaga_penyaluran_pumk.id', '=', 'lembaga_penyaluran_details_pumk.lembaga_penyaluran_pumk_id')
             ->select(
+                'lembaga_penyaluran_pumk.id',
                 'lembaga_penyaluran_pumk.nama_lembaga_penyalur',
                 'lembaga_penyaluran_pumk.nama_pic',
                 'lembaga_penyaluran_pumk.alamat_lembaga_penyalur',
@@ -171,6 +172,53 @@ class IndexController extends Controller
 
         $data = $query->paginate($request->get('per_page', 10));
 
+        return [
+            'data' => $data
+        ];
+    }
+
+    public function detail($id)
+    {
+
+        if (empty($id)) :
+            return redirect()->route("pumk.lembaga-penyalur.index");
+        endif;
+
+        // Get Detail PUMK
+        $details = LembagaPenyalurModels::where("id", $id)->first();
+
+        if (empty($details)) :
+            return redirect()->route("pumk.lembaga-penyalur.index");
+        endif;
+
+        return Inertia::render("PUMK/LembagaPenyalur/Detail", [
+            "details" => $details
+        ]);
+    }
+
+    public function list_detail($id, Request $request)
+    {
+        $query = LembagaPenyalurDetailsModels::query()
+            ->select(
+                'lembaga_penyaluran_details_pumk.tahun_penyaluran',
+                DB::raw('STRING_AGG(locations.province, \',\') as province'),
+                DB::raw('STRING_AGG(locations.city, \',\') as city'),
+                'lembaga_penyaluran_details_pumk.jumlah_anggaran_pumk as jumlah_anggaran'
+            )
+            ->where("lembaga_penyaluran_pumk_id", $id)
+            ->join('lembaga_penyaluran_details_pumk_locations', 'lembaga_penyaluran_details_pumk.id', '=', 'lembaga_penyaluran_details_pumk_locations.lembaga_penyaluran_details_pumk_id')
+            ->join('locations', 'lembaga_penyaluran_details_pumk_locations.locations_id', '=', 'locations.id')
+
+            // Group by the tahun_penyaluran to aggregate the provinces and cities
+            ->groupBy(
+                'lembaga_penyaluran_details_pumk.tahun_penyaluran',
+                'lembaga_penyaluran_details_pumk.jumlah_anggaran_pumk',
+            );
+
+        // Paginate the results
+        $data = $query->paginate($request->get('per_page', 10));
+
+        // Return the paginated data
         return [
             'data' => $data
         ];

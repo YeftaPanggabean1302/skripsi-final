@@ -36,3 +36,10 @@ export const TableLembagaPenyalur = [
     {header : "Jumlah Penyaluran PUMK", accessorKey : "jumlah_penyaluran_pumk"},
     { header: "Action", accessorKey: "id" },
 ];
+
+export const TableLembagaPenyalurDetail = [
+    {header : "Tahun Penyaluran", accessorKey : "tahun_penyaluran"},
+    {header : "Jumlah Penyaluran", accessorKey : "jumlah_anggaran"},
+    {header : "Provinsi Penyaluran", accessorKey : "province"},
+    {header : "Wilayah Penyaluran", accessorKey : "city"},
+];

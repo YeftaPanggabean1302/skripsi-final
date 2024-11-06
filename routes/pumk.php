@@ -115,10 +115,11 @@ Route::middleware(['auth'])->group(function () {
 
         Route::get("/", [LembagaPenyalurController::class, 'index'])->name("lembaga-penyalur.index");
         Route::get("/create", [LembagaPenyalurController::class, 'create'])->name("lembaga-penyalur.create");
-        Route::get("/detail", [LembagaPenyalurController::class, 'detail'])->name("lembaga-penyalur.detail");
+        Route::get("/detail/{id}", [LembagaPenyalurController::class, 'detail'])->name("lembaga-penyalur.detail");
         Route::get("/edit/{id}", [LembagaPenyalurController::class, 'edit'])->name("lembaga-penyalur.edit");
         Route::get("/list", [LembagaPenyalurController::class, 'list'])->name("lembaga-penyalur.list");
 
+        Route::get("/list-table/{id}", [LembagaPenyalurController::class, 'list_detail']);
         Route::post("/create", [LembagaPenyalurController::class, 'store']);
         Route::post("/edit", [LembagaPenyalurController::class, 'update']);
         Route::post("/delete/{id}", [LembagaPenyalurController::class, 'delete']);

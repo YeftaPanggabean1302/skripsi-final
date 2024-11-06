@@ -13,6 +13,7 @@ const Index = () => {
                 columns={TableLembagaPenyalur}
                 apiEndpoint={`${EndPointRoutePumk.LembagaPenyalurList}`}
                 showYearFilter={false}
+                toCurrencyColumn={["jumlah_penyaluran_pumk"]}
             />
         </MainPUMK>
     );
