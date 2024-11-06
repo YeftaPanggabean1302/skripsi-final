@@ -1,11 +1,43 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { YearList } from "@/Enums/YearList";
 import InputDecimalNumber from "./InputFormDecimal";
 import SelectForm from "./SelectForm";
 import Select from "react-dropdown-select";
+import { EndPointRoutePumk } from "@/Enums/RoutePUMK";
+import Axios from "axios";
+
+const fetchProvinsi = async () => {
+    try {
+        const response = await Axios.post(EndPointRoutePumk.Location, {
+            type: "province",
+        });
+
+        const data = response.data || [];
+
+        return data;
+    } catch (error) {
+        console.error("Error fetching provinces:", error);
+        return [];
+    }
+};
+
+const fetchWilayahByProvinsi = async (provinsiList: string[]) => {
+    try {
+        // Send a batch request to fetch wilayah data for multiple provinces
+        const response = await Axios.post(EndPointRoutePumk.Location, {
+            type: "region",
+            provinceList: provinsiList, // Pass an array of province IDs
+        });
+
+        const data = response.data || [];
+        return data; // Return the response data (wilayah data for the given provinces)
+    } catch (error) {
+        console.error("Error fetching wilayah data:", error);
+        return []; // Return an empty array in case of an error
+    }
+};
 
 const Table = ({ onDataChange }: { onDataChange: (data: any[]) => void }) => {
-    // State to store the table rows data
     const [rows, setRows] = useState([
         {
             tahunPenyaluran: "",
@@ -15,13 +47,29 @@ const Table = ({ onDataChange }: { onDataChange: (data: any[]) => void }) => {
         },
     ]);
 
+    const [provinsiOptions, setProvinsiOptions] = useState<any[]>([]);
+    const [wilayahOptions, setWilayahOptions] = useState<any[]>([]);
+    const [error, setError] = useState<string | null>(null);
+
+    // Fetch Provinsi options when component mounts
+    useEffect(() => {
+        const loadProvinsi = async () => {
+            const data = await fetchProvinsi();
+            setProvinsiOptions(data);
+        };
+
+        loadProvinsi();
+    }, []);
+
     // Handle change for each input field
-    const handleChange =
+    const handleChange = useCallback(
         (index: number, field: string) => (value: string | number | any) => {
             const updatedRows = [...rows];
             updatedRows[index][field] = value;
             setRows(updatedRows);
-        };
+        },
+        [rows],
+    );
 
     // Add a new row when "Tambah Data Penyaluran" is clicked
     const handleAddRow = () => {
@@ -54,10 +102,41 @@ const Table = ({ onDataChange }: { onDataChange: (data: any[]) => void }) => {
         setRows(updatedRows);
     };
 
+    // Fetch wilayah options based on provinsi selection
+    // Handle the province selection change for multiple selections
+    const handleProvinsiChange = useCallback(
+        async (index: number, selectedProvinces: any[]) => {
+            const updatedRows = [...rows];
+            updatedRows[index].provinsiPenyaluran = selectedProvinces;
+
+            // Reset wilayah options for this row
+            updatedRows[index].wilayahPenyaluran = [];
+
+            // Extract the province IDs for all selected provinces
+            const provinsiIds = selectedProvinces.map(
+                (provinsi: any) => provinsi.province,
+            );
+
+            try {
+                // Fetch all wilayah for the selected provinces in one request
+                const wilayahData = await fetchWilayahByProvinsi(provinsiIds);
+
+                // Update the row with the fetched wilayah options
+                // updatedRows[index].wilayahPenyaluran = wilayahData;
+                setWilayahOptions(wilayahData);
+                setRows(updatedRows);
+            } catch (error) {
+                console.error("Error fetching wilayah data:", error);
+                setError("Failed to load wilayah data");
+            }
+        },
+        [rows],
+    );
+
     // Call onDataChange when rows data changes
     useEffect(() => {
         onDataChange(rows); // Pass the updated rows to the parent
-    }, [rows, onDataChange]); // This should still only run when 'rows' changes
+    }, [rows, onDataChange]);
 
     return (
         <>
@@ -115,45 +194,47 @@ const Table = ({ onDataChange }: { onDataChange: (data: any[]) => void }) => {
                                         <td>
                                             <Select
                                                 multi
-                                                options={YearList}
+                                                options={provinsiOptions}
                                                 values={row.provinsiPenyaluran}
                                                 onChange={(value) =>
-                                                    handleChange(
+                                                    handleProvinsiChange(
                                                         index,
-                                                        "provinsiPenyaluran",
-                                                    )(value)
+                                                        value,
+                                                    )
                                                 }
+                                                valueField="province"
+                                                labelField="province"
                                                 placeholder="Pilih provinsi penyaluran..."
                                             />
                                         </td>
                                         <td>
                                             <Select
                                                 multi
-                                                options={YearList}
+                                                options={wilayahOptions}
                                                 values={row.wilayahPenyaluran}
-                                                onChange={(value) =>
-                                                    handleChange(
-                                                        index,
-                                                        "wilayahPenyaluran",
-                                                    )(value)
-                                                }
+                                                onChange={handleChange(
+                                                    index,
+                                                    "wilayahPenyaluran",
+                                                )}
+                                                valueField="city"
+                                                labelField="city"
                                                 placeholder="Pilih wilayah penyaluran..."
+                                                disabled={
+                                                    row.provinsiPenyaluran
+                                                        .length === 0
+                                                }
                                             />
                                         </td>
                                         <td className="text-center">
-                                            {/* Render Remove or Clear button based on index */}
                                             {index === 0 ? (
                                                 <button
                                                     type="button"
                                                     className="btn btn-warning"
                                                     onClick={
                                                         handleClearFirstRow
-                                                    } // Clear the first row's values
+                                                    }
                                                 >
-                                                    <i
-                                                        className="fa fa-trash-o"
-                                                        aria-hidden="true"
-                                                    ></i>
+                                                    <i className="fa fa-trash-o"></i>
                                                 </button>
                                             ) : (
                                                 <button
@@ -161,12 +242,9 @@ const Table = ({ onDataChange }: { onDataChange: (data: any[]) => void }) => {
                                                     className="btn btn-danger"
                                                     onClick={() =>
                                                         handleRemoveRow(index)
-                                                    } // Remove row when clicked
+                                                    }
                                                 >
-                                                    <i
-                                                        className="fa fa-trash-o"
-                                                        aria-hidden="true"
-                                                    ></i>
+                                                    <i className="fa fa-trash-o"></i>
                                                 </button>
                                             )}
                                         </td>

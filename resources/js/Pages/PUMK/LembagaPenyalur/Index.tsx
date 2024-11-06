@@ -12,6 +12,7 @@ const Index = () => {
                 linkDetail={`${RoutePUMK.DetailLembagaPenyalur}`}
                 columns={TableLembagaPenyalur}
                 apiEndpoint={`${EndPointRoutePumk.LembagaPenyalurList}`}
+                showYearFilter={false}
             />
         </MainPUMK>
     );

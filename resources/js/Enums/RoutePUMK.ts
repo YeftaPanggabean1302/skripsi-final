@@ -78,4 +78,6 @@ export const EndPointRoutePumk = {
     BASTList : "/pumk/bast/list",
     BASTCreate : "/pumk/bast/create",
     BASTGetAssessment : "/pumk/bast/getAssessment",
+
+    Location : "/pumk/locations"
 };

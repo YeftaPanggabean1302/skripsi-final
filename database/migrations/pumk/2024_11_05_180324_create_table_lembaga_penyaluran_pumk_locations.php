@@ -16,6 +16,7 @@ class CreateTableLembagaPenyaluranPumkLocations extends Migration
         Schema::create("lembaga_penyaluran_details_pumk_locations", function (Blueprint $table) {
             $table->id();
             $table->foreignId("lembaga_penyaluran_details_pumk_id");
+            $table->foreignId("locations_id");
             $table->bigInteger("created_by");
             $table->bigInteger("updated_by")->nullable();
             $table->timestamps();

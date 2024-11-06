@@ -12,6 +12,7 @@ interface TableProps {
     linkDetail: string;
     columns: { header: string; accessorKey: string }[];
     apiEndpoint: string;
+    showYearFilter?: boolean;
 }
 
 const yearList = [
@@ -26,6 +27,7 @@ const TablePUMK = ({
     columns,
     apiEndpoint,
     linkDetail,
+    showYearFilter = true,
 }: TableProps) => {
     const [data, setData] = useState<DataRow[]>([]);
     const [loading, setLoading] = useState(false);
@@ -44,7 +46,7 @@ const TablePUMK = ({
             const response = await Axios.get(apiEndpoint, {
                 params: {
                     search: searchTerm,
-                    year: yearFilter,
+                    year: showYearFilter ? yearFilter : undefined,
                     page,
                 },
             });
@@ -86,13 +88,15 @@ const TablePUMK = ({
                             <i className="fa fa-plus-circle"></i> Tambah Baru
                         </button>
                     </Link>
-                    <div className="mr-3" style={{ width: "8em" }}>
-                        <SelectBox
-                            items={yearList}
-                            onChange={setYearFilter}
-                            defaultValue={yearFilter}
-                        />
-                    </div>
+                    {showYearFilter && (
+                        <div className="mr-3" style={{ width: "8em" }}>
+                            <SelectBox
+                                items={yearList}
+                                onChange={setYearFilter}
+                                defaultValue={yearFilter}
+                            />
+                        </div>
+                    )}
                 </div>
             </div>
 

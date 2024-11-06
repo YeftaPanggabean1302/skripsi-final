@@ -33,7 +33,6 @@ export const TableLembagaPenyalur = [
     {header : "Nama Lembaga Penyalur", accessorKey : "nama_lembaga_penyalur"},
     {header : "Nama PIC", accessorKey : "nama_pic"},
     {header : "Alamat", accessorKey : "alamat_lembaga_penyalur"},
-    {header : "Nama Lembaga Penyalur", accessorKey : "nama_lembaga_penyalur"},
     {header : "Jumlah Penyaluran PUMK", accessorKey : "jumlah_penyaluran_pumk"},
     { header: "Action", accessorKey: "id" },
 ];

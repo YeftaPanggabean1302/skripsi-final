@@ -12,10 +12,12 @@ use App\Http\Controllers\PUMK\MasterData\SPM_PUM\IndexController as SPM_PUMContr
 use App\Http\Controllers\PUMK\MasterData\BAST\IndexController as BASTController;
 use App\Http\Controllers\PUMK\MasterData\PKS\IndexController as PKSController;
 use App\Http\Controllers\PUMK\LembagaPenyalur\IndexController as LembagaPenyalurController;
+use App\Http\Controllers\PUMK\MainController;
 
 Route::middleware(['auth'])->group(function () {
 
     Route::get("/", [DashboardController::class, 'index'])->name("index");
+    Route::post("/locations", [MainController::class, 'getLocation']);
 
     Route::prefix('memo-penyalur')->group(function () {
 
@@ -119,11 +121,6 @@ Route::middleware(['auth'])->group(function () {
         Route::post("/create", [LembagaPenyalurController::class, 'store']);
         Route::post("/edit", [LembagaPenyalurController::class, 'update']);
         Route::post("/delete/{id}", [LembagaPenyalurController::class, 'delete']);
-    });
-
-    Route::prefix("locations")->group(function () {
-        Route::get("/region", [LembagaPenyalurController::class, 'store']);
-        Route::get("/province", [LembagaPenyalurController::class, 'update']);
     });
 
 });
