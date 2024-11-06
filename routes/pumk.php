@@ -10,10 +10,14 @@ use App\Http\Controllers\PUMK\MasterData\Verifikasi\IndexController as Verifikas
 use App\Http\Controllers\PUMK\MasterData\FPKK\IndexController as FPKKController;
 use App\Http\Controllers\PUMK\MasterData\SPM_PUM\IndexController as SPM_PUMController;
 use App\Http\Controllers\PUMK\MasterData\BAST\IndexController as BASTController;
+use App\Http\Controllers\PUMK\MasterData\PKS\IndexController as PKSController;
+use App\Http\Controllers\PUMK\LembagaPenyalur\IndexController as LembagaPenyalurController;
+use App\Http\Controllers\PUMK\MainController;
 
 Route::middleware(['auth'])->group(function () {
 
     Route::get("/", [DashboardController::class, 'index'])->name("index");
+    Route::post("/locations", [MainController::class, 'getLocation']);
 
     Route::prefix('memo-penyalur')->group(function () {
 
@@ -92,6 +96,33 @@ Route::middleware(['auth'])->group(function () {
         Route::post("/create", [BASTController::class, 'store']);
         Route::post("/edit", [BASTController::class, 'update']);
         Route::post("/delete/{id}", [BASTController::class, 'delete']);
+    });
+
+    Route::prefix('pks')->group(function () {
+
+        Route::get("/", [PKSController::class, 'index'])->name("pks.index");
+        Route::get("/create", [PKSController::class, 'create'])->name("pks.create");
+        Route::get("/detail", [PKSController::class, 'detail'])->name("pks.detail");
+        Route::get("/edit/{id}", [PKSController::class, 'edit'])->name("pks.edit");
+        Route::get("/list", [PKSController::class, 'list'])->name("pks.list");
+
+        Route::post("/create", [PKSController::class, 'store']);
+        Route::post("/edit", [PKSController::class, 'update']);
+        Route::post("/delete/{id}", [PKSController::class, 'delete']);
+    });
+
+    Route::prefix("lembaga-penyalur")->group(function () {
+
+        Route::get("/", [LembagaPenyalurController::class, 'index'])->name("lembaga-penyalur.index");
+        Route::get("/create", [LembagaPenyalurController::class, 'create'])->name("lembaga-penyalur.create");
+        Route::get("/detail/{id}", [LembagaPenyalurController::class, 'detail'])->name("lembaga-penyalur.detail");
+        Route::get("/edit/{id}", [LembagaPenyalurController::class, 'edit'])->name("lembaga-penyalur.edit");
+        Route::get("/list", [LembagaPenyalurController::class, 'list'])->name("lembaga-penyalur.list");
+
+        Route::get("/list-table/{id}", [LembagaPenyalurController::class, 'list_detail']);
+        Route::post("/create", [LembagaPenyalurController::class, 'store']);
+        Route::post("/edit", [LembagaPenyalurController::class, 'update']);
+        Route::post("/delete/{id}", [LembagaPenyalurController::class, 'delete']);
     });
 
 });

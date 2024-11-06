@@ -1,5 +1,6 @@
 export const RoutePUMK = {
     Dashboard : "/pumk",
+
     MemoPenyaluran : "/pumk/memo-penyalur",
     CreateMemoPenyaluran : "/pumk/memo-penyalur/create",
     DetailMemoPenyaluran : "/pumk/memo-penyalur/detail",
@@ -10,6 +11,15 @@ export const RoutePUMK = {
     DetailAssessment : "/pumk/assessment/detail",
     EditAssessment : "/pumk/assessment/edit",
 
+    LembagaPenyalur: "/pumk/lembaga-penyalur",
+    CreateLembagaPenyalur : "/pumk/lembaga-penyalur/create",
+    DetailLembagaPenyalur : "/pumk/lembaga-penyalur/detail",
+    EditLembagaPenyalur : "/pumk/lembaga-penyalur/edit",
+
+    Pks : "/pumk/pks",
+    CreatePks : "/pumk/pks/create",
+    DetailPks : "/pumk/pks/detail",
+    EditPks : "/pumk/pks/edit",
     Verifikasi : "/pumk/verifikasi",
     CreateVerifikasi : "/pumk/verifikasi/create",
     DetailVerifikasi : "/pumk/verifikasi/detail",
@@ -43,7 +53,18 @@ export const EndPointRoutePumk = {
     MemoProposalEdit : "/pumk/memo-penyalur/edit",
     MemoProposalDelete : "/pumk/memo-penyalur/delete",
 
+    LembagaPenyalurList : "/pumk/lembaga-penyalur/list",
+    LembagaPenyalurCreate : "/pumk/lembaga-penyalur/create",
+    LembagaPenyalurEdit : "/pumk/lembaga-penyalur/edit",
+    LembagaPenyalurDelete : "/pumk/lembaga-penyalur/delete",
+    LembagaPenyalurDetailTable : "/pumk/lembaga-penyalur/list-table",
+
+    PksList : "/pumk/pks/list",
+    PksCreate : "/pumk/pks/create",
+    PksEdit : "/pumk/pks/edit",
+    PksDelete : "/pumk/pks/delete",
     VerifikasiList : "/pumk/verifikasi/list",
+
     VerifikasiGetAssessment : "/pumk/verifikasi/getAssessment",
     VerifikasiCreate : "/pumk/verifikasi/create",
     VerifikasiEdit : "/pumk/verifikasi/edit",
@@ -65,6 +86,8 @@ export const EndPointRoutePumk = {
     BASTList : "/pumk/bast/list",
     BASTCreate : "/pumk/bast/create",
     BASTGetAssessment : "/pumk/bast/getAssessment",
+
+    Location : "/pumk/locations",
     BASTEdit : "/pumk/bast/edit",
     BASTDelete : "/pumk/bast/delete",
 };

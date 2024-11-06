@@ -1,5 +1,7 @@
 import { Inertia } from "@inertiajs/inertia";
+import Axios from "axios";
 import React, { useState } from "react";
+import Swal from "sweetalert2";
 
 interface SubmitButtonProps {
     addClass?: string;
@@ -7,6 +9,7 @@ interface SubmitButtonProps {
     url: string;
     onSuccess?: (response: any) => void;
     requiredFields?: string[]; // New prop for required fields
+    redirectUrl?: string;
 }
 
 export const SubmitButton = ({
@@ -15,8 +18,10 @@ export const SubmitButton = ({
     url,
     onSuccess,
     requiredFields = [], // Default to an empty array if not provided
+    redirectUrl = "/",
 }: SubmitButtonProps) => {
     const [error, setError] = useState<string | null>(null);
+    const [isSubmitting, setIsSubmitting] = useState(false);
 
     const validateData = () => {
         for (const field of requiredFields) {
@@ -27,26 +32,66 @@ export const SubmitButton = ({
         return null;
     };
 
-    const handleSubmit = (e: React.MouseEvent<HTMLButtonElement>) => {
+    const handleSubmit = async (e: React.MouseEvent<HTMLButtonElement>) => {
         e.preventDefault();
 
+        // Validate the form data
         const validationError = validateData();
-
-        setError(null); // Clear any previous errors
+        setError(null); // Clear previous errors
 
         if (validationError) {
-            alert(validationError); // Alert the validation error
-            setError(validationError); // Optionally store the error state
-            return; // Stop the submission process if there's an error
+            // Show SweetAlert for validation error
+            Swal.fire({
+                title: "Validation Error",
+                text: validationError,
+                icon: "error",
+                confirmButtonText: "OK",
+            });
+            return; // Stop if validation fails
         }
 
-        Inertia.post(url, data, {
-            onSuccess: (response) => {
-                if (onSuccess) {
-                    onSuccess(response);
-                }
-            },
-        });
+        // Set loading state
+        setIsSubmitting(true);
+
+        try {
+            const response = await Axios.post(url, data); // Make POST request with Axios
+
+            // Call the onSuccess handler if provided
+            if (onSuccess) {
+                onSuccess(response.data);
+            }
+
+            // Show success SweetAlert
+            Swal.fire({
+                title: "Success!",
+                text: "Your data has been saved successfully.",
+                icon: "success",
+                showConfirmButton: false,
+                allowEscapeKey: false,
+                timer: 1000, // Show alert for 3 seconds
+            }).then(() => {
+                window.location.href = redirectUrl; // Redirect to the specified URL
+            });
+        } catch (error: any) {
+            // Handle any error during the POST request
+            let errorMessage = "Something went wrong. Please try again.";
+
+            if (error.response && error.response.data) {
+                // If server returns a message, use it
+                errorMessage = error.response.data.messages || errorMessage;
+            }
+
+            // Show SweetAlert for error
+            Swal.fire({
+                title: "Error!",
+                text: errorMessage,
+                icon: "error",
+                confirmButtonText: "OK",
+            });
+        } finally {
+            // Reset loading state
+            setIsSubmitting(false);
+        }
     };
 
     return (

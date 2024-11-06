@@ -13,6 +13,7 @@ const Index = () => {
                 linkDetail={`${RoutePUMK.DetailAssessment}`}
                 columns={TableColumnAssessment}
                 apiEndpoint={`${EndPointRoutePumk.AssessmentList}`}
+                toCurrencyColumn={["jumlah_anggaran"]}
             />
         </MainPUMK>
     );

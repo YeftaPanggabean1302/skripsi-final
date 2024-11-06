@@ -24,7 +24,7 @@ interface DetailProps {
 
 const Detail = ({ details }: DetailProps) => {
     return (
-        <MainPUMK title="Memo Penyalur" secondTitle="Detail Memo Penyalur">
+        <MainPUMK title="Assessment" secondTitle="Detail Assessment">
             <div className="col-10">
                 <div className="col-6">
                     <label>Status Proposal : </label>
