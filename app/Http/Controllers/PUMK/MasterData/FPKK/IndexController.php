@@ -1,6 +1,9 @@
 <?php
 
 namespace App\Http\Controllers\PUMK\MasterData\FPKK;
+use App\Domain\PUMK\MasterData\Models\Assessment;
+use App\Domain\PUMK\MasterData\Traits\LogHistoryTraits;
+use App\Domain\PUMK\MasterData\Traits\NumbersFormat;
 use App\Domain\PUMK\MasterData\Models\FpkkModels;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -10,6 +13,9 @@ use Inertia\Inertia;
 
 class IndexController extends Controller
 {
+    use LogHistoryTraits;
+    use NumbersFormat;
+
     public function list(Request $request)
     {
         $query = FpkkModels::query()
@@ -65,7 +71,7 @@ class IndexController extends Controller
             "nomor_fpkk"                => $formData["nomor_fpkk"],
             "nama_kegiatan"             => $formData["nama_kegiatan"],
             "tanggal_fpkk"              => Carbon::parse($formData['tanggal_fpkk'])->format("Y-m-d"),
-            "estimasi_biaya"            => (int)$formData["estimasi_biaya"],
+            "estimasi_biaya"            => $this->parseToDecimal($formData["estimasi_biaya"]),
             "waktu_pelaksanaan"         => Carbon::parse($formData['waktu_pelaksanaan'])->format("Y-m-d"),
             "upload_file"               => json_encode($fileNames),
             "status"                    => $status,
@@ -82,7 +88,7 @@ class IndexController extends Controller
             $create = FpkkModels::create($save_data);
 
             // Save Log
-            // $saveLog = $this->saveLog('fpkk_pumk', $create->id, "create new record", 1);
+            $saveLog = $this->saveLog('fpkk_pumk', $create->id, "create new record", 1);
 
             DB::commit();
         } catch (\Throwable $th) {
@@ -123,7 +129,13 @@ class IndexController extends Controller
         endif;
 
         // Get Detail PUMK
-        $details = FpkkModels::where("id", $id)->first();
+        // $details = FpkkModels::where("id", $id)->first();
+        $details = FpkkModels::query()
+        ->select('fpkk_pumk.*', 'assessment_pumk.tahun_penyaluran', 'assessment_pumk.nama_file_assessment')
+        ->join('assessment_pumk', 'assessment_pumk.id', '=', 'fpkk_pumk.assessment_pumk_id')
+        ->where('fpkk_pumk.id', $id)
+        ->first();
+
 
         if (empty($details)) :
             return redirect()->route("pumk.fpkk.index");
@@ -132,5 +144,119 @@ class IndexController extends Controller
         return Inertia::render("PUMK/MasterData/FPKK/Detail", [
             "details" => $details
         ]);
+    }
+
+    public function edit($id)
+    {
+        if (empty($id)) return;
+
+        // Get Detail PUMK
+        // $details = FpkkModels::where("id", $id)->first();
+        $details = FpkkModels::query()
+        ->select('fpkk_pumk.*', 'assessment_pumk.tahun_penyaluran', 'assessment_pumk.nama_file_assessment')
+        ->join('assessment_pumk', 'assessment_pumk.id', '=', 'fpkk_pumk.assessment_pumk_id')
+        ->where('fpkk_pumk.id', $id)
+        ->first();
+
+        if (empty($details)) return;
+
+        return Inertia::render("PUMK/MasterData/FPKK/Edit", [
+            "details" => $details
+        ]);
+    }
+
+    public function update(Request $request)
+    {
+        $formData   = $request->input('form');
+        $fileData   = $request->file('form');
+        $status     = $request->input("status");
+        $id         = $request->input("id");
+        $fileNames = [];
+
+        if (empty($formData) && empty($fileData)) return;
+
+        if (!empty($fileData)):
+
+            foreach ($fileData["upload_file"] as $key => $value) :
+                $fileNames[] = $value->getClientOriginalName();
+                $path = $value->storeAs('uploads', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
+            endforeach;
+
+        endif;
+
+        $save_data = [
+            'assessment_pumk_id'        => $formData['nama_file_assessment'],
+            'nama_file_fpkk'            => $formData['nama_file_fpkk'],
+            "nomor_fpkk"                => $formData["nomor_fpkk"],
+            "nama_kegiatan"             => $formData["nama_kegiatan"],
+            // "jumlah_anggaran"           => $this->parseToDecimal($formData["jumlah_anggaran_pumk"]),
+            "tanggal_fpkk"              => Carbon::parse($formData['tanggal_fpkk'])->format("Y-m-d"),
+            "estimasi_biaya"            => $this->parseToDecimal($formData["estimasi_biaya"]),
+            "waktu_pelaksanaan"         => Carbon::parse($formData['waktu_pelaksanaan'])->format("Y-m-d"),
+            "upload_file"               => json_encode($fileNames),
+            "status"                    => $status,
+            "updated_by"                => 1,            
+            "updated_at"                => date("Y-m-d H:i:s")
+        ];
+
+        DB::beginTransaction();
+
+        try {
+            // update data
+            $update = FPKKModels::where('id', $id)->update($save_data);
+
+            $saveLog = $this->saveLog('fpkk_pumk', $id, "update record", 1);
+
+            DB::commit();
+        } catch (\Throwable $th) {
+
+            DB::rollBack();
+
+            dd($th);
+            //throw $th;
+        }
+
+        return redirect()->route("pumk.fpkk.index");
+    }
+
+    public function delete($id)
+    {
+        $checkExist = FPKKModels::where("id", $id)->first();
+
+        if (empty($checkExist)) return;
+
+        DB::beginTransaction();
+
+        try {
+            FPKKModels::where("id", $id)->delete();
+            DB::commit();
+
+            return true;
+        } catch (\Throwable $th) {
+            DB::rollBack();
+            return false;
+            //throw $th;
+        }
+    }
+
+    // public function detailAssessment(Request $request) {
+
+    //     $idAssessment = $request->input("id_assessment");
+        
+    //     // Get Details
+    //     $details = Assessment::where("id", $idAssessment)->first();
+    //     // dd( $details);
+
+    //     if(empty($details)) return [];
+
+    //     return $details;
+
+    // }
+    public function detailAssessment() {
+        $query = Assessment::all();
+
+        return [
+            'data' => $query
+        ];  
     }
 }

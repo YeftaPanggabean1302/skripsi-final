@@ -134,7 +134,12 @@ class IndexController extends Controller
         endif;
 
         // Get Detail PUMK
-        $details = SPMPUMModels::where("id", $id)->first();
+        // $details = SPMPUMModels::where("id", $id)->first();
+        $details = SPMPUMModels::query()
+        ->select('spm_pum_pumk.*', 'assessment_pumk.tahun_penyaluran','assessment_pumk.nama_lembaga', 'assessment_pumk.nama_file_assessment')
+        ->join('assessment_pumk', 'assessment_pumk.id', '=', 'spm_pum_pumk.assessment_pumk_id')
+        ->where('spm_pum_pumk.id', $id)
+        ->first();
 
         if (empty($details)) :
             return redirect()->route("pumk.spm_pum.index");

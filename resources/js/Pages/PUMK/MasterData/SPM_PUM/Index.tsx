@@ -10,7 +10,7 @@ const Index = () => {
         label: col.header,
     }));
     return (
-        <MainPUMK title="SPM_PUM" secondTitle="Dashboard">
+        <MainPUMK title="SPM/PUM" secondTitle="Dashboard">
             <TablePUMK
                 linkAdd={`${RoutePUMK.CreateSPM_PUM}`}
                 linkDetail={`${RoutePUMK.DetailSPM_PUM}`}

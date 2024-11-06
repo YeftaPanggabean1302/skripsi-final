@@ -3,6 +3,7 @@ import { DraftButton } from "@/Components/PUMK/Components/Buttons/DraftButtons";
 import { SubmitButton } from "@/Components/PUMK/Components/Buttons/SubmitButton";
 import { CardForm } from "@/Components/PUMK/Components/Cards/CardForm";
 import FileInputForms from "@/Components/PUMK/Components/Forms/FileInputForms";
+import InputDecimalNumber from "@/Components/PUMK/Components/Forms/InputDecimalNumber";
 import InputForm from "@/Components/PUMK/Components/Forms/InputForms";
 import SelectForm from "@/Components/PUMK/Components/Forms/SelectForms";
 import SelectBox from "@/Components/PUMK/Components/Inputs/SelectBox";
@@ -150,11 +151,12 @@ const Create = () => {
                 </div>
                 <div className="row justify-content-center">
                     <div className="col-4">
-                        <InputForm
-                            type="number"
+                        <InputDecimalNumber
+                            // type="number"
                             label="Jumlah Anggaran PUMK"
                             placeholder="Masukkan jumlah anggaran PUMK"
                             name="jumlah_anggaran_pumk"
+                            onChange={handleChange("jumlah_anggaran_pumk")}
                             value={formState.jumlah_anggaran_pumk}
                             required={true}
                         />
