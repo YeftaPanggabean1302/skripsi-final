@@ -27,7 +27,7 @@ const Detail = ({ details }: DetailProps) => {
         <MainPUMK title="Assessment" secondTitle="Detail Assessment">
             <div className="col-10">
                 <div className="col-6">
-                    <label>Status Proposal : </label>
+                    <label>Status Assessment : </label>
                     {details.status == "draft" ? (
                         <button
                             type="button"
@@ -47,7 +47,7 @@ const Detail = ({ details }: DetailProps) => {
                 <div className="col-6 d-flex justify-content-end">
                     <DownloadButton />
                     <EditButton
-                        label={"Memo Penyaluran"}
+                        label={" Assessment"}
                         addClass="ml-2"
                         url={`${RoutePUMK.EditAssessment}/${details.id}`}
                     />

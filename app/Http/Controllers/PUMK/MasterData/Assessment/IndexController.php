@@ -27,7 +27,12 @@ class IndexController extends Controller
 
         // Filter by search term if provided
         if ($request->has('search')) {
-            $query->where('nama_file_assessment', 'like', '%' . $request->input('search') . '%');
+            $query->where('nama_file_assessment', 'like', '%' . $request->input('search') . '%')
+                ->orWhere('tahun_penyaluran', 'like', '%' . $request->input('search') . '%')
+                ->orWhere('nama_lembaga', 'like', '%' . $request->input('search') . '%')
+                ->orWhere('alamat_lembaga', 'like', '%' . $request->input('search') . '%')
+                ->orWhere("status", 'like', '%' . $request->input('search') . '%')
+                ->orWhere("jumlah_anggaran", 'like', '%' . $request->input('search') . '%');
         }
 
         // Filter by year if provided
@@ -213,16 +218,16 @@ class IndexController extends Controller
         }
     }
 
-    public function detailAssessment(Request $request) {
+    public function detailAssessment(Request $request)
+    {
 
         $idAssessment = $request->input("id_assessment");
 
         // Get Details
         $details = Assessment::where("id", $idAssessment)->first();
 
-        if(empty($details)) return [];
+        if (empty($details)) return [];
 
         return $details;
-
     }
 }

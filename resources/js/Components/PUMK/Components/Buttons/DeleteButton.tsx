@@ -1,6 +1,8 @@
 import React from "react";
 import Swal from "sweetalert2";
 import Axios from "axios";
+import { Inertia } from "@inertiajs/inertia";
+import { EndpointRoute } from "@/Enums/Route";
 
 interface DeleteButtonProps {
     addClass?: string;
@@ -36,7 +38,21 @@ const DeleteButton = ({
                     }).then(() => {
                         window.location.href = redirectUrl; // Redirect to the specified URL
                     });
-                } catch (error) {
+                } catch (error: any) {
+                    if (error.response && error.response.status === 419) {
+                        // Handle the session expired case here (e.g., redirect to login)
+                        Swal.fire({
+                            title: "Warning!",
+                            text: "Session has been expired!",
+                            icon: "warning",
+                            showConfirmButton: false,
+                            allowEscapeKey: false,
+                            timer: 1500, // Show alert for 1,5 seconds
+                        }).then(() => {
+                            Inertia.post(EndpointRoute.Logout); // Logout
+                        });
+                    }
+
                     Swal.fire(
                         "Error!",
                         "There was a problem deleting your item.",

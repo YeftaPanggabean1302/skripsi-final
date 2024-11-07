@@ -1,3 +1,4 @@
+import { EndpointRoute } from "@/Enums/Route";
 import { Inertia } from "@inertiajs/inertia";
 import Axios from "axios";
 import React, { useState } from "react";
@@ -75,6 +76,20 @@ export const SubmitButton = ({
         } catch (error: any) {
             // Handle any error during the POST request
             let errorMessage = "Something went wrong. Please try again.";
+
+            if (error.response && error.response.status === 419) {
+                // Handle the session expired case here (e.g., redirect to login)
+                Swal.fire({
+                    title: "Warning!",
+                    text: "Session has been expired!",
+                    icon: "warning",
+                    showConfirmButton: false,
+                    allowEscapeKey: false,
+                    timer: 1500, // Show alert for 1,5 seconds
+                }).then(() => {
+                    Inertia.post(EndpointRoute.Logout); // Logout
+                });
+            }
 
             if (error.response && error.response.data) {
                 // If server returns a message, use it

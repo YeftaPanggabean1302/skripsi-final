@@ -8,6 +8,7 @@ interface TextAreaProps {
     onChange?: (value: string) => void;
     readOnly?: boolean;
     name: string;
+    required?: boolean;
 }
 
 const TextAreaForm = ({
@@ -18,6 +19,7 @@ const TextAreaForm = ({
     onChange,
     readOnly = false,
     name,
+    required,
 }: TextAreaProps) => {
     const handleChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
         if (onChange) {
@@ -39,6 +41,7 @@ const TextAreaForm = ({
                 readOnly={readOnly}
                 name={name}
                 id={name} // Added id for accessibility
+                required={required}
             />
         </div>
     );

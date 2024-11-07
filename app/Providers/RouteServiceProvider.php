@@ -38,7 +38,7 @@ class RouteServiceProvider extends ServiceProvider
 
             Route::prefix('pumk')
                 ->name("pumk.")
-                ->middleware(['web', 'auth'])
+                ->middleware(['web', 'auth', 'check.session.pumk'])
                 ->namespace($this->namespace)
                 ->group(base_path('routes/pumk.php'));
         });

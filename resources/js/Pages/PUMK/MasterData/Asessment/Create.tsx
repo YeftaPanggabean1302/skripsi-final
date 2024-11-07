@@ -73,10 +73,11 @@ const Create = () => {
                         <InputForm
                             type="text"
                             label="Nama File Assessment"
-                            placeholder="Masukan nama file memo penyaluran"
+                            placeholder="Masukan nama file assessment"
                             name="nama_file_assessment"
                             onChange={handleChange("nama_file_assessment")}
                             value={formState.nama_file_assessment}
+                            required={true}
                         />
                     </div>
                 </div>
@@ -89,6 +90,7 @@ const Create = () => {
                             name="tanggal_assessment"
                             onChange={handleChange("tanggal_assessment")}
                             value={formState.tanggal_assessment}
+                            required={true}
                         />
                     </div>
                     <div className="col-4">
@@ -105,10 +107,11 @@ const Create = () => {
                         <InputForm
                             type="text"
                             label="Nama Lembaga Penyalur"
-                            placeholder="Masukan tanggal assessment"
+                            placeholder="Masukan nama lembaga penyalur"
                             name="nama_lembaga"
                             onChange={handleChange("nama_lembaga")}
                             value={formState.nama_lembaga}
+                            required={true}
                         />
                     </div>
                 </div>
@@ -121,6 +124,7 @@ const Create = () => {
                             name="alamat_lembaga_penyalur"
                             onChange={handleChange("alamat_lembaga_penyalur")}
                             value={formState.alamat_lembaga_penyalur}
+                            required={true}
                         />
                     </div>
                 </div>
@@ -133,6 +137,7 @@ const Create = () => {
                             name="sektor_bantuan"
                             value={formState.sektor_bantuan}
                             readOnly={true}
+                            required={true}
                         />
                     </div>
                     <div className="col-4">
@@ -142,6 +147,7 @@ const Create = () => {
                             name="jumlah_anggaran_pumk"
                             onChange={handleChange("jumlah_anggaran_pumk")}
                             value={formState.jumlah_anggaran_pumk}
+                            required={true}
                         />
                     </div>
                 </div>
@@ -157,8 +163,10 @@ const Create = () => {
                     <div className="col-4">
                         <FileInputForms
                             label="Upload File Assessment"
-                            placeholder={"Please upload a PDF or image file"}
+                            placeholder={"Please upload a PDF file"}
                             onChange={handleFileChange}
+                            acceptTypes="pdf"
+                            required={true}
                         />
                     </div>
                 </div>

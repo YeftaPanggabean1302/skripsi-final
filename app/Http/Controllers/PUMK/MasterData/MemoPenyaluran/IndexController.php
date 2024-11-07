@@ -6,6 +6,7 @@ use App\Domain\PUMK\MasterData\Models\Assessment;
 use App\Domain\PUMK\MasterData\Models\MemoProposal;
 use App\Domain\PUMK\MasterData\Traits\LogHistoryTraits;
 use App\Http\Controllers\Controller;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -27,17 +28,48 @@ class IndexController extends Controller
 
         $listSelectedAssessmentId = MemoProposal::pluck('assessment_pumk_id')->toArray();
 
-        $availAssesment = Assessment::whereNotIn("assessment_pumk_id", $listSelectedAssessmentId)->get(['id', 'nama_file_assessment']);
+        $availAssesment = Assessment::whereNotIn("id", $listSelectedAssessmentId)->get(['id', 'nama_file_assessment']);
 
         return Inertia::render('PUMK/MasterData/MemoProposal/Create', [
             "detailAsessment" => $availAssesment
         ]);
     }
 
-    public function detail()
+    public function edit($id)
     {
+        // Details Memo Penyaluran
+        $details = MemoProposal::where("memo_penyaluran_pumk.id", $id)
+            ->select(['memo_penyaluran_pumk.*', 'assessment_pumk.id as assessment_id', 'assessment_pumk.nama_file_assessment', 'assessment_pumk.tahun_penyaluran'])
+            ->join("assessment_pumk", "assessment_pumk.id", "=", "memo_penyaluran_pumk.assessment_pumk_id")
+        ->first();
 
-        return Inertia::render('PUMK/MasterData/MemoProposal/Detail');
+        // List Avail Assessment
+        $listSelectedAssessmentId = MemoProposal::pluck('assessment_pumk_id')->toArray();
+        $availAssesment = Assessment::whereNotIn("id", $listSelectedAssessmentId)->get(['id', 'nama_file_assessment']);
+
+        // Push selected details
+        $availAssesment = $availAssesment->push(["id" => $details->assessment_id, "nama_file_assessment" => $details->nama_file_assessment]);
+
+        return Inertia::render('PUMK/MasterData/MemoProposal/Edit', [
+            "detailAsessment" => $availAssesment->toArray(),
+            "details"         => $details
+        ]);
+    }
+
+    public function detail($id)
+    {
+        // Get Details Memo Penyalur
+        $details = MemoProposal::where('memo_penyaluran_pumk.id', $id)
+            ->select(['memo_penyaluran_pumk.*', 'assessment_pumk.nama_file_assessment', 'assessment_pumk.tahun_penyaluran'])
+            ->join('assessment_pumk', "assessment_pumk.id", "=", "memo_penyaluran_pumk.assessment_pumk_id")
+            ->first();
+
+        $details->tanggal_memo      = Carbon::parse($details->tanggal_memo)->format("d-m-Y");
+        $details->upload_file       = implode(",", json_decode($details->upload_file));
+
+        return Inertia::render('PUMK/MasterData/MemoProposal/Detail', [
+            'details' => $details
+        ]);
     }
 
     public function list(Request $request)
@@ -65,7 +97,6 @@ class IndexController extends Controller
 
     public function store(Request $request)
     {
-
         $formData   = $request->input('form');
         $fileData   = $request->file('form');
         $status     = $request->input("status");

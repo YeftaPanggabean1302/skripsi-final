@@ -3,6 +3,7 @@ import { Link, usePage } from "@inertiajs/inertia-react";
 import SelectBox from "../Inputs/SelectBox";
 import Axios from "axios";
 import { toCurrency } from "@/Utils/utils";
+import { YearList } from "@/Enums/YearList";
 
 interface DataRow {
     [key: string]: any;
@@ -18,13 +19,6 @@ interface TableProps {
     showSearch?: boolean;
     toCurrencyColumn?: string[];
 }
-
-const yearList = [
-    { value: "2024", label: "2024" },
-    { value: "2025", label: "2025" },
-    { value: "2026", label: "2026" },
-    { value: "2027", label: "2027" },
-];
 
 const TablePUMK = ({
     linkAdd,
@@ -107,7 +101,7 @@ const TablePUMK = ({
                     {showYearFilter && (
                         <div className="mr-3" style={{ width: "8em" }}>
                             <SelectBox
-                                items={yearList}
+                                items={YearList}
                                 onChange={setYearFilter}
                                 defaultValue={yearFilter}
                             />
