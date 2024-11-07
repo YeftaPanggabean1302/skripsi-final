@@ -48,7 +48,37 @@ const Create = () => {
         upload_file: null,
     });
 
-    const handleChange = (key: keyof FormState) => (value: string | number) => {
+    // const handleChange = (key: keyof FormState) => (value: string | number) => {
+    //     setFormState((prevState) => ({
+    //         ...prevState,
+    //         [key]: value,
+    //     }));
+    // };
+
+    const handleChange = (key: keyof FormState) => async (value: string | number) => {
+        if (key == "file_assessment") {
+            try {
+                const response = await Axios.get(
+                    EndPointRoutePumk.AssessmentDetail,
+                    {
+                        params: {
+                            id_assessment: value,
+                        },
+                    },
+                );
+
+                setFormState((prevState) => ({
+                    ...prevState,
+                    tahun_penyaluran: response.data.tahun_penyaluran, // Update the upload_files in the state
+                    nama_lembaga_penyalur: response.data.nama_lembaga, // Update the upload_files in the state
+                }));
+            } catch (error) {
+                // console.error("Error fetching data", error);
+            } finally {
+                // setLoading(false);
+            }
+        }
+
         setFormState((prevState) => ({
             ...prevState,
             [key]: value,
@@ -118,22 +148,26 @@ const Create = () => {
                 </div>
                 <div className="row justify-content-center">
                     <div className="col-4">
-                        <SelectForm
+                        <InputForm
+                            type="text"
                             label="Tahun Penyaluran"
-                            items={tahunPenyaluran}
+                            placeholder="Tahun Penyaluran"
+                            name="tahun_penyaluran"
                             onChange={handleChange("tahun_penyaluran")}
-                            required={true}
+                            value={formState.tahun_penyaluran}
+                            readOnly={true}
                         />
                     </div>
                     <div className="col-4">
                         <InputForm
                             type="text"
                             label="Nama Lembaga Penyalur"
-                            placeholder="Masukkan nomor FPKK"
+                            placeholder="Masukkan nama lembaga penyalur"
                             name="nama_lembaga_penyalur"
                             onChange={handleChange("nama_lembaga_penyalur")}
                             value={formState.nama_lembaga_penyalur}
                             required={true}
+                            readOnly={true}
                         />
                     </div>
 
@@ -165,8 +199,8 @@ const Create = () => {
                 <div className="row justify-content-center">
                     <div className="col-8">
                         <FileInputForms
-                            label="Upload File Memo Penyaluran"
-                            placeholder={"Masukkan file memo penyaluran"}
+                            label="Upload File Verifikasi"
+                            placeholder={"Masukkan file verifikasi"}
                             onChange={handleFileChange}
                             required={true}
                         />

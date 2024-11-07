@@ -45,14 +45,14 @@ const Detail = ({ details }: DetailProps) => {
                 <div className="col-6 d-flex justify-content-end">
                     <DownloadButton />
                     <EditButton
-                        label={"Memo Penyaluran"}
+                        label={"BAST"}
                         addClass="ml-2"
-                        url={`${RoutePUMK.EditAssessment}/${details.id}`}
+                        url={`${RoutePUMK.EditBAST}/${details.id}`}
                     />
                     <DeleteButton
                         addClass="ml-2"
-                        apiUrl={`${EndPointRoutePumk.AssessmentDelete}/${details.id}`}
-                        redirectUrl={`${RoutePUMK.Asessment}`}
+                        apiUrl={`${EndPointRoutePumk.BASTDelete}/${details.id}`}
+                        redirectUrl={`${RoutePUMK.BAST}`}
                     />
                 </div>
                 <div className="col-12 mt-3">
