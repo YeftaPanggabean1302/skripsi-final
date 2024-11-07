@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Link, usePage } from "@inertiajs/inertia-react";
 import SelectBox from "../Inputs/SelectBox";
 import Axios from "axios";
+import { toCurrency } from "@/Utils/utils";
 
 interface DataRow {
     [key: string]: any;
@@ -12,6 +13,10 @@ interface TableProps {
     linkDetail: string;
     columns: { header: string; accessorKey: string }[];
     apiEndpoint: string;
+    showYearFilter?: boolean;
+    showButtonAdd?: boolean;
+    showSearch?: boolean;
+    toCurrencyColumn?: string[];
 }
 
 const yearList = [
@@ -26,6 +31,10 @@ const TablePUMK = ({
     columns,
     apiEndpoint,
     linkDetail,
+    showSearch = true,
+    showYearFilter = true,
+    showButtonAdd = true,
+    toCurrencyColumn = [],
 }: TableProps) => {
     const [data, setData] = useState<DataRow[]>([]);
     const [loading, setLoading] = useState(false);
@@ -44,7 +53,7 @@ const TablePUMK = ({
             const response = await Axios.get(apiEndpoint, {
                 params: {
                     search: searchTerm,
-                    year: yearFilter,
+                    year: showYearFilter ? yearFilter : undefined,
                     page,
                 },
             });
@@ -63,36 +72,47 @@ const TablePUMK = ({
             <div className="row">
                 <div className="col-3">
                     <div className="input-group">
-                        <input
-                            type="text"
-                            placeholder="Pencarian data ..."
-                            className="form-control"
-                            value={searchTerm}
-                            onChange={(e) => setSearchTerm(e.target.value)}
-                        />
-                        <div className="input-group-btn">
-                            <button
-                                className="btn btn-primary"
-                                onClick={() => setPage(1)}
-                            >
-                                <i className="fa fa-search"></i>
-                            </button>
-                        </div>
+                        {showSearch && (
+                            <>
+                                <input
+                                    type="text"
+                                    placeholder="Pencarian data ..."
+                                    className="form-control"
+                                    value={searchTerm}
+                                    onChange={(e) =>
+                                        setSearchTerm(e.target.value)
+                                    }
+                                />
+                                <div className="input-group-btn">
+                                    <button
+                                        className="btn btn-primary"
+                                        onClick={() => setPage(1)}
+                                    >
+                                        <i className="fa fa-search"></i>
+                                    </button>
+                                </div>
+                            </>
+                        )}
                     </div>
                 </div>
                 <div className="col-9 d-flex flex-row-reverse">
-                    <Link href={linkAdd}>
-                        <button type="button" className="btn btn-primary">
-                            <i className="fa fa-plus-circle"></i> Tambah Baru
-                        </button>
-                    </Link>
-                    <div className="mr-3" style={{ width: "8em" }}>
-                        <SelectBox
-                            items={yearList}
-                            onChange={setYearFilter}
-                            defaultValue={yearFilter}
-                        />
-                    </div>
+                    {showButtonAdd && (
+                        <Link href={linkAdd}>
+                            <button type="button" className="btn btn-primary">
+                                <i className="fa fa-plus-circle"></i> Tambah
+                                Baru
+                            </button>
+                        </Link>
+                    )}
+                    {showYearFilter && (
+                        <div className="mr-3" style={{ width: "8em" }}>
+                            <SelectBox
+                                items={yearList}
+                                onChange={setYearFilter}
+                                defaultValue={yearFilter}
+                            />
+                        </div>
+                    )}
                 </div>
             </div>
 
@@ -190,7 +210,18 @@ const TablePUMK = ({
                                                                             .accessorKey
                                                                     ].slice(1)}
                                                             </button>
+                                                        ) : toCurrencyColumn.includes(
+                                                              col.accessorKey,
+                                                          ) ? (
+                                                            // If the column key is in `toCurrency` and the value is a number, format it
+                                                            toCurrency(
+                                                                row[
+                                                                    col
+                                                                        .accessorKey
+                                                                ],
+                                                            )
                                                         ) : (
+                                                            // Default case for any other column values
                                                             row[col.accessorKey]
                                                         )}
                                                     </td>

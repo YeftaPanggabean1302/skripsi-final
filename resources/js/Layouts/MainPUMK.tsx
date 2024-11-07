@@ -74,6 +74,14 @@ const MainPUMK: React.FC<MainProps> = ({ children, title, secondTitle }) => {
                                     Dashboard{" "}
                                 </Link>
                             </li>
+
+                            <li>
+                                <Link href="/pumk/lembaga-penyalur">
+                                    {" "}
+                                    <i className="menu-icon ti-email"></i>
+                                    Lembaga Penyalur{" "}
+                                </Link>
+                            </li>
                             <h3 className="menu-title">Master Data</h3>
                             <li className="menu-item-has-children dropdown">
                                 <a
@@ -102,7 +110,7 @@ const MainPUMK: React.FC<MainProps> = ({ children, title, secondTitle }) => {
                                     </li>
                                     <li>
                                         <i className="fa fa-bars"></i>
-                                        <a href="#">PKS</a>
+                                        <Link href="/pumk/pks">PKS</Link>
                                     </li>
                                     <li>
                                         <i className="fa fa-share-square-o"></i>

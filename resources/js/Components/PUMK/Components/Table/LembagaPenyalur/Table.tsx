@@ -1,0 +1,262 @@
+import React, { useState, useEffect, useCallback } from "react";
+import { YearList } from "@/Enums/YearList";
+import InputDecimalNumber from "./InputFormDecimal";
+import SelectForm from "./SelectForm";
+import Select from "react-dropdown-select";
+import { EndPointRoutePumk } from "@/Enums/RoutePUMK";
+import Axios from "axios";
+
+const fetchProvinsi = async () => {
+    try {
+        const response = await Axios.post(EndPointRoutePumk.Location, {
+            type: "province",
+        });
+
+        const data = response.data || [];
+
+        return data;
+    } catch (error) {
+        console.error("Error fetching provinces:", error);
+        return [];
+    }
+};
+
+const fetchWilayahByProvinsi = async (provinsiList: string[]) => {
+    try {
+        // Send a batch request to fetch wilayah data for multiple provinces
+        const response = await Axios.post(EndPointRoutePumk.Location, {
+            type: "region",
+            provinceList: provinsiList, // Pass an array of province IDs
+        });
+
+        const data = response.data || [];
+        return data; // Return the response data (wilayah data for the given provinces)
+    } catch (error) {
+        console.error("Error fetching wilayah data:", error);
+        return []; // Return an empty array in case of an error
+    }
+};
+
+const Table = ({ onDataChange }: { onDataChange: (data: any[]) => void }) => {
+    const [rows, setRows] = useState([
+        {
+            tahunPenyaluran: "",
+            jumlahAnggaran: "",
+            provinsiPenyaluran: [],
+            wilayahPenyaluran: [],
+        },
+    ]);
+
+    const [provinsiOptions, setProvinsiOptions] = useState<any[]>([]);
+    const [wilayahOptions, setWilayahOptions] = useState<any[]>([]);
+    const [error, setError] = useState<string | null>(null);
+
+    // Fetch Provinsi options when component mounts
+    useEffect(() => {
+        const loadProvinsi = async () => {
+            const data = await fetchProvinsi();
+            setProvinsiOptions(data);
+        };
+
+        loadProvinsi();
+    }, []);
+
+    // Handle change for each input field
+    const handleChange = useCallback(
+        (index: number, field: string) => (value: string | number | any) => {
+            const updatedRows = [...rows];
+            updatedRows[index][field] = value;
+            setRows(updatedRows);
+        },
+        [rows],
+    );
+
+    // Add a new row when "Tambah Data Penyaluran" is clicked
+    const handleAddRow = () => {
+        setRows([
+            ...rows,
+            {
+                tahunPenyaluran: "",
+                jumlahAnggaran: "",
+                provinsiPenyaluran: [],
+                wilayahPenyaluran: [],
+            },
+        ]);
+    };
+
+    // Remove a row at a specific index
+    const handleRemoveRow = (index: number) => {
+        const updatedRows = rows.filter((_, i) => i !== index);
+        setRows(updatedRows);
+    };
+
+    // Clear the values of the first row
+    const handleClearFirstRow = () => {
+        const updatedRows = [...rows];
+        updatedRows[0] = {
+            tahunPenyaluran: "",
+            jumlahAnggaran: "",
+            provinsiPenyaluran: [],
+            wilayahPenyaluran: [],
+        };
+        setRows(updatedRows);
+    };
+
+    // Fetch wilayah options based on provinsi selection
+    // Handle the province selection change for multiple selections
+    const handleProvinsiChange = useCallback(
+        async (index: number, selectedProvinces: any[]) => {
+            const updatedRows = [...rows];
+            updatedRows[index].provinsiPenyaluran = selectedProvinces;
+
+            // Reset wilayah options for this row
+            updatedRows[index].wilayahPenyaluran = [];
+
+            // Extract the province IDs for all selected provinces
+            const provinsiIds = selectedProvinces.map(
+                (provinsi: any) => provinsi.province,
+            );
+
+            try {
+                // Fetch all wilayah for the selected provinces in one request
+                const wilayahData = await fetchWilayahByProvinsi(provinsiIds);
+
+                // Update the row with the fetched wilayah options
+                // updatedRows[index].wilayahPenyaluran = wilayahData;
+                setWilayahOptions(wilayahData);
+                setRows(updatedRows);
+            } catch (error) {
+                console.error("Error fetching wilayah data:", error);
+                setError("Failed to load wilayah data");
+            }
+        },
+        [rows],
+    );
+
+    // Call onDataChange when rows data changes
+    useEffect(() => {
+        onDataChange(rows); // Pass the updated rows to the parent
+    }, [rows, onDataChange]);
+
+    return (
+        <>
+            <div className="row mb-3">
+                <div className="col-3">
+                    <button
+                        type="button"
+                        className="btn btn-primary"
+                        onClick={handleAddRow}
+                    >
+                        Tambah Data Penyaluran
+                    </button>
+                </div>
+            </div>
+            <div className="row">
+                <div className="col-12">
+                    <div className="card">
+                        <table
+                            className="table table-bordered mb-0"
+                            style={{ tableLayout: "auto" }}
+                        >
+                            <thead className="text-center">
+                                <tr>
+                                    <th>Tahun Penyaluran</th>
+                                    <th>Jumlah Anggaran</th>
+                                    <th>Provinsi Penyaluran</th>
+                                    <th>Wilayah Penyaluran</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {rows.map((row, index) => (
+                                    <tr key={index}>
+                                        <td>
+                                            <SelectForm
+                                                items={YearList}
+                                                onChange={handleChange(
+                                                    index,
+                                                    "tahunPenyaluran",
+                                                )}
+                                                required={true}
+                                            />
+                                        </td>
+                                        <td>
+                                            <InputDecimalNumber
+                                                name="jumlah_anggaran_pumk"
+                                                value={row.jumlahAnggaran}
+                                                onChange={handleChange(
+                                                    index,
+                                                    "jumlahAnggaran",
+                                                )}
+                                                placeholder="Masukan anggaran..."
+                                            />
+                                        </td>
+                                        <td>
+                                            <Select
+                                                multi
+                                                options={provinsiOptions}
+                                                values={row.provinsiPenyaluran}
+                                                onChange={(value) =>
+                                                    handleProvinsiChange(
+                                                        index,
+                                                        value,
+                                                    )
+                                                }
+                                                valueField="province"
+                                                labelField="province"
+                                                placeholder="Pilih provinsi penyaluran..."
+                                            />
+                                        </td>
+                                        <td>
+                                            <Select
+                                                multi
+                                                options={wilayahOptions}
+                                                values={row.wilayahPenyaluran}
+                                                onChange={handleChange(
+                                                    index,
+                                                    "wilayahPenyaluran",
+                                                )}
+                                                valueField="city"
+                                                labelField="city"
+                                                placeholder="Pilih wilayah penyaluran..."
+                                                disabled={
+                                                    row.provinsiPenyaluran
+                                                        .length === 0
+                                                }
+                                            />
+                                        </td>
+                                        <td className="text-center">
+                                            {index === 0 ? (
+                                                <button
+                                                    type="button"
+                                                    className="btn btn-warning"
+                                                    onClick={
+                                                        handleClearFirstRow
+                                                    }
+                                                >
+                                                    <i className="fa fa-trash-o"></i>
+                                                </button>
+                                            ) : (
+                                                <button
+                                                    type="button"
+                                                    className="btn btn-danger"
+                                                    onClick={() =>
+                                                        handleRemoveRow(index)
+                                                    }
+                                                >
+                                                    <i className="fa fa-trash-o"></i>
+                                                </button>
+                                            )}
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </>
+    );
+};
+
+export default Table;
