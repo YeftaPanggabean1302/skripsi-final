@@ -119,7 +119,37 @@ const Edit = ({ details }: EditForm) => {
         }));
     }, [details]);
 
-    const handleChange = (key: keyof FormState) => (value: string | number) => {
+    // const handleChange = (key: keyof FormState) => (value: string | number) => {
+    //     setFormState((prevState) => ({
+    //         ...prevState,
+    //         [key]: value,
+    //     }));
+    // };
+
+    const handleChange = (key: keyof FormState) => async (value: string | number) => {
+        if (key == "nama_file_assessment") {
+            try {
+                const response = await Axios.get(
+                    EndPointRoutePumk.AssessmentDetail,
+                    {
+                        params: {
+                            id_assessment: value,
+                        },
+                    },
+                );
+
+                setFormState((prevState) => ({
+                    ...prevState,
+                    tahun_penyaluran: response.data.tahun_penyaluran, // Update the upload_files in the state
+                    nama_lembaga: response.data.nama_lembaga, // Update the upload_files in the state
+                }));
+            } catch (error) {
+                // console.error("Error fetching data", error);
+            } finally {
+                // setLoading(false);
+            }
+        }
+
         setFormState((prevState) => ({
             ...prevState,
             [key]: value,
@@ -134,8 +164,8 @@ const Edit = ({ details }: EditForm) => {
     };
 
     return (
-        <MainPUMK title="Edit FPKK" secondTitle="Edit Baru FPKK">
-            <CardForm formTitle="Edit FPKK">
+        <MainPUMK title="Edit Verifikasi" secondTitle="Edit Baru Verifikasi">
+            <CardForm formTitle="Edit Verifikasi">
                 <div className="row justify-content-center">
                     <div className="col-8">
                         <SelectForm
@@ -163,9 +193,7 @@ const Edit = ({ details }: EditForm) => {
                         <InputForm
                             type="text"
                             label="Tahun Penyaluran"
-                            // items={tahunPenyaluranList}
                             name="nama_lembaga"
-                            // onChange={handleChange("tahun_penyaluran")}
                             value={formState.tahun_penyaluran}
                             required={true}
                             readOnly={true}
@@ -238,7 +266,6 @@ const Edit = ({ details }: EditForm) => {
                                 }}
                                 url={EndPointRoutePumk.VerifikasiEdit}
                                 addClass="ml-2"
-                                // requiredFields={["tahun_penyaluran"]}
                             />
                         </div>
                     </div>

@@ -50,7 +50,7 @@ class IndexController extends Controller
 
         // dd($request->input('form'), $request->file('form'));
         $formData   = $request->input('form');
-        $fileData   = $request->file('form');
+        $fileData = $request->file('form.upload_file') ?? [];
         $status     = $request->input("status");
         $fileNames = [];
 

@@ -53,7 +53,7 @@ const Detail = ({ details }: DetailProps) => {
                     <DeleteButton
                         addClass="ml-2"
                         apiUrl={`${EndPointRoutePumk.VerifikasiDelete}/${details.id}`}
-                        redirectUrl={`${RoutePUMK.Asessment}`}
+                        redirectUrl={`${RoutePUMK.Verifikasi}`}
                     />
                 </div>
                 <div className="col-12 mt-3">

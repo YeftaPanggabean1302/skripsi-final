@@ -20,6 +20,7 @@ export const RoutePUMK = {
     CreatePks : "/pumk/pks/create",
     DetailPks : "/pumk/pks/detail",
     EditPks : "/pumk/pks/edit",
+    
     Verifikasi : "/pumk/verifikasi",
     CreateVerifikasi : "/pumk/verifikasi/create",
     DetailVerifikasi : "/pumk/verifikasi/detail",
@@ -30,12 +31,12 @@ export const RoutePUMK = {
     DetailFPKK : "/pumk/fpkk/detail",
     EditFPKK : "/pumk/fpkk/edit",
 
-    SPM_PUM : "/pumk/spm_pum",
+    SPM_PUM : "/pumk/spm-pum",
     CreateSPM_PUM : "/pumk/spm-pum/create",
     DetailSPM_PUM : "/pumk/spm-pum/detail",
     EditSPM_PUM : "/pumk/spm-pum/edit",
 
-    BAST : "/pumk/spm_pum",
+    BAST : "/pumk/bast",
     CreateBAST : "/pumk/bast/create",
     DetailBAST : "/pumk/bast/detail",
     EditBAST : "/pumk/bast/edit"
