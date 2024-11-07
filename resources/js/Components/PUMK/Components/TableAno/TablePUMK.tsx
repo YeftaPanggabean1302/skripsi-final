@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Link } from "@inertiajs/inertia-react";
 import SelectBox from "../Inputs/SelectBox";
 import Axios from "axios";
+import { toCurrency } from "@/Utils/utils";
 
 interface DataRow {
     [key: string]: any;
@@ -12,19 +13,18 @@ interface TableProps {
     columns: { key: string; label: string }[];
     apiEndpoint: string;
     linkDetail:string
-    
+    toCurrencyColumn?: string[];
     // data: DataRow[];
 }
 
 const yearList = [
-    { value: "2020", label: "2020" },
-    { value: "2021", label: "2021" },
-    { value: "2022", label: "2022" },
-    { value: "2023", label: "2023" },
     { value: "2024", label: "2024" },
+    { value: "2025", label: "2025" },
+    { value: "2026", label: "2026" },
+    { value: "2027", label: "2027" },
 ];
 
-const TablePUMK = ({ linkAdd, columns, apiEndpoint, linkDetail }: TableProps) => {
+const TablePUMK = ({ linkAdd, columns, apiEndpoint, linkDetail, toCurrencyColumn }: TableProps) => {
     const [data, setData] = useState<DataRow[]>([]);
     const [loading, setLoading] = useState(false);
     const [searchTerm, setSearchTerm] = useState("");
@@ -135,34 +135,69 @@ const TablePUMK = ({ linkAdd, columns, apiEndpoint, linkDetail }: TableProps) =>
                                     ) : data.length > 0 ? (
                                         data.map((row, index) => (
                                             <tr key={index}>
-                                                {columns.map((col) => (
-                                                    <td
-                                                        key={col.key}
-                                                        className={
-                                                            col.key ==
-                                                            "id"
-                                                                ? "text-center"
-                                                                : ""
-                                                        }
-                                                    >
-                                                        {col.key ==
-                                                        "id" ? (
-                                                            <Link
-                                                                href=
-                                                                {`${linkDetail}/${
-                                                                    row[
-                                                                        col.key
-                                                                    ]
-                                                                }`}
-                                                            >
-                                                                <i className="fa fa-arrow-right"></i>
-                                                            </Link>
-                                                        ) : (
-                                                            row[col.key]
-                                                        )}
-                                                    </td>
-                                                ))}
-                                            </tr>
+                                            {columns.map((col) => (
+                                                <td
+                                                    key={col.key}
+                                                    className={
+                                                        col.key ===
+                                                        "id"
+                                                            ? "text-center"
+                                                            : ""
+                                                    }
+                                                >
+                                                    {col.key ===
+                                                    "id" ? (
+                                                        <Link
+                                                            href={`${linkDetail}/${
+                                                                row[
+                                                                    col
+                                                                        .key
+                                                                ]
+                                                            }`}
+                                                        >
+                                                            <i className="fa fa-arrow-right"></i>
+                                                        </Link>
+                                                    ) : col.key ===
+                                                      "status" ? (
+                                                        <button
+                                                            className={
+                                                                row[
+                                                                    col
+                                                                        .key
+                                                                ] ===
+                                                                "selesai"
+                                                                    ? "btn btn-success"
+                                                                    : "btn btn-secondary"
+                                                            }
+                                                        >
+                                                            {row[
+                                                                col
+                                                                    .key
+                                                            ]
+                                                                .charAt(0)
+                                                                .toUpperCase() +
+                                                                row[
+                                                                    col
+                                                                        .key
+                                                                ].slice(1)}
+                                                        </button>
+                                                    ) : toCurrencyColumn?.includes(
+                                                          col.key,
+                                                      ) ? (
+                                                        // If the column key is in `toCurrency` and the value is a number, format it
+                                                        toCurrency(
+                                                            row[
+                                                                col
+                                                                    .key
+                                                            ],
+                                                        )
+                                                    ) : (
+                                                        // Default case for any other column values
+                                                        row[col.key]
+                                                    )}
+                                                </td>
+                                            ))}
+                                        </tr>
                                         ))
                                     ) : (
                                         <tr>
@@ -175,124 +210,124 @@ const TablePUMK = ({ linkAdd, columns, apiEndpoint, linkDetail }: TableProps) =>
                             </table>
                             {/* Pagination */}
                             <div className="d-flex justify-content-between">
-    <span>{`Showing page ${page} of ${totalPages}`}</span>
-    <nav>
-        <ul className="pagination">
-            <li
-                className={`page-item ${
-                    page === 1 ? "disabled" : ""
-                }`}
-            >
-                <button
-                    className="page-link"
-                    onClick={() =>
-                        setPage((prev) =>
-                            Math.max(prev - 1, 1),
-                        )
-                    }
-                >
-                    Previous
-                </button>
-            </li>
-            {(() => {
-                const paginationItems = [];
-                let startPage = Math.max(
-                    1,
-                    page - 2,
-                );
-                const endPage = Math.min(
-                    totalPages,
-                    startPage + 4,
-                );
+                                <span>{`Showing page ${page} of ${totalPages}`}</span>
+                                <nav>
+                                    <ul className="pagination">
+                                        <li
+                                            className={`page-item ${
+                                                page === 1 ? "disabled" : ""
+                                            }`}
+                                        >
+                                            <button
+                                                className="page-link"
+                                                onClick={() =>
+                                                    setPage((prev) =>
+                                                        Math.max(prev - 1, 1),
+                                                    )
+                                                }
+                                            >
+                                                Previous
+                                            </button>
+                                        </li>
+                                        {(() => {
+                                            const paginationItems = [];
+                                            let startPage = Math.max(
+                                                1,
+                                                page - 2,
+                                            );
+                                            const endPage = Math.min(
+                                                totalPages,
+                                                startPage + 4,
+                                            );
 
-                // Adjust start page if we're near the end
-                if (endPage - startPage < 4) {
-                    startPage = Math.max(
-                        1,
-                        endPage - 4,
-                    );
-                }
+                                            // Adjust start page if we're near the end
+                                            if (endPage - startPage < 4) {
+                                                startPage = Math.max(
+                                                    1,
+                                                    endPage - 4,
+                                                );
+                                            }
 
-                // Generate page numbers
-                for (
-                    let i = startPage;
-                    i <= endPage;
-                    i++
-                ) {
-                    paginationItems.push(
-                        <li
-                            key={i}
-                            className={`page-item ${
-                                page === i
-                                    ? "active"
-                                    : ""
-                            }`}
-                        >
-                            <button
-                                className="page-link"
-                                onClick={() =>
-                                    setPage(i)
-                                }
-                            >
-                                {i}
-                            </button>
-                        </li>,
-                    );
-                }
+                                            // Generate page numbers
+                                            for (
+                                                let i = startPage;
+                                                i <= endPage;
+                                                i++
+                                            ) {
+                                                paginationItems.push(
+                                                    <li
+                                                        key={i}
+                                                        className={`page-item ${
+                                                            page === i
+                                                                ? "active"
+                                                                : ""
+                                                        }`}
+                                                    >
+                                                        <button
+                                                            className="page-link"
+                                                            onClick={() =>
+                                                                setPage(i)
+                                                            }
+                                                        >
+                                                            {i}
+                                                        </button>
+                                                    </li>,
+                                                );
+                                            }
 
-                // Add ellipsis and the last page if needed
-                if (endPage < totalPages) {
-                    paginationItems.push(
-                        <li
-                            className="page-item disabled"
-                            key="ellipsis"
-                        >
-                            <span className="page-link">
-                                ...
-                            </span>
-                        </li>,
-                    );
-                    paginationItems.push(
-                        <li className="page-item">
-                            <button
-                                className="page-link"
-                                onClick={() =>
-                                    setPage(
-                                        totalPages,
-                                    )
-                                }
-                            >
-                                {totalPages}
-                            </button>
-                        </li>,
-                    );
-                }
+                                            // Add ellipsis and the last page if needed
+                                            if (endPage < totalPages) {
+                                                paginationItems.push(
+                                                    <li
+                                                        className="page-item disabled"
+                                                        key="ellipsis"
+                                                    >
+                                                        <span className="page-link">
+                                                            ...
+                                                        </span>
+                                                    </li>,
+                                                );
+                                                paginationItems.push(
+                                                    <li className="page-item">
+                                                        <button
+                                                            className="page-link"
+                                                            onClick={() =>
+                                                                setPage(
+                                                                    totalPages,
+                                                                )
+                                                            }
+                                                        >
+                                                            {totalPages}
+                                                        </button>
+                                                    </li>,
+                                                );
+                                            }
 
-                return paginationItems;
-            })()}
-            <li
-                className={`page-item ${
-                    page === totalPages
-                        ? "disabled"
-                        : ""
-                }`}
-            >
-                <button
-                    className="page-link"
-                    onClick={() =>
-                        setPage((prev) =>
-                            Math.min(
-                                prev + 1,
-                                totalPages,
-                            ),
-                        )
-                    }
-                >
-                    Next
-                </button>
-            </li>
-        </ul>
-    </nav>
+                                            return paginationItems;
+                                        })()}
+                                        <li
+                                            className={`page-item ${
+                                                page === totalPages
+                                                    ? "disabled"
+                                                    : ""
+                                            }`}
+                                        >
+                                            <button
+                                                className="page-link"
+                                                onClick={() =>
+                                                    setPage((prev) =>
+                                                        Math.min(
+                                                            prev + 1,
+                                                            totalPages,
+                                                        ),
+                                                    )
+                                                }
+                                            >
+                                                Next
+                                            </button>
+                                        </li>
+                                    </ul>
+                                </nav>
                             </div>
                         </div>
                     </div>
