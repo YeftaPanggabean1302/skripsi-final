@@ -25,20 +25,20 @@ const Detail = ({ details }: DetailProps) => {
         <MainPUMK title="BAST" secondTitle="Detail BAST">
             <div className="col-10">
                 <div className="col-6">
-                    <label>Status Proposal : </label>
+                    <label>Status BAST : </label>
                     {details.status == "draft" ? (
                         <button
                             type="button"
                             className="btn btn-secondary btn-sm ml-2"
                         >
-                            Draft Proposal
+                            Draft BAST
                         </button>
                     ) : (
                         <button
                             type="button"
                             className="btn btn-success btn-sm ml-2"
                         >
-                            Proposal Selesai
+                            BAST Selesai
                         </button>
                     )}
                 </div>
@@ -127,6 +127,13 @@ const Detail = ({ details }: DetailProps) => {
                         </div>
                     </CardNoHeader>
                 </div>
+            </div>
+            <div className="col-2 px-0">
+                <WorkLogHistory 
+                    header={"BAST"}
+                    message={"log history"}
+                    apiEndpoint={`${EndPointRoutePumk.BASTGetHistory}`}
+                />
             </div>
         </MainPUMK>
     );

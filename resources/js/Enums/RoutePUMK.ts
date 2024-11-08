@@ -71,6 +71,7 @@ export const EndPointRoutePumk = {
     VerifikasiEdit : "/pumk/verifikasi/edit",
     VerifikasiDelete : "/pumk/verifikasi/delete",
     VerifikasiDetailAssessment : "/pumk/fpkk/detailAssessment",
+    VerifikasiGetHistory : "/pumk/verifikasi/historyLogs",
 
     FPKKList : "/pumk/fpkk/list",
     FPKKGetAssessment : "/pumk/fpkk/getAssessment",
@@ -78,6 +79,7 @@ export const EndPointRoutePumk = {
     FPKKEdit : "/pumk/fpkk/edit",
     FPKKDelete : "/pumk/fpkk/delete",
     FPKKDetailAssessment : "/pumk/fpkk/detailAssessment",
+    FPKKGetHistory : "/pumk/fpkk/historyLogs",
 
     SPM_PUMList : "/pumk/spm-pum/list",
     SPM_PUMCreate : "/pumk/spm-pum/create",
@@ -85,13 +87,14 @@ export const EndPointRoutePumk = {
     SPM_PUMEdit : "/pumk/spm-pum/edit",
     SPM_PUMDelete : "/pumk/spm-pum/delete",
     SPM_PUMDetailAssessment : "/pumk/fpkk/detailAssessment",
+    SPM_PUMGetHistory : "/pumk/spm-pum/historyLogs",
 
     BASTList : "/pumk/bast/list",
     BASTCreate : "/pumk/bast/create",
     BASTGetAssessment : "/pumk/bast/getAssessment",
-
     Location : "/pumk/locations",
     BASTEdit : "/pumk/bast/edit",
     BASTDelete : "/pumk/bast/delete",
-    BASTDetailAssessment : "/pumk/fpkk/detailAssessment",
+    BASTDetailAssessment : "/pumk/bast/detailAssessment",
+    BASTGetHistory : "/pumk/bast/historyLogs",
 };

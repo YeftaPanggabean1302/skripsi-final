@@ -2,6 +2,7 @@ import DeleteButton from "@/Components/PUMK/Components/Buttons/DeleteButton";
 import DownloadButton from "@/Components/PUMK/Components/Buttons/DownloadButton";
 import EditButton from "@/Components/PUMK/Components/Buttons/EditButton";
 import CardNoHeader from "@/Components/PUMK/Components/Cards/CardNoHeader";
+import LogCollapse from "@/Components/PUMK/Components/LogHistoryAno/LogCollapse";
 import WorkLogHistory from "@/Components/PUMK/Components/LogHistoryAno/WorkLogHistory";
 import { EndPointRoutePumk, RoutePUMK } from "@/Enums/RoutePUMK";
 import MainPUMK from "@/Layouts/MainPUMK";
@@ -25,24 +26,25 @@ interface DetailProps {
 }
 
 const Detail = ({ details }: DetailProps) => {
+
     return (
         <MainPUMK title="FPKK" secondTitle="Detail FPKK">
             <div className="col-10">
                 <div className="col-6">
-                    <label>Status Proposal : </label>
+                    <label>Status FPKK : </label>
                     {details.status == "draft" ? (
                         <button
                             type="button"
                             className="btn btn-secondary btn-sm ml-2"
                         >
-                            Draft Proposal
+                            Draft FPKK
                         </button>
                     ) : (
                         <button
                             type="button"
                             className="btn btn-success btn-sm ml-2"
                         >
-                            Proposal Selesai
+                            FPKK Selesai
                         </button>
                     )}
                 </div>
@@ -164,6 +166,13 @@ const Detail = ({ details }: DetailProps) => {
                         </div>
                     </CardNoHeader>
                 </div>
+            </div>
+            <div className="col-2 px-0">
+                <WorkLogHistory 
+                    header={"FPKK"}
+                    message={"log history"}
+                    apiEndpoint={`${EndPointRoutePumk.FPKKGetHistory}`}
+                />
             </div>
         </MainPUMK>
     );

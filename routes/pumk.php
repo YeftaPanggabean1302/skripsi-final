@@ -56,6 +56,7 @@ Route::middleware(['auth'])->group(function () {
         Route::post("/create", [VerifikasiController::class, 'store']);
         Route::post("/edit", [VerifikasiController::class, 'update']);
         Route::post("/delete/{id}", [VerifikasiController::class, 'delete']);
+        Route::get('/historyLogs', [VerifikasiController::class, 'getHistoryLogs']);
     });
 
     Route::prefix("fpkk")->group(function () {
@@ -70,6 +71,7 @@ Route::middleware(['auth'])->group(function () {
         Route::post("/edit", [FPKKController::class, 'update']);
         Route::post("/delete/{id}", [FPKKController::class, 'delete']);
         Route::get("/detailAssessment", [FPKKController::class, 'detailAssessment']);
+        Route::get('/historyLogs', [FPKKController::class, 'getHistoryLogs']);
     });
 
     Route::prefix("spm-pum")->group(function () {
@@ -83,6 +85,7 @@ Route::middleware(['auth'])->group(function () {
         Route::post("/create", [SPM_PUMController::class, 'store']);
         Route::post("/edit", [SPM_PUMController::class, 'update']);
         Route::post("/delete/{id}", [SPM_PUMController::class, 'delete']);
+        Route::get('/historyLogs', [SPM_PUMController::class, 'getHistoryLogs']);
     });
 
     Route::prefix("bast")->group(function () {
@@ -96,6 +99,7 @@ Route::middleware(['auth'])->group(function () {
         Route::post("/create", [BASTController::class, 'store']);
         Route::post("/edit", [BASTController::class, 'update']);
         Route::post("/delete/{id}", [BASTController::class, 'delete']);
+        Route::get('/historyLogs', [BASTController::class, 'getHistoryLogs']);
     });
 
     Route::prefix('pks')->group(function () {

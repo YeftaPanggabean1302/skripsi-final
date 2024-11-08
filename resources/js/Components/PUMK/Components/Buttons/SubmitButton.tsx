@@ -71,7 +71,7 @@ export const SubmitButton = ({
                 allowEscapeKey: false,
                 timer: 1000, // Show alert for 3 seconds
             }).then(() => {
-                window.location.href = redirectUrl; // Redirect to the specified URL
+                // window.location.href = redirectUrl; // Redirect to the specified URL
             });
         } catch (error: any) {
             // Handle any error during the POST request
