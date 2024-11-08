@@ -45,7 +45,7 @@ const TablePUMK = ({ linkAdd, columns, apiEndpoint, linkDetail, toCurrencyColumn
                 params: {
                     search: searchTerm,
                     year: yearFilter,
-                    per_page:perpage
+                    // per_page:perpage
                 },
             });
             console.log(response);
