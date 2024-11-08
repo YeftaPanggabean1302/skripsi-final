@@ -5,6 +5,7 @@ use App\Domain\PUMK\MasterData\Models\SpmPumModels;
 use App\Domain\PUMK\MasterData\Models\Assessment;
 use App\Domain\PUMK\MasterData\Traits\LogHistoryTraits;
 use App\Domain\PUMK\MasterData\Traits\NumbersFormat;
+use App\Domain\PUMK\MasterData\Models\HistoryLogModels;
 use App\Http\Controllers\Controller;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -107,7 +108,7 @@ class IndexController extends Controller
             $create = SpmPumModels::create($save_data);
 
             // Save Log
-            // $saveLog = $this->saveLog('fpkk_pumk', $create->id, "create new record", 1);
+            $saveLog = $this->saveLog('spm_pum_pumk', $create->id, "create new record", 1);
 
             DB::commit();
         } catch (\Throwable $th) {
@@ -277,6 +278,15 @@ class IndexController extends Controller
     public function detailAssessment() {
         $query = Assessment::all();
 
+        return [
+            'data' => $query
+        ];  
+    }
+
+    public function getHistoryLogs()
+    {
+        $query = HistoryLogModels::where('modules', 'spm_pum_pumk')->get();
+        
         return [
             'data' => $query
         ];  

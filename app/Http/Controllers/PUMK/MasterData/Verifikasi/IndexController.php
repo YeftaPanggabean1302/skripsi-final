@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\PUMK\MasterData\Verifikasi;
 use App\Domain\PUMK\MasterData\Models\Assessment;
+use App\Domain\PUMK\MasterData\Models\HistoryLogModels;
 use App\Domain\PUMK\MasterData\Traits\LogHistoryTraits;
 use App\Domain\PUMK\MasterData\Traits\NumbersFormat;
 use App\Domain\PUMK\MasterData\Models\VerifikasiModels;
@@ -84,7 +85,7 @@ class IndexController extends Controller
             $create = VerifikasiModels::create($save_data);
 
             // Save Log
-            // $saveLog = $this->saveLog('verifikasi_pumk', $create->id, "create new record", 1);
+            $saveLog = $this->saveLog('verifikasi_pumk', $create->id, "create new record", 1);
 
             DB::commit();
         } catch (\Throwable $th) {
@@ -232,6 +233,15 @@ class IndexController extends Controller
     public function detailAssessment() {
         $query = Assessment::all();
 
+        return [
+            'data' => $query
+        ];  
+    }
+
+    public function getHistoryLogs()
+    {
+        $query = HistoryLogModels::where('modules', 'verifikasi_pumk')->get();
+        
         return [
             'data' => $query
         ];  

@@ -1,22 +1,26 @@
 import React, { useEffect, useState } from 'react';
 import axios from 'axios';
 import '../LogHistoryAno/style.css';
+import ChevronRightIcon from '../../Icons/chevron-right';
+import ChevronDownIcon from '../../Icons/chevron-down';
 
 interface LogEntry {
-    user: string;
-    date: string;
+    header: string;
     message: string;
-    type: 'workflow' | 'history' | 'reminder';
+    apiEndpoint:string;
+    // type: 'workflow' | 'history' | 'reminder';
 }
 
-const WorkLogHistory: React.FC = () => {
-    const [logs, setLogs] = useState<LogEntry[]>([]);
+const WorkLogHistory = ({header, message, apiEndpoint}:LogEntry) => {
+    const [logs, setLogs] = useState<any[]>([]);
+    const [isCollapsed, setIsCollapsed] = useState(true);
 
     useEffect(() => {
         const fetchLogs = async () => {
             try {
-                const response = await axios.get('/api/logs');
-                setLogs(response.data);
+                const response = await axios.get(apiEndpoint);
+                setLogs(response.data.data); 
+                console.log(response.data);
             } catch (error) {
                 console.error('Error fetching logs:', error);
             }
@@ -25,37 +29,64 @@ const WorkLogHistory: React.FC = () => {
         fetchLogs();
     }, []);
 
+    const toggleCollapse = () => {
+        setIsCollapsed(!isCollapsed);
+    };
+
     return (
-        <div className="card h-100" style={{ minHeight: '80vh' }}>
-            <div className="card-body d-flex flex-column">
+        <div className="card h-100" style={{ minHeight: '80vh',  maxHeight: '80vh'}}>
+            <div className="d-flex flex-column">
                 <div id="accordion" className="accordion-container flex-grow-1">
-                    <div className="card">
-                        <div className="card-header" id="headingOne">
-                            <h5 className="mb-0">
-                                <button
-                                    className="btn btn-link"
-                                    data-toggle="collapse"
-                                    data-target="#collapseOne"
-                                    aria-expanded="true"
-                                    aria-controls="collapseOne"
-                                >
-                                    Collapsible Item #1
-                                </button>
-                            </h5>
+                    <div className="border-bottom">
+                        <div className="border-bottom" id="headingOne">
+                            <button
+                                className="btn bg-white d-flex align-items-center justify-content-between align-items-center"
+                                data-toggle="collapse"
+                                data-target="#collapseOne"
+                                onClick={toggleCollapse}
+                                aria-expanded={!isCollapsed}
+                                aria-controls="collapseOne"
+                            >
+                                <div className='text-left'>
+                                    <p className='mb-0'>
+                                        <strong>
+                                            Workflow / Log Masukan
+                                        </strong>
+                                    </p>
+                                    <p>
+                                        <strong>
+                                            {header}
+                                        </strong>
+                                    </p>
+                                </div>
+                                <div className="ml-4 text-right font-weight-800">
+                                    <strong>
+                                        {isCollapsed ?  <ChevronRightIcon /> : <ChevronDownIcon />}
+                                    </strong>
+                                </div>
+                            </button>
                         </div>
                         <div
                             id="collapseOne"
-                            className="collapse show"
+                            className={`collapse ${!isCollapsed ? 'show' : ''}`}
                             aria-labelledby="headingOne"
                             data-parent="#accordion"
                         >
-                            <div className="card-body">
-                                Anim pariatur cliche reprehenderit.
-                            </div>
+                            <div className="card-body" style={{ maxHeight: '60vh', overflowY: 'auto' }}>
+                            {logs?.length > 0 ? (
+                                logs?.map((log, index) => (
+                                    <div key={index}>
+                                        <p> Super Admin melakukan {log.actions} pada modul {log.modules} </p>
+                                    </div>
+                                ))
+                            ) : (
+                                <p>No logs available</p>
+                            )}
+                        </div>
                         </div>
                     </div>
 
-                    <div className="card">
+                    {/* <div className="">
                         <div className="card-header" id="headingTwo">
                             <h5 className="mb-0">
                                 <button
@@ -65,7 +96,7 @@ const WorkLogHistory: React.FC = () => {
                                     aria-expanded="false"
                                     aria-controls="collapseTwo"
                                 >
-                                    Collapsible Item #2
+                                    Log History
                                 </button>
                             </h5>
                         </div>
@@ -79,33 +110,7 @@ const WorkLogHistory: React.FC = () => {
                                 Anim pariatur cliche reprehenderit, enim eiusmod high life accusamus terry richardson ad squid.
                             </div>
                         </div>
-                    </div>
-
-                    <div className="card">
-                        <div className="card-header" id="headingThree">
-                            <h5 className="mb-0">
-                                <button
-                                    className="btn btn-link collapsed"
-                                    data-toggle="collapse"
-                                    data-target="#collapseThree"
-                                    aria-expanded="false"
-                                    aria-controls="collapseThree"
-                                >
-                                    Collapsible Item #3
-                                </button>
-                            </h5>
-                        </div>
-                        <div
-                            id="collapseThree"
-                            className="collapse"
-                            aria-labelledby="headingThree"
-                            data-parent="#accordion"
-                        >
-                            <div className="card-body">
-                                Anim pariatur cliche reprehenderit, enim eiusmod high life accusamus terry richardson ad squid.
-                            </div>
-                        </div>
-                    </div>
+                    </div> */}
                 </div>
             </div>
         </div>

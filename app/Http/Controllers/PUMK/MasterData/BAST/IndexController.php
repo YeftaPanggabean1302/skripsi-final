@@ -5,6 +5,7 @@ use App\Domain\PUMK\MasterData\Models\Assessment;
 use App\Domain\PUMK\MasterData\Traits\LogHistoryTraits;
 use App\Domain\PUMK\MasterData\Traits\NumbersFormat;
 use App\Domain\PUMK\MasterData\Models\BastModels;
+use App\Domain\PUMK\MasterData\Models\HistoryLogModels;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
@@ -85,7 +86,7 @@ class IndexController extends Controller
             $create = BastModels::create($save_data);
 
             // Save Log
-            // $saveLog = $this->saveLog('bast_pumk', $create->id, "create new record", 1);
+            $saveLog = $this->saveLog('bast_pumk', $create->id, "create new record", 1);
 
             DB::commit();
         } catch (\Throwable $th) {
@@ -236,6 +237,15 @@ class IndexController extends Controller
     public function detailAssessment() {
         $query = Assessment::all();
 
+        return [
+            'data' => $query
+        ];  
+    }
+
+    public function getHistoryLogs()
+    {
+        $query = HistoryLogModels::where('modules', 'bast_pumk')->get();
+        
         return [
             'data' => $query
         ];  

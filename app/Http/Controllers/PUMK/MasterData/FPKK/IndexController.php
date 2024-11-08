@@ -5,6 +5,7 @@ use App\Domain\PUMK\MasterData\Models\Assessment;
 use App\Domain\PUMK\MasterData\Traits\LogHistoryTraits;
 use App\Domain\PUMK\MasterData\Traits\NumbersFormat;
 use App\Domain\PUMK\MasterData\Models\FpkkModels;
+use App\Domain\PUMK\MasterData\Models\HistoryLogModels;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
@@ -15,7 +16,10 @@ class IndexController extends Controller
 {
     use LogHistoryTraits;
     use NumbersFormat;
-
+    public function index() {
+        
+        return Inertia::render('PUMK/MasterData/FPKK/Index');        
+    }
     public function list(Request $request)
     {
         $query = FpkkModels::query()
@@ -101,12 +105,6 @@ class IndexController extends Controller
         return redirect()->route("pumk.fpkk.index");
 
     }
-
-    public function index() {
-        
-        return Inertia::render('PUMK/MasterData/FPKK/Index');        
-    }
-
     public function create()
     {
         return Inertia::render("PUMK/MasterData/FPKK/Create");
@@ -246,4 +244,14 @@ class IndexController extends Controller
             'data' => $query
         ];  
     }
+
+    public function getHistoryLogs()
+    {
+        $query = HistoryLogModels::where('modules', 'fpkk_pumk')->get();
+        
+        return [
+            'data' => $query
+        ];  
+    }
+
 }
