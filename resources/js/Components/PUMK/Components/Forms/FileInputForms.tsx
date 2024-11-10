@@ -1,5 +1,5 @@
 import classNames from "classnames";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 
 interface InputFormProperty {
     label: string;
@@ -25,6 +25,15 @@ const FileInputForms = ({
     maxSize = 200, // Default max size: no limit
 }: InputFormProperty) => {
     const [fileError, setFileError] = useState<string | null>(null); // Track error messages
+
+    // Validate for required fields when the value changes
+    useEffect(() => {
+        if (required && !value) {
+            setFileError(`${label} is required.`);
+        } else {
+            setFileError(null);
+        }
+    }, [value, required, label]);
 
     // Determine file types based on the accepted type prop
     const acceptedFormats =

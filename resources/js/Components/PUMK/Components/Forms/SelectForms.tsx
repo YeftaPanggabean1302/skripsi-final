@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 
 interface SelectBoxItem {
     value: string | number;
@@ -12,6 +12,7 @@ interface SelectFormProps {
     onChange?: (value: string) => void; // Callback to handle value change
     value?: string | number; // Selected value
     required?: boolean; // New prop to indicate if the field is required
+    showErrorByDefault?: boolean;
 }
 
 const SelectForm: React.FC<SelectFormProps> = ({
@@ -23,6 +24,15 @@ const SelectForm: React.FC<SelectFormProps> = ({
     required = false, // Default to false
 }) => {
     const [error, setError] = useState<string | null>(null);
+
+    useEffect(() => {
+        // Check for required validation on initial render or when value changes
+        if (required && value === "") {
+            setError(`${label} is required.`);
+        } else {
+            setError(null);
+        }
+    }, [value, required, label]);
 
     const handleChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
         const selectedValue = e.target.value;
@@ -48,7 +58,9 @@ const SelectForm: React.FC<SelectFormProps> = ({
                 value={value} // Controlled component
                 onChange={handleChange} // Handle change event
             >
-                <option value="">Select an option</option>{" "}
+                <option value="" disabled>
+                    Select an option
+                </option>{" "}
                 {/* Placeholder option */}
                 {items.map((item) => (
                     <option key={item.value} value={item.value}>
@@ -57,7 +69,7 @@ const SelectForm: React.FC<SelectFormProps> = ({
                 ))}
             </select>
             {error && (
-                <div className="error-message" style={{ color: "red" }}>
+                <div className="invalid-feedback" style={{ color: "red" }}>
                     {error}
                 </div>
             )}{" "}

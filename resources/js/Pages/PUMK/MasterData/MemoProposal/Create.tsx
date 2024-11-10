@@ -91,6 +91,7 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
                             items={itemsAssessment}
                             onChange={handleChange("nama_file_assessment")}
                             required={true}
+                            value={formState.nama_file_assessment}
                         />
                     </div>
                 </div>

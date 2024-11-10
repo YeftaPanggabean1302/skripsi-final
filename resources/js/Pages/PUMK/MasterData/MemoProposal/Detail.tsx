@@ -21,8 +21,6 @@ interface DetailProps {
 }
 
 const Detail = ({ details }: DetailProps) => {
-    console.log(details);
-
     return (
         <MainPUMK
             title="Memo Penyalur"

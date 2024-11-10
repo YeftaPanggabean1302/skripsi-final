@@ -37,6 +37,7 @@ const DeleteButton = ({
                         allowEscapeKey: false,
                         allowOutsideClick: false,
                         timer: 3000, // Show alert for 3 seconds
+                        timerProgressBar: true,
                     }).then(() => {
                         window.location.href = redirectUrl; // Redirect to the specified URL
                     });
@@ -50,7 +51,8 @@ const DeleteButton = ({
                             showConfirmButton: false,
                             allowEscapeKey: false,
                             allowOutsideClick: false,
-                            timer: 1500, // Show alert for 1,5 seconds
+                            timer: 3000, // Show alert for 1,5 seconds
+                            timerProgressBar: true,
                         }).then(() => {
                             Inertia.post(EndpointRoute.Logout); // Logout
                         });

@@ -1,5 +1,5 @@
 import classNames from "classnames";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 
 interface InputFormProperty {
     name: string;
@@ -27,6 +27,15 @@ const InputForm: React.FC<InputFormProperty> = ({
     maxLength = 20,
 }) => {
     const [error, setError] = useState<string | null>(null);
+
+    // Validate for required fields when the value changes
+    useEffect(() => {
+        if (required && value === "") {
+            setError(`${label} is required.`);
+        } else {
+            setError(null);
+        }
+    }, [value, required, label]);
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         let newValue =
@@ -71,7 +80,7 @@ const InputForm: React.FC<InputFormProperty> = ({
                 id={name} // Added for better accessibility
             />
             {error && (
-                <div className="error-message" style={{ color: "red" }}>
+                <div className="invalid-feedback" style={{ color: "red" }}>
                     {error}
                 </div>
             )}{" "}

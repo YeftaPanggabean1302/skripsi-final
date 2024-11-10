@@ -10,6 +10,7 @@ use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
 
 class IndexController extends Controller
@@ -79,8 +80,11 @@ class IndexController extends Controller
             ->select('memo_penyaluran_pumk.*', 'assessment_pumk.tahun_penyaluran as tahun_penyaluran'); // Replace 'some_column' with actual columns you need
 
         // Filter by search term if provided
-        if ($request->has('search')) {
-            $query->where('nama_file_memo', 'like', '%' . $request->input('search') . '%');
+        if ($request->has('search') && !empty($request->input('search'))) {
+            $query->where('nama_file_memo', 'like', '%' . $request->input('search') . '%')
+                ->orWhere('nomor_memo', 'like', '%' . $request->input('search') . '%')
+                ->orWhere('perihal', 'like', '%' . $request->input('search') . '%')
+                ->orWhere('tanggal_memo', 'like', '%' . $request->input('search') . '%');
         }
 
         // Filter by year if provided
@@ -137,14 +141,14 @@ class IndexController extends Controller
             $saveLog = $this->saveLog('memo_penyaluran_pumk', $create->id, "create new record", $curUser->id);
 
             DB::commit();
+
+            return redirect()->route('pumk.memo-penyalur.index')->with('success', 'Data saved successfully!');
         } catch (\Throwable $th) {
             DB::rollBack();
+            Log::error('Error create Memo Penyaluran: ' . $th->getMessage());
 
-            dd($th);
-            // throw $th;
+            return redirect()->route("pumk.memo-penyalur.index")->with('error', 'Something went wrong!');
         }
-
-        return redirect()->route("pumk.memo-penyalur.index");
     }
 
     public function update(Request $request)
@@ -190,13 +194,35 @@ class IndexController extends Controller
             $saveLog = $this->saveLog('memo_penyaluran_pumk', $idForm, "Update record", $curUser->id);
 
             DB::commit();
+
+            return redirect()->route('pumk.memo-penyalur.index')->with('success', 'Data updated successfully!');
         } catch (\Throwable $th) {
             DB::rollBack();
 
-            dd($th);
-            // throw $th;
-        }
+            Log::error('Error update Memo Penyaluran: ' . $th->getMessage());
 
-        return redirect()->route("pumk.memo-penyalur.index");
+            return redirect()->route("pumk.memo-penyalur.index")->with('error', 'Something went wrong!');
+        }
+    }
+
+    public function delete($id)
+    {
+        $checkExist = MemoProposal::where("id", $id)->first();
+
+        if (empty($checkExist)) return;
+
+        DB::beginTransaction();
+
+        try {
+            MemoProposal::where("id", $id)->delete();
+            DB::commit();
+
+            return true;
+        } catch (\Throwable $th) {
+            DB::rollBack();
+            Log::error('Error delete Memo Penyaluran: ' . $th->getMessage());
+            return false;
+            //throw $th;
+        }
     }
 }

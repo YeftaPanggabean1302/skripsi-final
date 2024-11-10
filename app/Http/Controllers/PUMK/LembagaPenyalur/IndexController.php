@@ -6,6 +6,7 @@ use App\Domain\MasterData\Models\Location;
 use App\Domain\PUMK\LembagaPenyalur\Models\LembagaPenyalurDetailsLocationsModels;
 use App\Domain\PUMK\LembagaPenyalur\Models\LembagaPenyalurDetailsModels;
 use App\Domain\PUMK\LembagaPenyalur\Models\LembagaPenyalurModels;
+use App\Domain\PUMK\MasterData\Traits\LogHistoryTraits;
 use App\Domain\PUMK\MasterData\Traits\NumbersFormat;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
@@ -16,8 +17,8 @@ use Inertia\Inertia;
 
 class IndexController extends Controller
 {
-
     use NumbersFormat;
+    use LogHistoryTraits;
 
     public function Index()
     {
@@ -180,6 +181,8 @@ class IndexController extends Controller
                 $saveLocationsDetail = LembagaPenyalurDetailsLocationsModels::insert($saveLocations);
 
             endforeach;
+
+            $saveLog = $this->saveLog('lembaga_penyaluran_pumk', $saveLembaga->id, "create new record", $curUser->id);
 
             DB::commit();
 
@@ -397,7 +400,10 @@ class IndexController extends Controller
 
             endforeach;
 
+            $saveLog = $this->saveLog('lembaga_penyaluran_pumk', $idParents, "update record", $curUser->id);
+
             DB::commit();
+
             return redirect()->route('pumk.lembaga-penyalur.index')->with('success', 'Data saved successfully!');
         } catch (\Throwable $th) {
             DB::rollback();
