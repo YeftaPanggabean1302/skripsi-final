@@ -28,24 +28,7 @@ const Detail = ({ details }: DetailProps) => {
             secondTitle="Detail Lembaga Penyalur"
         >
             <div className="col-10">
-                <div className="col-6">
-                    <label>Status Proposal : </label>
-                    {details.status == "draft" ? (
-                        <button
-                            type="button"
-                            className="btn btn-secondary btn-sm ml-2"
-                        >
-                            Draft Proposal
-                        </button>
-                    ) : (
-                        <button
-                            type="button"
-                            className="btn btn-success btn-sm ml-2"
-                        >
-                            Proposal Selesai
-                        </button>
-                    )}
-                </div>
+                <div className="col-6"></div>
                 <div className="col-6 d-flex justify-content-end">
                     <EditButton
                         label={"Lembaga Penyaluran"}

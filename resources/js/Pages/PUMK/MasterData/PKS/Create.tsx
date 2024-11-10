@@ -6,7 +6,7 @@ import FileInputForms from "@/Components/PUMK/Components/Forms/FileInputForms";
 import InputForm from "@/Components/PUMK/Components/Forms/InputForms";
 import SelectForm from "@/Components/PUMK/Components/Forms/SelectForms";
 import TextAreaForm from "@/Components/PUMK/Components/Forms/TextAreaForm";
-import { EndPointRoutePumk } from "@/Enums/RoutePUMK";
+import { EndPointRoutePumk, RoutePUMK } from "@/Enums/RoutePUMK";
 import MainPUMK from "@/Layouts/MainPUMK";
 import Axios from "axios";
 import React, { useState } from "react";
@@ -178,15 +178,17 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
                     <div className="col-4">
                         <FileInputForms
                             label="Upload File Legal Review"
-                            placeholder={"Please upload a PDF or image file"}
+                            placeholder={"Please upload image file"}
                             onChange={handleFileChangeLegalReview}
+                            acceptTypes={"image"}
                         />
                     </div>
                     <div className="col-4">
                         <FileInputForms
                             label="Upload File File PKS"
-                            placeholder={"Please upload a PDF or image file"}
+                            placeholder={"Please upload a PDF file"}
                             onChange={handleFileChangeFilePks}
+                            acceptTypes={"pdf"}
                         />
                     </div>
                 </div>
@@ -203,6 +205,7 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
                                 data={{ form: formState, status: "selesai" }}
                                 url={EndPointRoutePumk.PksCreate}
                                 addClass="ml-2"
+                                redirectUrl={RoutePUMK.Pks}
                             />
                         </div>
                     </div>

@@ -3,38 +3,35 @@
 namespace App\Http\Middleware;
 
 use Closure;
+use Illuminate\Session\Store;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Session;
 
 class PUMKCheckSession
 {
-    /**
-     * Handle an incoming request.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  \Closure(\Illuminate\Http\Request): (\Illuminate\Http\Response|\Illuminate\Http\RedirectResponse)  $next
-     * @return \Illuminate\Http\Response|\Illuminate\Http\RedirectResponse
-     */
-    public function handle(Request $request, Closure $next)
+    protected $session;
+
+    public function __construct(Store $session)
     {
-        // If the user is not authenticated, log them out (session is invalid or expired)
-        if (!Auth::check()) {
-            // Logout the user explicitly if session is expired or invalid
-            Auth::logout();
+        $this->session = $session;
+    }
 
-            // Clear the session data
-            Session::flush();
+    public function handle($request, Closure $next)
+    {
+        $isLogged = config('expired.session.auto_logout_enabled');
 
-            // Optionally, return a 419 response if it's an AJAX request, or redirect for a normal request
-            if ($request->expectsJson()) {
-                return response()->json(['message' => 'Session expired. You have been logged out.'], 419);
-            } else {
-                // Redirect to login page
-                return redirect()->route('login')->with('error', 'Your session has expired. Please log in again.');
-            }
+        if (!$this->session->get('lastActivityTime')) {
+            $this->session->put('lastActivityTime', time());
+        } elseif (time() - $this->session->get('lastActivityTime') > config('expired.session.auto_logout_second')) {
+            $this->session->forget('lastActivityTime');
+            $isLogged = false;
+            auth()->logout();
         }
 
+        $isLogged == true ?
+        $this->session->put('lastActivityTime', time()) : $this->session->forget('lastActivityTime');
         return $next($request);
     }
+
 }

@@ -159,9 +159,10 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
                     <div className="col-4">
                         <FileInputForms
                             label="Upload File Memo Penyaluran"
-                            placeholder={"Please upload a PDF or image file"}
+                            placeholder={"Please upload a PDF"}
                             onChange={handleFileChange}
                             required={true}
+                            acceptTypes={"pdf"}
                         />
                     </div>
                 </div>
@@ -178,6 +179,15 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
                                 data={{ form: formState, status: "selesai" }}
                                 url={EndPointRoutePumk.MemoProposalCreate}
                                 addClass="ml-2"
+                                requiredFields={[
+                                    "nama_file_assessment",
+                                    "nama_file_memo",
+                                    "tahun_penyaluran",
+                                    "nomor_memo",
+                                    "perihal",
+                                    "tanggal_memo",
+                                    "upload_file",
+                                ]}
                             />
                         </div>
                     </div>

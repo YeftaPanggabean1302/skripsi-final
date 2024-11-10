@@ -22,7 +22,7 @@ const FileInputForms = ({
     className,
     required,
     acceptTypes = "both",
-    maxSize = 2, // Default max size: no limit
+    maxSize = 200, // Default max size: no limit
 }: InputFormProperty) => {
     const [fileError, setFileError] = useState<string | null>(null); // Track error messages
 
@@ -38,20 +38,30 @@ const FileInputForms = ({
         if (onChange && e.target.files) {
             const files = Array.from(e.target.files); // Convert FileList to array
 
+            // Clear Previous data
+            onChange(null);
+
             // Validate files
             let error: string | null = null;
             for (const file of files) {
                 // Check file type
                 if (
-                    acceptTypes !== "both" &&
-                    !file.type.startsWith(acceptTypes)
+                    acceptTypes === "image" &&
+                    !file.type.startsWith("image/")
                 ) {
-                    error = `Only ${acceptTypes} files are allowed.`;
+                    error = `Only images files accepted!`;
                     break;
                 }
 
+                if (acceptTypes == "pdf" && file.type != "application/pdf") {
+                    error = `Only pdf files accepted!`;
+                    break;
+                }
+
+                const convertFileSize = file.size / (1024 * 1024); // into MB
+
                 // Check file size
-                if (file.size > maxSize) {
+                if (convertFileSize > maxSize) {
                     error = `File size exceeds the limit of ${(
                         maxSize /
                         (1024 * 1024)

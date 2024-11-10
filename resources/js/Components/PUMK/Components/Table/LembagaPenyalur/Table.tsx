@@ -37,7 +37,12 @@ const fetchWilayahByProvinsi = async (provinsiList: string[]) => {
     }
 };
 
-const Table = ({ onDataChange }: { onDataChange: (data: any[]) => void }) => {
+interface TableProps {
+    data?: any; // Optional prop to pass pre-existing data
+    onDataChange: (data: any[]) => void;
+}
+
+const Table = ({ data = [], onDataChange }: TableProps) => {
     const [rows, setRows] = useState([
         {
             tahunPenyaluran: "",
@@ -60,6 +65,12 @@ const Table = ({ onDataChange }: { onDataChange: (data: any[]) => void }) => {
 
         loadProvinsi();
     }, []);
+
+    useEffect(() => {
+        if (data && data.length > 0) {
+            setRows(data);
+        }
+    }, [data]);
 
     // Handle change for each input field
     const handleChange = useCallback(
@@ -110,7 +121,8 @@ const Table = ({ onDataChange }: { onDataChange: (data: any[]) => void }) => {
             updatedRows[index].provinsiPenyaluran = selectedProvinces;
 
             // Reset wilayah options for this row
-            updatedRows[index].wilayahPenyaluran = [];
+            const previousWilayahSelection =
+                updatedRows[index].wilayahPenyaluran;
 
             // Extract the province IDs for all selected provinces
             const provinsiIds = selectedProvinces.map(
@@ -122,8 +134,20 @@ const Table = ({ onDataChange }: { onDataChange: (data: any[]) => void }) => {
                 const wilayahData = await fetchWilayahByProvinsi(provinsiIds);
 
                 // Update the row with the fetched wilayah options
-                // updatedRows[index].wilayahPenyaluran = wilayahData;
                 setWilayahOptions(wilayahData);
+
+                // Filter previously selected wilayah that are no longer available
+                const validWilayahSelection = previousWilayahSelection.filter(
+                    (wilayah: any) =>
+                        wilayahData.some(
+                            (validWilayah: any) =>
+                                validWilayah.city === wilayah.city,
+                        ),
+                );
+
+                // Update the row with the valid wilayah options
+                updatedRows[index].wilayahPenyaluran = validWilayahSelection;
+
                 setRows(updatedRows);
             } catch (error) {
                 console.error("Error fetching wilayah data:", error);
@@ -140,8 +164,8 @@ const Table = ({ onDataChange }: { onDataChange: (data: any[]) => void }) => {
 
     return (
         <>
-            <div className="row mb-3">
-                <div className="col-3">
+            <div className="row mb-3 justify-content-end">
+                <div className="col-2 text-right">
                     <button
                         type="button"
                         className="btn btn-primary"
@@ -178,6 +202,7 @@ const Table = ({ onDataChange }: { onDataChange: (data: any[]) => void }) => {
                                                     "tahunPenyaluran",
                                                 )}
                                                 required={true}
+                                                value={row.tahunPenyaluran}
                                             />
                                         </td>
                                         <td>

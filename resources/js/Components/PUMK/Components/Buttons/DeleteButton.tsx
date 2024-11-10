@@ -34,6 +34,8 @@ const DeleteButton = ({
                         text: "Your item has been deleted.",
                         icon: "success",
                         showConfirmButton: false,
+                        allowEscapeKey: false,
+                        allowOutsideClick: false,
                         timer: 3000, // Show alert for 3 seconds
                     }).then(() => {
                         window.location.href = redirectUrl; // Redirect to the specified URL
@@ -47,6 +49,7 @@ const DeleteButton = ({
                             icon: "warning",
                             showConfirmButton: false,
                             allowEscapeKey: false,
+                            allowOutsideClick: false,
                             timer: 1500, // Show alert for 1,5 seconds
                         }).then(() => {
                             Inertia.post(EndpointRoute.Logout); // Logout

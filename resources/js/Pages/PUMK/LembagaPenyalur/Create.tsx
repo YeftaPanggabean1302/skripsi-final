@@ -1,11 +1,8 @@
 import { CancelButton } from "@/Components/PUMK/Components/Buttons/CancelButton";
-import { DraftButton } from "@/Components/PUMK/Components/Buttons/DraftButtons";
-import { SubmitButton } from "@/Components/PUMK/Components/Buttons/SubmitButton";
+import { DraftButton } from "@/Components/PUMK/Components/Buttons/LembagaPenyalur/DraftButton";
+import { SubmitButton } from "@/Components/PUMK/Components/Buttons/LembagaPenyalur/SubmitButton";
 import { CardForm } from "@/Components/PUMK/Components/Cards/CardForm";
-import FileInputForms from "@/Components/PUMK/Components/Forms/FileInputForms";
-import InputDecimalNumber from "@/Components/PUMK/Components/Forms/InputDecimalNumber";
 import InputForm from "@/Components/PUMK/Components/Forms/InputForms";
-import SelectForm from "@/Components/PUMK/Components/Forms/SelectForms";
 import TextAreaForm from "@/Components/PUMK/Components/Forms/TextAreaForm";
 import Table from "@/Components/PUMK/Components/Table/LembagaPenyalur/Table";
 import { EndPointRoutePumk, RoutePUMK } from "@/Enums/RoutePUMK";
@@ -151,8 +148,8 @@ const Create = () => {
                 </div>
                 <hr />
                 <Table onDataChange={handleTableData} />
-                <div className="row mt-4">
-                    <div className="col-8">
+                <div className="row mt-4 justify-content-end">
+                    <div className="col-3 text-right">
                         <div className="form-group">
                             <CancelButton />
                             <DraftButton
@@ -163,6 +160,11 @@ const Create = () => {
                                 }}
                                 url={EndPointRoutePumk.LembagaPenyalurCreate}
                                 addClass="ml-2"
+                                requiredFields={[
+                                    "nama_lembaga_penyalur",
+                                    "alamat_lembaga_penyalur",
+                                    "nama_pic",
+                                ]}
                             />
                             <SubmitButton
                                 data={{
@@ -173,7 +175,15 @@ const Create = () => {
                                 url={EndPointRoutePumk.LembagaPenyalurCreate}
                                 addClass="ml-2"
                                 redirectUrl={RoutePUMK.LembagaPenyalur}
-                                // requiredFields={["tahun_penyaluran"]}
+                                requiredFields={[
+                                    "nama_lembaga_penyalur",
+                                    "alamat_lembaga_penyalur",
+                                    "nama_pic",
+                                    "nomor_kontak_pic",
+                                    "nomor_rekening_lembaga",
+                                    "nama_akun_rekening",
+                                    "nama_bank",
+                                ]}
                             />
                         </div>
                     </div>

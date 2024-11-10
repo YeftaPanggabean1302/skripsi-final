@@ -8,26 +8,17 @@ import SelectForm from "@/Components/PUMK/Components/Forms/SelectForms";
 import TextAreaForm from "@/Components/PUMK/Components/Forms/TextAreaForm";
 import { EndPointRoutePumk } from "@/Enums/RoutePUMK";
 import MainPUMK from "@/Layouts/MainPUMK";
+import { usePage } from "@inertiajs/inertia-react";
 import Axios from "axios";
 import React, { useState, useEffect } from "react";
 
-interface Assessment {
-    id: number;
+interface DetailAssessment {
+    id: string | number;
     nama_file_assessment: string;
-}
-
-interface DetailAsessment {
-    detailAsessment?: Assessment[];
-}
-
-interface Details {
-    id: number;
-    name: string;
-    description: string;
 }
 
 interface FormState {
-    nama_file_assessment: string;
+    nama_file_assessment: string | number;
     nama_file_memo: string;
     tahun_penyaluran: string;
     nomor_memo: string;
@@ -36,12 +27,17 @@ interface FormState {
     upload_file: File[] | null;
 }
 
-interface EditProps {
-    detailAsessment: DetailAsessment;
-    details: Details;
+interface FormEditDetails {
+    id: number;
+    assessment_id: string | number;
+    nama_file_memo: string;
+    tahun_penyaluran: string;
+    nomor_memo: string;
+    perihal: string;
+    tanggal_memo: string;
 }
 
-const Edit: React.FC<EditProps> = ({ detailAsessment, details }) => {
+const Edit = () => {
     const [formState, setFormState] = useState<FormState>({
         nama_file_assessment: "",
         nama_file_memo: "",
@@ -51,6 +47,15 @@ const Edit: React.FC<EditProps> = ({ detailAsessment, details }) => {
         tanggal_memo: "",
         upload_file: null,
     });
+
+    const props = usePage().props;
+
+    const detailAsessment = props.detailAsessment as DetailAssessment[];
+    const formDetails = props.details as FormEditDetails;
+    const items = detailAsessment.map((item: any) => ({
+        value: item.id,
+        label: item.nama_file_assessment,
+    }));
 
     const handleChange =
         (key: keyof FormState) => async (value: string | number) => {
@@ -84,20 +89,30 @@ const Edit: React.FC<EditProps> = ({ detailAsessment, details }) => {
         }));
     };
 
-    console.log(detailAsessment);
+    useEffect(() => {
+        setFormState((prevState) => ({
+            ...prevState,
+            nama_file_assessment: formDetails.assessment_id || "",
+            nama_file_memo: formDetails.nama_file_memo,
+            tahun_penyaluran: formDetails.tahun_penyaluran,
+            nomor_memo: formDetails.nomor_memo,
+            perihal: formDetails.perihal,
+            tanggal_memo: formDetails.tanggal_memo,
+        }));
+    }, [formDetails]);
 
     return (
         <MainPUMK title="Memo Penyalur" secondTitle="Edit Memo Penyalur">
             <CardForm formTitle="Edit Memo Penyalur">
                 <div className="row justify-content-center">
                     <div className="col-8">
-                        {/* <SelectForm
+                        <SelectForm
                             label="File Assessment"
-                            items={detailAsessment} // Render dynamic select items
+                            items={items} // Render dynamic select items
                             onChange={handleChange("nama_file_assessment")}
                             required={true}
                             value={formState.nama_file_assessment}
-                        /> */}
+                        />
                     </div>
                 </div>
                 <div className="row justify-content-center">
@@ -165,9 +180,9 @@ const Edit: React.FC<EditProps> = ({ detailAsessment, details }) => {
                     <div className="col-4">
                         <FileInputForms
                             label="Upload File Memo Penyaluran"
-                            placeholder="Please upload a PDF or image file"
+                            placeholder="Please upload a PDF files"
                             onChange={handleFileChange}
-                            required={true}
+                            acceptTypes={"pdf"}
                         />
                     </div>
                 </div>
@@ -177,13 +192,25 @@ const Edit: React.FC<EditProps> = ({ detailAsessment, details }) => {
                             <CancelButton />
                             <DraftButton
                                 data={{ form: formState, status: "draft" }}
-                                url={EndPointRoutePumk.MemoProposalCreate}
+                                url={EndPointRoutePumk.MemoProposalEdit}
                                 addClass="ml-2"
                             />
                             <SubmitButton
-                                data={{ form: formState, status: "selesai" }}
-                                url={EndPointRoutePumk.MemoProposalCreate}
+                                data={{
+                                    form: formState,
+                                    status: "selesai",
+                                    id: formDetails.id,
+                                }}
+                                url={EndPointRoutePumk.MemoProposalEdit}
                                 addClass="ml-2"
+                                requiredFields={[
+                                    "nama_file_assessment",
+                                    "nama_file_memo",
+                                    "tahun_penyaluran",
+                                    "nomor_memo",
+                                    "perihal",
+                                    "tanggal_memo",
+                                ]}
                             />
                         </div>
                     </div>

@@ -2,7 +2,7 @@ import DeleteButton from "@/Components/PUMK/Components/Buttons/DeleteButton";
 import DownloadButton from "@/Components/PUMK/Components/Buttons/DownloadButton";
 import EditButton from "@/Components/PUMK/Components/Buttons/EditButton";
 import CardNoHeader from "@/Components/PUMK/Components/Cards/CardNoHeader";
-import LogCollapse from "@/Components/PUMK/Components/LogHistoryAno/LogCollapse";
+// import LogCollapse from "@/Components/PUMK/Components/LogHistoryAno/LogCollapse";
 import WorkLogHistory from "@/Components/PUMK/Components/LogHistoryAno/WorkLogHistory";
 import { EndPointRoutePumk, RoutePUMK } from "@/Enums/RoutePUMK";
 import MainPUMK from "@/Layouts/MainPUMK";
@@ -26,7 +26,6 @@ interface DetailProps {
 }
 
 const Detail = ({ details }: DetailProps) => {
-
     return (
         <MainPUMK title="FPKK" secondTitle="Detail FPKK">
             <div className="col-10">
@@ -126,7 +125,7 @@ const Detail = ({ details }: DetailProps) => {
                                     <label>{details.tanggal_fpkk}</label>
                                 </div>
                             </div>
-                        {/* </div>
+                            {/* </div>
                         <div className="col-6"> */}
                             <div className="form-group row">
                                 <div className="col-6">
@@ -168,7 +167,7 @@ const Detail = ({ details }: DetailProps) => {
                 </div>
             </div>
             <div className="col-2 px-0">
-                <WorkLogHistory 
+                <WorkLogHistory
                     header={"FPKK"}
                     message={"log history"}
                     apiEndpoint={`${EndPointRoutePumk.FPKKGetHistory}`}

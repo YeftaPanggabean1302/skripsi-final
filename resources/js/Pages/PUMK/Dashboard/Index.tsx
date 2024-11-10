@@ -4,7 +4,7 @@ import MainPUMK from "@/Layouts/MainPUMK";
 const Index = () => {
     return (
         <>
-            <MainPUMK title="Dashboard" secondTitle="">
+            <MainPUMK title="Dashboard" secondTitle="Main Dashboard">
                 <span> </span>
             </MainPUMK>
         </>

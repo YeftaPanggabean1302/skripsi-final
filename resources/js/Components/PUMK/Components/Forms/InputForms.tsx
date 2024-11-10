@@ -11,6 +11,7 @@ interface InputFormProperty {
     onChange?: (value: string | number) => void;
     readOnly?: boolean;
     required?: boolean; // New prop to indicate if the field is required
+    maxLength?: number;
 }
 
 const InputForm: React.FC<InputFormProperty> = ({
@@ -23,12 +24,22 @@ const InputForm: React.FC<InputFormProperty> = ({
     placeholder = "",
     readOnly = false,
     required = false, // Default to false
+    maxLength = 20,
 }) => {
     const [error, setError] = useState<string | null>(null);
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const newValue =
+        let newValue =
             type === "number" ? Number(e.target.value) : e.target.value;
+
+        // Only apply truncation for "text" type inputs
+        if (
+            type === "text" &&
+            typeof newValue === "string" &&
+            newValue.length > maxLength
+        ) {
+            newValue = newValue.slice(0, maxLength); // Truncate if it's text and exceeds maxLength
+        }
 
         onChange?.(newValue);
 
