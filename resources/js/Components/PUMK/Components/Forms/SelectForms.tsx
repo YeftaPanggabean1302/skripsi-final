@@ -10,7 +10,7 @@ interface SelectFormProps {
     addClass?: string; // Optional additional class for styling
     items: SelectBoxItem[];
     onChange?: (value: string) => void; // Callback to handle value change
-    value?: string; // Selected value
+    value?: string | number; // Selected value
     required?: boolean; // New prop to indicate if the field is required
 }
 

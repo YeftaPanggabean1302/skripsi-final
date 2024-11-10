@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 
 interface TextAreaProps {
     label: string;
@@ -8,6 +8,7 @@ interface TextAreaProps {
     onChange?: (value: string) => void;
     readOnly?: boolean;
     name: string;
+    required?: boolean;
 }
 
 const TextAreaForm = ({
@@ -18,10 +19,21 @@ const TextAreaForm = ({
     onChange,
     readOnly = false,
     name,
+    required = false,
 }: TextAreaProps) => {
+    const [error, setError] = useState<string | null>(null);
+
+    // Check validity whenever the value or required prop changes
     const handleChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
-        if (onChange) {
-            onChange(e.target.value);
+        const newValue = e.target.value;
+
+        onChange?.(newValue);
+
+        // Validate for required fields
+        if (required && !newValue) {
+            setError(`${label} is required.`);
+        } else {
+            setError(null);
         }
     };
 
@@ -29,17 +41,23 @@ const TextAreaForm = ({
         <div className="form-group">
             <label htmlFor={name}>
                 <strong>{label}</strong>
+                {required && <span style={{ color: "red" }}> *</span>}{" "}
+                {/* Indicate required field */}
             </label>
             <textarea
-                className={`form-control ${addClass}`}
+                className={`form-control ${addClass} ${
+                    error ? "is-invalid" : ""
+                }`}
                 rows={3}
                 placeholder={placeholder}
                 value={value}
                 onChange={handleChange}
                 readOnly={readOnly}
                 name={name}
-                id={name} // Added id for accessibility
+                id={name}
+                required={required}
             />
+            {error && <div className="invalid-feedback">{error}</div>}
         </div>
     );
 };

@@ -9,7 +9,7 @@ const Index = () => {
         <MainPUMK title="Memo Penyaluran" secondTitle="Dashboard">
             <TablePUMK
                 linkAdd={`${RoutePUMK.CreateMemoPenyaluran}`}
-                linkDetail={`${RoutePUMK.DetailAssessment}`}
+                linkDetail={`${RoutePUMK.DetailMemoPenyaluran}`}
                 columns={TableColumnMemoProposal}
                 apiEndpoint={`${EndPointRoutePumk.MemoProposalList}`}
             />

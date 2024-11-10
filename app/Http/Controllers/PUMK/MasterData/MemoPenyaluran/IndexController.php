@@ -6,6 +6,7 @@ use App\Domain\PUMK\MasterData\Models\Assessment;
 use App\Domain\PUMK\MasterData\Models\MemoProposal;
 use App\Domain\PUMK\MasterData\Traits\LogHistoryTraits;
 use App\Http\Controllers\Controller;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -27,17 +28,48 @@ class IndexController extends Controller
 
         $listSelectedAssessmentId = MemoProposal::pluck('assessment_pumk_id')->toArray();
 
-        $availAssesment = Assessment::whereNotIn("assessment_pumk_id", $listSelectedAssessmentId)->get(['id', 'nama_file_assessment']);
+        $availAssesment = Assessment::whereNotIn("id", $listSelectedAssessmentId)->get(['id', 'nama_file_assessment']);
 
         return Inertia::render('PUMK/MasterData/MemoProposal/Create', [
             "detailAsessment" => $availAssesment
         ]);
     }
 
-    public function detail()
+    public function edit($id)
     {
+        // Details Memo Penyaluran
+        $details = MemoProposal::where("memo_penyaluran_pumk.id", $id)
+            ->select(['memo_penyaluran_pumk.*', 'assessment_pumk.id as assessment_id', 'assessment_pumk.nama_file_assessment', 'assessment_pumk.tahun_penyaluran'])
+            ->join("assessment_pumk", "assessment_pumk.id", "=", "memo_penyaluran_pumk.assessment_pumk_id")
+            ->first();
 
-        return Inertia::render('PUMK/MasterData/MemoProposal/Detail');
+        // List Avail Assessment
+        $listSelectedAssessmentId = MemoProposal::pluck('assessment_pumk_id')->toArray();
+        $availAssesment = Assessment::whereNotIn("id", $listSelectedAssessmentId)->get(['id', 'nama_file_assessment']);
+
+        // Push selected details
+        $availAssesment = $availAssesment->push(["id" => $details->assessment_id, "nama_file_assessment" => $details->nama_file_assessment]);
+
+        return Inertia::render('PUMK/MasterData/MemoProposal/Edit', [
+            "detailAsessment" => $availAssesment,
+            "details"         => $details
+        ]);
+    }
+
+    public function detail($id)
+    {
+        // Get Details Memo Penyalur
+        $details = MemoProposal::where('memo_penyaluran_pumk.id', $id)
+            ->select(['memo_penyaluran_pumk.*', 'assessment_pumk.nama_file_assessment', 'assessment_pumk.tahun_penyaluran'])
+            ->join('assessment_pumk', "assessment_pumk.id", "=", "memo_penyaluran_pumk.assessment_pumk_id")
+            ->first();
+
+        $details->tanggal_memo      = Carbon::parse($details->tanggal_memo)->format("d-m-Y");
+        $details->upload_file       = implode(",", json_decode($details->upload_file));
+
+        return Inertia::render('PUMK/MasterData/MemoProposal/Detail', [
+            'details' => $details
+        ]);
     }
 
     public function list(Request $request)
@@ -65,7 +97,6 @@ class IndexController extends Controller
 
     public function store(Request $request)
     {
-
         $formData   = $request->input('form');
         $fileData   = $request->file('form');
         $status     = $request->input("status");
@@ -104,6 +135,59 @@ class IndexController extends Controller
 
             // Save Log
             $saveLog = $this->saveLog('memo_penyaluran_pumk', $create->id, "create new record", $curUser->id);
+
+            DB::commit();
+        } catch (\Throwable $th) {
+            DB::rollBack();
+
+            dd($th);
+            // throw $th;
+        }
+
+        return redirect()->route("pumk.memo-penyalur.index");
+    }
+
+    public function update(Request $request)
+    {
+        $formData   = $request->input('form');
+        $fileData   = $request->file('form');
+        $idForm     = $request->input('id');
+        $status     = $request->input("status");
+        $curUser    = Auth::user();
+        $fileNames = [];
+
+        if (empty($formData) && empty($fileData)) return;
+
+        // Make Save data
+        $save_data = [
+            "assessment_pumk_id"    => $formData["nama_file_assessment"],
+            "nama_file_memo"        => $formData["nama_file_memo"],
+            "nomor_memo"            => $formData["nomor_memo"],
+            "perihal"               => $formData["perihal"],
+            "tanggal_memo"          => $formData["tanggal_memo"],
+            "status"                => $status,
+            "updated_by"            => $curUser->id,
+            "updated_at"            => date("Y-m-d H:i:s")
+        ];
+
+        if (!empty($fileData)):
+
+            foreach ($fileData["upload_file"] as $key => $value) :
+                $fileNames[] = $value->getClientOriginalName();
+                $path = $value->storeAs('uploads', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
+            endforeach;
+
+            $save_data["upload_file"] = json_encode($fileNames);
+        endif;
+
+        DB::beginTransaction();
+
+        try {
+            // Save data
+            $update = MemoProposal::where("id", $idForm)->update($save_data);
+
+            // Save Log
+            $saveLog = $this->saveLog('memo_penyaluran_pumk', $idForm, "Update record", $curUser->id);
 
             DB::commit();
         } catch (\Throwable $th) {

@@ -70,5 +70,7 @@ class Kernel extends HttpKernel
         'signed' => \Illuminate\Routing\Middleware\ValidateSignature::class,
         'throttle' => \Illuminate\Routing\Middleware\ThrottleRequests::class,
         'verified' => \Illuminate\Auth\Middleware\EnsureEmailIsVerified::class,
+        'check.session.pumk' => \App\Http\Middleware\PUMKCheckSession::class,
+        'check.session.pumk.request' => \App\Http\Middleware\PUMKCheckSessionRequest::class
     ];
 }

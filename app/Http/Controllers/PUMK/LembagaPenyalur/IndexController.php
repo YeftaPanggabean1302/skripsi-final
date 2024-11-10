@@ -11,6 +11,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
 
 class IndexController extends Controller
@@ -28,9 +29,53 @@ class IndexController extends Controller
         return Inertia::render('PUMK/LembagaPenyalur/Create');
     }
 
+    public function edit($id)
+    {
+        // get Details data
+        $parentsData = LembagaPenyalurModels::where('id', $id)->first();
+        $tables = [];
+
+        if (empty($parentsData)) return redirect()->route("pumk.lembaga-penyalur.index");
+
+        // Serialize tables details
+        $detailObject  = $parentsData->lembaga_penyaluran_details;
+
+        foreach ($detailObject as $keyDetails => $valueDetails) :
+
+            $tables[$keyDetails]["tahunPenyaluran"] = $valueDetails->tahun_penyaluran;
+            $tables[$keyDetails]["jumlahAnggaran"] =  $this->formatThousand($valueDetails->jumlah_anggaran_pumk);
+            $tables[$keyDetails]["wilayahPenyaluran"] = [];
+            $tables[$keyDetails]["provinsiPenyaluran"] = [];
+
+            foreach ($valueDetails->lembaga_penyaluran_details_location as $keyLoc => $valueLoc) :
+
+                // Get locations details
+                $locationDetails = $valueLoc->locations;
+
+                // Ensure the province is not added more than once for the same keyDetails
+                if (!in_array($locationDetails->province, array_column($tables[$keyDetails]["provinsiPenyaluran"], 'province'))) {
+                    // Add the province if not already present
+                    $tables[$keyDetails]["provinsiPenyaluran"][] = ['province' => $locationDetails->province];
+                }
+
+                // Ensure the city is not added more than once for the same keyDetails
+                if (!in_array($locationDetails->city, array_column($tables[$keyDetails]["wilayahPenyaluran"], 'city'))) {
+                    // Add the city if not already present
+                    $tables[$keyDetails]["wilayahPenyaluran"][] = ['city' => $locationDetails->city];
+                }
+            endforeach;
+
+        endforeach;
+
+
+        return Inertia::render('PUMK/LembagaPenyalur/Edit', [
+            "forms" => $parentsData,
+            "table" => $tables
+        ]);
+    }
+
     public function store(Request $request)
     {
-
         $formsData      = $request->input("form");
         $details        = $request->input("detail");
         $status         = $request->input("status");
@@ -43,7 +88,7 @@ class IndexController extends Controller
             "nama_lembaga_penyalur"     => $formsData["nama_lembaga_penyalur"],
             "alamat_lembaga_penyalur"   => $formsData["alamat_lembaga_penyalur"],
             "nama_pic"                  => $formsData["nama_pic"],
-            "nomor_telepone"            => "",
+            "nomor_telepone"            => $formsData["nomor_kontak_pic"],
             "jabatan"                   => "",
             "nama_akun_rekening"        => $formsData["nama_akun_rekening"],
             "nama_bank"                 => $formsData["nama_bank"],
@@ -51,18 +96,13 @@ class IndexController extends Controller
             "kantor_cabang_bank"        => "",
             "created_by"                => $curUser->id,
             "updated_by"                => $curUser->id,
-            "created_at"                => date("Y-m-d H:i:s")
+            "created_at"                => date("Y-m-d H:i:s"),
+            "prihal"                    => $formsData["perihal"],
+            "status"                    => $status
         ];
 
         // Loops throughs details
         foreach ($details as $keyDetails => $valueDetails) :
-
-            // Loops keys for validation
-            if ($status == "selesai") :
-                foreach ($valueDetails as $key => $value) :
-                    if ($value == null || $value == 0) return response()->json(["messages" => "$key cannot be empty!"], 400);
-                endforeach;
-            endif;
 
             $saveDetails[$keyDetails] = [
                 "lembaga_penyaluran_pumk_id"    => 0,
@@ -103,6 +143,9 @@ class IndexController extends Controller
             // Loops for save details
             foreach ($saveDetails as $keyDetails => $valueDetails) :
 
+                if (empty($valueDetails['tahun_penyaluran'])) continue;
+                if (empty($valueDetails['jumlah_anggaran_pumk'])) continue;
+
                 // Save the details
                 $detailsSave = LembagaPenyalurDetailsModels::create([
                     "lembaga_penyaluran_pumk_id"    => $saveLembaga->id,
@@ -139,16 +182,23 @@ class IndexController extends Controller
             endforeach;
 
             DB::commit();
+
+            return redirect()->route("pumk.lembaga-penyalur.index")->with('success', 'Data saved successfully!');
         } catch (\Throwable $th) {
             DB::rollback();
-            return response()->json(["messages" => $th->getMessage()], 500);
+            Log::error('Error updating Lembaga Penyalur: ' . $th->getMessage());
+            return redirect()->route('pumk.lembaga-penyalur.index')->with('error', 'Something wrong!');
         }
     }
 
     public function list(Request $request)
     {
         $query = LembagaPenyalurModels::query()
-            ->join('lembaga_penyaluran_details_pumk', 'lembaga_penyaluran_pumk.id', '=', 'lembaga_penyaluran_details_pumk.lembaga_penyaluran_pumk_id')
+            ->leftJoin('lembaga_penyaluran_details_pumk', function ($join) {
+                $join->on('lembaga_penyaluran_pumk.id', '=', 'lembaga_penyaluran_details_pumk.lembaga_penyaluran_pumk_id')
+                    ->whereNull('lembaga_penyaluran_details_pumk.deleted_at'); // Ensure soft-deleted rows in details are excluded
+            })
+            ->whereNull('lembaga_penyaluran_pumk.deleted_at') // Ensure soft-deleted rows in lembaga_penyaluran_pumk are excluded
             ->select(
                 'lembaga_penyaluran_pumk.id',
                 'lembaga_penyaluran_pumk.nama_lembaga_penyalur',
@@ -165,9 +215,15 @@ class IndexController extends Controller
 
         // Filter by search term if provided
         if ($request->has('search')) {
-            $query->where('nama_lembaga_penyalur', 'like', '%' . $request->input('search') . '%')
-                ->Orwhere('nama_pic', 'like', '%' . $request->input('search') . '%')
-                ->Orwhere('alamat_lembaga_penyalur', 'like', '%' . $request->input('search') . '%');
+            $searchTerm = $request->input('search');
+
+            // Filter by text fields directly
+            $query->where(function ($q) use ($searchTerm) {
+                $q->where('nama_lembaga_penyalur', 'like', '%' . $searchTerm . '%')
+                    ->orWhere('nama_pic', 'like', '%' . $searchTerm . '%')
+                    ->orWhere('alamat_lembaga_penyalur', 'like', '%' . $searchTerm . '%')
+                    ->orHavingRaw('SUM(lembaga_penyaluran_details_pumk.jumlah_anggaran_pumk) >= ?', [$searchTerm]);
+            });
         }
 
         $data = $query->paginate($request->get('per_page', 10));
@@ -222,5 +278,160 @@ class IndexController extends Controller
         return [
             'data' => $data
         ];
+    }
+
+    public function update(Request $request)
+    {
+
+        $formsData      = $request->input("form");
+        $details        = $request->input("detail");
+        $idParents      = $request->input("id");
+        $status         = $request->input("status");
+        $curUser        = Auth::user();
+        $saveData       = [];
+        $saveDetails    = [];
+
+        // Save data forms
+        $saveData = [
+            "nama_lembaga_penyalur"     => $formsData["nama_lembaga_penyalur"],
+            "alamat_lembaga_penyalur"   => $formsData["alamat_lembaga_penyalur"],
+            "nama_pic"                  => $formsData["nama_pic"],
+            "nomor_telepone"            => $formsData["nomor_kontak_pic"],
+            "jabatan"                   => "",
+            "nama_akun_rekening"        => $formsData["nama_akun_rekening"],
+            "nama_bank"                 => $formsData["nama_bank"],
+            "nomor_rekening_bank"       => $formsData["nomor_rekening_lembaga"],
+            "kantor_cabang_bank"        => "",
+            "updated_by"                => $curUser->id,
+            "updated_at"                => date("Y-m-d H:i:s"),
+            "prihal"                    => $formsData["perihal"],
+            "status"                    => $status
+        ];
+
+        // Loops throughs details
+        foreach ($details as $keyDetails => $valueDetails) :
+
+            $saveDetails[$keyDetails] = [
+                "lembaga_penyaluran_pumk_id"    => 0,
+                "tahun_penyaluran"              => $valueDetails["tahunPenyaluran"],
+                "jumlah_anggaran_pumk"          => $this->parseToDecimal($valueDetails["jumlahAnggaran"]),
+                "created_by"                    => $curUser->id,
+                "updated_by"                    => $curUser->id,
+                "created_at"                    => date("Y-m-d H:i:s"),
+                "wilayah"                       => [],
+                "province"                      => [],
+            ];
+
+            // loops province
+            foreach ($valueDetails["provinsiPenyaluran"] as $keyProv => $valueProv) :
+
+                $saveDetails[$keyDetails]["province"][] = $valueProv["province"];
+
+            endforeach;
+
+            // loops wilayah
+            foreach ($valueDetails["wilayahPenyaluran"] as $keyProv => $valueProv) :
+
+                $saveDetails[$keyDetails]["wilayah"][] = $valueProv["city"];
+
+            endforeach;
+
+
+        endforeach;
+
+        // Try to Save
+        DB::beginTransaction();
+
+        try {
+
+            // Save Parents
+            $search = LembagaPenyalurModels::find($idParents);
+
+            // Updated parents
+            $updateLembaga = $search->update($saveData);
+
+            // Delete data details before
+            foreach ($search->lembaga_penyaluran_details as $keyDetails => $valueDetails) :
+                $valueDetails->lembaga_penyaluran_details_location()->delete();
+            endforeach;
+            $search->lembaga_penyaluran_details()->delete();
+
+            // Loops for save new details and locations
+            foreach ($saveDetails as $keyDetails => $valueDetails) :
+
+                if (empty($valueDetails['tahun_penyaluran'])) continue;
+                if (empty($valueDetails['jumlah_anggaran_pumk'])) continue;
+
+                // Save the details
+                $detailsSave = LembagaPenyalurDetailsModels::create([
+                    "lembaga_penyaluran_pumk_id"    => $idParents,
+                    "tahun_penyaluran"              => $valueDetails["tahun_penyaluran"],
+                    "jumlah_anggaran_pumk"          => $this->parseToDecimal($valueDetails["jumlah_anggaran_pumk"]),
+                    "created_by"                    => $curUser->id,
+                    "updated_by"                    => $curUser->id,
+                    "created_at"                    => date("Y-m-d H:i:s"),
+                ]);
+
+                $saveLocations = [];
+
+                // Loops for wilayah and province
+                foreach ($valueDetails["wilayah"] as $keyWil => $valueWil) :
+                    foreach ($valueDetails["province"] as $keyProv => $valueProv) :
+                        // Search wilayah and province
+                        $searchId = Location::where("city", $valueWil)->where("province", $valueProv)->first();
+
+                        if (empty($searchId->id)) continue;
+
+                        $saveLocations[] = [
+                            "lembaga_penyaluran_details_pumk_id" => $detailsSave->id,
+                            "locations_id"  => $searchId->id,
+                            "created_by"    => $curUser->id,
+                            "updated_by"    => $curUser->id,
+                            "created_at"    => date("Y-m-d H:i:s")
+                        ];
+                    endforeach;
+                endforeach;
+
+                // Save Location
+                $saveLocationsDetail = LembagaPenyalurDetailsLocationsModels::insert($saveLocations);
+
+            endforeach;
+
+            DB::commit();
+            return redirect()->route('pumk.lembaga-penyalur.index')->with('success', 'Data saved successfully!');
+        } catch (\Throwable $th) {
+            DB::rollback();
+            // Optionally log the error for debugging
+            Log::error('Error updating Lembaga Penyalur: ' . $th->getMessage());
+            return redirect()->route('pumk.lembaga-penyalur.index')->with('error', 'Something wrong!');
+        }
+    }
+
+    public function delete($id)
+    {
+        // Save Parents
+        $lembagaPenyalur = LembagaPenyalurModels::find($id);
+
+        if (empty($lembagaPenyalur)) return;
+
+        DB::beginTransaction();
+
+        try {
+
+            // Delete data details before
+            foreach ($lembagaPenyalur->lembaga_penyaluran_details as $keyDetails => $valueDetails) :
+                $valueDetails->lembaga_penyaluran_details_location()->delete();
+            endforeach;
+            $lembagaPenyalur->lembaga_penyaluran_details()->delete();
+            $lembagaPenyalur->delete();
+
+            DB::commit();
+
+            return true;
+        } catch (\Throwable $th) {
+            DB::rollBack();
+            return false;
+            //throw $th;
+        }
     }
 }

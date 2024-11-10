@@ -1,7 +1,9 @@
-import React, { useState } from "react";
-import { InertiaHead, Link } from "@inertiajs/inertia-react";
+import React, { useEffect, useState } from "react";
+import { InertiaHead, Link, usePage } from "@inertiajs/inertia-react";
 import { Inertia } from "@inertiajs/inertia";
 import { EndpointRoute } from "@/Enums/Route";
+import Swal from "sweetalert2";
+import "../../css/toast.css";
 
 type MainProps = {
     children: React.ReactNode;
@@ -11,6 +13,7 @@ type MainProps = {
 
 const MainPUMK: React.FC<MainProps> = ({ children, title, secondTitle }) => {
     const [isOpen, setIsOpen] = useState(false);
+    const { props } = usePage(); // Destructure the props object
 
     const handleToggle = () => {
         setIsOpen(!isOpen);
@@ -20,6 +23,36 @@ const MainPUMK: React.FC<MainProps> = ({ children, title, secondTitle }) => {
         const isOk = confirm("Are you sure to logout?");
         if (isOk) Inertia.post(EndpointRoute.Logout);
     };
+
+    const Toast = Swal.mixin({
+        toast: true,
+        position: "top-end",
+        iconColor: "white",
+        customClass: {
+            popup: "colored-toast",
+        },
+        showConfirmButton: false,
+        timer: 3000, // 3 seconds
+        timerProgressBar: true,
+    });
+
+    useEffect(() => {
+        // If there's a success message, show a success toast
+        if (props?.success) {
+            Toast.fire({
+                icon: "success", // Icon type: success
+                title: props?.success,
+            });
+        }
+
+        // If there's an error message, show an error toast
+        if (props?.error) {
+            Toast.fire({
+                icon: "error", // Icon type: error
+                title: props?.error,
+            });
+        }
+    }); //
 
     return (
         <div className={`${isOpen ? "open" : ""}`}>

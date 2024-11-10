@@ -103,6 +103,7 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
                             name="nama_file_memo"
                             onChange={handleChange("nama_file_memo")}
                             value={formState.nama_file_memo}
+                            required={true}
                         />
                     </div>
                 </div>
@@ -116,6 +117,7 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
                             onChange={handleChange("tahun_penyaluran")}
                             value={formState.tahun_penyaluran}
                             readOnly={true}
+                            required={true}
                         />
                     </div>
                     <div className="col-4">
@@ -126,6 +128,7 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
                             name="nomor_memo"
                             onChange={handleChange("nomor_memo")}
                             value={formState.nomor_memo}
+                            required={true}
                         />
                     </div>
                 </div>
@@ -137,6 +140,7 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
                             name="perihal"
                             onChange={handleChange("perihal")}
                             value={formState.perihal}
+                            required={true}
                         />
                     </div>
                 </div>
@@ -149,13 +153,16 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
                             name="tanggal_memo"
                             onChange={handleChange("tanggal_memo")}
                             value={formState.tanggal_memo}
+                            required={true}
                         />
                     </div>
                     <div className="col-4">
                         <FileInputForms
                             label="Upload File Memo Penyaluran"
-                            placeholder={"Please upload a PDF or image file"}
+                            placeholder={"Please upload a PDF"}
                             onChange={handleFileChange}
+                            required={true}
+                            acceptTypes={"pdf"}
                         />
                     </div>
                 </div>
@@ -172,6 +179,15 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
                                 data={{ form: formState, status: "selesai" }}
                                 url={EndPointRoutePumk.MemoProposalCreate}
                                 addClass="ml-2"
+                                requiredFields={[
+                                    "nama_file_assessment",
+                                    "nama_file_memo",
+                                    "tahun_penyaluran",
+                                    "nomor_memo",
+                                    "perihal",
+                                    "tanggal_memo",
+                                    "upload_file",
+                                ]}
                             />
                         </div>
                     </div>

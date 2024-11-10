@@ -17,4 +17,10 @@ trait NumbersFormat
         $hasil_rupiah = "Rp " . number_format($number, 0, ',', '.');
         return $hasil_rupiah;
     }
+
+    public function formatThousand($number) {
+        $hasil_rupiah = number_format($number, 0, ',', '.');
+        return $hasil_rupiah;
+    }
+
 }

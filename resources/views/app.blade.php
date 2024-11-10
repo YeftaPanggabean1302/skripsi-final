@@ -11,11 +11,16 @@ $segment = explode('/', $currentUrl['path']);
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
+    <script src="{{ mix('/js/app.js') }}" defer></script>
+    <script src="{{ mix('/js/vendor.js') }}" defer></script>
+    <script src="{{ mix('/js/manifest.js') }}" defer></script>
+
     @if ($segment[1] != 'pumk')
         <link href="{{ mix('/css/app.css') }}" rel="stylesheet" />
     @endif
 
     @if ($segment[1] == 'pumk')
+        <meta name="last_activity" content="{{ session()->has('lastActivityTime') ? session('lastActivityTime') : 1 }}">
         <link rel="stylesheet" href="{{ asset('pumk_resource/vendors/bootstrap/dist/css/bootstrap.min.css') }}">
         <link rel="stylesheet" href="{{ asset('pumk_resource/vendors/font-awesome/css/font-awesome.min.css') }}">
         <link rel="stylesheet" href="{{ asset('pumk_resource/vendors/themify-icons/css/themify-icons.css') }}">
@@ -27,14 +32,25 @@ $segment = explode('/', $currentUrl['path']);
 
         <link href='https://fonts.googleapis.com/css?family=Open+Sans:400,600,700,800' rel='stylesheet' type='text/css'>
 
-        <script src="{{ asset('pumk_resource/vendors/jquery/dist/jquery.min.js') }}" defer></script>
-        <script src="{{ asset('pumk_resource/vendors/popper.js/dist/umd/popper.min.js') }}" defer></script>
-        <script src="{{ asset('pumk_resource/vendors/bootstrap/dist/js/bootstrap.min.js') }}" defer></script>
+        <script src="{{ asset('pumk_resource/vendors/jquery/dist/jquery.min.js') }}"></script>
+        <script src="{{ asset('pumk_resource/vendors/popper.js/dist/umd/popper.min.js') }}"></script>
+        <script src="{{ asset('pumk_resource/vendors/bootstrap/dist/js/bootstrap.min.js') }}"></script>
+
+        <script>
+            // check session expired
+            var lastActivityTime = {{ session()->has('lastActivityTime') ? session('lastActivityTime') : 1 }};
+
+            if (lastActivityTime != null) {
+                function checkSession() {
+                    console.log("reset..");
+
+                    location.reload();
+                }
+                setInterval(checkSession, {{ config('expired.session.auto_logout_second') * 1000 }});
+            }
+        </script>
     @endif
 
-    <script src="{{ mix('/js/app.js') }}" defer></script>
-    <script src="{{ mix('/js/vendor.js') }}" defer></script>
-    <script src="{{ mix('/js/manifest.js') }}" defer></script>
 
 
     @inertiaHead

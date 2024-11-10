@@ -9,6 +9,8 @@ interface InputFormProperty {
     onChange?: (file: File[] | null) => void; // Changed type to allow null
     readOnly?: boolean;
     required?: boolean; // Added required prop
+    acceptTypes?: "pdf" | "image" | "both"; // Accept types (pdf, image, or both)
+    maxSize?: number; // Optional maximum file size in bytes
 }
 
 const FileInputForms = ({
@@ -19,25 +21,67 @@ const FileInputForms = ({
     readOnly,
     className,
     required,
+    acceptTypes = "both",
+    maxSize = 200, // Default max size: no limit
 }: InputFormProperty) => {
-    const [fileError, setFileError] = React.useState<boolean>(false);
+    const [fileError, setFileError] = useState<string | null>(null); // Track error messages
+
+    // Determine file types based on the accepted type prop
+    const acceptedFormats =
+        acceptTypes === "pdf"
+            ? ".pdf"
+            : acceptTypes === "image"
+            ? "image/*"
+            : ".pdf,image/*";
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         if (onChange && e.target.files) {
             const files = Array.from(e.target.files); // Convert FileList to array
-            onChange(files.length > 0 ? files : null);
 
-            // Validate file input if required
-            if (required && files.length === 0) {
-                setFileError(true);
-            } else {
-                setFileError(false);
+            // Clear Previous data
+            onChange(null);
+
+            // Validate files
+            let error: string | null = null;
+            for (const file of files) {
+                // Check file type
+                if (
+                    acceptTypes === "image" &&
+                    !file.type.startsWith("image/")
+                ) {
+                    error = `Only images files accepted!`;
+                    break;
+                }
+
+                if (acceptTypes == "pdf" && file.type != "application/pdf") {
+                    error = `Only pdf files accepted!`;
+                    break;
+                }
+
+                const convertFileSize = file.size / (1024 * 1024); // into MB
+
+                // Check file size
+                if (convertFileSize > maxSize) {
+                    error = `File size exceeds the limit of ${(
+                        maxSize /
+                        (1024 * 1024)
+                    ).toFixed(2)} MB.`;
+                    break;
+                }
+            }
+
+            // Set error message or clear error
+            setFileError(error);
+
+            // Call onChange if files are valid
+            if (!error) {
+                onChange(files.length > 0 ? files : null);
             }
         }
     };
 
     return (
-        <div className={`form-group ${className}`}>
+        <div className={classNames("form-group", className)}>
             <label>
                 <strong>
                     {label}
@@ -48,19 +92,17 @@ const FileInputForms = ({
                 type="file"
                 name="file-input"
                 className="form-control-file"
-                accept=".pdf,image/*" // Accepts PDF and image files
+                accept={acceptedFormats} // Dynamically set accepted file types
                 onChange={handleChange}
-                readOnly={readOnly} // Prevents changes if readOnly
-                disabled={readOnly} // Disables input if readOnly
-                required={required} // Adds required attribute to input
+                readOnly={readOnly}
+                disabled={readOnly}
+                required={required}
                 multiple
             />
             {placeholder && (
                 <small className="form-text text-muted">{placeholder}</small>
             )}
-            {fileError && (
-                <small className="text-danger">This field is required.</small>
-            )}
+            {fileError && <small className="text-danger">{fileError}</small>}
         </div>
     );
 };
