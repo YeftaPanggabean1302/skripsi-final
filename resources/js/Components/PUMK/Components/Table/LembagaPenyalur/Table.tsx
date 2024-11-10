@@ -214,6 +214,7 @@ const Table = ({ data = [], onDataChange }: TableProps) => {
                                                     "jumlahAnggaran",
                                                 )}
                                                 placeholder="Masukan anggaran..."
+                                                required={true}
                                             />
                                         </td>
                                         <td>

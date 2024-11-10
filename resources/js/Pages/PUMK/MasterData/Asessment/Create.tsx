@@ -18,7 +18,7 @@ interface FormState {
     alamat_lembaga_penyalur: string;
     sektor_bantuan: string;
     jumlah_anggaran_pumk: number;
-    jumlah_mitra_binaan: number;
+    jumlah_mitra_binaan: string;
     upload_file: File[] | null;
 }
 
@@ -44,7 +44,7 @@ const Create = () => {
         alamat_lembaga_penyalur: "",
         sektor_bantuan: "PUMK",
         jumlah_anggaran_pumk: 0,
-        jumlah_mitra_binaan: 0,
+        jumlah_mitra_binaan: "",
         upload_file: null,
     });
 
@@ -99,6 +99,7 @@ const Create = () => {
                             items={tahunPenyaluran}
                             onChange={handleChange("tahun_penyaluran")}
                             required={true}
+                            value={formState.tahun_penyaluran}
                         />
                     </div>
                 </div>
@@ -158,6 +159,7 @@ const Create = () => {
                             items={jumlahMitraBinaan}
                             onChange={handleChange("jumlah_mitra_binaan")}
                             required={true}
+                            value={formState.jumlah_mitra_binaan}
                         />
                     </div>
                     <div className="col-4">
@@ -165,7 +167,7 @@ const Create = () => {
                             label="Upload File Assessment"
                             placeholder={"Please upload a PDF file"}
                             onChange={handleFileChange}
-                            acceptTypes="pdf"
+                            acceptTypes={"pdf"}
                             required={true}
                         />
                     </div>
@@ -183,7 +185,17 @@ const Create = () => {
                                 data={{ form: formState, status: "selesai" }}
                                 url={EndPointRoutePumk.AssessmentCreate}
                                 addClass="ml-2"
-                                // requiredFields={["tahun_penyaluran"]}
+                                requiredFields={[
+                                    "nama_file_assessment",
+                                    "tanggal_assessment",
+                                    "tahun_penyaluran",
+                                    "nama_lembaga",
+                                    "alamat_lembaga_penyalur",
+                                    "sektor_bantuan",
+                                    "jumlah_anggaran_pumk",
+                                    "jumlah_mitra_binaan",
+                                    "upload_file",
+                                ]}
                             />
                         </div>
                     </div>

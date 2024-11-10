@@ -9,6 +9,7 @@ use App\Http\Controllers\Controller;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
 
 class IndexController extends Controller
@@ -26,7 +27,7 @@ class IndexController extends Controller
         $query = Assessment::query();
 
         // Filter by search term if provided
-        if ($request->has('search')) {
+        if ($request->has('search') || !empty($request->input("search"))) {
             $query->where('nama_file_assessment', 'like', '%' . $request->input('search') . '%')
                 ->orWhere('tahun_penyaluran', 'like', '%' . $request->input('search') . '%')
                 ->orWhere('nama_lembaga', 'like', '%' . $request->input('search') . '%')
@@ -40,7 +41,7 @@ class IndexController extends Controller
             $query->where('tahun_penyaluran', $request->input('year'));
         }
 
-        $data = $query->paginate($request->get('per_page', 10));
+        $data = $query->orderBy('id', "DESC")->paginate($request->get('per_page', 10));
 
         return [
             'data' => $data
@@ -92,14 +93,15 @@ class IndexController extends Controller
             $saveLog = $this->saveLog('assessment_pumk', $create->id, "create new record", 1);
 
             DB::commit();
+
+            return redirect()->route("pumk.assessment.index")->with('success', 'Data saved successfully!!');
         } catch (\Throwable $th) {
             DB::rollBack();
 
-            dd($th);
-            // throw $th;
-        }
+            Log::error('Error create Assessment: ' . $th->getMessage());
 
-        return redirect()->route("pumk.assessment.index");
+            return redirect()->route("pumk.assessment.index")->with('error', 'Something went wrong!');
+        }
     }
 
     public function detail($id)
@@ -187,15 +189,16 @@ class IndexController extends Controller
             $saveLog = $this->saveLog('assessment_pumk', $id, "update record", 1);
 
             DB::commit();
+
+            return redirect()->route("pumk.assessment.index")->with('success', 'Data updated successfully!!');
         } catch (\Throwable $th) {
 
             DB::rollBack();
 
-            dd($th);
-            //throw $th;
-        }
+            Log::error('Error update Assessment: ' . $th->getMessage());
 
-        return redirect()->route("pumk.assessment.index");
+            return redirect()->route("pumk.assessment.index")->with('error', 'Something went wrong!');
+        }
     }
 
     public function delete($id)
@@ -213,8 +216,9 @@ class IndexController extends Controller
             return true;
         } catch (\Throwable $th) {
             DB::rollBack();
+
+            Log::error('Error update Assessment: ' . $th->getMessage());
             return false;
-            //throw $th;
         }
     }
 

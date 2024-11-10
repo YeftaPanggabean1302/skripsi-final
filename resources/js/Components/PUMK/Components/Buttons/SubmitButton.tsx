@@ -50,8 +50,10 @@ export const SubmitButton = ({
                     // Handle text fields (strings)
                     const trimmedField = data["form"][field].trim();
 
+                    console.log(trimmedField);
+
                     // Check if the text input is empty or just whitespace
-                    if (!trimmedField) {
+                    if (!trimmedField || trimmedField == "") {
                         return `Field "${field
                             .replace(
                                 /_./g,

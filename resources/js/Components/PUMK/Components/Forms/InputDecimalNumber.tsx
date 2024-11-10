@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import classNames from "classnames";
 
 interface InputFormProperty {
@@ -25,6 +25,14 @@ const InputDecimalNumber: React.FC<InputFormProperty> = ({
     required = false, // Default to false
 }) => {
     const [error, setError] = useState<string | null>(null);
+
+    useEffect(() => {
+        if (required && (!value || value === 0)) {
+            setError(`${label} is required.`);
+        } else {
+            setError(null);
+        }
+    }, [value, required, label]);
 
     const formatValue = (value: string | number) => {
         const numberValue = parseFloat(
@@ -86,7 +94,7 @@ const InputDecimalNumber: React.FC<InputFormProperty> = ({
                 id={name} // Added for better accessibility
             />
             {error && (
-                <div className="error-message" style={{ color: "red" }}>
+                <div className="invalid-feedback" style={{ color: "red" }}>
                     {error}
                 </div>
             )}{" "}
