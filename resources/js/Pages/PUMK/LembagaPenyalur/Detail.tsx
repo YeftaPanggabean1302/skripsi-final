@@ -29,18 +29,7 @@ const Detail = ({ details }: DetailProps) => {
         >
             <div className="col-10">
                 <div className="col-6"></div>
-                <div className="col-6 d-flex justify-content-end">
-                    <EditButton
-                        label={"Lembaga Penyaluran"}
-                        addClass="ml-2"
-                        url={`${RoutePUMK.EditLembagaPenyalur}/${details.id}`}
-                    />
-                    <DeleteButton
-                        addClass="ml-2"
-                        apiUrl={`${EndPointRoutePumk.LembagaPenyalurDelete}/${details.id}`}
-                        redirectUrl={`${RoutePUMK.LembagaPenyalur}`}
-                    />
-                </div>
+                <div className="col-6 d-flex justify-content-end"></div>
                 <div className="col-12 mt-3">
                     <CardNoHeader addClass="mt-3">
                         <div className="col-6">

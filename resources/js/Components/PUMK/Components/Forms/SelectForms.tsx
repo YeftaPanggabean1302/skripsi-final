@@ -25,14 +25,14 @@ const SelectForm: React.FC<SelectFormProps> = ({
 }) => {
     const [error, setError] = useState<string | null>(null);
 
-    useEffect(() => {
-        // Check for required validation on initial render or when value changes
-        if (required && value === "") {
-            setError(`${label} is required.`);
-        } else {
-            setError(null);
-        }
-    }, [value, required, label]);
+    // useEffect(() => {
+    //     // Check for required validation on initial render or when value changes
+    //     if (required && value === "") {
+    //         setError(`${label} is required.`);
+    //     } else {
+    //         setError(null);
+    //     }
+    // }, [value, required, label]);
 
     const handleChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
         const selectedValue = e.target.value;

@@ -111,11 +111,19 @@ const MainPUMK: React.FC<MainProps> = ({ children, title, secondTitle }) => {
                             <li>
                                 <Link href="/pumk/lembaga-penyalur">
                                     {" "}
-                                    <i className="menu-icon ti-email"></i>
+                                    <i className="menu-icon ti-briefcase"></i>
                                     Lembaga Penyalur{" "}
                                 </Link>
                             </li>
                             <h3 className="menu-title">Master Data</h3>
+                            <li>
+                                <Link href="/pumk/lembaga-penyalur/masterdata">
+                                    {" "}
+                                    <i className="menu-icon ti-id-badge"></i>
+                                    Lembaga Penyalur{" "}
+                                </Link>
+                            </li>
+
                             <li className="menu-item-has-children dropdown">
                                 <a
                                     href="#"

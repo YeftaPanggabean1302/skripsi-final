@@ -152,7 +152,7 @@ const Create = () => {
                     <div className="col-3 text-right">
                         <div className="form-group">
                             <CancelButton />
-                            <DraftButton
+                            {/* <DraftButton
                                 data={{
                                     form: formState,
                                     detail: tableDetail,
@@ -165,7 +165,7 @@ const Create = () => {
                                     "alamat_lembaga_penyalur",
                                     "nama_pic",
                                 ]}
-                            />
+                            /> */}
                             <SubmitButton
                                 data={{
                                     form: formState,

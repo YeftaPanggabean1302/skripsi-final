@@ -45,7 +45,9 @@ const Detail = ({ details }: DetailProps) => {
                     )}
                 </div>
                 <div className="col-6 d-flex justify-content-end">
-                    <DownloadButton />
+                    <DownloadButton
+                        url={`${EndPointRoutePumk.DownloadAssessment}/${details.id}`}
+                    />
                     <EditButton
                         label={" Assessment"}
                         addClass="ml-2"
