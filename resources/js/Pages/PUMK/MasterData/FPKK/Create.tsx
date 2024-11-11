@@ -1,5 +1,6 @@
 import { CancelButton } from "@/Components/PUMK/Components/Buttons/CancelButton";
-import { DraftButton } from "@/Components/PUMK/Components/Buttons/DraftButtons";
+// import { DraftButton } from "@/Components/PUMK/Components/Buttons/DraftButtons";
+import { DraftButton } from "@/Components/PUMK/Components/ButtonsAno/DraftButtons";
 import { SubmitButton } from "@/Components/PUMK/Components/Buttons/SubmitButton";
 import { CardForm } from "@/Components/PUMK/Components/Cards/CardForm";
 import FileInputForms from "@/Components/PUMK/Components/Forms/FileInputForms";
@@ -45,7 +46,7 @@ const Create = () => {
         tahun_penyaluran: "",
         nomor_fpkk: "",
         tanggal_fpkk: "",
-        nama_kegiatan: "Penyaluran Bantuan",
+        nama_kegiatan: "",
         estimasi_biaya: 0,
         waktu_pelaksanaan: "",
         upload_file: null,
@@ -233,9 +234,10 @@ const Create = () => {
                     <div className="col-8">
                         <FileInputForms
                             label="Upload File FPKK"
-                            placeholder={"Masukkan file memo penyaluran"}
+                            placeholder={"Masukkan file fpkk"}
                             onChange={handleFileChange}
                             required={true}
+                            acceptTypes="pdf"
                         />
                     </div>
                 </div>
@@ -247,12 +249,25 @@ const Create = () => {
                                data={{ form: formState, status: "draft" }}
                                url={EndPointRoutePumk.FPKKCreate}
                                addClass="ml-2" 
+                               requiredFields={[
+                                "file_assessment",
+                                ]}
                             />
                             <SubmitButton
                                 data={{ form: formState, status: "selesai"  }}
                                 url={EndPointRoutePumk.FPKKCreate}
                                 addClass="ml-2"
-                                // requiredFields={["tahun_penyaluran"]}
+                                requiredFields={[
+                                    "file_assessment",
+                                    "nama_file",
+                                    "tahun_penyaluran",
+                                    "waktu_pelaksanaan",
+                                    "nama_kegiatan",
+                                    "estimasi_biaya",
+                                    "nomor_fpkk",
+                                    "tanggal_fpkk",
+                                    "upload_file",
+                                ]}
                             />
                         </div>
                     </div>

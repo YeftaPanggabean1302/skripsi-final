@@ -1,5 +1,6 @@
 import { CancelButton } from "@/Components/PUMK/Components/Buttons/CancelButton";
-import { DraftButton } from "@/Components/PUMK/Components/Buttons/DraftButtons";
+import { DraftButton } from "@/Components/PUMK/Components/ButtonsAno/DraftButtons";
+// import { DraftButton } from "@/Components/PUMK/Components/Buttons/DraftButtons";
 import { SubmitButton } from "@/Components/PUMK/Components/Buttons/SubmitButton";
 import { CardForm } from "@/Components/PUMK/Components/Cards/CardForm";
 import FileInputForms from "@/Components/PUMK/Components/Forms/FileInputForms";
@@ -215,6 +216,7 @@ const Edit = ({ details }: EditForm) => {
                             placeholder={"Please upload a PDF or image file"}
                             onChange={handleFileChangeInvoice}
                             required={true}
+                            acceptTypes="both"
                         />
                     </div>
                     <div className="col-4">
@@ -223,6 +225,7 @@ const Edit = ({ details }: EditForm) => {
                             placeholder={"Please upload a PDF or image file"}
                             onChange={handleFileChangeKwitansi}
                             required={true}
+                            acceptTypes="both"
                         />
                     </div>
                 </div>
@@ -238,6 +241,9 @@ const Edit = ({ details }: EditForm) => {
                                 }}
                                 url={EndPointRoutePumk.SPM_PUMEdit}
                                 addClass="ml-2"
+                                requiredFields={[
+                                    "file_assessment",
+                                ]}
                             />
                             <SubmitButton
                                 data={{
@@ -247,7 +253,13 @@ const Edit = ({ details }: EditForm) => {
                                 }}
                                 url={EndPointRoutePumk.SPM_PUMEdit}
                                 addClass="ml-2"
-                                // requiredFields={["tahun_penyaluran"]}
+                                requiredFields={[
+                                    "tahun_penyaluran",
+                                    "file_assessment",
+                                    "lembaga_penyalur",
+                                    "upload_file_invoice",
+                                    "upload_file_kwitansi",
+                                ]}
                             />
                         </div>
                     </div>

@@ -1,5 +1,6 @@
 import { CancelButton } from "@/Components/PUMK/Components/Buttons/CancelButton";
-import { DraftButton } from "@/Components/PUMK/Components/Buttons/DraftButtons";
+import { DraftButton } from "@/Components/PUMK/Components/ButtonsAno/DraftButtons";
+// import { DraftButton } from "@/Components/PUMK/Components/Buttons/DraftButtons";
 import { SubmitButton } from "@/Components/PUMK/Components/Buttons/SubmitButton";
 import { CardForm } from "@/Components/PUMK/Components/Cards/CardForm";
 import FileInputForms from "@/Components/PUMK/Components/Forms/FileInputForms";
@@ -239,9 +240,10 @@ const Edit = ({ details }: EditForm) => {
                     <div className="col-8">
                         <FileInputForms
                             label="Upload File Assessment"
-                            placeholder={"Please upload a PDF or image file"}
+                            placeholder={"Upload pdf only"}
                             onChange={handleFileChange}
                             required={true}
+                            acceptTypes="pdf"
                         />
                     </div>
                 </div>
@@ -257,6 +259,9 @@ const Edit = ({ details }: EditForm) => {
                                 }}
                                 url={EndPointRoutePumk.VerifikasiEdit}
                                 addClass="ml-2"
+                                requiredFields={[
+                                    "nama_file_assessment",
+                                ]}
                             />
                             <SubmitButton
                                 data={{
@@ -266,6 +271,15 @@ const Edit = ({ details }: EditForm) => {
                                 }}
                                 url={EndPointRoutePumk.VerifikasiEdit}
                                 addClass="ml-2"
+                                requiredFields={[
+                                    "tahun_penyaluran",
+                                    "nama_lembaga_penyalur",
+                                    "nomor_perjanjian",
+                                    "tanggal_verifikasi",
+                                    "file_assessment",
+                                    "nama_file",
+                                    "upload_file"
+                                ]}
                             />
                         </div>
                     </div>
