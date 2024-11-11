@@ -69,7 +69,16 @@ export const SubmitButton = ({
     };
 
     const validateTables = () => {
+        const usedYears = [];
+
         for (const [index, details] of Object.entries(data.detail)) {
+            // Check if theres duplicated years selected
+            if (!usedYears.includes(details["tahunPenyaluran"])) {
+                usedYears.push(details["tahunPenyaluran"]);
+            } else {
+                return `Tahun Penyaluran is duplicated!`;
+            }
+
             // Check Tahun penyaluran
             if (!details["tahunPenyaluran"]) {
                 return `Field Tahun Penyalur Row ${

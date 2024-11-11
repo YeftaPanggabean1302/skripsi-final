@@ -11,6 +11,7 @@ interface SelectFormProps {
     onChange?: (value: string) => void; // Callback to handle value change
     value?: string; // Selected value
     required?: boolean; // New prop to indicate if the field is required
+    disabledValues?: string[];
 }
 
 const SelectForm: React.FC<SelectFormProps> = ({
@@ -19,6 +20,7 @@ const SelectForm: React.FC<SelectFormProps> = ({
     onChange,
     value,
     required = false, // Default to false
+    disabledValues = [], // Default to an empty array if not provided
 }) => {
     const [error, setError] = useState<string | null>(null);
 
@@ -44,7 +46,25 @@ const SelectForm: React.FC<SelectFormProps> = ({
                 <option value="">Select an option</option>{" "}
                 {/* Placeholder option */}
                 {items.map((item) => (
-                    <option key={item.value} value={item.value}>
+                    <option
+                        key={item.value}
+                        value={item.value}
+                        disabled={disabledValues.includes(
+                            item.value.toString(),
+                        )}
+                        style={{
+                            backgroundColor: disabledValues.includes(
+                                item.value.toString(),
+                            )
+                                ? "#d3d3d3"
+                                : "transparent",
+                            color: disabledValues.includes(
+                                item.value.toString(),
+                            )
+                                ? "#888"
+                                : "inherit",
+                        }}
+                    >
                         {item.label}
                     </option>
                 ))}

@@ -55,6 +55,7 @@ const Table = ({ data = [], onDataChange }: TableProps) => {
     const [provinsiOptions, setProvinsiOptions] = useState<any[]>([]);
     const [wilayahOptions, setWilayahOptions] = useState<any[]>([]);
     const [error, setError] = useState<string | null>(null);
+    const [selectedYears, setSelectedYears] = useState<string[]>([]);
 
     // Fetch Provinsi options when component mounts
     useEffect(() => {
@@ -69,6 +70,9 @@ const Table = ({ data = [], onDataChange }: TableProps) => {
     useEffect(() => {
         if (data && data.length > 0) {
             setRows(data);
+            // Update selectedYears based on initial data
+            const initialYears = data.map((row: any) => row.tahunPenyaluran);
+            setSelectedYears(initialYears);
         }
     }, [data]);
 
@@ -77,6 +81,14 @@ const Table = ({ data = [], onDataChange }: TableProps) => {
         (index: number, field: string) => (value: string | number | any) => {
             const updatedRows = [...rows];
             updatedRows[index][field] = value;
+
+            // If the field is 'tahunPenyaluran', update selectedYears array
+            if (field === "tahunPenyaluran") {
+                const updatedSelectedYears = [...selectedYears];
+                updatedSelectedYears[index] = value;
+                setSelectedYears(updatedSelectedYears);
+            }
+
             setRows(updatedRows);
         },
         [rows],
@@ -93,12 +105,18 @@ const Table = ({ data = [], onDataChange }: TableProps) => {
                 wilayahPenyaluran: [],
             },
         ]);
+        setSelectedYears([...selectedYears, ""]);
     };
 
     // Remove a row at a specific index
     const handleRemoveRow = (index: number) => {
         const updatedRows = rows.filter((_, i) => i !== index);
+        const updatedSelectedYears = selectedYears.filter(
+            (_, i) => i !== index,
+        );
+
         setRows(updatedRows);
+        setSelectedYears(updatedSelectedYears);
     };
 
     // Clear the values of the first row
@@ -215,6 +233,7 @@ const Table = ({ data = [], onDataChange }: TableProps) => {
                                                 )}
                                                 required={true}
                                                 value={row.tahunPenyaluran}
+                                                disabledValues={selectedYears} // Pass selected years to disable
                                             />
                                         </td>
                                         <td>
