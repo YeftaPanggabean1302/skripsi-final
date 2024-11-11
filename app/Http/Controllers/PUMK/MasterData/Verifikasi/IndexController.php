@@ -21,7 +21,7 @@ class IndexController extends Controller
         $query = VerifikasiModels::query()
         ->select('verifikasi_pumk.*', 'assessment_pumk.tahun_penyaluran', 'assessment_pumk.nama_lembaga')
         ->join('assessment_pumk', 'assessment_pumk.id', '=', 'verifikasi_pumk.assessment_pumk_id');
-         
+
         // Filter by search term if provided
         if ($request->has('search')) {
             $search = $request->input('search');
@@ -101,8 +101,8 @@ class IndexController extends Controller
     }
 
     public function index() {
-        
-        return Inertia::render('PUMK/MasterData/Verifikasi/Index');        
+
+        return Inertia::render('PUMK/MasterData/Verifikasi/Index');
     }
 
     public function create()
@@ -118,9 +118,9 @@ class IndexController extends Controller
             $query->select('assessment_pumk_id')
                   ->from('verifikasi_pumk');
         })
-        ->get();    
+        ->get();
     }
-    
+
     public function detail($id)
     {
         if (empty($id)) :
@@ -189,7 +189,7 @@ class IndexController extends Controller
             "tanggal_verifikasi"        => Carbon::parse($formData['tanggal_verifikasi'])->format("Y-m-d"),
             "upload_file"               => json_encode($fileNames),
             "status"                    => $status,
-            "updated_by"                => 1,            
+            "updated_by"                => 1,
             "updated_at"                => date("Y-m-d H:i:s")
         ];
 
@@ -237,15 +237,15 @@ class IndexController extends Controller
 
         return [
             'data' => $query
-        ];  
+        ];
     }
 
     public function getHistoryLogs()
     {
         $query = HistoryLogModels::where('modules', 'verifikasi_pumk')->get();
-        
+
         return [
             'data' => $query
-        ];  
+        ];
     }
 }

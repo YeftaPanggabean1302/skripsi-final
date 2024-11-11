@@ -1,18 +1,18 @@
-import React, { useEffect, useState } from 'react';
-import axios from 'axios';
-import '../LogHistoryAno/style.css';
-import ChevronRightIcon from '../../Icons/chevron-right';
-import ChevronDownIcon from '../../Icons/chevron-down';
-import Circle from '../../Icons/circle';
+import React, { useEffect, useState } from "react";
+import axios from "axios";
+import "../LogHistoryAno/style.css";
+import ChevronRightIcon from "../../Icons/chevron-right";
+import ChevronDownIcon from "../../Icons/chevron-down";
+import Circle from "../../Icons/circle";
 
 interface LogEntry {
     header: string;
     message: string;
-    apiEndpoint:string;
+    apiEndpoint: string;
     // type: 'workflow' | 'history' | 'reminder';
 }
 
-const WorkLogHistory = ({header, message, apiEndpoint}:LogEntry) => {
+const WorkLogHistory = ({ header, message, apiEndpoint }: LogEntry) => {
     const [logs, setLogs] = useState<any[]>([]);
     const [isCollapsed, setIsCollapsed] = useState(true);
 
@@ -20,10 +20,10 @@ const WorkLogHistory = ({header, message, apiEndpoint}:LogEntry) => {
         const fetchLogs = async () => {
             try {
                 const response = await axios.get(apiEndpoint);
-                setLogs(response.data.data); 
+                setLogs(response.data.data);
                 console.log(response.data);
             } catch (error) {
-                console.error('Error fetching logs:', error);
+                console.error("Error fetching logs:", error);
             }
         };
 
@@ -35,7 +35,10 @@ const WorkLogHistory = ({header, message, apiEndpoint}:LogEntry) => {
     };
 
     return (
-        <div className="card h-100" style={{ minHeight: '80vh',  maxHeight: '80vh'}}>
+        <div
+            className="card h-100"
+            style={{ minHeight: "80vh", maxHeight: "80vh" }}
+        >
             <div className="d-flex flex-column">
                 <div id="accordion" className="accordion-container flex-grow-1">
                     <div className="border-bottom">
@@ -48,52 +51,84 @@ const WorkLogHistory = ({header, message, apiEndpoint}:LogEntry) => {
                                 aria-expanded={!isCollapsed}
                                 aria-controls="collapseOne"
                             >
-                                <div className='text-left'>
-                                    <p className='mb-0'>
-                                        <strong>
-                                            Workflow / Log Masukan
-                                        </strong>
+                                <div className="text-left">
+                                    <p className="mb-0">
+                                        <strong>Workflow / Log Masukan</strong>
                                     </p>
                                     <p>
-                                        <strong>
-                                            {header}
-                                        </strong>
+                                        <strong>{header}</strong>
                                     </p>
                                 </div>
                                 <div className="ml-4 text-right font-weight-800">
                                     <strong>
-                                        {isCollapsed ?  <ChevronRightIcon /> : <ChevronDownIcon />}
+                                        {isCollapsed ? (
+                                            <ChevronRightIcon />
+                                        ) : (
+                                            <ChevronDownIcon />
+                                        )}
                                     </strong>
                                 </div>
                             </button>
                         </div>
                         <div
                             id="collapseOne"
-                            className={`collapse ${!isCollapsed ? 'show' : ''}`}
+                            className={`collapse ${!isCollapsed ? "show" : ""}`}
                             aria-labelledby="headingOne"
                             data-parent="#accordion"
                         >
-                            <div className="card-body" style={{ maxHeight: '70vh', overflowY: 'auto' }}>
-                            {logs?.length > 0 ? (
-                                logs?.map((log, index) => {
-                                    const timestamp = log.modified_at ? log.modified_at : log.created_at;
-                                    const formattedTimestamp = `${timestamp.slice(0, 10)} ${timestamp.slice(11, 16)}`;
-                                    return (
-                                        <div key={index} className='d-flex'>
-                                            <div className='mr-2 text-primary'>
-                                                <Circle/>
+                            <div
+                                className="card-body"
+                                style={{ maxHeight: "70vh", overflowY: "auto" }}
+                            >
+                                {logs?.length > 0 ? (
+                                    logs?.map((log, index) => {
+                                        const timestamp = log.modified_at
+                                            ? log.modified_at
+                                            : log.created_at;
+                                        const formattedTimestamp = `${timestamp.slice(
+                                            0,
+                                            10,
+                                        )} ${timestamp.slice(11, 16)}`;
+                                        return (
+                                            <div key={index} className="d-flex">
+                                                <div className="mr-2 text-primary">
+                                                    <Circle />
+                                                </div>
+                                                <div>
+                                                    <p
+                                                        className="text-primary mb-0"
+                                                        style={{
+                                                            fontSize: "0.7rem",
+                                                        }}
+                                                    >
+                                                        {" "}
+                                                        <strong>
+                                                            Super Admin{" "}
+                                                            <span className="text-dark">
+                                                                {
+                                                                    formattedTimestamp
+                                                                }
+                                                            </span>{" "}
+                                                        </strong>{" "}
+                                                    </p>
+                                                    <p
+                                                        className="mt-0"
+                                                        style={{
+                                                            fontSize: "0.7rem",
+                                                        }}
+                                                    >
+                                                        {" "}
+                                                        {log.actions} pada modul{" "}
+                                                        {log.modules}{" "}
+                                                    </p>
+                                                </div>
                                             </div>
-                                            <div>
-                                                <p className='text-primary mb-0' style={{fontSize: "0.7rem"}}> <strong>Super Admin  <span className='text-dark'>{formattedTimestamp}</span> </strong> </p>
-                                                <p className='mt-0' style={{fontSize: "0.7rem"}}> {log.actions} pada modul {log.modules} </p>
-                                            </div>
-                                        </div>
-                                    );
-                                })
-                            ) : (
-                                <p>No logs available</p>
-                            )}
-                        </div>
+                                        );
+                                    })
+                                ) : (
+                                    <p>No logs available</p>
+                                )}
+                            </div>
                         </div>
                     </div>
 
