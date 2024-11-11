@@ -29,7 +29,8 @@ class IndexController extends Controller
             $search = $request->input('search');
             $query->where(function ($q) use ($search) {
                 $q->where('assessment_pumk.tahun_penyaluran', 'like', '%' . $search . '%')
-                //   ->orWhere('nama_lembaga', 'like', '%' . $search . '%')
+                  ->orWhere('tahun_penyaluran', 'like', '%' . $search . '%')
+                  ->orWhere('nama_lembaga', 'like', '%' . $search . '%')
                   ->orWhere('spm_pum_pumk.status', 'like', '%' . $search . '%');
             });
         }
@@ -39,7 +40,7 @@ class IndexController extends Controller
             $query->where('tahun_penyaluran', $request->input('year'));
         }
 
-        $data = $query->paginate($request->get('per_page', 10));
+        $data = $query->orderBy('id', "DESC")->paginate($request->get('per_page', 10));
 
         return [
             'data' => $data
@@ -118,7 +119,7 @@ class IndexController extends Controller
             // throw $th;
         }
 
-        return redirect()->route("pumk.fpkk.index");
+        return redirect()->route("pumk.spm_pum.index");
 
     }
 
@@ -134,6 +135,7 @@ class IndexController extends Controller
     public function getAssessment() {
         return DB::table('assessment_pumk')
         ->select('assessment_pumk.id', 'assessment_pumk.nama_file_assessment')
+        ->where('assessment_pumk.status', '=', 'selesai')
         ->whereNotIn('assessment_pumk.id', function($query) {
             $query->select('assessment_pumk_id')
                   ->from('spm_pum_pumk');

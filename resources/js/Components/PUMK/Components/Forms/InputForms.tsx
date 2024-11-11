@@ -29,13 +29,13 @@ const InputForm: React.FC<InputFormProperty> = ({
     const [error, setError] = useState<string | null>(null);
 
     // Validate for required fields when the value changes
-    useEffect(() => {
-        if (required && value === "") {
-            setError(`${label} is required.`);
-        } else {
-            setError(null);
-        }
-    }, [value, required, label]);
+    // useEffect(() => {
+    //     if (required && value === "") {
+    //         setError(`${label} is required.`);
+    //     } else {
+    //         setError(null);
+    //     }
+    // }, [value, required, label]);
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         let newValue =

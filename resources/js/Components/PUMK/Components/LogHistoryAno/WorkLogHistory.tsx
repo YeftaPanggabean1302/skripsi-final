@@ -3,6 +3,7 @@ import axios from 'axios';
 import '../LogHistoryAno/style.css';
 import ChevronRightIcon from '../../Icons/chevron-right';
 import ChevronDownIcon from '../../Icons/chevron-down';
+import Circle from '../../Icons/circle';
 
 interface LogEntry {
     header: string;
@@ -72,13 +73,23 @@ const WorkLogHistory = ({header, message, apiEndpoint}:LogEntry) => {
                             aria-labelledby="headingOne"
                             data-parent="#accordion"
                         >
-                            <div className="card-body" style={{ maxHeight: '60vh', overflowY: 'auto' }}>
+                            <div className="card-body" style={{ maxHeight: '70vh', overflowY: 'auto' }}>
                             {logs?.length > 0 ? (
-                                logs?.map((log, index) => (
-                                    <div key={index}>
-                                        <p> Super Admin melakukan {log.actions} pada modul {log.modules} </p>
-                                    </div>
-                                ))
+                                logs?.map((log, index) => {
+                                    const timestamp = log.modified_at ? log.modified_at : log.created_at;
+                                    const formattedTimestamp = `${timestamp.slice(0, 10)} ${timestamp.slice(11, 16)}`;
+                                    return (
+                                        <div key={index} className='d-flex'>
+                                            <div className='mr-2 text-primary'>
+                                                <Circle/>
+                                            </div>
+                                            <div>
+                                                <p className='text-primary mb-0' style={{fontSize: "0.7rem"}}> <strong>Super Admin  <span className='text-dark'>{formattedTimestamp}</span> </strong> </p>
+                                                <p className='mt-0' style={{fontSize: "0.7rem"}}> {log.actions} pada modul {log.modules} </p>
+                                            </div>
+                                        </div>
+                                    );
+                                })
                             ) : (
                                 <p>No logs available</p>
                             )}

@@ -201,6 +201,7 @@ const Create = () => {
                             placeholder={"Masukkan file BAST"}
                             onChange={handleFileChange}
                             required={true}
+                            acceptTypes="pdf"
                         />
                     </div>
                 </div>
@@ -217,7 +218,15 @@ const Create = () => {
                                 data={{ form: formState }}
                                 url={EndPointRoutePumk.BASTCreate}
                                 addClass="ml-2"
-                                // requiredFields={["tahun_penyaluran"]}
+                                requiredFields={[
+                                    "file_assessment",
+                                    "nama_file",
+                                    "tahun_penyaluran",
+                                    "pihak_pertama",
+                                    "pihak_kedua",
+                                    "jumlah_anggaran_pumk",
+                                    "upload_file",
+                                ]}
                             />
                         </div>
                     </div>

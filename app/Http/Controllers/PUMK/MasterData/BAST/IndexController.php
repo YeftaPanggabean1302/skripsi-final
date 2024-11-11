@@ -29,7 +29,7 @@ class IndexController extends Controller
             $query->where(function ($q) use ($search) {
                 $q->where('nama_file_bast', 'like', '%' . $search . '%')
                   ->orWhere('tahun_penyaluran', 'like', '%' . $search . '%')
-                //   ->orWhere('tanggal_bast', 'like', '%' . $search . '%');
+                  ->orWhere('tanggal_bast', 'like', '%' . $search . '%')
                   ->orWhere('status', 'like', '%' . $search . '%');
             });
         }
@@ -39,7 +39,7 @@ class IndexController extends Controller
             $query->where('tahun_penyaluran', $request->input('year'));
         }
 
-        $data = $query->paginate($request->get('per_page', 10));
+        $data = $query->orderBy('id', "DESC")->paginate($request->get('per_page', 10));
 
         return [
             'data' => $data
@@ -112,6 +112,7 @@ class IndexController extends Controller
     public function getAssessment() {
         return DB::table('assessment_pumk')
         ->select('assessment_pumk.id', 'assessment_pumk.nama_file_assessment')
+        ->where('assessment_pumk.status', '=', 'selesai')
         ->whereNotIn('assessment_pumk.id', function($query) {
             $query->select('assessment_pumk_id')
                   ->from('bast_pumk');
