@@ -26,13 +26,13 @@ const InputDecimalNumber: React.FC<InputFormProperty> = ({
 }) => {
     const [error, setError] = useState<string | null>(null);
 
-    useEffect(() => {
-        if (required && (!value || value === 0)) {
-            setError(`${label} is required.`);
-        } else {
-            setError(null);
-        }
-    }, [value, required, label]);
+    // useEffect(() => {
+    //     if (required && (!value || value === 0)) {
+    //         setError(`${label} is required.`);
+    //     } else {
+    //         setError(null);
+    //     }
+    // }, [value, required, label]);
 
     const formatValue = (value: string | number) => {
         const numberValue = parseFloat(

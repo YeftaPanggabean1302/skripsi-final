@@ -92,7 +92,7 @@ class IndexController extends Controller
             $query->where('tahun_penyaluran', $request->input('year'));
         }
 
-        $data = $query->paginate($request->get('per_page', 10));
+        $data = $query->orderBy("memo_penyaluran_pumk.id", "DESC")->paginate($request->get('per_page', 10));
 
         return [
             'data' => $data

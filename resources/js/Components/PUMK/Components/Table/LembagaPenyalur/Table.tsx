@@ -184,10 +184,22 @@ const Table = ({ data = [], onDataChange }: TableProps) => {
                         >
                             <thead className="text-center">
                                 <tr>
-                                    <th>Tahun Penyaluran</th>
-                                    <th>Jumlah Anggaran</th>
-                                    <th>Provinsi Penyaluran</th>
-                                    <th>Wilayah Penyaluran</th>
+                                    <th>
+                                        Tahun Penyaluran{" "}
+                                        <span className="text-danger">*</span>
+                                    </th>
+                                    <th>
+                                        Jumlah Anggaran{" "}
+                                        <span className="text-danger">*</span>
+                                    </th>
+                                    <th>
+                                        Provinsi Penyaluran{" "}
+                                        <span className="text-danger">*</span>
+                                    </th>
+                                    <th>
+                                        Wilayah Penyaluran{" "}
+                                        <span className="text-danger">*</span>
+                                    </th>
                                     <th>Action</th>
                                 </tr>
                             </thead>

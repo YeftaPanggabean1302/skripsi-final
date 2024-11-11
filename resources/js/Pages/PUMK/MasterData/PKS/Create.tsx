@@ -102,6 +102,7 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
                             items={itemsAssessment}
                             onChange={handleChange("nama_file_assessment")}
                             required={true}
+                            value={formState.nama_file_assessment}
                         />
                     </div>
                 </div>
@@ -114,6 +115,7 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
                             name="nama_file_pks"
                             onChange={handleChange("nama_file_pks")}
                             value={formState.nama_file_pks}
+                            required={true}
                         />
                     </div>
                 </div>
@@ -127,6 +129,7 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
                             onChange={handleChange("tahun_penyaluran")}
                             value={formState.tahun_penyaluran}
                             readOnly={true}
+                            required={true}
                         />
                     </div>
                     <div className="col-4">
@@ -137,6 +140,7 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
                             name="nomor_pks"
                             onChange={handleChange("nomor_pks")}
                             value={formState.nomor_pks}
+                            required={true}
                         />
                     </div>
                 </div>
@@ -149,6 +153,7 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
                             name="nama_pks"
                             onChange={handleChange("nama_pks")}
                             value={formState.nama_pks}
+                            required={true}
                         />
                     </div>
                 </div>
@@ -161,6 +166,7 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
                             name="tanggal_pks"
                             onChange={handleChange("tanggal_pks")}
                             value={formState.tanggal_pks}
+                            required={true}
                         />
                     </div>
                     <div className="col-4">
@@ -171,6 +177,7 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
                             name="nama_pihak_kedua"
                             onChange={handleChange("nama_pihak_kedua")}
                             value={formState.nama_pihak_kedua}
+                            required={true}
                         />
                     </div>
                 </div>
@@ -181,6 +188,7 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
                             placeholder={"Please upload image file"}
                             onChange={handleFileChangeLegalReview}
                             acceptTypes={"image"}
+                            required={true}
                         />
                     </div>
                     <div className="col-4">
@@ -189,6 +197,7 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
                             placeholder={"Please upload a PDF file"}
                             onChange={handleFileChangeFilePks}
                             acceptTypes={"pdf"}
+                            required={true}
                         />
                     </div>
                 </div>

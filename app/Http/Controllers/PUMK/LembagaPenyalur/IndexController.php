@@ -25,9 +25,30 @@ class IndexController extends Controller
         return Inertia::render('PUMK/LembagaPenyalur/Index');
     }
 
+    public function masterdata() {
+        return Inertia::render('PUMK/MasterData/LembagaPenyalur/Index');
+    }
+
+    public function masterdata_detail($id) {
+        if (empty($id)) :
+            return redirect()->route("pumk.lembaga-penyalur.masterdata");
+        endif;
+
+        // Get Detail PUMK
+        $details = LembagaPenyalurModels::where("id", $id)->first();
+
+        if (empty($details)) :
+            return redirect()->route("pumk.lembaga-penyalur.masterdata");
+        endif;
+
+        return Inertia::render("PUMK/MasterData/LembagaPenyalur/Detail", [
+            "details" => $details
+        ]);
+    }
+
     public function create()
     {
-        return Inertia::render('PUMK/LembagaPenyalur/Create');
+        return Inertia::render('PUMK/MasterData/LembagaPenyalur/Create');
     }
 
     public function edit($id)
@@ -69,7 +90,7 @@ class IndexController extends Controller
         endforeach;
 
 
-        return Inertia::render('PUMK/LembagaPenyalur/Edit', [
+        return Inertia::render('PUMK/MasterData/LembagaPenyalur/Edit', [
             "forms" => $parentsData,
             "table" => $tables
         ]);
@@ -186,11 +207,11 @@ class IndexController extends Controller
 
             DB::commit();
 
-            return redirect()->route("pumk.lembaga-penyalur.index")->with('success', 'Data saved successfully!');
+            return redirect()->route("pumk.lembaga-penyalur.masterdata")->with('success', 'Data saved successfully!');
         } catch (\Throwable $th) {
             DB::rollback();
             Log::error('Error updating Lembaga Penyalur: ' . $th->getMessage());
-            return redirect()->route('pumk.lembaga-penyalur.index')->with('error', 'Something wrong!');
+            return redirect()->route('pumk.lembaga-penyalur.masterdata')->with('error', 'Something wrong!');
         }
     }
 
@@ -229,7 +250,7 @@ class IndexController extends Controller
             });
         }
 
-        $data = $query->paginate($request->get('per_page', 10));
+        $data = $query->orderBy("lembaga_penyaluran_pumk.id", "DESC")->paginate($request->get('per_page', 10));
 
         return [
             'data' => $data
@@ -404,12 +425,12 @@ class IndexController extends Controller
 
             DB::commit();
 
-            return redirect()->route('pumk.lembaga-penyalur.index')->with('success', 'Data saved successfully!');
+            return redirect()->route('pumk.lembaga-penyalur.masterdata')->with('success', 'Data saved successfully!');
         } catch (\Throwable $th) {
             DB::rollback();
             // Optionally log the error for debugging
             Log::error('Error updating Lembaga Penyalur: ' . $th->getMessage());
-            return redirect()->route('pumk.lembaga-penyalur.index')->with('error', 'Something wrong!');
+            return redirect()->route('pumk.lembaga-penyalur.masterdata')->with('error', 'Something wrong!');
         }
     }
 

@@ -14,4 +14,8 @@ class PKSModels extends Model
     protected $guarded = ['id'];
 
     protected $table = "perjanjian_kerjasama_pumk";
+
+    public function assessment()  {
+        return $this->hasOne(Assessment::class, 'id', 'assessment_pumk_id');
+    }
 }
