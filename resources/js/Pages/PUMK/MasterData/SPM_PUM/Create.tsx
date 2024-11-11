@@ -1,5 +1,6 @@
 import { CancelButton } from "@/Components/PUMK/Components/Buttons/CancelButton";
-import { DraftButton } from "@/Components/PUMK/Components/Buttons/DraftButtons";
+// import { DraftButton } from "@/Components/PUMK/Components/Buttons/DraftButtons";
+import { DraftButton } from "@/Components/PUMK/Components/ButtonsAno/DraftButtons";
 import { SubmitButton } from "@/Components/PUMK/Components/Buttons/SubmitButton";
 import { CardForm } from "@/Components/PUMK/Components/Cards/CardForm";
 import FileInputForms from "@/Components/PUMK/Components/Forms/FileInputForms";
@@ -167,6 +168,7 @@ const Create = () => {
                             placeholder={"Masukkan file invoice"}
                             onChange={handleFileChangeInvoice}
                             required={true}
+                            acceptTypes="both"
                         />
                     </div>
                     <div className="col-4">
@@ -175,6 +177,7 @@ const Create = () => {
                             placeholder={"Masukkan file kwitansi"}
                             onChange={handleFileChangeKwitansi}
                             required={true}
+                            acceptTypes="both"
                         />
                     </div>
                 </div>
@@ -186,12 +189,21 @@ const Create = () => {
                                data={{ form: formState, status: "draft" }}
                                url={EndPointRoutePumk.SPM_PUMCreate}
                                addClass="ml-2" 
+                               requiredFields={[
+                                "file_assessment",
+                            ]}
                             />
                             <SubmitButton
                                 data={{ form: formState, status: "selesai"  }}
                                 url={EndPointRoutePumk.SPM_PUMCreate}
                                 addClass="ml-2"
-                                // requiredFields={["tahun_penyaluran"]}
+                                requiredFields={[
+                                    "tahun_penyaluran",
+                                    "file_assessment",
+                                    "lembaga_penyalur",
+                                    "upload_file_invoice",
+                                    "upload_file_kwitansi",
+                                ]}
                             />
                         </div>
                     </div>

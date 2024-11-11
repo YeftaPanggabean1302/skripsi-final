@@ -190,7 +190,7 @@ const Edit = ({ details }: EditForm) => {
                         <InputForm
                             type="text"
                             label="Nama File"
-                            placeholder="Masukan nama file fpkk"
+                            placeholder="Masukan nama file bast"
                             name="nama_file_bast"
                             onChange={handleChange("nama_file_bast")}
                             value={formState.nama_file_bast}
@@ -261,6 +261,7 @@ const Edit = ({ details }: EditForm) => {
                             placeholder={"Please upload a PDF"}
                             onChange={handleFileChange}
                             required={true}
+                            acceptTypes="pdf"
                         />
                     </div>                  
                 </div>
@@ -304,7 +305,15 @@ const Edit = ({ details }: EditForm) => {
                                 }}
                                 url={EndPointRoutePumk.BASTEdit}
                                 addClass="ml-2"
-                                // requiredFields={["tahun_penyaluran"]}
+                                requiredFields={[
+                                    "file_assessment",
+                                    "nama_file",
+                                    "tahun_penyaluran",
+                                    "pihak_pertama",
+                                    "pihak_kedua",
+                                    "jumlah_anggaran_pumk",
+                                    "upload_file",
+                                ]}
                             />
                         </div>
                     </div>

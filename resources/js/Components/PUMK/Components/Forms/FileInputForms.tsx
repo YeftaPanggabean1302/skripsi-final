@@ -27,13 +27,13 @@ const FileInputForms = ({
     const [fileError, setFileError] = useState<string | null>(null); // Track error messages
 
     // Validate for required fields when the value changes
-    useEffect(() => {
-        if (required && !value) {
-            setFileError(`${label} is required.`);
-        } else {
-            setFileError(null);
-        }
-    }, [value, required, label]);
+    // useEffect(() => {
+    //     if (required && !value) {
+    //         setFileError(`${label} is required.`);
+    //     } else {
+    //         setFileError(null);
+    //     }
+    // }, [value, required, label]);
 
     // Determine file types based on the accepted type prop
     const acceptedFormats =

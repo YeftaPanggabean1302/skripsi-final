@@ -25,6 +25,7 @@ class IndexController extends Controller
         $query = FpkkModels::query()
         ->select('fpkk_pumk.*', 'assessment_pumk.tahun_penyaluran')
         ->join('assessment_pumk', 'assessment_pumk.id', '=', 'fpkk_pumk.assessment_pumk_id');
+        
          
         // Filter by search term if provided
         if ($request->has('search')) {
@@ -43,7 +44,7 @@ class IndexController extends Controller
             $query->where('tahun_penyaluran', $request->input('year'));
         }
 
-        $data = $query->paginate($request->get('per_page', 10));
+        $data = $query->orderBy('id', "DESC")->paginate($request->get('per_page', 10));
 
         return [
             'data' => $data
@@ -54,7 +55,7 @@ class IndexController extends Controller
 
         // dd($request->input('form'), $request->file('form'));
         $formData   = $request->input('form');
-        $fileData = $request->file('form.upload_file') ?? [];
+        $fileData   = $request->file('form');
         $status     = $request->input("status");
         $fileNames = [];
 
@@ -113,9 +114,11 @@ class IndexController extends Controller
     public function getAssessment() {
         return DB::table('assessment_pumk')
         ->select('assessment_pumk.id', 'assessment_pumk.nama_file_assessment')
+        ->where('assessment_pumk.status', '=', 'selesai')
         ->whereNotIn('assessment_pumk.id', function($query) {
             $query->select('assessment_pumk_id')
                   ->from('fpkk_pumk');
+                  
         })
         ->get();    
     }
