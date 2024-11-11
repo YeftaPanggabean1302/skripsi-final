@@ -5,6 +5,7 @@ namespace App\Http\Controllers\PUMK\MasterData\MemoPenyaluran;
 use App\Domain\PUMK\MasterData\Models\Assessment;
 use App\Domain\PUMK\MasterData\Models\MemoProposal;
 use App\Domain\PUMK\MasterData\Traits\LogHistoryTraits;
+use App\Domain\PUMK\MasterData\Models\HistoryLogModels;
 use App\Http\Controllers\Controller;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -12,6 +13,8 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
+use ZipArchive;
+use Illuminate\Support\Facades\File;
 
 class IndexController extends Controller
 {
@@ -224,5 +227,65 @@ class IndexController extends Controller
             return false;
             //throw $th;
         }
+    }
+
+    public function download($id)
+    {
+        // Find data
+        $search = MemoProposal::find($id);
+        $fileNotExist = [];
+
+        if (empty($search)) return redirect()->route("pumk.memo-penyalur.index")->with('error', 'Data not found!');
+
+        // Check if file exist
+        $files = json_decode($search->upload_file);
+
+        if (empty($files)) return redirect()->route("pumk.memo-penyalur.index")->with('error', 'No file can be downloaded!');
+
+        foreach ($files as $key => $file) :
+
+            // Check if exist files
+            $fullPath = public_path('storage/uploads/' . $file);
+
+            if (!File::exists($fullPath)) :
+                $fileNotExist[] = $file;
+            endif;
+
+        endforeach;
+
+        if (count($fileNotExist) === count($files)) return redirect()->route("pumk.memo-penyalur.index")->with('error', 'No file can be downloaded!');
+
+        // Create a new zip file
+        $zip = new ZipArchive();
+        $zipFileName = 'memo_penyaluran_'.$search->nama_file_memo.'.zip';
+        $zipFilePath = storage_path('app/public/' . $zipFileName);
+
+        if ($zip->open($zipFilePath, ZipArchive::CREATE) !== TRUE) {
+            return redirect()->route("pumk.memo-penyalur.index")->with('error', 'Failed to create zip file!');
+        }
+
+        // Add files to the zip archive
+        foreach ($files as $file) {
+            // Get the full path to the file in public/storage/uploads
+            $fullPath = public_path('storage/uploads/' . $file);
+
+            // Add file to the zip with its base name (without the full path)
+            $zip->addFile($fullPath, basename($fullPath));
+        }
+
+        // Close the zip file
+        $zip->close();
+
+        // Return the zip file as a download response
+        return response()->download($zipFilePath)->deleteFileAfterSend(true);
+    }
+
+    public function getHistoryLogs($id)
+    {
+        $query = HistoryLogModels::where('ids_primary_module', $id)->where("modules", "memo_penyaluran_pumk")->orderBy("created_at", "DESC")->get();
+
+        return [
+            'data' => $query
+        ];
     }
 }

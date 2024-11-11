@@ -2,6 +2,7 @@ import DeleteButton from "@/Components/PUMK/Components/Buttons/DeleteButton";
 import DownloadButton from "@/Components/PUMK/Components/Buttons/DownloadButton";
 import EditButton from "@/Components/PUMK/Components/Buttons/EditButton";
 import CardNoHeader from "@/Components/PUMK/Components/Cards/CardNoHeader";
+import WorkLogHistory from "@/Components/PUMK/Components/LogHistoryAno/WorkLogHistory";
 import TablePUMK from "@/Components/PUMK/Components/Table/TablePUMK";
 import { EndPointRoutePumk, RoutePUMK } from "@/Enums/RoutePUMK";
 import MainPUMK from "@/Layouts/MainPUMK";
@@ -122,6 +123,13 @@ const Detail = ({ details }: DetailProps) => {
                         </div>
                     </CardNoHeader>
                 </div>
+            </div>
+            <div className="col-2 px-0">
+                <WorkLogHistory
+                    header={"Assessment"}
+                    message={"log history"}
+                    apiEndpoint={`${EndPointRoutePumk.LembagaPenyalurGetHistory}/${details.id}`}
+                />
             </div>
         </MainPUMK>
     );

@@ -30,6 +30,8 @@ Route::middleware(['auth'])->group(function () {
         Route::post("/create", [MemoPenyaluranController::class, 'store']);
         Route::post("/edit", [MemoPenyaluranController::class, 'update']);
         Route::post("/delete/{id}", [MemoPenyaluranController::class, 'delete']);
+        Route::get("/download/{id}", [MemoPenyaluranController::class, 'download']);
+        Route::get("/historylog/{id}", [MemoPenyaluranController::class, 'getHistoryLogs']);
     });
 
     Route::prefix("assessment")->group(function () {
@@ -44,6 +46,7 @@ Route::middleware(['auth'])->group(function () {
         Route::post("/delete/{id}", [AssessmentController::class, 'delete']);
         Route::get("/detail-assessment", [AssessmentController::class, 'detailAssessment']);
         Route::get("/download/{id}", [AssessmentController::class, 'download']);
+        Route::get("/historylog/{id}", [AssessmentController::class, 'getHistoryLogs']);
     });
 
     Route::prefix("verifikasi")->group(function () {
@@ -114,6 +117,8 @@ Route::middleware(['auth'])->group(function () {
         Route::post("/create", [PKSController::class, 'store']);
         Route::post("/edit", [PKSController::class, 'update']);
         Route::post("/delete/{id}", [PKSController::class, 'delete']);
+        Route::get("/historylog/{id}", [PKSController::class, 'getHistoryLogs']);
+        Route::get("/download/{id}", [PKSController::class, 'download']);
     });
 
     Route::prefix("lembaga-penyalur")->group(function () {
@@ -122,7 +127,7 @@ Route::middleware(['auth'])->group(function () {
         Route::get("/masterdata", [LembagaPenyalurController::class, 'masterdata'])->name("lembaga-penyalur.masterdata");
         Route::get("/create", [LembagaPenyalurController::class, 'create'])->name("lembaga-penyalur.create");
         Route::get("/detail/{id}", [LembagaPenyalurController::class, 'detail'])->name("lembaga-penyalur.detail");
-        Route::get("/masterdata/detail/{id}", [LembagaPenyalurController::class, 'masterdata_detail'])->name("lembaga-penyalur.detail");
+        Route::get("/masterdata/detail/{id}", [LembagaPenyalurController::class, 'masterdata_detail'])->name("lembaga-penyalur.masterdata.detail");
         Route::get("/edit/{id}", [LembagaPenyalurController::class, 'edit'])->name("lembaga-penyalur.edit");
         Route::get("/list", [LembagaPenyalurController::class, 'list'])->name("lembaga-penyalur.list");
 
@@ -130,6 +135,7 @@ Route::middleware(['auth'])->group(function () {
         Route::post("/create", [LembagaPenyalurController::class, 'store']);
         Route::post("/edit", [LembagaPenyalurController::class, 'update']);
         Route::post("/delete/{id}", [LembagaPenyalurController::class, 'delete']);
+        Route::get("/historylog/{id}", [LembagaPenyalurController::class, 'getHistoryLogs']);
     });
 
 });

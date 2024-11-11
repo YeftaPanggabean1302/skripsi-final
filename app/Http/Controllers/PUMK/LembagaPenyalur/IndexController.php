@@ -6,6 +6,7 @@ use App\Domain\MasterData\Models\Location;
 use App\Domain\PUMK\LembagaPenyalur\Models\LembagaPenyalurDetailsLocationsModels;
 use App\Domain\PUMK\LembagaPenyalur\Models\LembagaPenyalurDetailsModels;
 use App\Domain\PUMK\LembagaPenyalur\Models\LembagaPenyalurModels;
+use App\Domain\PUMK\MasterData\Models\HistoryLogModels;
 use App\Domain\PUMK\MasterData\Traits\LogHistoryTraits;
 use App\Domain\PUMK\MasterData\Traits\NumbersFormat;
 use App\Http\Controllers\Controller;
@@ -460,5 +461,14 @@ class IndexController extends Controller
             return false;
             //throw $th;
         }
+    }
+
+    public function getHistoryLogs($id)
+    {
+        $query = HistoryLogModels::where('ids_primary_module', $id)->where("modules", "lembaga_penyaluran_pumk")->orderBy("created_at", "DESC")->get();
+
+        return [
+            'data' => $query
+        ];
     }
 }
