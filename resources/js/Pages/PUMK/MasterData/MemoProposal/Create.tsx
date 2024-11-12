@@ -39,6 +39,23 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
         upload_file: null,
     });
 
+    const [errors, setErrors] = useState<{ [key: string]: string | null }>({
+        nama_file_assessment: null,
+        nama_file_memo: null,
+        tahun_penyaluran: null,
+        nomor_memo: null,
+        perihal: null,
+        tanggal_memo: null,
+        upload_file: null,
+    });
+
+    const setFieldError = (field: string, message: string) => {
+        setErrors((prevErrors) => ({
+            ...prevErrors,
+            [field]: message,
+        }));
+    };
+
     const handleChange =
         (key: keyof FormState) => async (value: string | number) => {
             if (key == "nama_file_assessment") {
@@ -92,6 +109,7 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
                             onChange={handleChange("nama_file_assessment")}
                             required={true}
                             value={formState.nama_file_assessment}
+                            errorMessage={errors.nama_file_assessment}
                         />
                     </div>
                 </div>
@@ -105,6 +123,7 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
                             onChange={handleChange("nama_file_memo")}
                             value={formState.nama_file_memo}
                             required={true}
+                            errorMessage={errors.nama_file_memo}
                         />
                     </div>
                 </div>
@@ -119,6 +138,7 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
                             value={formState.tahun_penyaluran}
                             readOnly={true}
                             required={true}
+                            errorMessage={errors.tahun_penyaluran}
                         />
                     </div>
                     <div className="col-4">
@@ -130,6 +150,7 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
                             onChange={handleChange("nomor_memo")}
                             value={formState.nomor_memo}
                             required={true}
+                            errorMessage={errors.nomor_memo}
                         />
                     </div>
                 </div>
@@ -142,6 +163,7 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
                             onChange={handleChange("perihal")}
                             value={formState.perihal}
                             required={true}
+                            errorMessage={errors.perihal}
                         />
                     </div>
                 </div>
@@ -155,6 +177,7 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
                             onChange={handleChange("tanggal_memo")}
                             value={formState.tanggal_memo}
                             required={true}
+                            errorMessage={errors.tanggal_memo}
                         />
                     </div>
                     <div className="col-4">
@@ -164,6 +187,7 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
                             onChange={handleFileChange}
                             required={true}
                             acceptTypes={"pdf"}
+                            errorMessage={errors.upload_file}
                         />
                     </div>
                 </div>
@@ -180,6 +204,7 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
                                 data={{ form: formState, status: "selesai" }}
                                 url={EndPointRoutePumk.MemoProposalCreate}
                                 addClass="ml-2"
+                                setFieldError={setFieldError}
                                 requiredFields={[
                                     "nama_file_assessment",
                                     "nama_file_memo",

@@ -33,6 +33,24 @@ const Create = () => {
     });
     const [tableDetail, settableDetail] = useState([]);
 
+    const [errors, setErrors] = useState<{ [key: string]: string | null }>({
+        nama_lembaga_penyalur: null,
+        alamat_lembaga_penyalur: null,
+        nama_pic: null,
+        nomor_kontak_pic: null,
+        nomor_rekening_lembaga: null,
+        nama_akun_rekening: null,
+        nama_bank: null,
+        perihal: null,
+    });
+
+    const setFieldError = (field: string, message: string) => {
+        setErrors((prevErrors) => ({
+            ...prevErrors,
+            [field]: message,
+        }));
+    };
+
     const handleChange = (key: keyof FormState) => (value: string | number) => {
         setFormState((prevState) => ({
             ...prevState,
@@ -59,6 +77,7 @@ const Create = () => {
                             name="nama_lembaga_penyalur"
                             onChange={handleChange("nama_lembaga_penyalur")}
                             value={formState.nama_lembaga_penyalur}
+                            errorMessage={errors.nama_lembaga_penyalur}
                             required
                         />
                     </div>
@@ -70,6 +89,7 @@ const Create = () => {
                             name="alamat_lembaga_penyalur"
                             onChange={handleChange("alamat_lembaga_penyalur")}
                             value={formState.alamat_lembaga_penyalur}
+                            errorMessage={errors.alamat_lembaga_penyalur}
                             required
                         />
                     </div>
@@ -83,6 +103,7 @@ const Create = () => {
                             name="nama_pic"
                             onChange={handleChange("nama_pic")}
                             value={formState.nama_pic}
+                            errorMessage={errors.nama_pic}
                             required
                         />
                     </div>
@@ -94,6 +115,7 @@ const Create = () => {
                             name="nomor_kontak_pic"
                             onChange={handleChange("nomor_kontak_pic")}
                             value={formState.nomor_kontak_pic}
+                            errorMessage={errors.nomor_kontak_pic}
                             required
                         />
                     </div>
@@ -107,6 +129,7 @@ const Create = () => {
                             name="nomor_rekening_lembaga"
                             onChange={handleChange("nomor_rekening_lembaga")}
                             value={formState.nomor_rekening_lembaga}
+                            errorMessage={errors.nomor_rekening_lembaga}
                             required
                         />
                     </div>
@@ -118,6 +141,7 @@ const Create = () => {
                             name="nama_akun_rekening"
                             onChange={handleChange("nama_akun_rekening")}
                             value={formState.nama_akun_rekening}
+                            errorMessage={errors.nama_akun_rekening}
                             required
                         />
                     </div>
@@ -131,6 +155,7 @@ const Create = () => {
                             name="nama_bank"
                             onChange={handleChange("nama_bank")}
                             value={formState.nama_bank}
+                            errorMessage={errors.nama_bank}
                             required
                         />
                     </div>
@@ -175,6 +200,7 @@ const Create = () => {
                                 url={EndPointRoutePumk.LembagaPenyalurCreate}
                                 addClass="ml-2"
                                 redirectUrl={RoutePUMK.LembagaPenyalur}
+                                setFieldError={setFieldError}
                                 requiredFields={[
                                     "nama_lembaga_penyalur",
                                     "alamat_lembaga_penyalur",

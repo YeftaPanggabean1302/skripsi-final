@@ -52,6 +52,18 @@ const Edit = () => {
         upload_file_pks: null,
     });
 
+    const [errors, setErrors] = useState<{ [key: string]: string | null }>({
+        nama_file_assessment: null,
+        nama_file_pks: null,
+        tahun_penyaluran: null,
+        nomor_pks: null,
+        nama_pks: null,
+        tanggal_pks: null,
+        nama_pihak_kedua: null,
+        upload_file_legal_review: null,
+        upload_file_pks: null,
+    });
+
     const props = usePage().props;
 
     const handleChange =
@@ -98,6 +110,13 @@ const Edit = () => {
         }));
     };
 
+    const setFieldError = (field: string, message: string) => {
+        setErrors((prevErrors) => ({
+            ...prevErrors,
+            [field]: message,
+        }));
+    };
+
     const detailAsessment = props.detailAsessment as DetailAssessment[];
     const formDetails = props.details as FormEditDetails;
     const items = detailAsessment.map((item: any) => ({
@@ -129,6 +148,7 @@ const Edit = () => {
                             onChange={handleChange("nama_file_assessment")}
                             required={true}
                             value={formState.nama_file_assessment}
+                            errorMessage={errors.nama_file_assessment}
                         />
                     </div>
                 </div>
@@ -142,6 +162,7 @@ const Edit = () => {
                             onChange={handleChange("nama_file_pks")}
                             value={formState.nama_file_pks}
                             required={true}
+                            errorMessage={errors.nama_file_pks}
                         />
                     </div>
                 </div>
@@ -156,6 +177,7 @@ const Edit = () => {
                             value={formState.tahun_penyaluran}
                             readOnly={true}
                             required={true}
+                            errorMessage={errors.tahun_penyaluran}
                         />
                     </div>
                     <div className="col-4">
@@ -167,6 +189,7 @@ const Edit = () => {
                             onChange={handleChange("nomor_pks")}
                             value={formState.nomor_pks}
                             required={true}
+                            errorMessage={errors.nomor_pks}
                         />
                     </div>
                 </div>
@@ -180,6 +203,7 @@ const Edit = () => {
                             onChange={handleChange("nama_pks")}
                             value={formState.nama_pks}
                             required={true}
+                            errorMessage={errors.nama_pks}
                         />
                     </div>
                 </div>
@@ -193,6 +217,7 @@ const Edit = () => {
                             onChange={handleChange("tanggal_pks")}
                             value={formState.tanggal_pks}
                             required={true}
+                            errorMessage={errors.tanggal_pks}
                         />
                     </div>
                     <div className="col-4">
@@ -204,6 +229,7 @@ const Edit = () => {
                             onChange={handleChange("nama_pihak_kedua")}
                             value={formState.nama_pihak_kedua}
                             required={true}
+                            errorMessage={errors.nama_pihak_kedua}
                         />
                     </div>
                 </div>
@@ -215,6 +241,7 @@ const Edit = () => {
                             onChange={handleFileChangeLegalReview}
                             acceptTypes={"image"}
                             required={true}
+                            errorMessage={errors.upload_file_legal_review}
                         />
                     </div>
                     <div className="col-4">
@@ -224,6 +251,7 @@ const Edit = () => {
                             onChange={handleFileChangeFilePks}
                             acceptTypes={"pdf"}
                             required={true}
+                            errorMessage={errors.upload_file_pks}
                         />
                     </div>
                 </div>
@@ -245,6 +273,7 @@ const Edit = () => {
                                 url={EndPointRoutePumk.PksEdit}
                                 addClass="ml-2"
                                 redirectUrl={RoutePUMK.Pks}
+                                setFieldError={setFieldError}
                                 requiredFields={[
                                     "nama_file_assessment",
                                     "nama_file_pks",
