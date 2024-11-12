@@ -70,6 +70,7 @@ class IndexController extends Controller
             foreach ($fileData["upload_file"] as $key => $value) :
                 $fileNames[] = $value->getClientOriginalName();
                 $path = $value->storeAs('uploads', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
+                // dd( $path);
             endforeach;
 
         endif;
@@ -105,7 +106,7 @@ class IndexController extends Controller
 
             Log::error('Error create FPKK: ' . $th->getMessage());
 
-            dd($th);
+            // dd($th);
             // throw $th;
         }
 
@@ -280,14 +281,13 @@ class IndexController extends Controller
         foreach ($files as $key => $file) :
 
             // Check if exist files
-            $fullPath = public_path('storage/uploads/' . $file);
-
+            $fullPath = storage_path('app/public/uploads/' . $file);
             if (!File::exists($fullPath)) :
                 $fileNotExist[] = $file;
             endif;
-
+            
         endforeach;
-
+        
         if (count($fileNotExist) === count($files)) return redirect()->route("pumk.fpkk.index")->with('error', 'No file can be downloaded!');
 
         // Create a new zip file
@@ -302,8 +302,7 @@ class IndexController extends Controller
         // Add files to the zip archive
         foreach ($files as $file) {
             // Get the full path to the file in public/storage/uploads
-            $fullPath = public_path('storage/uploads/' . $file);
-
+            $fullPath = storage_path('app/public/uploads/' . $file);
             // Add file to the zip with its base name (without the full path)
             $zip->addFile($fullPath, basename($fullPath));
         }

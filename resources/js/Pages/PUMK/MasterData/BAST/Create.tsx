@@ -43,9 +43,25 @@ const Create = () => {
         tahun_penyaluran: "",
         pihak_pertama: "",
         pihak_kedua: "",
-        jumlah_anggaran_pumk: 10,
+        jumlah_anggaran_pumk: 0,
         upload_file: null,
     });
+    const [errors, setErrors] = useState<{ [key: string]: string | null }>({
+        file_assessment: null,
+        nama_file: null,
+        tahun_penyaluran: null,
+        pihak_pertama: null,
+        pihak_kedua: null,
+        jumlah_anggaran_pumk: null,
+        upload_file: null,
+    });
+
+    const setFieldError = (field: string, message: string) => {
+        setErrors((prevErrors) => ({
+            ...prevErrors,
+            [field]: message,
+        }));
+    };
 
     // const handleChange = (key: keyof FormState) => (value: string | number) => {
     //     setFormState((prevState) => ({
@@ -131,6 +147,7 @@ const Create = () => {
                             items={assessment}
                             onChange={handleChange("file_assessment")}
                             required={true}
+                            errorMessage={errors.file_assessment}
                         />
                     </div>
                     <div className="col-8">
@@ -142,6 +159,7 @@ const Create = () => {
                             onChange={handleChange("nama_file")}
                             value={formState.nama_file}
                             required={true}
+                            errorMessage={errors.nama_file}
                         />
                     </div>
                 </div>
@@ -168,6 +186,7 @@ const Create = () => {
                             onChange={handleChange("pihak_pertama")}
                             value={formState.pihak_pertama}
                             required={true}
+                            errorMessage={errors.pihak_pertama}
                         />
                     </div>
                     <div className="col-4">
@@ -179,6 +198,7 @@ const Create = () => {
                             onChange={handleChange("pihak_kedua")}
                             value={formState.pihak_kedua}
                             required={true}
+                            errorMessage={errors.pihak_kedua}
                         />
                     </div>
                 </div>
@@ -202,6 +222,7 @@ const Create = () => {
                             onChange={handleFileChange}
                             required={true}
                             acceptTypes="pdf"
+                            errorMessage={errors.upload_file}
                         />
                     </div>
                 </div>
@@ -218,6 +239,7 @@ const Create = () => {
                                 data={{ form: formState }}
                                 url={EndPointRoutePumk.BASTCreate}
                                 addClass="ml-2"
+                                setFieldError={setFieldError}
                                 requiredFields={[
                                     "file_assessment",
                                     "nama_file",

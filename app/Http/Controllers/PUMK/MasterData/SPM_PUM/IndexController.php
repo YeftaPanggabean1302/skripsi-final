@@ -63,12 +63,12 @@ class IndexController extends Controller
 
         // Process files for `upload_file_invoice`
         if (!empty($fileData) && isset($fileData['upload_file_invoice'])) {
-            // foreach ($fileData['upload_file_invoice'] as $file) {
-            //     if ($file) {
-            //         $fileNamesInvoice[] = $file->getClientOriginalName();
-            //         $path = $file->storeAs('uploads/invoices', $file->getClientOriginalName(), 'public');
-            //     }
-            // }
+            foreach ($fileData['upload_file_invoice'] as $file) {
+                if ($file) {
+                    $fileNamesInvoice[] = $file->getClientOriginalName();
+                    $path = $file->storeAs('uploads/invoices', $file->getClientOriginalName(), 'public');
+                }
+            }
             foreach ($fileData["upload_file_invoice"] as $key => $value) :
                 $fileNamesInvoice[] = $value->getClientOriginalName();
                 $path = $value->storeAs('uploads', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
@@ -90,8 +90,11 @@ class IndexController extends Controller
         }
         
         // Verify if file arrays are populated
-        if (empty($fileNamesInvoice) && empty($fileNamesKwitansi)) {
-            dd("File arrays are empty.");
+        if ($status === 'selesai') {
+            # code...
+            if (empty($fileNamesInvoice) && empty($fileNamesKwitansi)) {
+                dd("File arrays are empty.");
+            }
         }
 
         $save_data = [
@@ -122,7 +125,7 @@ class IndexController extends Controller
             // throw $th;
         }
 
-        return redirect()->route("pumk.spm_pum.index");
+        return redirect()->route("pumk.spm-pum.index");
 
     }
 
@@ -149,7 +152,7 @@ class IndexController extends Controller
     public function detail($id)
     {
         if (empty($id)) :
-            return redirect()->route("pumk.spm_pum.index");
+            return redirect()->route("pumk.spm-pum.index");
         endif;
 
         // Get Detail PUMK
@@ -161,7 +164,7 @@ class IndexController extends Controller
         ->first();
 
         if (empty($details)) :
-            return redirect()->route("pumk.spm_pum.index");
+            return redirect()->route("pumk.spm-pum.index");
         endif;
 
         return Inertia::render("PUMK/MasterData/SPM_PUM/Detail", [
@@ -197,8 +200,9 @@ class IndexController extends Controller
         $fileNamesInvoice = [];
         $fileNamesKwitansi = [];
         
-        if (empty($formData) && empty($fileData)) return;
+        // if (empty($formData) && empty($fileData)) return;
 
+        dd( $status  );
         // Process files for `upload_file_invoice`
         if (!empty($fileData) && isset($fileData['upload_file_invoice'])) {
             foreach ($fileData['upload_file_invoice'] as $file) {
@@ -220,8 +224,10 @@ class IndexController extends Controller
         }
         
         // Verify if file arrays are populated
-        if (empty($fileNamesInvoice) && empty($fileNamesKwitansi)) {
-            dd("File arrays are empty.");
+        if ($status === 'selesai') {
+            if (empty($fileNamesInvoice) && empty($fileNamesKwitansi)) {
+                dd("File arrays arse empty.");
+            }
         }
 
         $save_data = [
@@ -253,11 +259,11 @@ class IndexController extends Controller
 
             DB::rollBack();
 
-            dd($th);
+            // dd($th);
             //throw $th;
         }
 
-        return redirect()->route("pumk.spm_pum.index");
+        return redirect()->route("pumk.spm-pum.index");
     }
 
     public function delete($id)
@@ -314,7 +320,8 @@ class IndexController extends Controller
         foreach ($files as $key => $file) :
 
             // Check if exist files
-            $fullPath = public_path('storage/uploads/' . $file);
+            $fullPath = storage_path('app/public/uploads/' . $file);
+            // $fullPath = public_path('storage/uploads/' . $file);
 
             if (!File::exists($fullPath)) :
                 $fileNotExist[] = $file;
@@ -336,7 +343,8 @@ class IndexController extends Controller
         // Add files to the zip archive
         foreach ($files as $file) {
             // Get the full path to the file in public/storage/uploads
-            $fullPath = public_path('storage/uploads/' . $file);
+            $fullPath = storage_path('app/public/uploads/' . $file);
+            // $fullPath = public_path('storage/uploads/' . $file);
 
             // Add file to the zip with its base name (without the full path)
             $zip->addFile($fullPath, basename($fullPath));

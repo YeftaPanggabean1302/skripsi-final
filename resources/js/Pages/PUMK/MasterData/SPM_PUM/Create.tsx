@@ -43,6 +43,21 @@ const Create = () => {
         upload_file_kwitansi: null,
     });
 
+    const [errors, setErrors] = useState<{ [key: string]: string | null }>({
+        file_assessment: null,
+        // tahun_penyaluran: null,
+        // lembaga_penyalur: null,
+        upload_file_invoice: null,
+        upload_file_kwitansi: null,
+    });
+
+    const setFieldError = (field: string, message: string) => {
+        setErrors((prevErrors) => ({
+            ...prevErrors,
+            [field]: message,
+        }));
+    };
+
     const handleChange = (key: keyof FormState) => async (value: string | number) => {
         if (key == "file_assessment") {
             try {
@@ -133,6 +148,7 @@ const Create = () => {
                             items={assessment}
                             onChange={handleChange("file_assessment")}
                             required={true}
+                            errorMessage={errors.file_assessment}
                         />
                     </div>
                 </div>
@@ -169,6 +185,7 @@ const Create = () => {
                             onChange={handleFileChangeInvoice}
                             required={true}
                             acceptTypes="both"
+                            errorMessage={errors.upload_file_invoice}
                         />
                     </div>
                     <div className="col-4">
@@ -178,6 +195,7 @@ const Create = () => {
                             onChange={handleFileChangeKwitansi}
                             required={true}
                             acceptTypes="both"
+                            errorMessage={errors.upload_file_kwitansi}
                         />
                     </div>
                 </div>
@@ -197,6 +215,7 @@ const Create = () => {
                                 data={{ form: formState, status: "selesai"  }}
                                 url={EndPointRoutePumk.SPM_PUMCreate}
                                 addClass="ml-2"
+                                setFieldError={setFieldError}
                                 requiredFields={[
                                     "tahun_penyaluran",
                                     "file_assessment",

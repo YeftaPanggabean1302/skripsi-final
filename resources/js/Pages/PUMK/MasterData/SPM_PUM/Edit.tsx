@@ -242,7 +242,7 @@ const Edit = ({ details }: EditForm) => {
                                 url={EndPointRoutePumk.SPM_PUMEdit}
                                 addClass="ml-2"
                                 requiredFields={[
-                                    "file_assessment",
+                                    "nama_file_assessment",
                                 ]}
                             />
                             <SubmitButton
@@ -255,8 +255,8 @@ const Edit = ({ details }: EditForm) => {
                                 addClass="ml-2"
                                 requiredFields={[
                                     "tahun_penyaluran",
-                                    "file_assessment",
-                                    "lembaga_penyalur",
+                                    "nama_file_assessment",
+                                    "nama_lembaga",
                                     "upload_file_invoice",
                                     "upload_file_kwitansi",
                                 ]}
