@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\PUMK\MasterData\PKS;
 
 use App\Domain\PUMK\MasterData\Models\Assessment;
+use App\Domain\PUMK\MasterData\Models\HistoryLogModels;
 use App\Domain\PUMK\MasterData\Models\PKSModels;
 use App\Domain\PUMK\MasterData\Traits\LogHistoryTraits;
 use App\Http\Controllers\Controller;
@@ -12,6 +13,8 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
+use ZipArchive;
+use Illuminate\Support\Facades\File;
 
 class IndexController extends Controller
 {
@@ -252,5 +255,66 @@ class IndexController extends Controller
 
             return redirect()->route("pumk.pks.index")->with('error', 'Something went wrong!');
         }
+    }
+
+    public function download($id)
+    {
+        // Find data
+        $search = PKSModels::find($id);
+        $fileNotExist = [];
+
+        if (empty($search)) return redirect()->route("pumk.pks.index")->with('error', 'Data not found!');
+
+        // Check if file exist
+        // Merge files
+        $files = array_unique(array_merge(json_decode($search->upload_file_pks), json_decode($search->upload_file_legal_review)));
+
+        if (empty($files)) return redirect()->route("pumk.pks.index")->with('error', 'No file can be downloaded!');
+
+        foreach ($files as $key => $file) :
+
+            // Check if exist files
+            $fullPath = public_path('storage/uploads/' . $file);
+
+            if (!File::exists($fullPath)) :
+                $fileNotExist[] = $file;
+            endif;
+
+        endforeach;
+
+        if (count($fileNotExist) === count($files)) return redirect()->route("pumk.pks.index")->with('error', 'No file can be downloaded!');
+
+        // Create a new zip file
+        $zip = new ZipArchive();
+        $zipFileName = 'pks_'.$search->nama_pks.'.zip';
+        $zipFilePath = storage_path('app/public/' . $zipFileName);
+
+        if ($zip->open($zipFilePath, ZipArchive::CREATE) !== TRUE) {
+            return redirect()->route("pumk.pks.index")->with('error', 'Failed to create zip file!');
+        }
+
+        // Add files to the zip archive
+        foreach ($files as $file) {
+            // Get the full path to the file in public/storage/uploads
+            $fullPath = public_path('storage/uploads/' . $file);
+
+            // Add file to the zip with its base name (without the full path)
+            $zip->addFile($fullPath, basename($fullPath));
+        }
+
+        // Close the zip file
+        $zip->close();
+
+        // Return the zip file as a download response
+        return response()->download($zipFilePath)->deleteFileAfterSend(true);
+    }
+
+    public function getHistoryLogs($id)
+    {
+        $query = HistoryLogModels::where('ids_primary_module', $id)->where("modules", "perjanjian_kerjasama_pumk")->orderBy("created_at", "DESC")->get();
+
+        return [
+            'data' => $query
+        ];
     }
 }

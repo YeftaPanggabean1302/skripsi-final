@@ -50,23 +50,28 @@ export const EndPointRoutePumk = {
     AssessmentDelete : "/pumk/assessment/delete",
     AssessmentDetail : "/pumk/assessment/detail-assessment",
     DownloadAssessment : "/pumk/assessment/download",
+    AssessmentGetHistory : "/pumk/assessment/historylog",
 
     MemoProposalList : "/pumk/memo-penyalur/list",
     MemoProposalCreate : "/pumk/memo-penyalur/create",
     MemoProposalEdit : "/pumk/memo-penyalur/edit",
     MemoProposalDelete : "/pumk/memo-penyalur/delete",
+    MemoProposalGetHistory : "/pumk/memo-penyalur/historylog",
+    DownloadMemoProposal : "/pumk/memo-penyalur/download",
 
     LembagaPenyalurList : "/pumk/lembaga-penyalur/list",
     LembagaPenyalurCreate : "/pumk/lembaga-penyalur/create",
     LembagaPenyalurEdit : "/pumk/lembaga-penyalur/edit",
     LembagaPenyalurDelete : "/pumk/lembaga-penyalur/delete",
     LembagaPenyalurDetailTable : "/pumk/lembaga-penyalur/list-table",
+    LembagaPenyalurGetHistory : "/pumk/lembaga-penyalur/historylog",
 
     PksList : "/pumk/pks/list",
     PksCreate : "/pumk/pks/create",
     PksEdit : "/pumk/pks/edit",
     PksDelete : "/pumk/pks/delete",
-    VerifikasiList : "/pumk/verifikasi/list",
+    PksGetHistory : "/pumk/pks/historylog",
+    DownloadPks : "/pumk/pks/download",
 
     VerifikasiGetAssessment : "/pumk/verifikasi/getAssessment",
     VerifikasiCreate : "/pumk/verifikasi/create",
@@ -75,6 +80,7 @@ export const EndPointRoutePumk = {
     VerifikasiDetailAssessment : "/pumk/fpkk/detailAssessment",
     VerifikasiGetHistory : "/pumk/verifikasi/historyLogs",
     DownloadVerifikasi : "/pumk/verifikasi/download",
+    VerifikasiList : "/pumk/verifikasi/list",
 
     FPKKList : "/pumk/fpkk/list",
     FPKKGetAssessment : "/pumk/fpkk/getAssessment",

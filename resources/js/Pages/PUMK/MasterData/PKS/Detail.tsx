@@ -2,6 +2,7 @@ import DeleteButton from "@/Components/PUMK/Components/Buttons/DeleteButton";
 import DownloadButton from "@/Components/PUMK/Components/Buttons/DownloadButton";
 import EditButton from "@/Components/PUMK/Components/Buttons/EditButton";
 import CardNoHeader from "@/Components/PUMK/Components/Cards/CardNoHeader";
+import WorkLogHistory from "@/Components/PUMK/Components/LogHistoryAno/WorkLogHistory";
 import { EndPointRoutePumk, RoutePUMK } from "@/Enums/RoutePUMK";
 import MainPUMK from "@/Layouts/MainPUMK";
 import { usePage } from "@inertiajs/inertia-react";
@@ -53,7 +54,9 @@ const Detail = () => {
                     )}
                 </div>
                 <div className="col-6 d-flex justify-content-end">
-                    <DownloadButton />
+                    <DownloadButton
+                        url={`${EndPointRoutePumk.DownloadPks}/${details.id}`}
+                    />
                     <EditButton
                         label={"PKS"}
                         addClass="ml-2"
@@ -171,7 +174,13 @@ const Detail = () => {
                     </CardNoHeader>
                 </div>
             </div>
-            <div className="col-2"></div>
+            <div className="col-2">
+                <WorkLogHistory
+                    header={"Memo Penyalur"}
+                    message={"log history"}
+                    apiEndpoint={`${EndPointRoutePumk.PksGetHistory}/${details.id}`}
+                />
+            </div>
         </MainPUMK>
     );
 };
