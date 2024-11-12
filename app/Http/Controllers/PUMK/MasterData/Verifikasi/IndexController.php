@@ -300,8 +300,8 @@ class IndexController extends Controller
         foreach ($files as $key => $file) :
 
             // Check if exist files
-            $fullPath = storage_path('app/public/uploads/' . $file);
-            // $fullPath = public_path('storage/uploads/' . $file);
+            // $fullPath = storage_path('app/public/uploads/' . $file);
+            $fullPath = public_path('storage/uploads/' . $file);
 
             if (!File::exists($fullPath)) :
                 $fileNotExist[] = $file;
@@ -323,8 +323,8 @@ class IndexController extends Controller
         // Add files to the zip archive
         foreach ($files as $file) {
             // Get the full path to the file in public/storage/uploads
-            $fullPath = storage_path('app/public/uploads/' . $file);
-            // $fullPath = public_path('storage/uploads/' . $file);
+            // $fullPath = storage_path('app/public/uploads/' . $file);
+            $fullPath = public_path('storage/uploads/' . $file);
 
             // Add file to the zip with its base name (without the full path)
             $zip->addFile($fullPath, basename($fullPath));

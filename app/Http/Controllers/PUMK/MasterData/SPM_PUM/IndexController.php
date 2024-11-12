@@ -351,8 +351,8 @@ class IndexController extends Controller
         foreach ($files as $key => $file) :
 
             // Check if exist files
-            $fullPath = storage_path('app/public/uploads/' . $file);
-            // $fullPath = public_path('storage/uploads/' . $file);
+            // $fullPath = storage_path('app/public/uploads/' . $file);
+            $fullPath = public_path('storage/uploads/' . $file);
 
             if (!File::exists($fullPath)) :
                 $fileNotExist[] = $file;
