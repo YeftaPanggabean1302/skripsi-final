@@ -12,6 +12,13 @@ import MainPUMK from "@/Layouts/MainPUMK";
 import Axios from "axios";
 import React, { useEffect, useState } from "react";
 
+interface DetailAsessment {
+    detailAsessment?: {
+        id: number;
+        nama_file_assessment: string;
+    }[];
+}
+
 interface FormState {
     file_assessment: string;
     nama_file: string;
@@ -34,9 +41,7 @@ const tahunPenyaluran = [
     { value: "2027", label: "2027" },
 ];
 
-const Create = () => {
-
-    
+const Create = ({ detailAsessment }: DetailAsessment) => {
     const [assessment, setAssessment] = useState<AssessmentOption[]>([]);
     const [loading, setLoading] = useState(false);
     const [formState, setFormState] = useState<FormState>({
@@ -140,6 +145,11 @@ const Create = () => {
         }
     };
 
+    const itemsAssessment = detailAsessment.map((item) => ({
+        value: item.id,
+        label: item.nama_file_assessment,
+    }));
+
     return (
         <MainPUMK title="Tambah Verifikasi" secondTitle="Tambah Baru Verifikasi">
             <CardForm formTitle="Tambah Verifikasi">
@@ -147,10 +157,11 @@ const Create = () => {
                     <div className="col-8">
                         <SelectForm
                             label="File Assessment"
-                            items={assessment}
+                            items={itemsAssessment}
                             onChange={handleChange("file_assessment")}
                             required={true}
                             value={formState.file_assessment}
+                            errorMessage={errors.file_assessment}
                         />
                     </div>
                     <div className="col-8">

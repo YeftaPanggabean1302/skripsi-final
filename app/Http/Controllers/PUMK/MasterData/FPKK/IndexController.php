@@ -6,6 +6,8 @@ use App\Domain\PUMK\MasterData\Traits\LogHistoryTraits;
 use App\Domain\PUMK\MasterData\Traits\NumbersFormat;
 use App\Domain\PUMK\MasterData\Models\FpkkModels;
 use App\Domain\PUMK\MasterData\Models\HistoryLogModels;
+use App\Domain\PUMK\MasterData\Models\PKSModels;
+use App\Domain\PUMK\MasterData\Models\VerifikasiModels;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -115,7 +117,20 @@ class IndexController extends Controller
     }
     public function create()
     {
-        return Inertia::render("PUMK/MasterData/FPKK/Create");
+        $availAssesment = [];
+
+        // Get Assessment base on memo penyalur that has been done / status ( Selesai )
+        $alreadyUsed = FpkkModels::pluck("assessment_pumk_id")->toArray();
+        $validAssessmentId = VerifikasiModels::where("status", "!=", "draft")->pluck("assessment_pumk_id")->toArray();
+
+        // Merge
+        $canUsedId = array_values(array_unique(array_merge($alreadyUsed, $validAssessmentId)));
+
+        $availAssesment = Assessment::whereIn("id", $canUsedId)->get(['id', 'nama_file_assessment']);
+
+        return Inertia::render("PUMK/MasterData/FPKK/Create", [
+            "detailAsessment" => $availAssesment
+        ]);
     }
 
     public function getAssessment() {
@@ -160,16 +175,33 @@ class IndexController extends Controller
 
         // Get Detail PUMK
         // $details = FpkkModels::where("id", $id)->first();
-        $details = FpkkModels::query()
-        ->select('fpkk_pumk.*', 'assessment_pumk.tahun_penyaluran', 'assessment_pumk.nama_file_assessment')
-        ->join('assessment_pumk', 'assessment_pumk.id', '=', 'fpkk_pumk.assessment_pumk_id')
-        ->where('fpkk_pumk.id', $id)
+        // $details = FpkkModels::query()
+        // ->select('fpkk_pumk.*', 'assessment_pumk.tahun_penyaluran', 'assessment_pumk.nama_file_assessment')
+        // ->join('assessment_pumk', 'assessment_pumk.id', '=', 'fpkk_pumk.assessment_pumk_id')
+        // ->where('fpkk_pumk.id', $id)
+        // ->first();
+
+        // if (empty($details)) return;
+
+        // Details Memo Penyaluran
+        $details = FpkkModels::where("fpkk_pumk.id", $id)
+        ->select(['fpkk_pumk.*', 'assessment_pumk.id as assessment_id', 'assessment_pumk.nama_file_assessment', 'assessment_pumk.tahun_penyaluran'])
+        ->join("assessment_pumk", "assessment_pumk.id", "=", "fpkk_pumk.assessment_pumk_id")
         ->first();
 
-        if (empty($details)) return;
+        // List Avail Assessment
+        $listSelectedAssessmentId = FpkkModels::pluck('assessment_pumk_id')->toArray();
+        // $availAssesment = Assessment::whereNotIn("id", $listSelectedAssessmentId)->get(['id', 'nama_file_assessment']);
+    
+
+        // Push selected details
+        $availAssesment = [
+            ["id" => $details->assessment_id, "nama_file_assessment" => $details->nama_file_assessment]
+        ];
 
         return Inertia::render("PUMK/MasterData/FPKK/Edit", [
-            "details" => $details
+            "details" => $details,
+            "detailAsessment"    => $availAssesment
         ]);
     }
 
@@ -255,9 +287,10 @@ class IndexController extends Controller
         ];  
     }
 
-    public function getHistoryLogs()
+    public function getHistoryLogs($id)
     {
-        $query = HistoryLogModels::where('modules', 'fpkk_pumk')->get();
+        // $query = HistoryLogModels::where('modules', 'fpkk_pumk')->get();
+        $query = HistoryLogModels::where('ids_primary_module', $id)->where("modules", "fpkk_pumk")->orderBy("created_at", "DESC")->get();
         
         return [
             'data' => $query

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\PUMK\MasterData\Verifikasi;
 use App\Domain\PUMK\MasterData\Models\Assessment;
 use App\Domain\PUMK\MasterData\Models\HistoryLogModels;
+use App\Domain\PUMK\MasterData\Models\PKSModels;
 use App\Domain\PUMK\MasterData\Traits\LogHistoryTraits;
 use App\Domain\PUMK\MasterData\Traits\NumbersFormat;
 use App\Domain\PUMK\MasterData\Models\VerifikasiModels;
@@ -111,7 +112,20 @@ class IndexController extends Controller
 
     public function create()
     {
-        return Inertia::render("PUMK/MasterData/Verifikasi/Create");
+        $availAssesment = [];
+
+        // Get Assessment base on memo penyalur that has been done / status ( Selesai )
+        $alreadyUsed = VerifikasiModels::pluck("assessment_pumk_id")->toArray();
+        $validAssessmentId = PKSModels::where("status", "!=", "draft")->pluck("assessment_pumk_id")->toArray();
+
+        // Merge
+        $canUsedId = array_values(array_unique(array_merge($alreadyUsed, $validAssessmentId)));
+
+        $availAssesment = Assessment::whereIn("id", $canUsedId)->get(['id', 'nama_file_assessment']);
+
+        return Inertia::render("PUMK/MasterData/Verifikasi/Create", [
+            "detailAsessment" => $availAssesment
+        ]);
     }
 
     public function getAssessment() {
@@ -150,20 +164,36 @@ class IndexController extends Controller
 
     public function edit($id)
     {
-        if (empty($id)) return;
+        // if (empty($id)) return;
 
-        // Get Detail PUMK
-        // $details = VerifikasiModels::where("id", $id)->first();
-        $details = VerifikasiModels::query()
-        ->select('verifikasi_pumk.*', 'assessment_pumk.tahun_penyaluran', 'assessment_pumk.nama_file_assessment', 'assessment_pumk.nama_lembaga')
-        ->join('assessment_pumk', 'assessment_pumk.id', '=', 'verifikasi_pumk.assessment_pumk_id')
-        ->where('verifikasi_pumk.id', $id)
+        // // Get Detail PUMK
+        // // $details = VerifikasiModels::where("id", $id)->first();
+        // $details = VerifikasiModels::query()
+        // ->select('verifikasi_pumk.*', 'assessment_pumk.tahun_penyaluran', 'assessment_pumk.nama_file_assessment', 'assessment_pumk.nama_lembaga')
+        // ->join('assessment_pumk', 'assessment_pumk.id', '=', 'verifikasi_pumk.assessment_pumk_id')
+        // ->where('verifikasi_pumk.id', $id)
+        // ->first();
+
+        // if (empty($details)) return;
+
+        // Details Memo Penyaluran
+        $details = VerifikasiModels::where("verifikasi_pumk.id", $id)
+        ->select(['verifikasi_pumk.*', 'assessment_pumk.id as assessment_id', 'assessment_pumk.nama_file_assessment', 'assessment_pumk.tahun_penyaluran'])
+        ->join("assessment_pumk", "assessment_pumk.id", "=", "verifikasi_pumk.assessment_pumk_id")
         ->first();
 
-        if (empty($details)) return;
+        // List Avail Assessment
+        $listSelectedAssessmentId = VerifikasiModels::pluck('assessment_pumk_id')->toArray();
+        // $availAssesment = Assessment::whereNotIn("id", $listSelectedAssessmentId)->get(['id', 'nama_file_assessment']);
 
+        // Push selected details
+        $availAssesment = [
+            ["id" => $details->assessment_id, "nama_file_assessment" => $details->nama_file_assessment]
+        ];
+        
         return Inertia::render("PUMK/MasterData/Verifikasi/Edit", [
-            "details" => $details
+            "details" => $details,
+            "detailAsessment"    => $availAssesment
         ]);
     }
 
@@ -244,9 +274,10 @@ class IndexController extends Controller
         ];
     }
 
-    public function getHistoryLogs()
+    public function getHistoryLogs($id)
     {
-        $query = HistoryLogModels::where('modules', 'verifikasi_pumk')->get();
+        // $query = HistoryLogModels::where('modules', 'verifikasi_pumk')->get();
+        $query = HistoryLogModels::where('ids_primary_module', $id)->where("modules", "verifikasi_pumk")->orderBy("created_at", "DESC")->get();
 
         return [
             'data' => $query

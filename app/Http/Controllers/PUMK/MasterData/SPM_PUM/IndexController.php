@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\PUMK\MasterData\SPM_PUM;
 use App\Domain\PUMK\MasterData\Models\SpmPumModels;
 use App\Domain\PUMK\MasterData\Models\Assessment;
+use App\Domain\PUMK\MasterData\Models\FpkkModels;
 use App\Domain\PUMK\MasterData\Traits\LogHistoryTraits;
 use App\Domain\PUMK\MasterData\Traits\NumbersFormat;
 use App\Domain\PUMK\MasterData\Models\HistoryLogModels;
@@ -135,7 +136,20 @@ class IndexController extends Controller
 
     public function create()
     {
-        return Inertia::render("PUMK/MasterData/SPM_PUM/Create");
+        $availAssesment = [];
+
+        // Get Assessment base on memo penyalur that has been done / status ( Selesai )
+        $alreadyUsed = SpmPumModels::pluck("assessment_pumk_id")->toArray();
+        $validAssessmentId = FpkkModels::where("status", "!=", "draft")->pluck("assessment_pumk_id")->toArray();
+
+        // Merge
+        $canUsedId = array_values(array_unique(array_merge($alreadyUsed, $validAssessmentId)));
+
+        $availAssesment = Assessment::whereIn("id", $canUsedId)->get(['id', 'nama_file_assessment']);
+
+        return Inertia::render("PUMK/MasterData/SPM_PUM/Create", [
+            "detailAsessment" => $availAssesment
+        ]);
     }
 
     public function getAssessment() {
@@ -174,20 +188,36 @@ class IndexController extends Controller
 
     public function edit($id)
     {
-        if (empty($id)) return;
+        // if (empty($id)) return;
 
-        // Get Detail PUMK
-        // $details = SPMPUMModels::where("id", $id)->first();
-        $details = SPMPUMModels::query()
-        ->select('spm_pum_pumk.*', 'assessment_pumk.tahun_penyaluran', 'assessment_pumk.nama_file_assessment', 'assessment_pumk.nama_lembaga')
-        ->join('assessment_pumk', 'assessment_pumk.id', '=', 'spm_pum_pumk.assessment_pumk_id')
-        ->where('spm_pum_pumk.id', $id)
-        ->first();
+        // // Get Detail PUMK
+        // // $details = SPMPUMModels::where("id", $id)->first();
+        // $details = SPMPUMModels::query()
+        // ->select('spm_pum_pumk.*', 'assessment_pumk.tahun_penyaluran', 'assessment_pumk.nama_file_assessment', 'assessment_pumk.nama_lembaga')
+        // ->join('assessment_pumk', 'assessment_pumk.id', '=', 'spm_pum_pumk.assessment_pumk_id')
+        // ->where('spm_pum_pumk.id', $id)
+        // ->first();
 
-        if (empty($details)) return;
+        // if (empty($details)) return;
+
+        // Details Memo Penyaluran
+        $details = SpmPumModels::where("spm_pum_pumk.id", $id)
+            ->select(['spm_pum_pumk.*', 'assessment_pumk.id as assessment_id', 'assessment_pumk.nama_file_assessment', 'assessment_pumk.tahun_penyaluran'])
+            ->join("assessment_pumk", "assessment_pumk.id", "=", "spm_pum_pumk.assessment_pumk_id")
+            ->first();
+
+        // List Avail Assessment
+        $listSelectedAssessmentId = SpmPumModels::pluck('assessment_pumk_id')->toArray();
+        // $availAssesment = Assessment::whereNotIn("id", $listSelectedAssessmentId)->get(['id', 'nama_file_assessment']);
+
+        // Push selected details
+        $availAssesment = [
+            ["id" => $details->assessment_id, "nama_file_assessment" => $details->nama_file_assessment]
+        ];
 
         return Inertia::render("PUMK/MasterData/SPM_PUM/Edit", [
-            "details" => $details
+            "details" => $details,
+            "detailAsessment"    => $availAssesment
         ]);
     }
 
@@ -202,7 +232,7 @@ class IndexController extends Controller
         
         // if (empty($formData) && empty($fileData)) return;
 
-        dd( $status  );
+        // dd( $status  );
         // Process files for `upload_file_invoice`
         if (!empty($fileData) && isset($fileData['upload_file_invoice'])) {
             foreach ($fileData['upload_file_invoice'] as $file) {
@@ -294,9 +324,10 @@ class IndexController extends Controller
         ];  
     }
 
-    public function getHistoryLogs()
+    public function getHistoryLogs($id)
     {
-        $query = HistoryLogModels::where('modules', 'spm_pum_pumk')->get();
+        // $query = HistoryLogModels::where('modules', 'spm_pum_pumk')->get();
+        $query = HistoryLogModels::where('ids_primary_module', $id)->where("modules", "spm_pum_pumk")->orderBy("created_at", "DESC")->get();
         
         return [
             'data' => $query
