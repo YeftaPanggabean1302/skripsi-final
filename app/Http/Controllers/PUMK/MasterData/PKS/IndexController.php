@@ -4,6 +4,7 @@ namespace App\Http\Controllers\PUMK\MasterData\PKS;
 
 use App\Domain\PUMK\MasterData\Models\Assessment;
 use App\Domain\PUMK\MasterData\Models\HistoryLogModels;
+use App\Domain\PUMK\MasterData\Models\MemoProposal;
 use App\Domain\PUMK\MasterData\Models\PKSModels;
 use App\Domain\PUMK\MasterData\Traits\LogHistoryTraits;
 use App\Http\Controllers\Controller;
@@ -29,9 +30,14 @@ class IndexController extends Controller
     {
         $availAssesment = [];
 
-        $listSelectedAssessmentId = PKSModels::pluck('assessment_pumk_id')->toArray();
+        // Get Assessment base on memo penyalur that has been done / status ( Selesai )
+        $alreadyUsed = PKSModels::pluck("assessment_pumk_id")->toArray();
+        $validAssessmentId = MemoProposal::where("status", "!=", "draft")->pluck("assessment_pumk_id")->toArray();
 
-        $availAssesment = Assessment::whereNotIn("id", $listSelectedAssessmentId)->get(['id', 'nama_file_assessment']);
+        // Merge
+        $canUsedId = array_values(array_unique(array_merge($alreadyUsed, $validAssessmentId)));
+
+        $availAssesment = Assessment::whereIn("id", $canUsedId)->get(['id', 'nama_file_assessment']);
 
         return Inertia::render('PUMK/MasterData/PKS/Create', [
             "detailAsessment" => $availAssesment
@@ -178,10 +184,12 @@ class IndexController extends Controller
 
         // List Avail Assessment
         $listSelectedAssessmentId = PKSModels::pluck('assessment_pumk_id')->toArray();
-        $availAssesment = Assessment::whereNotIn("id", $listSelectedAssessmentId)->get(['id', 'nama_file_assessment']);
+        // $availAssesment = Assessment::whereNotIn("id", $listSelectedAssessmentId)->get(['id', 'nama_file_assessment']);
 
         // Push selected details
-        $availAssesment = $availAssesment->push(["id" => $details->assessment_id, "nama_file_assessment" => $details->nama_file_assessment]);
+        $availAssesment = [
+            ["id" => $details->assessment_id, "nama_file_assessment" => $details->nama_file_assessment]
+        ];
 
         return Inertia::render('PUMK/MasterData/PKS/Edit', [
             "details"            => $details,

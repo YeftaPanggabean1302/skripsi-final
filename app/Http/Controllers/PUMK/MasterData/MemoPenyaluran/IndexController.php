@@ -32,7 +32,7 @@ class IndexController extends Controller
 
         $listSelectedAssessmentId = MemoProposal::pluck('assessment_pumk_id')->toArray();
 
-        $availAssesment = Assessment::whereNotIn("id", $listSelectedAssessmentId)->get(['id', 'nama_file_assessment']);
+        $availAssesment = Assessment::whereNotIn("id", $listSelectedAssessmentId)->where("status", "!=", "draft")->get(['id', 'nama_file_assessment']);
 
         return Inertia::render('PUMK/MasterData/MemoProposal/Create', [
             "detailAsessment" => $availAssesment
@@ -49,10 +49,12 @@ class IndexController extends Controller
 
         // List Avail Assessment
         $listSelectedAssessmentId = MemoProposal::pluck('assessment_pumk_id')->toArray();
-        $availAssesment = Assessment::whereNotIn("id", $listSelectedAssessmentId)->get(['id', 'nama_file_assessment']);
+        // $availAssesment = Assessment::whereNotIn("id", $listSelectedAssessmentId)->get(['id', 'nama_file_assessment']);
 
         // Push selected details
-        $availAssesment = $availAssesment->push(["id" => $details->assessment_id, "nama_file_assessment" => $details->nama_file_assessment]);
+        $availAssesment = [
+            ["id" => $details->assessment_id, "nama_file_assessment" => $details->nama_file_assessment]
+        ];
 
         return Inertia::render('PUMK/MasterData/MemoProposal/Edit', [
             "detailAsessment" => $availAssesment,
@@ -257,7 +259,7 @@ class IndexController extends Controller
 
         // Create a new zip file
         $zip = new ZipArchive();
-        $zipFileName = 'memo_penyaluran_'.$search->nama_file_memo.'.zip';
+        $zipFileName = 'memo_penyaluran_' . $search->nama_file_memo . '.zip';
         $zipFilePath = storage_path('app/public/' . $zipFileName);
 
         if ($zip->open($zipFilePath, ZipArchive::CREATE) !== TRUE) {
