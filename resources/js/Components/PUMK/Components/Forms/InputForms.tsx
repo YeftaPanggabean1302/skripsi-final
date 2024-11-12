@@ -12,6 +12,7 @@ interface InputFormProperty {
     readOnly?: boolean;
     required?: boolean; // New prop to indicate if the field is required
     maxLength?: number;
+    errorMessage?: string; // Prop for error message
 }
 
 const InputForm: React.FC<InputFormProperty> = ({
@@ -25,17 +26,14 @@ const InputForm: React.FC<InputFormProperty> = ({
     readOnly = false,
     required = false, // Default to false
     maxLength = 20,
+    errorMessage,
 }) => {
     const [error, setError] = useState<string | null>(null);
 
-    // Validate for required fields when the value changes
-    // useEffect(() => {
-    //     if (required && value === "") {
-    //         setError(`${label} is required.`);
-    //     } else {
-    //         setError(null);
-    //     }
-    // }, [value, required, label]);
+    // Whenever errorMessage prop changes, update local state
+    useEffect(() => {
+        setError(errorMessage || null);
+    }, [errorMessage]);
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         let newValue =
