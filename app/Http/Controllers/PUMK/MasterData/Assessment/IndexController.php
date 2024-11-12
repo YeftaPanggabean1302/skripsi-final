@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\PUMK\MasterData\Assessment;
 
 use App\Domain\PUMK\MasterData\Models\Assessment;
-use App\Domain\PUMK\MasterData\Models\HistoryLogModels;
 use App\Domain\PUMK\MasterData\Traits\LogHistoryTraits;
 use App\Domain\PUMK\MasterData\Traits\NumbersFormat;
 use Illuminate\Support\Facades\File;
@@ -248,10 +247,11 @@ class IndexController extends Controller
         if (empty($search)) return redirect()->route("pumk.assessment.index")->with('error', 'Data not found!');
 
         // Check if file exist
+        // dd(json_decode($search));
         $files = json_decode($search->upload_file);
 
         if (empty($files)) return redirect()->route("pumk.assessment.index")->with('error', 'No file can be downloaded!');
-
+        // dd($files);
         foreach ($files as $key => $file) :
 
             // Check if exist files
@@ -263,6 +263,7 @@ class IndexController extends Controller
 
         endforeach;
 
+        dd($fileNotExist);
         if (count($fileNotExist) === count($files)) return redirect()->route("pumk.assessment.index")->with('error', 'No file can be downloaded!');
 
         // Create a new zip file
@@ -288,14 +289,5 @@ class IndexController extends Controller
 
         // Return the zip file as a download response
         return response()->download($zipFilePath)->deleteFileAfterSend(true);
-    }
-
-    public function getHistoryLogs($id)
-    {
-        $query = HistoryLogModels::where('ids_primary_module', $id)->where("modules", "assessment_pumk")->orderBy("created_at", "DESC")->get();
-
-        return [
-            'data' => $query
-        ];
     }
 }

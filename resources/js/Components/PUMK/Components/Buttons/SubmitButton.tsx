@@ -23,6 +23,53 @@ export const SubmitButton = ({
 }: SubmitButtonProps) => {
     const [isSubmitting, setIsSubmitting] = useState(false);
 
+    // const validateData = () => {
+    //     for (const field of requiredFields) {
+    //         if (data["form"][field] == null) {
+    //             return `Field "${field
+    //                 .replace(
+    //                     /_./g,
+    //                     (match) => " " + match.charAt(1).toUpperCase(),
+    //                 )
+    //                 .replace(/^./, (match) =>
+    //                     match.toUpperCase(),
+    //                 )}" is required.`;
+    //         } else {
+    //             if (data["form"][field] instanceof FileList) {
+    //                 // FileList contains files (check if the file list is empty)
+    //                 if (data["form"][field].length === 0) {
+    //                     return `Field "${field
+    //                         .replace(
+    //                             /_./g,
+    //                             (match) => " " + match.charAt(1).toUpperCase(),
+    //                         )
+    //                         .replace(/^./, (match) =>
+    //                             match.toUpperCase(),
+    //                         )}" is required.`;
+    //                 }
+    //             } else if (typeof data["form"][field] === "string") {
+    //                 // Handle text fields (strings)
+    //                 const trimmedField = data["form"][field].trim();
+
+    //                 console.log(trimmedField);
+
+    //                 // Check if the text input is empty or just whitespace
+    //                 if (!trimmedField || trimmedField == "") {
+    //                     return `Field "${field
+    //                         .replace(
+    //                             /_./g,
+    //                             (match) => " " + match.charAt(1).toUpperCase(),
+    //                         )
+    //                         .replace(/^./, (match) =>
+    //                             match.toUpperCase(),
+    //                         )}" is required.`;
+    //                 }
+    //             }
+    //         }
+    //     }
+    //     return null;
+    // };
+
     const validateData = () => {
         let errorFound = false;
 
@@ -80,6 +127,7 @@ export const SubmitButton = ({
         return !errorFound;
     };
 
+    
     const handleSubmit = async (e: React.MouseEvent<HTMLButtonElement>) => {
         e.preventDefault();
 

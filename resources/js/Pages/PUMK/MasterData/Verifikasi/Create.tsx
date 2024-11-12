@@ -12,6 +12,13 @@ import MainPUMK from "@/Layouts/MainPUMK";
 import Axios from "axios";
 import React, { useEffect, useState } from "react";
 
+interface DetailAsessment {
+    detailAsessment?: {
+        id: number;
+        nama_file_assessment: string;
+    }[];
+}
+
 interface FormState {
     file_assessment: string;
     nama_file: string;
@@ -34,9 +41,7 @@ const tahunPenyaluran = [
     { value: "2027", label: "2027" },
 ];
 
-const Create = () => {
-
-    
+const Create = ({ detailAsessment }: DetailAsessment) => {
     const [assessment, setAssessment] = useState<AssessmentOption[]>([]);
     const [loading, setLoading] = useState(false);
     const [formState, setFormState] = useState<FormState>({
@@ -48,6 +53,23 @@ const Create = () => {
         tanggal_verifikasi: "",
         upload_file: null,
     });
+
+    const [errors, setErrors] = useState<{ [key: string]: string | null }>({
+        file_assessment: null,
+        nama_file: null,
+        tahun_penyaluran: null,
+        nama_lembaga_penyalur:null,
+        nomor_perjanjian: null,
+        tanggal_verifikasi: null,
+        upload_file: null,
+    });
+
+    const setFieldError = (field: string, message: string) => {
+        setErrors((prevErrors) => ({
+            ...prevErrors,
+            [field]: message,
+        }));
+    };
 
     // const handleChange = (key: keyof FormState) => (value: string | number) => {
     //     setFormState((prevState) => ({
@@ -123,6 +145,11 @@ const Create = () => {
         }
     };
 
+    const itemsAssessment = detailAsessment.map((item) => ({
+        value: item.id,
+        label: item.nama_file_assessment,
+    }));
+
     return (
         <MainPUMK title="Tambah Verifikasi" secondTitle="Tambah Baru Verifikasi">
             <CardForm formTitle="Tambah Verifikasi">
@@ -130,9 +157,11 @@ const Create = () => {
                     <div className="col-8">
                         <SelectForm
                             label="File Assessment"
-                            items={assessment}
+                            items={itemsAssessment}
                             onChange={handleChange("file_assessment")}
                             required={true}
+                            value={formState.file_assessment}
+                            errorMessage={errors.file_assessment}
                         />
                     </div>
                     <div className="col-8">
@@ -144,6 +173,7 @@ const Create = () => {
                             onChange={handleChange("nama_file")}
                             value={formState.nama_file}
                             required={true}
+                            errorMessage={errors.nama_file}
                         />
                     </div>
                 </div>
@@ -156,7 +186,7 @@ const Create = () => {
                             name="tahun_penyaluran"
                             onChange={handleChange("tahun_penyaluran")}
                             value={formState.tahun_penyaluran}
-                            readOnly={true}
+                            readOnly={true}                            
                         />
                     </div>
                     <div className="col-4">
@@ -169,6 +199,7 @@ const Create = () => {
                             value={formState.nama_lembaga_penyalur}
                             required={true}
                             readOnly={true}
+                            errorMessage={errors.lembaga_penyalur}
                         />
                     </div>
 
@@ -183,6 +214,7 @@ const Create = () => {
                             onChange={handleChange("nomor_perjanjian")}
                             value={formState.nomor_perjanjian}
                             required={true}
+                            errorMessage={errors.nomor_perjanjian}
                         />
                     </div>
                     <div className="col-4">
@@ -194,6 +226,7 @@ const Create = () => {
                             onChange={handleChange("tanggal_verifikasi")}
                             value={formState.tanggal_verifikasi}
                             required={true}
+                            errorMessage={errors.tanggal_verifikasi}
                         />
                     </div>
                 </div>
@@ -205,6 +238,7 @@ const Create = () => {
                             onChange={handleFileChange}
                             required={true}
                             acceptTypes="pdf"
+                            errorMessage={errors.upload_file}
                         />
                     </div>
                 </div>
@@ -224,6 +258,7 @@ const Create = () => {
                                 data={{ form: formState, status: "selesai" }}
                                 url={EndPointRoutePumk.VerifikasiCreate}
                                 addClass="ml-2"
+                                setFieldError={setFieldError}
                                 requiredFields={[
                                     "tahun_penyaluran",
                                     "nama_lembaga_penyalur",

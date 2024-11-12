@@ -11,6 +11,23 @@ import { EndPointRoutePumk } from "@/Enums/RoutePUMK";
 import MainPUMK from "@/Layouts/MainPUMK";
 import Axios from "axios";
 import React, { useState, useEffect } from "react";
+import { usePage } from "@inertiajs/inertia-react";
+
+interface DetailAssessment {
+    id: string | number;
+    nama_file_assessment: string;
+}
+
+interface FormEditDetails {
+    id: number;
+    assessment_id: string | number;
+    nama_file_fpkk: string;
+    tahun_penyaluran: string;
+    nomor_fpkk: string;
+    nama_fpkk: string;
+    tanggal_fpkk: string;
+    nama_pihak_kedua: string;
+}
 
 interface EditForm {
     details: {
@@ -76,6 +93,17 @@ const Edit = ({ details }: EditForm) => {
         upload_file: null,
     });
 
+    const [errors, setErrors] = useState<{ [key: string]: string | null }>({
+        nama_file_assessment: null,
+        tanggal_assessment: null,
+        tahun_penyaluran: null,
+        nama_lembaga: null,
+        alamat_lembaga_penyalur: null,
+        jumlah_anggaran_pumk: null,
+        jumlah_mitra_binaan: null,
+        upload_file: null,
+    });
+
     useEffect(() => {
         fetchData();
     }, []);
@@ -113,6 +141,14 @@ const Edit = ({ details }: EditForm) => {
             setLoading(false);
         }
     };
+    
+    const props = usePage().props;
+    const detailAsessment = props.detailAsessment as DetailAssessment[];
+    const formDetails = props.details as FormEditDetails;
+    const items = detailAsessment.map((item: any) => ({
+        value: item.id,
+        label: item.nama_file_assessment,
+    }));
 
     // Populate form with details when component mounts
     useEffect(() => {
@@ -174,6 +210,13 @@ const Edit = ({ details }: EditForm) => {
         }));
     };
 
+    const setFieldError = (field: string, message: string) => {
+        setErrors((prevErrors) => ({
+            ...prevErrors,
+            [field]: message,
+        }));
+    };
+
     return (
         <MainPUMK title="Edit FPKK" secondTitle="Edit Baru FPKK">
             <CardForm formTitle="Edit FPKK">
@@ -181,10 +224,11 @@ const Edit = ({ details }: EditForm) => {
                     <div className="col-8">
                         <SelectForm
                             label="File Assessment"
-                            items={assessment}
+                            items={items}
                             onChange={handleChange("nama_file_assessment")}
                             value={formState.nama_file_assessment}
                             required={true}
+                            errorMessage={errors.nama_file_assessment}
                         />
                     </div>
                     <div className="col-8">
@@ -196,6 +240,7 @@ const Edit = ({ details }: EditForm) => {
                             onChange={handleChange("nama_file_fpkk")}
                             value={formState.nama_file_fpkk}
                             required={true}
+                            errorMessage={errors.nama_file_fpkk}
                         />
                     </div>
                 </div>
@@ -209,6 +254,7 @@ const Edit = ({ details }: EditForm) => {
                             onChange={handleChange("tahun_penyaluran")}
                             value={formState.tahun_penyaluran}
                             readOnly={true}
+                            errorMessage={errors.tahun_penyaluran}
                         />
                     </div>
                     <div className="col-4">
@@ -219,6 +265,7 @@ const Edit = ({ details }: EditForm) => {
                             onChange={handleChange("nomor_fpkk")}
                             value={formState.nomor_fpkk}
                             required={true}
+                            errorMessage={errors.nomor_fpkk}
                         />
                     </div>
                 </div>
@@ -232,6 +279,7 @@ const Edit = ({ details }: EditForm) => {
                             onChange={handleChange("nama_kegiatan")}
                             value={formState.nama_kegiatan}
                             required={true}
+                            errorMessage={errors.nama_kegiatan}
                         />
                     </div>
                     <div className="col-4">
@@ -243,6 +291,7 @@ const Edit = ({ details }: EditForm) => {
                             onChange={handleChange("tanggal_fpkk")}
                             value={formState.tanggal_fpkk}
                             required={true}
+                            errorMessage={errors.tanggal_fpkk}
                         />
                     </div>
                 </div>
@@ -255,6 +304,7 @@ const Edit = ({ details }: EditForm) => {
                             onChange={handleChange("estimasi_biaya")}
                             value={formState.estimasi_biaya}
                             required={true}
+                            errorMessage={errors.estimasi_biaya}
                         />
                     </div>
                     <div className="col-4">
@@ -267,6 +317,7 @@ const Edit = ({ details }: EditForm) => {
                             value={formState.waktu_pelaksanaan}
                             // readOnly={true}
                             required={true}
+                            errorMessage={errors.waktu_pelaksanaan}
                         />
                     </div>
                     
@@ -288,6 +339,7 @@ const Edit = ({ details }: EditForm) => {
                             onChange={handleFileChange}
                             required={true}
                             acceptTypes="pdf"
+                            errorMessage={errors.upload_file}
                         />
                     </div>
                 </div>
@@ -315,6 +367,7 @@ const Edit = ({ details }: EditForm) => {
                                 }}
                                 url={EndPointRoutePumk.FPKKEdit}
                                 addClass="ml-2"
+                                setFieldError={setFieldError}
                                 requiredFields={[
                                     "file_assessment",
                                     "nama_file_fpkk",

@@ -3,14 +3,18 @@
 namespace App\Http\Controllers\PUMK\MasterData\SPM_PUM;
 use App\Domain\PUMK\MasterData\Models\SpmPumModels;
 use App\Domain\PUMK\MasterData\Models\Assessment;
+use App\Domain\PUMK\MasterData\Models\FpkkModels;
 use App\Domain\PUMK\MasterData\Traits\LogHistoryTraits;
 use App\Domain\PUMK\MasterData\Traits\NumbersFormat;
 use App\Domain\PUMK\MasterData\Models\HistoryLogModels;
 use App\Http\Controllers\Controller;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
+use ZipArchive;
 
 class IndexController extends Controller
 {
@@ -60,12 +64,12 @@ class IndexController extends Controller
 
         // Process files for `upload_file_invoice`
         if (!empty($fileData) && isset($fileData['upload_file_invoice'])) {
-            // foreach ($fileData['upload_file_invoice'] as $file) {
-            //     if ($file) {
-            //         $fileNamesInvoice[] = $file->getClientOriginalName();
-            //         $path = $file->storeAs('uploads/invoices', $file->getClientOriginalName(), 'public');
-            //     }
-            // }
+            foreach ($fileData['upload_file_invoice'] as $file) {
+                if ($file) {
+                    $fileNamesInvoice[] = $file->getClientOriginalName();
+                    $path = $file->storeAs('uploads/invoices', $file->getClientOriginalName(), 'public');
+                }
+            }
             foreach ($fileData["upload_file_invoice"] as $key => $value) :
                 $fileNamesInvoice[] = $value->getClientOriginalName();
                 $path = $value->storeAs('uploads', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
@@ -87,8 +91,11 @@ class IndexController extends Controller
         }
         
         // Verify if file arrays are populated
-        if (empty($fileNamesInvoice) && empty($fileNamesKwitansi)) {
-            dd("File arrays are empty.");
+        if ($status === 'selesai') {
+            # code...
+            if (empty($fileNamesInvoice) && empty($fileNamesKwitansi)) {
+                dd("File arrays are empty.");
+            }
         }
 
         $save_data = [
@@ -119,7 +126,7 @@ class IndexController extends Controller
             // throw $th;
         }
 
-        return redirect()->route("pumk.spm_pum.index");
+        return redirect()->route("pumk.spm-pum.index");
 
     }
 
@@ -129,7 +136,20 @@ class IndexController extends Controller
 
     public function create()
     {
-        return Inertia::render("PUMK/MasterData/SPM_PUM/Create");
+        $availAssesment = [];
+
+        // Get Assessment base on memo penyalur that has been done / status ( Selesai )
+        $alreadyUsed = SpmPumModels::pluck("assessment_pumk_id")->toArray();
+        $validAssessmentId = FpkkModels::where("status", "!=", "draft")->pluck("assessment_pumk_id")->toArray();
+
+        // Merge
+        $canUsedId = array_values(array_unique(array_merge($alreadyUsed, $validAssessmentId)));
+
+        $availAssesment = Assessment::whereIn("id", $canUsedId)->get(['id', 'nama_file_assessment']);
+
+        return Inertia::render("PUMK/MasterData/SPM_PUM/Create", [
+            "detailAsessment" => $availAssesment
+        ]);
     }
 
     public function getAssessment() {
@@ -146,7 +166,7 @@ class IndexController extends Controller
     public function detail($id)
     {
         if (empty($id)) :
-            return redirect()->route("pumk.spm_pum.index");
+            return redirect()->route("pumk.spm-pum.index");
         endif;
 
         // Get Detail PUMK
@@ -158,7 +178,7 @@ class IndexController extends Controller
         ->first();
 
         if (empty($details)) :
-            return redirect()->route("pumk.spm_pum.index");
+            return redirect()->route("pumk.spm-pum.index");
         endif;
 
         return Inertia::render("PUMK/MasterData/SPM_PUM/Detail", [
@@ -168,20 +188,36 @@ class IndexController extends Controller
 
     public function edit($id)
     {
-        if (empty($id)) return;
+        // if (empty($id)) return;
 
-        // Get Detail PUMK
-        // $details = SPMPUMModels::where("id", $id)->first();
-        $details = SPMPUMModels::query()
-        ->select('spm_pum_pumk.*', 'assessment_pumk.tahun_penyaluran', 'assessment_pumk.nama_file_assessment', 'assessment_pumk.nama_lembaga')
-        ->join('assessment_pumk', 'assessment_pumk.id', '=', 'spm_pum_pumk.assessment_pumk_id')
-        ->where('spm_pum_pumk.id', $id)
-        ->first();
+        // // Get Detail PUMK
+        // // $details = SPMPUMModels::where("id", $id)->first();
+        // $details = SPMPUMModels::query()
+        // ->select('spm_pum_pumk.*', 'assessment_pumk.tahun_penyaluran', 'assessment_pumk.nama_file_assessment', 'assessment_pumk.nama_lembaga')
+        // ->join('assessment_pumk', 'assessment_pumk.id', '=', 'spm_pum_pumk.assessment_pumk_id')
+        // ->where('spm_pum_pumk.id', $id)
+        // ->first();
 
-        if (empty($details)) return;
+        // if (empty($details)) return;
+
+        // Details Memo Penyaluran
+        $details = SpmPumModels::where("spm_pum_pumk.id", $id)
+            ->select(['spm_pum_pumk.*', 'assessment_pumk.id as assessment_id', 'assessment_pumk.nama_file_assessment', 'assessment_pumk.tahun_penyaluran'])
+            ->join("assessment_pumk", "assessment_pumk.id", "=", "spm_pum_pumk.assessment_pumk_id")
+            ->first();
+
+        // List Avail Assessment
+        $listSelectedAssessmentId = SpmPumModels::pluck('assessment_pumk_id')->toArray();
+        // $availAssesment = Assessment::whereNotIn("id", $listSelectedAssessmentId)->get(['id', 'nama_file_assessment']);
+
+        // Push selected details
+        $availAssesment = [
+            ["id" => $details->assessment_id, "nama_file_assessment" => $details->nama_file_assessment]
+        ];
 
         return Inertia::render("PUMK/MasterData/SPM_PUM/Edit", [
-            "details" => $details
+            "details" => $details,
+            "detailAsessment"    => $availAssesment
         ]);
     }
 
@@ -194,8 +230,9 @@ class IndexController extends Controller
         $fileNamesInvoice = [];
         $fileNamesKwitansi = [];
         
-        if (empty($formData) && empty($fileData)) return;
+        // if (empty($formData) && empty($fileData)) return;
 
+        // dd( $status  );
         // Process files for `upload_file_invoice`
         if (!empty($fileData) && isset($fileData['upload_file_invoice'])) {
             foreach ($fileData['upload_file_invoice'] as $file) {
@@ -217,8 +254,10 @@ class IndexController extends Controller
         }
         
         // Verify if file arrays are populated
-        if (empty($fileNamesInvoice) && empty($fileNamesKwitansi)) {
-            dd("File arrays are empty.");
+        if ($status === 'selesai') {
+            if (empty($fileNamesInvoice) && empty($fileNamesKwitansi)) {
+                dd("File arrays arse empty.");
+            }
         }
 
         $save_data = [
@@ -250,11 +289,11 @@ class IndexController extends Controller
 
             DB::rollBack();
 
-            dd($th);
+            // dd($th);
             //throw $th;
         }
 
-        return redirect()->route("pumk.spm_pum.index");
+        return redirect()->route("pumk.spm-pum.index");
     }
 
     public function delete($id)
@@ -285,12 +324,67 @@ class IndexController extends Controller
         ];  
     }
 
-    public function getHistoryLogs()
+    public function getHistoryLogs($id)
     {
-        $query = HistoryLogModels::where('modules', 'spm_pum_pumk')->get();
+        // $query = HistoryLogModels::where('modules', 'spm_pum_pumk')->get();
+        $query = HistoryLogModels::where('ids_primary_module', $id)->where("modules", "spm_pum_pumk")->orderBy("created_at", "DESC")->get();
         
         return [
             'data' => $query
         ];  
+    }
+
+    public function download($id)
+    {
+
+        // Find data
+        $search = SpmPumModels::find($id);
+        $fileNotExist = [];
+
+        if (empty($search)) return redirect()->route("pumk.spm-pum.index")->with('error', 'Data not found!');
+
+        // Check if file exist
+        $files = json_decode($search->upload_file);
+
+        if (empty($files)) return redirect()->route("pumk.spm-pum.index")->with('error', 'No file can be downloaded!');
+
+        foreach ($files as $key => $file) :
+
+            // Check if exist files
+            // $fullPath = storage_path('app/public/uploads/' . $file);
+            $fullPath = public_path('storage/uploads/' . $file);
+
+            if (!File::exists($fullPath)) :
+                $fileNotExist[] = $file;
+            endif;
+
+        endforeach;
+
+        if (count($fileNotExist) === count($files)) return redirect()->route("pumk.spm-pum.index")->with('error', 'No file can be downloaded!');
+
+        // Create a new zip file
+        $zip = new ZipArchive();
+        $zipFileName = 'spm_pum'.$search->nama_file_spm_pum.'.zip';
+        $zipFilePath = storage_path('app/public/' . $zipFileName);
+
+        if ($zip->open($zipFilePath, ZipArchive::CREATE) !== TRUE) {
+            return redirect()->route("pumk.spm-pum.index")->with('error', 'Failed to create zip file!');
+        }
+
+        // Add files to the zip archive
+        foreach ($files as $file) {
+            // Get the full path to the file in public/storage/uploads
+            $fullPath = storage_path('app/public/uploads/' . $file);
+            // $fullPath = public_path('storage/uploads/' . $file);
+
+            // Add file to the zip with its base name (without the full path)
+            $zip->addFile($fullPath, basename($fullPath));
+        }
+
+        // Close the zip file
+        $zip->close();
+
+        // Return the zip file as a download response
+        return response()->download($zipFilePath)->deleteFileAfterSend(true);
     }
 }

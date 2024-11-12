@@ -36,7 +36,7 @@ const TablePUMK = ({ linkAdd, columns, apiEndpoint, linkDetail, toCurrencyColumn
 
     useEffect(() => {
         fetchData();
-    }, [searchTerm, yearFilter]);
+    }, [searchTerm, yearFilter,page]);
 
     const fetchData = async (url = apiEndpoint) => {
         setLoading(true);
@@ -45,6 +45,7 @@ const TablePUMK = ({ linkAdd, columns, apiEndpoint, linkDetail, toCurrencyColumn
                 params: {
                     search: searchTerm,
                     year: yearFilter,
+                    page
                     // per_page:perpage
                 },
             });

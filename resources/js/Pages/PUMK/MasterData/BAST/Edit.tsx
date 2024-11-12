@@ -75,6 +75,25 @@ const Edit = ({ details }: EditForm) => {
         upload_file: null,
     });
 
+    const [errors, setErrors] = useState<{ [key: string]: string | null }>({
+        nama_file_assessment: null,
+        nama_file_bast:null,
+        tanggal_bast: null,
+        tahun_penyaluran: null,
+        pihak_pertama: null,
+        pihak_kedua: null,
+        jumlah_anggaran_pumk: null,
+        waktu_pelaksanaan: null,
+        upload_file: null,
+    });
+
+    const setFieldError = (field: string, message: string) => {
+        setErrors((prevErrors) => ({
+            ...prevErrors,
+            [field]: message,
+        }));
+    };
+
     useEffect(() => {
         fetchData();
     }, []);
@@ -184,6 +203,7 @@ const Edit = ({ details }: EditForm) => {
                             onChange={handleChange("nama_file_assessment")}
                             value={formState.nama_file_assessment}
                             required={true}
+                            errorMessage={errors.nama_file_assessment}
                         />
                     </div>
                     <div className="col-8">
@@ -195,6 +215,7 @@ const Edit = ({ details }: EditForm) => {
                             onChange={handleChange("nama_file_bast")}
                             value={formState.nama_file_bast}
                             required={true}
+                            errorMessage={errors.nama_file_bast}
                         />
                     </div>
                 </div>
@@ -217,6 +238,7 @@ const Edit = ({ details }: EditForm) => {
                             onChange={handleChange("tanggal_bast")}
                             value={formState.tanggal_bast}
                             required={true}
+                            errorMessage={errors.tanggal_bast}
                         />
                     </div>
                 </div>
@@ -230,6 +252,7 @@ const Edit = ({ details }: EditForm) => {
                             onChange={handleChange("pihak_pertama")}
                             value={formState.pihak_pertama}
                             required={true}
+                            errorMessage={errors.pihak_pertama}
                         />
                     </div>
                     <div className="col-4">
@@ -241,6 +264,7 @@ const Edit = ({ details }: EditForm) => {
                             onChange={handleChange("pihak_kedua")}
                             value={formState.pihak_kedua}
                             required={true}
+                            errorMessage={errors.pihak_kedua}
                         />
                     </div>
                 </div>
@@ -253,6 +277,7 @@ const Edit = ({ details }: EditForm) => {
                             onChange={handleChange("jumlah_anggaran_pumk")}
                             value={formState.jumlah_anggaran_pumk}
                             required={true}
+                            readOnly={true}
                         />
                     </div>  
                     <div className="col-4">
@@ -262,6 +287,7 @@ const Edit = ({ details }: EditForm) => {
                             onChange={handleFileChange}
                             required={true}
                             acceptTypes="pdf"
+                            errorMessage={errors.upload_file}
                         />
                     </div>                  
                 </div>
@@ -305,6 +331,7 @@ const Edit = ({ details }: EditForm) => {
                                 }}
                                 url={EndPointRoutePumk.BASTEdit}
                                 addClass="ml-2"
+                                setFieldError={setFieldError}
                                 requiredFields={[
                                     "file_assessment",
                                     "nama_file",

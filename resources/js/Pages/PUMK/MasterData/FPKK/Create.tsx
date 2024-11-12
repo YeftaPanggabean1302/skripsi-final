@@ -13,6 +13,13 @@ import MainPUMK from "@/Layouts/MainPUMK";
 import Axios from "axios";
 import React, { useEffect, useState } from "react";
 
+interface DetailAsessment {
+    detailAsessment?: {
+        id: number;
+        nama_file_assessment: string;
+    }[];
+}
+
 interface FormState {
     file_assessment: string;
     nama_file: string;
@@ -37,7 +44,7 @@ const tahunPenyaluran = [
     { value: "2027", label: "2027" },
 ];
 
-const Create = () => {    
+const Create = ({ detailAsessment }: DetailAsessment) => {
     const [assessment, setAssessment] = useState<AssessmentOption[]>([]);
     const [loading, setLoading] = useState(false);
     const [formState, setFormState] = useState<FormState>({
@@ -51,6 +58,25 @@ const Create = () => {
         waktu_pelaksanaan: "",
         upload_file: null,
     });
+
+    const [errors, setErrors] = useState<{ [key: string]: string | null }>({
+        file_assessment: null,
+        nama_file: null,
+        // tahun_penyaluran: null,
+        nomor_fpkk: null,
+        tanggal_fpkk: null,
+        nama_kegiatan: null,
+        estimasi_biaya: null,
+        waktu_pelaksanaan: null,
+        upload_file: null,
+    });
+
+    const setFieldError = (field: string, message: string) => {
+        setErrors((prevErrors) => ({
+            ...prevErrors,
+            [field]: message,
+        }));
+    };
 
     // const handleChange = (key: keyof FormState) => (value: string | number) => {
     //     setFormState((prevState) => ({
@@ -125,6 +151,11 @@ const Create = () => {
         }
     };
 
+    const itemsAssessment = detailAsessment.map((item) => ({
+        value: item.id,
+        label: item.nama_file_assessment,
+    }));
+    
     return (
         <MainPUMK title="Tambah FPKK" secondTitle="Tambah Baru FPKK">
             <CardForm formTitle="Tambah FPKK">
@@ -132,9 +163,10 @@ const Create = () => {
                     <div className="col-8">
                         <SelectForm
                             label="File Assessment"
-                            items={assessment}
+                            items={itemsAssessment}
                             onChange={handleChange("file_assessment")}
                             required={true}
+                            errorMessage={errors.file_assessment}
                         />
                         {/* <InputForm
                             type="text"
@@ -155,6 +187,7 @@ const Create = () => {
                             onChange={handleChange("nama_file")}
                             value={formState.nama_file}
                             required={true}
+                            errorMessage={errors.nama_file}
                         />
                     </div>
                 </div>
@@ -168,6 +201,7 @@ const Create = () => {
                             onChange={handleChange("tahun_penyaluran")}
                             value={formState.tahun_penyaluran}
                             readOnly={true}
+                            errorMessage={errors.tahun_penyaluran}
                         />
                     </div>
                     <div className="col-4">
@@ -179,6 +213,7 @@ const Create = () => {
                             onChange={handleChange("nomor_fpkk")}
                             value={formState.nomor_fpkk}
                             required={true}
+                            errorMessage={errors.nomor_fpkk}
                         />
                     </div>
                 </div>
@@ -192,6 +227,7 @@ const Create = () => {
                             onChange={handleChange("nama_kegiatan")}
                             value={formState.nama_kegiatan}
                             required={true}
+                            errorMessage={errors.nama_kegiatan}
                         />
                     </div>
                     <div className="col-4">
@@ -203,6 +239,7 @@ const Create = () => {
                             onChange={handleChange("tanggal_fpkk")}
                             value={formState.tanggal_fpkk}
                             required={true}
+                            errorMessage={errors.tanggal_fpkk}
                         />
                     </div>
                 </div>
@@ -216,6 +253,7 @@ const Create = () => {
                             onChange={handleChange("estimasi_biaya")}
                             value={formState.estimasi_biaya}
                             required={true}
+                            errorMessage={errors.estimasi_biaya}
                         />
                     </div>
                     <div className="col-4">
@@ -227,6 +265,7 @@ const Create = () => {
                             onChange={handleChange("waktu_pelaksanaan")}
                             value={formState.waktu_pelaksanaan}
                             required={true}
+                            errorMessage={errors.waktu_pelaksanaan}
                         />
                     </div>
                 </div>
@@ -238,6 +277,7 @@ const Create = () => {
                             onChange={handleFileChange}
                             required={true}
                             acceptTypes="pdf"
+                            errorMessage={errors.upload_file}
                         />
                     </div>
                 </div>
@@ -257,6 +297,7 @@ const Create = () => {
                                 data={{ form: formState, status: "selesai"  }}
                                 url={EndPointRoutePumk.FPKKCreate}
                                 addClass="ml-2"
+                                setFieldError={setFieldError}
                                 requiredFields={[
                                     "file_assessment",
                                     "nama_file",

@@ -11,6 +11,23 @@ import { EndPointRoutePumk } from "@/Enums/RoutePUMK";
 import MainPUMK from "@/Layouts/MainPUMK";
 import Axios from "axios";
 import React, { useState, useEffect } from "react";
+import { usePage } from "@inertiajs/inertia-react";
+
+interface DetailAssessment {
+    id: string | number;
+    nama_file_assessment: string;
+}
+
+interface FormEditDetails {
+    id: number;
+    assessment_id: string | number;
+    nama_file_pks: string;
+    tahun_penyaluran: string;
+    nomor_pks: string;
+    nama_pks: string;
+    tanggal_pks: string;
+    nama_pihak_kedua: string;
+}
 
 interface EditForm {
     details: {
@@ -62,6 +79,21 @@ const Edit = ({ details }: EditForm) => {
         upload_file_kwitansi: null,
     });
 
+    const [errors, setErrors] = useState<{ [key: string]: string | null }>({
+        nama_file_assessment: null,
+        // nama_lembaga:null,
+        // tahun_penyaluran: null,
+        upload_file_invoice: null,
+        upload_file_kwitansi: null,
+    });
+
+    const setFieldError = (field: string, message: string) => {
+        setErrors((prevErrors) => ({
+            ...prevErrors,
+            [field]: message,
+        }));
+    };
+
     useEffect(() => {
         fetchData();
     }, []);
@@ -99,7 +131,13 @@ const Edit = ({ details }: EditForm) => {
             setLoading(false);
         }
     };
-
+    const props = usePage().props;
+    const detailAsessment = props.detailAsessment as DetailAssessment[];
+    const formDetails = props.details as FormEditDetails;
+    const items = detailAsessment.map((item: any) => ({
+        value: item.id,
+        label: item.nama_file_assessment,
+    }));
     // Populate form with details when component mounts
     useEffect(() => {
         setFormState((prevState) => ({
@@ -178,10 +216,11 @@ const Edit = ({ details }: EditForm) => {
                     <div className="col-8">
                         <SelectForm
                             label="File Assessment"
-                            items={assessment}
+                            items={items}
                             onChange={handleChange("nama_file_assessment")}
                             value={formState.nama_file_assessment}
                             required={true}
+                            errorMessage={errors.nama_file_assessment}
                         />
                     </div>
                 </div>
@@ -217,6 +256,7 @@ const Edit = ({ details }: EditForm) => {
                             onChange={handleFileChangeInvoice}
                             required={true}
                             acceptTypes="both"
+                            errorMessage={errors.upload_file_invoice}
                         />
                     </div>
                     <div className="col-4">
@@ -226,6 +266,7 @@ const Edit = ({ details }: EditForm) => {
                             onChange={handleFileChangeKwitansi}
                             required={true}
                             acceptTypes="both"
+                            errorMessage={errors.upload_file_kwitansi}
                         />
                     </div>
                 </div>
@@ -242,7 +283,7 @@ const Edit = ({ details }: EditForm) => {
                                 url={EndPointRoutePumk.SPM_PUMEdit}
                                 addClass="ml-2"
                                 requiredFields={[
-                                    "file_assessment",
+                                    "nama_file_assessment",
                                 ]}
                             />
                             <SubmitButton
@@ -253,10 +294,11 @@ const Edit = ({ details }: EditForm) => {
                                 }}
                                 url={EndPointRoutePumk.SPM_PUMEdit}
                                 addClass="ml-2"
+                                setFieldError={setFieldError}
                                 requiredFields={[
                                     "tahun_penyaluran",
-                                    "file_assessment",
-                                    "lembaga_penyalur",
+                                    "nama_file_assessment",
+                                    "nama_lembaga",
                                     "upload_file_invoice",
                                     "upload_file_kwitansi",
                                 ]}

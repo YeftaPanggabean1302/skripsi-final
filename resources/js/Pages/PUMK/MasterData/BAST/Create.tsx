@@ -1,5 +1,6 @@
 import { CancelButton } from "@/Components/PUMK/Components/Buttons/CancelButton";
-import { DraftButton } from "@/Components/PUMK/Components/Buttons/DraftButtons";
+import { DraftButton } from "@/Components/PUMK/Components/ButtonsAno/DraftButtons";
+// import { DraftButton } from "@/Components/PUMK/Components/Buttons/DraftButtons";
 import { SubmitButton } from "@/Components/PUMK/Components/Buttons/SubmitButton";
 import { CardForm } from "@/Components/PUMK/Components/Cards/CardForm";
 import FileInputForms from "@/Components/PUMK/Components/Forms/FileInputForms";
@@ -11,6 +12,13 @@ import { EndPointRoutePumk, RoutePUMK } from "@/Enums/RoutePUMK";
 import MainPUMK from "@/Layouts/MainPUMK";
 import Axios from "axios";
 import React, { useEffect, useState } from "react";
+
+interface DetailAsessment {
+    detailAsessment?: {
+        id: number;
+        nama_file_assessment: string;
+    }[];
+}
 
 interface FormState {
     file_assessment: string;
@@ -34,7 +42,7 @@ const tahunPenyaluran = [
     { value: "2027", label: "2027" },
 ];
 
-const Create = () => {
+const Create = ({ detailAsessment }: DetailAsessment) => {
     const [assessment, setAssessment] = useState<AssessmentOption[]>([]);
     const [loading, setLoading] = useState(false);
     const [formState, setFormState] = useState<FormState>({
@@ -43,9 +51,25 @@ const Create = () => {
         tahun_penyaluran: "",
         pihak_pertama: "",
         pihak_kedua: "",
-        jumlah_anggaran_pumk: 10,
+        jumlah_anggaran_pumk: 0,
         upload_file: null,
     });
+    const [errors, setErrors] = useState<{ [key: string]: string | null }>({
+        file_assessment: null,
+        nama_file: null,
+        tahun_penyaluran: null,
+        pihak_pertama: null,
+        pihak_kedua: null,
+        jumlah_anggaran_pumk: null,
+        upload_file: null,
+    });
+
+    const setFieldError = (field: string, message: string) => {
+        setErrors((prevErrors) => ({
+            ...prevErrors,
+            [field]: message,
+        }));
+    };
 
     // const handleChange = (key: keyof FormState) => (value: string | number) => {
     //     setFormState((prevState) => ({
@@ -121,6 +145,11 @@ const Create = () => {
         }
     };
 
+    const itemsAssessment = detailAsessment.map((item) => ({
+        value: item.id,
+        label: item.nama_file_assessment,
+    }));
+
     return (
         <MainPUMK title="Tambah BAST" secondTitle="Tambah Baru BAST">
             <CardForm formTitle="Tambah BAST">
@@ -128,9 +157,10 @@ const Create = () => {
                     <div className="col-8">
                         <SelectForm
                             label="File Assessment"
-                            items={assessment}
+                            items={itemsAssessment}
                             onChange={handleChange("file_assessment")}
                             required={true}
+                            errorMessage={errors.file_assessment}
                         />
                     </div>
                     <div className="col-8">
@@ -142,6 +172,7 @@ const Create = () => {
                             onChange={handleChange("nama_file")}
                             value={formState.nama_file}
                             required={true}
+                            errorMessage={errors.nama_file}
                         />
                     </div>
                 </div>
@@ -168,6 +199,7 @@ const Create = () => {
                             onChange={handleChange("pihak_pertama")}
                             value={formState.pihak_pertama}
                             required={true}
+                            errorMessage={errors.pihak_pertama}
                         />
                     </div>
                     <div className="col-4">
@@ -179,6 +211,7 @@ const Create = () => {
                             onChange={handleChange("pihak_kedua")}
                             value={formState.pihak_kedua}
                             required={true}
+                            errorMessage={errors.pihak_kedua}
                         />
                     </div>
                 </div>
@@ -202,6 +235,7 @@ const Create = () => {
                             onChange={handleFileChange}
                             required={true}
                             acceptTypes="pdf"
+                            errorMessage={errors.upload_file}
                         />
                     </div>
                 </div>
@@ -209,15 +243,19 @@ const Create = () => {
                     <div className="col-8">
                         <div className="form-group">
                             <CancelButton />
-                            {/* <DraftButton 
+                            <DraftButton 
                                data={{ form: formState, status: "draft" }}
                                url={EndPointRoutePumk.BASTCreate}
                                addClass="ml-2" 
-                            /> */}
+                               requiredFields={[
+                                "file_assessment",
+                            ]}
+                            />
                             <SubmitButton
                                 data={{ form: formState }}
                                 url={EndPointRoutePumk.BASTCreate}
                                 addClass="ml-2"
+                                setFieldError={setFieldError}
                                 requiredFields={[
                                     "file_assessment",
                                     "nama_file",

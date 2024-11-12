@@ -11,6 +11,33 @@ import { EndPointRoutePumk } from "@/Enums/RoutePUMK";
 import MainPUMK from "@/Layouts/MainPUMK";
 import Axios from "axios";
 import React, { useState, useEffect } from "react";
+import { usePage } from "@inertiajs/inertia-react";
+
+interface DetailAssessment {
+    id: string | number;
+    nama_file_assessment: string;
+}
+
+interface FormEditDetails {
+    // id: number;
+    // assessment_id: string | number;
+    // nama_file_pks: string;
+    // tahun_penyaluran: string;
+    // nomor_pks: string;
+    // nama_pks: string;
+    // tanggal_pks: string;
+    // nama_pihak_kedua: string;
+    id: number;
+    assessment_pumk_id:number;
+    nama_file_assessment: string;
+    nama_file_verifikasi: string;
+    tanggal_verifikasi: string;
+    tahun_penyaluran: string;
+    nama_lembaga: string;
+    nomor_perjanjian: string;
+    status: string;
+    upload_file: File[] | null;
+}
 
 interface EditForm {
     details: {
@@ -68,6 +95,25 @@ const Edit = ({ details }: EditForm) => {
         upload_file: null,
     });
 
+    const props = usePage().props;
+    
+    const [errors, setErrors] = useState<{ [key: string]: string | null }>({
+        nama_file_assessment: null,
+        nama_file_verifikasi:null,
+        tanggal_verifikasi: null,
+        tahun_penyaluran: null,
+        nama_lembaga: null,
+        nomor_perjanjian: null,
+        upload_file: null,
+    });
+
+    const setFieldError = (field: string, message: string) => {
+        setErrors((prevErrors) => ({
+            ...prevErrors,
+            [field]: message,
+        }));
+    };
+
     useEffect(() => {
         fetchData();
     }, []);
@@ -105,6 +151,13 @@ const Edit = ({ details }: EditForm) => {
             setLoading(false);
         }
     };
+
+    const detailAsessment = props.detailAsessment as DetailAssessment[];
+    const formDetails = props.details as FormEditDetails;
+    const items = detailAsessment.map((item: any) => ({
+        value: item.id,
+        label: item.nama_file_assessment,
+    }));
 
     // Populate form with details when component mounts
     useEffect(() => {
@@ -171,10 +224,11 @@ const Edit = ({ details }: EditForm) => {
                     <div className="col-8">
                         <SelectForm
                             label="File Assessment"
-                            items={assessment}
+                            items={items}
                             onChange={handleChange("nama_file_assessment")}
-                            value={formState.nama_file_assessment}
                             required={true}
+                            value={formState.nama_file_assessment}
+                            errorMessage={errors.nama_file_assessment}
                         />
                     </div>
                     <div className="col-8">
@@ -186,6 +240,7 @@ const Edit = ({ details }: EditForm) => {
                             onChange={handleChange("nama_file_verifikasi")}
                             value={formState.nama_file_verifikasi}
                             required={true}
+                            errorMessage={errors.nama_file_verifikasi}
                         />
                     </div>
                 </div>
@@ -222,6 +277,7 @@ const Edit = ({ details }: EditForm) => {
                             onChange={handleChange("nomor_perjanjian")}
                             value={formState.nomor_perjanjian}
                             required={true}
+                            errorMessage={errors.nomor_perjanjian}
                         />
                     </div>
                     <div className="col-4">
@@ -233,6 +289,7 @@ const Edit = ({ details }: EditForm) => {
                             onChange={handleChange("tanggal_verifikasi")}
                             value={formState.tanggal_verifikasi}
                             required={true}
+                            errorMessage={errors.tanggal_verifikasi}
                         />
                     </div>
                 </div>
@@ -244,6 +301,7 @@ const Edit = ({ details }: EditForm) => {
                             onChange={handleFileChange}
                             required={true}
                             acceptTypes="pdf"
+                            errorMessage={errors.upload_file}
                         />
                     </div>
                 </div>
@@ -271,6 +329,7 @@ const Edit = ({ details }: EditForm) => {
                                 }}
                                 url={EndPointRoutePumk.VerifikasiEdit}
                                 addClass="ml-2"
+                                setFieldError={setFieldError}
                                 requiredFields={[
                                     "tahun_penyaluran",
                                     "nama_lembaga_penyalur",
