@@ -74,6 +74,7 @@ export const EndPointRoutePumk = {
     VerifikasiDelete : "/pumk/verifikasi/delete",
     VerifikasiDetailAssessment : "/pumk/fpkk/detailAssessment",
     VerifikasiGetHistory : "/pumk/verifikasi/historyLogs",
+    DownloadVerifikasi : "/pumk/verifikasi/download",
 
     FPKKList : "/pumk/fpkk/list",
     FPKKGetAssessment : "/pumk/fpkk/getAssessment",
@@ -82,6 +83,7 @@ export const EndPointRoutePumk = {
     FPKKDelete : "/pumk/fpkk/delete",
     FPKKDetailAssessment : "/pumk/fpkk/detailAssessment",
     FPKKGetHistory : "/pumk/fpkk/historyLogs",
+    DownloadFPKK : "/pumk/fpkk/download",
 
     SPM_PUMList : "/pumk/spm-pum/list",
     SPM_PUMCreate : "/pumk/spm-pum/create",
@@ -90,6 +92,7 @@ export const EndPointRoutePumk = {
     SPM_PUMDelete : "/pumk/spm-pum/delete",
     SPM_PUMDetailAssessment : "/pumk/fpkk/detailAssessment",
     SPM_PUMGetHistory : "/pumk/spm-pum/historyLogs",
+    DownloadSPM_PUM : "/pumk/spm-pum/download",
 
     BASTList : "/pumk/bast/list",
     BASTCreate : "/pumk/bast/create",
@@ -99,4 +102,5 @@ export const EndPointRoutePumk = {
     BASTDelete : "/pumk/bast/delete",
     BASTDetailAssessment : "/pumk/bast/detailAssessment",
     BASTGetHistory : "/pumk/bast/historyLogs",
+    DownloadBAST : "/pumk/bast/download",
 };

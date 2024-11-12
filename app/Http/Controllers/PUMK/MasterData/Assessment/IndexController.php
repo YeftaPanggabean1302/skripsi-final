@@ -247,10 +247,11 @@ class IndexController extends Controller
         if (empty($search)) return redirect()->route("pumk.assessment.index")->with('error', 'Data not found!');
 
         // Check if file exist
+        // dd(json_decode($search));
         $files = json_decode($search->upload_file);
 
         if (empty($files)) return redirect()->route("pumk.assessment.index")->with('error', 'No file can be downloaded!');
-
+        // dd($files);
         foreach ($files as $key => $file) :
 
             // Check if exist files
@@ -262,6 +263,7 @@ class IndexController extends Controller
 
         endforeach;
 
+        dd($fileNotExist);
         if (count($fileNotExist) === count($files)) return redirect()->route("pumk.assessment.index")->with('error', 'No file can be downloaded!');
 
         // Create a new zip file
