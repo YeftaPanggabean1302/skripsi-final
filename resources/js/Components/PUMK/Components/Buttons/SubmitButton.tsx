@@ -9,6 +9,7 @@ interface SubmitButtonProps {
     onSuccess?: (response: any) => void;
     requiredFields?: string[]; // New prop for required fields
     redirectUrl?: string;
+    setFieldError?: (field: string, message: string) => void; // Optional error handler
 }
 
 export const SubmitButton = ({
@@ -18,14 +19,25 @@ export const SubmitButton = ({
     onSuccess,
     requiredFields = [], // Default to an empty array if not provided
     redirectUrl = "/",
+    setFieldError = () => {}, // Default to a no-op function if not provided
 }: SubmitButtonProps) => {
-    const [error, setError] = useState<string | null>(null);
     const [isSubmitting, setIsSubmitting] = useState(false);
 
     const validateData = () => {
+        let errorFound = false;
+
+        // Clear previous errors if setFieldError is provided
+        if (setFieldError) {
+            requiredFields.forEach((field) => setFieldError(field, null)); // Clear previous errors
+        }
+
         for (const field of requiredFields) {
-            if (data["form"][field] == null) {
-                return `Field "${field
+            const fieldValue = data["form"][field];
+            let errorMessage = null;
+
+            // Check for required field validation
+            if (fieldValue == null || fieldValue === "") {
+                errorMessage = `"${field
                     .replace(
                         /_./g,
                         (match) => " " + match.charAt(1).toUpperCase(),
@@ -33,61 +45,59 @@ export const SubmitButton = ({
                     .replace(/^./, (match) =>
                         match.toUpperCase(),
                     )}" is required.`;
-            } else {
-                if (data["form"][field] instanceof FileList) {
-                    // FileList contains files (check if the file list is empty)
-                    if (data["form"][field].length === 0) {
-                        return `Field "${field
-                            .replace(
-                                /_./g,
-                                (match) => " " + match.charAt(1).toUpperCase(),
-                            )
-                            .replace(/^./, (match) =>
-                                match.toUpperCase(),
-                            )}" is required.`;
-                    }
-                } else if (typeof data["form"][field] === "string") {
-                    // Handle text fields (strings)
-                    const trimmedField = data["form"][field].trim();
+            } else if (
+                fieldValue instanceof FileList &&
+                fieldValue.length === 0
+            ) {
+                errorMessage = `"${field
+                    .replace(
+                        /_./g,
+                        (match) => " " + match.charAt(1).toUpperCase(),
+                    )
+                    .replace(/^./, (match) =>
+                        match.toUpperCase(),
+                    )}" is required.`;
+            } else if (typeof fieldValue === "string" && !fieldValue.trim()) {
+                errorMessage = `"${field
+                    .replace(
+                        /_./g,
+                        (match) => " " + match.charAt(1).toUpperCase(),
+                    )
+                    .replace(/^./, (match) =>
+                        match.toUpperCase(),
+                    )}" is required.`;
+            }
 
-                    console.log(trimmedField);
-
-                    // Check if the text input is empty or just whitespace
-                    if (!trimmedField || trimmedField == "") {
-                        return `Field "${field
-                            .replace(
-                                /_./g,
-                                (match) => " " + match.charAt(1).toUpperCase(),
-                            )
-                            .replace(/^./, (match) =>
-                                match.toUpperCase(),
-                            )}" is required.`;
-                    }
+            // If there's an error, trigger setFieldError to display it in InputForm (if setFieldError is provided)
+            if (errorMessage) {
+                errorFound = true;
+                if (setFieldError) {
+                    setFieldError(field, errorMessage);
                 }
             }
         }
-        return null;
+
+        return !errorFound;
     };
 
     const handleSubmit = async (e: React.MouseEvent<HTMLButtonElement>) => {
         e.preventDefault();
 
         // Validate the form data
-        const validationError = validateData();
-        setError(null); // Clear previous errors
+        const isValid = validateData();
 
-        if (validationError) {
-            // Show SweetAlert for validation error
+        if (!isValid) {
+            // If validation fails, show SweetAlert and stop submission
             Swal.fire({
                 title: "Required field!",
-                text: validationError,
+                text: "Please fill in all required fields.",
                 icon: "error",
                 confirmButtonText: "OK",
             });
-            return; // Stop if validation fails
+            return; // Stop the form submission process
         }
 
-        // Set loading state
+        // Set submitting state
         setIsSubmitting(true);
 
         // Post the data
@@ -101,19 +111,13 @@ export const SubmitButton = ({
     };
 
     return (
-        <>
-            <button
-                type="button"
-                className={`btn btn-success ${addClass}`}
-                onClick={handleSubmit}
-            >
-                <i className="fa fa-save"></i> Simpan
-            </button>
-            {error && (
-                <div className="error-message" style={{ color: "red" }}>
-                    {error}
-                </div>
-            )}
-        </>
+        <button
+            type="button"
+            className={`btn btn-success ${addClass}`}
+            onClick={handleSubmit}
+            disabled={isSubmitting}
+        >
+            <i className="fa fa-save"></i> Simpan
+        </button>
     );
 };

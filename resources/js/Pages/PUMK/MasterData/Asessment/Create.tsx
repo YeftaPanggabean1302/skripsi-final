@@ -7,6 +7,7 @@ import InputDecimalNumber from "@/Components/PUMK/Components/Forms/InputDecimalN
 import InputForm from "@/Components/PUMK/Components/Forms/InputForms";
 import SelectForm from "@/Components/PUMK/Components/Forms/SelectForms";
 import { EndPointRoutePumk } from "@/Enums/RoutePUMK";
+import { YearList } from "@/Enums/YearList";
 import MainPUMK from "@/Layouts/MainPUMK";
 import React, { useState } from "react";
 
@@ -17,17 +18,10 @@ interface FormState {
     nama_lembaga: string;
     alamat_lembaga_penyalur: string;
     sektor_bantuan: string;
-    jumlah_anggaran_pumk: number;
+    jumlah_anggaran_pumk: string | number;
     jumlah_mitra_binaan: string;
     upload_file: File[] | null;
 }
-
-const tahunPenyaluran = [
-    { value: "2024", label: "2024" },
-    { value: "2025", label: "2025" },
-    { value: "2026", label: "2026" },
-    { value: "2027", label: "2027" },
-];
 
 const jumlahMitraBinaan = [
     { value: "< 100", label: "< 100" },
@@ -43,10 +37,28 @@ const Create = () => {
         nama_lembaga: "",
         alamat_lembaga_penyalur: "",
         sektor_bantuan: "PUMK",
-        jumlah_anggaran_pumk: 0,
+        jumlah_anggaran_pumk: "",
         jumlah_mitra_binaan: "",
         upload_file: null,
     });
+
+    const [errors, setErrors] = useState<{ [key: string]: string | null }>({
+        nama_file_assessment: null,
+        tanggal_assessment: null,
+        tahun_penyaluran: null,
+        nama_lembaga: null,
+        alamat_lembaga_penyalur: null,
+        jumlah_anggaran_pumk: null,
+        jumlah_mitra_binaan: null,
+        upload_file: null,
+    });
+
+    const setFieldError = (field: string, message: string) => {
+        setErrors((prevErrors) => ({
+            ...prevErrors,
+            [field]: message,
+        }));
+    };
 
     const handleChange = (key: keyof FormState) => (value: string | number) => {
         setFormState((prevState) => ({
@@ -78,6 +90,7 @@ const Create = () => {
                             onChange={handleChange("nama_file_assessment")}
                             value={formState.nama_file_assessment}
                             required={true}
+                            errorMessage={errors.nama_file_assessment}
                         />
                     </div>
                 </div>
@@ -91,15 +104,17 @@ const Create = () => {
                             onChange={handleChange("tanggal_assessment")}
                             value={formState.tanggal_assessment}
                             required={true}
+                            errorMessage={errors.tanggal_assessment}
                         />
                     </div>
                     <div className="col-4">
                         <SelectForm
                             label="Tahun Penyaluran PUMK"
-                            items={tahunPenyaluran}
+                            items={YearList}
                             onChange={handleChange("tahun_penyaluran")}
                             required={true}
                             value={formState.tahun_penyaluran}
+                            errorMessage={errors.tahun_penyaluran}
                         />
                     </div>
                 </div>
@@ -113,6 +128,7 @@ const Create = () => {
                             onChange={handleChange("nama_lembaga")}
                             value={formState.nama_lembaga}
                             required={true}
+                            errorMessage={errors.nama_lembaga}
                         />
                     </div>
                 </div>
@@ -126,6 +142,7 @@ const Create = () => {
                             onChange={handleChange("alamat_lembaga_penyalur")}
                             value={formState.alamat_lembaga_penyalur}
                             required={true}
+                            errorMessage={errors.alamat_lembaga_penyalur}
                         />
                     </div>
                 </div>
@@ -139,6 +156,7 @@ const Create = () => {
                             value={formState.sektor_bantuan}
                             readOnly={true}
                             required={true}
+                            errorMessage={errors.sektor_bantuan}
                         />
                     </div>
                     <div className="col-4">
@@ -149,6 +167,7 @@ const Create = () => {
                             onChange={handleChange("jumlah_anggaran_pumk")}
                             value={formState.jumlah_anggaran_pumk}
                             required={true}
+                            errorMessage={errors.jumlah_anggaran_pumk}
                         />
                     </div>
                 </div>
@@ -160,6 +179,7 @@ const Create = () => {
                             onChange={handleChange("jumlah_mitra_binaan")}
                             required={true}
                             value={formState.jumlah_mitra_binaan}
+                            errorMessage={errors.jumlah_mitra_binaan}
                         />
                     </div>
                     <div className="col-4">
@@ -169,6 +189,7 @@ const Create = () => {
                             onChange={handleFileChange}
                             acceptTypes={"pdf"}
                             required={true}
+                            errorMessage={errors.upload_file}
                         />
                     </div>
                 </div>
@@ -185,6 +206,7 @@ const Create = () => {
                                 data={{ form: formState, status: "selesai" }}
                                 url={EndPointRoutePumk.AssessmentCreate}
                                 addClass="ml-2"
+                                setFieldError={setFieldError}
                                 requiredFields={[
                                     "nama_file_assessment",
                                     "tanggal_assessment",

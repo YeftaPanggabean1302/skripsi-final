@@ -64,6 +64,17 @@ const Edit = ({ details }: EditForm) => {
         upload_file: null,
     });
 
+    const [errors, setErrors] = useState<{ [key: string]: string | null }>({
+        nama_file_assessment: null,
+        tanggal_assessment: null,
+        tahun_penyaluran: null,
+        nama_lembaga: null,
+        alamat_lembaga_penyalur: null,
+        jumlah_anggaran_pumk: null,
+        jumlah_mitra_binaan: null,
+        upload_file: null,
+    });
+
     // Populate form with details when component mounts
     useEffect(() => {
         setFormState((prevState) => ({
@@ -94,6 +105,13 @@ const Edit = ({ details }: EditForm) => {
         }));
     };
 
+    const setFieldError = (field: string, message: string) => {
+        setErrors((prevErrors) => ({
+            ...prevErrors,
+            [field]: message,
+        }));
+    };
+
     return (
         <MainPUMK title="Edit Assessment" secondTitle="Edit Baru Assessment">
             <CardForm formTitle="Edit Assessment">
@@ -107,6 +125,7 @@ const Edit = ({ details }: EditForm) => {
                             onChange={handleChange("nama_file_assessment")}
                             value={formState.nama_file_assessment}
                             required={true}
+                            errorMessage={errors.nama_file_assessment}
                         />
                     </div>
                 </div>
@@ -120,6 +139,7 @@ const Edit = ({ details }: EditForm) => {
                             onChange={handleChange("tanggal_assessment")}
                             value={formState.tanggal_assessment}
                             required={true}
+                            errorMessage={errors.tanggal_assessment}
                         />
                     </div>
                     <div className="col-4">
@@ -129,6 +149,7 @@ const Edit = ({ details }: EditForm) => {
                             onChange={handleChange("tahun_penyaluran")}
                             value={formState.tahun_penyaluran}
                             required={true}
+                            errorMessage={errors.tahun_penyaluran}
                         />
                     </div>
                 </div>
@@ -142,6 +163,7 @@ const Edit = ({ details }: EditForm) => {
                             onChange={handleChange("nama_lembaga")}
                             value={formState.nama_lembaga}
                             required={true}
+                            errorMessage={errors.nama_lembaga}
                         />
                     </div>
                 </div>
@@ -155,6 +177,7 @@ const Edit = ({ details }: EditForm) => {
                             onChange={handleChange("alamat_lembaga_penyalur")}
                             value={formState.alamat_lembaga_penyalur}
                             required={true}
+                            errorMessage={errors.alamat_lembaga_penyalur}
                         />
                     </div>
                 </div>
@@ -168,6 +191,7 @@ const Edit = ({ details }: EditForm) => {
                             value={formState.sektor_bantuan}
                             readOnly={true}
                             required={true}
+                            errorMessage={errors.sektor_bantuan}
                         />
                     </div>
                     <div className="col-4">
@@ -178,6 +202,7 @@ const Edit = ({ details }: EditForm) => {
                             onChange={handleChange("jumlah_anggaran_pumk")}
                             value={formState.jumlah_anggaran_pumk}
                             required={true}
+                            errorMessage={errors.jumlah_anggaran_pumk}
                         />
                     </div>
                 </div>
@@ -189,6 +214,7 @@ const Edit = ({ details }: EditForm) => {
                             onChange={handleChange("jumlah_mitra_binaan")}
                             required={true}
                             value={formState.jumlah_mitra_binaan}
+                            errorMessage={errors.jumlah_mitra_binaan}
                         />
                     </div>
                     <div className="col-4">
@@ -198,6 +224,7 @@ const Edit = ({ details }: EditForm) => {
                             onChange={handleFileChange}
                             acceptTypes="pdf"
                             required={true}
+                            errorMessage={errors.upload_file}
                         />
                     </div>
                 </div>
@@ -222,7 +249,18 @@ const Edit = ({ details }: EditForm) => {
                                 }}
                                 url={EndPointRoutePumk.AssessmentEdit}
                                 addClass="ml-2"
-                                // requiredFields={["tahun_penyaluran"]}
+                                setFieldError={setFieldError}
+                                requiredFields={[
+                                    "nama_file_assessment",
+                                    "tanggal_assessment",
+                                    "tahun_penyaluran",
+                                    "nama_lembaga",
+                                    "alamat_lembaga_penyalur",
+                                    "sektor_bantuan",
+                                    "jumlah_anggaran_pumk",
+                                    "jumlah_mitra_binaan",
+                                    "upload_file",
+                                ]}
                             />
                         </div>
                     </div>
