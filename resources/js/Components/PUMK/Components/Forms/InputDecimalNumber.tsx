@@ -11,6 +11,7 @@ interface InputFormProperty {
     onChange?: (value: string | number) => void;
     readOnly?: boolean;
     required?: boolean; // New prop to indicate if the field is required
+    errorMessage?: string; // Prop for error message
 }
 
 const InputDecimalNumber: React.FC<InputFormProperty> = ({
@@ -23,16 +24,14 @@ const InputDecimalNumber: React.FC<InputFormProperty> = ({
     placeholder = "",
     readOnly = false,
     required = false, // Default to false
+    errorMessage,
 }) => {
     const [error, setError] = useState<string | null>(null);
 
-    // useEffect(() => {
-    //     if (required && (!value || value === 0)) {
-    //         setError(`${label} is required.`);
-    //     } else {
-    //         setError(null);
-    //     }
-    // }, [value, required, label]);
+    // Whenever errorMessage prop changes, update local state
+    useEffect(() => {
+        setError(errorMessage || null);
+    }, [errorMessage]);
 
     const formatValue = (value: string | number) => {
         const numberValue = parseFloat(

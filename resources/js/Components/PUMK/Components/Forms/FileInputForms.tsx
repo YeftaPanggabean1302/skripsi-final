@@ -11,6 +11,7 @@ interface InputFormProperty {
     required?: boolean; // Added required prop
     acceptTypes?: "pdf" | "image" | "both"; // Accept types (pdf, image, or both)
     maxSize?: number; // Optional maximum file size in bytes
+    errorMessage?: string; // Prop for error message
 }
 
 const FileInputForms = ({
@@ -23,17 +24,14 @@ const FileInputForms = ({
     required,
     acceptTypes = "both",
     maxSize = 200, // Default max size: no limit
+    errorMessage, // Prop for error message
 }: InputFormProperty) => {
     const [fileError, setFileError] = useState<string | null>(null); // Track error messages
 
-    // Validate for required fields when the value changes
-    // useEffect(() => {
-    //     if (required && !value) {
-    //         setFileError(`${label} is required.`);
-    //     } else {
-    //         setFileError(null);
-    //     }
-    // }, [value, required, label]);
+    // Whenever errorMessage prop changes, update local state
+    useEffect(() => {
+        setFileError(errorMessage || null);
+    }, [errorMessage]);
 
     // Determine file types based on the accepted type prop
     const acceptedFormats =

@@ -13,6 +13,7 @@ interface SelectFormProps {
     value?: string | number; // Selected value
     required?: boolean; // New prop to indicate if the field is required
     showErrorByDefault?: boolean;
+    errorMessage?: string; // Prop for error message
 }
 
 const SelectForm: React.FC<SelectFormProps> = ({
@@ -22,17 +23,14 @@ const SelectForm: React.FC<SelectFormProps> = ({
     onChange,
     value,
     required = false, // Default to false
+    errorMessage,
 }) => {
     const [error, setError] = useState<string | null>(null);
 
-    // useEffect(() => {
-    //     // Check for required validation on initial render or when value changes
-    //     if (required && value === "") {
-    //         setError(`${label} is required.`);
-    //     } else {
-    //         setError(null);
-    //     }
-    // }, [value, required, label]);
+    // Whenever errorMessage prop changes, update local state
+    useEffect(() => {
+        setError(errorMessage || null);
+    }, [errorMessage]);
 
     const handleChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
         const selectedValue = e.target.value;
