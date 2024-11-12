@@ -216,7 +216,11 @@ const Edit = () => {
                         <div className="form-group">
                             <CancelButton />
                             <DraftButton
-                                data={{ form: formState, status: "draft" }}
+                                data={{
+                                    form: formState,
+                                    id: formDetails.id,
+                                    status: "draft",
+                                }}
                                 url={EndPointRoutePumk.MemoProposalEdit}
                                 addClass="ml-2"
                             />
