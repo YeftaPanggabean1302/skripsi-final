@@ -20,4 +20,22 @@ class LembagaPenyalurModels extends Model
         return $this->hasMany(LembagaPenyalurDetailsModels::class, 'lembaga_penyaluran_pumk_id');
 
     }
+
+    protected static function boot()
+    {
+        parent::boot();
+
+        static::deleting(function ($post) {
+            // Soft delete related comments
+            $post->lembaga_penyaluran_details()->each(function ($lembaga) {
+
+                // Deletes locations
+                $lembaga->lembaga_penyaluran_details_location()->each(function ($locations) {
+                    $locations->delete();
+                });
+
+                $lembaga->delete();
+            });
+        });
+    }
 }

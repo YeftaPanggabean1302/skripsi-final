@@ -87,7 +87,7 @@ const Edit = ({ details }: EditForm) => {
             sektor_bantuan: details.sektor_bantuan || "PUMK",
             jumlah_anggaran_pumk: details.jumlah_anggaran || 0,
             jumlah_mitra_binaan: details.jumlah_mitra_binaan || "",
-            upload_file: details.upload_file || null,
+            // upload_file: details.upload_file || null,
         }));
     }, [details]);
 
@@ -222,7 +222,7 @@ const Edit = ({ details }: EditForm) => {
                             label="Upload File Assessment"
                             placeholder={"Please upload a PDF file"}
                             onChange={handleFileChange}
-                            acceptTypes="pdf"
+                            acceptTypes={"pdf"}
                             required={true}
                             errorMessage={errors.upload_file}
                         />

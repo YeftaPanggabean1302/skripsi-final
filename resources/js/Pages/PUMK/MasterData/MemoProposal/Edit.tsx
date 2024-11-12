@@ -57,6 +57,23 @@ const Edit = () => {
         label: item.nama_file_assessment,
     }));
 
+    const [errors, setErrors] = useState<{ [key: string]: string | null }>({
+        nama_file_assessment: null,
+        nama_file_memo: null,
+        tahun_penyaluran: null,
+        nomor_memo: null,
+        perihal: null,
+        tanggal_memo: null,
+        upload_file: null,
+    });
+
+    const setFieldError = (field: string, message: string) => {
+        setErrors((prevErrors) => ({
+            ...prevErrors,
+            [field]: message,
+        }));
+    };
+
     const handleChange =
         (key: keyof FormState) => async (value: string | number) => {
             if (key === "nama_file_assessment") {
@@ -112,6 +129,7 @@ const Edit = () => {
                             onChange={handleChange("nama_file_assessment")}
                             required={true}
                             value={formState.nama_file_assessment}
+                            errorMessage={errors.nama_file_assessment}
                         />
                     </div>
                 </div>
@@ -125,6 +143,7 @@ const Edit = () => {
                             onChange={handleChange("nama_file_memo")}
                             value={formState.nama_file_memo}
                             required={true}
+                            errorMessage={errors.nama_file_memo}
                         />
                     </div>
                 </div>
@@ -139,6 +158,7 @@ const Edit = () => {
                             value={formState.tahun_penyaluran}
                             readOnly={true}
                             required={true}
+                            errorMessage={errors.tahun_penyaluran}
                         />
                     </div>
                     <div className="col-4">
@@ -150,6 +170,7 @@ const Edit = () => {
                             onChange={handleChange("nomor_memo")}
                             value={formState.nomor_memo}
                             required={true}
+                            errorMessage={errors.nomor_memo}
                         />
                     </div>
                 </div>
@@ -162,6 +183,7 @@ const Edit = () => {
                             onChange={handleChange("perihal")}
                             value={formState.perihal}
                             required={true}
+                            errorMessage={errors.perihal}
                         />
                     </div>
                 </div>
@@ -175,6 +197,7 @@ const Edit = () => {
                             onChange={handleChange("tanggal_memo")}
                             value={formState.tanggal_memo}
                             required={true}
+                            errorMessage={errors.tanggal_memo}
                         />
                     </div>
                     <div className="col-4">
@@ -183,6 +206,8 @@ const Edit = () => {
                             placeholder="Please upload a PDF files"
                             onChange={handleFileChange}
                             acceptTypes={"pdf"}
+                            errorMessage={errors.upload_file}
+                            required={true}
                         />
                     </div>
                 </div>
@@ -203,6 +228,7 @@ const Edit = () => {
                                 }}
                                 url={EndPointRoutePumk.MemoProposalEdit}
                                 addClass="ml-2"
+                                setFieldError={setFieldError}
                                 requiredFields={[
                                     "nama_file_assessment",
                                     "nama_file_memo",
