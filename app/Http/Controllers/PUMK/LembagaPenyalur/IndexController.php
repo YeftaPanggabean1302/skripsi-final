@@ -307,7 +307,6 @@ class IndexController extends Controller
 
     public function update(Request $request)
     {
-
         $formsData      = $request->input("form");
         $details        = $request->input("detail");
         $idParents      = $request->input("id");
@@ -446,11 +445,6 @@ class IndexController extends Controller
 
         try {
 
-            // Delete data details before
-            foreach ($lembagaPenyalur->lembaga_penyaluran_details as $keyDetails => $valueDetails) :
-                $valueDetails->lembaga_penyaluran_details_location()->delete();
-            endforeach;
-            $lembagaPenyalur->lembaga_penyaluran_details()->delete();
             $lembagaPenyalur->delete();
 
             DB::commit();

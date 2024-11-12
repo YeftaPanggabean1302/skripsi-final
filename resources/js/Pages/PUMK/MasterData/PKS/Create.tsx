@@ -43,6 +43,25 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
         upload_file_pks: null,
     });
 
+    const [errors, setErrors] = useState<{ [key: string]: string | null }>({
+        nama_file_assessment: null,
+        nama_file_pks: null,
+        tahun_penyaluran: null,
+        nomor_pks: null,
+        nama_pks: null,
+        tanggal_pks: null,
+        nama_pihak_kedua: null,
+        upload_file_legal_review: null,
+        upload_file_pks: null,
+    });
+
+    const setFieldError = (field: string, message: string) => {
+        setErrors((prevErrors) => ({
+            ...prevErrors,
+            [field]: message,
+        }));
+    };
+
     const handleChange =
         (key: keyof FormState) => async (value: string | number) => {
             if (key == "nama_file_assessment") {
@@ -103,6 +122,7 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
                             onChange={handleChange("nama_file_assessment")}
                             required={true}
                             value={formState.nama_file_assessment}
+                            errorMessage={errors.nama_file_assessment}
                         />
                     </div>
                 </div>
@@ -116,6 +136,7 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
                             onChange={handleChange("nama_file_pks")}
                             value={formState.nama_file_pks}
                             required={true}
+                            errorMessage={errors.nama_file_pks}
                         />
                     </div>
                 </div>
@@ -130,6 +151,7 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
                             value={formState.tahun_penyaluran}
                             readOnly={true}
                             required={true}
+                            errorMessage={errors.tahun_penyaluran}
                         />
                     </div>
                     <div className="col-4">
@@ -141,6 +163,7 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
                             onChange={handleChange("nomor_pks")}
                             value={formState.nomor_pks}
                             required={true}
+                            errorMessage={errors.nomor_pks}
                         />
                     </div>
                 </div>
@@ -154,6 +177,7 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
                             onChange={handleChange("nama_pks")}
                             value={formState.nama_pks}
                             required={true}
+                            errorMessage={errors.nama_pks}
                         />
                     </div>
                 </div>
@@ -167,6 +191,7 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
                             onChange={handleChange("tanggal_pks")}
                             value={formState.tanggal_pks}
                             required={true}
+                            errorMessage={errors.tanggal_pks}
                         />
                     </div>
                     <div className="col-4">
@@ -178,6 +203,7 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
                             onChange={handleChange("nama_pihak_kedua")}
                             value={formState.nama_pihak_kedua}
                             required={true}
+                            errorMessage={errors.nama_pihak_kedua}
                         />
                     </div>
                 </div>
@@ -189,6 +215,7 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
                             onChange={handleFileChangeLegalReview}
                             acceptTypes={"image"}
                             required={true}
+                            errorMessage={errors.upload_file_legal_review}
                         />
                     </div>
                     <div className="col-4">
@@ -198,6 +225,7 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
                             onChange={handleFileChangeFilePks}
                             acceptTypes={"pdf"}
                             required={true}
+                            errorMessage={errors.upload_file_pks}
                         />
                     </div>
                 </div>
@@ -214,7 +242,19 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
                                 data={{ form: formState, status: "selesai" }}
                                 url={EndPointRoutePumk.PksCreate}
                                 addClass="ml-2"
+                                setFieldError={setFieldError}
                                 redirectUrl={RoutePUMK.Pks}
+                                requiredFields={[
+                                    "nama_file_assessment",
+                                    "nama_file_pks",
+                                    "tahun_penyaluran",
+                                    "nomor_pks",
+                                    "nama_pks",
+                                    "tanggal_pks",
+                                    "nama_pihak_kedua",
+                                    "upload_file_legal_review",
+                                    "upload_file_pks",
+                                ]}
                             />
                         </div>
                     </div>
