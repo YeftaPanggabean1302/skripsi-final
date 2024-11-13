@@ -305,6 +305,16 @@ class IndexController extends Controller
         // Paginate the results
         $data = $query->paginate($request->get('per_page', 10));
 
+        // Reinitialize
+        foreach ($data as $key => $value) :
+            // Rearrange
+            $province = implode(", ", array_unique(explode(",", $value["province"])));
+            $wilayah = implode(", ", array_unique(explode(",", $value["city"])));
+
+            $value["province"] = $province;
+            $value["city"] = $wilayah;
+        endforeach;
+
         // Return the paginated data
         return [
             'data' => $data
@@ -320,6 +330,7 @@ class IndexController extends Controller
         $curUser        = Auth::user();
         $saveData       = [];
         $saveDetails    = [];
+        $activeData     = [];
 
         // Save data forms
         $saveData = [
@@ -342,7 +353,8 @@ class IndexController extends Controller
         foreach ($details as $keyDetails => $valueDetails) :
 
             $saveDetails[$keyDetails] = [
-                "lembaga_penyaluran_pumk_id"    => 0,
+                "id"                            => $valueDetails["id"],
+                "lembaga_penyaluran_pumk_id"    => $idParents,
                 "tahun_penyaluran"              => $valueDetails["tahunPenyaluran"],
                 "jumlah_anggaran_pumk"          => $this->parseToDecimal($valueDetails["jumlahAnggaran"]),
                 "created_by"                    => $curUser->id,
@@ -351,6 +363,8 @@ class IndexController extends Controller
                 "wilayah"                       => [],
                 "province"                      => [],
             ];
+
+            if ($valueDetails["id"] != 0) $activeData[] = $valueDetails["id"];
 
             // loops province
             foreach ($valueDetails["provinsiPenyaluran"] as $keyProv => $valueProv) :
@@ -377,30 +391,54 @@ class IndexController extends Controller
             // Save Parents
             $search = LembagaPenyalurModels::find($idParents);
 
+            // Check id not active then delete it
+            $diffrent = array_values(array_diff($search->lembaga_penyaluran_details()->pluck('id')->toArray(), $activeData));
+
             // Updated parents
             $updateLembaga = $search->update($saveData);
 
-            // Delete data details before
+            // Deletes all region selected and refresh it for new one!
             foreach ($search->lembaga_penyaluran_details as $keyDetails => $valueDetails) :
                 $valueDetails->lembaga_penyaluran_details_location()->delete();
             endforeach;
-            $search->lembaga_penyaluran_details()->delete();
 
-            // Loops for save new details and locations
+            // If theres un affective data then delete it!
+            if (!empty($diffrent)):
+                $listDetails = $search->lembaga_penyaluran_details()->where("id", $diffrent)->get();
+
+                foreach ($listDetails as $key => $value) :
+                    // Deleted the lembaga_penyalur_details
+                    $value->delete();
+                endforeach;
+
+            endif;
+
+            // Save and update the new data
             foreach ($saveDetails as $keyDetails => $valueDetails) :
 
                 if (empty($valueDetails['tahun_penyaluran'])) continue;
                 if (empty($valueDetails['jumlah_anggaran_pumk'])) continue;
 
-                // Save the details
-                $detailsSave = LembagaPenyalurDetailsModels::create([
-                    "lembaga_penyaluran_pumk_id"    => $idParents,
-                    "tahun_penyaluran"              => $valueDetails["tahun_penyaluran"],
-                    "jumlah_anggaran_pumk"          => $this->parseToDecimal($valueDetails["jumlah_anggaran_pumk"]),
-                    "created_by"                    => $curUser->id,
-                    "updated_by"                    => $curUser->id,
-                    "created_at"                    => date("Y-m-d H:i:s"),
-                ]);
+                // Save/update the details
+                if ($valueDetails["id"] > 0):
+                    $detailsSave = LembagaPenyalurDetailsModels::where("id", $valueDetails["id"])->update([
+                        "lembaga_penyaluran_pumk_id"    => $idParents,
+                        "tahun_penyaluran"              => $valueDetails["tahun_penyaluran"],
+                        "jumlah_anggaran_pumk"          => $this->parseToDecimal($valueDetails["jumlah_anggaran_pumk"]),
+                        "updated_by"                    => $curUser->id,
+                        "created_at"                    => date("Y-m-d H:i:s"),
+                        "updated_at"                    => date("Y-m-d H:i:s")
+                    ]);
+                else :
+                    $detailsSave = LembagaPenyalurDetailsModels::create([
+                        "lembaga_penyaluran_pumk_id"    => $idParents,
+                        "tahun_penyaluran"              => $valueDetails["tahun_penyaluran"],
+                        "jumlah_anggaran_pumk"          => $this->parseToDecimal($valueDetails["jumlah_anggaran_pumk"]),
+                        "created_by"                    => $curUser->id,
+                        "updated_by"                    => $curUser->id,
+                        "created_at"                    => date("Y-m-d H:i:s"),
+                    ]);
+                endif;
 
                 $saveLocations = [];
 
@@ -413,7 +451,7 @@ class IndexController extends Controller
                         if (empty($searchId->id)) continue;
 
                         $saveLocations[] = [
-                            "lembaga_penyaluran_details_pumk_id" => $detailsSave->id,
+                            "lembaga_penyaluran_details_pumk_id" => ($valueDetails["id"] > 0) ? $valueDetails["id"] : $detailsSave->id,
                             "locations_id"  => $searchId->id,
                             "created_by"    => $curUser->id,
                             "updated_by"    => $curUser->id,

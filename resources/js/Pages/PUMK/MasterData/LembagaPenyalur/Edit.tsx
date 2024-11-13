@@ -222,6 +222,7 @@ const Edit = () => {
                                 url={EndPointRoutePumk.LembagaPenyalurEdit}
                                 addClass="ml-2"
                                 redirectUrl={RoutePUMK.LembagaPenyalur}
+                                mode={"edit"}
                                 requiredFields={[
                                     "nama_lembaga_penyalur",
                                     "alamat_lembaga_penyalur",
