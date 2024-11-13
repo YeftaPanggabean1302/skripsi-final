@@ -4,7 +4,8 @@ import { DraftButton } from "@/Components/PUMK/Components/ButtonsAno/DraftButton
 // import { DraftButton } from "@/Components/PUMK/Components/Buttons/DraftButtons";
 import { SubmitButton } from "@/Components/PUMK/Components/Buttons/SubmitButton";
 import { CardForm } from "@/Components/PUMK/Components/Cards/CardForm";
-import FileInputForms from "@/Components/PUMK/Components/Forms/FileInputForms";
+import FileInputForms from "@/Components/PUMK/Components/FormsAno/FileInputForms";
+// import FileInputForms from "@/Components/PUMK/Components/Forms/FileInputForms";
 import InputDecimalNumber from "@/Components/PUMK/Components/Forms/InputDecimalNumber";
 import InputForm from "@/Components/PUMK/Components/Forms/InputForms";
 import SelectForm from "@/Components/PUMK/Components/Forms/SelectForms";
@@ -257,6 +258,7 @@ const Edit = ({ details }: EditForm) => {
                             onChange={handleFileChangeInvoice}
                             required={true}
                             acceptTypes="both"
+                            value={formState.upload_file_invoice}
                             errorMessage={errors.upload_file_invoice}
                         />
                     </div>
@@ -267,6 +269,7 @@ const Edit = ({ details }: EditForm) => {
                             onChange={handleFileChangeKwitansi}
                             required={true}
                             acceptTypes="both"
+                            value={formState.upload_file_kwitansi}
                             errorMessage={errors.upload_file_kwitansi}
                         />
                     </div>

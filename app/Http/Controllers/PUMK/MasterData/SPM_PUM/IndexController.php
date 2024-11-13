@@ -343,7 +343,7 @@ class IndexController extends Controller
 
     public function getHistoryLogs($id)
     {
-        dd($id);
+        // dd($id);
         // $query = HistoryLogModels::where('modules', 'spm_pum_pumk')->get();
         $query = HistoryLogModels::where('ids_primary_module', $id)->where("modules", "spm_pum_pumk")->orderBy("created_at", "DESC")->get();
         
