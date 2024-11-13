@@ -256,9 +256,26 @@ class IndexController extends Controller
         // Verify if file arrays are populated
         if ($status === 'selesai') {
             if (empty($fileNamesInvoice) && empty($fileNamesKwitansi)) {
-                dd("File arrays arse empty.");
+                // dd("File arrays arse empty.");
             }
         }
+
+        if (!empty($fileData)):
+
+            foreach ($fileData["upload_file_invoice"] as $key => $value) :
+                $fileNames[] = $value->getClientOriginalName();
+                $path = $value->storeAs('uploads', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
+            endforeach;
+
+            $save_data["upload_file_invoice"] = json_encode($fileNames);
+
+            foreach ($fileData["upload_file_kwitansi"] as $key => $value) :
+                $fileNames[] = $value->getClientOriginalName();
+                $path = $value->storeAs('uploads', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
+            endforeach;
+
+            $save_data["upload_file_kwitansi"] = json_encode($fileNames);
+        endif;
 
         $save_data = [
             'assessment_pumk_id'        => $formData['nama_file_assessment'],
@@ -269,8 +286,8 @@ class IndexController extends Controller
             // "tanggal_fpkk"              => Carbon::parse($formData['tanggal_fpkk'])->format("Y-m-d"),
             // "estimasi_biaya"            => $this->parseToDecimal($formData["estimasi_biaya"]),
             // "waktu_pelaksanaan"         => Carbon::parse($formData['waktu_pelaksanaan'])->format("Y-m-d"),
-            "upload_file_invoice"       => json_encode($fileNamesInvoice),
-            "upload_file_kwitansi"      => json_encode($fileNamesKwitansi),
+            // "upload_file_invoice"       => json_encode($fileNamesInvoice),
+            // "upload_file_kwitansi"      => json_encode($fileNamesKwitansi),
             "status"                    => $status,
             "updated_by"                => 1,            
             "updated_at"                => date("Y-m-d H:i:s")
@@ -335,57 +352,118 @@ class IndexController extends Controller
         ];  
     }
 
+    // public function download($id)
+    // {
+
+    //     // Find data
+    //     $search = SpmPumModels::find($id);
+    //     $fileNotExist = [];
+
+    //     if (empty($search)) return redirect()->route("pumk.spm-pum.index")->with('error', 'Data not found!');
+
+    //     // Check if file exist
+    //     $files = json_decode($search->upload_file_kwitansi);
+
+    //     if (empty($files)) return redirect()->route("pumk.spm-pum.index")->with('error', 'No file can be downloaded!');
+
+    //     foreach ($files as $key => $file) :
+
+    //         // Check if exist files
+    //         // $fullPath = storage_path('app/public/uploads/' . $file);
+    //         $fullPath = public_path('storage/uploads/' . $file);
+
+    //         if (!File::exists($fullPath)) :
+    //             $fileNotExist[] = $file;
+    //         endif;
+
+    //     endforeach;
+
+    //     if (count($fileNotExist) === count($files)) return redirect()->route("pumk.spm-pum.index")->with('error', 'No file can be downloaded!');
+
+    //     // Create a new zip file
+    //     $zip = new ZipArchive();
+    //     $zipFileName = 'spm_pum'.$search->nama_file_spm_pum.'.zip';
+    //     $zipFilePath = storage_path('app/public/' . $zipFileName);
+
+    //     if ($zip->open($zipFilePath, ZipArchive::CREATE) !== TRUE) {
+    //         return redirect()->route("pumk.spm-pum.index")->with('error', 'Failed to create zip file!');
+    //     }
+
+    //     // Add files to the zip archive
+    //     foreach ($files as $file) {
+    //         // Get the full path to the file in public/storage/uploads
+    //         $fullPath = storage_path('app/public/uploads/' . $file);
+    //         // $fullPath = public_path('storage/uploads/' . $file);
+
+    //         // Add file to the zip with its base name (without the full path)
+    //         $zip->addFile($fullPath, basename($fullPath));
+    //     }
+
+    //     // Close the zip file
+    //     $zip->close();
+
+    //     // Return the zip file as a download response
+    //     return response()->download($zipFilePath)->deleteFileAfterSend(true);
+    // }
+
     public function download($id)
     {
-
         // Find data
         $search = SpmPumModels::find($id);
         $fileNotExist = [];
 
-        if (empty($search)) return redirect()->route("pumk.spm-pum.index")->with('error', 'Data not found!');
+        if (empty($search)) {
+            return redirect()->route("pumk.spm-pum.index")->with('error', 'Data not found!');
+        }
 
-        // Check if file exist
-        $files = json_decode($search->upload_file);
-
-        if (empty($files)) return redirect()->route("pumk.spm-pum.index")->with('error', 'No file can be downloaded!');
-
-        foreach ($files as $key => $file) :
-
-            // Check if exist files
-            // $fullPath = storage_path('app/public/uploads/' . $file);
-            $fullPath = public_path('storage/uploads/' . $file);
-
-            if (!File::exists($fullPath)) :
-                $fileNotExist[] = $file;
-            endif;
-
-        endforeach;
-
-        if (count($fileNotExist) === count($files)) return redirect()->route("pumk.spm-pum.index")->with('error', 'No file can be downloaded!');
+        // Check if files exist in upload_file_kwitansi and upload_file_invoice
+        $kwitansiFiles = json_decode($search->upload_file_kwitansi);
+        $invoiceFiles = json_decode($search->upload_file_invoice);
+        
+        if (empty($kwitansiFiles) && empty($invoiceFiles)) {
+            return redirect()->route("pumk.spm-pum.index")->with('error', 'No file can be downloaded!');
+        }
 
         // Create a new zip file
         $zip = new ZipArchive();
-        $zipFileName = 'spm_pum'.$search->nama_file_spm_pum.'.zip';
+        $zipFileName = 'spm_pum_' . $search->nama_file_spm_pum . '.zip';
         $zipFilePath = storage_path('app/public/' . $zipFileName);
 
         if ($zip->open($zipFilePath, ZipArchive::CREATE) !== TRUE) {
             return redirect()->route("pumk.spm-pum.index")->with('error', 'Failed to create zip file!');
         }
 
-        // Add files to the zip archive
-        foreach ($files as $file) {
-            // Get the full path to the file in public/storage/uploads
-            $fullPath = storage_path('app/public/uploads/' . $file);
-            // $fullPath = public_path('storage/uploads/' . $file);
+        // Helper function to add files to zip if they exist
+        $addFilesToZip = function ($files) use ($zip, &$fileNotExist) {
+            foreach ($files as $file) {
+                $fullPath = public_path('storage/uploads/' . $file);
+                if (File::exists($fullPath)) {
+                    $zip->addFile($fullPath, basename($fullPath));
+                } else {
+                    $fileNotExist[] = $file;
+                }
+            }
+        };
 
-            // Add file to the zip with its base name (without the full path)
-            $zip->addFile($fullPath, basename($fullPath));
+        // Add kwitansi and invoice files to zip
+        if (!empty($kwitansiFiles)) {
+            $addFilesToZip($kwitansiFiles);
+        }
+        if (!empty($invoiceFiles)) {
+            $addFilesToZip($invoiceFiles);
         }
 
         // Close the zip file
         $zip->close();
 
+        // If no files were added, delete the zip and return an error
+        if (count($fileNotExist) === (count($kwitansiFiles) + count($invoiceFiles))) {
+            unlink($zipFilePath);
+            return redirect()->route("pumk.spm-pum.index")->with('error', 'No file can be downloaded!');
+        }
+
         // Return the zip file as a download response
         return response()->download($zipFilePath)->deleteFileAfterSend(true);
     }
+
 }

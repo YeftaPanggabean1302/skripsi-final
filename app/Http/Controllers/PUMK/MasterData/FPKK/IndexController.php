@@ -233,12 +233,22 @@ class IndexController extends Controller
             "tanggal_fpkk"              => Carbon::parse($formData['tanggal_fpkk'])->format("Y-m-d"),
             "estimasi_biaya"            => $this->parseToDecimal($formData["estimasi_biaya"]),
             "waktu_pelaksanaan"         => Carbon::parse($formData['waktu_pelaksanaan'])->format("Y-m-d"),
-            "upload_file"               => json_encode($fileNames),
+            // "upload_file"               => json_encode($fileNames),
             "status"                    => $status,
             "updated_by"                => 1,            
             "updated_at"                => date("Y-m-d H:i:s")
         ];
 
+        if (!empty($fileData)):
+
+            foreach ($fileData["upload_file"] as $key => $value) :
+                $fileNames[] = $value->getClientOriginalName();
+                $path = $value->storeAs('uploads', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
+            endforeach;
+
+            $save_data["upload_file"] = json_encode($fileNames);
+        endif;
+        
         DB::beginTransaction();
 
         try {

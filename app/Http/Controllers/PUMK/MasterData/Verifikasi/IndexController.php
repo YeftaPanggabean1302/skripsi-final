@@ -221,12 +221,22 @@ class IndexController extends Controller
             'nama_file_verifikasi'      => $formData['nama_file_verifikasi'],
             "nomor_perjanjian"          => $formData["nomor_perjanjian"],
             "tanggal_verifikasi"        => Carbon::parse($formData['tanggal_verifikasi'])->format("Y-m-d"),
-            "upload_file"               => json_encode($fileNames),
+            // "upload_file"               => json_encode($fileNames),
             "status"                    => $status,
             "updated_by"                => 1,
             "updated_at"                => date("Y-m-d H:i:s")
         ];
 
+        if (!empty($fileData)):
+
+            foreach ($fileData["upload_file"] as $key => $value) :
+                $fileNames[] = $value->getClientOriginalName();
+                $path = $value->storeAs('uploads', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
+            endforeach;
+
+            $save_data["upload_file"] = json_encode($fileNames);
+        endif;
+        
         DB::beginTransaction();
 
         try {
