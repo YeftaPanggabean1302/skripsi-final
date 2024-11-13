@@ -172,7 +172,7 @@ const Detail = ({ details }: DetailProps) => {
                 <WorkLogHistory
                     header={"FPKK"}
                     message={"log history"}
-                    apiEndpoint={`${EndPointRoutePumk.FPKKGetHistory}`}
+                    apiEndpoint={`${EndPointRoutePumk.FPKKGetHistory}/${details.id}`}
                 />
             </div>
         </MainPUMK>

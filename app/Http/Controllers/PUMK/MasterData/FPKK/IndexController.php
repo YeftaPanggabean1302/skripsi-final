@@ -185,7 +185,7 @@ class IndexController extends Controller
 
         // Details Memo Penyaluran
         $details = FpkkModels::where("fpkk_pumk.id", $id)
-        ->select(['fpkk_pumk.*', 'assessment_pumk.id as assessment_id', 'assessment_pumk.nama_file_assessment', 'assessment_pumk.tahun_penyaluran'])
+        ->select(['fpkk_pumk.*', 'assessment_pumk.id as assessment_id', 'assessment_pumk.nama_file_assessment', 'assessment_pumk.tahun_penyaluran', 'assessment_pumk.nama_lembaga'])
         ->join("assessment_pumk", "assessment_pumk.id", "=", "fpkk_pumk.assessment_pumk_id")
         ->first();
 
