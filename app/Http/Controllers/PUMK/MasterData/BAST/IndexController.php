@@ -219,7 +219,7 @@ class IndexController extends Controller
             'pihak_pertama'             => $formData['pihak_pertama'],
             'pihak_kedua'               => $formData['pihak_kedua'],
             "jumlah_anggaran_pumk"      => (int)$formData["jumlah_anggaran_pumk"],
-            "upload_file"               => json_encode($fileNames),
+            // "upload_file"               => json_encode($fileNames),
             // "status"                    => $status,
             "created_by"                => 1,
             "updated_by"                => 1,
@@ -242,6 +242,16 @@ class IndexController extends Controller
         //     "updated_at"                => date("Y-m-d H:i:s")
         // ];
 
+        if (!empty($fileData)):
+
+            foreach ($fileData["upload_file"] as $key => $value) :
+                $fileNames[] = $value->getClientOriginalName();
+                $path = $value->storeAs('uploads', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
+            endforeach;
+
+            $save_data["upload_file"] = json_encode($fileNames);
+        endif;
+        
         DB::beginTransaction();
 
         try {
