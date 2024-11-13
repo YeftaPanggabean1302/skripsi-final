@@ -1,4 +1,6 @@
+import { EndPointRoutePumk } from "@/Enums/RoutePUMK";
 import { Inertia } from "@inertiajs/inertia";
+import Axios from "axios";
 import React, { useState } from "react";
 import Swal from "sweetalert2";
 
@@ -10,6 +12,7 @@ interface SubmitButtonProps {
     requiredFields?: string[]; // New prop for required fields
     redirectUrl?: string;
     setFieldError?: (field: string, message: string) => void; // Optional error handler
+    mode?: string;
 }
 
 export const SubmitButton = ({
@@ -20,9 +23,11 @@ export const SubmitButton = ({
     requiredFields = [], // Default to an empty array if not provided
     redirectUrl = "/",
     setFieldError = () => {},
+    mode = "create",
 }: SubmitButtonProps) => {
     const [error, setError] = useState<string | null>(null);
     const [isSubmitting, setIsSubmitting] = useState(false);
+    const [uniq, setUniq] = useState(true);
 
     const validateData = () => {
         let errorFound = false;
@@ -120,6 +125,26 @@ export const SubmitButton = ({
         }
     };
 
+    // Asynchronous check for unique values
+    const validateUniq = async (): Promise<boolean> => {
+        try {
+            const response = await Axios.post(
+                EndPointRoutePumk.LembagaPenyalurUniq,
+                { npwp: data["form"]["npwp"], nib: data["form"]["nib"] },
+            );
+
+            if (response.data.exist) {
+                setUniq(false);
+                return false;
+            }
+
+            return true;
+        } catch (error) {
+            setError("There was an error with the unique validation check.");
+            return false;
+        }
+    };
+
     const handleSubmit = async (e: React.MouseEvent<HTMLButtonElement>) => {
         e.preventDefault();
 
@@ -152,6 +177,24 @@ export const SubmitButton = ({
                 timerProgressBar: true, // Show the progress bar
             });
             return; // Stop if validation fails
+        }
+
+        if (mode === "create") {
+            // Validate uniqueness before creating
+            const isUnique = await validateUniq();
+            if (!isUnique) {
+                Swal.fire({
+                    title: "Duplicate Found!",
+                    text: "The value already exists, please check.",
+                    icon: "error",
+                    showConfirmButton: false, // Remove the confirmation button
+                    allowOutsideClick: false, // Disable closing by clicking outside
+                    allowEscapeKey: false, // Disable closing with the ESC key
+                    timer: 2000, // 2 second timer
+                    timerProgressBar: true, // Show the progress bar
+                });
+                return; // Stop submission if validation fails
+            }
         }
 
         setError(null); // Clear previous errors

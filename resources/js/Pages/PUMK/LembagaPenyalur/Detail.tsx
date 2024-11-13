@@ -19,6 +19,8 @@ interface DetailProps {
         nomor_telepone: string;
         nama_akun_rekening: string;
         nama_bank: string;
+        npwp: string;
+        nib: string;
     };
 }
 
@@ -108,6 +110,28 @@ const Detail = ({ details }: DetailProps) => {
                                     <label>{details.sektor_bantuan}</label>
                                 </div>
                             </div> */}
+                        </div>
+                        <div className="col-6">
+                            <div className="form-group row">
+                                <div className="col-6">
+                                    <label>
+                                        <strong>NPWP</strong>
+                                    </label>
+                                </div>
+                                <div className="col-6">
+                                    <label>{details.npwp}</label>
+                                </div>
+                            </div>
+                            <div className="form-group row">
+                                <div className="col-6">
+                                    <label>
+                                        <strong>NIB</strong>
+                                    </label>
+                                </div>
+                                <div className="col-6">
+                                    <label>{details.nib}</label>
+                                </div>
+                            </div>
                         </div>
                         <div className="col-12">
                             <TablePUMK

@@ -6,6 +6,7 @@ use App\Domain\MasterData\Models\Location;
 use App\Domain\PUMK\LembagaPenyalur\Models\LembagaPenyalurDetailsLocationsModels;
 use App\Domain\PUMK\LembagaPenyalur\Models\LembagaPenyalurDetailsModels;
 use App\Domain\PUMK\LembagaPenyalur\Models\LembagaPenyalurModels;
+use App\Domain\PUMK\MasterData\Models\Assessment;
 use App\Domain\PUMK\MasterData\Models\HistoryLogModels;
 use App\Domain\PUMK\MasterData\Traits\LogHistoryTraits;
 use App\Domain\PUMK\MasterData\Traits\NumbersFormat;
@@ -26,11 +27,13 @@ class IndexController extends Controller
         return Inertia::render('PUMK/LembagaPenyalur/Index');
     }
 
-    public function masterdata() {
+    public function masterdata()
+    {
         return Inertia::render('PUMK/MasterData/LembagaPenyalur/Index');
     }
 
-    public function masterdata_detail($id) {
+    public function masterdata_detail($id)
+    {
         if (empty($id)) :
             return redirect()->route("pumk.lembaga-penyalur.masterdata");
         endif;
@@ -65,10 +68,12 @@ class IndexController extends Controller
 
         foreach ($detailObject as $keyDetails => $valueDetails) :
 
-            $tables[$keyDetails]["tahunPenyaluran"] = $valueDetails->tahun_penyaluran;
-            $tables[$keyDetails]["jumlahAnggaran"] =  $this->formatThousand($valueDetails->jumlah_anggaran_pumk);
-            $tables[$keyDetails]["wilayahPenyaluran"] = [];
-            $tables[$keyDetails]["provinsiPenyaluran"] = [];
+            $tables[$keyDetails]["id"]                  = $valueDetails->id;
+            $tables[$keyDetails]["active"]              = (empty($valueDetails->assessment_pumk->id)) ? false : true;
+            $tables[$keyDetails]["tahunPenyaluran"]     = $valueDetails->tahun_penyaluran;
+            $tables[$keyDetails]["jumlahAnggaran"]      =  $this->formatThousand($valueDetails->jumlah_anggaran_pumk);
+            $tables[$keyDetails]["wilayahPenyaluran"]   = [];
+            $tables[$keyDetails]["provinsiPenyaluran"]  = [];
 
             foreach ($valueDetails->lembaga_penyaluran_details_location as $keyLoc => $valueLoc) :
 
@@ -89,7 +94,6 @@ class IndexController extends Controller
             endforeach;
 
         endforeach;
-
 
         return Inertia::render('PUMK/MasterData/LembagaPenyalur/Edit', [
             "forms" => $parentsData,
@@ -121,6 +125,8 @@ class IndexController extends Controller
             "updated_by"                => $curUser->id,
             "created_at"                => date("Y-m-d H:i:s"),
             "prihal"                    => $formsData["perihal"],
+            "nib"                       => $formsData["nib"],
+            "npwp"                      => $formsData["npwp"],
             "status"                    => $status
         ];
 
@@ -464,5 +470,64 @@ class IndexController extends Controller
         return [
             'data' => $query
         ];
+    }
+
+    public function checkunique(Request $request)
+    {
+
+        $npwp   = $request->input("npwp");
+        $nib    = $request->input("nib");
+
+        if (empty($npwp) || empty($nib)) return;
+
+        // Check if alreadu exist Lembaga Penyalur with NPWP & NIB exact same
+        $check = LembagaPenyalurModels::where("npwp",  $npwp)->where("nib", $nib)->first();
+
+        return ["exist" => (empty($check)) ? false : true];
+    }
+
+    public function getListDetails(Request $request)
+    {
+
+        $tahun  = $request->input("tahun");
+        $mode   = $request->input("mode");
+        $dataSend = [];
+
+        if (empty($tahun)) return [];
+
+        // Make sure not selected already selected lembaga_penyaluran_details
+        $assessments = Assessment::pluck('lembaga_penyaluran_details_pumk_id')->toArray();
+
+        // Now get available data in Lembaga_penyaluran_details
+        $lembaga_penyaluran_details = LembagaPenyalurDetailsModels::whereNotIn("id", $assessments)->where("tahun_penyaluran", $tahun)->get();
+
+        foreach ($lembaga_penyaluran_details as $key => $value) :
+
+            $dataSend[$key]["value"] = $value->id;
+            $dataSend[$key]["label"] = $value->lembaga_penyaluran->nama_lembaga_penyalur;
+            $dataSend[$key]["address"] = $value->lembaga_penyaluran->alamat_lembaga_penyalur;
+            $dataSend[$key]["anggaran"] = $this->formatThousand($value->jumlah_anggaran_pumk);
+
+        endforeach;
+
+        // Added already selected if mode is edit!
+        if ($mode == "edit"):
+
+            // Find assessment with lembaga_penyaluran_details_id
+            $assessments = Assessment::where("lembaga_penyaluran_details_pumk_id", $assessments)->first();
+
+            // Check if the year selected before is same as new one
+            if ($assessments->lembaga_penyaluran_details_pumk->tahun_penyaluran == $tahun):
+                $dataSend[] = [
+                    "value"     => (int)$assessments->lembaga_penyaluran_details_pumk->id,
+                    "label"     => $assessments->lembaga_penyaluran_details_pumk->lembaga_penyaluran->nama_lembaga_penyalur,
+                    "address"   => $assessments->lembaga_penyaluran_details_pumk->lembaga_penyaluran->alamat_lembaga_penyalur,
+                    "anggaran"  => $this->formatThousand($assessments->lembaga_penyaluran_details_pumk->jumlah_anggaran_pumk)
+                ];
+            endif;
+
+        endif;
+
+        return $dataSend;
     }
 }

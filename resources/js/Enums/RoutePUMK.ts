@@ -65,6 +65,8 @@ export const EndPointRoutePumk = {
     LembagaPenyalurDelete : "/pumk/lembaga-penyalur/delete",
     LembagaPenyalurDetailTable : "/pumk/lembaga-penyalur/list-table",
     LembagaPenyalurGetHistory : "/pumk/lembaga-penyalur/historylog",
+    LembagaPenyalurUniq : "/pumk/lembaga-penyalur/unique",
+    LembagaPenyalurDetails : "/pumk/lembaga-penyalur/details-lembaga",
 
     PksList : "/pumk/pks/list",
     PksCreate : "/pumk/pks/create",
