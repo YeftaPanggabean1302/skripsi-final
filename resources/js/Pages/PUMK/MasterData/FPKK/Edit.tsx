@@ -4,7 +4,8 @@ import { DraftButton } from "@/Components/PUMK/Components/ButtonsAno/DraftButton
 // import { DraftButton } from "@/Components/PUMK/Components/Buttons/DraftButtons";
 import { SubmitButton } from "@/Components/PUMK/Components/Buttons/SubmitButton";
 import { CardForm } from "@/Components/PUMK/Components/Cards/CardForm";
-import FileInputForms from "@/Components/PUMK/Components/Forms/FileInputForms";
+import FileInputForms from "@/Components/PUMK/Components/FormsAno/FileInputForms";
+// import FileInputForms from "@/Components/PUMK/Components/Forms/FileInputForms";
 import InputDecimalNumber from "@/Components/PUMK/Components/Forms/InputDecimalNumber";
 import InputForm from "@/Components/PUMK/Components/Forms/InputForms";
 import SelectForm from "@/Components/PUMK/Components/Forms/SelectForms";
@@ -339,6 +340,7 @@ const Edit = ({ details }: EditForm) => {
                             placeholder={"Upload pdf only"}
                             onChange={handleFileChange}
                             required={true}
+                            value={formState.upload_file}
                             acceptTypes="pdf"
                             errorMessage={errors.upload_file}
                         />
