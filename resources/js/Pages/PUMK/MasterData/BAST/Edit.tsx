@@ -289,6 +289,7 @@ const Edit = ({ details }: EditForm) => {
                             placeholder={"Please upload a PDF"}
                             onChange={handleFileChange}
                             required={true}
+                            value={formState.upload_file}
                             acceptTypes="pdf"
                             errorMessage={errors.upload_file}
                         />
