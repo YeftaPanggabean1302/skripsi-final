@@ -166,6 +166,7 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
                             items={itemsAssessment}
                             onChange={handleChange("file_assessment")}
                             required={true}
+                            value={formState.file_assessment}
                             errorMessage={errors.file_assessment}
                         />
                         {/* <InputForm

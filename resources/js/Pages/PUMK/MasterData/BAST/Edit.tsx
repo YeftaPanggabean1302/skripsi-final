@@ -1,4 +1,5 @@
-import { CancelButton } from "@/Components/PUMK/Components/Buttons/CancelButton";
+import { CancelButton } from "@/Components/PUMK/Components/ButtonsAno/CancelButton";
+// import { CancelButton } from "@/Components/PUMK/Components/Buttons/CancelButton";
 import { DraftButton } from "@/Components/PUMK/Components/Buttons/DraftButtons";
 import { SubmitButton } from "@/Components/PUMK/Components/Buttons/SubmitButton";
 import { CardForm } from "@/Components/PUMK/Components/Cards/CardForm";
@@ -6,7 +7,7 @@ import FileInputForms from "@/Components/PUMK/Components/Forms/FileInputForms";
 import InputDecimalNumber from "@/Components/PUMK/Components/Forms/InputDecimalNumber";
 import InputForm from "@/Components/PUMK/Components/Forms/InputForms";
 import SelectForm from "@/Components/PUMK/Components/Forms/SelectForms";
-import { EndPointRoutePumk } from "@/Enums/RoutePUMK";
+import { EndPointRoutePumk, RoutePUMK } from "@/Enums/RoutePUMK";
 import MainPUMK from "@/Layouts/MainPUMK";
 import Axios from "axios";
 import React, { useState, useEffect } from "react";
@@ -171,6 +172,7 @@ const Edit = ({ details }: EditForm) => {
                 setFormState((prevState) => ({
                     ...prevState,
                     tahun_penyaluran: response.data.tahun_penyaluran, // Update the upload_files in the state
+                    jumlah_anggaran_pumk: response.data.jumlah_anggaran, // Update the upload_files in the state
                 }));
             } catch (error) {
                 // console.error("Error fetching data", error);
@@ -271,8 +273,8 @@ const Edit = ({ details }: EditForm) => {
                 <div className="row justify-content-center">
                     <div className="col-4">
                         <InputDecimalNumber
-                            label="Estimasi Biaya"
-                            placeholder="Masukan jumalh estimasi biaya"
+                            label="Jumlah Anggaran PUMK"
+                            placeholder="Masukan jumlah anggaran"
                             name="jumlah_anggaran_pumk"
                             onChange={handleChange("jumlah_anggaran_pumk")}
                             value={formState.jumlah_anggaran_pumk}
@@ -313,7 +315,7 @@ const Edit = ({ details }: EditForm) => {
                 <div className="row justify-content-center mt-4">
                     <div className="col-8">
                         <div className="form-group">
-                            <CancelButton />
+                            <CancelButton url={RoutePUMK.BAST}/>
                             <DraftButton
                                 data={{
                                     form: formState,
@@ -333,12 +335,12 @@ const Edit = ({ details }: EditForm) => {
                                 addClass="ml-2"
                                 setFieldError={setFieldError}
                                 requiredFields={[
-                                    "file_assessment",
-                                    "nama_file",
-                                    "tahun_penyaluran",
+                                    "nama_file_assessment",
+                                    "nama_file_bast",
+                                    // "tahun_penyaluran",
                                     "pihak_pertama",
                                     "pihak_kedua",
-                                    "jumlah_anggaran_pumk",
+                                    // "jumlah_anggaran_pumk",
                                     "upload_file",
                                 ]}
                             />

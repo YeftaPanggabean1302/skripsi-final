@@ -160,6 +160,7 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
                             items={itemsAssessment}
                             onChange={handleChange("file_assessment")}
                             required={true}
+                            value={formState.file_assessment}
                             errorMessage={errors.file_assessment}
                         />
                     </div>
@@ -196,7 +197,7 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
                             placeholder={"Masukkan file invoice"}
                             onChange={handleFileChangeInvoice}
                             required={true}
-                            acceptTypes="both"
+                            acceptTypes={"both"}
                             errorMessage={errors.upload_file_invoice}
                         />
                     </div>
@@ -206,7 +207,7 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
                             placeholder={"Masukkan file kwitansi"}
                             onChange={handleFileChangeKwitansi}
                             required={true}
-                            acceptTypes="both"
+                            acceptTypes={"both"}
                             errorMessage={errors.upload_file_kwitansi}
                         />
                     </div>
