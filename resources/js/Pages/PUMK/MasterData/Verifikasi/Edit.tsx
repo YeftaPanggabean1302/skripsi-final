@@ -218,7 +218,7 @@ const Edit = ({ details }: EditForm) => {
             upload_file: selectedFiles, // Update the upload_files in the state
         }));
     };
-
+console.log(formState);
     return (
         <MainPUMK title="Edit Verifikasi" secondTitle="Edit Baru Verifikasi">
             <CardForm formTitle="Edit Verifikasi">
@@ -335,12 +335,12 @@ const Edit = ({ details }: EditForm) => {
                                 addClass="ml-2"
                                 setFieldError={setFieldError}
                                 requiredFields={[
-                                    "tahun_penyaluran",
-                                    "nama_lembaga_penyalur",
+                                    // "tahun_penyaluran",
+                                    // "nama_lembaga",
                                     "nomor_perjanjian",
                                     "tanggal_verifikasi",
-                                    "file_assessment",
-                                    "nama_file",
+                                    "nama_file_assessment",
+                                    "nama_file_verifikasi",
                                     "upload_file"
                                 ]}
                             />
