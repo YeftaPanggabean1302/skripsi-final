@@ -178,7 +178,7 @@ class IndexController extends Controller
 
         // Details Memo Penyaluran
         $details = VerifikasiModels::where("verifikasi_pumk.id", $id)
-        ->select(['verifikasi_pumk.*', 'assessment_pumk.id as assessment_id', 'assessment_pumk.nama_file_assessment', 'assessment_pumk.tahun_penyaluran'])
+        ->select(['verifikasi_pumk.*', 'assessment_pumk.id as assessment_id', 'assessment_pumk.nama_file_assessment', 'assessment_pumk.tahun_penyaluran', 'assessment_pumk.nama_lembaga'])
         ->join("assessment_pumk", "assessment_pumk.id", "=", "verifikasi_pumk.assessment_pumk_id")
         ->first();
 
@@ -276,6 +276,7 @@ class IndexController extends Controller
 
     public function getHistoryLogs($id)
     {
+        // dd($id);
         // $query = HistoryLogModels::where('modules', 'verifikasi_pumk')->get();
         $query = HistoryLogModels::where('ids_primary_module', $id)->where("modules", "verifikasi_pumk")->orderBy("created_at", "DESC")->get();
 

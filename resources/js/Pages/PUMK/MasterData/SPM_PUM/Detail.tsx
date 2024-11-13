@@ -124,7 +124,7 @@ const Detail = ({ details }: DetailProps) => {
                 <WorkLogHistory 
                     header={"SPM_PUM"}
                     message={"log history"}
-                    apiEndpoint={`${EndPointRoutePumk.SPM_PUMGetHistory}`}
+                    apiEndpoint={`${EndPointRoutePumk.SPM_PUMGetHistory}/${details.id}`}
                 />
             </div>
         </MainPUMK>

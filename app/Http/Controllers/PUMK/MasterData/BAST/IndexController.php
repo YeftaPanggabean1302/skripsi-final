@@ -128,7 +128,7 @@ class IndexController extends Controller
 
     public function getAssessment() {
         return DB::table('assessment_pumk')
-        ->select('assessment_pumk.id', 'assessment_pumk.nama_file_assessment')
+        ->select('assessment_pumk.id', 'assessment_pumk.nama_file_assessment', 'assessment_pumk.jumlah_anggaran')
         ->where('assessment_pumk.status', '=', 'selesai')
         ->whereNotIn('assessment_pumk.id', function($query) {
             $query->select('assessment_pumk_id')
@@ -175,7 +175,7 @@ class IndexController extends Controller
 
         // Details Memo Penyaluran
         $details = BastModels::where("bast_pumk.id", $id)
-        ->select(['bast_pumk.*', 'assessment_pumk.id as assessment_id', 'assessment_pumk.nama_file_assessment', 'assessment_pumk.tahun_penyaluran'])
+        ->select(['bast_pumk.*', 'assessment_pumk.id as assessment_id', 'assessment_pumk.nama_file_assessment', 'assessment_pumk.tahun_penyaluran', 'assessment_pumk.nama_lembaga'])
         ->join("assessment_pumk", "assessment_pumk.id", "=", "bast_pumk.assessment_pumk_id")
         ->first();
 
@@ -215,18 +215,32 @@ class IndexController extends Controller
 
         $save_data = [
             'assessment_pumk_id'        => $formData['nama_file_assessment'],
-            'nama_file_fpkk'            => $formData['nama_file_fpkk'],
-            "nomor_fpkk"                => $formData["nomor_fpkk"],
-            "nama_kegiatan"             => $formData["nama_kegiatan"],
-            // "jumlah_anggaran"           => $this->parseToDecimal($formData["jumlah_anggaran_pumk"]),
-            "tanggal_fpkk"              => Carbon::parse($formData['tanggal_fpkk'])->format("Y-m-d"),
-            "estimasi_biaya"            => $this->parseToDecimal($formData["estimasi_biaya"]),
-            "waktu_pelaksanaan"         => Carbon::parse($formData['waktu_pelaksanaan'])->format("Y-m-d"),
+            'nama_file_bast'            => $formData['nama_file_bast'],
+            'pihak_pertama'             => $formData['pihak_pertama'],
+            'pihak_kedua'               => $formData['pihak_kedua'],
+            "jumlah_anggaran_pumk"      => (int)$formData["jumlah_anggaran_pumk"],
             "upload_file"               => json_encode($fileNames),
-            "status"                    => $status,
-            "updated_by"                => 1,            
-            "updated_at"                => date("Y-m-d H:i:s")
+            // "status"                    => $status,
+            "created_by"                => 1,
+            "updated_by"                => 1,
+            "created_at"                => date("Y-m-d H:i:s"),
+            // "updated_at"                => date("Y-m-d H:i:s")
         ];
+
+        // $save_data = [
+        //     'assessment_pumk_id'        => $formData['nama_file_assessment'],
+        //     'nama_file_bast'            => $formData['nama_file_bast'],
+        //     "nomor_bast"                => $formData["nomor_bast"],
+        //     "nama_kegiatan"             => $formData["nama_kegiatan"],
+        //     // "jumlah_anggaran"           => $this->parseToDecimal($formData["jumlah_anggaran_pumk"]),
+        //     "tanggal_fpkk"              => Carbon::parse($formData['tanggal_fpkk'])->format("Y-m-d"),
+        //     "estimasi_biaya"            => $this->parseToDecimal($formData["estimasi_biaya"]),
+        //     "waktu_pelaksanaan"         => Carbon::parse($formData['waktu_pelaksanaan'])->format("Y-m-d"),
+        //     "upload_file"               => json_encode($fileNames),
+        //     "status"                    => $status,
+        //     "updated_by"                => 1,            
+        //     "updated_at"                => date("Y-m-d H:i:s")
+        // ];
 
         DB::beginTransaction();
 

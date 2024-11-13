@@ -1,4 +1,5 @@
-import { CancelButton } from "@/Components/PUMK/Components/Buttons/CancelButton";
+import { CancelButton } from "@/Components/PUMK/Components/ButtonsAno/CancelButton";
+// import { CancelButton } from "@/Components/PUMK/Components/Buttons/CancelButton";
 import { DraftButton } from "@/Components/PUMK/Components/ButtonsAno/DraftButtons";
 // import { DraftButton } from "@/Components/PUMK/Components/Buttons/DraftButtons";
 import { SubmitButton } from "@/Components/PUMK/Components/Buttons/SubmitButton";
@@ -7,7 +8,7 @@ import FileInputForms from "@/Components/PUMK/Components/Forms/FileInputForms";
 import InputDecimalNumber from "@/Components/PUMK/Components/Forms/InputDecimalNumber";
 import InputForm from "@/Components/PUMK/Components/Forms/InputForms";
 import SelectForm from "@/Components/PUMK/Components/Forms/SelectForms";
-import { EndPointRoutePumk } from "@/Enums/RoutePUMK";
+import { EndPointRoutePumk, RoutePUMK } from "@/Enums/RoutePUMK";
 import MainPUMK from "@/Layouts/MainPUMK";
 import Axios from "axios";
 import React, { useState, useEffect } from "react";
@@ -273,7 +274,7 @@ const Edit = ({ details }: EditForm) => {
                 <div className="row justify-content-center mt-4">
                     <div className="col-8">
                         <div className="form-group">
-                            <CancelButton />
+                            <CancelButton url={RoutePUMK.SPM_PUM}/>
                             <DraftButton
                                 data={{
                                     form: formState,
