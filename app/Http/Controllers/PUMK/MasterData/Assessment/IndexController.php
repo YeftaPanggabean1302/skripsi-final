@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers\PUMK\MasterData\Assessment;
 
+use App\Domain\PUMK\LembagaPenyalur\Models\LembagaPenyalurModels;
 use App\Domain\PUMK\MasterData\Models\Assessment;
+use App\Domain\PUMK\MasterData\Models\HistoryLogModels;
 use App\Domain\PUMK\MasterData\Traits\LogHistoryTraits;
 use App\Domain\PUMK\MasterData\Traits\NumbersFormat;
 use Illuminate\Support\Facades\File;
@@ -43,7 +45,7 @@ class IndexController extends Controller
             $query->where('tahun_penyaluran', $request->input('year'));
         }
 
-        $data = $query->orderBy('id', "DESC")->paginate($request->get('per_page', 10));
+        $data = $query->orderBy('id', "DESC")->orderBy('updated_at', "DESC")->paginate($request->get('per_page', 10));
 
         return [
             'data' => $data
@@ -69,8 +71,8 @@ class IndexController extends Controller
         endif;
 
         $save_data = [
-            'lembaga_penyalur_pumk_id'  => 1,
-            'nama_file_assessment'       => $formData['nama_file_assessment'],
+            'lembaga_penyaluran_details_pumk_id'    => $formData["lembaga_penyaluran_details_id"],
+            'nama_file_assessment'                  => $formData['nama_file_assessment'],
             "tanggal_assessment"        => Carbon::parse($formData['tanggal_assessment'])->format("Y-m-d"),
             "tahun_penyaluran"          => $formData["tahun_penyaluran"],
             "sektor_bantuan"            => "PUMK",
@@ -81,7 +83,7 @@ class IndexController extends Controller
             "updated_by"                => 1,
             "created_at"                => date("Y-m-d H:i:s"),
             "status"                    => $status,
-            "nama_lembaga"              => $formData["nama_lembaga"],
+            "nama_lembaga"              => $formData["nama_lembaga_fix"],
             "alamat_lembaga"            => $formData["alamat_lembaga_penyalur"]
         ];
 
@@ -92,7 +94,7 @@ class IndexController extends Controller
             $create = Assessment::create($save_data);
 
             // Save Log
-            $saveLog = $this->saveLog('assessment_pumk', $create->id, "create new record", 1);
+            $saveLog = $this->saveLog('assessment_pumk', $create->id, "create new record status : " . $status, 1);
 
             DB::commit();
 
@@ -122,6 +124,8 @@ class IndexController extends Controller
         $details->tanggal_assessment    = Carbon::parse($details->tanggal_assessment)->format("d-m-Y");
         $details->jumlah_anggaran       = $this->formatRupiah($details->jumlah_anggaran);
         $details->upload_file           = implode(",", json_decode($details->upload_file));
+        $details->nama_lembaga          = $details->lembaga_penyaluran_details_pumk->lembaga_penyaluran->nama_lembaga_penyalur;
+        $details->alamat_lembaga        = $details->lembaga_penyaluran_details_pumk->lembaga_penyaluran->alamat_lembaga_penyalur;
 
         return Inertia::render("PUMK/MasterData/Asessment/Detail", [
             "details" => $details
@@ -138,9 +142,13 @@ class IndexController extends Controller
         if (empty($id)) return;
 
         // Get Detail PUMK
-        $details = Assessment::where("id", $id)->first();
+        $details = Assessment::find($id);
 
         if (empty($details)) return;
+
+        $details->lembaga_penyaluran_details_pumk = $details->lembaga_penyaluran_details_pumk;
+        $details->lembaga_penyaluran_details_pumk->jumlah_anggaran_pumk = $this->formatThousand($details->lembaga_penyaluran_details_pumk->jumlah_anggaran_pumk);
+        $details->lembaga_penyaluran = $details->lembaga_penyaluran_details_pumk->lembaga_penyaluran;
 
         return Inertia::render("PUMK/MasterData/Asessment/Edit", [
             "details" => $details
@@ -167,7 +175,7 @@ class IndexController extends Controller
         endif;
 
         $save_data = [
-            'lembaga_penyalur_pumk_id'  => 1,
+            'lembaga_penyaluran_details_pumk_id'  => $formData["lembaga_penyaluran_details_id"],
             'nama_file_assessment'       => $formData['nama_file_assessment'],
             "tanggal_assessment"        => Carbon::parse($formData['tanggal_assessment'])->format("Y-m-d"),
             "tahun_penyaluran"          => $formData["tahun_penyaluran"],
@@ -188,7 +196,7 @@ class IndexController extends Controller
             // update data
             $update = Assessment::where('id', $id)->update($save_data);
 
-            $saveLog = $this->saveLog('assessment_pumk', $id, "update record", 1);
+            $saveLog = $this->saveLog('assessment_pumk', $id, "update record status : " . $status, 1);
 
             DB::commit();
 
@@ -247,7 +255,6 @@ class IndexController extends Controller
         if (empty($search)) return redirect()->route("pumk.assessment.index")->with('error', 'Data not found!');
 
         // Check if file exist
-        // dd(json_decode($search));
         $files = json_decode($search->upload_file);
 
         if (empty($files)) return redirect()->route("pumk.assessment.index")->with('error', 'No file can be downloaded!');
@@ -263,12 +270,11 @@ class IndexController extends Controller
 
         endforeach;
 
-        dd($fileNotExist);
         if (count($fileNotExist) === count($files)) return redirect()->route("pumk.assessment.index")->with('error', 'No file can be downloaded!');
 
         // Create a new zip file
         $zip = new ZipArchive();
-        $zipFileName = 'assessment_'.$search->nama_file_assessment.'.zip';
+        $zipFileName = 'assessment_' . $search->nama_file_assessment . '.zip';
         $zipFilePath = storage_path('app/public/' . $zipFileName);
 
         if ($zip->open($zipFilePath, ZipArchive::CREATE) !== TRUE) {
@@ -289,5 +295,14 @@ class IndexController extends Controller
 
         // Return the zip file as a download response
         return response()->download($zipFilePath)->deleteFileAfterSend(true);
+    }
+
+    public function getHistoryLogs($id)
+    {
+        $query = HistoryLogModels::where('ids_primary_module', $id)->where("modules", "assessment_pumk")->orderBy("created_at", "DESC")->get();
+
+        return [
+            'data' => $query
+        ];
     }
 }

@@ -19,6 +19,8 @@ interface FormState {
     nama_akun_rekening: string;
     nama_bank: string;
     perihal: string;
+    npwp: string;
+    nib: string;
 }
 
 interface FormsDetails {
@@ -31,6 +33,8 @@ interface FormsDetails {
     nama_akun_rekening: string;
     nama_bank: string;
     prihal: string;
+    nib: string;
+    npwp: string;
 }
 
 const Edit = () => {
@@ -43,6 +47,8 @@ const Edit = () => {
         nama_akun_rekening: "",
         nama_bank: "",
         perihal: "",
+        npwp: "",
+        nib: "",
     });
     const [tableDetail, settableDetail] = useState([]);
 
@@ -71,6 +77,8 @@ const Edit = () => {
             nama_akun_rekening: forms.nama_akun_rekening,
             nama_bank: forms.nama_bank,
             perihal: forms.prihal,
+            nib: forms.nib,
+            npwp: forms.npwp,
         }));
     }, [forms]);
 
@@ -164,6 +172,28 @@ const Edit = () => {
                             required
                         />
                     </div>
+                    <div className="col-3">
+                        <InputForm
+                            type="text"
+                            label="NPWP"
+                            placeholder="Masukan NPWP"
+                            name="npwp"
+                            onChange={handleChange("npwp")}
+                            value={formState.npwp}
+                            readOnly={true}
+                        />
+                    </div>
+                    <div className="col-3">
+                        <InputForm
+                            type="text"
+                            label="NIB"
+                            placeholder="Masukan NIB"
+                            name="nib"
+                            onChange={handleChange("nib")}
+                            value={formState.nib}
+                            readOnly={true}
+                        />
+                    </div>
                 </div>
                 <div className="row">
                     <div className="col-12">
@@ -192,6 +222,7 @@ const Edit = () => {
                                 url={EndPointRoutePumk.LembagaPenyalurEdit}
                                 addClass="ml-2"
                                 redirectUrl={RoutePUMK.LembagaPenyalur}
+                                mode={"edit"}
                                 requiredFields={[
                                     "nama_lembaga_penyalur",
                                     "alamat_lembaga_penyalur",
@@ -200,6 +231,8 @@ const Edit = () => {
                                     "nomor_rekening_lembaga",
                                     "nama_akun_rekening",
                                     "nama_bank",
+                                    "nib",
+                                    "npwp",
                                 ]}
                             />
                         </div>

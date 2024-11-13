@@ -45,6 +45,8 @@ interface TableProps {
 const Table = ({ data = [], onDataChange }: TableProps) => {
     const [rows, setRows] = useState([
         {
+            id: 0,
+            active: false,
             tahunPenyaluran: "",
             jumlahAnggaran: "",
             provinsiPenyaluran: [],
@@ -99,6 +101,8 @@ const Table = ({ data = [], onDataChange }: TableProps) => {
         setRows([
             ...rows,
             {
+                id: 0,
+                active: false,
                 tahunPenyaluran: "",
                 jumlahAnggaran: "",
                 provinsiPenyaluran: [],
@@ -123,6 +127,8 @@ const Table = ({ data = [], onDataChange }: TableProps) => {
     const handleClearFirstRow = () => {
         const updatedRows = [...rows];
         updatedRows[0] = {
+            id: 0,
+            active: false,
             tahunPenyaluran: "",
             jumlahAnggaran: "",
             provinsiPenyaluran: [],
@@ -283,7 +289,7 @@ const Table = ({ data = [], onDataChange }: TableProps) => {
                                             />
                                         </td>
                                         <td className="text-center">
-                                            {index === 0 ? (
+                                            {index === 0 && !row.active ? (
                                                 <button
                                                     type="button"
                                                     className="btn btn-warning"
@@ -292,6 +298,18 @@ const Table = ({ data = [], onDataChange }: TableProps) => {
                                                     }
                                                 >
                                                     <i className="fa fa-trash-o"></i>
+                                                </button>
+                                            ) : row.active == true ? (
+                                                // Show only the icon if the row is active
+
+                                                <button
+                                                    type="button"
+                                                    className="btn btn-secondary"
+                                                >
+                                                    <i
+                                                        className="fa fa-lock"
+                                                        title="This row is active and cannot be removed"
+                                                    ></i>
                                                 </button>
                                             ) : (
                                                 <button

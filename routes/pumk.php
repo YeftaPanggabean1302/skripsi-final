@@ -140,6 +140,8 @@ Route::middleware(['auth'])->group(function () {
         Route::post("/edit", [LembagaPenyalurController::class, 'update']);
         Route::post("/delete/{id}", [LembagaPenyalurController::class, 'delete']);
         Route::get("/historylog/{id}", [LembagaPenyalurController::class, 'getHistoryLogs']);
+        Route::post("/unique", [LembagaPenyalurController::class, 'checkunique']);
+        Route::get("/details-lembaga", [LembagaPenyalurController::class, 'getListDetails']);
     });
 
 });

@@ -17,6 +17,8 @@ interface FormState {
     nomor_rekening_lembaga: string;
     nama_akun_rekening: string;
     nama_bank: string;
+    npwp: string;
+    nib: string;
     perihal: string;
 }
 
@@ -29,6 +31,8 @@ const Create = () => {
         nomor_rekening_lembaga: "",
         nama_akun_rekening: "",
         nama_bank: "",
+        npwp: "",
+        nib: "",
         perihal: "",
     });
     const [tableDetail, settableDetail] = useState([]);
@@ -41,6 +45,8 @@ const Create = () => {
         nomor_rekening_lembaga: null,
         nama_akun_rekening: null,
         nama_bank: null,
+        npwp: null,
+        nib: null,
         perihal: null,
     });
 
@@ -159,6 +165,30 @@ const Create = () => {
                             required
                         />
                     </div>
+                    <div className="col-3">
+                        <InputForm
+                            type="text"
+                            label="NPWP"
+                            placeholder="Masukan NPWP"
+                            name="npwp"
+                            onChange={handleChange("npwp")}
+                            value={formState.npwp}
+                            errorMessage={errors.npwp}
+                            required
+                        />
+                    </div>
+                    <div className="col-3">
+                        <InputForm
+                            type="text"
+                            label="NIB"
+                            placeholder="Masukan NIB"
+                            name="nib"
+                            onChange={handleChange("nib")}
+                            value={formState.nib}
+                            errorMessage={errors.nib}
+                            required
+                        />
+                    </div>
                 </div>
                 <div className="row">
                     <div className="col-12">
@@ -201,6 +231,7 @@ const Create = () => {
                                 addClass="ml-2"
                                 redirectUrl={RoutePUMK.LembagaPenyalur}
                                 setFieldError={setFieldError}
+                                mode={"create"}
                                 requiredFields={[
                                     "nama_lembaga_penyalur",
                                     "alamat_lembaga_penyalur",
@@ -209,6 +240,8 @@ const Create = () => {
                                     "nomor_rekening_lembaga",
                                     "nama_akun_rekening",
                                     "nama_bank",
+                                    "npwp",
+                                    "nib",
                                 ]}
                             />
                         </div>
