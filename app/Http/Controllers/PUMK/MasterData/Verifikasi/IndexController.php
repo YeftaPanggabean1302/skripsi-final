@@ -236,7 +236,7 @@ class IndexController extends Controller
 
             $save_data["upload_file"] = json_encode($fileNames);
         endif;
-
+        
         DB::beginTransaction();
 
         try {
