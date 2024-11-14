@@ -45,6 +45,13 @@ class IndexController extends Controller
             return redirect()->route("pumk.lembaga-penyalur.masterdata");
         endif;
 
+        // Check if any lembaga details is activate then it cannot deleted
+        $checkAssessment = $details->lembaga_penyaluran_details()->pluck('id');
+
+        $checking = Assessment::whereIn("lembaga_penyaluran_details_pumk_id", $checkAssessment)->first();
+
+        $details->deleteable = (empty($checking)) ? true : false;
+
         return Inertia::render("PUMK/MasterData/LembagaPenyalur/Detail", [
             "details" => $details
         ]);
