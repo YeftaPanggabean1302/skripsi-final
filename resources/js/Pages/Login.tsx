@@ -62,7 +62,7 @@ const Login = (): JSX.Element => {
                       fontWeight: "bold",
                       fontSize: "48",
                       marginTop: "0.25rem",
-                      padding: "0.25rem",
+                      padding: "1rem",
                     }}
                   >
                     Selamat Datang
@@ -71,14 +71,14 @@ const Login = (): JSX.Element => {
                     level={4}
                     style={{
                       fontSize: "24",
-                      margin: "0.05rem",
-                      padding: "0.25rem",
-                      marginTop: "-0.25rem",
+                      margin: "0.5rem",
+                      padding: "0.5rem",
+                      marginTop: "-2.5rem",
                       textAlign: "center",
                     }}
                   >
-                    di Sistem Manajemen Tanggung Jawab Sosial dan
-                    Lingkungan
+                   {[ 'di Sistem Manajemen Tanggung Jawab',
+                   'Sosial dan Lingkungan'].join('\n')}
                   </Typography.Title>
                 </Row>
                 <Row justify="center" style={{ width: "100%" }}>

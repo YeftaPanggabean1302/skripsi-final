@@ -289,4 +289,5 @@ const Landing = (props: TLandingProps): JSX.Element => {
     );
 };
 
+
 export default Landing;
