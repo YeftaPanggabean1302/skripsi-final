@@ -42,6 +42,8 @@ const DeleteButton = ({
                         window.location.href = redirectUrl; // Redirect to the specified URL
                     });
                 } catch (error: any) {
+                    let messages = error.response.data?.messages ?? "";
+
                     if (error.response && error.response.status === 419) {
                         // Handle the session expired case here (e.g., redirect to login)
                         Swal.fire({
@@ -58,11 +60,7 @@ const DeleteButton = ({
                         });
                     }
 
-                    Swal.fire(
-                        "Error!",
-                        "There was a problem deleting your item.",
-                        "error",
-                    );
+                    Swal.fire("Error!", messages, "error");
                 }
             }
         }
