@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\PUMK\MasterData\Verifikasi;
 use App\Domain\PUMK\MasterData\Models\Assessment;
+use App\Domain\PUMK\MasterData\Models\FpkkModels;
 use App\Domain\PUMK\MasterData\Models\HistoryLogModels;
 use App\Domain\PUMK\MasterData\Models\PKSModels;
 use App\Domain\PUMK\MasterData\Traits\LogHistoryTraits;
@@ -94,11 +95,13 @@ class IndexController extends Controller
             $saveLog = $this->saveLog('verifikasi_pumk', $create->id, "create new record", 1);
 
             DB::commit();
+            return redirect()->route('pumk.verifikasi.index')->with('success', 'Data saved successfully!');
         } catch (\Throwable $th) {
             DB::rollBack();
 
-            dd($th);
-            // throw $th;
+            Log::error('Error create Verifikasi: ' . $th->getMessage());
+
+            return redirect()->route("pumk.verifikasi.index")->with('error', 'Something went wrong!');
         }
 
         return redirect()->route("pumk.verifikasi.index");
@@ -249,12 +252,14 @@ class IndexController extends Controller
             $saveLog = $this->saveLog('verifikasi_pumk', $id, "update record", 1);
 
             DB::commit();
+            return redirect()->route('pumk.verifikasi.index')->with('success', 'Data updated successfully!');
         } catch (\Throwable $th) {
 
             DB::rollBack();
 
-            dd($th);
-            //throw $th;
+            Log::error('Error update Verifikasi: ' . $th->getMessage());
+
+            return redirect()->route("pumk.verifikasi.index")->with('error', 'Something went wrong!');
         }
 
         return redirect()->route("pumk.verifikasi.index");
@@ -268,6 +273,10 @@ class IndexController extends Controller
 
         DB::beginTransaction();
 
+        $checkFPKK = FpkkModels::where("assessment_pumk_id", $checkExist->assessment_pumk_id)->first();
+
+        if(!empty($checkFPKK)) return response()->json(["messages" => "Must delete from FPKK : " . $checkFPKK->nama_file_fpkk . " first!"], 400);
+
         try {
             VerifikasiModels::where("id", $id)->delete();
             DB::commit();
@@ -275,8 +284,8 @@ class IndexController extends Controller
             return true;
         } catch (\Throwable $th) {
             DB::rollBack();
+            Log::error('Error delete Verifikasi: ' . $th->getMessage());
             return false;
-            //throw $th;
         }
     }
     public function detailAssessment() {

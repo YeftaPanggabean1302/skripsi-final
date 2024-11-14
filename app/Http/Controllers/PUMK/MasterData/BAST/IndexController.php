@@ -24,7 +24,7 @@ class IndexController extends Controller
     {
         // $query = BastModels::query();
         $query = BastModels::query()
-        ->select('bast_pumk.*', 'assessment_pumk.tahun_penyaluran', 'assessment_pumk.status')
+        ->select('bast_pumk.*', 'assessment_pumk.tahun_penyaluran')
         ->join('assessment_pumk', 'assessment_pumk.id', '=', 'bast_pumk.assessment_pumk_id');
 
         // Filter by search term if provided
@@ -34,7 +34,7 @@ class IndexController extends Controller
                 $q->where('nama_file_bast', 'like', '%' . $search . '%')
                   ->orWhere('tahun_penyaluran', 'like', '%' . $search . '%')
                   ->orWhere('tanggal_bast', 'like', '%' . $search . '%')
-                  ->orWhere('status', 'like', '%' . $search . '%');
+                  ->orWhere('bast_pumk.status', 'like', '%' . $search . '%');
             });
         }
 
@@ -45,6 +45,7 @@ class IndexController extends Controller
 
         $data = $query->orderBy('id', "DESC")->paginate($request->get('per_page', 10));
 
+        // dd($data);
         return [
             'data' => $data
         ];
@@ -55,7 +56,7 @@ class IndexController extends Controller
         // dd($request->input('form'), $request->file('form'));
         $formData   = $request->input('form');
         $fileData   = $request->file('form');
-        // $status     = $request->input("status");
+        $status     = $request->input("status");
         $fileNames = [];
 
         if (empty($formData) && empty($fileData)) return;
@@ -76,7 +77,7 @@ class IndexController extends Controller
             'pihak_kedua'               => $formData['pihak_kedua'],
             "jumlah_anggaran_pumk"      => (int)$formData["jumlah_anggaran_pumk"],
             "upload_file"               => json_encode($fileNames),
-            // "status"                    => $status,
+            "status"                    => $status,
             "created_by"                => 1,
             "updated_by"                => 1,
             "created_at"                => date("Y-m-d H:i:s"),
@@ -93,11 +94,13 @@ class IndexController extends Controller
             $saveLog = $this->saveLog('bast_pumk', $create->id, "create new record", 1);
 
             DB::commit();
+            return redirect()->route('pumk.memo-bast.index')->with('success', 'Data saved successfully!');
         } catch (\Throwable $th) {
             DB::rollBack();
 
-            dd($th);
-            // throw $th;
+            Log::error('Error create BAST: ' . $th->getMessage());
+
+            return redirect()->route("pumk.bast.index")->with('error', 'Something went wrong!');
         }
 
         return redirect()->route("pumk.bast.index");
@@ -262,12 +265,14 @@ class IndexController extends Controller
             $saveLog = $this->saveLog('bast_pumk', $id, "update record", 1);
 
             DB::commit();
+            return redirect()->route('pumk.bast.index')->with('success', 'Data updated successfully!');
         } catch (\Throwable $th) {
 
             DB::rollBack();
 
-            dd($th);
-            //throw $th;
+            Log::error('Error update BAST: ' . $th->getMessage());
+
+            return redirect()->route("pumk.bast.index")->with('error', 'Something went wrong!');
         }
 
         return redirect()->route("pumk.bast.index");

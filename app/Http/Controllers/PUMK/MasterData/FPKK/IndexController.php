@@ -5,6 +5,7 @@ use App\Domain\PUMK\MasterData\Models\Assessment;
 use App\Domain\PUMK\MasterData\Traits\LogHistoryTraits;
 use App\Domain\PUMK\MasterData\Traits\NumbersFormat;
 use App\Domain\PUMK\MasterData\Models\FpkkModels;
+use App\Domain\PUMK\MasterData\Models\SpmPumModels;
 use App\Domain\PUMK\MasterData\Models\HistoryLogModels;
 use App\Domain\PUMK\MasterData\Models\PKSModels;
 use App\Domain\PUMK\MasterData\Models\VerifikasiModels;
@@ -103,13 +104,13 @@ class IndexController extends Controller
             $saveLog = $this->saveLog('fpkk_pumk', $create->id, "create new record", 1);
 
             DB::commit();
+            return redirect()->route('pumk.fpkk.index')->with('success', 'Data saved successfully!');
         } catch (\Throwable $th) {
             DB::rollBack();
 
             Log::error('Error create FPKK: ' . $th->getMessage());
 
-            // dd($th);
-            // throw $th;
+            return redirect()->route("pumk.fpkk.index")->with('error', 'Something went wrong!');
         }
 
         return redirect()->route("pumk.fpkk.index");
@@ -259,12 +260,14 @@ class IndexController extends Controller
             $saveLog = $this->saveLog('fpkk_pumk', $id, "update record", 1);
 
             DB::commit();
+            return redirect()->route('pumk.fpkk.index')->with('success', 'Data saved successfully!');
         } catch (\Throwable $th) {
 
             DB::rollBack();
 
-            dd($th);
-            //throw $th;
+            Log::error('Error create FPKK: ' . $th->getMessage());
+
+            return redirect()->route("pumk.fpkk.index")->with('error', 'Something went wrong!');
         }
 
         return redirect()->route("pumk.fpkk.index");
@@ -278,6 +281,11 @@ class IndexController extends Controller
 
         DB::beginTransaction();
 
+        $checkSPMPUM = SpmPumModels::where("assessment_pumk_id", $checkExist->assessment_pumk_id)->first();
+
+        if(!empty($checkSPMPUM)) return response()->json(["messages" => "Must delete from SPM/PUM : " . $checkSPMPUM->assesment_pumk_id . " first!"], 400);
+
+
         try {
             FPKKModels::where("id", $id)->delete();
             DB::commit();
@@ -285,8 +293,8 @@ class IndexController extends Controller
             return true;
         } catch (\Throwable $th) {
             DB::rollBack();
+            Log::error('Error delete FPKK: ' . $th->getMessage());
             return false;
-            //throw $th;
         }
     }
 

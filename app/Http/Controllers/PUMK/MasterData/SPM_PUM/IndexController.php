@@ -119,11 +119,13 @@ class IndexController extends Controller
             $saveLog = $this->saveLog('spm_pum_pumk', $create->id, "create new record", 1);
 
             DB::commit();
+            return redirect()->route('pumk.spm-pum.index')->with('success', 'Data saved successfully!');
         } catch (\Throwable $th) {
             DB::rollBack();
 
-            dd($th);
-            // throw $th;
+            Log::error('Error create SPM/PUM: ' . $th->getMessage());
+
+            return redirect()->route("pumk.spm-pum.index")->with('error', 'Something went wrong!');
         }
 
         return redirect()->route("pumk.spm-pum.index");
@@ -303,12 +305,13 @@ class IndexController extends Controller
             $saveLog = $this->saveLog('spm_pum_pumk', $id, "update record", 1);
 
             DB::commit();
+            return redirect()->route('pumk.spm-pum.index')->with('success', 'Data saved successfully!');
         } catch (\Throwable $th) {
 
             DB::rollBack();
+            Log::error('Error update SPM/PUM: ' . $th->getMessage());
 
-            // dd($th);
-            //throw $th;
+            return redirect()->route("pumk.spm-pum.index")->with('error', 'Something went wrong!');
         }
 
         return redirect()->route("pumk.spm-pum.index");
@@ -322,6 +325,10 @@ class IndexController extends Controller
 
         DB::beginTransaction();
 
+        $checkBAST = SpmPumModels::where("assessment_pumk_id", $checkExist->assessment_pumk_id)->first();
+
+        if(!empty($checkBAST)) return response()->json(["messages" => "Must delete from BAST : " . $checkBAST->nama_file_bast . " first!"], 400);
+
         try {
             SPMPUMModels::where("id", $id)->delete();
             DB::commit();
@@ -329,8 +336,8 @@ class IndexController extends Controller
             return true;
         } catch (\Throwable $th) {
             DB::rollBack();
+            Log::error('Error delete SPM/PUM: ' . $th->getMessage());
             return false;
-            //throw $th;
         }
     }
 
