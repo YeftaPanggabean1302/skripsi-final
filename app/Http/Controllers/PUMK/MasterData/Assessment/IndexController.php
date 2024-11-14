@@ -34,7 +34,7 @@ class IndexController extends Controller
         // Filter by search term if provided
         if ($request->has('search') || !empty($request->input("search"))) {
             $query->where('nama_file_assessment', 'like', '%' . $request->input('search') . '%')
-                ->orWhere('tahun_penyaluran', 'like', '%' . $request->input('search') . '%')
+                // ->orWhere('tahun_penyaluran', 'like', '%' . $request->input('search') . '%');
                 ->orWhere('nama_lembaga', 'like', '%' . $request->input('search') . '%')
                 ->orWhere('alamat_lembaga', 'like', '%' . $request->input('search') . '%')
                 ->orWhere("status", 'like', '%' . $request->input('search') . '%')
@@ -165,8 +165,6 @@ class IndexController extends Controller
         $id         = $request->input("id");
         $curUser    = Auth::user();
         $fileNames = [];
-
-        dd($formData);
 
         if (empty($formData) && empty($fileData)) return;
 
