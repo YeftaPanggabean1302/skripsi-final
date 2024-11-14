@@ -213,14 +213,14 @@ class IndexController extends Controller
 
     public function delete($id)
     {
-        $checkExist = Assessment::where("id", $id)->first();
+        $checkExist = Assessment::find($id);
 
         if (empty($checkExist)) return;
 
         DB::beginTransaction();
 
         try {
-            Assessment::where("id", $id)->delete();
+            $checkExist->delete();
             DB::commit();
 
             return true;

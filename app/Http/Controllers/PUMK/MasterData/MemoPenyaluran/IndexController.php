@@ -6,6 +6,7 @@ use App\Domain\PUMK\MasterData\Models\Assessment;
 use App\Domain\PUMK\MasterData\Models\MemoProposal;
 use App\Domain\PUMK\MasterData\Traits\LogHistoryTraits;
 use App\Domain\PUMK\MasterData\Models\HistoryLogModels;
+use App\Domain\PUMK\MasterData\Models\PKSModels;
 use App\Http\Controllers\Controller;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -212,14 +213,19 @@ class IndexController extends Controller
 
     public function delete($id)
     {
-        $checkExist = MemoProposal::where("id", $id)->first();
+        $checkExist = MemoProposal::find($id);
 
         if (empty($checkExist)) return;
+
+        // Check if any PKS data if exist alert to delete it from PKS first
+        $checkPKS = PKSModels::where("assessment_pumk_id", $checkExist->assessment_pumk_id)->first();
+
+        if(!empty($checkPKS)) return response()->json(["messages" => "Must to delete from PKS : " . $checkPKS->nama_file_pks . " first!"], 400);
 
         DB::beginTransaction();
 
         try {
-            MemoProposal::where("id", $id)->delete();
+            $checkExist->delete();
             DB::commit();
 
             return true;
