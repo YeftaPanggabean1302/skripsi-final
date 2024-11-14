@@ -292,7 +292,7 @@ const Table = ({ data = [], onDataChange }: TableProps) => {
                                             {index === 0 && !row.active ? (
                                                 <button
                                                     type="button"
-                                                    className="btn btn-warning"
+                                                    className="btn btn-danger"
                                                     onClick={
                                                         handleClearFirstRow
                                                     }

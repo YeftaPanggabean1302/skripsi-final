@@ -16,6 +16,7 @@ export const RoutePUMK = {
     DetailLembagaPenyalur : "/pumk/lembaga-penyalur/detail",
     EditLembagaPenyalur : "/pumk/lembaga-penyalur/edit",
     DetailLembagaPenyalurMasterData : "/pumk/lembaga-penyalur/masterdata/detail",
+    ListLembagaPenyalurMasterData : "/pumk/lembaga-penyalur/masterdata",
 
     Pks : "/pumk/pks",
     CreatePks : "/pumk/pks/create",

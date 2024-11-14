@@ -14,6 +14,7 @@ interface SelectFormProps {
     required?: boolean; // New prop to indicate if the field is required
     showErrorByDefault?: boolean;
     errorMessage?: string; // Prop for error message
+    placeholderOptions?: string;
 }
 
 const SelectForm: React.FC<SelectFormProps> = ({
@@ -24,6 +25,7 @@ const SelectForm: React.FC<SelectFormProps> = ({
     value,
     required = false, // Default to false
     errorMessage,
+    placeholderOptions = "Select Options",
 }) => {
     const [error, setError] = useState<string | null>(null);
 
@@ -57,7 +59,7 @@ const SelectForm: React.FC<SelectFormProps> = ({
                 onChange={handleChange} // Handle change event
             >
                 <option value="" disabled>
-                    Select an option
+                    {placeholderOptions}
                 </option>{" "}
                 {/* Placeholder option */}
                 {items.map((item) => (

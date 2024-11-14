@@ -6,7 +6,7 @@ import { TableLembagaPenyalur } from "@/Modules/PUMK";
 
 const Index = () => {
     return (
-        <MainPUMK title="Lembaga Penyalur" secondTitle="Dashboard">
+        <MainPUMK title="Master Lembaga Penyalur" secondTitle="Dashboard">
             <TablePUMK
                 linkAdd={`${RoutePUMK.CreateLembagaPenyalur}`}
                 linkDetail={`${RoutePUMK.DetailLembagaPenyalurMasterData}`}
