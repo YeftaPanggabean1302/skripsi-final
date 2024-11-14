@@ -98,6 +98,7 @@ const Edit = ({ details }: EditForm) => {
                         .jumlah_anggaran_pumk,
                 address: details.lembaga_penyaluran.alamat_lembaga_penyalur,
             },
+            upload_file: details.upload_file,
         }));
     }, [details]);
 
@@ -292,7 +293,7 @@ const Edit = ({ details }: EditForm) => {
                     <div className="col-4">
                         <InputForm
                             type="text"
-                            label="Nama Lembaga Penyalur"
+                            label="Sektor bantuan"
                             placeholder="Sektor Bantuan"
                             name="sektor_bantuan"
                             value={formState.sektor_bantuan}
@@ -340,15 +341,17 @@ const Edit = ({ details }: EditForm) => {
                     <div className="col-8">
                         <div className="form-group">
                             <CancelButton />
-                            <DraftButton
-                                data={{
-                                    form: formState,
-                                    status: "draft",
-                                    id: details.id,
-                                }}
-                                url={EndPointRoutePumk.AssessmentEdit}
-                                addClass="ml-2"
-                            />
+                            {details.status === "draft" && (
+                                <DraftButton
+                                    data={{
+                                        form: formState,
+                                        status: "draft",
+                                        id: details.id,
+                                    }}
+                                    url={EndPointRoutePumk.AssessmentEdit}
+                                    addClass="ml-2"
+                                />
+                            )}
                             <SubmitButton
                                 data={{
                                     form: formState,

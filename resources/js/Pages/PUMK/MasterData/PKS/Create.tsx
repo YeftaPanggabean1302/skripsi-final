@@ -213,7 +213,7 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
                             label="Upload File Legal Review"
                             placeholder={"Please upload image file"}
                             onChange={handleFileChangeLegalReview}
-                            acceptTypes={"image"}
+                            acceptTypes={"pdf"}
                             required={true}
                             errorMessage={errors.upload_file_legal_review}
                         />
