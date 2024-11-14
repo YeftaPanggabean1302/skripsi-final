@@ -6,6 +6,7 @@ use App\Domain\PUMK\MasterData\Models\Assessment;
 use App\Domain\PUMK\MasterData\Models\HistoryLogModels;
 use App\Domain\PUMK\MasterData\Models\MemoProposal;
 use App\Domain\PUMK\MasterData\Models\PKSModels;
+use App\Domain\PUMK\MasterData\Models\VerifikasiModels;
 use App\Domain\PUMK\MasterData\Traits\LogHistoryTraits;
 use App\Http\Controllers\Controller;
 use Carbon\Carbon;
@@ -160,6 +161,10 @@ class IndexController extends Controller
         if (empty($checkExist)) return;
 
         DB::beginTransaction();
+
+        $checkVerifikasi = VerifikasiModels::where("assessment_pumk_id", $checkExist->assessment_pumk_id)->first();
+
+        if(!empty($checkVerifikasi)) return response()->json(["messages" => "Must delete from Verifikasi : " . $checkVerifikasi->nama_file_verifikasi . " first!"], 400);
 
         try {
             $checkExist->delete();

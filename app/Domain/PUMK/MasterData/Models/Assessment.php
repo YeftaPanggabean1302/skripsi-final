@@ -20,4 +20,41 @@ class Assessment extends Model
         return $this->hasOne(LembagaPenyalurDetailsModels::class, 'id', 'lembaga_penyaluran_details_pumk_id');
     }
 
+    public function memo_penyaluran() {
+        return $this->hasOne(MemoProposal::class, 'assessment_pumk_id', 'id');
+    }
+
+    public function pks() {
+        return $this->hasOne(PKSModels::class, 'assessment_pumk_id', 'id');
+    }
+
+    public function verifikasi() {
+        return $this->hasOne(VerifikasiModels::class, 'assessment_pumk_id', 'id');
+    }
+
+    public function fpkk() {
+        return $this->hasOne(FpkkModels::class, 'assessment_pumk_id', 'id');
+    }
+
+    public function spm_pum() {
+        return $this->hasOne(SpmPumModels::class, 'assessment_pumk_id', 'id');
+    }
+
+    public function bast() {
+        return $this->hasOne(BastModels::class, 'assessment_pumk_id', 'id');
+    }
+
+    protected static function boot()
+    {
+        parent::boot();
+        static::deleting(function ($post) {
+            $post->memo_penyaluran()->delete();
+            $post->pks()->delete();
+            $post->verifikasi()->delete();
+            $post->fpkk()->delete();
+            $post->spm_pum()->delete();
+            $post->bast()->delete();
+        });
+    }
+
 }
