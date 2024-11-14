@@ -10,20 +10,19 @@ import { EndPointRoutePumk } from "@/Enums/RoutePUMK";
 import { YearList } from "@/Enums/YearList";
 import MainPUMK from "@/Layouts/MainPUMK";
 import Axios from "axios";
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Select from "react-dropdown-select";
 
 interface FormState {
     nama_file_assessment: string;
     tanggal_assessment: string;
     tahun_penyaluran: string;
-    nama_lembaga: any;
+    nama_lembaga: string;
     alamat_lembaga_penyalur: string;
     sektor_bantuan: string;
     jumlah_anggaran_pumk: string | number;
     jumlah_mitra_binaan: string;
     upload_file: File[] | null;
-    nama_lembaga_fix: string;
     lembaga_penyaluran_details_id: string;
 }
 
@@ -38,16 +37,16 @@ const Create = () => {
         nama_file_assessment: "",
         tanggal_assessment: "",
         tahun_penyaluran: "",
-        nama_lembaga: [],
+        nama_lembaga: "",
         alamat_lembaga_penyalur: "",
         sektor_bantuan: "PUMK",
         jumlah_anggaran_pumk: "",
         jumlah_mitra_binaan: "",
         upload_file: null,
-        nama_lembaga_fix: "",
         lembaga_penyaluran_details_id: "",
     });
 
+    const [selectedNamaLembaga, setSelectedNamaLembaga] = useState([]);
     const [lembagaOptions, setLembagaOptions] = useState<any[]>([]);
     const [loading, setLoading] = useState<boolean>(false);
     const [errors, setErrors] = useState<{ [key: string]: string | null }>({
@@ -59,8 +58,13 @@ const Create = () => {
         jumlah_anggaran_pumk: null,
         jumlah_mitra_binaan: null,
         upload_file: null,
-        nama_lembaga_fix: null,
     });
+
+    useEffect(() => {
+        if (formState.tahun_penyaluran) {
+            fetchLembagaOptions(formState.tahun_penyaluran);
+        }
+    }, [formState.tahun_penyaluran]);
 
     const setFieldError = (field: string, message: string) => {
         setErrors((prevErrors) => ({
@@ -70,43 +74,42 @@ const Create = () => {
     };
 
     const handleChange = (key: keyof FormState) => (value: any) => {
-        if (key == "tahun_penyaluran") {
-            handleTahunPenyaluranChange(value);
-        }
-
-        if (key == "nama_lembaga") {
+        if (key === "tahun_penyaluran") {
             setFormState((prevState) => ({
                 ...prevState,
-                nama_lembaga_fix: value.label,
-                lembaga_penyaluran_details_id: value.value,
-                jumlah_anggaran_pumk: value.anggaran,
-                alamat_lembaga_penyalur: value.address,
+                alamat_lembaga_penyalur: "",
+                jumlah_anggaran_pumk: "",
+                nama_lembaga: "",
+                lembaga_penyaluran_details_id: "",
+                tahun_penyaluran: value,
+            }));
+        } else if (key === "nama_lembaga" && value.length > 0) {
+            const selected = value[0];
+            setSelectedNamaLembaga(value);
+            setFormState((prevState) => ({
+                ...prevState,
+                alamat_lembaga_penyalur: selected.address,
+                jumlah_anggaran_pumk: selected.anggaran,
+                nama_lembaga: selected.label,
+                lembaga_penyaluran_details_id: selected.value,
             }));
 
-            setErrors((prevErrors) => ({
-                ...prevErrors,
-                jumlah_anggaran_pumk: null,
-                alamat_lembaga_penyalur: null,
-                nama_lembaga_fix: null,
+            setFieldError("nama_lembaga", null);
+            setFieldError("jumlah_anggaran_pumk", null);
+            setFieldError("alamat_lembaga_penyalur", null);
+        } else {
+            setFormState((prevState) => ({
+                ...prevState,
+                [key]: value,
             }));
         }
-
-        setFormState((prevState) => ({
-            ...prevState,
-            [key]: Array.isArray(value) ? value : value.toString(),
-        }));
     };
 
     const handleFileChange = (selectedFiles: File[] | null) => {
         setFormState((prevState) => ({
             ...prevState,
-            upload_file: selectedFiles, // Update the upload_files in the state
+            upload_file: selectedFiles,
         }));
-    };
-
-    const handleTahunPenyaluranChange = (value: string | number) => {
-        handleChange("tahun_penyaluran");
-        fetchLembagaOptions(value);
     };
 
     const fetchLembagaOptions = async (tahun: string | number) => {
@@ -118,6 +121,7 @@ const Create = () => {
                 `${EndPointRoutePumk.LembagaPenyalurDetails}?tahun=${tahun}`,
             );
             setLembagaOptions(response.data || []);
+            setSelectedNamaLembaga([]);
         } catch (error) {
             setLembagaOptions([]);
         } finally {
@@ -177,24 +181,29 @@ const Create = () => {
                                 <span style={{ color: "red" }}> *</span>
                             </label>
                             <Select
+                                multi={false}
                                 placeholder="Pilih nama lembaga penyalur"
-                                values={
-                                    formState.nama_lembaga
-                                        ? [formState.nama_lembaga]
-                                        : []
-                                } // Wrap in array since `react-dropdown-select` expects this
+                                values={selectedNamaLembaga}
                                 onChange={(selected) =>
-                                    handleChange("nama_lembaga")(selected[0])
-                                } // Store the entire object
-                                options={lembagaOptions.map((option) => ({
-                                    value: option.value, // Unique ID
-                                    label: option.label, // Label for display
-                                    address: option.address, // Add extra data
-                                    anggaran: option.anggaran, // Add extra data
-                                }))}
+                                    handleChange("nama_lembaga")(selected)
+                                }
+                                options={lembagaOptions}
                                 required={true}
                                 loading={loading}
+                                clearOnBlur={true}
                             />
+                            {errors.nama_lembaga && (
+                                <div
+                                    style={{
+                                        width: "100%",
+                                        color: "#dc3545",
+                                        marginTop: ".25rem",
+                                        fontSize: "80%",
+                                    }}
+                                >
+                                    "Nama Lembaga" is required.
+                                </div>
+                            )}
                         </div>
                     </div>
                 </div>
@@ -285,7 +294,6 @@ const Create = () => {
                                     "jumlah_anggaran_pumk",
                                     "jumlah_mitra_binaan",
                                     "upload_file",
-                                    "nama_lembaga_fix",
                                 ]}
                             />
                         </div>

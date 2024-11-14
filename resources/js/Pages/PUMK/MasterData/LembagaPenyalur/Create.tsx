@@ -207,20 +207,6 @@ const Create = () => {
                     <div className="col-3 text-right">
                         <div className="form-group">
                             <CancelButton />
-                            {/* <DraftButton
-                                data={{
-                                    form: formState,
-                                    detail: tableDetail,
-                                    status: "draft",
-                                }}
-                                url={EndPointRoutePumk.LembagaPenyalurCreate}
-                                addClass="ml-2"
-                                requiredFields={[
-                                    "nama_lembaga_penyalur",
-                                    "alamat_lembaga_penyalur",
-                                    "nama_pic",
-                                ]}
-                            /> */}
                             <SubmitButton
                                 data={{
                                     form: formState,

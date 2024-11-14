@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\File;
 use App\Http\Controllers\Controller;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
@@ -57,7 +58,8 @@ class IndexController extends Controller
         $formData   = $request->input('form');
         $fileData   = $request->file('form');
         $status     = $request->input("status");
-        $fileNames = [];
+        $fileNames  = [];
+        $curUser    = Auth::user();
 
         if (empty($formData) && empty($fileData)) return;
 
@@ -79,11 +81,11 @@ class IndexController extends Controller
             "jumlah_anggaran"           => $this->parseToDecimal($formData["jumlah_anggaran_pumk"]),
             "jumlah_mitra_binaan"       => $formData["jumlah_mitra_binaan"],
             "upload_file"               => json_encode($fileNames),
-            "created_by"                => 1,
-            "updated_by"                => 1,
+            "created_by"                => $curUser->id,
+            "updated_by"                => $curUser->id,
             "created_at"                => date("Y-m-d H:i:s"),
             "status"                    => $status,
-            "nama_lembaga"              => $formData["nama_lembaga_fix"],
+            "nama_lembaga"              => $formData["nama_lembaga"],
             "alamat_lembaga"            => $formData["alamat_lembaga_penyalur"]
         ];
 
@@ -161,7 +163,10 @@ class IndexController extends Controller
         $fileData   = $request->file('form');
         $status     = $request->input("status");
         $id         = $request->input("id");
+        $curUser    = Auth::user();
         $fileNames = [];
+
+        dd($formData);
 
         if (empty($formData) && empty($fileData)) return;
 
@@ -183,7 +188,7 @@ class IndexController extends Controller
             "jumlah_anggaran"           => $this->parseToDecimal($formData["jumlah_anggaran_pumk"]),
             "jumlah_mitra_binaan"       => $formData["jumlah_mitra_binaan"],
             "upload_file"               => json_encode($fileNames),
-            "updated_by"                => 1,
+            "updated_by"                => $curUser->id,
             "updated_at"                => date("Y-m-d H:i:s"),
             "status"                    => $status,
             "nama_lembaga"              => $formData["nama_lembaga"],
@@ -196,7 +201,7 @@ class IndexController extends Controller
             // update data
             $update = Assessment::where('id', $id)->update($save_data);
 
-            $saveLog = $this->saveLog('assessment_pumk', $id, "update record status : " . $status, 1);
+            $saveLog = $this->saveLog('assessment_pumk', $id, "update record status : " . $status, $curUser->id);
 
             DB::commit();
 
@@ -221,6 +226,7 @@ class IndexController extends Controller
 
         try {
             $checkExist->delete();
+            $this->deleteLog("assessment_pumk", $id);
             DB::commit();
 
             return true;
@@ -250,6 +256,7 @@ class IndexController extends Controller
 
         // Find data
         $search = Assessment::find($id);
+        $curUser = Auth::user();
         $fileNotExist = [];
 
         if (empty($search)) return redirect()->route("pumk.assessment.index")->with('error', 'Data not found!');
@@ -292,6 +299,8 @@ class IndexController extends Controller
 
         // Close the zip file
         $zip->close();
+
+        $saveLog = $this->saveLog('assessment_pumk', $id, "download dokumen assessment", $curUser->id);
 
         // Return the zip file as a download response
         return response()->download($zipFilePath)->deleteFileAfterSend(true);
