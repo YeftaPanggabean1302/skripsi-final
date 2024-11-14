@@ -29,6 +29,7 @@ interface FormEditDetails {
     nama_fpkk: string;
     tanggal_fpkk: string;
     nama_pihak_kedua: string;
+    estimasi_biaya:string
 }
 
 interface EditForm {
@@ -230,6 +231,7 @@ const Edit = ({ details }: EditForm) => {
                             onChange={handleChange("nama_file_assessment")}
                             value={formState.nama_file_assessment}
                             required={true}
+                            // disabled
                             errorMessage={errors.nama_file_assessment}
                         />
                     </div>
@@ -350,18 +352,20 @@ const Edit = ({ details }: EditForm) => {
                     <div className="col-8">
                         <div className="form-group">
                             <CancelButton url={RoutePUMK.FPKK}/>
-                            <DraftButton
-                                data={{
-                                    form: formState,
-                                    status: "draft",
-                                    id: details.id,
-                                }}
-                                url={EndPointRoutePumk.FPKKEdit}
-                                addClass="ml-2"
-                                requiredFields={[
-                                    "file_assessment",
-                                    ]}
-                            />
+                            {details.status !== "selesai" ?
+                                <DraftButton
+                                    data={{
+                                        form: formState,
+                                        status: "draft",
+                                        id: details.id,
+                                    }}
+                                    url={EndPointRoutePumk.FPKKEdit}
+                                    addClass="ml-2"
+                                    requiredFields={[
+                                        "nama_file_assessment",
+                                        ]}
+                                />:""
+                            }
                             <SubmitButton
                                 data={{
                                     form: formState,
@@ -372,7 +376,7 @@ const Edit = ({ details }: EditForm) => {
                                 addClass="ml-2"
                                 setFieldError={setFieldError}
                                 requiredFields={[
-                                    "file_assessment",
+                                    "nama_file_assessment",
                                     "nama_file_fpkk",
                                     "tahun_penyaluran",
                                     "waktu_pelaksanaan",

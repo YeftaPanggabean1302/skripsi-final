@@ -110,9 +110,8 @@ const Detail = ({ details }: DetailProps) => {
                                         <strong>Jumlah Anggaran PUMK</strong>
                                     </label>
                                 </div>
-
                                 <div className="col-6">
-                                    <label>Rp. {details.jumlah_anggaran}</label>
+                                    <label>Rp. {new Intl.NumberFormat('id-ID').format(details.jumlah_anggaran)}</label>
                                 </div>
                             </div>
                             <div className="form-group row">

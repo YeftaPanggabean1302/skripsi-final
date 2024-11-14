@@ -121,7 +121,6 @@ const Detail = ({ details }: DetailProps) => {
                                         <strong>Tanggal Verifikasi</strong>
                                     </label>
                                 </div>
-
                                 <div className="col-6">
                                     <label>{details.tanggal_verifikasi}</label>
                                 </div>
@@ -133,7 +132,6 @@ const Detail = ({ details }: DetailProps) => {
                                         <strong>File Verifikasi</strong>
                                     </label>
                                 </div>
-
                                 <div className="col-6">
                                     <label>{details.upload_file}</label>
                                 </div>

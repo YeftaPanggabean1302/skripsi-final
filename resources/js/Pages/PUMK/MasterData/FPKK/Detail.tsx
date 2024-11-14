@@ -137,7 +137,7 @@ const Detail = ({ details }: DetailProps) => {
                                 </div>
 
                                 <div className="col-6">
-                                    <label>Rp. {details.estimasi_biaya}</label>
+                                    <label>Rp. {new Intl.NumberFormat('id-ID').format(details.estimasi_biaya)}</label>
                                 </div>
                             </div>
 
