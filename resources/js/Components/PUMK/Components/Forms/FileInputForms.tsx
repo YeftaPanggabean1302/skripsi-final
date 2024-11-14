@@ -41,9 +41,9 @@ const FileInputForms = ({
             ? ".jpg,.jpeg,.png"
             : acceptTypes === "both"
             ? ".pdf,.jpg,.jpeg,.png"
-            : ''
-            // ? "image/*"
-            // : ".pdf,image/*";
+            : "";
+    // ? "image/*"
+    // : ".pdf,image/*";
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         if (onChange && e.target.files) {
@@ -68,7 +68,8 @@ const FileInputForms = ({
                     error = `Only pdf files accepted!`;
                     break;
                 }
-                if (acceptTypes === "both" &&
+                if (
+                    acceptTypes === "both" &&
                     file.type !== "application/pdf" &&
                     !["image/jpeg", "image/png"].includes(file.type)
                 ) {
@@ -87,6 +88,8 @@ const FileInputForms = ({
                     break;
                 }
             }
+
+            console.log(files);
 
             // Set error message or clear error
             setFileError(error);

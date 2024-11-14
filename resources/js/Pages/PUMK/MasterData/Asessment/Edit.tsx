@@ -32,20 +32,6 @@ interface EditForm {
     };
 }
 
-interface FormState {
-    nama_file_assessment: string;
-    tanggal_assessment: string;
-    tahun_penyaluran: string;
-    nama_lembaga: any;
-    alamat_lembaga_penyalur: string;
-    sektor_bantuan: string;
-    jumlah_anggaran_pumk: string | number;
-    jumlah_mitra_binaan: string;
-    upload_file: File[] | null;
-    nama_lembaga_fix: string;
-    lembaga_penyaluran_details_id: string;
-}
-
 const jumlahMitraBinaan = [
     { value: "< 100", label: "< 100" },
     { value: "100 > 200", label: "100 > 200" },
@@ -53,20 +39,21 @@ const jumlahMitraBinaan = [
 ];
 
 const Edit = ({ details }: EditForm) => {
-    const [formState, setFormState] = useState<FormState>({
-        nama_file_assessment: "",
-        tanggal_assessment: "",
-        tahun_penyaluran: "",
-        nama_lembaga: [],
-        alamat_lembaga_penyalur: "",
-        sektor_bantuan: "PUMK",
-        jumlah_anggaran_pumk: "",
-        jumlah_mitra_binaan: "",
-        upload_file: null,
-        nama_lembaga_fix: "",
-        lembaga_penyaluran_details_id: "",
+    const [formState, setFormState] = useState({
+        nama_file_assessment: details.nama_file_assessment || "",
+        tanggal_assessment: details.tanggal_assessment || "",
+        tahun_penyaluran: details.tahun_penyaluran || "",
+        nama_lembaga: details.nama_lembaga || "",
+        alamat_lembaga_penyalur: details.alamat_lembaga || "",
+        sektor_bantuan: details.sektor_bantuan || "PUMK",
+        jumlah_anggaran_pumk: details.jumlah_anggaran || "",
+        jumlah_mitra_binaan: details.jumlah_mitra_binaan || "",
+        upload_file: details.upload_file || null,
+        lembaga_penyaluran_details_id:
+            details.lembaga_penyaluran_details_pumk_id || "",
     });
 
+    const [selectedNamaLembaga, setSelectedNamaLembaga] = useState([]);
     const [lembagaOptions, setLembagaOptions] = useState<any[]>([]);
     const [loading, setLoading] = useState<boolean>(false);
     const [errors, setErrors] = useState<{ [key: string]: string | null }>({
@@ -80,64 +67,40 @@ const Edit = ({ details }: EditForm) => {
         upload_file: null,
     });
 
-    // Populate form with details when component mounts
+    // Populate lembaga options when year changes or details prop updates
     useEffect(() => {
-        fetchLembagaOptions(details.tahun_penyaluran);
+        fetchLembagaOptions(formState.tahun_penyaluran);
+    }, [formState.tahun_penyaluran]);
 
-        setFormState((prevState) => ({
-            ...prevState,
-            nama_file_assessment: details.nama_file_assessment || "",
-            tanggal_assessment: details.tanggal_assessment || "",
-            tahun_penyaluran: details.tahun_penyaluran || "",
-            jumlah_mitra_binaan: details.jumlah_mitra_binaan || "",
-            nama_lembaga: {
-                value: details.lembaga_penyaluran_details_pumk_id,
-                label: details.lembaga_penyaluran.nama_lembaga_penyalur,
-                anggaran:
-                    details.lembaga_penyaluran_details_pumk
-                        .jumlah_anggaran_pumk,
-                address: details.lembaga_penyaluran.alamat_lembaga_penyalur,
-            },
-            upload_file: details.upload_file,
-        }));
-    }, [details]);
-
-    const handleChange =
-        (key: keyof FormState) => (value: string | number | any) => {
-            if (key == "nama_lembaga") {
-                setFormState((prevState) => ({
-                    ...prevState,
-                    nama_lembaga_fix: value.label,
-                    lembaga_penyaluran_details_id: value.value,
-                    jumlah_anggaran_pumk: value.anggaran,
-                    alamat_lembaga_penyalur: value.address,
-                }));
-
-                setErrors((prevErrors) => ({
-                    ...prevErrors,
-                    jumlah_anggaran_pumk: null,
-                    alamat_lembaga_penyalur: null,
-                    nama_lembaga_fix: null,
-                }));
-            } else if (key == "tahun_penyaluran") {
-                fetchLembagaOptions(value);
-
-                setFormState((prevState) => ({
-                    ...prevState,
-                    [key]: Array.isArray(value) ? value : value.toString(),
-                }));
-            } else {
-                setFormState((prevState) => ({
-                    ...prevState,
-                    [key]: Array.isArray(value) ? value : value.toString(),
-                }));
-            }
-        };
+    const handleChange = (key: string) => (value: string | number | any) => {
+        if (key === "nama_lembaga" && value.length > 0) {
+            const selected = value[0];
+            setSelectedNamaLembaga(value);
+            setFormState((prevState) => ({
+                ...prevState,
+                nama_lembaga: selected.label,
+                alamat_lembaga_penyalur: selected.address || "",
+                jumlah_anggaran_pumk: selected.anggaran || "",
+                lembaga_penyaluran_details_id: selected.value || "",
+            }));
+            setErrors((prevState) => ({
+                ...prevState,
+                nama_lembaga: null,
+                alamat_lembaga_penyalur: null,
+                jumlah_anggaran_pumk: null,
+            }));
+        } else {
+            setFormState((prevState) => ({
+                ...prevState,
+                [key]: value,
+            }));
+        }
+    };
 
     const handleFileChange = (selectedFiles: File[] | null) => {
         setFormState((prevState) => ({
             ...prevState,
-            upload_file: selectedFiles, // Update the upload_files in the state
+            upload_file: selectedFiles,
         }));
     };
 
@@ -151,25 +114,32 @@ const Edit = ({ details }: EditForm) => {
     const fetchLembagaOptions = async (tahun: string | number) => {
         if (!tahun) return;
 
-        // Set Options lembaga to null first
-        setLembagaOptions([]);
-
         setLoading(true);
+        setSelectedNamaLembaga([]);
+
         try {
             const response = await Axios.get(
                 `${EndPointRoutePumk.LembagaPenyalurDetails}?tahun=${tahun}&mode=edit`,
             );
-
             setLembagaOptions(response.data || []);
 
-            // Check if options are returned; if not, clear selected fields
-            if (response.data && response.data.length === 0) {
+            // If tahun_penyaluran is the same as before, auto-select the lembaga
+            if (details.tahun_penyaluran === tahun) {
+                setSelectedNamaLembaga([
+                    {
+                        value: details.lembaga_penyaluran_details_pumk_id,
+                        label: details.nama_lembaga,
+                        address: details.alamat_lembaga,
+                        anggaran: details.jumlah_anggaran,
+                    },
+                ]);
+            } else {
                 setFormState((prevState) => ({
                     ...prevState,
-                    nama_lembaga: [], // Clear selection if no lembaga found
-                    nama_lembaga_fix: "", // Clear related fields
-                    alamat_lembaga_penyalur: "", // Clear related fields
-                    jumlah_anggaran_pumk: "", // Clear related fields
+                    alamat_lembaga_penyalur: "",
+                    jumlah_anggaran_pumk: "",
+                    nama_lembaga: "",
+                    lembaga_penyaluran_details_id: "",
                 }));
             }
         } catch (error) {
@@ -182,6 +152,7 @@ const Edit = ({ details }: EditForm) => {
     return (
         <MainPUMK title="Edit Assessment" secondTitle="Edit Baru Assessment">
             <CardForm formTitle="Edit Assessment">
+                {/* File Assessment */}
                 <div className="row justify-content-center">
                     <div className="col-8">
                         <InputForm
@@ -196,12 +167,13 @@ const Edit = ({ details }: EditForm) => {
                         />
                     </div>
                 </div>
+
+                {/* Assessment Date and Year */}
                 <div className="row justify-content-center">
                     <div className="col-4">
                         <InputForm
                             type="date"
                             label="Tanggal Assessment"
-                            placeholder="Masukan tanggal assessment"
                             name="tanggal_assessment"
                             onChange={handleChange("tanggal_assessment")}
                             value={formState.tanggal_assessment}
@@ -222,31 +194,28 @@ const Edit = ({ details }: EditForm) => {
                         ) : (
                             <InputForm
                                 type="text"
+                                name={"tahun_penyaluran"}
                                 label="Tahun Penyaluran PUMK"
-                                placeholder="Masukan nama lembaga penyalur"
-                                name="tahun_penyaluran"
-                                onChange={handleChange("tahun_penyaluran")}
                                 value={formState.tahun_penyaluran}
-                                required={true}
-                                errorMessage={errors.tahun_penyaluran}
                                 readOnly={true}
+                                errorMessage={errors.tahun_penyaluran}
                             />
                         )}
                     </div>
                 </div>
+
+                {/* Lembaga Details */}
                 <div className="row justify-content-center">
                     <div className="col-8">
                         {details.status === "selesai" ? (
                             <InputForm
                                 type="text"
+                                name={"nama_lembaga"}
                                 label="Nama Lembaga Penyalur"
-                                placeholder="Masukan nama lembaga penyalur"
-                                name="nama_lembaga"
-                                onChange={handleChange("nama_lembaga_fix")}
-                                value={formState.nama_lembaga_fix}
-                                required={true}
-                                errorMessage={errors.nama_lembaga_fix}
+                                value={formState.nama_lembaga}
                                 readOnly={true}
+                                required={true}
+                                errorMessage={errors.nama_lembaga}
                             />
                         ) : (
                             <div className="form-group">
@@ -255,37 +224,45 @@ const Edit = ({ details }: EditForm) => {
                                     <span style={{ color: "red" }}> *</span>
                                 </label>
                                 <Select
+                                    multi={false}
                                     placeholder="Pilih nama lembaga penyalur"
-                                    values={
-                                        formState.nama_lembaga
-                                            ? [formState.nama_lembaga]
-                                            : []
-                                    } // Wrap in array since `react-dropdown-select` expects this
+                                    values={selectedNamaLembaga}
                                     onChange={(selected) =>
-                                        handleChange("nama_lembaga")(
-                                            selected[0],
-                                        )
-                                    } // Store the entire object
+                                        handleChange("nama_lembaga")(selected)
+                                    }
                                     options={lembagaOptions}
-                                    required={true}
                                     loading={loading}
+                                    required={true}
                                 />
+                                {errors.nama_lembaga && (
+                                    <div
+                                        style={{
+                                            width: "100%",
+                                            color: "#dc3545",
+                                            marginTop: ".25rem",
+                                            fontSize: "80%",
+                                        }}
+                                    >
+                                        "Nama Lembaga" is required.
+                                    </div>
+                                )}
                             </div>
                         )}
                     </div>
                 </div>
+
+                {/* Other Fields */}
                 <div className="row justify-content-center">
                     <div className="col-8">
                         <InputForm
                             type="text"
+                            name={"alamat_lembaga"}
                             label="Alamat lembaga penyalur"
-                            placeholder="Masukan alamat lembaga penyaluran"
-                            name="alamat_lembaga_penyalur"
-                            onChange={handleChange("alamat_lembaga_penyalur")}
+                            placeholder={"Masukan alamat lembaga penyaluran..."}
                             value={formState.alamat_lembaga_penyalur}
+                            readOnly={true}
                             required={true}
                             errorMessage={errors.alamat_lembaga_penyalur}
-                            readOnly={true}
                         />
                     </div>
                 </div>
@@ -293,9 +270,8 @@ const Edit = ({ details }: EditForm) => {
                     <div className="col-4">
                         <InputForm
                             type="text"
+                            name={"sektor_bantuan"}
                             label="Sektor bantuan"
-                            placeholder="Sektor Bantuan"
-                            name="sektor_bantuan"
                             value={formState.sektor_bantuan}
                             readOnly={true}
                             required={true}
@@ -304,17 +280,18 @@ const Edit = ({ details }: EditForm) => {
                     </div>
                     <div className="col-4">
                         <InputDecimalNumber
+                            name={"jumlah_anggaran"}
                             label="Jumlah Anggaran PUMK"
-                            placeholder="Masukan Jumlah Anggaran PUMK"
-                            name="jumlah_anggaran_pumk"
-                            onChange={handleChange("jumlah_anggaran_pumk")}
+                            placeholder={"Masukan Jumlah Anggaran PUMK"}
                             value={formState.jumlah_anggaran_pumk}
+                            readOnly={true}
                             required={true}
                             errorMessage={errors.jumlah_anggaran_pumk}
-                            readOnly={true}
                         />
                     </div>
                 </div>
+
+                {/* Mitra and File Input */}
                 <div className="row justify-content-center">
                     <div className="col-4">
                         <SelectForm
@@ -329,14 +306,15 @@ const Edit = ({ details }: EditForm) => {
                     <div className="col-4">
                         <FileInputForms
                             label="Upload File Assessment"
-                            placeholder={"Please upload a PDF file"}
                             onChange={handleFileChange}
-                            acceptTypes={"pdf"}
+                            acceptTypes="pdf"
                             required={true}
                             errorMessage={errors.upload_file}
                         />
                     </div>
                 </div>
+
+                {/* Action Buttons */}
                 <div className="row justify-content-center mt-4">
                     <div className="col-8">
                         <div className="form-group">

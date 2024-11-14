@@ -28,4 +28,18 @@ trait LogHistoryTraits
             throw $th;
         }
     }
+
+    public function deleteLog($modules, $ids_primary_module) {
+
+        DB::beginTransaction();
+
+        try {
+            LogHistory::where("ids_primary_module", $ids_primary_module)->where("modules", $modules)->delete();
+            DB::commit();
+        } catch (\Throwable $th) {
+            DB::rollBack();
+            throw $th;
+        }
+
+    }
 }
