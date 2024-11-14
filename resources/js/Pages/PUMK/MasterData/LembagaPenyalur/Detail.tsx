@@ -27,7 +27,7 @@ interface DetailProps {
 const Detail = ({ details }: DetailProps) => {
     return (
         <MainPUMK
-            title="Lembaga Penyalur"
+            title="Master Lembaga Penyalur"
             secondTitle="Detail Lembaga Penyalur"
         >
             <div className="col-10">
@@ -41,7 +41,7 @@ const Detail = ({ details }: DetailProps) => {
                     <DeleteButton
                         addClass="ml-2"
                         apiUrl={`${EndPointRoutePumk.LembagaPenyalurDelete}/${details.id}`}
-                        redirectUrl={`${RoutePUMK.LembagaPenyalur}`}
+                        redirectUrl={`${RoutePUMK.ListLembagaPenyalurMasterData}`}
                     />
                 </div>
                 <div className="col-12 mt-3">

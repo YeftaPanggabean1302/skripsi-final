@@ -25,6 +25,7 @@ interface FormEditDetails {
     nama_pks: string;
     tanggal_pks: string;
     nama_pihak_kedua: string;
+    status: string;
 }
 
 interface FormState {
@@ -239,7 +240,7 @@ const Edit = () => {
                             label="Upload File Legal Review"
                             placeholder={"Please upload image file"}
                             onChange={handleFileChangeLegalReview}
-                            acceptTypes={"image"}
+                            acceptTypes={"pdf"}
                             required={true}
                             errorMessage={errors.upload_file_legal_review}
                         />
@@ -259,11 +260,13 @@ const Edit = () => {
                     <div className="col-8">
                         <div className="form-group">
                             <CancelButton />
-                            <DraftButton
-                                data={{ form: formState, status: "draft" }}
-                                url={EndPointRoutePumk.PksEdit}
-                                addClass="ml-2"
-                            />
+                            {formDetails.status === "draft" && (
+                                <DraftButton
+                                    data={{ form: formState, status: "draft" }}
+                                    url={EndPointRoutePumk.PksEdit}
+                                    addClass="ml-2"
+                                />
+                            )}
                             <SubmitButton
                                 data={{
                                     form: formState,

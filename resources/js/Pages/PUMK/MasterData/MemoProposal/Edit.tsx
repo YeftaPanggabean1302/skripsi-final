@@ -35,6 +35,8 @@ interface FormEditDetails {
     nomor_memo: string;
     perihal: string;
     tanggal_memo: string;
+    status: string;
+    upload_file: string;
 }
 
 const Edit = () => {
@@ -215,15 +217,17 @@ const Edit = () => {
                     <div className="col-8">
                         <div className="form-group">
                             <CancelButton />
-                            <DraftButton
-                                data={{
-                                    form: formState,
-                                    id: formDetails.id,
-                                    status: "draft",
-                                }}
-                                url={EndPointRoutePumk.MemoProposalEdit}
-                                addClass="ml-2"
-                            />
+                            {formDetails.status === "draft" && (
+                                <DraftButton
+                                    data={{
+                                        form: formState,
+                                        id: formDetails.id,
+                                        status: "draft",
+                                    }}
+                                    url={EndPointRoutePumk.MemoProposalEdit}
+                                    addClass="ml-2"
+                                />
+                            )}
                             <SubmitButton
                                 data={{
                                     form: formState,

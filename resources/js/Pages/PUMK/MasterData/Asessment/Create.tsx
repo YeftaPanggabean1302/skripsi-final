@@ -217,7 +217,7 @@ const Create = () => {
                     <div className="col-4">
                         <InputForm
                             type="text"
-                            label="Nama Lembaga Penyalur"
+                            label="Sektor Bantuan"
                             placeholder="Sektor Bantuan"
                             name="sektor_bantuan"
                             value={formState.sektor_bantuan}
