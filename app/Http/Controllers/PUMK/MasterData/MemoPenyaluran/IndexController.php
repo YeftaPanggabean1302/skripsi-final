@@ -233,7 +233,7 @@ class IndexController extends Controller
             DB::rollBack();
             Log::error('Error delete Memo Penyaluran: ' . $th->getMessage());
             return false;
-            //throw $th;
+         
         }
     }
 

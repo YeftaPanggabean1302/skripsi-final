@@ -15,6 +15,7 @@ class PumkBastDummyData extends Seeder
      */
     public function run()
     {
+        DB::table('bast_pumk')->truncate();
         $faker = Faker::create();
 
         $data = [];
@@ -27,6 +28,7 @@ class PumkBastDummyData extends Seeder
                 "pihak_kedua"           =>"asdf",
                 "jumlah_anggaran_pumk"  =>10000000,
                 "upload_file"           =>"upload",
+                "status" => $faker->randomElement(["draft", "selesai"]),
                 "created_by"            =>1,
                 "updated_by"            =>1,
                 "created_at"            =>date("Y-m-d H:i:s"),
