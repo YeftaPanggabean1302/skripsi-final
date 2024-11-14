@@ -30,7 +30,7 @@ interface FormEditDetails {
     // tanggal_pks: string;
     // nama_pihak_kedua: string;
     id: number;
-    assessment_pumk_id:number;
+    assessment_pumk_id: number;
     nama_file_assessment: string;
     nama_file_verifikasi: string;
     tanggal_verifikasi: string;
@@ -44,7 +44,7 @@ interface FormEditDetails {
 interface EditForm {
     details: {
         id: number;
-        assessment_pumk_id:number;
+        assessment_pumk_id: number;
         nama_file_assessment: string;
         nama_file_verifikasi: string;
         tanggal_verifikasi: string;
@@ -58,7 +58,7 @@ interface EditForm {
 
 interface FormState {
     nama_file_assessment: string;
-    nama_file_verifikasi:string;
+    nama_file_verifikasi: string;
     tanggal_verifikasi: string;
     tahun_penyaluran: string;
     nama_lembaga: string;
@@ -89,7 +89,7 @@ const Edit = ({ details }: EditForm) => {
     const [loading, setLoading] = useState(false);
     const [formState, setFormState] = useState<FormState>({
         nama_file_assessment: "",
-        nama_file_verifikasi:"",
+        nama_file_verifikasi: "",
         tanggal_verifikasi: "",
         tahun_penyaluran: "",
         nama_lembaga: "",
@@ -98,10 +98,10 @@ const Edit = ({ details }: EditForm) => {
     });
 
     const props = usePage().props;
-    
+
     const [errors, setErrors] = useState<{ [key: string]: string | null }>({
         nama_file_assessment: null,
-        nama_file_verifikasi:null,
+        nama_file_verifikasi: null,
         tanggal_verifikasi: null,
         tahun_penyaluran: null,
         nama_lembaga: null,
@@ -120,7 +120,9 @@ const Edit = ({ details }: EditForm) => {
         fetchData();
     }, []);
 
-    const fetchData = async (url = `${EndPointRoutePumk.VerifikasiDetailAssessment}`) => {
+    const fetchData = async (
+        url = `${EndPointRoutePumk.VerifikasiDetailAssessment}`,
+    ) => {
         setLoading(true);
         try {
             const response = await Axios.get(url, {
@@ -133,13 +135,13 @@ const Edit = ({ details }: EditForm) => {
             });
             console.log(response);
             console.log(details);
-            const assessmentData = response.data.data.map(item => ({
+            const assessmentData = response.data.data.map((item) => ({
                 value: item.id,
                 label: item.nama_file_assessment,
             }));
             setAssessment(assessmentData);
             const defaultSelection = assessmentData.find(
-                (item) => item.value == details.assessment_pumk_id
+                (item) => item.value == details.assessment_pumk_id,
             );
             if (defaultSelection) {
                 setFormState((prevState) => ({
@@ -182,35 +184,36 @@ const Edit = ({ details }: EditForm) => {
     //     }));
     // };
 
-    const handleChange = (key: keyof FormState) => async (value: string | number) => {
-        if (key == "nama_file_assessment") {
-            try {
-                const response = await Axios.get(
-                    EndPointRoutePumk.AssessmentDetail,
-                    {
-                        params: {
-                            id_assessment: value,
+    const handleChange =
+        (key: keyof FormState) => async (value: string | number) => {
+            if (key == "nama_file_assessment") {
+                try {
+                    const response = await Axios.get(
+                        EndPointRoutePumk.AssessmentDetail,
+                        {
+                            params: {
+                                id_assessment: value,
+                            },
                         },
-                    },
-                );
+                    );
 
-                setFormState((prevState) => ({
-                    ...prevState,
-                    tahun_penyaluran: response.data.tahun_penyaluran, // Update the upload_files in the state
-                    nama_lembaga: response.data.nama_lembaga, // Update the upload_files in the state
-                }));
-            } catch (error) {
-                // console.error("Error fetching data", error);
-            } finally {
-                // setLoading(false);
+                    setFormState((prevState) => ({
+                        ...prevState,
+                        tahun_penyaluran: response.data.tahun_penyaluran, // Update the upload_files in the state
+                        nama_lembaga: response.data.nama_lembaga, // Update the upload_files in the state
+                    }));
+                } catch (error) {
+                    // console.error("Error fetching data", error);
+                } finally {
+                    // setLoading(false);
+                }
             }
-        }
 
-        setFormState((prevState) => ({
-            ...prevState,
-            [key]: value,
-        }));
-    };
+            setFormState((prevState) => ({
+                ...prevState,
+                [key]: value,
+            }));
+        };
 
     const handleFileChange = (selectedFiles: File[] | null) => {
         setFormState((prevState) => ({
@@ -218,7 +221,7 @@ const Edit = ({ details }: EditForm) => {
             upload_file: selectedFiles, // Update the upload_files in the state
         }));
     };
-console.log(formState);
+    console.log(formState);
     return (
         <MainPUMK title="Edit Verifikasi" secondTitle="Edit Baru Verifikasi">
             <CardForm formTitle="Edit Verifikasi">
@@ -312,7 +315,7 @@ console.log(formState);
                 <div className="row justify-content-center mt-4">
                     <div className="col-8">
                         <div className="form-group">
-                            <CancelButton url={RoutePUMK.Verifikasi}/>
+                            <CancelButton url={RoutePUMK.Verifikasi} />
                             <DraftButton
                                 data={{
                                     form: formState,
@@ -321,9 +324,7 @@ console.log(formState);
                                 }}
                                 url={EndPointRoutePumk.VerifikasiEdit}
                                 addClass="ml-2"
-                                requiredFields={[
-                                    "nama_file_assessment",
-                                ]}
+                                requiredFields={["nama_file_assessment"]}
                             />
                             <SubmitButton
                                 data={{
@@ -341,7 +342,7 @@ console.log(formState);
                                     "tanggal_verifikasi",
                                     "nama_file_assessment",
                                     "nama_file_verifikasi",
-                                    "upload_file"
+                                    "upload_file",
                                 ]}
                             />
                         </div>

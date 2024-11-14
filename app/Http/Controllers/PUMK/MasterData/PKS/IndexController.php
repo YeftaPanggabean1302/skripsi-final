@@ -32,10 +32,10 @@ class IndexController extends Controller
 
         // Get Assessment base on memo penyalur that has been done / status ( Selesai )
         $alreadyUsed = PKSModels::pluck("assessment_pumk_id")->toArray();
-        $validAssessmentId = MemoProposal::where("status", "!=", "draft")->pluck("assessment_pumk_id")->toArray();
+        $validAssessmentId = MemoProposal::whereNotIn("assessment_pumk_id", $alreadyUsed)->where("status", "!=", "draft")->pluck("assessment_pumk_id")->toArray();
 
         // Merge
-        $canUsedId = array_values(array_unique(array_merge($alreadyUsed, $validAssessmentId)));
+        $canUsedId = $validAssessmentId;
 
         $availAssesment = Assessment::whereIn("id", $canUsedId)->get(['id', 'nama_file_assessment']);
 
