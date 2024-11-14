@@ -338,6 +338,7 @@ class IndexController extends Controller
         $saveData       = [];
         $saveDetails    = [];
         $activeData     = [];
+        $updateAssessment = [];
 
         // Save data forms
         $saveData = [
@@ -387,6 +388,16 @@ class IndexController extends Controller
 
             endforeach;
 
+            // Need to update assessment data
+            if ($valueDetails["active"]):
+                $updateAssessment[] = [
+                    "lembaga_penyaluran_details_pumk_id"    => $valueDetails["id"],
+                    "tahun_penyaluran"      => $valueDetails["tahunPenyaluran"],
+                    "jumlah_anggaran"       => $this->parseToDecimal($valueDetails["jumlahAnggaran"]),
+                    "alamat_lembaga"        => $formsData["alamat_lembaga_penyalur"],
+                    "nama_lembaga"          => $formsData["nama_lembaga_penyalur"]
+                ];
+            endif;
 
         endforeach;
 
@@ -471,6 +482,20 @@ class IndexController extends Controller
                 $saveLocationsDetail = LembagaPenyalurDetailsLocationsModels::insert($saveLocations);
 
             endforeach;
+
+            // Foreach if any assessment need to be updated!
+            if (!empty($updateAssessment)):
+                foreach ($updateAssessment as $key => $value) :
+
+                    Assessment::where("lembaga_penyaluran_details_pumk_id", $value["lembaga_penyaluran_details_pumk_id"])->update([
+                        "alamat_lembaga" => $value["alamat_lembaga"],
+                        "jumlah_anggaran" => (int)$value["jumlah_anggaran"],
+                        "tahun_penyaluran" => $value["tahun_penyaluran"],
+                        "nama_lembaga" => $value["nama_lembaga"],
+                    ]);
+
+                endforeach;
+            endif;
 
             $saveLog = $this->saveLog('lembaga_penyaluran_pumk', $idParents, "update record", $curUser->id);
 
