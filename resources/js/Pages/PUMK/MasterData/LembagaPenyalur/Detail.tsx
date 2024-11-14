@@ -7,6 +7,7 @@ import TablePUMK from "@/Components/PUMK/Components/Table/TablePUMK";
 import { EndPointRoutePumk, RoutePUMK } from "@/Enums/RoutePUMK";
 import MainPUMK from "@/Layouts/MainPUMK";
 import { TableLembagaPenyalurDetail } from "@/Modules/PUMK";
+import { log } from "logrocket";
 import React from "react";
 
 interface DetailProps {
@@ -21,6 +22,7 @@ interface DetailProps {
         nama_bank: string;
         npwp: string;
         nib: string;
+        deleteable: boolean;
     };
 }
 
@@ -38,11 +40,14 @@ const Detail = ({ details }: DetailProps) => {
                         addClass="ml-2"
                         url={`${RoutePUMK.EditLembagaPenyalur}/${details.id}`}
                     />
-                    <DeleteButton
-                        addClass="ml-2"
-                        apiUrl={`${EndPointRoutePumk.LembagaPenyalurDelete}/${details.id}`}
-                        redirectUrl={`${RoutePUMK.ListLembagaPenyalurMasterData}`}
-                    />
+
+                    {details.deleteable && (
+                        <DeleteButton
+                            addClass="ml-2"
+                            apiUrl={`${EndPointRoutePumk.LembagaPenyalurDelete}/${details.id}`}
+                            redirectUrl={`${RoutePUMK.ListLembagaPenyalurMasterData}`}
+                        />
+                    )}
                 </div>
                 <div className="col-12 mt-3">
                     <CardNoHeader addClass="mt-3">
