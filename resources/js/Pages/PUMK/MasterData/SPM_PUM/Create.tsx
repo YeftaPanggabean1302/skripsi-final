@@ -196,7 +196,7 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
                             label="Upload File Invoice"
                             placeholder={"Masukkan file invoice"}
                             onChange={handleFileChangeInvoice}
-                            required={true}
+                            // required={true}
                             acceptTypes={"both"}
                             errorMessage={errors.upload_file_invoice}
                         />
@@ -233,7 +233,7 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
                                     "tahun_penyaluran",
                                     "file_assessment",
                                     "lembaga_penyalur",
-                                    "upload_file_invoice",
+                                    // "upload_file_invoice",
                                     "upload_file_kwitansi",
                                 ]}
                             />

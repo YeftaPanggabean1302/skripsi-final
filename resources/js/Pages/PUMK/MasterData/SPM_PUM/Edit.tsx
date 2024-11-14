@@ -256,7 +256,7 @@ const Edit = ({ details }: EditForm) => {
                             label="Upload File Invoice"
                             placeholder={"Please upload a PDF or image file"}
                             onChange={handleFileChangeInvoice}
-                            required={true}
+                            // required={true}
                             acceptTypes="both"
                             value={formState.upload_file_invoice}
                             errorMessage={errors.upload_file_invoice}
@@ -278,18 +278,21 @@ const Edit = ({ details }: EditForm) => {
                     <div className="col-8">
                         <div className="form-group">
                             <CancelButton url={RoutePUMK.SPM_PUM}/>
-                            <DraftButton
-                                data={{
-                                    form: formState,
-                                    status: "draft",
-                                    id: details.id,
-                                }}
-                                url={EndPointRoutePumk.SPM_PUMEdit}
-                                addClass="ml-2"
-                                requiredFields={[
-                                    "nama_file_assessment",
-                                ]}
-                            />
+                            {details.status !== "selesai" ?
+                                <DraftButton
+                                    data={{
+                                        form: formState,
+                                        status: "draft",
+                                        id: details.id,
+                                    }}
+                                    url={EndPointRoutePumk.SPM_PUMEdit}
+                                    addClass="ml-2"
+                                    requiredFields={[
+                                        "nama_file_assessment",
+                                    ]}
+                                />
+                                :""
+                            }
                             <SubmitButton
                                 data={{
                                     form: formState,
@@ -303,7 +306,7 @@ const Edit = ({ details }: EditForm) => {
                                     "tahun_penyaluran",
                                     "nama_file_assessment",
                                     "nama_lembaga",
-                                    "upload_file_invoice",
+                                    // "upload_file_invoice",
                                     "upload_file_kwitansi",
                                 ]}
                             />

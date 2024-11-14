@@ -315,17 +315,21 @@ const Edit = ({ details }: EditForm) => {
                 <div className="row justify-content-center mt-4">
                     <div className="col-8">
                         <div className="form-group">
-                            <CancelButton url={RoutePUMK.Verifikasi} />
-                            <DraftButton
-                                data={{
-                                    form: formState,
-                                    status: "draft",
-                                    id: details.id,
-                                }}
-                                url={EndPointRoutePumk.VerifikasiEdit}
-                                addClass="ml-2"
-                                requiredFields={["nama_file_assessment"]}
-                            />
+                            <CancelButton url={RoutePUMK.Verifikasi}/>
+                            {details.status !== "selesai" ?
+                                <DraftButton
+                                    data={{
+                                        form: formState,
+                                        status: "draft",
+                                        id: details.id,
+                                    }}
+                                    url={EndPointRoutePumk.VerifikasiEdit}
+                                    addClass="ml-2"
+                                    requiredFields={[
+                                        "nama_file_assessment",
+                                    ]}
+                                /> :''
+                             }
                             <SubmitButton
                                 data={{
                                     form: formState,

@@ -124,7 +124,8 @@ class IndexController extends Controller
         $validAssessmentId = VerifikasiModels::where("status", "!=", "draft")->pluck("assessment_pumk_id")->toArray();
 
         // Merge
-        $canUsedId = array_values(array_unique(array_merge($alreadyUsed, $validAssessmentId)));
+        $canUsedId = array_diff($validAssessmentId, $alreadyUsed);
+        // $canUsedId = array_values(array_unique(array_merge($alreadyUsed, $validAssessmentId)));
 
         $availAssesment = Assessment::whereIn("id", $canUsedId)->get(['id', 'nama_file_assessment']);
 

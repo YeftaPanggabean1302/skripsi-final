@@ -64,12 +64,12 @@ class IndexController extends Controller
 
         // Process files for `upload_file_invoice`
         if (!empty($fileData) && isset($fileData['upload_file_invoice'])) {
-            foreach ($fileData['upload_file_invoice'] as $file) {
-                if ($file) {
-                    $fileNamesInvoice[] = $file->getClientOriginalName();
-                    $path = $file->storeAs('uploads/invoices', $file->getClientOriginalName(), 'public');
-                }
-            }
+            // foreach ($fileData['upload_file_invoice'] as $file) {
+            //     if ($file) {
+            //         $fileNamesInvoice[] = $file->getClientOriginalName();
+            //         $path = $file->storeAs('uploads/invoices', $file->getClientOriginalName(), 'public');
+            //     }
+            // }
             foreach ($fileData["upload_file_invoice"] as $key => $value) :
                 $fileNamesInvoice[] = $value->getClientOriginalName();
                 $path = $value->storeAs('uploads', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
@@ -143,7 +143,8 @@ class IndexController extends Controller
         $validAssessmentId = FpkkModels::where("status", "!=", "draft")->pluck("assessment_pumk_id")->toArray();
 
         // Merge
-        $canUsedId = array_values(array_unique(array_merge($alreadyUsed, $validAssessmentId)));
+        $canUsedId = array_diff($validAssessmentId, $alreadyUsed);
+        // $canUsedId = array_values(array_unique(array_merge($alreadyUsed, $validAssessmentId)));
 
         $availAssesment = Assessment::whereIn("id", $canUsedId)->get(['id', 'nama_file_assessment']);
 
