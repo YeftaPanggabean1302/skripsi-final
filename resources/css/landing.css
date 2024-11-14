@@ -7,16 +7,16 @@
   position: absolute;
   left: 79px;
   width: 90%;
-  height: 244px;
+  height: 200px;
   background: rgba(255, 255, 255, 0);
   border-radius: 0px;
   display: flex;
   align-items: start;
   align-content: start;
-  row-gap: 48px;
+  row-gap: 30px;
   color: rgba(255, 255, 255, 1);
   text-transform: none;
-  bottom: 30px;
+  bottom: 12px;
 }
 
 .title_text {
@@ -27,7 +27,7 @@
   caret-color: rgba(255, 255, 255, 1);
   text-decoration: none;
   letter-spacing: 0px;
-  font-size: 1.75em;
+  font-size: 1.25em;
   font-family: "Poppins";
   font-style: normal;
   font-weight: 400;
@@ -41,26 +41,27 @@
   caret-color: rgba(255, 255, 255, 1);
   text-decoration: none;
   letter-spacing: 0px;
-  font-size: 1.75em;
+  font-size: 1.5em;
   font-family: "Poppins";
   font-style: bold;
   white-space: 1em;
-  paddding: 20;
+  padding: 20;
   text-align: center;
+  align-content: center;
 }
 
 .text_capaian h3 {
   line-break: auto;
   color: rgba(255, 255, 255, 1);
-  row-gap: 48px;
-  font-size: 11pt;
+  row-gap: 40px;
+  font-size: 1.25em;
   text-align: left;
 }
 .text_target h3 {
   line-break: auto;
   color: rgba(255, 255, 255, 1);
-  row-gap: 48px;
-  font-size: 12pt;
+  row-gap: 40px;
+  font-size: 1.25em;
   text-align: right;
 }
 

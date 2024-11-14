@@ -227,7 +227,7 @@ const Landing = (props: TLandingProps): JSX.Element => {
                             padding: "1% 2%",
                         }}
                     >
-                        <Row className="text_target_capaian">
+                        <Row className="text_target_capaian" style={{ alignItems: "center"}}>
                             Progress Penyaluran Dana TJSL 2024
                         </Row>
                         <Row>
@@ -240,7 +240,7 @@ const Landing = (props: TLandingProps): JSX.Element => {
                             >
                                 <h3>Capaian Terakhir </h3>
                                 <h3>
-                                    {totalApprovedBudget.toLocaleString(
+                                    {totalTersalur.toLocaleString(
                                         "id-ID",
                                         {
                                             style: "currency",
