@@ -251,7 +251,7 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
                                url={EndPointRoutePumk.VerifikasiCreate}
                                addClass="ml-2" 
                                requiredFields={[
-                                "nama_file_assessment",
+                                "file_assessment",
                             ]}
                             />
                             <SubmitButton
