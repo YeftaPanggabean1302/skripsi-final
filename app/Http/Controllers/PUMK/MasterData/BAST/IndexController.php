@@ -124,7 +124,7 @@ class IndexController extends Controller
         // $canUsedId = array_values(array_unique(array_merge($alreadyUsed, $validAssessmentId)));
         $availAssesment = Assessment::whereIn("id", $canUsedId)->get(['id', 'nama_file_assessment']);
         
-        dd($availAssesment);
+        // dd($availAssesment);
         return Inertia::render("PUMK/MasterData/BAST/Create", [
             "detailAsessment" => $availAssesment
         ]);
