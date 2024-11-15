@@ -66,6 +66,7 @@ class IndexController extends Controller
             foreach ($fileData["upload_file"] as $key => $value) :
                 $fileNames[] = $value->getClientOriginalName();
                 $path = $value->storeAs('uploads', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
+                // dd( $path);
             endforeach;
 
         endif;
@@ -224,11 +225,11 @@ class IndexController extends Controller
             'pihak_kedua'               => $formData['pihak_kedua'],
             "jumlah_anggaran_pumk"      => (int)$formData["jumlah_anggaran_pumk"],
             // "upload_file"               => json_encode($fileNames),
-            // "status"                    => $status,
-            "created_by"                => 1,
+            "status"                    => $status,
+            // "created_by"                => 1,
             "updated_by"                => 1,
-            "created_at"                => date("Y-m-d H:i:s"),
-            // "updated_at"                => date("Y-m-d H:i:s")
+            // "created_at"                => date("Y-m-d H:i:s"),
+            "updated_at"                => date("Y-m-d H:i:s")
         ];
 
         // $save_data = [
