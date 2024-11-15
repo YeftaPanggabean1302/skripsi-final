@@ -176,7 +176,7 @@ const Detail = () => {
             </div>
             <div className="col-2">
                 <WorkLogHistory
-                    header={"Memo Penyalur"}
+                    header={"PKS"}
                     message={"log history"}
                     apiEndpoint={`${EndPointRoutePumk.PksGetHistory}/${details.id}`}
                 />

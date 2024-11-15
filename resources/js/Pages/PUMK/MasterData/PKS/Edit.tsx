@@ -26,6 +26,8 @@ interface FormEditDetails {
     tanggal_pks: string;
     nama_pihak_kedua: string;
     status: string;
+    upload_file_legal_review: string;
+    upload_file_pks: string;
 }
 
 interface FormState {
@@ -138,6 +140,8 @@ const Edit = () => {
         }));
     }, [formDetails]);
 
+    console.log(formState);
+
     return (
         <MainPUMK title="PKS" secondTitle="Tambah PKS">
             <CardForm formTitle="Tambah PKS">
@@ -238,7 +242,7 @@ const Edit = () => {
                     <div className="col-4">
                         <FileInputForms
                             label="Upload File Legal Review"
-                            placeholder={"Please upload image file"}
+                            placeholder={"Please upload PDF file"}
                             onChange={handleFileChangeLegalReview}
                             acceptTypes={"pdf"}
                             required={true}
@@ -259,7 +263,7 @@ const Edit = () => {
                 <div className="row justify-content-center mt-4">
                     <div className="col-8">
                         <div className="form-group">
-                            <CancelButton />
+                            <CancelButton redirect={RoutePUMK.Pks} />
                             {formDetails.status === "draft" && (
                                 <DraftButton
                                     data={{ form: formState, status: "draft" }}

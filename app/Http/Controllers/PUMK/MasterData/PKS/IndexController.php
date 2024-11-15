@@ -97,7 +97,7 @@ class IndexController extends Controller
             $create = PKSModels::create($save_data);
 
             // Save Log
-            $saveLog = $this->saveLog('perjanjian_kerjasama_pumk', $create->id, "create new record", $curUser->id);
+            $saveLog = $this->saveLog('perjanjian_kerjasama_pumk', $create->id, "create new record status : " . $status, $curUser->id);
 
             DB::commit();
 
@@ -164,7 +164,7 @@ class IndexController extends Controller
 
         $checkVerifikasi = VerifikasiModels::where("assessment_pumk_id", $checkExist->assessment_pumk_id)->first();
 
-        if(!empty($checkVerifikasi)) return response()->json(["messages" => "Must delete from Verifikasi : " . $checkVerifikasi->nama_file_verifikasi . " first!"], 400);
+        if (!empty($checkVerifikasi)) return response()->json(["messages" => "Must delete from Verifikasi : " . $checkVerifikasi->nama_file_verifikasi . " first!"], 400);
 
         try {
             $checkExist->delete();
@@ -256,7 +256,7 @@ class IndexController extends Controller
             $create = PKSModels::where("id", $id)->update($save_data);
 
             // Save Log
-            $saveLog = $this->saveLog('perjanjian_kerjasama_pumk', $id, "update record", $curUser->id);
+            $saveLog = $this->saveLog('perjanjian_kerjasama_pumk', $id, "update record status : " . $status, $curUser->id);
 
             DB::commit();
 
@@ -273,8 +273,9 @@ class IndexController extends Controller
     public function download($id)
     {
         // Find data
-        $search = PKSModels::find($id);
-        $fileNotExist = [];
+        $search         = PKSModels::find($id);
+        $curUser        = Auth::user();
+        $fileNotExist   = [];
 
         if (empty($search)) return redirect()->route("pumk.pks.index")->with('error', 'Data not found!');
 
@@ -299,7 +300,7 @@ class IndexController extends Controller
 
         // Create a new zip file
         $zip = new ZipArchive();
-        $zipFileName = 'pks_'.$search->nama_pks.'.zip';
+        $zipFileName = 'pks_' . $search->nama_pks . '.zip';
         $zipFilePath = storage_path('app/public/' . $zipFileName);
 
         if ($zip->open($zipFilePath, ZipArchive::CREATE) !== TRUE) {
@@ -317,6 +318,9 @@ class IndexController extends Controller
 
         // Close the zip file
         $zip->close();
+
+        // Save Log
+        $saveLog = $this->saveLog('perjanjian_kerjasama_pumk', $id, "Download Record PKS", $curUser->id);
 
         // Return the zip file as a download response
         return response()->download($zipFilePath)->deleteFileAfterSend(true);
