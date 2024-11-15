@@ -101,7 +101,7 @@ class IndexController extends Controller
             $create = FpkkModels::create($save_data);
 
             // Save Log
-            $saveLog = $this->saveLog('fpkk_pumk', $create->id, "create new record", 1);
+            $saveLog = $this->saveLog('fpkk_pumk', $create->id, "create new record status : " . $status, 1);
 
             DB::commit();
             return redirect()->route('pumk.fpkk.index')->with('success', 'Data saved successfully!');
@@ -257,7 +257,7 @@ class IndexController extends Controller
             // update data
             $update = FPKKModels::where('id', $id)->update($save_data);
 
-            $saveLog = $this->saveLog('fpkk_pumk', $id, "update record", 1);
+            $saveLog = $this->saveLog('fpkk_pumk', $id, "update record status : " . $status, 1);
 
             DB::commit();
             return redirect()->route('pumk.fpkk.index')->with('success', 'Data saved successfully!');
@@ -363,6 +363,7 @@ class IndexController extends Controller
         // Close the zip file
         $zip->close();
 
+        $saveLog = $this->saveLog('fpkk_pumk', $id, "downloaded file : " . $file, 1);
         // Return the zip file as a download response
         return response()->download($zipFilePath)->deleteFileAfterSend(true);
     }

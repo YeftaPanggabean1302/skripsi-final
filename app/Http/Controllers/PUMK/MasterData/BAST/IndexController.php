@@ -91,7 +91,7 @@ class IndexController extends Controller
             $create = BastModels::create($save_data);
 
             // Save Log
-            $saveLog = $this->saveLog('bast_pumk', $create->id, "create new record", 1);
+            $saveLog = $this->saveLog('bast_pumk', $create->id, "create new record status : " . $status, 1);
 
             DB::commit();
             return redirect()->route('pumk.memo-bast.index')->with('success', 'Data saved successfully!');
@@ -262,7 +262,7 @@ class IndexController extends Controller
             // update data
             $update = BASTModels::where('id', $id)->update($save_data);
 
-            $saveLog = $this->saveLog('bast_pumk', $id, "update record", 1);
+            $saveLog = $this->saveLog('bast_pumk', $id, "update record status : " . $status, 1);
 
             DB::commit();
             return redirect()->route('pumk.bast.index')->with('success', 'Data updated successfully!');
@@ -364,6 +364,7 @@ class IndexController extends Controller
         // Close the zip file
         $zip->close();
 
+        $saveLog = $this->saveLog('bast_pumk', $id, "downloaded file : " . $file, 1);
         // Return the zip file as a download response
         return response()->download($zipFilePath)->deleteFileAfterSend(true);
     }

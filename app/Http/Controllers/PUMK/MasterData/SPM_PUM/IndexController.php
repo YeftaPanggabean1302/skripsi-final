@@ -116,7 +116,7 @@ class IndexController extends Controller
             $create = SpmPumModels::create($save_data);
 
             // Save Log
-            $saveLog = $this->saveLog('spm_pum_pumk', $create->id, "create new record", 1);
+            $saveLog = $this->saveLog('spm_pum_pumk', $create->id, "create new record status : " . $status, 1);
 
             DB::commit();
             return redirect()->route('pumk.spm-pum.index')->with('success', 'Data saved successfully!');
@@ -302,7 +302,7 @@ class IndexController extends Controller
             // update data
             $update = SPMPUMModels::where('id', $id)->update($save_data);
 
-            $saveLog = $this->saveLog('spm_pum_pumk', $id, "update record", 1);
+            $saveLog = $this->saveLog('spm_pum_pumk', $id, "update record status : " . $status, 1);
 
             DB::commit();
             return redirect()->route('pumk.spm-pum.index')->with('success', 'Data saved successfully!');
@@ -470,6 +470,7 @@ class IndexController extends Controller
             return redirect()->route("pumk.spm-pum.index")->with('error', 'No file can be downloaded!');
         }
 
+        $saveLog = $this->saveLog('spm_pum_pumk', $id, "downloaded file : " . $kwitansiFiles ." dan ".$invoiceFiles, 1);
         // Return the zip file as a download response
         return response()->download($zipFilePath)->deleteFileAfterSend(true);
     }
