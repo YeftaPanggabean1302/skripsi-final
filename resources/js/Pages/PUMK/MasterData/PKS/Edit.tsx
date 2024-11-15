@@ -2,7 +2,7 @@ import { CancelButton } from "@/Components/PUMK/Components/Buttons/CancelButton"
 import { DraftButton } from "@/Components/PUMK/Components/Buttons/DraftButtons";
 import { SubmitButton } from "@/Components/PUMK/Components/Buttons/SubmitButton";
 import { CardForm } from "@/Components/PUMK/Components/Cards/CardForm";
-import FileInputForms from "@/Components/PUMK/Components/Forms/FileInputForms";
+import FileInputForms from "@/Components/PUMK/Components/FormsAno/FileInputForms";
 import InputForm from "@/Components/PUMK/Components/Forms/InputForms";
 import SelectForm from "@/Components/PUMK/Components/Forms/SelectForms";
 import { EndPointRoutePumk, RoutePUMK } from "@/Enums/RoutePUMK";
@@ -26,8 +26,8 @@ interface FormEditDetails {
     tanggal_pks: string;
     nama_pihak_kedua: string;
     status: string;
-    upload_file_legal_review: string;
-    upload_file_pks: string;
+    upload_file_legal_review: File[] | null;
+    upload_file_pks: File[] | null;
 }
 
 interface FormState {
@@ -137,10 +137,10 @@ const Edit = () => {
             nama_pks: formDetails.nama_pks,
             tanggal_pks: formDetails.tanggal_pks,
             nama_pihak_kedua: formDetails.nama_pihak_kedua,
+            upload_file_legal_review: formDetails.upload_file_legal_review,
+            upload_file_pks: formDetails.upload_file_pks,
         }));
     }, [formDetails]);
-
-    console.log(formState);
 
     return (
         <MainPUMK title="PKS" secondTitle="Tambah PKS">
@@ -247,6 +247,7 @@ const Edit = () => {
                             acceptTypes={"pdf"}
                             required={true}
                             errorMessage={errors.upload_file_legal_review}
+                            value={formState.upload_file_legal_review}
                         />
                     </div>
                     <div className="col-4">
@@ -257,6 +258,7 @@ const Edit = () => {
                             acceptTypes={"pdf"}
                             required={true}
                             errorMessage={errors.upload_file_pks}
+                            value={formState.upload_file_pks}
                         />
                     </div>
                 </div>

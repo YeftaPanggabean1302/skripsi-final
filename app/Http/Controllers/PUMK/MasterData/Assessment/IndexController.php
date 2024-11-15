@@ -33,12 +33,16 @@ class IndexController extends Controller
 
         // Filter by search term if provided
         if ($request->has('search') || !empty($request->input("search"))) {
-            $query->where('nama_file_assessment', 'like', '%' . $request->input('search') . '%')
-                // ->orWhere('tahun_penyaluran', 'like', '%' . $request->input('search') . '%');
-                ->orWhere('nama_lembaga', 'like', '%' . $request->input('search') . '%')
-                ->orWhere('alamat_lembaga', 'like', '%' . $request->input('search') . '%')
-                ->orWhere("status", 'like', '%' . $request->input('search') . '%')
-                ->orWhere("jumlah_anggaran", 'like', '%' . $request->input('search') . '%');
+
+            $search = $request->input('search');
+            $query->where(function ($q) use ($search) {
+                $q->where('nama_lembaga', 'like', '%' . $search . '%')
+                    ->orWhere('nama_file_assessment', 'like', '%' . $search . '%')
+                    ->orWhere('tahun_penyaluran', 'like', '%' . $search . '%')
+                    ->orWhere('alamat_lembaga', 'like', '%' . $search . '%')
+                    ->orWhere('status', 'like', '%' . $search . '%')
+                    ->orWhere("jumlah_anggaran", 'like', '$' . $search . '%');
+            });
         }
 
         // Filter by year if provided
@@ -168,15 +172,6 @@ class IndexController extends Controller
 
         if (empty($formData) && empty($fileData)) return;
 
-        if (!empty($fileData)):
-
-            foreach ($fileData["upload_file"] as $key => $value) :
-                $fileNames[] = $value->getClientOriginalName();
-                $path = $value->storeAs('uploads', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
-            endforeach;
-
-        endif;
-
         $save_data = [
             'lembaga_penyaluran_details_pumk_id'  => $formData["lembaga_penyaluran_details_id"],
             'nama_file_assessment'       => $formData['nama_file_assessment'],
@@ -185,13 +180,23 @@ class IndexController extends Controller
             "sektor_bantuan"            => "PUMK",
             "jumlah_anggaran"           => $this->parseToDecimal($formData["jumlah_anggaran_pumk"]),
             "jumlah_mitra_binaan"       => $formData["jumlah_mitra_binaan"],
-            "upload_file"               => json_encode($fileNames),
             "updated_by"                => $curUser->id,
             "updated_at"                => date("Y-m-d H:i:s"),
             "status"                    => $status,
             "nama_lembaga"              => $formData["nama_lembaga"],
             "alamat_lembaga"            => $formData["alamat_lembaga_penyalur"]
         ];
+
+        if (!empty($fileData)):
+
+            foreach ($fileData["upload_file"] as $key => $value) :
+                $fileNames[] = $value->getClientOriginalName();
+                $path = $value->storeAs('uploads', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
+            endforeach;
+
+            $save_data["upload_file"] = json_encode($fileNames);
+
+        endif;
 
         DB::beginTransaction();
 
