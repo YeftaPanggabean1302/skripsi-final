@@ -6,7 +6,7 @@ import FileInputForms from "@/Components/PUMK/Components/Forms/FileInputForms";
 import InputForm from "@/Components/PUMK/Components/Forms/InputForms";
 import SelectForm from "@/Components/PUMK/Components/Forms/SelectForms";
 import TextAreaForm from "@/Components/PUMK/Components/Forms/TextAreaForm";
-import { EndPointRoutePumk } from "@/Enums/RoutePUMK";
+import { EndPointRoutePumk, RoutePUMK } from "@/Enums/RoutePUMK";
 import MainPUMK from "@/Layouts/MainPUMK";
 import { usePage } from "@inertiajs/inertia-react";
 import Axios from "axios";
@@ -216,7 +216,7 @@ const Edit = () => {
                 <div className="row justify-content-center mt-4">
                     <div className="col-8">
                         <div className="form-group">
-                            <CancelButton />
+                            <CancelButton redirect={RoutePUMK.MemoPenyaluran} />
                             {formDetails.status === "draft" && (
                                 <DraftButton
                                     data={{

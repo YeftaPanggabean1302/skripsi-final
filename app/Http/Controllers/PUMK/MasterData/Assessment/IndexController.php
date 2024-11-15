@@ -46,7 +46,7 @@ class IndexController extends Controller
             $query->where('tahun_penyaluran', $request->input('year'));
         }
 
-        $data = $query->orderBy('id', "DESC")->orderBy('updated_at', "DESC")->paginate($request->get('per_page', 10));
+        $data = $query->orderBy('updated_at', "DESC")->paginate($request->get('per_page', 10));
 
         return [
             'data' => $data

@@ -2,13 +2,21 @@ import React from "react";
 
 interface CancelButtonProps {
     addClass?: string;
+    redirect?: string;
 }
 
 export const CancelButton: React.FC<CancelButtonProps> = ({
     addClass = "",
+    redirect = "",
 }) => {
     const handleClick = () => {
-        window.history.back(); // Navigate to the previous page
+        if (redirect == "") {
+            window.history.back();
+        } else {
+            window.location.href = `${redirect}`;
+        }
+
+        // Navigate to the previous page
     };
 
     return (

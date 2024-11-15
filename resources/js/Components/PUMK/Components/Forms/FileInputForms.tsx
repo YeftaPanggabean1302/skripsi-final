@@ -89,8 +89,6 @@ const FileInputForms = ({
                 }
             }
 
-            console.log(files);
-
             // Set error message or clear error
             setFileError(error);
 

@@ -98,7 +98,7 @@ class IndexController extends Controller
             $query->where('tahun_penyaluran', $request->input('year'));
         }
 
-        $data = $query->orderBy("memo_penyaluran_pumk.id", "DESC")->paginate($request->get('per_page', 10));
+        $data = $query->orderBy("memo_penyaluran_pumk.updated_at", "DESC")->paginate($request->get('per_page', 10));
 
         return [
             'data' => $data
@@ -220,7 +220,7 @@ class IndexController extends Controller
         // Check if any PKS data if exist alert to delete it from PKS first
         $checkPKS = PKSModels::where("assessment_pumk_id", $checkExist->assessment_pumk_id)->first();
 
-        if(!empty($checkPKS)) return response()->json(["messages" => "Must to delete from PKS : " . $checkPKS->nama_file_pks . " first!"], 400);
+        if (!empty($checkPKS)) return response()->json(["messages" => "Must to delete from PKS : " . $checkPKS->nama_file_pks . " first!"], 400);
 
         DB::beginTransaction();
 
@@ -233,7 +233,6 @@ class IndexController extends Controller
             DB::rollBack();
             Log::error('Error delete Memo Penyaluran: ' . $th->getMessage());
             return false;
-         
         }
     }
 
@@ -241,6 +240,7 @@ class IndexController extends Controller
     {
         // Find data
         $search = MemoProposal::find($id);
+        $curUser    = Auth::user();
         $fileNotExist = [];
 
         if (empty($search)) return redirect()->route("pumk.memo-penyalur.index")->with('error', 'Data not found!');
@@ -283,6 +283,9 @@ class IndexController extends Controller
 
         // Close the zip file
         $zip->close();
+
+        // Save Log
+        $saveLog = $this->saveLog('memo_penyaluran_pumk', $id, "Download file memo penyaluran", $curUser->id);
 
         // Return the zip file as a download response
         return response()->download($zipFilePath)->deleteFileAfterSend(true);

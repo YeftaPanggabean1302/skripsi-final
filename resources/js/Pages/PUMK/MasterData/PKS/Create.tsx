@@ -131,7 +131,7 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
                         <InputForm
                             type="text"
                             label="Nama File"
-                            placeholder="Masukan Nama File Memo Penyaluran"
+                            placeholder="Masukan Nama File PKS"
                             name="nama_file_pks"
                             onChange={handleChange("nama_file_pks")}
                             value={formState.nama_file_pks}
@@ -158,7 +158,7 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
                         <InputForm
                             type="text"
                             label="Nomor PKS"
-                            placeholder="Masukan Nomor Memo"
+                            placeholder="Masukan Nomor PKS"
                             name="nomor_pks"
                             onChange={handleChange("nomor_pks")}
                             value={formState.nomor_pks}
@@ -172,7 +172,7 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
                         <InputForm
                             type="text"
                             label="Nama PKS"
-                            placeholder="Masukan Nomor Memo"
+                            placeholder="Masukan Nama PKS"
                             name="nama_pks"
                             onChange={handleChange("nama_pks")}
                             value={formState.nama_pks}
@@ -211,7 +211,7 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
                     <div className="col-4">
                         <FileInputForms
                             label="Upload File Legal Review"
-                            placeholder={"Please upload image file"}
+                            placeholder={"Please upload PDF file"}
                             onChange={handleFileChangeLegalReview}
                             acceptTypes={"pdf"}
                             required={true}

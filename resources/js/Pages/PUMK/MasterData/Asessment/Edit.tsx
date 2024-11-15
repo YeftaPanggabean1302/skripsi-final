@@ -6,7 +6,7 @@ import FileInputForms from "@/Components/PUMK/Components/Forms/FileInputForms";
 import InputDecimalNumber from "@/Components/PUMK/Components/Forms/InputDecimalNumber";
 import InputForm from "@/Components/PUMK/Components/Forms/InputForms";
 import SelectForm from "@/Components/PUMK/Components/Forms/SelectForms";
-import { EndPointRoutePumk } from "@/Enums/RoutePUMK";
+import { EndPointRoutePumk, RoutePUMK } from "@/Enums/RoutePUMK";
 import { YearList } from "@/Enums/YearList";
 import MainPUMK from "@/Layouts/MainPUMK";
 import Axios from "axios";
@@ -318,7 +318,7 @@ const Edit = ({ details }: EditForm) => {
                 <div className="row justify-content-center mt-4">
                     <div className="col-8">
                         <div className="form-group">
-                            <CancelButton />
+                            <CancelButton redirect={RoutePUMK.Asessment} />
                             {details.status === "draft" && (
                                 <DraftButton
                                     data={{
