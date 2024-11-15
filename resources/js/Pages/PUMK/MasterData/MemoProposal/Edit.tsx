@@ -245,7 +245,6 @@ const Edit = () => {
                                     "nomor_memo",
                                     "perihal",
                                     "tanggal_memo",
-                                    "upload_file",
                                 ]}
                             />
                         </div>
