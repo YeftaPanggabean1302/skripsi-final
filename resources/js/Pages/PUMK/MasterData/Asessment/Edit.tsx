@@ -2,7 +2,7 @@ import { CancelButton } from "@/Components/PUMK/Components/Buttons/CancelButton"
 import { DraftButton } from "@/Components/PUMK/Components/Buttons/DraftButtons";
 import { SubmitButton } from "@/Components/PUMK/Components/Buttons/SubmitButton";
 import { CardForm } from "@/Components/PUMK/Components/Cards/CardForm";
-import FileInputForms from "@/Components/PUMK/Components/Forms/FileInputForms";
+import FileInputForms from "@/Components/PUMK/Components/FormsAno/FileInputForms";
 import InputDecimalNumber from "@/Components/PUMK/Components/Forms/InputDecimalNumber";
 import InputForm from "@/Components/PUMK/Components/Forms/InputForms";
 import SelectForm from "@/Components/PUMK/Components/Forms/SelectForms";
@@ -150,7 +150,7 @@ const Edit = ({ details }: EditForm) => {
     };
 
     return (
-        <MainPUMK title="Edit Assessment" secondTitle="Edit Baru Assessment">
+        <MainPUMK title="Edit Assessment" secondTitle="Edit Assessment">
             <CardForm formTitle="Edit Assessment">
                 {/* File Assessment */}
                 <div className="row justify-content-center">
@@ -306,10 +306,12 @@ const Edit = ({ details }: EditForm) => {
                     <div className="col-4">
                         <FileInputForms
                             label="Upload File Assessment"
+                            placeholder={"Please upload PDF File"}
                             onChange={handleFileChange}
                             acceptTypes="pdf"
                             required={true}
                             errorMessage={errors.upload_file}
+                            value={details.upload_file}
                         />
                     </div>
                 </div>

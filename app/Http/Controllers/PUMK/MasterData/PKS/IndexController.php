@@ -57,24 +57,6 @@ class IndexController extends Controller
 
         if (empty($formData) && empty($fileData)) return;
 
-        if (!empty($fileData["upload_file_legal_review"])):
-
-            foreach ($fileData["upload_file_legal_review"] as $key => $value) :
-                $fileNames_legal_review[] = $value->getClientOriginalName();
-                $path = $value->storeAs('uploads', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
-            endforeach;
-
-        endif;
-
-        if (!empty($fileData["upload_file_pks"])):
-
-            foreach ($fileData["upload_file_pks"] as $key => $value) :
-                $fileNames_file_pks[] = $value->getClientOriginalName();
-                $path = $value->storeAs('uploads', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
-            endforeach;
-
-        endif;
-
         $save_data = [
             "assessment_pumk_id"            => $formData["nama_file_assessment"],
             "nama_file_pks"                 => $formData["nama_file_pks"],
@@ -86,9 +68,28 @@ class IndexController extends Controller
             "created_by"                    => $curUser->id,
             "created_at"                    => date("Y-m-d H:i:s"),
             "updated_by"                    => $curUser->id,
-            "upload_file_legal_review"      => json_encode($fileNames_legal_review),
-            "upload_file_pks"               => json_encode($fileNames_file_pks)
         ];
+
+        if (!empty($fileData["upload_file_legal_review"])):
+
+            foreach ($fileData["upload_file_legal_review"] as $key => $value) :
+                $fileNames_legal_review[] = $value->getClientOriginalName();
+                $path = $value->storeAs('uploads', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
+            endforeach;
+
+            $save_data["upload_file_legal_review"] = json_encode($fileNames_legal_review);
+
+        endif;
+
+        if (!empty($fileData["upload_file_pks"])):
+
+            foreach ($fileData["upload_file_pks"] as $key => $value) :
+                $fileNames_file_pks[] = $value->getClientOriginalName();
+                $path = $value->storeAs('uploads', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
+            endforeach;
+
+            $save_data["upload_file_pks"] = json_encode($fileNames_file_pks);
+        endif;
 
         DB::beginTransaction();
 

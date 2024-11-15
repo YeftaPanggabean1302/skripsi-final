@@ -183,7 +183,7 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
                     <div className="col-4">
                         <FileInputForms
                             label="Upload File Memo Penyaluran"
-                            placeholder={"Please upload a PDF"}
+                            placeholder={"Please upload a PDF File"}
                             onChange={handleFileChange}
                             required={true}
                             acceptTypes={"pdf"}

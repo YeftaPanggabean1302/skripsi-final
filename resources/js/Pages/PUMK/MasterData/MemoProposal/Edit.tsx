@@ -2,7 +2,7 @@ import { CancelButton } from "@/Components/PUMK/Components/Buttons/CancelButton"
 import { DraftButton } from "@/Components/PUMK/Components/Buttons/DraftButtons";
 import { SubmitButton } from "@/Components/PUMK/Components/Buttons/SubmitButton";
 import { CardForm } from "@/Components/PUMK/Components/Cards/CardForm";
-import FileInputForms from "@/Components/PUMK/Components/Forms/FileInputForms";
+import FileInputForms from "@/Components/PUMK/Components/FormsAno/FileInputForms";
 import InputForm from "@/Components/PUMK/Components/Forms/InputForms";
 import SelectForm from "@/Components/PUMK/Components/Forms/SelectForms";
 import TextAreaForm from "@/Components/PUMK/Components/Forms/TextAreaForm";
@@ -36,7 +36,7 @@ interface FormEditDetails {
     perihal: string;
     tanggal_memo: string;
     status: string;
-    upload_file: string;
+    upload_file: File[] | null;
 }
 
 const Edit = () => {
@@ -210,6 +210,7 @@ const Edit = () => {
                             acceptTypes={"pdf"}
                             errorMessage={errors.upload_file}
                             required={true}
+                            value={formDetails.upload_file}
                         />
                     </div>
                 </div>
