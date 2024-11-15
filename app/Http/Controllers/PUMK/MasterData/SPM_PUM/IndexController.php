@@ -93,7 +93,7 @@ class IndexController extends Controller
         // Verify if file arrays are populated
         if ($status === 'selesai') {
             # code...
-            if (empty($fileNamesInvoice) && empty($fileNamesKwitansi)) {
+            if (empty($fileNamesKwitansi)) {
                 dd("File arrays are empty.");
             }
         }
@@ -255,30 +255,67 @@ class IndexController extends Controller
         //         }
         //     }
         // }
+        if (empty($formData) && empty($fileData)) return;
+
+        // Process files for `upload_file_invoice`
+        if (!empty($fileData) && isset($fileData['upload_file_invoice'])) {
+            // foreach ($fileData['upload_file_invoice'] as $file) {
+            //     if ($file) {
+            //         $fileNamesInvoice[] = $file->getClientOriginalName();
+            //         $path = $file->storeAs('uploads/invoices', $file->getClientOriginalName(), 'public');
+            //     }
+            // }
+            foreach ($fileData["upload_file_invoice"] as $key => $value) :
+                $fileNamesInvoice[] = $value->getClientOriginalName();
+                $path = $value->storeAs('uploads', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
+            endforeach;
+        }
+        
+        // Process files for `upload_file_kwitansi`
+        if (!empty($fileData) && isset($fileData['upload_file_kwitansi'])) {
+            // foreach ($fileData['upload_file_kwitansi'] as $file) {
+            //     if ($file) {
+            //         $fileNamesKwitansi[] = $file->getClientOriginalName();
+            //         $path = $file->storeAs('uploads/kwitansi', $file->getClientOriginalName(), 'public');
+            //     }
+            // }
+            foreach ($fileData["upload_file_kwitansi"] as $key => $value) :
+                $fileNamesKwitansi[] = $value->getClientOriginalName();
+                $path = $value->storeAs('uploads', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
+            endforeach;
+        }
         
         // Verify if file arrays are populated
         if ($status === 'selesai') {
-            if (empty($fileNamesInvoice) && empty($fileNamesKwitansi)) {
-                // dd("File arrays arse empty.");
+            # code...
+            if (empty($fileNamesKwitansi)) {
+                dd("File arrays are empty.");
             }
         }
 
-        if (!empty($fileData)):
+        // Verify if file arrays are populated
+        // if ($status === 'selesai') {
+        //     if (empty($fileNamesKwitansi)) {
+        //         // dd("File arrays arse empty.");
+        //     }
+        // }
 
-            foreach ($fileData["upload_file_invoice"] as $key => $value) :
-                $fileNames[] = $value->getClientOriginalName();
-                $path = $value->storeAs('uploads', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
-            endforeach;
+        // if (!empty($fileData)):
 
-            $save_data["upload_file_invoice"] = json_encode($fileNames);
+        //     foreach ($fileData["upload_file_invoice"] as $key => $value) :
+        //         $fileNames[] = $value->getClientOriginalName();
+        //         $path = $value->storeAs('uploads', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
+        //     endforeach;
 
-            foreach ($fileData["upload_file_kwitansi"] as $key => $value) :
-                $fileNames[] = $value->getClientOriginalName();
-                $path = $value->storeAs('uploads', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
-            endforeach;
+        //     $save_data["upload_file_invoice"] = json_encode($fileNames);
 
-            $save_data["upload_file_kwitansi"] = json_encode($fileNames);
-        endif;
+        //     foreach ($fileData["upload_file_kwitansi"] as $key => $value) :
+        //         $fileNames[] = $value->getClientOriginalName();
+        //         $path = $value->storeAs('uploads', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
+        //     endforeach;
+
+        //     $save_data["upload_file_kwitansi"] = json_encode($fileNames);
+        // endif;
 
         $save_data = [
             'assessment_pumk_id'        => $formData['nama_file_assessment'],
