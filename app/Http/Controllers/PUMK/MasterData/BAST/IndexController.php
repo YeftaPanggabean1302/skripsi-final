@@ -76,7 +76,7 @@ class IndexController extends Controller
             'pihak_pertama'             => $formData['pihak_pertama'],
             'pihak_kedua'               => $formData['pihak_kedua'],
             "jumlah_anggaran_pumk"      => (int)$formData["jumlah_anggaran_pumk"],
-            "upload_file"               => json_encode($fileNames),
+            // "upload_file"               => json_encode($fileNames),
             "status"                    => $status,
             "created_by"                => 1,
             "updated_by"                => 1,
@@ -94,7 +94,7 @@ class IndexController extends Controller
             $saveLog = $this->saveLog('bast_pumk', $create->id, "create new record status : " . $status, 1);
 
             DB::commit();
-            return redirect()->route('pumk.memo-bast.index')->with('success', 'Data saved successfully!');
+            return redirect()->route('pumk.bast.index')->with('success', 'Data saved successfully!');
         } catch (\Throwable $th) {
             DB::rollBack();
 
@@ -208,14 +208,14 @@ class IndexController extends Controller
 
         if (empty($formData) && empty($fileData)) return;
 
-        if (!empty($fileData)):
+        // if (!empty($fileData)):
 
-            foreach ($fileData["upload_file"] as $key => $value) :
-                $fileNames[] = $value->getClientOriginalName();
-                $path = $value->storeAs('uploads', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
-            endforeach;
+        //     foreach ($fileData["upload_file"] as $key => $value) :
+        //         $fileNames[] = $value->getClientOriginalName();
+        //         $path = $value->storeAs('uploads', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
+        //     endforeach;
 
-        endif;
+        // endif;
 
         $save_data = [
             'assessment_pumk_id'        => $formData['nama_file_assessment'],

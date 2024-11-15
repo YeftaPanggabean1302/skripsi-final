@@ -253,7 +253,7 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
                             ]}
                             />
                             <SubmitButton
-                                data={{ form: formState }}
+                                data={{ form: formState, status: "selesai" }}
                                 url={EndPointRoutePumk.BASTCreate}
                                 addClass="ml-2"
                                 setFieldError={setFieldError}

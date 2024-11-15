@@ -77,7 +77,7 @@ class IndexController extends Controller
             'nama_file_verifikasi'      => $formData['nama_file'],
             "nomor_perjanjian"          => $formData["nomor_perjanjian"],
             "tanggal_verifikasi"        => Carbon::parse($formData['tanggal_verifikasi'])->format("Y-m-d"),
-            "upload_file"               => json_encode($fileNames),
+            // "upload_file"               => json_encode($fileNames),
             "status"                    => $status,
             "created_by"                => 1,
             "updated_by"                => 1,
@@ -213,14 +213,14 @@ class IndexController extends Controller
 
         if (empty($formData) && empty($fileData)) return;
 
-        if (!empty($fileData)):
+        // if (!empty($fileData)):
 
-            foreach ($fileData["upload_file"] as $key => $value) :
-                $fileNames[] = $value->getClientOriginalName();
-                $path = $value->storeAs('uploads', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
-            endforeach;
+        //     foreach ($fileData["upload_file"] as $key => $value) :
+        //         $fileNames[] = $value->getClientOriginalName();
+        //         $path = $value->storeAs('uploads', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
+        //     endforeach;
 
-        endif;
+        // endif;
 
         $save_data = [
             'assessment_pumk_id'        => $formData['nama_file_assessment'],

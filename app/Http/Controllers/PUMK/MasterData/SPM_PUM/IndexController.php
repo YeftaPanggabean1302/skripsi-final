@@ -100,8 +100,8 @@ class IndexController extends Controller
 
         $save_data = [
             'assessment_pumk_id'        => $formData['file_assessment'],
-            'upload_file_invoice'       => json_encode($fileNamesInvoice),
-            'upload_file_kwitansi'      => json_encode($fileNamesKwitansi),
+            // 'upload_file_invoice'       => json_encode($fileNamesInvoice),
+            // 'upload_file_kwitansi'      => json_encode($fileNamesKwitansi),
             "status"                    => $status,
             "created_by"                => 1,
             "updated_by"                => 1,
@@ -237,24 +237,24 @@ class IndexController extends Controller
 
         // dd( $status  );
         // Process files for `upload_file_invoice`
-        if (!empty($fileData) && isset($fileData['upload_file_invoice'])) {
-            foreach ($fileData['upload_file_invoice'] as $file) {
-                if ($file) {
-                    $fileNamesInvoice[] = $file->getClientOriginalName();
-                    $path = $file->storeAs('uploads/invoices', $file->getClientOriginalName(), 'public');
-                }
-            }
-        }
+        // if (!empty($fileData) && isset($fileData['upload_file_invoice'])) {
+        //     foreach ($fileData['upload_file_invoice'] as $file) {
+        //         if ($file) {
+        //             $fileNamesInvoice[] = $file->getClientOriginalName();
+        //             $path = $file->storeAs('uploads/invoices', $file->getClientOriginalName(), 'public');
+        //         }
+        //     }
+        // }
         
-        // Process files for `upload_file_kwitansi`
-        if (!empty($fileData) && isset($fileData['upload_file_kwitansi'])) {
-            foreach ($fileData['upload_file_kwitansi'] as $file) {
-                if ($file) {
-                    $fileNamesKwitansi[] = $file->getClientOriginalName();
-                    $path = $file->storeAs('uploads/kwitansi', $file->getClientOriginalName(), 'public');
-                }
-            }
-        }
+        // // Process files for `upload_file_kwitansi`
+        // if (!empty($fileData) && isset($fileData['upload_file_kwitansi'])) {
+        //     foreach ($fileData['upload_file_kwitansi'] as $file) {
+        //         if ($file) {
+        //             $fileNamesKwitansi[] = $file->getClientOriginalName();
+        //             $path = $file->storeAs('uploads/kwitansi', $file->getClientOriginalName(), 'public');
+        //         }
+        //     }
+        // }
         
         // Verify if file arrays are populated
         if ($status === 'selesai') {
