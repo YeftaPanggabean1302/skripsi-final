@@ -14,7 +14,7 @@ class AddStatusColumnToBastPumkTable extends Migration
     public function up()
     {
         Schema::table('bast_pumk', function (Blueprint $table) {
-            $table->string('status', 20)->after('pihak_kedua'); // Replace 'existing_column' with the column after which 'status' should be added
+            $table->string('status', 20)->after('pihak_kedua')->default("draft"); // Replace 'existing_column' with the column after which 'status' should be added
         });
     }
 
