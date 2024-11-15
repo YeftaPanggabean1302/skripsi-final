@@ -427,7 +427,7 @@ class IndexController extends Controller
         // Check if files exist in upload_file_kwitansi and upload_file_invoice
         $kwitansiFiles = json_decode($search->upload_file_kwitansi);
         $invoiceFiles = json_decode($search->upload_file_invoice);
-        
+
         if (empty($kwitansiFiles) && empty($invoiceFiles)) {
             return redirect()->route("pumk.spm-pum.index")->with('error', 'No file can be downloaded!');
         }
@@ -470,7 +470,7 @@ class IndexController extends Controller
             return redirect()->route("pumk.spm-pum.index")->with('error', 'No file can be downloaded!');
         }
 
-        $saveLog = $this->saveLog('spm_pum_pumk', $id, "downloaded file : " . $kwitansiFiles ." dan ".$invoiceFiles, 1);
+        $saveLog = $this->saveLog('spm_pum_pumk', $id, "file downloaded", 1);
         // Return the zip file as a download response
         return response()->download($zipFilePath)->deleteFileAfterSend(true);
     }
