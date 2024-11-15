@@ -92,8 +92,8 @@ class IndexController extends Controller
             $create = VerifikasiModels::create($save_data);
 
             // Save Log
-            $saveLog = $this->saveLog('verifikasi_pumk', $create->id, "create new record", 1);
-
+            $saveLog = $this->saveLog('verifikasi_pumk', $create->id, "create new record status : " . $status, 1);
+           
             DB::commit();
             return redirect()->route('pumk.verifikasi.index')->with('success', 'Data saved successfully!');
         } catch (\Throwable $th) {
@@ -249,7 +249,7 @@ class IndexController extends Controller
             // update data
             $update = VerifikasiModels::where('id', $id)->update($save_data);
 
-            $saveLog = $this->saveLog('verifikasi_pumk', $id, "update record", 1);
+            $saveLog = $this->saveLog('verifikasi_pumk', $id, "update record status : " . $status, 1);
 
             DB::commit();
             return redirect()->route('pumk.verifikasi.index')->with('success', 'Data updated successfully!');
@@ -280,6 +280,8 @@ class IndexController extends Controller
         try {
             VerifikasiModels::where("id", $id)->delete();
             DB::commit();
+
+            // $saveLog = $this->saveLog('verifikasi_pumk', $id, "deleted record " , 1);
 
             return true;
         } catch (\Throwable $th) {
@@ -355,6 +357,8 @@ class IndexController extends Controller
 
         // Close the zip file
         $zip->close();
+
+        $saveLog = $this->saveLog('verifikasi_pumk', $id, "downloaded file : " . $file, 1);
 
         // Return the zip file as a download response
         return response()->download($zipFilePath)->deleteFileAfterSend(true);
