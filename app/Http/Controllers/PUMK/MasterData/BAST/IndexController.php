@@ -246,7 +246,6 @@ class IndexController extends Controller
         //     "updated_by"                => 1,            
         //     "updated_at"                => date("Y-m-d H:i:s")
         // ];
-
         if (!empty($fileData)):
 
             foreach ($fileData["upload_file"] as $key => $value) :
