@@ -300,7 +300,10 @@ class IndexController extends Controller
                 'lembaga_penyaluran_details_pumk.jumlah_anggaran_pumk as jumlah_anggaran'
             )
             ->where("lembaga_penyaluran_pumk_id", $id)
-            ->join('lembaga_penyaluran_details_pumk_locations', 'lembaga_penyaluran_details_pumk.id', '=', 'lembaga_penyaluran_details_pumk_locations.lembaga_penyaluran_details_pumk_id')
+            ->join('lembaga_penyaluran_details_pumk_locations', function($join) {
+                $join->on('lembaga_penyaluran_details_pumk.id', '=', 'lembaga_penyaluran_details_pumk_locations.lembaga_penyaluran_details_pumk_id')
+                ->whereNull('lembaga_penyaluran_details_pumk_locations.deleted_at');
+            })
             ->join('locations', 'lembaga_penyaluran_details_pumk_locations.locations_id', '=', 'locations.id')
 
             // Group by the tahun_penyaluran to aggregate the provinces and cities
