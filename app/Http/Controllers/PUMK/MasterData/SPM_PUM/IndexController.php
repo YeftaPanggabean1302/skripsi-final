@@ -63,6 +63,17 @@ class IndexController extends Controller
         
         if (empty($formData) && empty($fileData)) return;
 
+        $save_data = [
+            'assessment_pumk_id'        => $formData['file_assessment'],
+            // 'upload_file_invoice'       => json_encode($fileNamesInvoice),
+            // 'upload_file_kwitansi'      => json_encode($fileNamesKwitansi),
+            "status"                    => $status,
+            "created_by"                => 1,
+            "updated_by"                => 1,
+            "created_at"                => date("Y-m-d H:i:s"),
+            // "updated_at"                => date("Y-m-d H:i:s")
+        ];
+
         // Process files for `upload_file_invoice`
         if (!empty($fileData) && isset($fileData['upload_file_invoice'])) {
             // foreach ($fileData['upload_file_invoice'] as $file) {
@@ -102,19 +113,9 @@ class IndexController extends Controller
                 dd("File arrays are empty.");
             }
         }
-
-        $save_data = [
-            'assessment_pumk_id'        => $formData['file_assessment'],
-            // 'upload_file_invoice'       => json_encode($fileNamesInvoice),
-            // 'upload_file_kwitansi'      => json_encode($fileNamesKwitansi),
-            "status"                    => $status,
-            "created_by"                => 1,
-            "updated_by"                => 1,
-            "created_at"                => date("Y-m-d H:i:s"),
-            // "updated_at"                => date("Y-m-d H:i:s")
-        ];
-
-        // DB::beginTransaction();
+        
+        // dd( $save_data);
+        DB::beginTransaction();
 
         try {
             // Save data
@@ -237,30 +238,24 @@ class IndexController extends Controller
         $id         = $request->input("id");
         $fileNamesInvoice = [];
         $fileNamesKwitansi = [];
-        
-        // if (empty($formData) && empty($fileData)) return;
-
-        // dd( $status  );
-        // Process files for `upload_file_invoice`
-        // if (!empty($fileData) && isset($fileData['upload_file_invoice'])) {
-        //     foreach ($fileData['upload_file_invoice'] as $file) {
-        //         if ($file) {
-        //             $fileNamesInvoice[] = $file->getClientOriginalName();
-        //             $path = $file->storeAs('uploads/invoices', $file->getClientOriginalName(), 'public');
-        //         }
-        //     }
-        // }
-        
-        // // Process files for `upload_file_kwitansi`
-        // if (!empty($fileData) && isset($fileData['upload_file_kwitansi'])) {
-        //     foreach ($fileData['upload_file_kwitansi'] as $file) {
-        //         if ($file) {
-        //             $fileNamesKwitansi[] = $file->getClientOriginalName();
-        //             $path = $file->storeAs('uploads/kwitansi', $file->getClientOriginalName(), 'public');
-        //         }
-        //     }
-        // }
+ 
         if (empty($formData) && empty($fileData)) return;
+
+        $save_data = [
+            'assessment_pumk_id'        => $formData['nama_file_assessment'],
+            // 'nama_file_fpkk'            => $formData['nama_file_fpkk'],
+            // "nomor_fpkk"                => $formData["nomor_fpkk"],
+            // "nama_kegiatan"             => $formData["nama_kegiatan"],
+            // "jumlah_anggaran"           => $this->parseToDecimal($formData["jumlah_anggaran_pumk"]),
+            // "tanggal_fpkk"              => Carbon::parse($formData['tanggal_fpkk'])->format("Y-m-d"),
+            // "estimasi_biaya"            => $this->parseToDecimal($formData["estimasi_biaya"]),
+            // "waktu_pelaksanaan"         => Carbon::parse($formData['waktu_pelaksanaan'])->format("Y-m-d"),
+            // "upload_file_invoice"       => json_encode($fileNamesInvoice),
+            // "upload_file_kwitansi"      => json_encode($fileNamesKwitansi),
+            "status"                    => $status,
+            "updated_by"                => 1,            
+            "updated_at"                => date("Y-m-d H:i:s")
+        ];
 
         // Process files for `upload_file_invoice`
         if (!empty($fileData) && isset($fileData['upload_file_invoice'])) {
@@ -274,6 +269,7 @@ class IndexController extends Controller
                 $fileNamesInvoice[] = $value->getClientOriginalName();
                 $path = $value->storeAs('uploads', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
             endforeach;
+            
             $save_data["upload_file_invoice"] = json_encode($fileNamesInvoice);
         }
         
@@ -292,55 +288,14 @@ class IndexController extends Controller
 
             $save_data["upload_file_kwitansi"] = json_encode($fileNamesKwitansi);
         }
-        
-        // Verify if file arrays are populated
+
         if ($status === 'selesai') {
             # code...
             if (empty($fileNamesKwitansi)) {
                 dd("File arrays are empty.");
             }
         }
-
-        // Verify if file arrays are populated
-        // if ($status === 'selesai') {
-        //     if (empty($fileNamesKwitansi)) {
-        //         // dd("File arrays arse empty.");
-        //     }
-        // }
-
-        // if (!empty($fileData)):
-
-        //     foreach ($fileData["upload_file_invoice"] as $key => $value) :
-        //         $fileNames[] = $value->getClientOriginalName();
-        //         $path = $value->storeAs('uploads', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
-        //     endforeach;
-
-        //     $save_data["upload_file_invoice"] = json_encode($fileNames);
-
-        //     foreach ($fileData["upload_file_kwitansi"] as $key => $value) :
-        //         $fileNames[] = $value->getClientOriginalName();
-        //         $path = $value->storeAs('uploads', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
-        //     endforeach;
-
-        //     $save_data["upload_file_kwitansi"] = json_encode($fileNames);
-        // endif;
-
-        $save_data = [
-            'assessment_pumk_id'        => $formData['nama_file_assessment'],
-            // 'nama_file_fpkk'            => $formData['nama_file_fpkk'],
-            // "nomor_fpkk"                => $formData["nomor_fpkk"],
-            // "nama_kegiatan"             => $formData["nama_kegiatan"],
-            // "jumlah_anggaran"           => $this->parseToDecimal($formData["jumlah_anggaran_pumk"]),
-            // "tanggal_fpkk"              => Carbon::parse($formData['tanggal_fpkk'])->format("Y-m-d"),
-            // "estimasi_biaya"            => $this->parseToDecimal($formData["estimasi_biaya"]),
-            // "waktu_pelaksanaan"         => Carbon::parse($formData['waktu_pelaksanaan'])->format("Y-m-d"),
-            // "upload_file_invoice"       => json_encode($fileNamesInvoice),
-            // "upload_file_kwitansi"      => json_encode($fileNamesKwitansi),
-            "status"                    => $status,
-            "updated_by"                => 1,            
-            "updated_at"                => date("Y-m-d H:i:s")
-        ];
-
+        
         DB::beginTransaction();
 
         try {

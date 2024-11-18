@@ -68,17 +68,6 @@ class IndexController extends Controller
 
         if (empty($formData) && empty($fileData)) return;
 
-        if (!empty($fileData)):
-
-            foreach ($fileData["upload_file"] as $key => $value) :
-                $fileNames[] = $value->getClientOriginalName();
-                $path = $value->storeAs('uploads', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
-                // dd( $path);
-            endforeach;
-
-            $save_data["upload_file"] = json_encode($fileNames);
-        endif;
-
         $save_data = [
             'assessment_pumk_id'        => $formData['file_assessment'],
             'nama_file_fpkk'            => $formData['nama_file'],
@@ -94,8 +83,19 @@ class IndexController extends Controller
             "created_at"                => date("Y-m-d H:i:s"),
             // "updated_at"                => date("Y-m-d H:i:s")
         ];
+ 
+        if (!empty($fileData)):
 
-        // DB::beginTransaction();
+            foreach ($fileData["upload_file"] as $key => $value) :
+                $fileNames[] = $value->getClientOriginalName();
+                $path = $value->storeAs('uploads', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
+                // dd( $path);
+            endforeach;
+
+            $save_data["upload_file"] = json_encode($fileNames);
+        endif;
+
+        DB::beginTransaction();
 
         try {
             // Save data
@@ -194,7 +194,7 @@ class IndexController extends Controller
 
         // List Avail Assessment
         $listSelectedAssessmentId = FpkkModels::pluck('assessment_pumk_id')->toArray();
-        // $availAssesment = Assessment::whereNotIn("id", $listSelectedAssessmentId)->get(['id', 'nama_file_assessment']);
+        $availAssesment = Assessment::whereNotIn("id", $listSelectedAssessmentId)->get(['id', 'nama_file_assessment']);
     
 
         // Push selected details

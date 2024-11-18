@@ -5,12 +5,15 @@ use App\Domain\PUMK\MasterData\Models\MitraBinaanModels;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 class IndexController extends Controller
 {
     public function index()
     {
-        return Inertia::render('PUMK/MitraBinaan/Index');
+        return Inertia::render('PUMK/MasterData/MitraBinaan/Index');
     }
 
     public function list(Request $request)
@@ -53,6 +56,23 @@ class IndexController extends Controller
         return [
             'data' => $data
         ];
+    }
+    
+    public function create()
+    {
+        // $availAssesment = [];
+
+        // Get Assessment base on memo penyalur that has been done / status ( Selesai )
+        // $alreadyUsed = MitraBinaanModels::pluck("assessment_pumk_id")->toArray();
+        // $validAssessmentId = VerifikasiModels::where("status", "!=", "draft")->pluck("assessment_pumk_id")->toArray();
+
+        // Merge
+        // $canUsedId = array_diff($validAssessmentId, $alreadyUsed);
+        // $canUsedId = array_values(array_unique(array_merge($alreadyUsed, $validAssessmentId)));
+
+        // $availAssesment = Assessment::whereIn("id", $canUsedId)->get(['id', 'nama_file_assessment']);
+
+        return Inertia::render("PUMK/MasterData/MitraBinaan/Create");
     }
 
 }
