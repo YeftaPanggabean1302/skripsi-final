@@ -319,15 +319,18 @@ const Edit = ({ details }: EditForm) => {
                     <div className="col-8">
                         <div className="form-group">
                             <CancelButton url={RoutePUMK.BAST}/>
-                            <DraftButton
-                                data={{
-                                    form: formState,
-                                    status: "draft",
-                                    id: details.id,
-                                }}
-                                url={EndPointRoutePumk.BASTEdit}
-                                addClass="ml-2"
-                            />
+                            {details.status !== "selesai" ?
+                                <DraftButton
+                                    data={{
+                                        form: formState,
+                                        status: "draft",
+                                        id: details.id,
+                                    }}
+                                    url={EndPointRoutePumk.BASTEdit}
+                                    addClass="ml-2"
+                                />
+                                :""
+                            }
                             <SubmitButton
                                 data={{
                                     form: formState,

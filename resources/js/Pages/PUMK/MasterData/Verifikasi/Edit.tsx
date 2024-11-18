@@ -288,8 +288,8 @@ const Edit = ({ details }: EditForm) => {
                     <div className="col-4">
                         <InputForm
                             type="date"
-                            label="Tanggal FPKK"
-                            placeholder="Masukan tanggal FPKK"
+                            label="Tanggal Verifikasi"
+                            placeholder="Masukan tanggal Verifikasi"
                             name="tanggal_verifikasi"
                             onChange={handleChange("tanggal_verifikasi")}
                             value={formState.tanggal_verifikasi}
@@ -301,7 +301,7 @@ const Edit = ({ details }: EditForm) => {
                 <div className="row justify-content-center">
                     <div className="col-8">
                         <FileInputForms
-                            label="Upload File Assessment"
+                            label="Upload File Verifikasi"
                             placeholder={"Upload pdf only"}
                             onChange={handleFileChange}
                             required={true}

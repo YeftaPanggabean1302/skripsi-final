@@ -70,6 +70,7 @@ class IndexController extends Controller
                 $path = $value->storeAs('uploads', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
             endforeach;
 
+            $save_data["upload_file"] = json_encode($fileNames);
         endif;
 
         $save_data = [

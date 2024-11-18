@@ -76,6 +76,7 @@ class IndexController extends Controller
                 // dd( $path);
             endforeach;
 
+            $save_data["upload_file"] = json_encode($fileNames);
         endif;
 
         $save_data = [

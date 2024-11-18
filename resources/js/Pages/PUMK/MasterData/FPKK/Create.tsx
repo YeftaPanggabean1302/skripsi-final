@@ -54,7 +54,7 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
         nomor_fpkk: "",
         tanggal_fpkk: "",
         nama_kegiatan: "",
-        estimasi_biaya: 0,
+        estimasi_biaya: null,
         waktu_pelaksanaan: "",
         upload_file: null,
     });

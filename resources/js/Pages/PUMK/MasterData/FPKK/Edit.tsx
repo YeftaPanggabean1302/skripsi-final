@@ -91,7 +91,7 @@ const Edit = ({ details }: EditForm) => {
         tahun_penyaluran: "",
         nomor_fpkk: "",
         nama_kegiatan: "",
-        estimasi_biaya: 0,
+        estimasi_biaya: null,
         waktu_pelaksanaan: "",
         upload_file: null,
     });
@@ -338,7 +338,7 @@ const Edit = ({ details }: EditForm) => {
                     </div> */}
                     <div className="col-8">
                         <FileInputForms
-                            label="Upload File Assessment"
+                            label="Upload File FPKK"
                             placeholder={"Upload pdf only"}
                             onChange={handleFileChange}
                             required={true}
