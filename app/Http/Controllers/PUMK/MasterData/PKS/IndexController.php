@@ -145,8 +145,8 @@ class IndexController extends Controller
         // Get Details
         $details = PKSModels::find($id);
 
-        $details->upload_file_pks           = implode(", ", json_decode($details->upload_file_pks));
-        $details->upload_file_legal_review  = implode(", ", json_decode($details->upload_file_legal_review));
+        $details->upload_file_pks           = (!empty($details->upload_file_pks)) ? implode(", ", json_decode($details->upload_file_pks))  : "";
+        $details->upload_file_legal_review  = (!empty($details->upload_file_legal_review)) ? implode(", ", json_decode($details->upload_file_legal_review)) : "";
         $details->tanggal_pks               = Carbon::parse($details->tanggal_pks)->format("d-m-Y");
 
         return Inertia::render('PUMK/MasterData/PKS/Detail', [
