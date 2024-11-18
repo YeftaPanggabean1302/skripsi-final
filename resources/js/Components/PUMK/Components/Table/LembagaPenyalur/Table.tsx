@@ -81,7 +81,12 @@ const Table = ({ data = [], onDataChange }: TableProps) => {
             if (field === "tahunPenyaluran") {
                 const updatedSelectedYears = [...selectedYears];
                 updatedSelectedYears[index] = value;
-                setSelectedYears(updatedSelectedYears);
+                const filteredYears = updatedSelectedYears.filter(
+                    (item) =>
+                        item !== "" && item !== null && item !== undefined,
+                );
+
+                setSelectedYears(filteredYears);
             }
 
             setRows(updatedRows);
@@ -102,7 +107,7 @@ const Table = ({ data = [], onDataChange }: TableProps) => {
                 wilayahPenyaluran: [],
             },
         ]);
-        setSelectedYears([...selectedYears, ""]);
+        // setSelectedYears([...selectedYears, ""]);
         setWilayahOptions([...wilayahOptions, []]); // Add empty wilayah options for the new row
     };
 
@@ -163,6 +168,24 @@ const Table = ({ data = [], onDataChange }: TableProps) => {
         [rows, wilayahOptions], // Ensure the state is up-to-date
     );
 
+    // Clear the values of the first row
+    const handleClearFirstRow = () => {
+        const updatedRows = [...rows];
+        updatedRows[0] = {
+            id: 0,
+            active: false,
+            tahunPenyaluran: "",
+            jumlahAnggaran: "",
+            provinsiPenyaluran: [],
+            wilayahPenyaluran: [],
+        };
+
+        const updatedSelectedYears = selectedYears.filter((_, i) => i !== 0);
+
+        setSelectedYears(updatedSelectedYears);
+        setRows(updatedRows);
+    };
+
     // Call onDataChange when rows data changes
     useEffect(() => {
         onDataChange(rows);
@@ -218,6 +241,7 @@ const Table = ({ data = [], onDataChange }: TableProps) => {
                                                 )}
                                                 required={true}
                                                 value={row.tahunPenyaluran}
+                                                disabledValues={selectedYears}
                                             />
                                         </td>
                                         <td>
@@ -267,15 +291,39 @@ const Table = ({ data = [], onDataChange }: TableProps) => {
                                             />
                                         </td>
                                         <td className="text-center">
-                                            <button
-                                                type="button"
-                                                className="btn btn-danger"
-                                                onClick={() =>
-                                                    handleRemoveRow(index)
-                                                }
-                                            >
-                                                <i className="fa fa-trash-o"></i>
-                                            </button>
+                                            {index === 0 && !row.active ? (
+                                                <button
+                                                    type="button"
+                                                    className="btn btn-danger"
+                                                    onClick={
+                                                        handleClearFirstRow
+                                                    }
+                                                >
+                                                    <i className="fa fa-trash-o"></i>
+                                                </button>
+                                            ) : row.active == true ? (
+                                                // Show only the icon if the row is active
+
+                                                <button
+                                                    type="button"
+                                                    className="btn btn-secondary"
+                                                >
+                                                    <i
+                                                        className="fa fa-lock"
+                                                        title="This row is active and cannot be removed"
+                                                    ></i>
+                                                </button>
+                                            ) : (
+                                                <button
+                                                    type="button"
+                                                    className="btn btn-danger"
+                                                    onClick={() =>
+                                                        handleRemoveRow(index)
+                                                    }
+                                                >
+                                                    <i className="fa fa-trash-o"></i>
+                                                </button>
+                                            )}
                                         </td>
                                     </tr>
                                 ))}
