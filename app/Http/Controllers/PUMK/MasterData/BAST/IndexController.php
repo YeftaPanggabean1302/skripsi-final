@@ -61,7 +61,6 @@ class IndexController extends Controller
 
         if (empty($formData) && empty($fileData)) return;
 
-
         $save_data = [
             'assessment_pumk_id'        => $formData['file_assessment'],
             'nama_file_bast'            => $formData['nama_file'],
@@ -87,7 +86,7 @@ class IndexController extends Controller
 
             $save_data["upload_file"] = json_encode($fileNames);
         endif;
-        
+
         DB::beginTransaction();
 
         try {
