@@ -61,17 +61,6 @@ class IndexController extends Controller
 
         if (empty($formData) && empty($fileData)) return;
 
-        if (!empty($fileData)):
-
-            foreach ($fileData["upload_file"] as $key => $value) :
-                $fileNames[] = $value->getClientOriginalName();
-                $path = $value->storeAs('uploads', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
-                // dd( $path);
-            endforeach;
-
-            $save_data["upload_file"] = json_encode($fileNames);
-        endif;
-
         $save_data = [
             'assessment_pumk_id'        => $formData['file_assessment'],
             'nama_file_bast'            => $formData['nama_file'],
@@ -86,7 +75,19 @@ class IndexController extends Controller
             // "updated_at"                => date("Y-m-d H:i:s")
         ];
 
-        // DB::beginTransaction();
+        
+        if (!empty($fileData)):
+
+            foreach ($fileData["upload_file"] as $key => $value) :
+                $fileNames[] = $value->getClientOriginalName();
+                $path = $value->storeAs('uploads', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
+                // dd( $path);
+            endforeach;
+
+            $save_data["upload_file"] = json_encode($fileNames);
+        endif;
+
+        DB::beginTransaction();
 
         try {
             // Save data
