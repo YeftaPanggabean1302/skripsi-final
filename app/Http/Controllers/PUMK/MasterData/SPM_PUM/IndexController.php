@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\PUMK\MasterData\SPM_PUM;
 use App\Domain\PUMK\MasterData\Models\SpmPumModels;
 use App\Domain\PUMK\MasterData\Models\Assessment;
+use App\Domain\PUMK\MasterData\Models\BastModels;
 use App\Domain\PUMK\MasterData\Models\FpkkModels;
 use App\Domain\PUMK\MasterData\Traits\LogHistoryTraits;
 use App\Domain\PUMK\MasterData\Traits\NumbersFormat;
@@ -74,6 +75,8 @@ class IndexController extends Controller
                 $fileNamesInvoice[] = $value->getClientOriginalName();
                 $path = $value->storeAs('uploads', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
             endforeach;
+
+            $save_data["upload_file_invoice"] = json_encode($fileNamesInvoice);
         }
         
         // Process files for `upload_file_kwitansi`
@@ -88,6 +91,8 @@ class IndexController extends Controller
                 $fileNamesKwitansi[] = $value->getClientOriginalName();
                 $path = $value->storeAs('uploads', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
             endforeach;
+
+            $save_data["upload_file_kwitansi"] = json_encode($fileNamesKwitansi);
         }
         
         // Verify if file arrays are populated
@@ -269,6 +274,7 @@ class IndexController extends Controller
                 $fileNamesInvoice[] = $value->getClientOriginalName();
                 $path = $value->storeAs('uploads', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
             endforeach;
+            $save_data["upload_file_invoice"] = json_encode($fileNamesInvoice);
         }
         
         // Process files for `upload_file_kwitansi`
@@ -283,6 +289,8 @@ class IndexController extends Controller
                 $fileNamesKwitansi[] = $value->getClientOriginalName();
                 $path = $value->storeAs('uploads', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
             endforeach;
+
+            $save_data["upload_file_kwitansi"] = json_encode($fileNamesKwitansi);
         }
         
         // Verify if file arrays are populated
@@ -362,7 +370,7 @@ class IndexController extends Controller
 
         DB::beginTransaction();
 
-        $checkBAST = SpmPumModels::where("assessment_pumk_id", $checkExist->assessment_pumk_id)->first();
+        $checkBAST = BastModels::where("assessment_pumk_id", $checkExist->assessment_pumk_id)->first();
 
         if(!empty($checkBAST)) return response()->json(["messages" => "Must delete from BAST : " . $checkBAST->nama_file_bast . " first!"], 400);
 
