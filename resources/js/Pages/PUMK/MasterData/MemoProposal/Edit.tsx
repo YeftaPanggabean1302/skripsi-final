@@ -146,6 +146,7 @@ const Edit = () => {
                             value={formState.nama_file_memo}
                             required={true}
                             errorMessage={errors.nama_file_memo}
+                            maxLength={40}
                         />
                     </div>
                 </div>
