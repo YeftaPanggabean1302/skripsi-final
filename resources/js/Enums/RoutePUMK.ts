@@ -41,7 +41,12 @@ export const RoutePUMK = {
     BAST : "/pumk/bast",
     CreateBAST : "/pumk/bast/create",
     DetailBAST : "/pumk/bast/detail",
-    EditBAST : "/pumk/bast/edit"
+    EditBAST : "/pumk/bast/edit",
+
+    Kalkulator:"/pumk/kalkulator",
+    KalkulatorCreate:"/pumk/kalkulator/create",
+    KalkulatorDetail:"/pumk/kalkulator/detail",
+    KalkulatorEdit:"/pumk/kalkulator/edit",
 };
 
 export const EndPointRoutePumk = {
@@ -112,4 +117,11 @@ export const EndPointRoutePumk = {
     BASTDetailAssessment : "/pumk/bast/detailAssessment",
     BASTGetHistory : "/pumk/bast/historyLogs",
     DownloadBAST : "/pumk/bast/download",
+
+    KalkulatorList : "/pumk/kalkulator/list",
+    KalkulatorCreate : "/pumk/kalkulator/create",
+    KalkulatorEdit : "/pumk/kalkulator/edit",
+    KalkulatorDelete : "/pumk/kalkulator/delete",
+    KalkulatorDetail : "/pumk/kalkulator/detail",
+    KalkulatorGetHistory : "/pumk/kalkulator/historylog",
 };

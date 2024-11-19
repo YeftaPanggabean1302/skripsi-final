@@ -124,6 +124,14 @@ const MainPUMK: React.FC<MainProps> = ({ children, title, secondTitle }) => {
                                 </Link>
                             </li>
 
+                            <li>
+                                <Link href="/pumk/kalkulator">
+                                    {" "}
+                                    <i className="menu-icon ti-layout-grid3"></i>
+                                    Kalkulator Ekonomi{" "}
+                                </Link>
+                            </li>
+
                             <li className="menu-item-has-children dropdown">
                                 <a
                                     href="#"

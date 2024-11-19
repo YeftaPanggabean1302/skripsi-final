@@ -43,3 +43,10 @@ export const TableLembagaPenyalurDetail = [
     {header : "Provinsi Penyaluran", accessorKey : "province"},
     {header : "Wilayah Penyaluran", accessorKey : "city"},
 ];
+
+export const TableKalkulator = [
+    {header : "ROA", accessorKey : "roa"},
+    {header : "ROE", accessorKey : "roe"},
+    {header : "Rasio Ekonomi", accessorKey : "rasio_ekonomi"},
+    { header: "Action", accessorKey: "id" },
+];
