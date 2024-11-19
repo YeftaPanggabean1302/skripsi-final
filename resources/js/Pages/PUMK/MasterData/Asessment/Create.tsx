@@ -146,6 +146,7 @@ const Create = () => {
                             value={formState.nama_file_assessment}
                             required={true}
                             errorMessage={errors.nama_file_assessment}
+                            maxLength={50}
                         />
                     </div>
                 </div>
@@ -219,6 +220,7 @@ const Create = () => {
                             required={true}
                             errorMessage={errors.alamat_lembaga_penyalur}
                             readOnly={true}
+                            maxLength={40}
                         />
                     </div>
                 </div>

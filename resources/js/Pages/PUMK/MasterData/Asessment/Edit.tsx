@@ -164,6 +164,7 @@ const Edit = ({ details }: EditForm) => {
                             value={formState.nama_file_assessment}
                             required={true}
                             errorMessage={errors.nama_file_assessment}
+                            maxLength={40}
                         />
                     </div>
                 </div>
@@ -263,6 +264,7 @@ const Edit = ({ details }: EditForm) => {
                             readOnly={true}
                             required={true}
                             errorMessage={errors.alamat_lembaga_penyalur}
+                            maxLength={40}
                         />
                     </div>
                 </div>

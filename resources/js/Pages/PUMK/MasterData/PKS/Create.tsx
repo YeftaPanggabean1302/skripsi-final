@@ -137,6 +137,7 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
                             value={formState.nama_file_pks}
                             required={true}
                             errorMessage={errors.nama_file_pks}
+                            maxLength={40}
                         />
                     </div>
                 </div>
@@ -178,6 +179,7 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
                             value={formState.nama_pks}
                             required={true}
                             errorMessage={errors.nama_pks}
+                            maxLength={40}
                         />
                     </div>
                 </div>

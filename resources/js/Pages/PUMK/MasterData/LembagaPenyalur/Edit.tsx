@@ -98,6 +98,7 @@ const Edit = () => {
                             onChange={handleChange("nama_lembaga_penyalur")}
                             value={formState.nama_lembaga_penyalur}
                             required
+                            maxLength={40}
                         />
                     </div>
                     <div className="col-6">
@@ -109,6 +110,7 @@ const Edit = () => {
                             onChange={handleChange("alamat_lembaga_penyalur")}
                             value={formState.alamat_lembaga_penyalur}
                             required
+                            maxLength={40}
                         />
                     </div>
                 </div>

@@ -85,6 +85,7 @@ const Create = () => {
                             value={formState.nama_lembaga_penyalur}
                             errorMessage={errors.nama_lembaga_penyalur}
                             required
+                            maxLength={40}
                         />
                     </div>
                     <div className="col-6">
@@ -97,6 +98,7 @@ const Create = () => {
                             value={formState.alamat_lembaga_penyalur}
                             errorMessage={errors.alamat_lembaga_penyalur}
                             required
+                            maxLength={40}
                         />
                     </div>
                 </div>
