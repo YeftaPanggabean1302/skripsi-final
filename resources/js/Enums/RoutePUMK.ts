@@ -43,6 +43,11 @@ export const RoutePUMK = {
     DetailBAST : "/pumk/bast/detail",
     EditBAST : "/pumk/bast/edit",
 
+    Kalkulator:"/pumk/kalkulator",
+    KalkulatorCreate:"/pumk/kalkulator/create",
+    KalkulatorDetail:"/pumk/kalkulator/detail",
+    KalkulatorEdit:"/pumk/kalkulator/edit",
+
     MitraBinaan : "/pumk/mitra-binaan",
     CreateMitraBinaan : "/pumk/mitra-binaan/create",
     DetailMitraBinaan : "/pumk/mitra-binaan/detail",
@@ -118,9 +123,16 @@ export const EndPointRoutePumk = {
     BASTGetHistory : "/pumk/bast/historyLogs",
     DownloadBAST : "/pumk/bast/download",
 
+    KalkulatorList : "/pumk/kalkulator/list",
+    KalkulatorCreate : "/pumk/kalkulator/create",
+    KalkulatorEdit : "/pumk/kalkulator/edit",
+    KalkulatorDelete : "/pumk/kalkulator/delete",
+    KalkulatorDetail : "/pumk/kalkulator/detail",
+    KalkulatorGetHistory : "/pumk/kalkulator/historylog",
+
     MitraBinaanList : "/pumk/mitra-binaan/list",
     MitraBinaanCreate : "/pumk/mitra-binaan/create",
-    MitraBinaanGetAssessment : "/pumk/mitra-binaan/getAssessment",    
+    MitraBinaanGetAssessment : "/pumk/mitra-binaan/getAssessment",
     MitraBinaanEdit : "/pumk/mitra-binaan/edit",
     MitraBinaanDelete : "/pumk/mitra-binaan/delete",
     MitraBinaanDetailAssessment : "/pumk/mitra-binaan/detailAssessment",

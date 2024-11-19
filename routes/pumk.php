@@ -12,6 +12,7 @@ use App\Http\Controllers\PUMK\MasterData\SPM_PUM\IndexController as SPM_PUMContr
 use App\Http\Controllers\PUMK\MasterData\BAST\IndexController as BASTController;
 use App\Http\Controllers\PUMK\MasterData\PKS\IndexController as PKSController;
 use App\Http\Controllers\PUMK\LembagaPenyalur\IndexController as LembagaPenyalurController;
+use App\Http\Controllers\PUMK\Kalkulator\IndexController as KalkulatorController;
 use App\Http\Controllers\PUMK\MasterData\MitraBinaan\IndexController as MitraBinaanController;
 use App\Http\Controllers\PUMK\MainController;
 
@@ -143,6 +144,12 @@ Route::middleware(['auth'])->group(function () {
         Route::get("/historylog/{id}", [LembagaPenyalurController::class, 'getHistoryLogs']);
         Route::post("/unique", [LembagaPenyalurController::class, 'checkunique']);
         Route::get("/details-lembaga", [LembagaPenyalurController::class, 'getListDetails']);
+    });
+
+    Route::prefix("kalkulator")->group(function() {
+        Route::get("/", [KalkulatorController::class, 'index'])->name("kalkulator.index");
+        Route::get("/create", [KalkulatorController::class, 'create'])->name("kalkulator.create");
+
     });
 
     Route::prefix("mitra-binaan")->group(function () {
