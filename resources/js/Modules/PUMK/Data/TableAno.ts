@@ -28,3 +28,12 @@ export const TableColumnBAST = [
     { header: "Status ", accessorKey: "status" },
     { header: "Action", accessorKey: "id" }
 ];
+export const TableColumnMitraBinaan = [
+    { header: "Tahun Penyaluran", accessorKey: "tahun_penyaluran" },
+    { header: "Nama Lembaga Penyalur", accessorKey: "nama_lembaga" },
+    { header: "Jumlah Mitra Binaan", accessorKey: "nama_lembaga" },
+    { header: "Wilayah ", accessorKey: "wilayah" },
+    { header: "List Mitra Binaan ", accessorKey: "nama_lembaga" },
+    // { header: "Status ", accessorKey: "status" },
+    { header: "Action", accessorKey: "id" }
+];

@@ -13,6 +13,7 @@ use App\Http\Controllers\PUMK\MasterData\BAST\IndexController as BASTController;
 use App\Http\Controllers\PUMK\MasterData\PKS\IndexController as PKSController;
 use App\Http\Controllers\PUMK\LembagaPenyalur\IndexController as LembagaPenyalurController;
 use App\Http\Controllers\PUMK\Kalkulator\IndexController as KalkulatorController;
+use App\Http\Controllers\PUMK\MasterData\MitraBinaan\IndexController as MitraBinaanController;
 use App\Http\Controllers\PUMK\MainController;
 
 Route::middleware(['auth'])->group(function () {
@@ -148,6 +149,26 @@ Route::middleware(['auth'])->group(function () {
     Route::prefix("kalkulator")->group(function() {
         Route::get("/", [KalkulatorController::class, 'index'])->name("kalkulator.index");
         Route::get("/create", [KalkulatorController::class, 'create'])->name("kalkulator.create");
+
+    });
+
+    Route::prefix("mitra-binaan")->group(function () {
+
+        Route::get("/", [MitraBinaanController::class, 'index'])->name("mitra-binaan.index");
+        Route::get("/masterdata", [MitraBinaanController::class, 'masterdata'])->name("mitra-binaan.masterdata");
+        Route::get("/create", [MitraBinaanController::class, 'create'])->name("mitra-binaan.create");
+        Route::get("/detail/{id}", [MitraBinaanController::class, 'detail'])->name("mitra-binaan.detail");
+        Route::get("/masterdata/detail/{id}", [MitraBinaanController::class, 'masterdata_detail'])->name("mitra-binaan.masterdata.detail");
+        Route::get("/edit/{id}", [MitraBinaanController::class, 'edit'])->name("mitra-binaan.edit");
+        Route::get("/list", [MitraBinaanController::class, 'list'])->name("mitra-binaan.list");
+
+        Route::get("/list-table/{id}", [MitraBinaanController::class, 'list_detail']);
+        Route::post("/create", [MitraBinaanController::class, 'store']);
+        Route::post("/edit", [MitraBinaanController::class, 'update']);
+        Route::post("/delete/{id}", [MitraBinaanController::class, 'delete']);
+        Route::get("/historylog/{id}", [MitraBinaanController::class, 'getHistoryLogs']);
+        Route::post("/unique", [MitraBinaanController::class, 'checkunique']);
+        Route::get("/details-lembaga", [MitraBinaanController::class, 'getListDetails']);
     });
 
 });
