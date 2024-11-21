@@ -6,7 +6,7 @@ import WorkLogHistory from "@/Components/PUMK/Components/LogHistoryAno/WorkLogHi
 import TablePUMK from "@/Components/PUMK/Components/Table/TablePUMK";
 import { EndPointRoutePumk, RoutePUMK } from "@/Enums/RoutePUMK";
 import MainPUMK from "@/Layouts/MainPUMK";
-import { TableLembagaPenyalurDetail } from "@/Modules/PUMK";
+import { TableColumnMitraBinaan, TableColumnMitraBinaanDetail, TableLembagaPenyalurDetail } from "@/Modules/PUMK";
 import { log } from "logrocket";
 import React from "react";
 
@@ -14,44 +14,77 @@ interface DetailProps {
     details: {
         status: string;
         id: number;
+        tahun_penyaluran: string;
         nama_lembaga_penyalur: string;
-        alamat_lembaga_penyalur: string;
-        nama_pic: string;
-        nomor_telepone: string;
-        nama_akun_rekening: string;
-        nama_bank: string;
-        npwp: string;
-        nib: string;
+        wilayah: string;
+        jumlah_anggaran_pumk: string;
+        // nama_akun_rekening: string;
+        // nama_bank: string;
+        // npwp: string;
+        // nib: string;
         deleteable: boolean;
     };
 }
 
 const Detail = ({ details }: DetailProps) => {
+    console.log(details);
     return (
         <MainPUMK
-            title="Master Lembaga Penyalur"
-            secondTitle="Detail Lembaga Penyalur"
+            title="Master Mitra Binaan"
+            secondTitle="Detail Mitra Binaan"
         >
             <div className="col-10">
-                <div className="col-6"></div>
+                <div className="col-6">
+                <label>Status Mitra Binaan : </label>
+                    {details.status == "draft" ? (
+                        <button
+                            type="button"
+                            className="btn btn-secondary btn-sm ml-2"
+                        >
+                            Draft Mitra Binaan
+                        </button>
+                    ) : (
+                        <button
+                            type="button"
+                            className="btn btn-success btn-sm ml-2"
+                        >
+                            Mitra Binaan Selesai
+                        </button>
+                    )}
+                </div>
                 <div className="col-6 d-flex justify-content-end">
+                    <DownloadButton
+                        url={`${EndPointRoutePumk.DownloadMitraBinaan}/${details.id}`}
+                    />
                     <EditButton
-                        label={"Lembaga Penyaluran"}
+                        label={"Mitra Binaan"}
                         addClass="ml-2"
                         url={`${RoutePUMK.EditLembagaPenyalur}/${details.id}`}
                     />
 
-                    {details.deleteable && (
+                    {/* {details.deleteable && ( */}
                         <DeleteButton
                             addClass="ml-2"
                             apiUrl={`${EndPointRoutePumk.LembagaPenyalurDelete}/${details.id}`}
                             redirectUrl={`${RoutePUMK.ListLembagaPenyalurMasterData}`}
                         />
-                    )}
+                    {/* )} */}
                 </div>
                 <div className="col-12 mt-3">
                     <CardNoHeader addClass="mt-3">
                         <div className="col-6">
+                            <div className="form-group row">
+                                <div className="col-6">
+                                    <label>
+                                        <strong>Tahun Penyaluran</strong>
+                                    </label>
+                                </div>
+                                <div className="col-6">
+                                    <label>
+                                        {details.tahun_penyaluran}
+                                    </label>
+                                </div>
+                            </div>
                             <div className="form-group row">
                                 <div className="col-6">
                                     <label>
@@ -67,85 +100,21 @@ const Detail = ({ details }: DetailProps) => {
                             <div className="form-group row">
                                 <div className="col-6">
                                     <label>
-                                        <strong>Alamat Lembaga Penyalur</strong>
+                                        <strong>Wilayah Penyaluran</strong>
                                     </label>
                                 </div>
                                 <div className="col-6">
-                                    <label>
-                                        {details.alamat_lembaga_penyalur}
-                                    </label>
+                                    <label>{details.wilayah}</label>
                                 </div>
                             </div>
                             <div className="form-group row">
                                 <div className="col-6">
                                     <label>
-                                        <strong>Nama PIC</strong>
+                                        <strong>Jumlah Anggaran PUMK</strong>
                                     </label>
                                 </div>
                                 <div className="col-6">
-                                    <label>{details.nama_pic}</label>
-                                </div>
-                            </div>
-                            <div className="form-group row">
-                                <div className="col-6">
-                                    <label>
-                                        <strong>Nomor Kontak PIC</strong>
-                                    </label>
-                                </div>
-                                <div className="col-6">
-                                    <label>{details.nomor_telepone}</label>
-                                </div>
-                            </div>
-                            <div className="form-group row">
-                                <div className="col-6">
-                                    <label>
-                                        <strong>Nama Akun Rekening</strong>
-                                    </label>
-                                </div>
-                                <div className="col-6">
-                                    <label>{details.nama_akun_rekening}</label>
-                                </div>
-                            </div>
-                            <div className="form-group row">
-                                <div className="col-6">
-                                    <label>
-                                        <strong>Nama Bank</strong>
-                                    </label>
-                                </div>
-                                <div className="col-6">
-                                    <label>{details.nama_bank}</label>
-                                </div>
-                            </div>
-                            {/* <div className="form-group row">
-                                <div className="col-6">
-                                    <label>
-                                        <strong>Perihal</strong>
-                                    </label>
-                                </div>
-                                <div className="col-6">
-                                    <label>{details.sektor_bantuan}</label>
-                                </div>
-                            </div> */}
-                        </div>
-                        <div className="col-6">
-                            <div className="form-group row">
-                                <div className="col-6">
-                                    <label>
-                                        <strong>NPWP</strong>
-                                    </label>
-                                </div>
-                                <div className="col-6">
-                                    <label>{details.npwp}</label>
-                                </div>
-                            </div>
-                            <div className="form-group row">
-                                <div className="col-6">
-                                    <label>
-                                        <strong>NIB</strong>
-                                    </label>
-                                </div>
-                                <div className="col-6">
-                                    <label>{details.nib}</label>
+                                    <label>{details.jumlah_anggaran_pumk}</label>
                                 </div>
                             </div>
                         </div>
@@ -153,8 +122,8 @@ const Detail = ({ details }: DetailProps) => {
                             <TablePUMK
                                 linkAdd={``}
                                 linkDetail={``}
-                                columns={TableLembagaPenyalurDetail}
-                                apiEndpoint={`${EndPointRoutePumk.LembagaPenyalurDetailTable}/${details.id}`}
+                                columns={TableColumnMitraBinaanDetail}
+                                apiEndpoint={`${EndPointRoutePumk.MitraBinaanListDetail}/${details.id}`}
                                 showYearFilter={false}
                                 showButtonAdd={false}
                                 showSearch={false}
