@@ -135,7 +135,10 @@ export const EndPointRoutePumk = {
     MitraBinaanGetAssessment : "/pumk/mitra-binaan/getAssessment",
     MitraBinaanEdit : "/pumk/mitra-binaan/edit",
     MitraBinaanDelete : "/pumk/mitra-binaan/delete",
-    MitraBinaanDetailAssessment : "/pumk/mitra-binaan/detailAssessment",
+    MitraBinaanDetail : "/pumk/mitra-binaan/detail",
+    MitraBinaanListDetail : "/pumk/mitra-binaan/list-table",
     MitraBinaanGetHistory : "/pumk/mitra-binaan/historyLogs",
     DownloadMitraBinaan : "/pumk/mitra-binaan/download",
+    
+    SektorPenyalurList : "/pumk/sektor-penyalur/list",
 };

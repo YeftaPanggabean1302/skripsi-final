@@ -6,19 +6,20 @@ import Select from "react-dropdown-select";
 import { EndPointRoutePumk } from "@/Enums/RoutePUMK";
 import Axios from "axios";
 import InputForm from "./InputForms";
+import ModalTable from "../../ModalAno/Modal";
 // import InputForm from "../../Forms/InputForms";
 
-const fetchProvinsi = async () => {
+const fetchSektor = async () => {
     try {
-        const response = await Axios.post(EndPointRoutePumk.Location, {
-            type: "province",
+        const response = await Axios.get(EndPointRoutePumk.SektorPenyalurList, {
+            // type: "province",
         });
 
         const data = response.data || [];
 
         return data;
     } catch (error) {
-        console.error("Error fetching provinces:", error);
+        console.error("Error fetching data:", error);
         return [];
     }
 };
@@ -52,38 +53,54 @@ const Table = ({ data = [], onDataChange }: TableProps) => {
             nama_mitra_binaan: "",
             nik: "",
             alamat:"",
-            nomor_telepone: "",
+            nomor_telepon: "",
             jenis_usaha: "",
             sektor_penyaluran: "",
             jumlah_pembiayaan: "",
-            provinsiPenyaluran: [],
-            wilayahPenyaluran: [],
         },
     ]);
 
-    const [provinsiOptions, setProvinsiOptions] = useState<any[]>([]);
-    const [wilayahOptions, setWilayahOptions] = useState<any[]>([]);
+    const [sektors, setSektors] = useState<any[]>([]);
+    // const [wilayahOptions, setWilayahOptions] = useState<any[]>([]);
     const [error, setError] = useState<string | null>(null);
     const [selectedYears, setSelectedYears] = useState<string[]>([]);
 
     // Fetch Provinsi options when component mounts
-    useEffect(() => {
-        const loadProvinsi = async () => {
-            const data = await fetchProvinsi();
-            setProvinsiOptions(data);
-        };
+    // useEffect(() => {
+    //     const loadProvinsi = async () => {
+    //         const data = await fetchProvinsi();
+    //         setProvinsiOptions(data);
+    //     };
 
-        loadProvinsi();
+    //     loadProvinsi();
+    // }, []);
+    useEffect(() => {
+        const loadSektor = async () => {
+            try {
+                const response = await fetchSektor();
+                if (Array.isArray(response.data.data)) {
+                    const fetchedSektors = response.data.data.map((sektor) => ({
+                        value: sektor.id,
+                        label: sektor.nama_sektor_penyaluran,
+                    }));
+                    setSektors(fetchedSektors);
+                }
+            } catch (error) {
+                console.error("Error fetching sektors:", error);
+            }
+        };
+    
+        loadSektor();
     }, []);
 
-    useEffect(() => {
-        if (data && data.length > 0) {
-            setRows(data);
-            // Update selectedYears based on initial data
-            const initialYears = data.map((row: any) => row.tahunPenyaluran);
-            setSelectedYears(initialYears);
-        }
-    }, [data]);
+    // useEffect(() => {
+    //     if (data && data.length > 0) {
+    //         setRows(data);
+    //         // Update selectedYears based on initial data
+    //         const initialYears = data.map((row: any) => row.tahunPenyaluran);
+    //         setSelectedYears(initialYears);
+    //     }
+    // }, [data]);
 
     // Handle change for each input field
     const handleChange = useCallback(
@@ -114,14 +131,14 @@ const Table = ({ data = [], onDataChange }: TableProps) => {
                 nik: "",
                 alamat:"",
                 jenis_usaha: "",
-                nomor_telepone: "",
+                nomor_telepon: "",
                 sektor_penyaluran: "",
                 jumlah_pembiayaan: "",
-                provinsiPenyaluran: [],
-                wilayahPenyaluran: [],
+                // provinsiPenyaluran: [],
+                // wilayahPenyaluran: [],
             },
         ]);
-        setSelectedYears([...selectedYears, ""]);
+        // setSelectedYears([...selectedYears, ""]);
     };
 
     // Remove a row at a specific index
@@ -144,65 +161,89 @@ const Table = ({ data = [], onDataChange }: TableProps) => {
             nama_mitra_binaan: "",
             nik: "",
             alamat:"",
-            nomor_telepone: "",
+            nomor_telepon: "",
             jenis_usaha: "",
             sektor_penyaluran: "",
             jumlah_pembiayaan: "",
-            provinsiPenyaluran: [],
-            wilayahPenyaluran: [],
+            // provinsiPenyaluran: [],
+            // wilayahPenyaluran: [],
         };
         setRows(updatedRows);
     };
 
     // Fetch wilayah options based on provinsi selection
     // Handle the province selection change for multiple selections
-    const handleProvinsiChange = useCallback(
-        async (index: number, selectedProvinces: any[]) => {
-            const updatedRows = [...rows];
-            updatedRows[index].provinsiPenyaluran = selectedProvinces;
+    // const handleProvinsiChange = useCallback(
+    //     async (index: number, selectedProvinces: any[]) => {
+    //         const updatedRows = [...rows];
+    //         updatedRows[index].provinsiPenyaluran = selectedProvinces;
 
-            // Reset wilayah options for this row
-            const previousWilayahSelection =
-                updatedRows[index].wilayahPenyaluran;
+    //         // Reset wilayah options for this row
+    //         const previousWilayahSelection =
+    //             updatedRows[index].wilayahPenyaluran;
 
-            // Extract the province IDs for all selected provinces
-            const provinsiIds = selectedProvinces.map(
-                (provinsi: any) => provinsi.province,
-            );
+    //         // Extract the province IDs for all selected provinces
+    //         const provinsiIds = selectedProvinces.map(
+    //             (provinsi: any) => provinsi.province,
+    //         );
 
-            try {
-                // Fetch all wilayah for the selected provinces in one request
-                const wilayahData = await fetchWilayahByProvinsi(provinsiIds);
+    //         try {
+    //             // Fetch all wilayah for the selected provinces in one request
+    //             const wilayahData = await fetchWilayahByProvinsi(provinsiIds);
 
-                // Update the row with the fetched wilayah options
-                setWilayahOptions(wilayahData);
+    //             // Update the row with the fetched wilayah options
+    //             setWilayahOptions(wilayahData);
 
-                // Filter previously selected wilayah that are no longer available
-                const validWilayahSelection = previousWilayahSelection.filter(
-                    (wilayah: any) =>
-                        wilayahData.some(
-                            (validWilayah: any) =>
-                                validWilayah.city === wilayah.city,
-                        ),
-                );
+    //             // Filter previously selected wilayah that are no longer available
+    //             const validWilayahSelection = previousWilayahSelection.filter(
+    //                 (wilayah: any) =>
+    //                     wilayahData.some(
+    //                         (validWilayah: any) =>
+    //                             validWilayah.city === wilayah.city,
+    //                     ),
+    //             );
 
-                // Update the row with the valid wilayah options
-                updatedRows[index].wilayahPenyaluran = validWilayahSelection;
+    //             // Update the row with the valid wilayah options
+    //             updatedRows[index].wilayahPenyaluran = validWilayahSelection;
 
-                setRows(updatedRows);
-            } catch (error) {
-                console.error("Error fetching wilayah data:", error);
-                setError("Failed to load wilayah data");
-            }
-        },
-        [rows],
-    );
+    //             setRows(updatedRows);
+    //         } catch (error) {
+    //             console.error("Error fetching wilayah data:", error);
+    //             setError("Failed to load wilayah data");
+    //         }
+    //     },
+    //     [rows],
+    // );
 
     // Call onDataChange when rows data changes
     useEffect(() => {
         onDataChange(rows); // Pass the updated rows to the parent
     }, [rows, onDataChange]);
 
+    const [isModalOpen, setModalOpen] = useState(false);
+
+    const sampleData = [
+      {
+        id: 1,
+        nama_mitra_binaan: "Nama Mitra Binaan 1",
+        nik: "123456789",
+        alamat: "Jl. Contoh Alamat 1",
+        telepone: "08123456789",
+        jenis_usaha: "Kuliner",
+        sektor_penyaluran: "Sektor Penyalur 1",
+      },
+      {
+        id: 2,
+        nama_mitra_binaan: "Nama Mitra Binaan 2",
+        nik: "987654321",
+        alamat: "Jl. Contoh Alamat 2",
+        telepone: "08129876543",
+        jenis_usaha: "Retail",
+        sektor_penyaluran: "Sektor Penyalur 2",
+      },
+      // Add more rows here
+    ];
+    
     return (
         <>
             <div className="row mb-3 justify-content-end">
@@ -219,6 +260,18 @@ const Table = ({ data = [], onDataChange }: TableProps) => {
             <div className="row">
                 <div className="col-12">
                     <div className="card">
+                    <button
+                        className="btn btn-primary"
+                        onClick={() => setModalOpen(true)}
+                    >
+                        Show Modal
+                    </button>
+                    <ModalTable
+                        title="List Mitra Binaan"
+                        isOpen={isModalOpen}
+                        onClose={() => setModalOpen(false)}
+                        data={sampleData}
+                    />
                         <table
                             className="table table-bordered mb-0"
                             style={{ tableLayout: "auto" }}
@@ -305,12 +358,12 @@ const Table = ({ data = [], onDataChange }: TableProps) => {
                                             <InputForm
                                             type="text"
                                             placeholder="Masukkan No Telepon"
-                                            name="nomor_telepone"
+                                            name="nomor_telepon"
                                             onChange={handleChange(
                                                 index,
-                                                "nomor_telepone",
+                                                "nomor_telepon",
                                             )}
-                                            value={row.nomor_telepone}
+                                            value={row.nomor_telepon}
                                             // required={true}
                                             // errorMessage={errors.nomor_telepone}
                                         />
@@ -330,7 +383,19 @@ const Table = ({ data = [], onDataChange }: TableProps) => {
                                         />
                                         </td>
                                         <td>
-                                            <InputForm
+
+                                        <SelectForm
+                                            // label="File Assessment"
+                                            items={sektors}
+                                            onChange={handleChange(
+                                                index,
+                                                "sektor_penyaluran",
+                                            )}
+                                            required={true}
+                                            value={row.sektor_penyaluran}
+                                            // errorMessage={errors.file_assessment}
+                                        />
+                                            {/* <InputForm
                                             type="text"
                                             placeholder="Masukkan Sektor Penyaluran"
                                             name="sektor_penyaluran"
@@ -341,7 +406,7 @@ const Table = ({ data = [], onDataChange }: TableProps) => {
                                             value={row.sektor_penyaluran}
                                             // required={true}
                                             // errorMessage={errors.sektor_penyaluran}
-                                        />
+                                        /> */}
                                         </td>
                                         <td>
                                             <InputDecimalNumber

@@ -14,6 +14,7 @@ use App\Http\Controllers\PUMK\MasterData\PKS\IndexController as PKSController;
 use App\Http\Controllers\PUMK\LembagaPenyalur\IndexController as LembagaPenyalurController;
 use App\Http\Controllers\PUMK\Kalkulator\IndexController as KalkulatorController;
 use App\Http\Controllers\PUMK\MasterData\MitraBinaan\IndexController as MitraBinaanController;
+use App\Http\Controllers\PUMK\MasterData\SektorPenyalur\IndexController as SektorPenyalurController;
 use App\Http\Controllers\PUMK\MainController;
 
 Route::middleware(['auth'])->group(function () {
@@ -169,6 +170,13 @@ Route::middleware(['auth'])->group(function () {
         Route::get("/historylog/{id}", [MitraBinaanController::class, 'getHistoryLogs']);
         Route::post("/unique", [MitraBinaanController::class, 'checkunique']);
         Route::get("/details-lembaga", [MitraBinaanController::class, 'getListDetails']);
+    });
+
+    Route::prefix("sektor-penyalur")->group(function () {
+
+        Route::get("/", [SektoRPenyalurController::class, 'index'])->name("sektor-penyalur.index");
+        Route::get("/list", [SektoRPenyalurController::class, 'list'])->name("sektor-penyalur.list");
+
     });
 
 });

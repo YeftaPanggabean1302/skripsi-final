@@ -1,6 +1,7 @@
 import { CancelButton } from "@/Components/PUMK/Components/Buttons/CancelButton";
 import { DraftButton } from "@/Components/PUMK/Components/Buttons/LembagaPenyalur/DraftButton";
-import { SubmitButton } from "@/Components/PUMK/Components/Buttons/LembagaPenyalur/SubmitButton";
+import { SubmitButton } from "@/Components/PUMK/Components/TableAno/MitraBinaan/SubmitButton";
+// import { SubmitButton } from "@/Components/PUMK/Components/Buttons/LembagaPenyalur/SubmitButton";
 import { CardForm } from "@/Components/PUMK/Components/Cards/CardForm";
 import InputForm from "@/Components/PUMK/Components/Forms/InputForms";
 import TextAreaForm from "@/Components/PUMK/Components/Forms/TextAreaForm";
@@ -33,15 +34,15 @@ const Create = () => {
     const [loading, setLoading] = useState<boolean>(false);
     const [errors, setErrors] = useState<{ [key: string]: string | null }>({
         nama_lembaga: null,
-        tahun_penyaluran: null,
-        wilayah_penyaluran: null,
-        jumlah_anggaran_pumk: null,
-        nomor_rekening_lembaga: null,
-        nama_akun_rekening: null,
-        nama_bank: null,
-        npwp: null,
-        nib: null,
-        perihal: null,
+        // tahun_penyaluran: null,
+        // wilayah_penyaluran: null,
+        // jumlah_anggaran_pumk: null,
+        // nomor_rekening_lembaga: null,
+        // nama_akun_rekening: null,
+        // nama_bank: null,
+        // npwp: null,
+        // nib: null,
+        // perihal: null,
     });
 
     useEffect(() => {
@@ -292,7 +293,7 @@ const Create = () => {
                                     detail: tableDetail,
                                     status: "selesai",
                                 }}
-                                url={EndPointRoutePumk.LembagaPenyalurCreate}
+                                url={EndPointRoutePumk.MitraBinaanCreate}
                                 addClass="ml-2"
                                 redirectUrl={RoutePUMK.LembagaPenyalur}
                                 setFieldError={setFieldError}
@@ -300,13 +301,13 @@ const Create = () => {
                                 requiredFields={[
                                     "nama_lembaga",
                                     "tahun_penyaluran",
-                                    "wilayah_penyaluran",
+                                    // "wilayah_penyaluran",
                                     "jumlah_anggaran_pumk",
-                                    "nomor_rekening_lembaga",
-                                    "nama_akun_rekening",
-                                    "nama_bank",
-                                    "npwp",
-                                    "nib",
+                                    // "nomor_rekening_lembaga",
+                                    // "nama_akun_rekening",
+                                    // "nama_bank",
+                                    // "npwp",
+                                    // "nib",
                                 ]}
                             />
                         </div>
