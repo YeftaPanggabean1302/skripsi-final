@@ -59,7 +59,7 @@ const Table = ({ data = [], onDataChange }: TableProps) => {
             jumlah_pembiayaan: "",
         },
     ]);
-
+// console.log(data);
     const [sektors, setSektors] = useState<any[]>([]);
     // const [wilayahOptions, setWilayahOptions] = useState<any[]>([]);
     const [error, setError] = useState<string | null>(null);
@@ -93,14 +93,14 @@ const Table = ({ data = [], onDataChange }: TableProps) => {
         loadSektor();
     }, []);
 
-    // useEffect(() => {
-    //     if (data && data.length > 0) {
-    //         setRows(data);
-    //         // Update selectedYears based on initial data
-    //         const initialYears = data.map((row: any) => row.tahunPenyaluran);
-    //         setSelectedYears(initialYears);
-    //     }
-    // }, [data]);
+    useEffect(() => {
+        if (data && data.length > 0) {
+            setRows(data);
+            // Update selectedYears based on initial data
+            const initialYears = data.map((row: any) => row.tahunPenyaluran);
+            setSelectedYears(initialYears);
+        }
+    }, [data]);
 
     // Handle change for each input field
     const handleChange = useCallback(
@@ -218,31 +218,7 @@ const Table = ({ data = [], onDataChange }: TableProps) => {
     // Call onDataChange when rows data changes
     useEffect(() => {
         onDataChange(rows); // Pass the updated rows to the parent
-    }, [rows, onDataChange]);
-
-    const [isModalOpen, setModalOpen] = useState(false);
-
-    const sampleData = [
-      {
-        id: 1,
-        nama_mitra_binaan: "Nama Mitra Binaan 1",
-        nik: "123456789",
-        alamat: "Jl. Contoh Alamat 1",
-        telepone: "08123456789",
-        jenis_usaha: "Kuliner",
-        sektor_penyaluran: "Sektor Penyalur 1",
-      },
-      {
-        id: 2,
-        nama_mitra_binaan: "Nama Mitra Binaan 2",
-        nik: "987654321",
-        alamat: "Jl. Contoh Alamat 2",
-        telepone: "08129876543",
-        jenis_usaha: "Retail",
-        sektor_penyaluran: "Sektor Penyalur 2",
-      },
-      // Add more rows here
-    ];
+    }, [rows, onDataChange]);    
     
     return (
         <>
@@ -260,25 +236,13 @@ const Table = ({ data = [], onDataChange }: TableProps) => {
             <div className="row">
                 <div className="col-12">
                     <div className="card">
-                    <button
-                        className="btn btn-primary"
-                        onClick={() => setModalOpen(true)}
-                    >
-                        Show Modal
-                    </button>
-                    <ModalTable
-                        title="List Mitra Binaan"
-                        isOpen={isModalOpen}
-                        onClose={() => setModalOpen(false)}
-                        data={sampleData}
-                    />
                         <table
                             className="table table-bordered mb-0"
                             style={{ tableLayout: "auto" }}
                         >
                             <thead className="text-center">
                                 <tr>
-                                    <th>
+                                    <th style={{ minWidth: "100px" }}>
                                         Nama Mitra Binaan{" "}
                                         <span className="text-danger">*</span>
                                     </th>

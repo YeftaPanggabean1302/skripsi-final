@@ -162,8 +162,9 @@ Route::middleware(['auth'])->group(function () {
         Route::get("/masterdata/detail/{id}", [MitraBinaanController::class, 'masterdata_detail'])->name("mitra-binaan.masterdata.detail");
         Route::get("/edit/{id}", [MitraBinaanController::class, 'edit'])->name("mitra-binaan.edit");
         Route::get("/list", [MitraBinaanController::class, 'list'])->name("mitra-binaan.list");
-
+        
         Route::get("/list-table/{id}", [MitraBinaanController::class, 'list_detail']);
+        Route::get("/list-mitra/{id}", [MitraBinaanController::class, 'list_mitra']);
         Route::post("/create", [MitraBinaanController::class, 'store']);
         Route::post("/edit", [MitraBinaanController::class, 'update']);
         Route::post("/delete/{id}", [MitraBinaanController::class, 'delete']);

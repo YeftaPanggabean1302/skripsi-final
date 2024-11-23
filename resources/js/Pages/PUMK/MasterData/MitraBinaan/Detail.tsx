@@ -7,6 +7,7 @@ import TablePUMK from "@/Components/PUMK/Components/Table/TablePUMK";
 import { EndPointRoutePumk, RoutePUMK } from "@/Enums/RoutePUMK";
 import MainPUMK from "@/Layouts/MainPUMK";
 import { TableColumnMitraBinaan, TableColumnMitraBinaanDetail, TableLembagaPenyalurDetail } from "@/Modules/PUMK";
+import { toCurrency } from "@/Utils/utils";
 import { log } from "logrocket";
 import React from "react";
 
@@ -16,7 +17,7 @@ interface DetailProps {
         id: number;
         tahun_penyaluran: string;
         nama_lembaga_penyalur: string;
-        wilayah: string;
+        wilayah_penyaluran: string;
         jumlah_anggaran_pumk: string;
         // nama_akun_rekening: string;
         // nama_bank: string;
@@ -59,7 +60,7 @@ const Detail = ({ details }: DetailProps) => {
                     <EditButton
                         label={"Mitra Binaan"}
                         addClass="ml-2"
-                        url={`${RoutePUMK.EditLembagaPenyalur}/${details.id}`}
+                        url={`${RoutePUMK.EditMitraBinaan}/${details.id}`}
                     />
 
                     {/* {details.deleteable && ( */}
@@ -104,7 +105,7 @@ const Detail = ({ details }: DetailProps) => {
                                     </label>
                                 </div>
                                 <div className="col-6">
-                                    <label>{details.wilayah}</label>
+                                    <label>{details.wilayah_penyaluran}</label>
                                 </div>
                             </div>
                             <div className="form-group row">
@@ -114,7 +115,7 @@ const Detail = ({ details }: DetailProps) => {
                                     </label>
                                 </div>
                                 <div className="col-6">
-                                    <label>{details.jumlah_anggaran_pumk}</label>
+                                    <label>{ toCurrency(details.jumlah_anggaran_pumk)}</label>
                                 </div>
                             </div>
                         </div>
@@ -127,7 +128,7 @@ const Detail = ({ details }: DetailProps) => {
                                 showYearFilter={false}
                                 showButtonAdd={false}
                                 showSearch={false}
-                                toCurrencyColumn={["jumlah_anggaran"]}
+                                toCurrencyColumn={["jumlah_pembiayaan"]}
                             />
                         </div>
                     </CardNoHeader>
