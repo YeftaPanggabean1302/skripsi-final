@@ -47,3 +47,11 @@ export const TableColumnMitraBinaanDetail = [
     { header: "Jumlah Pembiayaan ", accessorKey: "jumlah_pembiayaan" },
     // { header: "Action", accessorKey: "id" }
 ];
+export const TableColumnKartuAngsuran = [
+    { header: "Nama Lembaga Penyalur", accessorKey: "nama_lembaga_penyalur" },
+    { header: "Tahun Penyaluran", accessorKey: "tahun_penyaluran" },
+    { header: "Jumlah Angsuran", accessorKey: "jumlah_anggaran_pumk" },
+    { header: "Jangka Waktu (Bulan)", accessorKey: "jangka_waktu_pembayaran" },
+    { header: "Periode Angsuran ", accessorKey: "jangka_waktu_pembayaran" },
+    { header: "Action", accessorKey: "id" }
+];

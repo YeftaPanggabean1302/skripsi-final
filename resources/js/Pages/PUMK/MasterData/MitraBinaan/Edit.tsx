@@ -1,6 +1,7 @@
 import { CancelButton } from "@/Components/PUMK/Components/Buttons/CancelButton";
 import { DraftButton } from "@/Components/PUMK/Components/Buttons/LembagaPenyalur/DraftButton";
-import { SubmitButton } from "@/Components/PUMK/Components/Buttons/LembagaPenyalur/SubmitButton";
+import { SubmitButton } from "@/Components/PUMK/Components/TableAno/MitraBinaan/SubmitButton";
+// import { SubmitButton } from "@/Components/PUMK/Components/Buttons/LembagaPenyalur/SubmitButton";
 import { CardForm } from "@/Components/PUMK/Components/Cards/CardForm";
 import InputForm from "@/Components/PUMK/Components/Forms/InputForms";
 import SelectForm from "@/Components/PUMK/Components/Forms/SelectForms";
@@ -17,7 +18,7 @@ import Select from "react-dropdown-select";
 
 interface FormState {
     id: number;
-    nama_lembaga: string;
+    nama_lembaga_penyalur: string;
     tahun_penyaluran: string;
     wilayah_penyaluran: string;
     jumlah_anggaran_pumk: string;
@@ -40,7 +41,7 @@ interface FormsDetails {
 const Edit = () => {
     const [formState, setFormState] = useState<FormState>({
         id: null,
-        nama_lembaga: '',
+        nama_lembaga_penyalur: '',
         tahun_penyaluran: '',
         wilayah_penyaluran: '',
         jumlah_anggaran_pumk: ''
@@ -50,7 +51,7 @@ const Edit = () => {
     const [lembagaOptions, setLembagaOptions] = useState<any[]>([]);
     const [loading, setLoading] = useState<boolean>(false);
     const [errors, setErrors] = useState<{ [key: string]: string | null }>({
-        nama_lembaga: null,
+        nama_lembaga_penyalur: null,
         tahun_penyaluran: null,
         wilayah_penyaluran: null,
         jumlah_anggaran_pumk: null,        
@@ -70,10 +71,12 @@ const Edit = () => {
     const forms = usePage().props.forms as FormsDetails;
     const table = usePage().props.table;
 
+    console.log(table);
     useEffect(() => {
         setFormState((prevState) => ({
             ...prevState,
-            nama_lembaga: forms.nama_lembaga_penyalur || "",
+            id:forms.id,
+            nama_lembaga_penyalur: forms.nama_lembaga_penyalur || "",
             tahun_penyaluran: forms.tahun_penyaluran || "",
             wilayah_penyaluran: forms.wilayah_penyaluran || "",
             jumlah_anggaran_pumk: forms.jumlah_anggaran_pumk || "",
@@ -96,7 +99,7 @@ const Edit = () => {
 
             // Auto-select the matching lembaga if options exist
             const matchingLembaga = options.find(
-                (option) => option.nama_lembaga === formState.nama_lembaga
+                (option) => option.nama_lembaga === formState.nama_lembaga_penyalur
             );
             // setSelectedNamaLembaga
             // setSelectedNamaLembaga((prevState) => ({
@@ -105,13 +108,13 @@ const Edit = () => {
             // }));
             setFormState((prevState) => ({
                 ...prevState,
-                nama_lembaga: matchingLembaga ? matchingLembaga.nama_lembaga : options[0]?.nama_lembaga || '',
+                nama_lembaga_penyalur: matchingLembaga ? matchingLembaga.nama_lembaga_penyalur : options[0]?.nama_lembaga_penyalur || '',
             }));
         } catch (error) {
             setLembagaOptions([]);
             setFormState((prevState) => ({
                 ...prevState,
-                nama_lembaga: "",
+                nama_lembaga_penyalur: "",
             }));
         } finally {
             setLoading(false);
@@ -170,15 +173,15 @@ const Edit = () => {
                                 placeholder="Pilih nama lembaga penyalur"
                                 values={selectedNamaLembaga}
                                 onChange={(selected:any) =>
-                                    // (e) => handleChange("nama_lembaga")(e.target.value)
-                                    handleChange("nama_lembaga")(selected)
+                                    // (e) => handleChange("nama_lembaga_penyalur")(e.target.value)
+                                    handleChange("nama_lembaga_penyalur")(selected)
                                 }
                                 options={lembagaOptions}
                                 required={true}
                                 loading={loading}
                                 clearOnBlur={true}
                             />
-                            {errors.nama_lembaga && (
+                            {errors.nama_lembaga_penyalur && (
                                 <div
                                     style={{
                                         width: "100%",
@@ -308,13 +311,13 @@ const Edit = () => {
                                     detail: tableDetail,
                                     status: "selesai",
                                 }}
-                                url={EndPointRoutePumk.MitraBinaanCreate}
+                                url={EndPointRoutePumk.MitraBinaanEdit}
                                 addClass="ml-2"
-                                redirectUrl={RoutePUMK.LembagaPenyalur}
+                                redirectUrl={RoutePUMK.MitraBinaan}
                                 setFieldError={setFieldError}
                                 mode={"create"}
                                 requiredFields={[
-                                    "nama_lembaga",
+                                    "nama_lembaga_penyalur",
                                     "tahun_penyaluran",
                                     // "wilayah_penyaluran",
                                     "jumlah_anggaran_pumk",

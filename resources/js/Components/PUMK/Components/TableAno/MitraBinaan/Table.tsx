@@ -59,7 +59,7 @@ const Table = ({ data = [], onDataChange }: TableProps) => {
             jumlah_pembiayaan: "",
         },
     ]);
-// console.log(data);
+console.log(data);
     const [sektors, setSektors] = useState<any[]>([]);
     // const [wilayahOptions, setWilayahOptions] = useState<any[]>([]);
     const [error, setError] = useState<string | null>(null);
@@ -104,10 +104,16 @@ const Table = ({ data = [], onDataChange }: TableProps) => {
 
     // Handle change for each input field
     const handleChange = useCallback(
+        // (index: number, field: string) => (value: string | number | any) => {
+        //     const updatedRows = [...rows];
+        //     updatedRows[index][field] = value;
         (index: number, field: string) => (value: string | number | any) => {
             const updatedRows = [...rows];
-            updatedRows[index][field] = value;
-
+            updatedRows[index] = {
+                ...updatedRows[index], // Preserve the existing fields, including `id`
+                [field]: value, // Update the specific field being edited
+            };
+            
             // If the field is 'tahunPenyaluran', update selectedYears array
             if (field === "tahunPenyaluran") {
                 const updatedSelectedYears = [...selectedYears];

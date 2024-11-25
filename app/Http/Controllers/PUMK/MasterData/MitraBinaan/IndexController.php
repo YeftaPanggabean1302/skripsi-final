@@ -329,17 +329,19 @@ class IndexController extends Controller
         $details = MitraBinaanModels::with([
             'mitraBinaanDetails.sektorPenyaluran' // Eager load sektor penyaluran
         ])
-            ->where('id_mitra_binaan', $id+1) // Filter by the provided ID
+            ->where('id_mitra_binaan', $id) // Filter by the provided ID
             ->first();
     
         // Check if the record exists
         if (empty($details)) {
             return redirect()->route("pumk.mitra-binaan.index");
         }
-    
+        // dd($details);
         // Format the data to include only the required fields
-        $formattedDetails = $details->mitraBinaanDetails->map(function ($detail) {
+        $formattedDetails = $details->mitraBinaanDetails->map(function ($detail) use ($id) {
             return [
+                'id'=>$detail->id_mitra_binaan_details,
+                // 'id'=>$id,
                 'nama_mitra_binaan' => $detail->nama_mitra_binaan,
                 'nik' => $detail->nik,
                 'alamat_mitra_binaan' => $detail->alamat_mitra_binaan,
@@ -437,10 +439,11 @@ class IndexController extends Controller
         $listDetails = MitraBinaanModels::with(['mitraBinaanDetails.sektorPenyaluran'])
             ->where('id_mitra_binaan', $id + 1) // Adjust ID as needed
             ->first();
-
+        // dd($listDetails);
         if (!empty($listDetails)) {
             $formattedDetails = $listDetails->mitraBinaanDetails->map(function ($detail) {
                 return [
+                    'id'=>$detail->id_mitra_binaan_details,
                     'nama_mitra_binaan' => $detail->nama_mitra_binaan,
                     'nik' => $detail->nik,
                     'alamat' => $detail->alamat_mitra_binaan,
@@ -492,5 +495,89 @@ class IndexController extends Controller
             "forms" => $parentsData,
             "table" => $tables
         ]);
+    }
+
+    public function update(Request $request)
+    {
+        $formsData = $request->input("form");
+        $details = $request->input("detail");
+        $idParents = $formsData['id'];
+        // $idParents = $request->input("id");
+        $status = $request->input("status");
+        $curUser = Auth::user();
+    
+        $saveData = [];
+        $saveDetails = [];
+        $activeData = [];
+        $updateAssessment = [];
+    // dd($formsData);
+        // Save main form data
+        $saveData = [
+            "id_mitra_binaan" => $formsData['id'],
+            "id_lembaga_penyalur_details" => isset($formsData["nama_lembaga"]["0"]["value"]) 
+            ? $formsData["nama_lembaga"]["0"]["value"] 
+            : null, // Default to null if not found
+            // "alamat_lembaga_penyalur" => $formsData["alamat_lembaga_penyalur"],
+            "status" => $status,
+            "updated_by" => $curUser->id,
+            "updated_at" => now(),
+        ];
+    
+        // dd($details);
+        foreach ($details as $keyDetails => $valueDetails) {
+            // Check required fields
+            if (empty($valueDetails["nama_mitra_binaan"]) ) {
+                return redirect()->back()->with('error', 'Required fields are missing!');
+            }
+    
+            $saveDetails[$keyDetails] = [
+                "id" => $valueDetails["id"],
+                "lembaga_penyaluran_pumk_id" => $idParents,
+                "nama_mitra_binaan" => $valueDetails["nama_mitra_binaan"],
+                "nik" => $valueDetails["nik"],
+                "alamat" => $valueDetails["alamat"],
+                "nomor_telepon" => $valueDetails["nomor_telepon"],
+                "jenis_usaha" => $valueDetails["jenis_usaha"],
+                "sektor_penyaluran" => $valueDetails["sektor_penyaluran"],
+                "jumlah_pembiayaan" => $this->parseToDecimal($valueDetails["jumlah_pembiayaan"]),
+                "created_by" => $curUser->id,
+                "updated_by" => $curUser->id,
+                "created_at" => now(),
+                "updated_at" => now(),
+            ];
+    
+            if ($valueDetails["id"] != 0) $activeData[] = $valueDetails["id"];
+        }
+    
+        DB::beginTransaction();
+        try {
+            // Update main record
+            // dd($idParents);
+            $parentRecord = LembagaPenyalurModels::findOrFail($idParents);
+            // dd($parentRecord);
+            $parentRecord->update($saveData);
+            // dd($saveData);
+            // Delete unused child records
+            $existingIds = $parentRecord->lembaga_penyaluran_details()->pluck('id')->toArray();
+            $inactiveIds = array_diff($existingIds, $activeData);
+    
+            LembagaPenyalurDetailsModels::whereIn('id', $inactiveIds)->delete();
+    
+            // Update or create new details
+            foreach ($saveDetails as $detail) {
+                if ($detail["id"] > 0) {
+                    LembagaPenyalurDetailsModels::where("id", $detail["id"])->update($detail);
+                } else {
+                    LembagaPenyalurDetailsModels::create($detail);
+                }
+            }
+    
+            DB::commit();
+            return redirect()->route('pumk.lembaga-penyalur.masterdata')->with('success', 'Data updated successfully!');
+        } catch (\Throwable $e) {
+            DB::rollback();
+            Log::error('Error updating Lembaga Penyalur: ' . $e->getMessage());
+            return redirect()->back()->with('error', 'An error occurred!');
+        }
     }
 }

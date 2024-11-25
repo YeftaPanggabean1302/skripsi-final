@@ -2,6 +2,7 @@
 
 use App\Domain\IAM\Constants\PermissionConstant;
 use App\Domain\PUMK\MasterData\Models\Assessment;
+use App\Domain\PUMK\MasterData\Models\KartuAngsuran;
 use App\Http\Controllers\PUMK\DashboardController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\PUMK\MasterData\MemoPenyaluran\IndexController as MemoPenyaluranController;
@@ -15,6 +16,7 @@ use App\Http\Controllers\PUMK\LembagaPenyalur\IndexController as LembagaPenyalur
 use App\Http\Controllers\PUMK\Kalkulator\IndexController as KalkulatorController;
 use App\Http\Controllers\PUMK\MasterData\MitraBinaan\IndexController as MitraBinaanController;
 use App\Http\Controllers\PUMK\MasterData\SektorPenyalur\IndexController as SektorPenyalurController;
+use App\Http\Controllers\PUMK\MasterData\KartuAngsuran\IndexController as KartuAngsuranController;
 use App\Http\Controllers\PUMK\MainController;
 
 Route::middleware(['auth'])->group(function () {
@@ -171,6 +173,26 @@ Route::middleware(['auth'])->group(function () {
         Route::get("/historylog/{id}", [MitraBinaanController::class, 'getHistoryLogs']);
         Route::post("/unique", [MitraBinaanController::class, 'checkunique']);
         Route::get("/details-lembaga", [MitraBinaanController::class, 'getListDetails']);
+    });
+    
+    Route::prefix("kartu-angsuran")->group(function () {
+
+        Route::get("/", [KartuAngsuranController::class, 'index'])->name("kartu-angsuran.index");
+        Route::get("/masterdata", [KartuAngsuranController::class, 'masterdata'])->name("kartu-angsuran.masterdata");
+        Route::get("/create", [KartuAngsuranController::class, 'create'])->name("kartu-angsuran.create");
+        Route::get("/detail/{id}", [KartuAngsuranController::class, 'detail'])->name("kartu-angsuran.detail");
+        Route::get("/masterdata/detail/{id}", [KartuAngsuranController::class, 'masterdata_detail'])->name("kartu-angsuran.masterdata.detail");
+        Route::get("/edit/{id}", [KartuAngsuranController::class, 'edit'])->name("kartu-angsuran.edit");
+        Route::get("/list", [KartuAngsuranController::class, 'list'])->name("kartu-angsuran.list");
+        
+        Route::get("/list-table/{id}", [KartuAngsuranController::class, 'list_detail']);
+        Route::get("/list-mitra/{id}", [KartuAngsuranController::class, 'list_mitra']);
+        Route::post("/create", [KartuAngsuranController::class, 'store']);
+        Route::post("/edit", [KartuAngsuranController::class, 'update']);
+        Route::post("/delete/{id}", [KartuAngsuranController::class, 'delete']);
+        Route::get("/historylog/{id}", [KartuAngsuranController::class, 'getHistoryLogs']);
+        Route::post("/unique", [KartuAngsuranController::class, 'checkunique']);
+        Route::get("/details-lembaga", [KartuAngsuranController::class, 'getListDetails']);
     });
 
     Route::prefix("sektor-penyalur")->group(function () {

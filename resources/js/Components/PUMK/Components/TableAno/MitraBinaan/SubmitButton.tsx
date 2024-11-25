@@ -119,11 +119,6 @@ export const SubmitButton = ({
                     parseFloat(index) + 1
                 } is required.`;
             }
-            if (!details["nomor_telepon"]) {
-                return `Field Nomor Telepon Row ${
-                    parseFloat(index) + 1
-                } is required.`;
-            }
             if (!details["jenis_usaha"]) {
                 return `Field Jenis Usaha Row ${
                     parseFloat(index) + 1
