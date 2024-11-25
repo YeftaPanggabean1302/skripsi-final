@@ -6,11 +6,14 @@ use App\Domain\PUMK\MasterData\Models\Assessment;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use OwenIt\Auditing\Auditable as AuditingAuditable;
+use OwenIt\Auditing\Contracts\Auditable;
 
-class LembagaPenyalurDetailsModels extends Model
+class LembagaPenyalurDetailsModels extends Model implements Auditable
 {
     use SoftDeletes;
     use HasFactory;
+    use AuditingAuditable;
 
     protected $table = "lembaga_penyaluran_details_pumk";
 
