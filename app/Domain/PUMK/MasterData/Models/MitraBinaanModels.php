@@ -8,13 +8,16 @@ use App\Domain\PUMK\LembagaPenyalur\Models\LembagaPenyalurDetailsLocationsModels
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use OwenIt\Auditing\Auditable as AuditingAuditable;
+use OwenIt\Auditing\Contracts\Auditable;
 
-class MitraBinaanModels extends Model
+class MitraBinaanModels extends Model implements Auditable
 {
     use SoftDeletes;
     use HasFactory;
+    use AuditingAuditable;
 
-    protected $guarded = ['id'];    
+    protected $guarded = ['id'];
 
     // public function assessment()  {
     //     return $this->hasOne(Assessment::class, 'id', 'assessment_pumk_id');
@@ -52,16 +55,16 @@ class MitraBinaanModels extends Model
     {
         return $this->belongsTo(LembagaPenyalurDetailsModels::class, 'id_lembaga_penyalur_details', 'id');
     }
-    
+
     public function lembagaPenyalur()
     {
         return $this->belongsTo(LembagaPenyalurModels::class, 'id_lembaga_penyalur_details', 'id');
     }
-    
+
     public function lembagaPenyaluranLocations()
     {
-        return $this->belongsToMany(LembagaPenyalurDetailsLocationsModels::class, 
-            'lembaga_penyaluran_details_pumk_locations', 
+        return $this->belongsToMany(LembagaPenyalurDetailsLocationsModels::class,
+            'lembaga_penyaluran_details_pumk_locations',
             'id_lembaga_penyalur_details', // Foreign key on pivot table for the `MitraBinaanModels`
             'id_location' // Foreign key on pivot table for `LembagaPenyalurLocationModels`
         )->as('location')->withPivot('wilayah_penyaluran'); // Optionally, add any fields from the pivot table that you need
