@@ -1,7 +1,7 @@
 <?php
 
 namespace App\Domain\PUMK\MasterData\Models;
-
+use App\Domain\PUMK\MasterData\Models\SektorPenyalurModels;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -34,5 +34,9 @@ class MitraBinaanDetailModels extends Model implements Auditable
     public function mitraBinaanPumk()
     {
         return $this->hasOne(MitraBinaanModels::class, 'id_mitra_binaan', 'id_mitra_binaan_details');
+    }
+    public function sektorPenyaluran()
+    {
+        return $this->belongsTo(SektorPenyalurModels::class, 'id_sektor_penyaluran', 'id');
     }
 }

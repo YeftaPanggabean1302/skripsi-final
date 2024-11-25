@@ -46,13 +46,14 @@ const TablePUMK = ({
         try {
             const response = await Axios.get(apiEndpoint, {
                 params: {
-                    search: searchTerm,
-                    year: showYearFilter ? yearFilter : undefined,
-                    page,
+                    // search: searchTerm,
+                    // year: showYearFilter ? yearFilter : undefined,
+                    // page,
                 },
             });
-            setData(response.data.data.data); // Adjust based on API response structure
-            setTotalPages(response.data.data.last_page); // Adjust based on API response structure
+            console.log(response);
+            setData(response.data); // Adjust based on API response structure
+            setTotalPages(response.data.last_page); // Adjust based on API response structure
         } catch (error) {
             // console.error("Error fetching data", error);
         } finally {

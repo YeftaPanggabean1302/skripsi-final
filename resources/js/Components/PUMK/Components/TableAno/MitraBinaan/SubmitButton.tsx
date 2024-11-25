@@ -29,6 +29,7 @@ export const SubmitButton = ({
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [uniq, setUniq] = useState(true);
 
+    console.log(data);
     const validateData = () => {
         let errorFound = false;
 
@@ -110,11 +111,6 @@ export const SubmitButton = ({
             }
             if (!details["alamat"]) {
                 return `Field Alamat Row ${
-                    parseFloat(index) + 1
-                } is required.`;
-            }
-            if (!details["nomor_telepon"]) {
-                return `Field Nomor Telepon Row ${
                     parseFloat(index) + 1
                 } is required.`;
             }
