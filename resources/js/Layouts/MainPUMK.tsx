@@ -4,11 +4,16 @@ import { Inertia } from "@inertiajs/inertia";
 import { EndpointRoute } from "@/Enums/Route";
 import Swal from "sweetalert2";
 import "../../css/toast.css";
+import "../../css/dropdown-header.css";
 
 type MainProps = {
     children: React.ReactNode;
     title: string;
     secondTitle: string;
+};
+
+const style: React.CSSProperties = {
+    padding: "0px",
 };
 
 const MainPUMK: React.FC<MainProps> = ({ children, title, secondTitle }) => {
@@ -197,6 +202,13 @@ const MainPUMK: React.FC<MainProps> = ({ children, title, secondTitle }) => {
                                     Kartu Angsuran{" "}
                                 </Link>
                             </li>
+                            <li>
+                                <Link href="/pumk/audit-trail/">
+                                    {" "}
+                                    <i className="menu-icon ti-timer"></i>
+                                    Audit Trail{" "}
+                                </Link>
+                            </li>
                         </ul>
                     </div>
                 </nav>
@@ -221,7 +233,7 @@ const MainPUMK: React.FC<MainProps> = ({ children, title, secondTitle }) => {
                                         id="notification"
                                         data-toggle="dropdown"
                                         aria-haspopup="true"
-                                        aria-expanded="false"
+                                        aria-expanded="true"
                                     >
                                         <i className="fa fa-bell"></i>
                                         <span className="count bg-danger">
@@ -229,127 +241,40 @@ const MainPUMK: React.FC<MainProps> = ({ children, title, secondTitle }) => {
                                         </span>
                                     </button>
                                     <div
-                                        className="dropdown-menu"
-                                        aria-labelledby="notification"
+                                        className="dropdown-menu Menu_NOtification_Wrap"
+                                        x-placement="bottom-start"
+                                        style={style}
                                     >
-                                        <p className="red">
-                                            You have 3 Notification
-                                        </p>
-                                        <a
-                                            className="dropdown-item media bg-flat-color-1"
-                                            href="#"
-                                        >
-                                            <i className="fa fa-check"></i>
-                                            <p>Server #1 overloaded.</p>
-                                        </a>
-                                        <a
-                                            className="dropdown-item media bg-flat-color-4"
-                                            href="#"
-                                        >
-                                            <i className="fa fa-info"></i>
-                                            <p>Server #2 overloaded.</p>
-                                        </a>
-                                        <a
-                                            className="dropdown-item media bg-flat-color-5"
-                                            href="#"
-                                        >
-                                            <i className="fa fa-warning"></i>
-                                            <p>Server #3 overloaded.</p>
-                                        </a>
-                                    </div>
-                                </div>
-
-                                <div className="dropdown for-message">
-                                    <button
-                                        className="btn btn-secondary dropdown-toggle"
-                                        type="button"
-                                        id="message"
-                                        data-toggle="dropdown"
-                                        aria-haspopup="true"
-                                        aria-expanded="false"
-                                    >
-                                        <i className="ti-email"></i>
-                                        <span className="count bg-primary">
-                                            9
-                                        </span>
-                                    </button>
-                                    <div
-                                        className="dropdown-menu"
-                                        aria-labelledby="message"
-                                    >
-                                        <p className="red">You have 4 Mails</p>
-                                        <a
-                                            className="dropdown-item media bg-flat-color-1"
-                                            href="#"
-                                        >
-                                            <span className="photo media-left"></span>
-                                            <span className="message media-body">
-                                                <span className="name float-left">
-                                                    Jonathan Smith
-                                                </span>
-                                                <span className="time float-right">
-                                                    Just now
-                                                </span>
-                                                <p>
-                                                    Hello, this is an example
-                                                    msg
-                                                </p>
-                                            </span>
-                                        </a>
-                                        <a
-                                            className="dropdown-item media bg-flat-color-4"
-                                            href="#"
-                                        >
-                                            <span className="photo media-left"></span>
-                                            <span className="message media-body">
-                                                <span className="name float-left">
-                                                    Jack Sanders
-                                                </span>
-                                                <span className="time float-right">
-                                                    5 minutes ago
-                                                </span>
-                                                <p>
-                                                    Lorem ipsum dolor sit amet,
-                                                    consectetur
-                                                </p>
-                                            </span>
-                                        </a>
-                                        <a
-                                            className="dropdown-item media bg-flat-color-5"
-                                            href="#"
-                                        >
-                                            <span className="photo media-left"></span>
-                                            <span className="message media-body">
-                                                <span className="name float-left">
-                                                    Cheryl Wheeler
-                                                </span>
-                                                <span className="time float-right">
-                                                    10 minutes ago
-                                                </span>
-                                                <p>
-                                                    Hello, this is an example
-                                                    msg
-                                                </p>
-                                            </span>
-                                        </a>
-                                        <a
-                                            className="dropdown-item media bg-flat-color-3"
-                                            href="#"
-                                        >
-                                            <span className="photo media-left"></span>
-                                            <span className="message media-body">
-                                                <span className="name float-left">
-                                                    Rachel Santos
-                                                </span>
-                                                <span className="time float-right">
-                                                    15 minutes ago
-                                                </span>
-                                                <p>
-                                                    Lorem ipsum dolor sit amet,
-                                                    consectetur
-                                                </p>
-                                            </span>
-                                        </a>
+                                        <div className="notification_Header">
+                                            <h6>Notifications</h6>
+                                        </div>
+                                        <div className="Notification_body">
+                                            <div className="single_notify d-flex align-items-center">
+                                                <div className="notify_thumb">
+                                                    <a href="#">
+                                                        <img
+                                                            className="sider__logo hidden-lg"
+                                                            alt="logo"
+                                                            src="/images/smi-logo.svg"
+                                                            width="28px"
+                                                            height="28px"
+                                                            style={{
+                                                                margin: "0 18px 0 18px",
+                                                            }}
+                                                        />
+                                                    </a>
+                                                </div>
+                                                <div className="notify_content">
+                                                    <a href="#">
+                                                        <h5>Cool Directory </h5>
+                                                    </a>
+                                                    <p>
+                                                        Lorem ipsum dolor sit
+                                                        amet
+                                                    </p>
+                                                </div>
+                                            </div>
+                                        </div>
                                     </div>
                                 </div> */}
                             </div>

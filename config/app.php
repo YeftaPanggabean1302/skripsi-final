@@ -177,6 +177,7 @@ return [
         App\Providers\ObserverServiceProvider::class,
         Barryvdh\DomPDF\ServiceProvider::class,
         Slides\Saml2\ServiceProvider::class,
+        OwenIt\Auditing\AuditingServiceProvider::class,
 
     ],
 
