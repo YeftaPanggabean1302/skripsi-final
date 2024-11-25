@@ -5,9 +5,18 @@ import Axios from "axios";
 import { toCurrency } from "@/Utils/utils";
 import { YearList } from "@/Enums/YearList";
 import ModalTable from "../ModalAno/Modal";
+import { EndPointRoutePumk } from "@/Enums/RoutePUMK";
 
 interface DataRow {
-    [key: string]: any;
+    id: number;
+    nama_mitra_binaan: string;
+    nik: string;
+    alamat_mitra_binaan: string;
+    nomor_telepon: string;
+    jenis_usaha: string;
+    id_sektor_penyaluran: string;
+    sektor_penyaluran: string;
+    jumlah_pembiayaan: string;
 }
 
 interface TableProps {
@@ -15,6 +24,7 @@ interface TableProps {
     columns: { key: string; label: string }[];
     apiEndpoint: string;
     linkDetail:string
+    linkMitra?:string
     toCurrencyColumn?: string[];
     showYearFilter?: boolean;
     showButtonAdd?: boolean;
@@ -35,7 +45,7 @@ const sampleData = [
       nama_mitra_binaan: "Nama Mitra Binaan 1",
       nik: "123456789",
       alamat: "Jl. Contoh Alamat 1",
-      telepone: "08123456789",
+      telepon: "08123456789",
       jenis_usaha: "Kuliner",
       sektor_penyaluran: "Sektor Penyalur 1",
     },
@@ -44,7 +54,7 @@ const sampleData = [
       nama_mitra_binaan: "Nama Mitra Binaan 2",
       nik: "987654321",
       alamat: "Jl. Contoh Alamat 2",
-      telepone: "08129876543",
+      telepon: "08129876543",
       jenis_usaha: "Retail",
       sektor_penyaluran: "Sektor Penyalur 2",
     },
@@ -56,6 +66,7 @@ const TablePUMK = ({
         columns,
         apiEndpoint, 
         linkDetail, 
+        linkMitra, 
         toCurrencyColumn, 
         showSearch = true,
         showYearFilter = true,
@@ -71,6 +82,8 @@ const TablePUMK = ({
     const [page, setPage] = useState(1);
     const [totalPages, setTotalPages] = useState(1);
     const [isModalOpen, setModalOpen] = useState(false);
+    const [modalData, setModalData] = useState<DataRow[]>([]);
+    const [sektorPenyalurList, setSektorPenyalurList] = useState<{ id: string; nama_sektor_penyaluran: string }[]>([]);
 
     useEffect(() => {
         fetchData();
@@ -87,7 +100,7 @@ const TablePUMK = ({
                     // per_page:perpage
                 },
             });
-            console.log(response);
+            // console.log(response);
             setData(response.data.data.data); 
             setPaginationLinks(response.data.data.links); 
             setTotalPages(response.data.data.last_page);
@@ -98,12 +111,65 @@ const TablePUMK = ({
         }
     };
 
+    // const fetchModalData = async (id: number) => {
+    //     setLoading(true);
+    //     try {
+    //         const response = await Axios.get(`${EndPointRoutePumk.MitraBinaanListMitra}/${id}`);            
+    //         setModalData(response.data.data); // Adjust based on your API structure
+    //         setModalOpen(true);
+    //     } catch (error) {
+    //         console.error("Error fetching modal data", error);
+    //     } finally {
+    //         setLoading(false);
+    //     }
+    // };
+
+    const fetchModalData = async (id: number) => {
+        setLoading(true);
+        try {
+            const response = await Axios.get(`${EndPointRoutePumk.MitraBinaanListMitra}/${id}`);
+            const rawData = response.data.data; // Raw modal data
+    
+            // Map sektor_penyaluran to the correct name
+            console.log(sektorPenyalurList); // Debugging
+
+            const mappedData = rawData.map((item: DataRow) => ({
+                ...item,
+                sektor_penyaluran: sektorPenyalurList.find(
+                    (sector) => parseInt(sector.id) === parseInt(item.id_sektor_penyaluran)
+                )?.nama_sektor_penyaluran || "Unknown", // Default to "Unknown" if no match
+            }));
+    
+            setModalData(mappedData); // Update state with mapped data
+            setModalOpen(true);
+        } catch (error) {
+            console.error("Error fetching modal data", error);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const fetchSektorPenyalurList = async () => {
+        try {
+            const response = await Axios.get(EndPointRoutePumk.SektorPenyalurList); // Update with your endpoint
+            console.log(response);
+            setSektorPenyalurList(response.data.data.data); // Adjust based on your API structure
+        } catch (error) {
+            console.error("Error fetching sektor penyalur list", error);
+        }
+    };
+
+    useEffect(() => {
+        fetchSektorPenyalurList();
+    }, [modalData]);
+
     const handlePageChange = (url: string | null) => {
         if (url) {
             fetchData(url);
         }
     };
 
+    // console.log(modalData);
     return (
         <>
             {/* Filters */}
@@ -200,18 +266,30 @@ const TablePUMK = ({
                                                 >
                                                     {col.key === "list_mitra_binaan" ? (
                                                         <>
-                                                            <button
+                                                            {/* <button
                                                                 className="btn btn-primary"
                                                                 onClick={() => setModalOpen(true)}
                                                             >
-                                                                Show Modal
+                                                                Lihat List Mitra Binaan
                                                             </button>
                                                                 <ModalTable
                                                                 title="List Mitra Binaan"
                                                                 isOpen={isModalOpen}
                                                                 onClose={() => setModalOpen(false)}
                                                                 data={sampleData}
-                                                            />
+                                                            /> */}
+                                                            <button
+                                                                    className="btn btn-primary"
+                                                                    onClick={() => fetchModalData(row.id+1)}
+                                                                >
+                                                                    Lihat List Mitra Binaan
+                                                                </button>
+                                                                <ModalTable
+                                                                    title="List Mitra Binaan"
+                                                                    isOpen={isModalOpen}
+                                                                    onClose={() => setModalOpen(false)}
+                                                                    data={modalData}                                                                    
+                                                                />
                                                         </>
                                                     ) :col.key === "id" ? (
                                                         <Link

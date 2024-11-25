@@ -49,10 +49,15 @@ export const RoutePUMK = {
     KalkulatorDetail: "/pumk/kalkulator/detail",
     KalkulatorEdit: "/pumk/kalkulator/edit",
 
-    MitraBinaan: "/pumk/mitra-binaan",
-    CreateMitraBinaan: "/pumk/mitra-binaan/create",
-    DetailMitraBinaan: "/pumk/mitra-binaan/detail",
-    EditMitraBinaan: "/pumk/mitra-binaan/edit",
+    MitraBinaan : "/pumk/mitra-binaan",
+    CreateMitraBinaan : "/pumk/mitra-binaan/create",
+    DetailMitraBinaan : "/pumk/mitra-binaan/detail",
+    EditMitraBinaan : "/pumk/mitra-binaan/edit",
+
+    KartuAngsuran : "/pumk/kartu-angsuran",
+    CreateKartuAngsuran : "/pumk/kartu-angsuran/create",
+    DetailKartuAngsuran : "/pumk/kartu-angsuran/detail",
+    EditKartuAngsuran : "/pumk/kartu-angsuran/edit"
 };
 
 export const EndPointRoutePumk = {
@@ -143,6 +148,18 @@ export const EndPointRoutePumk = {
     DownloadMitraBinaan: "/pumk/mitra-binaan/download",
     MitraBinaanDetail : "/pumk/mitra-binaan/detail",
     MitraBinaanListDetail : "/pumk/mitra-binaan/list-table",
-
+    MitraBinaanListMitra : "/pumk/mitra-binaan/list-mitra",
+    
+    KartuAngsuranList : "/pumk/kartu-angsuran/list",
+    KartuAngsuranCreate : "/pumk/kartu-angsuran/create",
+    KartuAngsuranGetAssessment : "/pumk/kartu-angsuran/getAssessment",
+    KartuAngsuranEdit : "/pumk/kartu-angsuran/edit",
+    KartuAngsuranDelete : "/pumk/kartu-angsuran/delete",
+    KartuAngsuranDetail : "/pumk/kartu-angsuran/detail",
+    KartuAngsuranListDetail : "/pumk/kartu-angsuran/list-table",
+    KartuAngsuranListMitra : "/pumk/kartu-angsuran/list-mitra",
+    KartuAngsuranGetHistory : "/pumk/kartu-angsuran/historyLogs",
+    DownloadKartuAngsuran : "/pumk/kartu-angsuran/download",
+    
     SektorPenyalurList : "/pumk/sektor-penyalur/list",
 };

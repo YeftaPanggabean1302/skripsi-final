@@ -17,6 +17,7 @@ const Index = () => {
             <TablePUMK
                 linkAdd={`${RoutePUMK.CreateMitraBinaan}`}
                 linkDetail={`${RoutePUMK.DetailMitraBinaan}`}
+                // linkMitra={`${EndPointRoutePumk.MitraBinaanListMitra}/2`}
                 // linkDetail={`${RoutePUMK.DetailMitraBinaanMasterData}`}
                 columns={formattedColumns}
                 apiEndpoint={`${EndPointRoutePumk.MitraBinaanList}`}

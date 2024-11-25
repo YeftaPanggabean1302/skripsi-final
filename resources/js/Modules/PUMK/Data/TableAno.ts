@@ -31,7 +31,7 @@ export const TableColumnBAST = [
 export const TableColumnMitraBinaan = [
     { header: "Tahun Penyaluran", accessorKey: "tahun_penyaluran" },
     { header: "Nama Lembaga Penyalur", accessorKey: "nama_lembaga_penyalur" },
-    { header: "Jumlah Mitra Binaan", accessorKey: "nama_lembaga_penyalur" },
+    { header: "Jumlah Mitra Binaan", accessorKey: "jumlah_mitra_binaan" },
     { header: "Wilayah ", accessorKey: "village" },
     { header: "List Mitra Binaan ", accessorKey: "list_mitra_binaan" },
     // { header: "Status ", accessorKey: "status" },
@@ -42,8 +42,16 @@ export const TableColumnMitraBinaanDetail = [
     { header: "NIK", accessorKey: "nik" },
     { header: "Alamat", accessorKey: "alamat_mitra_binaan" },
     { header: "No Telepon ", accessorKey: "nomor_telepon" },
-    { header: "Jenis Usaha ", accessorKey: "nama_lembaga_penyalur" },
+    { header: "Jenis Usaha ", accessorKey: "jenis_usaha" },
     { header: "Sektor Penyaluran ", accessorKey: "sektor_penyaluran" },
     { header: "Jumlah Pembiayaan ", accessorKey: "jumlah_pembiayaan" },
     // { header: "Action", accessorKey: "id" }
+];
+export const TableColumnKartuAngsuran = [
+    { header: "Nama Lembaga Penyalur", accessorKey: "nama_lembaga_penyalur" },
+    { header: "Tahun Penyaluran", accessorKey: "tahun_penyaluran" },
+    { header: "Jumlah Angsuran", accessorKey: "jumlah_anggaran_pumk" },
+    { header: "Jangka Waktu (Bulan)", accessorKey: "jangka_waktu_pembayaran" },
+    { header: "Periode Angsuran ", accessorKey: "jangka_waktu_pembayaran" },
+    { header: "Action", accessorKey: "id" }
 ];
