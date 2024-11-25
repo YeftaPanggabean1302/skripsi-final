@@ -1,7 +1,5 @@
 <?php
 
-use App\Domain\IAM\Constants\PermissionConstant;
-use App\Domain\PUMK\MasterData\Models\Assessment;
 use App\Http\Controllers\PUMK\DashboardController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\PUMK\MasterData\MemoPenyaluran\IndexController as MemoPenyaluranController;
@@ -14,6 +12,7 @@ use App\Http\Controllers\PUMK\MasterData\PKS\IndexController as PKSController;
 use App\Http\Controllers\PUMK\LembagaPenyalur\IndexController as LembagaPenyalurController;
 use App\Http\Controllers\PUMK\Kalkulator\IndexController as KalkulatorController;
 use App\Http\Controllers\PUMK\MasterData\MitraBinaan\IndexController as MitraBinaanController;
+use App\Http\Controllers\PUMK\AuditTrail\IndexController as AuditTrailController;
 use App\Http\Controllers\PUMK\MainController;
 
 Route::middleware(['auth'])->group(function () {
@@ -169,6 +168,11 @@ Route::middleware(['auth'])->group(function () {
         Route::get("/historylog/{id}", [MitraBinaanController::class, 'getHistoryLogs']);
         Route::post("/unique", [MitraBinaanController::class, 'checkunique']);
         Route::get("/details-lembaga", [MitraBinaanController::class, 'getListDetails']);
+    });
+
+    Route::prefix("audit-trail")->group(function() {
+        Route::get("/", [AuditTrailController::class, 'index']);
+        Route::get("/list", [AuditTrailController::class, 'list']);
     });
 
 });

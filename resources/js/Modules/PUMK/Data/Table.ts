@@ -50,3 +50,11 @@ export const TableKalkulator = [
     {header : "Rasio Ekonomi", accessorKey : "rasio_ekonomi"},
     { header: "Action", accessorKey: "id" },
 ];
+
+export const TableAuditTrail = [
+    {header : "Username", accessorKey : "name"},
+    {header : "Events", accessorKey : "event"},
+    {header : "Urls", accessorKey : "url"},
+    { header: "IP Address", accessorKey: "ip_address" },
+    { header : "Date", accessorKey : "created_at"}
+];

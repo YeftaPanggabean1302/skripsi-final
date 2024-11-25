@@ -1,0 +1,33 @@
+.Menu_NOtification_Wrap {
+    background: #FFFFFF !important;
+    width: 350px;
+    box-shadow: 0px 10px 15px rgba(6, 0, 8, 0.22) !important;
+    border-radius: 10px !important;
+}
+
+.Menu_NOtification_Wrap .notification_Header {
+    padding: 15px 20px;
+    border-radius: 10px 10px 0px 0px;
+    background: #4ca5d9;
+    color: #FFFFFF;
+}
+
+.Menu_NOtification_Wrap .Notification_body {
+    padding: 20px 20px;
+    height: 300px;
+    overflow: auto;
+}
+
+.Menu_NOtification_Wrap .Notification_body .single_notify {
+    margin-bottom: 10px;
+}
+
+.Menu_NOtification_Wrap .Notification_body .single_notify .notify_thumb {
+    margin-right: 15px;
+}
+
+.Menu_NOtification_Wrap .Notification_body .single_notify .notify_content a h5 {
+    margin-bottom: 0;
+    font-size: 16px;
+    font-weight: 500;
+}
