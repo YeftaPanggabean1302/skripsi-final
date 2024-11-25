@@ -31,4 +31,5 @@ class LembagaPenyalurDetailsModels extends Model implements Auditable
     public function assessment_pumk() {
         return $this->hasOne(Assessment::class, 'lembaga_penyaluran_details_pumk_id');
     }
+    
 }

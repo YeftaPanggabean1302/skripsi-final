@@ -3,6 +3,8 @@ import { Link } from "@inertiajs/inertia-react";
 import SelectBox from "../Inputs/SelectBox";
 import Axios from "axios";
 import { toCurrency } from "@/Utils/utils";
+import { YearList } from "@/Enums/YearList";
+import ModalTable from "../ModalAno/Modal";
 
 interface DataRow {
     [key: string]: any;
@@ -14,6 +16,9 @@ interface TableProps {
     apiEndpoint: string;
     linkDetail:string
     toCurrencyColumn?: string[];
+    showYearFilter?: boolean;
+    showButtonAdd?: boolean;
+    showSearch?: boolean;
     // data: DataRow[];
 }
 
@@ -24,7 +29,39 @@ const yearList = [
     { value: "2027", label: "2027" },
 ];
 
-const TablePUMK = ({ linkAdd, columns, apiEndpoint, linkDetail, toCurrencyColumn }: TableProps) => {
+const sampleData = [
+    {
+      id: 1,
+      nama_mitra_binaan: "Nama Mitra Binaan 1",
+      nik: "123456789",
+      alamat: "Jl. Contoh Alamat 1",
+      telepone: "08123456789",
+      jenis_usaha: "Kuliner",
+      sektor_penyaluran: "Sektor Penyalur 1",
+    },
+    {
+      id: 2,
+      nama_mitra_binaan: "Nama Mitra Binaan 2",
+      nik: "987654321",
+      alamat: "Jl. Contoh Alamat 2",
+      telepone: "08129876543",
+      jenis_usaha: "Retail",
+      sektor_penyaluran: "Sektor Penyalur 2",
+    },
+    // Add more rows here
+  ];
+
+const TablePUMK = ({ 
+        linkAdd, 
+        columns,
+        apiEndpoint, 
+        linkDetail, 
+        toCurrencyColumn, 
+        showSearch = true,
+        showYearFilter = true,
+        showButtonAdd = true, 
+    }: TableProps) => {
+
     const [data, setData] = useState<DataRow[]>([]);
     const [loading, setLoading] = useState(false);
     const [searchTerm, setSearchTerm] = useState("");
@@ -33,6 +70,7 @@ const TablePUMK = ({ linkAdd, columns, apiEndpoint, linkDetail, toCurrencyColumn
     const [paginationLinks, setPaginationLinks] = useState([]);
     const [page, setPage] = useState(1);
     const [totalPages, setTotalPages] = useState(1);
+    const [isModalOpen, setModalOpen] = useState(false);
 
     useEffect(() => {
         fetchData();
@@ -44,7 +82,7 @@ const TablePUMK = ({ linkAdd, columns, apiEndpoint, linkDetail, toCurrencyColumn
             const response = await Axios.get(url, {
                 params: {
                     search: searchTerm,
-                    year: yearFilter,
+                    year: showYearFilter ? yearFilter : undefined,
                     page
                     // per_page:perpage
                 },
@@ -72,35 +110,48 @@ const TablePUMK = ({ linkAdd, columns, apiEndpoint, linkDetail, toCurrencyColumn
             <div className="row">
                 <div className="col-3">
                     <div className="input-group">
-                        <input
-                            type="text"
-                            placeholder="Pencarian data ..."
-                            className="form-control"
-                            value={searchTerm}
-                            onChange={(e) => setSearchTerm(e.target.value)}
-                        />
-                        <div className="input-group-btn">
-                            <button className="btn btn-primary" onClick={() => fetchData(apiEndpoint)}>
-                                <i className="fa fa-search"></i>
-                            </button>
-                        </div>
+                        {showSearch && (
+                            <>
+                                <input
+                                    type="text"
+                                    placeholder="Pencarian data ..."
+                                    className="form-control"
+                                    value={searchTerm}
+                                    onChange={(e) =>
+                                        setSearchTerm(e.target.value)
+                                    }
+                                />
+                                <div className="input-group-btn">
+                                    <button
+                                        className="btn btn-primary"
+                                        onClick={() => setPage(1)}
+                                    >
+                                        <i className="fa fa-search"></i>
+                                    </button>
+                                </div>
+                            </>
+                        )}
                     </div>
                 </div>
                 <div className="col-9 d-flex flex-row-reverse">
-                    <Link href={linkAdd}>
-                        <button type="button" className="btn btn-primary">
-                            <i className="fa fa-plus-circle"></i> Tambah Baru
-                        </button>
-                    </Link>
-                    <div className="mr-3" style={{ width: "6em" }}>
-                        <SelectBox
-                            label=""
-                            items={yearList}
-                            onChange={setYearFilter}
-                            defaultValue={yearFilter}
-                            placeholderOptions={"Filter"}
-                        />
-                    </div>
+                    {showButtonAdd && (
+                        <Link href={linkAdd}>
+                            <button type="button" className="btn btn-primary">
+                                <i className="fa fa-plus-circle"></i> Tambah
+                                Baru
+                            </button>
+                        </Link>
+                    )}
+                    {showYearFilter && (
+                        <div className="mr-3" style={{ width: "8em" }}>
+                            <SelectBox
+                                items={YearList}
+                                onChange={setYearFilter}
+                                defaultValue={yearFilter}
+                                placeholderOptions={"Filter"}
+                            />
+                        </div>
+                    )}
                 </div>
             </div>
 
@@ -147,8 +198,22 @@ const TablePUMK = ({ linkAdd, columns, apiEndpoint, linkDetail, toCurrencyColumn
                                                             : ""
                                                     }
                                                 >
-                                                    {col.key ===
-                                                    "id" ? (
+                                                    {col.key === "list_mitra_binaan" ? (
+                                                        <>
+                                                            <button
+                                                                className="btn btn-primary"
+                                                                onClick={() => setModalOpen(true)}
+                                                            >
+                                                                Show Modal
+                                                            </button>
+                                                                <ModalTable
+                                                                title="List Mitra Binaan"
+                                                                isOpen={isModalOpen}
+                                                                onClose={() => setModalOpen(false)}
+                                                                data={sampleData}
+                                                            />
+                                                        </>
+                                                    ) :col.key === "id" ? (
                                                         <Link
                                                             href={`${linkDetail}/${
                                                                 row[

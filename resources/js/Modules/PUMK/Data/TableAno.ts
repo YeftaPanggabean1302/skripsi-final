@@ -30,10 +30,20 @@ export const TableColumnBAST = [
 ];
 export const TableColumnMitraBinaan = [
     { header: "Tahun Penyaluran", accessorKey: "tahun_penyaluran" },
-    { header: "Nama Lembaga Penyalur", accessorKey: "nama_lembaga" },
-    { header: "Jumlah Mitra Binaan", accessorKey: "nama_lembaga" },
-    { header: "Wilayah ", accessorKey: "wilayah" },
-    { header: "List Mitra Binaan ", accessorKey: "nama_lembaga" },
+    { header: "Nama Lembaga Penyalur", accessorKey: "nama_lembaga_penyalur" },
+    { header: "Jumlah Mitra Binaan", accessorKey: "nama_lembaga_penyalur" },
+    { header: "Wilayah ", accessorKey: "village" },
+    { header: "List Mitra Binaan ", accessorKey: "list_mitra_binaan" },
     // { header: "Status ", accessorKey: "status" },
     { header: "Action", accessorKey: "id" }
+];
+export const TableColumnMitraBinaanDetail = [
+    { header: "Nama Mitra Binaan", accessorKey: "nama_mitra_binaan" },
+    { header: "NIK", accessorKey: "nik" },
+    { header: "Alamat", accessorKey: "alamat_mitra_binaan" },
+    { header: "No Telepon ", accessorKey: "nomor_telepon" },
+    { header: "Jenis Usaha ", accessorKey: "nama_lembaga_penyalur" },
+    { header: "Sektor Penyaluran ", accessorKey: "sektor_penyaluran" },
+    { header: "Jumlah Pembiayaan ", accessorKey: "jumlah_pembiayaan" },
+    // { header: "Action", accessorKey: "id" }
 ];

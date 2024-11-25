@@ -13,6 +13,7 @@ use App\Http\Controllers\PUMK\LembagaPenyalur\IndexController as LembagaPenyalur
 use App\Http\Controllers\PUMK\Kalkulator\IndexController as KalkulatorController;
 use App\Http\Controllers\PUMK\MasterData\MitraBinaan\IndexController as MitraBinaanController;
 use App\Http\Controllers\PUMK\AuditTrail\IndexController as AuditTrailController;
+use App\Http\Controllers\PUMK\MasterData\SektorPenyalur\IndexController as SektorPenyalurController;
 use App\Http\Controllers\PUMK\MainController;
 
 Route::middleware(['auth'])->group(function () {
@@ -173,6 +174,13 @@ Route::middleware(['auth'])->group(function () {
     Route::prefix("audit-trail")->group(function() {
         Route::get("/", [AuditTrailController::class, 'index']);
         Route::get("/list", [AuditTrailController::class, 'list']);
+    });
+
+    Route::prefix("sektor-penyalur")->group(function () {
+
+        Route::get("/", [SektoRPenyalurController::class, 'index'])->name("sektor-penyalur.index");
+        Route::get("/list", [SektoRPenyalurController::class, 'list'])->name("sektor-penyalur.list");
+
     });
 
 });
