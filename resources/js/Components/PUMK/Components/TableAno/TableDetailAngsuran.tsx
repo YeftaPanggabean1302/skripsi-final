@@ -235,14 +235,28 @@ console.log(data);
     
     return (
         <>
-            <div className="row mb-3 justify-content-end">
-                <div className="col-2 text-right">
+            <div className="row mb-3 mt-3 justify-content-end">
+                <div className="col-4 text-right">
                     <button
                         type="button"
                         className="btn btn-primary"
                         onClick={handleAddRow}
                     >
-                        Tambah Mitra Binaan
+                        Download Template
+                    </button>
+                    <button
+                        type="button"
+                        className="btn btn-primary mx-3"
+                        onClick={handleAddRow}
+                    >
+                        Import
+                    </button>
+                    <button
+                        type="button"
+                        className="btn btn-primary"
+                        onClick={handleAddRow}
+                    >
+                        Export
                     </button>
                 </div>
             </div>
