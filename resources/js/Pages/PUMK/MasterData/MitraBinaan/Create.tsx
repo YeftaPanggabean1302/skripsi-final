@@ -195,7 +195,7 @@ const Create = () => {
                     <div className="col-6">
                         <InputForm
                             type="text"
-                            label="Jumalah Anggaran PUMK"
+                            label="Jumlah Anggaran PUMK"
                             placeholder=""
                             name="jumlah_anggaran_pumk"
                             onChange={handleChange("jumlah_anggaran_pumk")}

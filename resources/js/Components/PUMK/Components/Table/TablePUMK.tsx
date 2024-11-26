@@ -51,6 +51,7 @@ const TablePUMK = ({
                     page,
                 },
             });
+            console.log(response);
             setData(response.data.data.data); // Adjust based on API response structure
             setTotalPages(response.data.data.last_page); // Adjust based on API response structure
         } catch (error) {

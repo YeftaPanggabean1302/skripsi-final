@@ -22,7 +22,7 @@ const Index = () => {
                 columns={formattedColumns}
                 apiEndpoint={`${EndPointRoutePumk.KartuAngsuranList}`}
                 showYearFilter={false}
-                toCurrencyColumn={["jumlah_penyaluran_pumk"]}
+                toCurrencyColumn={["jumlah_anggaran_pumk"]}
             />
         </MainPUMK>
     );

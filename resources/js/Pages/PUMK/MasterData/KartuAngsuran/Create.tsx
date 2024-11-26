@@ -6,18 +6,25 @@ import { CardForm } from "@/Components/PUMK/Components/Cards/CardForm";
 import InputForm from "@/Components/PUMK/Components/Forms/InputForms";
 import TextAreaForm from "@/Components/PUMK/Components/Forms/TextAreaForm";
 import { YearList } from "@/Enums/YearList";
-import Table from "@/Components/PUMK/Components/TableAno/MitraBinaan/Table";
+import Table from "@/Components/PUMK/Components/TableAno/TableDetailAngsuran";
+import TableJadwal from "@/Components/PUMK/Components/TableAno/TableJadwalAngsuran";
 import { EndPointRoutePumk, RoutePUMK } from "@/Enums/RoutePUMK";
 import MainPUMK from "@/Layouts/MainPUMK";
 import React, { useEffect, useState } from "react";
 import SelectForm from "@/Components/PUMK/Components/Forms/SelectForms";
 import Select from "react-dropdown-select";
 import Axios from "axios";
+import { GracePeriode } from "@/Enums/GracePeriode";
+import { PeriodePembayaran } from "@/Enums/PeriodePembayaran";
 
 interface FormState {
     nama_lembaga: string;
     tahun_penyaluran: string;
     wilayah_penyaluran: string;
+    jangka_waktu: string;
+    suku_bunga: string;
+    periode_pembayaran: string;
+    grace_periode: string;
     jumlah_anggaran_pumk: string;
 }
 
@@ -26,6 +33,10 @@ const Create = () => {
         nama_lembaga: "",
         tahun_penyaluran: "",
         wilayah_penyaluran: "",
+        jangka_waktu: "",
+        suku_bunga: "",
+        periode_pembayaran: "",
+        grace_periode: "",
         jumlah_anggaran_pumk: "",
     });
     const [tableDetail, settableDetail] = useState([]);
@@ -126,6 +137,36 @@ const Create = () => {
             <CardForm formTitle="Tambah Mitra Binaan">
                 <div className="row justify-content-center">
                     <div className="col-6">
+                    {/* <div className="form-group">
+                            <label>
+                                <strong>Nama Lembaga Penyalur</strong>
+                                <span style={{ color: "red" }}> *</span>
+                            </label>
+                            <Select
+                                multi={false}
+                                placeholder="Pilih nama lembaga penyalur"
+                                values={selectedNamaLembaga}
+                                onChange={(selected) =>
+                                    handleChange("nama_lembaga")(selected)
+                                }
+                                options={lembagaOptions}
+                                required={true}
+                                loading={loading}
+                                clearOnBlur={true}
+                            />
+                            {errors.nama_lembaga && (
+                                <div
+                                    style={{
+                                        width: "100%",
+                                        color: "#dc3545",
+                                        marginTop: ".25rem",
+                                        fontSize: "80%",
+                                    }}
+                                >
+                                    "Nama Lembaga" is required.
+                                </div>
+                            )}
+                        </div> */}
                         {/* <InputForm
                             type="text"
                             label="Tahun Penyaluran"
@@ -146,9 +187,17 @@ const Create = () => {
                         />
                     </div>
                     <div className="col-6">
-                    <div className="form-group">
+                        {/* <SelectForm
+                            label="Tahun Penyaluran"
+                            items={YearList}
+                            onChange={handleChange("tahun_penyaluran")}
+                            required={true}
+                            value={formState.tahun_penyaluran}
+                            errorMessage={errors.tahun_penyaluran}
+                        /> */}
+                        <div className="form-group">
                             <label>
-                                <strong>Nama Lembaga</strong>
+                                <strong>Nama Lembaga Penyalur</strong>
                                 <span style={{ color: "red" }}> *</span>
                             </label>
                             <Select
@@ -182,70 +231,67 @@ const Create = () => {
                     <div className="col-6">
                         <InputForm
                             type="text"
-                            label="Wilayah Penyaluran"
-                            placeholder=""
-                            name="wilayah_penyaluran"
-                            onChange={handleChange("wilayah_penyaluran")}
-                            value={formState.wilayah_penyaluran}
-                            readOnly={true}
-                            errorMessage={errors.wilayah_penyaluran}
+                            label="Suku Bunga (%)"
+                            placeholder="Masukkan suku bunga"
+                            name="suku_bunga"
+                            onChange={handleChange("suku_bunga")}
+                            value={formState.suku_bunga}
+                            // readOnly={true}
+                            errorMessage={errors.suku_bunga}
                             required
                         />
                     </div>
                     <div className="col-6">
                         <InputForm
                             type="text"
-                            label="Jumalah Anggaran PUMK"
-                            placeholder=""
+                            label="Jumlah Anggaran PUMK"
+                            placeholder=" Masukkan jumlah anggaran PUMK"
                             name="jumlah_anggaran_pumk"
                             onChange={handleChange("jumlah_anggaran_pumk")}
                             value={formState.jumlah_anggaran_pumk}
-                            readOnly={true}
+                            // readOnly={true}
                             errorMessage={errors.jumlah_anggaran_pumk}
                             required
                         />
                     </div>
                 </div>
-                {/* <div className="row justify-content-center">
+                <div className="row justify-content-center">
                     <div className="col-6">
                         <InputForm
                             type="text"
-                            label="Nomor Rekening Lembaga"
+                            label="Jangka Waktu (Bulan)"
                             placeholder="Masukan Nomor Rekening Lembaga"
-                            name="nomor_rekening_lembaga"
-                            onChange={handleChange("nomor_rekening_lembaga")}
-                            value={formState.nomor_rekening_lembaga}
-                            errorMessage={errors.nomor_rekening_lembaga}
+                            name="jangka_waktu"
+                            onChange={handleChange("jangka_waktu")}
+                            value={formState.jangka_waktu}
+                            errorMessage={errors.jangka_waktu}
                             required
                         />
                     </div>
                     <div className="col-6">
-                        <InputForm
-                            type="text"
-                            label="Nama akun rekening"
-                            placeholder="Masukan nama akun rekening"
-                            name="nama_akun_rekening"
-                            onChange={handleChange("nama_akun_rekening")}
-                            value={formState.nama_akun_rekening}
-                            errorMessage={errors.nama_akun_rekening}
-                            required
+                        <SelectForm
+                            label="Periode Pembayaran Angsuran (Bulan)"
+                            items={PeriodePembayaran}
+                            onChange={handleChange("periode_pembayaran")}
+                            required={true}
+                            value={formState.periode_pembayaran}
+                            errorMessage={errors.periode_pembayaran}
                         />
                     </div>
-                </div> */}
-                {/* <div className="row">
+                </div>
+                <div className="row">
                     <div className="col-6">
-                        <InputForm
-                            type="text"
-                            label="Nama Bank"
-                            placeholder="Masukan nama bank"
-                            name="nama_bank"
-                            onChange={handleChange("nama_bank")}
-                            value={formState.nama_bank}
-                            errorMessage={errors.nama_bank}
-                            required
+                        <SelectForm
+                            label="Grace Periode Penyaluran"
+                            items={GracePeriode}
+                            onChange={handleChange("grace_periode")}
+                            required={true}
+                            value={formState.grace_periode}
+                            errorMessage={errors.grace_periode}
                         />
                     </div>
-                    <div className="col-3">
+                </div>
+                {/*     <div className="col-3">
                         <InputForm
                             type="text"
                             label="NPWP"
@@ -281,8 +327,38 @@ const Create = () => {
                         />
                     </div>
                 </div>*/}
-                <hr />
-                <Table onDataChange={handleTableData} />
+                {/* <hr /> */}
+
+                <div className="mt-4">
+                    <ul className="nav nav-tabs" id="myTab" role="tablist">
+                        <li className="nav-item">
+                            <a 
+                            className="nav-link active show font-weight-bold" id="home-tab" 
+                            data-toggle="tab" href="#home" role="tab" 
+                            aria-controls="home" aria-selected="true" >
+                                Tabel Detail Angsuran
+                            </a>
+                        </li>
+                        <li className="nav-item ">
+                            <a 
+                            className="nav-link font-weight-bold" id="profile-tab" 
+                            data-toggle="tab" href="#profile" 
+                            role="tab" aria-controls="profile" 
+                            aria-selected="false" >
+                                Tabel Jadwal Angsuran
+                            </a>
+                        </li>
+                    </ul>
+                    <div className="tab-content pl-3 p-1" id="myTabContent">
+                        <div className="tab-pane fade active show" id="home" role="tabpanel" aria-labelledby="home-tab">
+                            <Table onDataChange={handleTableData} />
+                        </div>
+                        <div className="tab-pane fade" id="profile" role="tabpanel" aria-labelledby="profile-tab">
+                            <TableJadwal onDataChange={handleTableData} />
+                        </div>
+                    </div>
+                </div>
+                
                 <div className="row mt-4 justify-content-end">
                     <div className="col-3 text-right">
                         <div className="form-group">
@@ -301,13 +377,11 @@ const Create = () => {
                                 requiredFields={[
                                     "nama_lembaga",
                                     "tahun_penyaluran",
-                                    // "wilayah_penyaluran",
+                                    "periode_pembayaran",
                                     "jumlah_anggaran_pumk",
-                                    // "nomor_rekening_lembaga",
-                                    // "nama_akun_rekening",
-                                    // "nama_bank",
-                                    // "npwp",
-                                    // "nib",
+                                    "grace_periode",
+                                    "suku_bunga",
+                                    "jangka_waktu",
                                 ]}
                             />
                         </div>

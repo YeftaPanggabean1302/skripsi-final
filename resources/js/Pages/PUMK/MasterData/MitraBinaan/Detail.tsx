@@ -66,8 +66,8 @@ const Detail = ({ details }: DetailProps) => {
                     {/* {details.deleteable && ( */}
                         <DeleteButton
                             addClass="ml-2"
-                            apiUrl={`${EndPointRoutePumk.LembagaPenyalurDelete}/${details.id}`}
-                            redirectUrl={`${RoutePUMK.ListLembagaPenyalurMasterData}`}
+                            apiUrl={`${EndPointRoutePumk.MitraBinaanDelete}/${details.id}`}
+                            redirectUrl={`${RoutePUMK.MitraBinaan}`}
                         />
                     {/* )} */}
                 </div>

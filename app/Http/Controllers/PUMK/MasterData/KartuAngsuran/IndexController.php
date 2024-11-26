@@ -66,4 +66,8 @@ class IndexController extends Controller
             'data' => $data
         ]);
     }
+
+    public function create() {
+        return Inertia::render('PUMK/MasterData/KartuAngsuran/Create');        
+    }
 }
