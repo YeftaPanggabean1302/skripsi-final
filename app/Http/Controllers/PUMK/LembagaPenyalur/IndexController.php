@@ -559,50 +559,50 @@ class IndexController extends Controller
         return ["exist" => (empty($check)) ? false : true];
     }
 
-    // public function getListDetails(Request $request)
-    // {
+    public function getListDetails(Request $request)
+    {
 
-    //     $tahun  = $request->input("tahun");
-    //     $mode   = $request->input("mode");
-    //     $dataSend = [];
+        $tahun  = $request->input("tahun");
+        $mode   = $request->input("mode");
+        $dataSend = [];
 
-    //     if (empty($tahun)) return [];
+        if (empty($tahun)) return [];
 
-    //     // Make sure not selected already selected lembaga_penyaluran_details
-    //     $assessments = Assessment::pluck('lembaga_penyaluran_details_pumk_id')->toArray();
+        // Make sure not selected already selected lembaga_penyaluran_details
+        $assessments = Assessment::pluck('lembaga_penyaluran_details_pumk_id')->toArray();
 
-    //     // Now get available data in Lembaga_penyaluran_details
-    //     $lembaga_penyaluran_details = LembagaPenyalurDetailsModels::whereNotIn("id", $assessments)->where("tahun_penyaluran", $tahun)->get();
+        // Now get available data in Lembaga_penyaluran_details
+        $lembaga_penyaluran_details = LembagaPenyalurDetailsModels::whereNotIn("id", $assessments)->where("tahun_penyaluran", $tahun)->get();
 
-    //     foreach ($lembaga_penyaluran_details as $key => $value) :
+        foreach ($lembaga_penyaluran_details as $key => $value) :
 
-    //         $dataSend[$key]["value"] = $value->id;
-    //         $dataSend[$key]["label"] = $value->lembaga_penyaluran->nama_lembaga_penyalur;
-    //         $dataSend[$key]["address"] = $value->lembaga_penyaluran->alamat_lembaga_penyalur;
-    //         $dataSend[$key]["anggaran"] = $this->formatThousand($value->jumlah_anggaran_pumk);
+            $dataSend[$key]["value"] = $value->id;
+            $dataSend[$key]["label"] = $value->lembaga_penyaluran->nama_lembaga_penyalur;
+            $dataSend[$key]["address"] = $value->lembaga_penyaluran->alamat_lembaga_penyalur;
+            $dataSend[$key]["anggaran"] = $this->formatThousand($value->jumlah_anggaran_pumk);
 
-    //     endforeach;
+        endforeach;
 
-    //     // Added already selected if mode is edit!
-    //     if ($mode == "edit"):
+        // Added already selected if mode is edit!
+        if ($mode == "edit"):
 
-    //         // Find assessment with lembaga_penyaluran_details_id
-    //         $assessments = Assessment::where("lembaga_penyaluran_details_pumk_id", $assessments)->first();
+            // Find assessment with lembaga_penyaluran_details_id
+            $assessments = Assessment::where("lembaga_penyaluran_details_pumk_id", $assessments)->first();
 
-    //         // Check if the year selected before is same as new one
-    //         if ($assessments->lembaga_penyaluran_details_pumk->tahun_penyaluran == $tahun):
-    //             $dataSend[] = [
-    //                 "value"     => (int)$assessments->lembaga_penyaluran_details_pumk->id,
-    //                 "label"     => $assessments->lembaga_penyaluran_details_pumk->lembaga_penyaluran->nama_lembaga_penyalur,
-    //                 "address"   => $assessments->lembaga_penyaluran_details_pumk->lembaga_penyaluran->alamat_lembaga_penyalur,
-    //                 "anggaran"  => $this->formatThousand($assessments->lembaga_penyaluran_details_pumk->jumlah_anggaran_pumk)
-    //             ];
-    //         endif;
+            // Check if the year selected before is same as new one
+            if ($assessments->lembaga_penyaluran_details_pumk->tahun_penyaluran == $tahun):
+                $dataSend[] = [
+                    "value"     => (int)$assessments->lembaga_penyaluran_details_pumk->id,
+                    "label"     => $assessments->lembaga_penyaluran_details_pumk->lembaga_penyaluran->nama_lembaga_penyalur,
+                    "address"   => $assessments->lembaga_penyaluran_details_pumk->lembaga_penyaluran->alamat_lembaga_penyalur,
+                    "anggaran"  => $this->formatThousand($assessments->lembaga_penyaluran_details_pumk->jumlah_anggaran_pumk)
+                ];
+            endif;
 
-    //     endif;
+        endif;
 
-    //     return $dataSend;
-    // }
+        return $dataSend;
+    }
 
     // public function getListDetails(Request $request)
     // {
@@ -650,52 +650,52 @@ class IndexController extends Controller
     //     return $dataSend;
     // }
 
-    public function getListDetails(Request $request)
-{
-    $tahun = $request->input("tahun");
-    $mode = $request->input("mode");
-    $dataSend = [];
+    // public function getListDetails(Request $request)
+    // {
+    //     $tahun = $request->input("tahun");
+    //     $mode = $request->input("mode");
+    //     $dataSend = [];
 
-    if (empty($tahun)) return [];
+    //     if (empty($tahun)) return [];
 
-    // Now get available data in Lembaga_penyaluran_details
-    $lembagaPenyaluranDetails = LembagaPenyalurDetailsModels::where('tahun_penyaluran', $tahun)
-    ->with([
-        'lembaga_penyaluran',
-        'lembaga_penyaluran_details_location.locations' => function ($query) {
-            $query->select('id', 'village', 'district', 'city', 'province', 'postal_code', 'region');
-        }
-    ])
-    ->get();
+    //     // Now get available data in Lembaga_penyaluran_details
+    //     $lembagaPenyaluranDetails = LembagaPenyalurDetailsModels::where('tahun_penyaluran', $tahun)
+    //     ->with([
+    //         'lembaga_penyaluran',
+    //         'lembaga_penyaluran_details_location.locations' => function ($query) {
+    //             $query->select('id', 'village', 'district', 'city', 'province', 'postal_code', 'region');
+    //         }
+    //     ])
+    //     ->get();
 
-    foreach ($lembagaPenyaluranDetails as $key => $value) :
-        $locationData = [];
+    //     foreach ($lembagaPenyaluranDetails as $key => $value) :
+    //         $locationData = [];
 
-        // Check and gather location data if available
-        if ($value->locations) {
-            foreach ($value->locations as $location) {
-                $locationData[] = [
-                    'village' => $location->village,
-                    'district' => $location->district,
-                    'city' => $location->city,
-                    'province' => $location->province,
-                    'postal_code' => $location->postal_code,
-                    'region' => $location->region,
-                ];
-            }
-        }
+    //         // Check and gather location data if available
+    //         if ($value->locations) {
+    //             foreach ($value->locations as $location) {
+    //                 $locationData[] = [
+    //                     'village' => $location->village,
+    //                     'district' => $location->district,
+    //                     'city' => $location->city,
+    //                     'province' => $location->province,
+    //                     'postal_code' => $location->postal_code,
+    //                     'region' => $location->region,
+    //                 ];
+    //             }
+    //         }
 
-        // Add data to the response
-        $dataSend[$key] = [
-            "value" => $value->id,
-            "label" => $value->lembaga_penyaluran->nama_lembaga_penyalur,
-            "address" => $value->lembaga_penyaluran->alamat_lembaga_penyalur,
-            "anggaran" => $this->formatThousand($value->jumlah_anggaran_pumk),
-            "locations" => $locationData, // Include location data
-        ];
-    endforeach;
+    //         // Add data to the response
+    //         $dataSend[$key] = [
+    //             "value" => $value->id,
+    //             "label" => $value->lembaga_penyaluran->nama_lembaga_penyalur,
+    //             "address" => $value->lembaga_penyaluran->alamat_lembaga_penyalur,
+    //             "anggaran" => $this->formatThousand($value->jumlah_anggaran_pumk),
+    //             "locations" => $locationData, // Include location data
+    //         ];
+    //     endforeach;
 
-    return $dataSend;
-}
+    //     return $dataSend;
+    // }
 
 }

@@ -149,7 +149,6 @@ class IndexController extends Controller
         ];
     }
 
-
     public function create()
     {
         // $availAssesment = [];
@@ -321,6 +320,7 @@ class IndexController extends Controller
 
     public function list_detail($id)
     {
+        $id=3;
         if (empty($id)) {
             return redirect()->route("pumk.mitra-binaan.index");
         }
@@ -354,7 +354,12 @@ class IndexController extends Controller
         });
     
         // Render the Inertia view with the fetched data
-        return  response()->json($formattedDetails, 200);
+        return [
+            'data' => [
+                'data' => $formattedDetails
+                    ] 
+        ]; 
+        // return  response()->json($formattedDetails, 200);
     }
     public function list_mitra($id)
     {
@@ -510,7 +515,7 @@ class IndexController extends Controller
         $saveDetails = [];
         $activeData = [];
         $updateAssessment = [];
-    // dd($formsData);
+        // dd($formsData);
         // Save main form data
         $saveData = [
             "id_mitra_binaan" => $formsData['id'],
@@ -578,6 +583,35 @@ class IndexController extends Controller
             DB::rollback();
             Log::error('Error updating Lembaga Penyalur: ' . $e->getMessage());
             return redirect()->back()->with('error', 'An error occurred!');
+        }
+    }
+
+    public function delete($id)
+    {
+        DB::beginTransaction();
+
+        try {
+            // Find all `id_mitra_binaan` records associated with the given `id_lembaga_penyalur_details`
+            $mitraBinaanIds = DB::table('mitra_binaan_pumk')
+                ->where('id_lembaga_penyalur_details', $id)
+                ->pluck('id_mitra_binaan');
+    
+                // dd($mitraBinaanIds);
+            // If no related `id_mitra_binaan` is found, return false
+            if ($mitraBinaanIds->isEmpty()) {
+                return false;
+            }
+    
+            // Delete all Mitra Binaan records in bulk
+            MitraBinaanModels::whereIn('id', $mitraBinaanIds)->delete();
+    
+            DB::commit();
+    
+            return true;
+        } catch (\Throwable $th) {
+            // Rollback the transaction in case of an error
+            DB::rollBack();
+            return false;
         }
     }
 }
