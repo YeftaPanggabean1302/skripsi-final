@@ -29,7 +29,7 @@ export const SubmitButton = ({
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [uniq, setUniq] = useState(true);
 
-    console.log(data);
+    // console.log(data);
     const validateData = () => {
         let errorFound = false;
 
