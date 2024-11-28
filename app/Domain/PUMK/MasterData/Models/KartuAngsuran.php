@@ -20,13 +20,17 @@ class KartuAngsuran extends Model
     use HasFactory;
 
     protected $table = 'kartu_angsuran_pumk'; // Table name
-    protected $primaryKey = 'id_mitra_binaan'; // Primary key column
+    // protected $primaryKey = 'id_kartu_angsuran'; // Primary key column
 
     protected $fillable = [
-        'id_lembaga_penyalur_details',
-        'status',
-        'created_at',
-        'updated_at',
-        'deleted_at',
+    //    "id_kartu_angsuran",
+       "id_lembaga_penyalur_details",
+       "suku_bunga",
+       "jangka_waktu_pembayaran",
+       "angsuran",
+       "status",
+       "created_at",
+       "updated_at",
+       "deleted_at",
     ];
 }

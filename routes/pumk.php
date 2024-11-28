@@ -145,6 +145,7 @@ Route::middleware(['auth'])->group(function () {
         Route::get("/historylog/{id}", [LembagaPenyalurController::class, 'getHistoryLogs']);
         Route::post("/unique", [LembagaPenyalurController::class, 'checkunique']);
         Route::get("/details-lembaga", [LembagaPenyalurController::class, 'getListDetails']);
+        Route::get("/list-details-lembaga", [LembagaPenyalurController::class, 'getListDetailsLembaga']);
     });
 
     Route::prefix("kalkulator")->group(function() {

@@ -650,52 +650,52 @@ class IndexController extends Controller
     //     return $dataSend;
     // }
 
-    // public function getListDetails(Request $request)
-    // {
-    //     $tahun = $request->input("tahun");
-    //     $mode = $request->input("mode");
-    //     $dataSend = [];
+    public function getListDetailsLembaga(Request $request)
+    {
+        $tahun = $request->input("tahun");
+        $mode = $request->input("mode");
+        $dataSend = [];
 
-    //     if (empty($tahun)) return [];
+        if (empty($tahun)) return [];
 
-    //     // Now get available data in Lembaga_penyaluran_details
-    //     $lembagaPenyaluranDetails = LembagaPenyalurDetailsModels::where('tahun_penyaluran', $tahun)
-    //     ->with([
-    //         'lembaga_penyaluran',
-    //         'lembaga_penyaluran_details_location.locations' => function ($query) {
-    //             $query->select('id', 'village', 'district', 'city', 'province', 'postal_code', 'region');
-    //         }
-    //     ])
-    //     ->get();
+        // Now get available data in Lembaga_penyaluran_details
+        $lembagaPenyaluranDetails = LembagaPenyalurDetailsModels::where('tahun_penyaluran', $tahun)
+        ->with([
+            'lembaga_penyaluran',
+            'lembaga_penyaluran_details_location.locations' => function ($query) {
+                $query->select('id', 'village', 'district', 'city', 'province', 'postal_code', 'region');
+            }
+        ])
+        ->get();
 
-    //     foreach ($lembagaPenyaluranDetails as $key => $value) :
-    //         $locationData = [];
+        foreach ($lembagaPenyaluranDetails as $key => $value) :
+            $locationData = [];
 
-    //         // Check and gather location data if available
-    //         if ($value->locations) {
-    //             foreach ($value->locations as $location) {
-    //                 $locationData[] = [
-    //                     'village' => $location->village,
-    //                     'district' => $location->district,
-    //                     'city' => $location->city,
-    //                     'province' => $location->province,
-    //                     'postal_code' => $location->postal_code,
-    //                     'region' => $location->region,
-    //                 ];
-    //             }
-    //         }
+            // Check and gather location data if available
+            if ($value->locations) {
+                foreach ($value->locations as $location) {
+                    $locationData[] = [
+                        'village' => $location->village,
+                        'district' => $location->district,
+                        'city' => $location->city,
+                        'province' => $location->province,
+                        'postal_code' => $location->postal_code,
+                        'region' => $location->region,
+                    ];
+                }
+            }
 
-    //         // Add data to the response
-    //         $dataSend[$key] = [
-    //             "value" => $value->id,
-    //             "label" => $value->lembaga_penyaluran->nama_lembaga_penyalur,
-    //             "address" => $value->lembaga_penyaluran->alamat_lembaga_penyalur,
-    //             "anggaran" => $this->formatThousand($value->jumlah_anggaran_pumk),
-    //             "locations" => $locationData, // Include location data
-    //         ];
-    //     endforeach;
+            // Add data to the response
+            $dataSend[$key] = [
+                "value" => $value->id,
+                "label" => $value->lembaga_penyaluran->nama_lembaga_penyalur,
+                "address" => $value->lembaga_penyaluran->alamat_lembaga_penyalur,
+                "anggaran" => $this->formatThousand($value->jumlah_anggaran_pumk),
+                "locations" => $locationData, // Include location data
+            ];
+        endforeach;
 
-    //     return $dataSend;
-    // }
+        return $dataSend;
+    }
 
 }

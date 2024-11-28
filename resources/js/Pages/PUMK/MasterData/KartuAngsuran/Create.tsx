@@ -1,6 +1,7 @@
 import { CancelButton } from "@/Components/PUMK/Components/Buttons/CancelButton";
 import { DraftButton } from "@/Components/PUMK/Components/Buttons/LembagaPenyalur/DraftButton";
-import { SubmitButton } from "@/Components/PUMK/Components/TableAno/MitraBinaan/SubmitButton";
+import { SubmitButton } from "@/Components/PUMK/Components/TableAno/KartuAngsuran/SubmitButtonJadwal";
+// import { SubmitButton } from "@/Components/PUMK/Components/TableAno/MitraBinaan/SubmitButton";
 // import { SubmitButton } from "@/Components/PUMK/Components/Buttons/LembagaPenyalur/SubmitButton";
 import { CardForm } from "@/Components/PUMK/Components/Cards/CardForm";
 import InputForm from "@/Components/PUMK/Components/Forms/InputForms";
@@ -16,6 +17,7 @@ import Select from "react-dropdown-select";
 import Axios from "axios";
 import { GracePeriode } from "@/Enums/GracePeriode";
 import { PeriodePembayaran } from "@/Enums/PeriodePembayaran";
+import GenerateButton from "@/Components/PUMK/Components/ButtonsAno/GenerateButton";
 
 interface FormState {
     nama_lembaga: string;
@@ -40,6 +42,7 @@ const Create = () => {
         jumlah_anggaran_pumk: "",
     });
     const [tableDetail, settableDetail] = useState([]);
+    const [tableDetailJadwal, settableDetailJadwal] = useState([]);
     const [selectedNamaLembaga, setSelectedNamaLembaga] = useState([]);
     const [lembagaOptions, setLembagaOptions] = useState<any[]>([]);
     const [loading, setLoading] = useState<boolean>(false);
@@ -80,6 +83,10 @@ const Create = () => {
         settableDetail(data);
     };
 
+    const handleTableDataJadwal = (data: any[]) => {
+        settableDetailJadwal(data);
+    };
+
     const handleChange = (key: keyof FormState) => (value: any) => {
         if (key === "tahun_penyaluran") {
             setFormState((prevState) => ({
@@ -118,7 +125,7 @@ const Create = () => {
         setLoading(true);
         try {
             const response = await Axios.get(
-                `${EndPointRoutePumk.LembagaPenyalurDetails}?tahun=${tahun}`,
+                `${EndPointRoutePumk.ListLembagaPenyalurDetails}?tahun=${tahun}`,
             );
             setLembagaOptions(response.data || []);
             setSelectedNamaLembaga([]);
@@ -126,6 +133,32 @@ const Create = () => {
             setLembagaOptions([]);
         } finally {
             setLoading(false);
+        }
+    };
+
+    // Function to generate rows based on jangkaWaktu and periodePembayaran
+    const handleGenerate = () => {
+        const numRows = Math.ceil(parseInt(formState.jangka_waktu) / parseInt(formState.periode_pembayaran)); // Number of rows to generate
+        const newRows = [];
+    
+        for (let i = 1; i <= numRows; i++) {
+            const startPeriod = (i - 1) * parseInt(formState.periode_pembayaran) + 1; // Start of the period
+            const endPeriod = Math.min(i * parseInt(formState.periode_pembayaran), parseInt(formState.jangka_waktu)); // End of the period
+    
+            newRows.push({
+                id: (tableDetail.length + i)-1, // Unique row ID
+                periode: `Bulan ${startPeriod} - ${endPeriod}`, // Example description
+                keterangan: `Periode ${i}`, // Additional info
+            });
+        }
+    
+        // Update table only if there are new rows to add
+        if (newRows.length > 0) {
+            settableDetail((prevData) => {
+                // Only update if there are new rows to add
+                const updatedData = [...prevData, ...newRows];
+                return updatedData; // Ensure the state is updated with new rows
+            });
         }
     };
 
@@ -328,7 +361,11 @@ const Create = () => {
                     </div>
                 </div>*/}
                 {/* <hr /> */}
-
+                <div className="row">
+                    <div className="col-12 text-right">
+                        <GenerateButton onClick={handleGenerate} />
+                    </div>
+                </div>
                 <div className="mt-4">
                     <ul className="nav nav-tabs" id="myTab" role="tablist">
                         <li className="nav-item">
@@ -351,10 +388,10 @@ const Create = () => {
                     </ul>
                     <div className="tab-content pl-3 p-1" id="myTabContent">
                         <div className="tab-pane fade active show" id="home" role="tabpanel" aria-labelledby="home-tab">
-                            <Table onDataChange={handleTableData} />
+                            <Table onDataChange={handleTableData}  data={tableDetail} />
                         </div>
                         <div className="tab-pane fade" id="profile" role="tabpanel" aria-labelledby="profile-tab">
-                            <TableJadwal onDataChange={handleTableData} />
+                            <TableJadwal onDataChange={handleTableDataJadwal} />
                         </div>
                     </div>
                 </div>
@@ -367,11 +404,12 @@ const Create = () => {
                                 data={{
                                     form: formState,
                                     detail: tableDetail,
+                                    detailJadwal: tableDetailJadwal,
                                     status: "selesai",
                                 }}
-                                url={EndPointRoutePumk.MitraBinaanCreate}
+                                url={EndPointRoutePumk.KartuAngsuranCreate}
                                 addClass="ml-2"
-                                redirectUrl={RoutePUMK.LembagaPenyalur}
+                                redirectUrl={RoutePUMK.KartuAngsuran}
                                 setFieldError={setFieldError}
                                 mode={"create"}
                                 requiredFields={[

@@ -63,7 +63,7 @@ const Table = ({ data = [], onDataChange }: TableProps) => {
             jatuh_tempo: "",
         },
     ]);
-console.log(data);
+// console.log(data);
     const [sektors, setSektors] = useState<any[]>([]);
     // const [wilayahOptions, setWilayahOptions] = useState<any[]>([]);
     const [error, setError] = useState<string | null>(null);
@@ -238,14 +238,28 @@ console.log(data);
     
     return (
         <>
-            <div className="row mb-3 justify-content-end">
-                <div className="col-2 text-right">
+            <div className="row mb-3 mt-3 justify-content-end">
+                <div className="col-4 text-right">
                     <button
                         type="button"
                         className="btn btn-primary"
                         onClick={handleAddRow}
                     >
-                        Tambah Mitra Binaan
+                        Import
+                    </button>
+                    <button
+                        type="button"
+                        className="btn btn-primary mx-3"
+                        onClick={handleAddRow}
+                    >
+                        Export
+                    </button>
+                    <button
+                        type="button"
+                        className="btn btn-primary"
+                        onClick={handleAddRow}
+                    >
+                        Tambah Data
                     </button>
                 </div>
             </div>
@@ -376,16 +390,15 @@ console.log(data);
                                         </td>
                                         <td>
 
-                                        <SelectForm
-                                            // label="File Assessment"
-                                            items={sektors}
+                                        <InputDecimalNumber
+                                            name="porsi_bumn"
+                                            value={row.porsi_bumn}
                                             onChange={handleChange(
                                                 index,
                                                 "porsi_bumn",
                                             )}
+                                            placeholder="Masukkan jumlah pembiayaan"
                                             required={true}
-                                            value={row.porsi_bumn}
-                                            // errorMessage={errors.file_assessment}
                                         />
                                             {/* <InputForm
                                             type="text"
@@ -437,14 +450,15 @@ console.log(data);
                                             />
                                         </td>
                                         <td>
-                                            <InputDecimalNumber
+                                            <InputForm
+                                                type="date"
                                                 name="jatuh_tempo"
                                                 value={row.jatuh_tempo}
                                                 onChange={handleChange(
                                                     index,
                                                     "jatuh_tempo",
                                                 )}
-                                                placeholder="Masukkan jumlah pembiayaan"
+                                                placeholder="Masukkan jatuh tempo"
                                                 required={true}
                                             />
                                         </td>
