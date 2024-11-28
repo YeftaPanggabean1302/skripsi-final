@@ -5,9 +5,13 @@ namespace App\Http\Controllers\PUMK\MasterData\SektorPenyalur;
 use App\Domain\PUMK\MasterData\Models\SektorPenyalurModels;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Inertia\Inertia;
 
 class IndexController extends Controller
 {
+    // public function index() {
+    //     return Inertia::render('PUMK/SektorPenyaluran/Index');
+    // }
     public function list(Request $request)
     {
         $query = SektorPenyalurModels::query();
