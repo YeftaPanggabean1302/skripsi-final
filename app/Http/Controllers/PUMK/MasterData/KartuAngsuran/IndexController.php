@@ -1,15 +1,24 @@
 <?php
 
 namespace App\Http\Controllers\PUMK\MasterData\KartuAngsuran;
+
+use App\Domain\PUMK\LembagaPenyalur\Models\LembagaPenyalurDetailsLocationsModels;
+use App\Domain\PUMK\LembagaPenyalur\Models\LembagaPenyalurDetailsModels;
+use App\Domain\PUMK\LembagaPenyalur\Models\LembagaPenyalurModels;
+
+use App\Domain\MasterData\Models\Location;
 use App\Domain\PUMK\MasterData\Traits\LogHistoryTraits;
 use App\Domain\PUMK\MasterData\Traits\NumbersFormat;
 use App\Domain\PUMK\MasterData\Models\HistoryLogModels;
 use App\Domain\PUMK\MasterData\Models\KartuAngsuran;
+use App\Domain\PUMK\MasterData\Models\KartuAngsuranDetail;
+use App\Domain\PUMK\MasterData\Models\KartuAngsuranJadwal;
 use App\Http\Controllers\Controller;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
 
@@ -70,4 +79,111 @@ class IndexController extends Controller
     public function create() {
         return Inertia::render('PUMK/MasterData/KartuAngsuran/Create');        
     }
+
+    public function store(Request $request)
+    {
+        $formsData          = $request->input("form");
+        $tableDetail        = $request->input("detail");
+        $tableDetailsJadwal = $request->input("detailJadwal");
+        $status             = $request->input("status");
+        $curUser            = Auth::user();
+        $saveData           = [];
+        $saveDetails        = [];
+        
+        // dd($formsData);
+        // Save data forms
+        $saveData = [
+            "id_lembaga_penyalur_details"   => $formsData['lembaga_penyaluran_details_id'], // Assuming you associate details with this ID
+            "suku_bunga"                    => $formsData["suku_bunga"],
+            "jangka_waktu_pembayaran"       => $formsData["jangka_waktu"],
+            "angsuran"                      => $formsData["periode_pembayaran"],
+            "status"                        => $status,
+            // "created_by"                    => 1,
+            // "updated_by"                    => $curUser->id,
+            "created_at"                    => now(),
+            // "updated_at"                    => now(),
+        ];
+    
+        // Save rows for kartu_angsuran_pumk and kartu_angsuran_details_pumk
+        $saveAngsuran = [];
+        $saveAngsuranDetails = [];
+    
+        foreach ($tableDetail as $keyDetail => $detail) {
+            // Save the main kartu_angsuran_pumk
+            $saveAngsuran[] = [
+                "angsuran_ke"                   => $detail["angsuran_bulan_ke"],
+                "bulan"                         => $detail["bulan"],
+                "pokok"                         => (int) $detail["pokok"],
+                "nilai_angsuran_per_bulan"      => (int) $detail["angsuran"],
+                "jasa_admin_porsi_BUMN"         => (int) $detail["porsi_bumn"],
+                "jasa_admin_porsi_BAV_PMVD"     => (int) $detail["porsi_bav_pmvd"],
+                "total_bayar_ke_SMI"            => (int) $detail["nilai_pembayaran_ke_smi"],
+                "sisa_pokok"                    => (int) $detail["sisa_pokok"],
+                // "created_by"                    => $curUser->id,
+                // "updated_by"                    => $curUser->id,
+                "created_at"                    => now(),
+                // "updated_at"                    => now(),
+            ];
+        }
+    
+        foreach ($tableDetailsJadwal as $keyJadwal => $jadwal) {
+            // Save kartu_angsuran_details_pumk
+            $saveAngsuranDetails[] = [
+                // "id_kartu_angsuran"             => $jadwal['id'],  // Assuming you associate with the right row ID
+                "angsuran_ke"                   => (int)  $jadwal['angsuran_bulan_ke'],
+                "bulan"                         => (int)  $jadwal['bulan'],
+                "pokok"                         => (int)  $jadwal['pokok'],
+                "nilai_angsuran_per_bulan"      => (int)  $jadwal['angsuran'],
+                "jasa_admin_porsi_BUMN"         => (int)  $jadwal['porsi_bumn'],
+                "jasa_admin_porsi_BAV_PMVD"     => (int)  $jadwal['porsi_bav_pmvd'],
+                "total_bayar_ke_SMI"            => (int)  $jadwal['nilai_pembayaran_ke_smi'],
+                "sisa_pokok"                    => (int)  $jadwal['sisa_pokok'],
+                "jatuh_tempo"                   => date($jadwal['jatuh_tempo']),
+                // "created_by"                    => $curUser->id,
+                // "updated_by"                    => $curUser->id,
+                "created_at"                    => now(),
+                "updated_at"                    => now(),
+            ];
+        }
+    
+        DB::beginTransaction();
+    
+        try {
+            // Save the main data
+            $saveLembaga = 
+            KartuAngsuran::create($saveData);
+            // dd( $saveLembaga);
+            
+            // Add the id_angsuran to each item in saveAngsuran
+            $idAngsuran = $saveLembaga->id; // Get the ID of the created record
+            foreach ($saveAngsuran as &$angsuran) {
+                $angsuran['id_kartu_angsuran'] = $idAngsuran;
+            }
+            
+            foreach ($saveAngsuranDetails as &$angsuran) {
+                $angsuran['id_kartu_angsuran'] = $idAngsuran;
+            }
+            
+            // Insert into kartu_angsuran_pumk
+            // dd($saveAngsuran);
+            KartuAngsuranDetail::insert($saveAngsuran);
+
+            // // Insert into kartu_angsuran_details_pumk
+            KartuAngsuranJadwal::insert($saveAngsuranDetails);
+    
+            // // Log the action
+            $saveLog = $this->saveLog('kartu_angusran_pumk', $saveLembaga->id, "create new record", $curUser->id);
+    
+            // // Commit the transaction
+            DB::commit();
+            // dd("tes");
+            return redirect()->route("pumk.kartu-angsuran.index")->with('success', 'Data saved successfully!');
+        } catch (\Throwable $th) {
+            DB::rollback();
+            dd('sini '.$th->getMessage() );
+            Log::error('Error updating Lembaga Penyalur: ' . $th->getMessage());
+            return redirect()->route('pumk.kartu-angsuran.index')->with('error', 'Something went wrong!');
+        }
+    }
+    
 }

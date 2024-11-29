@@ -107,7 +107,8 @@ const Create = () => {
         setLoading(true);
         try {
             const response = await Axios.get(
-                `${EndPointRoutePumk.LembagaPenyalurDetails}?tahun=${tahun}`,
+                `${EndPointRoutePumk.ListLembagaPenyalurDetails}?tahun=${tahun}`,
+                // `${EndPointRoutePumk.LembagaPenyalurDetails}?tahun=${tahun}`,
             );
             setLembagaOptions(response.data || []);
             setSelectedNamaLembaga([]);

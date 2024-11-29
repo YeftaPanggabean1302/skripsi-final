@@ -57,7 +57,12 @@ export const RoutePUMK = {
     KartuAngsuran : "/pumk/kartu-angsuran",
     CreateKartuAngsuran : "/pumk/kartu-angsuran/create",
     DetailKartuAngsuran : "/pumk/kartu-angsuran/detail",
-    EditKartuAngsuran : "/pumk/kartu-angsuran/edit"
+    EditKartuAngsuran : "/pumk/kartu-angsuran/edit",
+
+    SektorPenyalur : "/pumk/sektor-penyaluran",
+    // CreateSektorPenyalur : "/pumk/sektor-penyalur/create",
+    // DetailSektorPenyalur : "/pumk/sektor-penyalur/detail",
+    // EditSektorPenyalur : "/pumk/sektor-penyalur/edit"
 };
 
 export const EndPointRoutePumk = {
@@ -86,6 +91,7 @@ export const EndPointRoutePumk = {
     LembagaPenyalurGetHistory: "/pumk/lembaga-penyalur/historylog",
     LembagaPenyalurUniq: "/pumk/lembaga-penyalur/unique",
     LembagaPenyalurDetails: "/pumk/lembaga-penyalur/details-lembaga",
+    ListLembagaPenyalurDetails: "/pumk/lembaga-penyalur/list-details-lembaga",
 
     PksList: "/pumk/pks/list",
     PksCreate: "/pumk/pks/create",

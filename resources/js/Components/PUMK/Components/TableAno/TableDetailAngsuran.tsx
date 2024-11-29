@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import { YearList } from "@/Enums/YearList";
 import InputDecimalNumber from "../Table/LembagaPenyalur/InputFormDecimal";
 // import InputDecimalNumber from "../../Table/LembagaPenyalur/InputFormDecimal";
@@ -42,8 +42,9 @@ const fetchWilayahByProvinsi = async (provinsiList: string[]) => {
 };
 
 interface TableProps {
-    data?: any; // Optional prop to pass pre-existing data
+    data?: any[]; // Optional prop to pass pre-existing data
     onDataChange: (data: any[]) => void;
+    
 }
 
 const Table = ({ data = [], onDataChange }: TableProps) => {
@@ -58,11 +59,19 @@ const Table = ({ data = [], onDataChange }: TableProps) => {
             angsuran: "",
             porsi_bumn: "",
             porsi_bav_pmvd: "",
-            total_pembayaran_ke_smi: "",
+            nilai_pembayaran_ke_smi: "",
             sisa_pokok: "",
         },
     ]);
-console.log(data);
+    // console.log(data);
+
+    // useEffect(() => {
+    //     // Update rows only if data changes and rows differ
+    //     if (data.length > 0 && JSON.stringify(data) !== JSON.stringify(rows)) {
+    //         setRows(data);
+    //     }
+    // }, [data, rows]);
+
     const [sektors, setSektors] = useState<any[]>([]);
     // const [wilayahOptions, setWilayahOptions] = useState<any[]>([]);
     const [error, setError] = useState<string | null>(null);
@@ -96,14 +105,22 @@ console.log(data);
         loadSektor();
     }, []);
 
-    useEffect(() => {
-        if (data && data.length > 0) {
-            setRows(data);
-            // Update selectedYears based on initial data
-            const initialYears = data.map((row: any) => row.tahunPenyaluran);
-            setSelectedYears(initialYears);
-        }
-    }, [data]);
+    // useEffect(() => {
+    //     console.log(rows.length);
+    //     if (rows.length === 1 && data.length > 0) {
+    //         setRows(data); // Set rows only if they are empty
+    //     }
+    // }, [data, rows]);
+    
+    
+    // useEffect(() => {
+    //     if (data && data.length > 0) {
+    //         setRows(data);
+    //         // Update selectedYears based on initial data
+    //         const initialYears = data.map((row: any) => row.tahunPenyaluran);
+    //         setSelectedYears(initialYears);
+    //     }
+    // }, [data]);
 
     // Handle change for each input field
     const handleChange = useCallback(
@@ -143,7 +160,7 @@ console.log(data);
                 bunga: "",
                 porsi_bumn: "",
                 porsi_bav_pmvd: "",
-                total_pembayaran_ke_smi: "",
+                nilai_pembayaran_ke_smi: "",
                 sisa_pokok: "",
                 // provinsiPenyaluran: [],
                 // wilayahPenyaluran: [],
@@ -176,13 +193,17 @@ console.log(data);
             angsuran: "",
             porsi_bumn: "",
             porsi_bav_pmvd: "",
-            total_pembayaran_ke_smi: "",
+            nilai_pembayaran_ke_smi: "",
             sisa_pokok: "",
             // provinsiPenyaluran: [],
             // wilayahPenyaluran: [],
         };
         setRows(updatedRows);
     };
+
+    useEffect(() => {
+        onDataChange(rows); // Pass the updated rows to the parent
+    }, [rows, onDataChange]);  
 
     // Fetch wilayah options based on provinsi selection
     // Handle the province selection change for multiple selections
@@ -229,14 +250,12 @@ console.log(data);
     // );
 
     // Call onDataChange when rows data changes
-    useEffect(() => {
-        onDataChange(rows); // Pass the updated rows to the parent
-    }, [rows, onDataChange]);    
+  
     
     return (
         <>
             <div className="row mb-3 mt-3 justify-content-end">
-                <div className="col-4 text-right">
+                <div className="col-6 text-right">
                     <button
                         type="button"
                         className="btn btn-primary"
@@ -298,7 +317,7 @@ console.log(data);
                                         <span className="text-danger">*</span>
                                     </th>
                                     <th>
-                                        Total Pembayaran ke SMI (Rp){" "}
+                                        Nilai Pembayaran ke SMI (Rp){" "}
                                         <span className="text-danger">*</span>
                                     </th>
                                     <th>
@@ -383,16 +402,15 @@ console.log(data);
                                         </td>
                                         <td>
 
-                                        <SelectForm
-                                            // label="File Assessment"
-                                            items={sektors}
+                                        <InputDecimalNumber
+                                            name="porsi_bumn"
+                                            value={row.porsi_bumn}
                                             onChange={handleChange(
                                                 index,
                                                 "porsi_bumn",
                                             )}
+                                            placeholder="Masukkan jumlah pembiayaan"
                                             required={true}
-                                            value={row.porsi_bumn}
-                                            // errorMessage={errors.file_assessment}
                                         />
                                             {/* <InputForm
                                             type="text"
@@ -421,11 +439,11 @@ console.log(data);
                                         </td>
                                         <td>
                                             <InputDecimalNumber
-                                                name="total_pembayaran_ke_smi"
-                                                value={row.total_pembayaran_ke_smi}
+                                                name="nilai_pembayaran_ke_smi"
+                                                value={row.nilai_pembayaran_ke_smi}
                                                 onChange={handleChange(
                                                     index,
-                                                    "total_pembayaran_ke_smi",
+                                                    "nilai_pembayaran_ke_smi",
                                                 )}
                                                 placeholder="Masukkan jumlah pembiayaan"
                                                 required={true}
