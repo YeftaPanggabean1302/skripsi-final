@@ -144,6 +144,7 @@ class IndexController extends Controller
         // Apply pagination
         $data = $query->paginate($request->get('per_page', 10));
 
+        dd($data);
         return [
             'data' => $data
         ];
@@ -222,7 +223,9 @@ class IndexController extends Controller
             // Insert into mitra_binaan_pumk table using the detail IDs
             // dd($detailIds);
             foreach ($detailIds as $detailId) {
-                DB::table('mitra_binaan_pumk')->insert([
+                DB::table('mitra_binaan_pumk')
+                ->where('id_mitra_binaan_details', $detailId) // Target the record to update
+                ->update([
                     // "id_mitra_binaan" => $savedLembaga->id,
                     "id_lembaga_penyalur_details" => $formData["lembaga_penyaluran_details_id"],
                     "status" => $status,

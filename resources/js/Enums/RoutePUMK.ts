@@ -162,6 +162,8 @@ export const EndPointRoutePumk = {
     KartuAngsuranEdit : "/pumk/kartu-angsuran/edit",
     KartuAngsuranDelete : "/pumk/kartu-angsuran/delete",
     KartuAngsuranDetail : "/pumk/kartu-angsuran/detail",
+    KartuAngsuranDetailAngsuran : "/pumk/kartu-angsuran/details-angsuran",
+    KartuAngsuranDetailJadwal : "/pumk/kartu-angsuran/jadwal-angsuran",
     KartuAngsuranListDetail : "/pumk/kartu-angsuran/list-table",
     KartuAngsuranListMitra : "/pumk/kartu-angsuran/list-mitra",
     KartuAngsuranGetHistory : "/pumk/kartu-angsuran/historyLogs",
