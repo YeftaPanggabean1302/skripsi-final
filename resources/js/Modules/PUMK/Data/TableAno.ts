@@ -32,7 +32,7 @@ export const TableColumnMitraBinaan = [
     { header: "Tahun Penyaluran", accessorKey: "tahun_penyaluran" },
     { header: "Nama Lembaga Penyalur", accessorKey: "nama_lembaga_penyalur" },
     { header: "Jumlah Mitra Binaan", accessorKey: "jumlah_mitra_binaan" },
-    { header: "Wilayah ", accessorKey: "village" },
+    { header: "Wilayah ", accessorKey: "wilayah" },
     { header: "List Mitra Binaan ", accessorKey: "list_mitra_binaan" },
     // { header: "Status ", accessorKey: "status" },
     { header: "Action", accessorKey: "id" }
