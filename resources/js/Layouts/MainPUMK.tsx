@@ -175,13 +175,13 @@ const MainPUMK: React.FC<MainProps> = ({ children, title, secondTitle }) => {
                                     </li>
                                 </ul>
                             </li>
-                            <li>
+                            {/* <li>
                                 <Link href="/pumk/mitra-binaan/">
                                     {" "}
                                     <i className="menu-icon ti-id-badge"></i>
                                     Mitra Binaan{" "}
                                 </Link>
-                            </li>
+                            </li> */}
                         </ul>
                     </div>
                 </nav>
