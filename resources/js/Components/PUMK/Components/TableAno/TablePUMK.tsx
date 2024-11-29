@@ -100,7 +100,7 @@ const TablePUMK = ({
                     // per_page:perpage
                 },
             });
-            // console.log(response);
+            console.log(response);
             setData(response.data.data.data); 
             setPaginationLinks(response.data.data.links); 
             setTotalPages(response.data.data.last_page);
@@ -280,7 +280,7 @@ const TablePUMK = ({
                                                             /> */}
                                                             <button
                                                                     className="btn btn-primary"
-                                                                    onClick={() => fetchModalData(row.id+1)}
+                                                                    onClick={() => fetchModalData(row.id)}
                                                                 >
                                                                     Lihat List Mitra Binaan
                                                                 </button>

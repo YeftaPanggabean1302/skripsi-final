@@ -193,6 +193,8 @@ Route::middleware(['auth'])->group(function () {
         Route::get("/historylog/{id}", [KartuAngsuranController::class, 'getHistoryLogs']);
         Route::post("/unique", [KartuAngsuranController::class, 'checkunique']);
         Route::get("/details-lembaga", [KartuAngsuranController::class, 'getListDetails']);
+        Route::get("/details-angsuran/{id}", [KartuAngsuranController::class, 'detailAngsuran']);
+        Route::get("/jadwal-angsuran/{id}", [KartuAngsuranController::class, 'jadwalAngsuran']);
     });
 
     Route::prefix("audit-trail")->group(function() {

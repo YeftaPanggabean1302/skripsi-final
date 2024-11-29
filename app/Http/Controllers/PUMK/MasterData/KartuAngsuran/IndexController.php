@@ -70,7 +70,16 @@ class IndexController extends Controller
 
         $data = $query->orderBy('kartu_angsuran_pumk.id_kartu_angsuran', "DESC")->paginate($request->get('per_page', 10));
 
-        // dd($data);
+        // Rename `id_kartu_angsuran` to `id` in the response
+        $modifiedData = $data->getCollection()->map(function ($item) {
+            $item->id = $item->id_kartu_angsuran; // Add `id` key
+            unset($item->id_kartu_angsuran);      // Remove `id_kartu_angsuran`
+            return $item;
+        });
+
+        // Replace the collection in the paginator with the modified collection
+        $data->setCollection($modifiedData);
+        
         return response()->json([
             'data' => $data
         ]);
@@ -184,6 +193,90 @@ class IndexController extends Controller
             Log::error('Error updating Lembaga Penyalur: ' . $th->getMessage());
             return redirect()->route('pumk.kartu-angsuran.index')->with('error', 'Something went wrong!');
         }
+    }
+
+    public function detail($id)
+    {
+
+        if (empty($id)) :
+            return redirect()->route("pumk.kartu-angsuran.index");
+        endif;
+
+        // Get Detail PUMK
+        // $details = KartuAngsuran::where("id_kartu_angsuran", $id)->first();
+        // $details = KartuAngsuran::query()
+        // ->select('kartu_angsuran_pumk.*', 'details.*')
+        // ->leftJoin('lembaga_penyaluran_details_pumk as details', 'kartu_angsuran_pumk.id_lembaga_penyalur_details', '=', 'details.id')
+        // ->where('kartu_angsuran_pumk.id_kartu_angsuran', $id)
+        // ->first();
+        $details = KartuAngsuran::query()
+        ->select(
+            'kartu_angsuran_pumk.*',
+            'details.tahun_penyaluran',
+            'details.jumlah_anggaran_pumk',
+            'lembaga.nama_lembaga_penyalur',
+            'lembaga.alamat_lembaga_penyalur',
+            // 'lembaga.nama_pic',
+            // 'lembaga.nomor_telepone',
+            // 'lembaga.npwp',
+            // 'lembaga.nib'
+        )
+        ->leftJoin('lembaga_penyaluran_details_pumk as details', 'kartu_angsuran_pumk.id_lembaga_penyalur_details', '=', 'details.id')
+        ->leftJoin('lembaga_penyaluran_pumk as lembaga', 'details.lembaga_penyaluran_pumk_id', '=', 'lembaga.id')
+        ->where('kartu_angsuran_pumk.id_kartu_angsuran', $id)
+        ->first();
+
+        if (empty($details)) :
+            return redirect()->route("pumk.kartu-angsuran.index");
+        endif;
+
+        // dd($details);
+        return Inertia::render("PUMK/MasterData/KartuAngsuran/Detail", [
+            "details" => $details
+        ]);
+    }
+    public function detailAngsuran($id)
+    {        
+        if (empty($id)) :
+            return redirect()->route("pumk.kartu-angsuran.index");
+        endif;
+
+        $angsuranDetails = DB::table('kartu_angsuran_details_pumk')
+        ->where('id_kartu_angsuran', $id)
+        ->get();
+        // dd($angsuranDetails);
+
+        if (empty($angsuranDetails)) :
+            return redirect()->route("pumk.kartu-angsuran.index");
+        endif;
+
+        return[
+            "data" => [
+                "data" => $angsuranDetails
+            ]
+        ];
+    }
+    public function jadwalAngsuran($id)
+    {
+
+        if (empty($id)) :
+            return redirect()->route("pumk.kartu-angsuran.index");
+        endif;
+
+        $angsuranDetails = DB::table('jadwal_angsuran_pumk')
+        ->where('id_kartu_angsuran', $id)
+        ->get();
+
+        if (empty($angsuranDetails)) :
+            return redirect()->route("pumk.kartu-angsuran.index");
+        endif;
+
+        // dd($details);
+        return[
+            "data" => [
+                "data" => $angsuranDetails
+            ]
+        ];
     }
     
 }
