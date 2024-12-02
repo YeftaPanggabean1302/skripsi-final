@@ -28,14 +28,35 @@ class IndexController extends Controller
         return Inertia::render("PUMK/Kalkulator/Create");
     }
 
-    public function detail($id) {
+    public function edit($id)
+    {
+        // Get details
+        $details = KalkulatorModel::find($id);
+
+        if (empty($details)):
+            return redirect()->route("pumk.kalkulator.index")->with('error', "Cannot find kalkulator detail!");
+        endif;
+
+        return Inertia::render("PUMK/Kalkulator/Edit", [
+            "details" => [
+                "kalkulator"        => json_decode($details->kalkulator),
+                "tanggal"           => Carbon::parse($details->kalkulator_date)->format("Y-m-d"),
+                "nama_lembaga"      => ["value" => $details->lembaga_penyaluran->id, "label" => $details->lembaga_penyaluran->nama_lembaga_penyalur],
+                "status"            => $details->status,
+                "initial_lembaga"   =>  $details->lembaga_penyaluran->nama_lembaga_penyalur
+            ]
+        ]);
+    }
+
+    public function detail($id)
+    {
 
         // Detail Kalkulator Ekonomi
         $details = KalkulatorModel::where("id", $id)->first();
         $kalkulator = [];
         $forms = [];
 
-        if(empty($details)):
+        if (empty($details)):
             return redirect()->route("pumk.kalkulator.index")->with('error', "Kalkulator Ekonomi Detail Not Exist!");
         endif;
 
@@ -115,6 +136,15 @@ class IndexController extends Controller
             "status"                        => $status
         ];
 
+        // Check if roa & roe exist
+        if (array_key_exists("roa", $form["kalkulator"])):
+            $saveData["roa"] = round($form["kalkulator"]["roa"], 3);
+        endif;
+
+        if (array_key_exists("roe", $form["kalkulator"])):
+            $saveData["roe"] = round($form["kalkulator"]["roe"], 3);
+        endif;
+
         // Try to Save
         DB::beginTransaction();
 
@@ -147,8 +177,11 @@ class IndexController extends Controller
 
         if (empty($tahun)) return;
 
+        // Unselected lembaga penyalur when its already made in same year!
+        $alreadyExistData = KalkulatorModel::whereYear("kalkulator_date", $tahun)->select(["lembaga_penyaluran_pumk_id"])->get();
+
         // Get data Lembaga Penyalur base on
-        $lembagaPenyalur = LembagaPenyalurDetailsModels::where("tahun_penyaluran", $tahun)->get();
+        $lembagaPenyalur = LembagaPenyalurDetailsModels::where("tahun_penyaluran", $tahun)->whereNotIn("lembaga_penyaluran_pumk_id", $alreadyExistData)->get();
 
         // Loops through data
         foreach ($lembagaPenyalur as $key => $value) :
@@ -163,7 +196,8 @@ class IndexController extends Controller
         return $dataReturn;
     }
 
-    public function getHistoryLogs($id) {
+    public function getHistoryLogs($id)
+    {
 
         $query = HistoryLogModels::where('ids_primary_module', $id)->where("modules", "kalkulator_ekonomi")->orderBy("created_at", "DESC")->get();
 

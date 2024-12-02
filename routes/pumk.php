@@ -152,10 +152,12 @@ Route::middleware(['auth'])->group(function () {
     Route::prefix("kalkulator")->group(function() {
         Route::get("/", [KalkulatorController::class, 'index'])->name("kalkulator.index");
         Route::get("/create", [KalkulatorController::class, 'create'])->name("kalkulator.create");
+        Route::get("/edit/{id}", [KalkulatorController::class, 'edit'])->name("kalkulator.edit");
         Route::get("/detail/{id}", [KalkulatorController::class, 'detail'])->name("kalkulator.detail");
 
         Route::get("/list", [KalkulatorController::class, 'list']);
         Route::post("/create", [KalkulatorController::class, 'store']);
+        Route::post("/edit", [KalkulatorController::class, 'update']);
         Route::get("/lembaga-penyalur-list", [KalkulatorController::class, 'lembaga_penyalur_list']);
         Route::get("/historylog/{id}", [KalkulatorController::class, 'getHistoryLogs']);
         Route::post("/delete/{id}", [KalkulatorController::class, 'delete']);
@@ -199,6 +201,9 @@ Route::middleware(['auth'])->group(function () {
         Route::get("/historylog/{id}", [KartuAngsuranController::class, 'getHistoryLogs']);
         Route::post("/unique", [KartuAngsuranController::class, 'checkunique']);
         Route::get("/details-lembaga", [KartuAngsuranController::class, 'getListDetails']);
+        Route::get("/details-angsuran/{id}", [KartuAngsuranController::class, 'detailAngsuran']);
+        Route::get("/jadwal-angsuran/{id}", [KartuAngsuranController::class, 'jadwalAngsuran']);
+        Route::get("/upload-bayar", [KartuAngsuranController::class, 'uploadPayment']);
     });
 
     Route::prefix("audit-trail")->group(function() {

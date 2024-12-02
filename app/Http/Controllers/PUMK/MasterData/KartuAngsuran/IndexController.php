@@ -21,6 +21,7 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
+use ZipArchive;
 
 class IndexController extends Controller
 {
@@ -70,7 +71,16 @@ class IndexController extends Controller
 
         $data = $query->orderBy('kartu_angsuran_pumk.id_kartu_angsuran', "DESC")->paginate($request->get('per_page', 10));
 
-        // dd($data);
+        // Rename `id_kartu_angsuran` to `id` in the response
+        $modifiedData = $data->getCollection()->map(function ($item) {
+            $item->id = $item->id_kartu_angsuran; // Add `id` key
+            unset($item->id_kartu_angsuran);      // Remove `id_kartu_angsuran`
+            return $item;
+        });
+
+        // Replace the collection in the paginator with the modified collection
+        $data->setCollection($modifiedData);
+        
         return response()->json([
             'data' => $data
         ]);
@@ -184,6 +194,203 @@ class IndexController extends Controller
             Log::error('Error updating Lembaga Penyalur: ' . $th->getMessage());
             return redirect()->route('pumk.kartu-angsuran.index')->with('error', 'Something went wrong!');
         }
+    }
+
+    public function detail($id)
+    {
+
+        if (empty($id)) :
+            return redirect()->route("pumk.kartu-angsuran.index");
+        endif;
+
+        // Get Detail PUMK
+        // $details = KartuAngsuran::where("id_kartu_angsuran", $id)->first();
+        // $details = KartuAngsuran::query()
+        // ->select('kartu_angsuran_pumk.*', 'details.*')
+        // ->leftJoin('lembaga_penyaluran_details_pumk as details', 'kartu_angsuran_pumk.id_lembaga_penyalur_details', '=', 'details.id')
+        // ->where('kartu_angsuran_pumk.id_kartu_angsuran', $id)
+        // ->first();
+        $details = KartuAngsuran::query()
+        ->select(
+            'kartu_angsuran_pumk.*',
+            'details.tahun_penyaluran',
+            'details.jumlah_anggaran_pumk',
+            'lembaga.nama_lembaga_penyalur',
+            'lembaga.alamat_lembaga_penyalur',
+            // 'lembaga.nama_pic',
+            // 'lembaga.nomor_telepone',
+            // 'lembaga.npwp',
+            // 'lembaga.nib'
+        )
+        ->leftJoin('lembaga_penyaluran_details_pumk as details', 'kartu_angsuran_pumk.id_lembaga_penyalur_details', '=', 'details.id')
+        ->leftJoin('lembaga_penyaluran_pumk as lembaga', 'details.lembaga_penyaluran_pumk_id', '=', 'lembaga.id')
+        ->where('kartu_angsuran_pumk.id_kartu_angsuran', $id)
+        ->first();
+
+        if (empty($details)) :
+            return redirect()->route("pumk.kartu-angsuran.index");
+        endif;
+
+        // dd($details);
+        return Inertia::render("PUMK/MasterData/KartuAngsuran/Detail", [
+            "details" => $details
+        ]);
+    }
+    public function detailAngsuran($id)
+    {        
+        if (empty($id)) :
+            return redirect()->route("pumk.kartu-angsuran.index");
+        endif;
+
+        $angsuranDetails = DB::table('kartu_angsuran_details_pumk')
+        ->where('id_kartu_angsuran', $id)
+        ->get();
+        // dd($angsuranDetails);
+
+        if (empty($angsuranDetails)) :
+            return redirect()->route("pumk.kartu-angsuran.index");
+        endif;
+
+        return[
+            "data" => [
+                "data" => $angsuranDetails
+            ]
+        ];
+    }
+    public function jadwalAngsuran($id)
+    {
+
+        if (empty($id)) :
+            return redirect()->route("pumk.kartu-angsuran.index");
+        endif;
+
+        $angsuranDetails = DB::table('jadwal_angsuran_pumk')
+        ->where('id_kartu_angsuran', $id)
+        ->get();
+
+        if (empty($angsuranDetails)) :
+            return redirect()->route("pumk.kartu-angsuran.index");
+        endif;
+
+        // dd($details);
+        return[
+            "data" => [
+                "data" => $angsuranDetails
+            ]
+        ];
+    }
+
+    public function uploadPayment(Request $request) {
+
+        // dd($request->input('form'), $request->file('form'));
+        $formData   = $request->input('form');
+        $fileData   = $request->file('form');
+        // $status     = $request->input("status");
+        $fileNames = [];
+
+        if (empty($formData) && empty($fileData)) return;
+
+        $save_data = [
+            'tanggal_bayar'        => $formData['tanggal_bayar'],
+            // 'nama_file_bast'            => $formData['nama_file'],
+            // 'pihak_pertama'             => $formData['pihak_pertama'],
+            // 'pihak_kedua'               => $formData['pihak_kedua'],
+            // "jumlah_anggaran_pumk"      => (int)$formData["jumlah_anggaran_pumk"],
+            // "upload_file"               => json_encode($fileNames),
+            // "status"                    => $status,
+            "created_by"                => 1,
+            "updated_by"                => 1,
+            "created_at"                => date("Y-m-d H:i:s"),
+            // "updated_at"                => date("Y-m-d H:i:s")
+        ];
+
+        
+        if (!empty($fileData)):
+
+            foreach ($fileData["upload_bukti_bayar"] as $key => $value) :
+                $fileNames[] = $value->getClientOriginalName();
+                $path = $value->storeAs('uploads', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
+                // dd( $path);
+            endforeach;
+
+            $save_data["upload_bukti_bayar"] = json_encode($fileNames);
+        endif;
+
+        DB::beginTransaction();
+
+        try {
+            // Save data
+            $update = KartuAngsuranJadwal::where('id_jadwal_angsuran', $formData["id_jadwal_angsuran"])
+            ->update($save_data);
+
+            // Save Log
+            $saveLog = $this->saveLog('jadwal_kartu_angsuran', $update->id, "create new record status : ", 1);
+
+            DB::commit();
+            return redirect()->route('pumk.kartu-angsuran.index')->with('success', 'Data saved successfully!');
+        } catch (\Throwable $th) {
+            DB::rollBack();
+
+            Log::error('Error upload file: ' . $th->getMessage());
+
+            return redirect()->route("pumk.kartu-angsuran.index")->with('error', 'Something went wrong!');
+        }
+
+        return redirect()->route("pumk.kartu-angsuran.index");
+
+    }
+
+    public function download($id)
+    {
+
+        // Find data
+        $search = KartuAngsuran::find($id);
+        $fileNotExist = [];
+
+        if (empty($search)) return redirect()->route("pumk.kartu-angsuran.index")->with('error', 'Data not found!');
+
+        // Check if file exist
+        $files = json_decode($search->upload_file);
+
+        if (empty($files)) return redirect()->route("pumk.kartu-angsuran.index")->with('error', 'No file can be downloaded!');
+
+        foreach ($files as $key => $file) :
+
+            // Check if exist files
+            $fullPath = public_path('storage/uploads/' . $file);
+
+            if (!File::exists($fullPath)) :
+                $fileNotExist[] = $file;
+            endif;
+
+        endforeach;
+
+        if (count($fileNotExist) === count($files)) return redirect()->route("pumk.kartu-angsuran.index")->with('error', 'No file can be downloaded!');
+
+        // Create a new zip file
+        $zip = new ZipArchive();
+        $zipFileName = 'bast'.$search->nama_file_bast.'.zip';
+        $zipFilePath = storage_path('app/public/' . $zipFileName);
+
+        if ($zip->open($zipFilePath, ZipArchive::CREATE) !== TRUE) {
+            return redirect()->route("pumk.kartu-angsuran.index")->with('error', 'Failed to create zip file!');
+        }
+
+        // Add files to the zip archive
+        foreach ($files as $file) {
+            // Get the full path to the file in public/storage/uploads
+            $fullPath = public_path('storage/uploads/' . $file);
+
+            // Add file to the zip with its base name (without the full path)
+            $zip->addFile($fullPath, basename($fullPath));
+        }
+
+        // Close the zip file
+        $zip->close();
+
+        $saveLog = $this->saveLog('kartu-angsuran_pumk', $id, "downloaded file : " . $file, 1);
+        // Return the zip file as a download response
+        return response()->download($zipFilePath)->deleteFileAfterSend(true);
     }
     
 }

@@ -12,7 +12,7 @@ const FormKalkulatorDetail = ({ formState }) => {
 
     return (
         <>
-            <div className="tabbable-line" style={{ padding: "0.5em" }}>
+            <div className="tabbable-line" style={{ padding: "1em" }}>
                 <ul className="nav nav-tabs ">
                     <li
                         onClick={() => handleTabClick("kalkulator_ekonomi")}
@@ -44,7 +44,7 @@ const FormKalkulatorDetail = ({ formState }) => {
                 <div className="tab-content">
                     <div className="tab-pane active" id="tab_default_1">
                         {/* AKTIVA */}
-                        <div className="d-flex justify-content-between py-2">
+                        <div className="d-flex justify-content-between py-4">
                             <h5>Aktiva</h5>
                         </div>
                         <div
@@ -255,12 +255,12 @@ const FormKalkulatorDetail = ({ formState }) => {
                                 <InputDecimalNumberBadge
                                     name={"total_aktiva_tetap"}
                                     badge={"Rp"}
+                                    readOnly
                                     badgePosition={"front"}
                                     value={
                                         formState.kalkulator
                                             .total_aktiva_tetap || "0"
                                     }
-                                    readOnly
                                 />
                             </div>
                         </div>
@@ -291,11 +291,11 @@ const FormKalkulatorDetail = ({ formState }) => {
                                 <InputDecimalNumberBadge
                                     name={"total_aktiva"}
                                     badge={"Rp"}
+                                    readOnly
                                     badgePosition={"front"}
                                     value={
                                         formState.kalkulator.total_aktiva || "0"
                                     }
-                                    readOnly
                                 />
                             </div>
                         </div>
@@ -323,15 +323,16 @@ const FormKalkulatorDetail = ({ formState }) => {
                         </div>
                         <div className="row p-2 underline">
                             <div className="col-2">
-                                <label>Hutang Bank</label>
+                                <label>Hutang Bank (Jangka Pendek)</label>
                             </div>
                             <div className="col-4">
                                 <InputDecimalNumberBadge
-                                    name={"hutang_bank"}
+                                    name={"hutang_bank_jangka_pendek"}
                                     badge={"Rp"}
                                     badgePosition={"front"}
                                     value={
-                                        formState.kalkulator.hutang_bank || "0"
+                                        formState.kalkulator
+                                            .hutang_bank_jangka_pendek || "0"
                                     }
                                     readOnly
                                 />
@@ -347,12 +348,12 @@ const FormKalkulatorDetail = ({ formState }) => {
                                 <InputDecimalNumberBadge
                                     name={"total_kewajiban"}
                                     badge={"Rp"}
+                                    readOnly
                                     badgePosition={"front"}
                                     value={
                                         formState.kalkulator.total_kewajiban ||
                                         "0"
                                     }
-                                    readOnly
                                 />
                             </div>
                         </div>
@@ -467,13 +468,13 @@ const FormKalkulatorDetail = ({ formState }) => {
                                 <InputDecimalNumberBadge
                                     name={"total_kewajiban_jangka_pendek"}
                                     badge={"Rp"}
+                                    readOnly
                                     badgePosition={"front"}
                                     value={
                                         formState.kalkulator
                                             .total_kewajiban_jangka_pendek ||
                                         "0"
                                     }
-                                    readOnly
                                 />
                             </div>
                             <div className="col-2">
@@ -519,11 +520,47 @@ const FormKalkulatorDetail = ({ formState }) => {
                                 <InputDecimalNumberBadge
                                     name={"modal_equity"}
                                     badge={"Rp"}
+                                    readOnly
                                     badgePosition={"front"}
                                     value={
                                         formState.kalkulator.modal_equity || "0"
                                     }
+                                />
+                            </div>
+                        </div>
+                        <div className="row p-2 underline">
+                            <div className="col-2">
+                                <label>Hutang Bank (Jangka Panjang)</label>
+                            </div>
+                            <div className="col-4">
+                                <InputDecimalNumberBadge
+                                    name={"hutang_bank_jangka_panjang"}
+                                    badge={"Rp"}
+                                    badgePosition={"front"}
+                                    value={
+                                        formState.kalkulator
+                                            .hutang_bank_jangka_panjang || "0"
+                                    }
                                     readOnly
+                                />
+                            </div>
+                            <div className="col-2">
+                                <label>
+                                    <strong>
+                                        <b>Total Kewajiban Modal</b>
+                                    </strong>
+                                </label>
+                            </div>
+                            <div className="col-4">
+                                <InputDecimalNumberBadge
+                                    name={"total_kewajiban_modal"}
+                                    badge="Rp"
+                                    readOnly
+                                    badgePosition="front"
+                                    value={
+                                        formState.kalkulator
+                                            .total_kewajiban_modal || "0"
+                                    }
                                 />
                             </div>
                         </div>
@@ -531,35 +568,37 @@ const FormKalkulatorDetail = ({ formState }) => {
                             <div className="col-2">
                                 <label>
                                     <strong>
-                                        <b>Total Kewajiban & Modal</b>
+                                        <b>Total Kewajiban Jangka Panjang</b>
                                     </strong>
                                 </label>
                             </div>
                             <div className="col-4">
                                 <InputDecimalNumberBadge
-                                    name={"total_kewajiban_dan_modal"}
+                                    name={"total_kewajiban_jangka_panjang"}
                                     badge={"Rp"}
+                                    readOnly
                                     badgePosition={"front"}
                                     value={
                                         formState.kalkulator
-                                            .total_kewajiban_dan_modal || "0"
+                                            .total_kewajiban_jangka_panjang ||
+                                        "0"
                                     }
-                                    readOnly
                                 />
                             </div>
                             <div className="col-2">
-                                <label>Check Balance</label>
+                                <label>
+                                    <strong>
+                                        <b>Check Balance</b>
+                                    </strong>
+                                </label>
                             </div>
                             <div className="col-4">
-                                <InputDecimalNumberBadge
+                                <InputForm
                                     name={"check_balance"}
-                                    badge="x"
-                                    badgePosition="back"
-                                    value={
-                                        formState.kalkulator.check_balance ||
-                                        "0"
-                                    }
                                     readOnly
+                                    value={
+                                        formState.kalkulator.check_balance || ""
+                                    }
                                 />
                             </div>
                         </div>
@@ -670,7 +709,11 @@ const FormKalkulatorDetail = ({ formState }) => {
                                 />
                             </div>
                             <div className="col-2">
-                                <label>Non-Operating Income (Expenses)</label>
+                                <label>
+                                    <strong>
+                                        <b>Non-Operating Income (Expenses)</b>
+                                    </strong>
+                                </label>
                             </div>
                             <div className="col-4">
                                 <InputDecimalNumberBadge
@@ -702,7 +745,11 @@ const FormKalkulatorDetail = ({ formState }) => {
                                 />
                             </div>
                             <div className="col-2">
-                                <label>EBT</label>
+                                <label>
+                                    <strong>
+                                        <b>EBT</b>
+                                    </strong>
+                                </label>
                             </div>
                             <div className="col-4">
                                 <InputDecimalNumberBadge
@@ -720,12 +767,12 @@ const FormKalkulatorDetail = ({ formState }) => {
                             </div>
                             <div className="col-4">
                                 <InputDecimalNumberBadge
-                                    name={"operating_expenes"}
+                                    name={"operating_expenses"}
                                     badge={"Rp"}
                                     badgePosition={"front"}
                                     value={
                                         formState.kalkulator
-                                            .operating_expenes || "0"
+                                            .operating_expenses || "0"
                                     }
                                     readOnly
                                 />
@@ -763,16 +810,16 @@ const FormKalkulatorDetail = ({ formState }) => {
                                 />
                             </div>
                             <div className="col-2">
-                                <label>Laba Kepimilikan Minoritas</label>
+                                <label>Laba Kepemilikan Minoritas</label>
                             </div>
                             <div className="col-4">
                                 <InputDecimalNumberBadge
-                                    name={"laba_kepimilikan_minoritas"}
+                                    name={"laba_kepemilikan_minoritas"}
                                     badge={"Rp"}
                                     badgePosition={"front"}
                                     value={
                                         formState.kalkulator
-                                            .laba_kepimilikan_minoritas || "0"
+                                            .laba_kepemilikan_minoritas || "0"
                                     }
                                     readOnly
                                 />
@@ -790,12 +837,12 @@ const FormKalkulatorDetail = ({ formState }) => {
                                 <InputDecimalNumberBadge
                                     name={"total_operating_expenses"}
                                     badge={"Rp"}
+                                    readOnly
                                     badgePosition={"front"}
                                     value={
                                         formState.kalkulator
                                             .total_operating_expenses || "0"
                                     }
-                                    readOnly
                                 />
                             </div>
                             <div className="col-2">
@@ -809,12 +856,12 @@ const FormKalkulatorDetail = ({ formState }) => {
                                 <InputDecimalNumberBadge
                                     name={"net_income_profit"}
                                     badge="Rp"
+                                    readOnly
                                     badgePosition="front"
                                     value={
                                         formState.kalkulator
                                             .net_income_profit || "0"
                                     }
-                                    readOnly
                                 />
                             </div>
                         </div>
@@ -830,27 +877,64 @@ const FormKalkulatorDetail = ({ formState }) => {
                                 <InputDecimalNumberBadge
                                     name={"net_operating_income"}
                                     badge={"Rp"}
+                                    readOnly
                                     badgePosition={"front"}
                                     value={
                                         formState.kalkulator
                                             .net_operating_income || "0"
                                     }
-                                    readOnly
                                 />
                             </div>
                             <div className="col-2">
-                                <label>Retained Earning and Year</label>
+                                <label>
+                                    Plus : Retained Earning Beginning Year
+                                </label>
                             </div>
                             <div className="col-4">
                                 <InputDecimalNumberBadge
-                                    name={"retained_earning_and_year"}
+                                    name={"plus_retained_earning"}
                                     badge="Rp"
                                     badgePosition="front"
                                     value={
                                         formState.kalkulator
-                                            .retained_earning_and_year || "0"
+                                            .plus_retained_earning || "0"
                                     }
                                     readOnly
+                                />
+                            </div>
+                        </div>
+                        <div className="row p-2 underline">
+                            <div className="col-2">
+                                <label>Less : Deviden Paid Out</label>
+                            </div>
+                            <div className="col-4">
+                                <InputDecimalNumberBadge
+                                    name={"less_deviden"}
+                                    badge={"Rp"}
+                                    badgePosition={"front"}
+                                    value={
+                                        formState.kalkulator.less_deviden || "0"
+                                    }
+                                    readOnly
+                                />
+                            </div>
+                            <div className="col-2">
+                                <label>
+                                    <strong>
+                                        <b>Retained Earning Year</b>
+                                    </strong>
+                                </label>
+                            </div>
+                            <div className="col-4">
+                                <InputDecimalNumberBadge
+                                    name={"retained_earning_year"}
+                                    badge="Rp"
+                                    readOnly
+                                    badgePosition="front"
+                                    value={
+                                        formState.kalkulator
+                                            .retained_earning_year || "0"
+                                    }
                                 />
                             </div>
                         </div>
@@ -891,20 +975,16 @@ const FormKalkulatorDetail = ({ formState }) => {
                                 />
                             </div>
                             <div className="col-2">
-                                <label>
-                                    <strong>
-                                        <b>DEBT TO EBITDA</b>
-                                    </strong>
-                                </label>
+                                <label>DEBT TO EBITDA</label>
                             </div>
                             <div className="col-4">
                                 <InputForm
                                     name={"debt_to_ebitda"}
+                                    readOnly
                                     value={
                                         formState.kalkulator.debt_to_ebitda ||
                                         "0"
                                     }
-                                    readOnly
                                 />
                             </div>
                         </div>
@@ -915,8 +995,10 @@ const FormKalkulatorDetail = ({ formState }) => {
                                 </label>
                             </div>
                             <div className="col-4">
-                                <InputForm
+                                <InputDecimalNumberBadge
                                     name={"ebitda_gi"}
+                                    badge="Rp"
+                                    badgePosition="front"
                                     value={
                                         formState.kalkulator.ebitda_gi || "0"
                                     }
@@ -929,11 +1011,11 @@ const FormKalkulatorDetail = ({ formState }) => {
                             <div className="col-4">
                                 <InputForm
                                     name={"ebitda_margin"}
+                                    readOnly
                                     value={
                                         formState.kalkulator.ebitda_margin ||
                                         "0"
                                     }
-                                    readOnly
                                 />
                             </div>
                         </div>
@@ -955,10 +1037,10 @@ const FormKalkulatorDetail = ({ formState }) => {
                             <div className="col-4">
                                 <InputForm
                                     name={"gross_margin"}
+                                    readOnly
                                     value={
                                         formState.kalkulator.gross_margin || "0"
                                     }
-                                    readOnly
                                 />
                             </div>
                         </div>
@@ -983,11 +1065,11 @@ const FormKalkulatorDetail = ({ formState }) => {
                             <div className="col-4">
                                 <InputForm
                                     name={"operating_margin"}
+                                    readOnly
                                     value={
                                         formState.kalkulator.operating_margin ||
                                         "0"
                                     }
-                                    readOnly
                                 />
                             </div>
                         </div>
@@ -1008,10 +1090,10 @@ const FormKalkulatorDetail = ({ formState }) => {
                             <div className="col-4">
                                 <InputForm
                                     name={"net_margin"}
+                                    readOnly
                                     value={
                                         formState.kalkulator.net_margin || "0"
                                     }
-                                    readOnly
                                 />
                             </div>
                         </div>
@@ -1035,8 +1117,8 @@ const FormKalkulatorDetail = ({ formState }) => {
                             <div className="col-4">
                                 <InputForm
                                     name={"roe"}
-                                    value={formState.kalkulator.roe || "0"}
                                     readOnly
+                                    value={formState.kalkulator.roe || "0"}
                                 />
                             </div>
                         </div>
@@ -1062,8 +1144,8 @@ const FormKalkulatorDetail = ({ formState }) => {
                             <div className="col-4">
                                 <InputForm
                                     name={"roa"}
-                                    value={formState.kalkulator.roa || "0"}
                                     readOnly
+                                    value={formState.kalkulator.roa || "0"}
                                 />
                             </div>
                         </div>

@@ -163,10 +163,12 @@ export const EndPointRoutePumk = {
     KartuAngsuranEdit : "/pumk/kartu-angsuran/edit",
     KartuAngsuranDelete : "/pumk/kartu-angsuran/delete",
     KartuAngsuranDetail : "/pumk/kartu-angsuran/detail",
+    KartuAngsuranDetailAngsuran : "/pumk/kartu-angsuran/details-angsuran",
+    KartuAngsuranDetailJadwal : "/pumk/kartu-angsuran/jadwal-angsuran",
     KartuAngsuranListDetail : "/pumk/kartu-angsuran/list-table",
     KartuAngsuranListMitra : "/pumk/kartu-angsuran/list-mitra",
     KartuAngsuranGetHistory : "/pumk/kartu-angsuran/historyLogs",
     DownloadKartuAngsuran : "/pumk/kartu-angsuran/download",
-
+    UploadBuktiBayar : "/pumk/kartu-angsuran/upload-bayar",
     SektorPenyalurList : "/pumk/sektor-penyalur/list",
 };

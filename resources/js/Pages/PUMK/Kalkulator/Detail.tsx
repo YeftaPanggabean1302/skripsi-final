@@ -67,7 +67,7 @@ const Detail = () => {
                     <EditButton
                         label={" Kalkulator Ekonomi"}
                         addClass="ml-2"
-                        url={`${RoutePUMK.EditAssessment}/${forms.id}`}
+                        url={`${RoutePUMK.KalkulatorEdit}/${forms.id}`}
                     />
                     <DeleteButton
                         addClass="ml-2"
