@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import InputDecimalNumberBadge from "../InputDecimalNumberBadge";
 import "../../../../../../css/tab-pane.css";
 import InputForm from "../InputForms";
@@ -10,6 +10,7 @@ import {
     totalModalEquity,
     totalOperatingIncome,
     totalOperatingExpenses,
+    resetTotals,
 } from "../Kalkulator/Utils/Formula";
 import { stringToFloat } from "@/Utils/utilsPumk";
 
@@ -273,6 +274,11 @@ const FormKalkulator = ({
     const handleTabClick = (tabId) => {
         setActiveTab(tabId);
     };
+
+    // Reset if any value still attached on the formulas public variable
+    useEffect(() => {
+        resetTotals();
+    }, []);
 
     // If the mode is edit then update, the public variables inside a function "../Kalkulator/Utils/Formula"
     if (mode == "edit") {

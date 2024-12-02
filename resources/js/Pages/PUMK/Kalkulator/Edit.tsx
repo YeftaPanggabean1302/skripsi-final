@@ -24,6 +24,7 @@ interface PropsForms {
     kalkulator: any;
     status: string;
     initial_lembaga: string;
+    id: string;
 }
 
 const Edit = () => {
@@ -204,6 +205,7 @@ const Edit = () => {
                                 form: formState,
                                 year: formState.kalkulator.rasio,
                                 status: "draft",
+                                id: details.id,
                             }}
                             url={EndPointRoutePumk.KalkulatorEdit}
                             addClass="ml-2"
@@ -216,6 +218,7 @@ const Edit = () => {
                             form: formState,
                             year: formState.kalkulator.rasio,
                             status: "selesai",
+                            id: details.id,
                         }}
                         url={EndPointRoutePumk.KalkulatorEdit}
                         addClass="ml-2"

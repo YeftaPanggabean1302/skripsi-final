@@ -1,200 +1,58 @@
 import { stringToFloat } from "@/Utils/utilsPumk";
 
-const listTotalAktivaLancar = [];
-const listTotalTetapLancar = [];
-const listTotalKewajibanJangkaPendek = [];
-const listTotalKewajibanJangkaPanjang = [];
-const listTotalModalEquity = [];
-const listTotalOperatingIncome = [];
-const listTotalOperatingExpenses = [];
+// Initialize public value lists
+const totals = {
+    aktivaLancar: [],
+    tetapLancar: [],
+    kewajibanJangkaPendek: [],
+    kewajibanJangkaPanjang: [],
+    modalEquity: [],
+    operatingIncome: [],
+    operatingExpenses: [],
+};
 
-function isValueValid(value, additionalInvalidValues = []) {
-    // Define the default invalid conditions
+// Function to validate values
+const isValueValid = (value, additionalInvalidValues = []) => {
     const invalidConditions = [
         null,
         undefined,
         Number.isNaN(value),
         ...additionalInvalidValues
     ];
-
-    // Check if the value is invalid
-    if (invalidConditions.includes(value) || (typeof value === 'string' && value.trim() === '')) {
-        return false;
-    } else {
-        return true;
-    }
-}
-
-export const totalAktivaLancar = (key: string, value: string, mode = "create") => {
-
-    if (!isValueValid(value)) return;
-
-    const parsedValue = stringToFloat(value);
-
-    // Check if the key already exists in the array
-    const existingEntry = listTotalAktivaLancar.find(item => item.key === key);
-
-    if (existingEntry) {
-        // If it exists, update the value
-        existingEntry.value = parsedValue; // You can change this logic if you want to set a new value instead
-    } else {
-        // If it doesn't exist, add a new entry
-        listTotalAktivaLancar.push({ key: key, value: parsedValue });
-    }
-
-    // If mode is edit then it just fill the public variable
-    if (mode == "create") {
-        return listTotalAktivaLancar.reduce((total, item) => total + item.value, 0);
-    }
-
+    return !invalidConditions.includes(value) && !(typeof value === 'string' && value.trim() === '');
 };
 
-export const totalAktivaTetap = (key: string, value: string, mode = "create") => {
-    // Check if the value is valid
+// Function to reset all totals to zero
+export const resetTotals = () => {
+    Object.keys(totals).forEach(listKey => {
+        totals[listKey] = totals[listKey].map(item => ({ key: item.key, value: 0 })); // Reset each entry's value to 0
+    });
+};
+
+// Generic function to handle total calculations
+const updateTotal = (listKey, key, value, mode) => {
     if (!isValueValid(value)) return 0; // Return 0 if the value is not valid
 
-    // Parse the value to a float
     const parsedValue = stringToFloat(value);
-
-    // Check if the key already exists in the array
-    const existingEntry = listTotalTetapLancar.find(item => item.key === key);
+    const existingEntry = totals[listKey].find(item => item.key === key);
 
     if (existingEntry) {
-        // If it exists, update the value
-        existingEntry.value = parsedValue; // You can change this logic if you want to set a new value instead
+        existingEntry.value = parsedValue; // Update existing entry
     } else {
-        // If it doesn't exist, add a new entry
-        listTotalTetapLancar.push({ key: key, value: parsedValue });
+        totals[listKey].push({ key, value: parsedValue }); // Add new entry
     }
 
-    // Calculate the total and ensure it returns a number
-    if(mode == "create") {
-        return listTotalTetapLancar.reduce((total, item) => total + (item.value || 0), 0);
+    if (mode === "create") {
+        return totals[listKey].reduce((total, item) => total + (item.value || 0), 0);
     }
-
+    return 0; // Default return for non-create modes
 };
 
-export const totalKewajibanJangkaPendek = (key: string, value: string, mode = "create") => {
-    // Check if the value is valid
-    if (!isValueValid(value)) return 0; // Return 0 if the value is not valid
-
-    // Parse the value to a float
-    const parsedValue = stringToFloat(value);
-
-    // Check if the key already exists in the array
-    const existingEntry = listTotalKewajibanJangkaPendek.find(item => item.key === key);
-
-    if (existingEntry) {
-        // If it exists, update the value
-        existingEntry.value = parsedValue; // You can change this logic if you want to set a new value instead
-    } else {
-        // If it doesn't exist, add a new entry
-        listTotalKewajibanJangkaPendek.push({ key: key, value: parsedValue });
-    }
-
-    // Calculate the total and ensure it returns a number
-    if(mode == "create") {
-        return listTotalKewajibanJangkaPendek.reduce((total, item) => total + (item.value || 0), 0);
-    }
-
-};
-
-export const totalKewajibanJangkaPanjang = (key: string, value: string, mode = "create") => {
-    // Check if the value is valid
-    if (!isValueValid(value)) return 0; // Return 0 if the value is not valid
-
-    // Parse the value to a float
-    const parsedValue = stringToFloat(value);
-
-    // Check if the key already exists in the array
-    const existingEntry = listTotalKewajibanJangkaPanjang.find(item => item.key === key);
-
-    if (existingEntry) {
-        // If it exists, update the value
-        existingEntry.value = parsedValue; // You can change this logic if you want to set a new value instead
-    } else {
-        // If it doesn't exist, add a new entry
-        listTotalKewajibanJangkaPanjang.push({ key: key, value: parsedValue });
-    }
-
-    // Calculate the total and ensure it returns a number
-    if(mode == "create") {
-        return listTotalKewajibanJangkaPanjang.reduce((total, item) => total + (item.value || 0), 0);
-    }
-
-};
-
-export const totalModalEquity = (key: string, value: string, mode = "create") => {
-    // Check if the value is valid
-    if (!isValueValid(value)) return 0; // Return 0 if the value is not valid
-
-    // Parse the value to a float
-    const parsedValue = stringToFloat(value);
-
-    // Check if the key already exists in the array
-    const existingEntry = listTotalModalEquity.find(item => item.key === key);
-
-    if (existingEntry) {
-        // If it exists, update the value
-        existingEntry.value = parsedValue; // You can change this logic if you want to set a new value instead
-    } else {
-        // If it doesn't exist, add a new entry
-        listTotalModalEquity.push({ key: key, value: parsedValue });
-    }
-
-    // Calculate the total and ensure it returns a number
-    if(mode == "create") {
-        return listTotalModalEquity.reduce((total, item) => total + (item.value || 0), 0);
-    }
-
-};
-
-export const totalOperatingIncome = (key: string, value: string, mode = "create") => {
-    // Check if the value is valid
-    if (!isValueValid(value)) return 0; // Return 0 if the value is not valid
-
-    // Parse the value to a float
-    const parsedValue = stringToFloat(value);
-
-    // Check if the key already exists in the array
-    const existingEntry = listTotalOperatingIncome.find(item => item.key === key);
-
-    if (existingEntry) {
-        // If it exists, update the value
-        existingEntry.value = parsedValue; // You can change this logic if you want to set a new value instead
-    } else {
-        // If it doesn't exist, add a new entry
-        listTotalOperatingIncome.push({ key: key, value: parsedValue });
-    }
-
-    // Calculate the total and ensure it returns a number
-    if(mode == "create") {
-        return listTotalOperatingIncome.reduce((total, item) => total + (item.value || 0), 0);
-    }
-
-};
-
-export const totalOperatingExpenses = (key: string, value: string, mode = "create") => {
-    // Check if the value is valid
-    if (!isValueValid(value)) return 0; // Return 0 if the value is not valid
-
-    // Parse the value to a float
-    const parsedValue = stringToFloat(value);
-
-    // Check if the key already exists in the array
-    const existingEntry = listTotalOperatingExpenses.find(item => item.key === key);
-
-    if (existingEntry) {
-        // If it exists, update the value
-        existingEntry.value = parsedValue; // You can change this logic if you want to set a new value instead
-    } else {
-        // If it doesn't exist, add a new entry
-        listTotalOperatingExpenses.push({ key: key, value: parsedValue });
-    }
-
-    // Calculate the total and ensure it returns a number
-    if(mode == "create") {
-        return listTotalOperatingExpenses.reduce((total, item) => total + (item.value || 0), 0);
-    }
-
-};
+// Exported functions for each total calculation
+export const totalAktivaLancar = (key, value, mode = "create") => updateTotal('aktivaLancar', key, value, mode);
+export const totalAktivaTetap = (key, value, mode = "create") => updateTotal('tetapLancar', key, value, mode);
+export const totalKewajibanJangkaPendek = (key, value, mode = "create") => updateTotal('kewajibanJangkaPendek', key, value, mode);
+export const totalKewajibanJangkaPanjang = (key, value, mode = "create") => updateTotal('kewajibanJangkaPanjang', key, value, mode);
+export const totalModalEquity = (key, value, mode = "create") => updateTotal('modalEquity', key, value, mode);
+export const totalOperatingIncome = (key, value, mode = "create") => updateTotal('operatingIncome', key, value, mode);
+export const totalOperatingExpenses = (key, value, mode = "create") => updateTotal('operatingExpenses', key, value, mode);

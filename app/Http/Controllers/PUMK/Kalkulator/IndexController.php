@@ -43,7 +43,8 @@ class IndexController extends Controller
                 "tanggal"           => Carbon::parse($details->kalkulator_date)->format("Y-m-d"),
                 "nama_lembaga"      => ["value" => $details->lembaga_penyaluran->id, "label" => $details->lembaga_penyaluran->nama_lembaga_penyalur],
                 "status"            => $details->status,
-                "initial_lembaga"   =>  $details->lembaga_penyaluran->nama_lembaga_penyalur
+                "initial_lembaga"   =>  $details->lembaga_penyaluran->nama_lembaga_penyalur,
+                "id"                => $id
             ]
         ]);
     }
@@ -168,6 +169,60 @@ class IndexController extends Controller
 
             return redirect()->route("pumk.kalkulator.index")->with('error', 'Something went wrong!');
         };
+    }
+
+    public function update(Request $request) {
+
+        $status     = $request->input("status");
+        $form       = $request->input("form");
+        $id         = $request->input("id");
+        $saveData   = [];
+        $curUser    = Auth::user();
+
+        $saveData = [
+            "lembaga_penyaluran_pumk_id"    => $form["nama_lembaga"][0]["value"],
+            "kalkulator_date"               => Carbon::parse($form["tanggal"])->format("Y-m-d"),
+            "kalkulator"                    => json_encode($form["kalkulator"]),
+            "created_by"                    => $curUser->id,
+            "updated_by"                    => $curUser->id,
+            "created_at"                    => date("Y-m-d H:i:s"),
+            "updated_at"                    => date("Y-m-d H:i:s"),
+            "status"                        => $status
+        ];
+
+        // Check if roa & roe exist
+        if (array_key_exists("roa", $form["kalkulator"])):
+            $saveData["roa"] = round($form["kalkulator"]["roa"], 3);
+        endif;
+
+        if (array_key_exists("roe", $form["kalkulator"])):
+            $saveData["roe"] = round($form["kalkulator"]["roe"], 3);
+        endif;
+
+        // Try to Save
+        DB::beginTransaction();
+
+        try {
+
+            // Save data
+            $update = KalkulatorModel::where("id", $id)->update($saveData);
+
+            // Save Log
+            $saveLog = $this->saveLog('kalkulator_ekonomi', $id, "update record status : " . $status, $curUser->id);
+
+            DB::commit();
+
+            return redirect()->route("pumk.kalkulator.index")->with('success', 'Data updated successfully!!');
+        } catch (\Throwable $th) {
+            //throw $th;
+
+            DB::rollBack();
+
+            Log::error('Error updated Kalkulator Ekonomi: ' . $th->getMessage());
+
+            return redirect()->route("pumk.kalkulator.index")->with('error', 'Something went wrong!');
+        };
+
     }
 
     public function lembaga_penyalur_list(Request $request)

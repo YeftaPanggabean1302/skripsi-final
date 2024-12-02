@@ -41,29 +41,29 @@ const Detail = () => {
         >
             <div className="col-10">
                 <div className="col-6">
-                    <label>Status Assessment : </label>
+                    <label>Status Kalkulator : </label>
                     {forms.status == "draft" ? (
                         <button
                             type="button"
                             className="btn btn-secondary btn-sm ml-2"
                         >
-                            Draft Proposal
+                            Draft Kalkulator
                         </button>
                     ) : (
                         <button
                             type="button"
                             className="btn btn-success btn-sm ml-2"
                         >
-                            Proposal Selesai
+                            Kalkulator Selesai
                         </button>
                     )}
                 </div>
                 <div className="col-6 d-flex justify-content-end">
-                    <SimulasiButton
+                    {/* <SimulasiButton
                         label={" Perhitungan"}
                         addClass="ml-2"
                         url={"#"}
-                    ></SimulasiButton>
+                    ></SimulasiButton> */}
                     <EditButton
                         label={" Kalkulator Ekonomi"}
                         addClass="ml-2"
