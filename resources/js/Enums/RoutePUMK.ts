@@ -168,6 +168,7 @@ export const EndPointRoutePumk = {
     KartuAngsuranListMitra : "/pumk/kartu-angsuran/list-mitra",
     KartuAngsuranGetHistory : "/pumk/kartu-angsuran/historyLogs",
     DownloadKartuAngsuran : "/pumk/kartu-angsuran/download",
+    UploadBuktiBayar : "/pumk/kartu-angsuran/upload-bayar",
     
     SektorPenyalurList : "/pumk/sektor-penyalur/list",
 };

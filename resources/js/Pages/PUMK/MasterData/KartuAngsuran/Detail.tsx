@@ -4,6 +4,7 @@ import EditButton from "@/Components/PUMK/Components/Buttons/EditButton";
 import CardNoHeader from "@/Components/PUMK/Components/Cards/CardNoHeader";
 import WorkLogHistory from "@/Components/PUMK/Components/LogHistoryAno/WorkLogHistory";
 import TablePUMK from "@/Components/PUMK/Components/Table/TablePUMK";
+import Table from "@/Components/PUMK/Components/TableAno/KartuAngsuran/Table";
 import { EndPointRoutePumk, RoutePUMK } from "@/Enums/RoutePUMK";
 import MainPUMK from "@/Layouts/MainPUMK";
 import { TableColumnDetailAngsuran, TableColumnJadwalAngsuran, TableColumnMitraBinaan, TableColumnMitraBinaanDetail, TableLembagaPenyalurDetail } from "@/Modules/PUMK";
@@ -160,7 +161,7 @@ const Detail = ({ details }: DetailProps) => {
                             </div>
                         </div>
                         <div className="mt-4 col-12">
-                            <ul className="nav nav-tabs" id="myTab" role="tablist">
+                            {/* <ul className="nav nav-tabs" id="myTab" role="tablist">
                                 <li className="nav-item">
                                     <a 
                                     className="nav-link active show font-weight-bold" id="home-tab" 
@@ -178,10 +179,10 @@ const Detail = ({ details }: DetailProps) => {
                                         Tabel Jadwal Angsuran
                                     </a>
                                 </li>
-                            </ul>
-                            <div className="tab-content p-1" id="myTabContent">
-                                <div className="tab-pane fade active show" id="home" role="tabpanel" aria-labelledby="home-tab">
-                                    <TablePUMK
+                            </ul> */}
+                            {/* <div className="tab-content p-1" id="myTabContent">
+                                <div className="tab-pane fade active show" id="home" role="tabpanel" aria-labelledby="home-tab"> */}
+                                    <Table
                                         linkAdd={``}
                                         linkDetail={``}
                                         columns={TableColumnDetailAngsuran}
@@ -189,12 +190,10 @@ const Detail = ({ details }: DetailProps) => {
                                         showYearFilter={false}
                                         showButtonAdd={false}
                                         showSearch={false}
-                                        toCurrencyColumn={["jumlah_pembiayaan"]}
+                                        // toCurrencyColumn={["jumlah_pembiayaan"]}
                                     />
-                                </div>
-                                <div className="tab-pane fade" id="profile" role="tabpanel" aria-labelledby="profile-tab">
-                                    {/* <TableJadwal onDataChange={handleTableDataJadwal} />
-                                     */}
+                                {/* </div> */}
+                                {/* <div className="tab-pane fade" id="profile" role="tabpanel" aria-labelledby="profile-tab">
                                     <TablePUMK
                                         linkAdd={``}
                                         linkDetail={``}
@@ -205,8 +204,8 @@ const Detail = ({ details }: DetailProps) => {
                                         showSearch={false}
                                         toCurrencyColumn={["jumlah_pembiayaan"]}
                                     />
-                                </div>
-                            </div>
+                                </div> */}
+                            {/* </div> */}
                         </div>
                         {/* <div className="col-12">
                             <TablePUMK
@@ -224,11 +223,11 @@ const Detail = ({ details }: DetailProps) => {
                 </div>
             </div>
             <div className="col-2 px-0">
-                <WorkLogHistory
+                {/* <WorkLogHistory
                     header={"Lembaga Penyalur"}
                     message={"log history"}
                     apiEndpoint={`${EndPointRoutePumk.KartuAngsuranGetHistory}/${details.id_kartu_angsuran}`}
-                />
+                /> */}
             </div>
         </MainPUMK>
     );

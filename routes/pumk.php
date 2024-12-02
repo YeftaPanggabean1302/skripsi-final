@@ -195,6 +195,7 @@ Route::middleware(['auth'])->group(function () {
         Route::get("/details-lembaga", [KartuAngsuranController::class, 'getListDetails']);
         Route::get("/details-angsuran/{id}", [KartuAngsuranController::class, 'detailAngsuran']);
         Route::get("/jadwal-angsuran/{id}", [KartuAngsuranController::class, 'jadwalAngsuran']);
+        Route::get("/upload-bayar", [KartuAngsuranController::class, 'uploadPayment']);
     });
 
     Route::prefix("audit-trail")->group(function() {

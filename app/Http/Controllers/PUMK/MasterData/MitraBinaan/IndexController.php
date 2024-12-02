@@ -96,44 +96,44 @@ class IndexController extends Controller
         ->groupBy('loc.lembaga_penyaluran_details_pumk_id');
 
         $subQuery = DB::table('lembaga_penyaluran_pumk')
-    ->join('lembaga_penyaluran_details_pumk', function ($join) {
-        $join->on('lembaga_penyaluran_pumk.id', '=', 'lembaga_penyaluran_details_pumk.lembaga_penyaluran_pumk_id')
-            ->whereNull('lembaga_penyaluran_details_pumk.deleted_at');
-    })
-    ->join('lembaga_penyaluran_details_pumk_locations', function ($join) {
-        $join->on('lembaga_penyaluran_details_pumk.id', '=', 'lembaga_penyaluran_details_pumk_locations.lembaga_penyaluran_details_pumk_id')
-            ->whereNull('lembaga_penyaluran_details_pumk_locations.deleted_at');
-    })
-    ->join('locations', function ($join) {
-        $join->on('lembaga_penyaluran_details_pumk_locations.locations_id', '=', 'locations.id')
-            ->whereNull('locations.deleted_at');
-    })
-    ->leftJoin('mitra_binaan_pumk', function ($join) {
-        $join->on('lembaga_penyaluran_details_pumk.id', '=', 'mitra_binaan_pumk.id_lembaga_penyalur_details')
-            ->whereNull('mitra_binaan_pumk.deleted_at');
-    })
-    ->leftJoinSub($locationSubQuery, 'location_agg', function ($join) {
-        $join->on('lembaga_penyaluran_details_pumk.id', '=', 'location_agg.lembaga_penyaluran_details_pumk_id');
-    })
-    ->whereNull('lembaga_penyaluran_pumk.deleted_at')
-    ->select(
-        'lembaga_penyaluran_pumk.id',
-        'lembaga_penyaluran_pumk.nama_lembaga_penyalur',
-        'lembaga_penyaluran_pumk.nama_pic',
-        'lembaga_penyaluran_pumk.alamat_lembaga_penyalur',
-        'lembaga_penyaluran_details_pumk.tahun_penyaluran',
-        DB::raw('COALESCE(location_agg.wilayah, \'\') as wilayah'), // Concatenate villages
-        DB::raw('SUM(lembaga_penyaluran_details_pumk.jumlah_anggaran_pumk) as jumlah_penyaluran_pumk'),
-        DB::raw('COUNT(DISTINCT mitra_binaan_pumk.id_mitra_binaan) as jumlah_mitra_binaan')
-    )
-    ->groupBy(
-        'lembaga_penyaluran_pumk.id',
-        'lembaga_penyaluran_pumk.nama_lembaga_penyalur',
-        'lembaga_penyaluran_pumk.nama_pic',
-        'lembaga_penyaluran_pumk.alamat_lembaga_penyalur',
-        'lembaga_penyaluran_details_pumk.tahun_penyaluran',
-        'location_agg.wilayah'
-    );
+        ->join('lembaga_penyaluran_details_pumk', function ($join) {
+            $join->on('lembaga_penyaluran_pumk.id', '=', 'lembaga_penyaluran_details_pumk.lembaga_penyaluran_pumk_id')
+                ->whereNull('lembaga_penyaluran_details_pumk.deleted_at');
+        })
+        ->join('lembaga_penyaluran_details_pumk_locations', function ($join) {
+            $join->on('lembaga_penyaluran_details_pumk.id', '=', 'lembaga_penyaluran_details_pumk_locations.lembaga_penyaluran_details_pumk_id')
+                ->whereNull('lembaga_penyaluran_details_pumk_locations.deleted_at');
+        })
+        ->join('locations', function ($join) {
+            $join->on('lembaga_penyaluran_details_pumk_locations.locations_id', '=', 'locations.id')
+                ->whereNull('locations.deleted_at');
+        })
+        ->leftJoin('mitra_binaan_pumk', function ($join) {
+            $join->on('lembaga_penyaluran_details_pumk.id', '=', 'mitra_binaan_pumk.id_lembaga_penyalur_details')
+                ->whereNull('mitra_binaan_pumk.deleted_at');
+        })
+        ->leftJoinSub($locationSubQuery, 'location_agg', function ($join) {
+            $join->on('lembaga_penyaluran_details_pumk.id', '=', 'location_agg.lembaga_penyaluran_details_pumk_id');
+        })
+        ->whereNull('lembaga_penyaluran_pumk.deleted_at')
+        ->select(
+            'lembaga_penyaluran_pumk.id',
+            'lembaga_penyaluran_pumk.nama_lembaga_penyalur',
+            'lembaga_penyaluran_pumk.nama_pic',
+            'lembaga_penyaluran_pumk.alamat_lembaga_penyalur',
+            'lembaga_penyaluran_details_pumk.tahun_penyaluran',
+            DB::raw('COALESCE(location_agg.wilayah, \'\') as wilayah'), // Concatenate villages
+            DB::raw('SUM(lembaga_penyaluran_details_pumk.jumlah_anggaran_pumk) as jumlah_penyaluran_pumk'),
+            DB::raw('COUNT(DISTINCT mitra_binaan_pumk.id_mitra_binaan) as jumlah_mitra_binaan')
+        )
+        ->groupBy(
+            'lembaga_penyaluran_pumk.id',
+            'lembaga_penyaluran_pumk.nama_lembaga_penyalur',
+            'lembaga_penyaluran_pumk.nama_pic',
+            'lembaga_penyaluran_pumk.alamat_lembaga_penyalur',
+            'lembaga_penyaluran_details_pumk.tahun_penyaluran',
+            'location_agg.wilayah'
+        );
 
 
         // Apply filtering in the subquery
@@ -449,7 +449,8 @@ class IndexController extends Controller
         // Fetch the details from mitra_binaan_pumk and join mitra_binaan_details_pumk
         $details = DB::table('mitra_binaan_pumk')
             ->join('mitra_binaan_details_pumk', 'mitra_binaan_pumk.id_mitra_binaan_details', '=', 'mitra_binaan_details_pumk.id_mitra_binaan_details')
-            ->where('mitra_binaan_pumk.id_mitra_binaan', $id)
+            ->where('mitra_binaan_pumk.id_lembaga_penyalur_details', $id)
+            // ->where('mitra_binaan_pumk.id_mitra_binaan', $id)
             ->select(
                 'mitra_binaan_details_pumk.nama_mitra_binaan',
                 'mitra_binaan_details_pumk.nik',
@@ -459,7 +460,7 @@ class IndexController extends Controller
                 'mitra_binaan_details_pumk.id_sektor_penyaluran',
                 'mitra_binaan_details_pumk.jumlah_pembiayaan',
             )
-            ->paginate(10); // Limit to 10 items per page
+            ->paginate(1000); // Limit to 10 items per page
     
         // Check if the record exists
         if ($details->isEmpty()) {
