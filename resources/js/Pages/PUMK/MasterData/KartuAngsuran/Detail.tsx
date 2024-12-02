@@ -161,7 +161,7 @@ const Detail = ({ details }: DetailProps) => {
                             </div>
                         </div>
                         <div className="mt-4 col-12">
-                            {/* <ul className="nav nav-tabs" id="myTab" role="tablist">
+                            <ul className="nav nav-tabs" id="myTab" role="tablist">
                                 <li className="nav-item">
                                     <a 
                                     className="nav-link active show font-weight-bold" id="home-tab" 
@@ -179,9 +179,9 @@ const Detail = ({ details }: DetailProps) => {
                                         Tabel Jadwal Angsuran
                                     </a>
                                 </li>
-                            </ul> */}
-                            {/* <div className="tab-content p-1" id="myTabContent">
-                                <div className="tab-pane fade active show" id="home" role="tabpanel" aria-labelledby="home-tab"> */}
+                            </ul>
+                            <div className="tab-content p-1" id="myTabContent">
+                                <div className="tab-pane fade active show" id="home" role="tabpanel" aria-labelledby="home-tab">
                                     <Table
                                         linkAdd={``}
                                         linkDetail={``}
@@ -192,9 +192,9 @@ const Detail = ({ details }: DetailProps) => {
                                         showSearch={false}
                                         // toCurrencyColumn={["jumlah_pembiayaan"]}
                                     />
-                                {/* </div> */}
-                                {/* <div className="tab-pane fade" id="profile" role="tabpanel" aria-labelledby="profile-tab">
-                                    <TablePUMK
+                                </div>
+                                <div className="tab-pane fade" id="profile" role="tabpanel" aria-labelledby="profile-tab">
+                                    <Table
                                         linkAdd={``}
                                         linkDetail={``}
                                         columns={TableColumnJadwalAngsuran}
@@ -204,8 +204,8 @@ const Detail = ({ details }: DetailProps) => {
                                         showSearch={false}
                                         toCurrencyColumn={["jumlah_pembiayaan"]}
                                     />
-                                </div> */}
-                            {/* </div> */}
+                                </div>
+                            </div>
                         </div>
                         {/* <div className="col-12">
                             <TablePUMK

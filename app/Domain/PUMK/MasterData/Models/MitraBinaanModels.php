@@ -30,6 +30,7 @@ class MitraBinaanModels extends Model implements Auditable
 
     protected $fillable = [
         'id_lembaga_penyalur_details',
+        'id_mitra_binaan_details',
         'status',
         'created_at',
         'updated_at',
