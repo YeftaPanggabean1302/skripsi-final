@@ -23,7 +23,7 @@ interface ModalTableProps {
 const ModalTable: React.FC<ModalTableProps> = ({ title, isOpen, onClose, data, }) => {
   return (
     <div className={`modal fade ${isOpen ? "show d-block" : ""}`} tabIndex={-1}>
-      <div className="modal-dialog modal-lg">
+      <div className="modal-dialog modal-lg modal-dialog-scrollable">
         <div className="modal-content">
           <div className="modal-header">
             <h5 className="modal-title">{title}</h5>
@@ -34,7 +34,7 @@ const ModalTable: React.FC<ModalTableProps> = ({ title, isOpen, onClose, data, }
               onClick={onClose}
             ></button> */}
           </div>
-          <div className="modal-body">
+          <div className="modal-body" style={{ maxHeight: "400px", overflowY: "auto" }}>
             <div className="table-responsive">
               <table className="table table-bordered">
                 <thead className="table-light">
@@ -48,7 +48,7 @@ const ModalTable: React.FC<ModalTableProps> = ({ title, isOpen, onClose, data, }
                     <th>Jumlah Pembiayaan</th>
                   </tr>
                 </thead>
-                <tbody>
+                <tbody >
                   {data?.map((row) => (
                     <tr key={row.id}>
                       <td>{row.nama_mitra_binaan}</td>
