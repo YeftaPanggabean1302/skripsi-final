@@ -68,11 +68,11 @@ export const TableColumnDetailAngsuran = [
     { header: "Jasa Admin Porsi BAV-PMVD 95% ", accessorKey: "jasa_admin_porsi_BAV_PMVD" },
     { header: "Nilai Pembayaran ke SMI ", accessorKey: "total_bayar_ke_SMI" },
     { header: "Sisa Pokok ", accessorKey: "sisa_pokok" },
-    { header: "Action", accessorKey: "id" }
+    // { header: "Action", accessorKey: "id" }
 ];
 export const TableColumnJadwalAngsuran = [
     { header: "Angsuran Bulan ke-", accessorKey: "angsuran_ke" },
-    { header: "Bulan", accessorKey: "bulan" },
+    { header: "Buindelan", accessorKey: "bulan" },
     { header: "Pokok (Rp)", accessorKey: "pokok" },
     { header: "Bunga x% (Rp) ", accessorKey: "bunga" },
     { header: "Angsuran (Bulan) ", accessorKey: "nilai_angsuran_per_bulan" },
@@ -81,5 +81,5 @@ export const TableColumnJadwalAngsuran = [
     { header: "Nilai Pembayaran ke SMI ", accessorKey: "total_bayar_ke_SMI" },
     { header: "Sisa Pokok ", accessorKey: "sisa_pokok" },
     { header: "Jatuh Tempo ", accessorKey: "jatuh_tempo" },
-    // { header: "Action", accessorKey: "id" }
+    { header: "Action", accessorKey: "id" }
 ];
