@@ -18,6 +18,7 @@ interface TableProps {
     showButtonAdd?: boolean;
     showSearch?: boolean;
     toCurrencyColumn?: string[];
+    replaceBrower?: boolean;
 }
 
 const TablePUMK = ({

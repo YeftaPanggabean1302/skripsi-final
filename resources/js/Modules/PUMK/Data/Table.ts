@@ -45,9 +45,11 @@ export const TableLembagaPenyalurDetail = [
 ];
 
 export const TableKalkulator = [
+    {header : "Nama Lembaga Penyalur", accessorKey : "nama_lembaga_penyalur"},
     {header : "ROA", accessorKey : "roa"},
     {header : "ROE", accessorKey : "roe"},
     {header : "Rasio Ekonomi", accessorKey : "rasio_ekonomi"},
+    {header : "Status", accessorKey : "status"},
     { header: "Action", accessorKey: "id" },
 ];
 
