@@ -292,3 +292,8 @@ export const getLocationId = (location: any) => {
     const locationId = location.target.id;
     return locationId;
 };
+
+export const roundToDecimal = (num, decimalPlaces) => {
+    const factor = Math.pow(10, decimalPlaces);
+    return Math.round(num * factor) / factor;
+};
