@@ -2,6 +2,7 @@ import React from "react";
 import InputDecimalNumberBadge from "../InputDecimalNumberBadge";
 import "../../../../../../css/tab-pane.css";
 import InputForm from "../InputForms";
+import { roundToDecimal } from "@/Utils/utils";
 
 const FormKalkulatorDetail = ({ formState }) => {
     const [activeTab, setActiveTab] = React.useState("kalkulator_ekonomi");
@@ -982,8 +983,10 @@ const FormKalkulatorDetail = ({ formState }) => {
                                     name={"debt_to_ebitda"}
                                     readOnly
                                     value={
-                                        formState.kalkulator.debt_to_ebitda ||
-                                        "0"
+                                        roundToDecimal(
+                                            formState.kalkulator.debt_to_ebitda,
+                                            2,
+                                        ) || "0"
                                     }
                                 />
                             </div>
@@ -1013,8 +1016,10 @@ const FormKalkulatorDetail = ({ formState }) => {
                                     name={"ebitda_margin"}
                                     readOnly
                                     value={
-                                        formState.kalkulator.ebitda_margin ||
-                                        "0"
+                                        roundToDecimal(
+                                            formState.kalkulator.ebitda_margin,
+                                            2,
+                                        ) || "0"
                                     }
                                 />
                             </div>
@@ -1039,7 +1044,10 @@ const FormKalkulatorDetail = ({ formState }) => {
                                     name={"gross_margin"}
                                     readOnly
                                     value={
-                                        formState.kalkulator.gross_margin || "0"
+                                        roundToDecimal(
+                                            formState.kalkulator.gross_margin,
+                                            2,
+                                        ) || "0"
                                     }
                                 />
                             </div>
@@ -1052,9 +1060,11 @@ const FormKalkulatorDetail = ({ formState }) => {
                                 <InputForm
                                     name={"ebitda_to_interest_coverage_ratio"}
                                     value={
-                                        formState.kalkulator
-                                            .ebitda_to_interest_coverage_ratio ||
-                                        "0"
+                                        roundToDecimal(
+                                            formState.kalkulator
+                                                .ebitda_to_interest_coverage_ratio,
+                                            2,
+                                        ) || "0"
                                     }
                                     readOnly
                                 />
@@ -1067,8 +1077,11 @@ const FormKalkulatorDetail = ({ formState }) => {
                                     name={"operating_margin"}
                                     readOnly
                                     value={
-                                        formState.kalkulator.operating_margin ||
-                                        "0"
+                                        roundToDecimal(
+                                            formState.kalkulator
+                                                .operating_margin,
+                                            2,
+                                        ) || "0"
                                     }
                                 />
                             </div>
@@ -1080,7 +1093,12 @@ const FormKalkulatorDetail = ({ formState }) => {
                             <div className="col-4">
                                 <InputForm
                                     name={"dscr"}
-                                    value={formState.kalkulator.dscr || "0"}
+                                    value={
+                                        roundToDecimal(
+                                            formState.kalkulator.dscr,
+                                            2,
+                                        ) || "0"
+                                    }
                                     readOnly
                                 />
                             </div>
@@ -1092,7 +1110,10 @@ const FormKalkulatorDetail = ({ formState }) => {
                                     name={"net_margin"}
                                     readOnly
                                     value={
-                                        formState.kalkulator.net_margin || "0"
+                                        roundToDecimal(
+                                            formState.kalkulator.net_margin,
+                                            2,
+                                        ) || "0"
                                     }
                                 />
                             </div>
@@ -1105,8 +1126,10 @@ const FormKalkulatorDetail = ({ formState }) => {
                                 <InputForm
                                     name={"current_ratio"}
                                     value={
-                                        formState.kalkulator.current_ratio ||
-                                        "0"
+                                        roundToDecimal(
+                                            formState.kalkulator.current_ratio,
+                                            2,
+                                        ) || "0"
                                     }
                                     readOnly
                                 />
@@ -1118,7 +1141,12 @@ const FormKalkulatorDetail = ({ formState }) => {
                                 <InputForm
                                     name={"roe"}
                                     readOnly
-                                    value={formState.kalkulator.roe || "0"}
+                                    value={
+                                        roundToDecimal(
+                                            formState.kalkulator.roe,
+                                            2,
+                                        ) || "0"
+                                    }
                                 />
                             </div>
                         </div>
@@ -1132,8 +1160,11 @@ const FormKalkulatorDetail = ({ formState }) => {
                                 <InputForm
                                     name={"debt_to_equality_ratio"}
                                     value={
-                                        formState.kalkulator
-                                            .debt_to_equality_ratio || "0"
+                                        roundToDecimal(
+                                            formState.kalkulator
+                                                .debt_to_equality_ratio,
+                                            2,
+                                        ) || "0"
                                     }
                                     readOnly
                                 />
@@ -1145,7 +1176,12 @@ const FormKalkulatorDetail = ({ formState }) => {
                                 <InputForm
                                     name={"roa"}
                                     readOnly
-                                    value={formState.kalkulator.roa || "0"}
+                                    value={
+                                        roundToDecimal(
+                                            formState.kalkulator.roa,
+                                            2,
+                                        ) || "0"
+                                    }
                                 />
                             </div>
                         </div>
