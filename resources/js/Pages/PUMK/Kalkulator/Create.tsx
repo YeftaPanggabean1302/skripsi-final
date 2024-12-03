@@ -1,30 +1,95 @@
 import { CardForm } from "@/Components/PUMK/Components/Cards/CardForm";
 import MainPUMK from "@/Layouts/MainPUMK";
-import React, { useState } from "react";
+import React, { useState, useCallback } from "react";
 import Select from "react-dropdown-select";
 import FormKalkulator from "@/Components/PUMK/Components/Forms/Kalkulator/FormKalkulator";
+import InputForm from "@/Components/PUMK/Components/Forms/InputForms";
+import { CancelButton } from "@/Components/PUMK/Components/Buttons/CancelButton";
+import { DraftButton } from "@/Components/PUMK/Components/Buttons/KalkulatorEkonomi/DraftButton";
+import { EndPointRoutePumk } from "@/Enums/RoutePUMK";
+import { SubmitButton } from "@/Components/PUMK/Components/Buttons/KalkulatorEkonomi/SubmitButton";
+import Axios from "axios";
+import { extractDateComponents } from "@/Utils/Date";
 
-interface FormState {
-    nama_file_assessment: string;
-    tanggal_assessment: string;
-    tahun_penyaluran: string;
-    nama_lembaga: string;
-    alamat_lembaga_penyalur: string;
-    sektor_bantuan: string;
-    jumlah_anggaran_pumk: string | number;
-    jumlah_mitra_binaan: string;
-    upload_file: File[] | null;
-    lembaga_penyaluran_details_id: string;
+interface FormKalkulator {
+    tanggal: string;
+    nama_lembaga: any[] | null; // Adjusted to allow null
+    kalkulator: any;
 }
 
 const Create = () => {
-    const [selectedNamaLembaga, setSelectedNamaLembaga] = useState([]);
+    const [selectedNamaLembaga, setSelectedNamaLembaga] = useState<any[]>([]);
     const [lembagaOptions, setLembagaOptions] = useState<any[]>([]);
     const [loadingNamaLembaga, setLoadingNamaLembaga] =
         useState<boolean>(false);
+    const [formState, setFormState] = useState<FormKalkulator>({
+        tanggal: "",
+        nama_lembaga: null,
+        kalkulator: {}, // Changed to an object instead of an array
+    });
 
-    const handleChange = (key: keyof FormState) => (value: any) => {
-        return;
+    const [errors, setErrors] = useState<{ [key: string]: string | null }>({
+        nama_lembaga: null,
+        tanggal: null,
+    });
+
+    const handleChange = useCallback(
+        (key: keyof FormKalkulator) => (value: any) => {
+            if (key === "tanggal") {
+                const selectedDate = extractDateComponents(value);
+                fetchLembagaOptions(selectedDate.year);
+                setFormState((prevState) => ({
+                    ...prevState,
+                    nama_lembaga: null,
+                    tanggal: value,
+                    kalkulator: {
+                        ...prevState.kalkulator,
+                        rasio: selectedDate.year,
+                    },
+                }));
+            } else if (key === "nama_lembaga" && value.length > 0) {
+                setSelectedNamaLembaga(value);
+                setFormState((prevState) => ({
+                    ...prevState,
+                    nama_lembaga: value,
+                }));
+                setErrors((prevState) => ({
+                    ...prevState,
+                    nama_lembaga: null,
+                }));
+            } else {
+                setFormState((prevState) => ({
+                    ...prevState,
+                    [key]: value,
+                }));
+            }
+        },
+        [],
+    );
+
+    const fetchLembagaOptions = async (tahun: string | number) => {
+        if (!tahun) return;
+
+        setLoadingNamaLembaga(true);
+        try {
+            const response = await Axios.get(
+                `${EndPointRoutePumk.KalkulatorLembagaPenyalur}?tahun=${tahun}`,
+            );
+            setLembagaOptions(response.data || []);
+            setSelectedNamaLembaga([]);
+        } catch (error) {
+            console.error("Error fetching lembaga options:", error);
+            setLembagaOptions([]);
+        } finally {
+            setLoadingNamaLembaga(false);
+        }
+    };
+
+    const setFieldError = (field: string, message: string) => {
+        setErrors((prevErrors) => ({
+            ...prevErrors,
+            [field]: message,
+        }));
     };
 
     return (
@@ -44,21 +109,73 @@ const Create = () => {
                                 multi={false}
                                 placeholder="Pilih nama lembaga penyalur"
                                 values={selectedNamaLembaga}
-                                onChange={(selected) =>
-                                    handleChange("nama_lembaga")(selected)
-                                }
+                                onChange={(selected) => {
+                                    handleChange("nama_lembaga")(selected);
+                                }}
                                 options={lembagaOptions}
                                 required={true}
                                 loading={loadingNamaLembaga}
                                 clearOnBlur={true}
                             />
+                            {errors.nama_lembaga && (
+                                <div
+                                    style={{
+                                        width: "100%",
+                                        color: "#dc3545",
+                                        marginTop: ".25rem",
+                                        fontSize: "80%",
+                                    }}
+                                >
+                                    "Nama Lembaga" is required.
+                                </div>
+                            )}
                         </div>
+                    </div>
+                    <div className="col-3">
+                        <InputForm
+                            name="tanggal"
+                            type="date"
+                            placeholder="Pilih tanggal"
+                            required
+                            label="Tanggal"
+                            onChange={handleChange("tanggal")}
+                            value={formState.tanggal}
+                            errorMessage={errors.tanggal}
+                        />
                     </div>
                 </div>
                 <div className="row">
                     <div className="col-12">
-                        <FormKalkulator />
+                        <FormKalkulator
+                            formState={formState}
+                            setFormState={setFormState}
+                        />
                     </div>
+                </div>
+                <div className="d-flex justify-content-end">
+                    <CancelButton />
+                    <DraftButton
+                        data={{
+                            form: formState,
+                            year: formState.kalkulator.rasio,
+                            status: "draft",
+                        }}
+                        url={EndPointRoutePumk.KalkulatorCreate}
+                        addClass="ml-2"
+                        setFieldError={setFieldError}
+                        requiredFields={["nama_lembaga", "tanggal"]}
+                    />
+                    <SubmitButton
+                        data={{
+                            form: formState,
+                            year: formState.kalkulator.rasio,
+                            status: "selesai",
+                        }}
+                        url={EndPointRoutePumk.KalkulatorCreate}
+                        addClass="ml-2"
+                        setFieldError={setFieldError}
+                        requiredFields={["nama_lembaga", "tanggal"]}
+                    />
                 </div>
             </CardForm>
         </MainPUMK>

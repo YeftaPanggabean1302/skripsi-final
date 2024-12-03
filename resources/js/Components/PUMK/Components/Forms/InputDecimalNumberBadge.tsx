@@ -52,7 +52,7 @@ const InputDecimalNumberBadge: React.FC<InputFormProperty> = ({
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const newValue = e.target.value;
 
-        // Remove formatting for validation and number conversion
+        // Allow input of thousands separators and decimal comma
         const unformattedValue = newValue.replace(/\./g, "").replace(/,/g, ".");
 
         // Validate for required fields
@@ -87,7 +87,7 @@ const InputDecimalNumberBadge: React.FC<InputFormProperty> = ({
             ) : (
                 ""
             )}
-            {badgePosition == "front" ? (
+            {badgePosition === "front" ? (
                 <div className="input-group-prepend">
                     <span className="input-group-text" id="basic-addon1">
                         {badge}
@@ -109,7 +109,7 @@ const InputDecimalNumberBadge: React.FC<InputFormProperty> = ({
                 name={name}
                 id={name} // Added for better accessibility
             />
-            {badgePosition == "back" ? (
+            {badgePosition === "back" ? (
                 <div className="input-group-prepend">
                     <span className="input-group-text" id="basic-addon1">
                         {badge}

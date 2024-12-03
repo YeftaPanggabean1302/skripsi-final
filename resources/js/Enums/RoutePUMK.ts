@@ -143,6 +143,7 @@ export const EndPointRoutePumk = {
     KalkulatorDelete: "/pumk/kalkulator/delete",
     KalkulatorDetail: "/pumk/kalkulator/detail",
     KalkulatorGetHistory: "/pumk/kalkulator/historylog",
+    KalkulatorLembagaPenyalur : "/pumk/kalkulator/lembaga-penyalur-list",
 
     MitraBinaanList: "/pumk/mitra-binaan/list",
     MitraBinaanCreate: "/pumk/mitra-binaan/create",
@@ -155,7 +156,7 @@ export const EndPointRoutePumk = {
     MitraBinaanDetail : "/pumk/mitra-binaan/detail",
     MitraBinaanListDetail : "/pumk/mitra-binaan/list-table",
     MitraBinaanListMitra : "/pumk/mitra-binaan/list-mitra",
-    
+
     KartuAngsuranList : "/pumk/kartu-angsuran/list",
     KartuAngsuranCreate : "/pumk/kartu-angsuran/create",
     KartuAngsuranGetAssessment : "/pumk/kartu-angsuran/getAssessment",
@@ -169,6 +170,5 @@ export const EndPointRoutePumk = {
     KartuAngsuranGetHistory : "/pumk/kartu-angsuran/historyLogs",
     DownloadKartuAngsuran : "/pumk/kartu-angsuran/download",
     UploadBuktiBayar : "/pumk/kartu-angsuran/upload-bayar",
-    
     SektorPenyalurList : "/pumk/sektor-penyalur/list",
 };

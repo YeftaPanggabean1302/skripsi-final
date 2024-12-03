@@ -152,7 +152,15 @@ Route::middleware(['auth'])->group(function () {
     Route::prefix("kalkulator")->group(function() {
         Route::get("/", [KalkulatorController::class, 'index'])->name("kalkulator.index");
         Route::get("/create", [KalkulatorController::class, 'create'])->name("kalkulator.create");
+        Route::get("/edit/{id}", [KalkulatorController::class, 'edit'])->name("kalkulator.edit");
+        Route::get("/detail/{id}", [KalkulatorController::class, 'detail'])->name("kalkulator.detail");
 
+        Route::get("/list", [KalkulatorController::class, 'list']);
+        Route::post("/create", [KalkulatorController::class, 'store']);
+        Route::post("/edit", [KalkulatorController::class, 'update']);
+        Route::get("/lembaga-penyalur-list", [KalkulatorController::class, 'lembaga_penyalur_list']);
+        Route::get("/historylog/{id}", [KalkulatorController::class, 'getHistoryLogs']);
+        Route::post("/delete/{id}", [KalkulatorController::class, 'delete']);
     });
 
     Route::prefix("mitra-binaan")->group(function () {
@@ -164,7 +172,7 @@ Route::middleware(['auth'])->group(function () {
         Route::get("/masterdata/detail/{id}", [MitraBinaanController::class, 'masterdata_detail'])->name("mitra-binaan.masterdata.detail");
         Route::get("/edit/{id}", [MitraBinaanController::class, 'edit'])->name("mitra-binaan.edit");
         Route::get("/list", [MitraBinaanController::class, 'list'])->name("mitra-binaan.list");
-        
+
         Route::get("/list-table/{id}", [MitraBinaanController::class, 'list_detail']);
         Route::get("/list-mitra/{id}", [MitraBinaanController::class, 'list_mitra']);
         Route::post("/create", [MitraBinaanController::class, 'store']);
@@ -174,7 +182,7 @@ Route::middleware(['auth'])->group(function () {
         Route::post("/unique", [MitraBinaanController::class, 'checkunique']);
         Route::get("/details-lembaga", [MitraBinaanController::class, 'getListDetails']);
     });
-    
+
     Route::prefix("kartu-angsuran")->group(function () {
 
         Route::get("/", [KartuAngsuranController::class, 'index'])->name("kartu-angsuran.index");
@@ -184,7 +192,7 @@ Route::middleware(['auth'])->group(function () {
         Route::get("/masterdata/detail/{id}", [KartuAngsuranController::class, 'masterdata_detail'])->name("kartu-angsuran.masterdata.detail");
         Route::get("/edit/{id}", [KartuAngsuranController::class, 'edit'])->name("kartu-angsuran.edit");
         Route::get("/list", [KartuAngsuranController::class, 'list'])->name("kartu-angsuran.list");
-        
+
         Route::get("/list-table/{id}", [KartuAngsuranController::class, 'list_detail']);
         Route::get("/list-mitra/{id}", [KartuAngsuranController::class, 'list_mitra']);
         Route::post("/create", [KartuAngsuranController::class, 'store']);
