@@ -51,14 +51,14 @@ const Table = ({ data = [], onDataChange }: TableProps) => {
         {
             id: 0,
             active: false,
-            angsuran_bulan_ke: "",
+            angsuran_ke: "",
             bulan: "",
             pokok:"",
             bunga: "",
-            angsuran: "",
-            porsi_bumn: "",
-            porsi_bav_pmvd: "",
-            nilai_pembayaran_ke_smi: "",
+            nilai_angsuran_per_bulan: "",
+            jasa_admin_porsi_BUMN: "",
+            jasa_admin_porsi_BAV_PMVD: "",
+            total_bayar_ke_SMI: "",
             sisa_pokok: "",
             jatuh_tempo: "",
         },
@@ -78,6 +78,7 @@ const Table = ({ data = [], onDataChange }: TableProps) => {
 
     //     loadProvinsi();
     // }, []);
+    console.log(data);
     useEffect(() => {
         const loadSektor = async () => {
             try {
@@ -137,14 +138,14 @@ const Table = ({ data = [], onDataChange }: TableProps) => {
             {
                 id: 0,
                 active: false,
-                angsuran_bulan_ke: "",
+                angsuran_ke: "",
                 bulan: "",
                 pokok:"",
-                angsuran: "",
+                nilai_angsuran_per_bulan: "",
                 bunga: "",
-                porsi_bumn: "",
-                porsi_bav_pmvd: "",
-                nilai_pembayaran_ke_smi: "",
+                jasa_admin_porsi_BUMN: "",
+                jasa_admin_porsi_BAV_PMVD: "",
+                total_bayar_ke_SMI: "",
                 sisa_pokok: "",
                 jatuh_tempo: "",
                 // provinsiPenyaluran: [],
@@ -171,14 +172,14 @@ const Table = ({ data = [], onDataChange }: TableProps) => {
         updatedRows[0] = {
             id: 0,
             active: false,
-            angsuran_bulan_ke: "",
+            angsuran_ke: "",
             bulan: "",
             pokok:"",
             bunga: "",
-            angsuran: "",
-            porsi_bumn: "",
-            porsi_bav_pmvd: "",
-            nilai_pembayaran_ke_smi: "",
+            nilai_angsuran_per_bulan: "",
+            jasa_admin_porsi_BUMN: "",
+            jasa_admin_porsi_BAV_PMVD: "",
+            total_bayar_ke_SMI: "",
             sisa_pokok: "",
             jatuh_tempo: "",
             // provinsiPenyaluran: [],
@@ -322,14 +323,14 @@ const Table = ({ data = [], onDataChange }: TableProps) => {
                                             <InputForm
                                                 type="text"
                                                 placeholder="Masukkan nama mitra binaan"
-                                                name="angsuran_bulan_ke"
+                                                name="angsuran_ke"
                                                 onChange={handleChange(
                                                     index,
-                                                    "angsuran_bulan_ke",
+                                                    "angsuran_ke",
                                                 )}
-                                                value={row.angsuran_bulan_ke}
+                                                value={row.angsuran_ke}
                                                 // required={true}
-                                                // errorMessage={errors.angsuran_bulan_ke}
+                                                // errorMessage={errors.angsuran_ke}
                                             />
                                         </td>
                                         <td>
@@ -378,24 +379,24 @@ const Table = ({ data = [], onDataChange }: TableProps) => {
                                             <InputForm
                                             type="text"
                                             placeholder="Masukkan Jenis"
-                                            name="angsuran"
+                                            name="nilai_angsuran_per_bulan"
                                             onChange={handleChange(
                                                 index,
-                                                "angsuran",
+                                                "nilai_angsuran_per_bulan",
                                             )}
-                                            value={row.angsuran}
+                                            value={row.nilai_angsuran_per_bulan}
                                             // required={true}
-                                            // errorMessage={errors.angsuran}
+                                            // errorMessage={errors.nilai_angsuran_per_bulan}
                                         />
                                         </td>
                                         <td>
 
                                         <InputDecimalNumber
-                                            name="porsi_bumn"
-                                            value={row.porsi_bumn}
+                                            name="jasa_admin_porsi_BUMN"
+                                            value={row.jasa_admin_porsi_BUMN}
                                             onChange={handleChange(
                                                 index,
-                                                "porsi_bumn",
+                                                "jasa_admin_porsi_BUMN",
                                             )}
                                             placeholder="Masukkan jumlah pembiayaan"
                                             required={true}
@@ -403,23 +404,23 @@ const Table = ({ data = [], onDataChange }: TableProps) => {
                                             {/* <InputForm
                                             type="text"
                                             placeholder="Masukkan Sektor Penyaluran"
-                                            name="porsi_bumn"
+                                            name="jasa_admin_porsi_BUMN"
                                             onChange={handleChange(
                                                 index,
-                                                "porsi_bumn",
+                                                "jasa_admin_porsi_BUMN",
                                             )}
-                                            value={row.porsi_bumn}
+                                            value={row.jasa_admin_porsi_BUMN}
                                             // required={true}
-                                            // errorMessage={errors.porsi_bumn}
+                                            // errorMessage={errors.jasa_admin_porsi_BUMN}
                                         /> */}
                                         </td>
                                         <td>
                                             <InputDecimalNumber
-                                                name="porsi_bav_pmvd"
-                                                value={row.porsi_bav_pmvd}
+                                                name="jasa_admin_porsi_BAV_PMVD"
+                                                value={row.jasa_admin_porsi_BAV_PMVD}
                                                 onChange={handleChange(
                                                     index,
-                                                    "porsi_bav_pmvd",
+                                                    "jasa_admin_porsi_BAV_PMVD",
                                                 )}
                                                 placeholder="Masukkan jumlah pembiayaan"
                                                 required={true}
@@ -427,11 +428,11 @@ const Table = ({ data = [], onDataChange }: TableProps) => {
                                         </td>
                                         <td>
                                             <InputDecimalNumber
-                                                name="nilai_pembayaran_ke_smi"
-                                                value={row.nilai_pembayaran_ke_smi}
+                                                name="total_bayar_ke_SMI"
+                                                value={row.total_bayar_ke_SMI}
                                                 onChange={handleChange(
                                                     index,
-                                                    "nilai_pembayaran_ke_smi",
+                                                    "total_bayar_ke_SMI",
                                                 )}
                                                 placeholder="Masukkan jumlah pembiayaan"
                                                 required={true}

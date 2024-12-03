@@ -21,7 +21,7 @@ const Index = () => {
                 // linkDetail={`${RoutePUMK.DetailMitraBinaanMasterData}`}
                 columns={formattedColumns}
                 apiEndpoint={`${EndPointRoutePumk.MitraBinaanList}`}
-                showYearFilter={false}
+                showYearFilter={true}
                 toCurrencyColumn={["jumlah_penyaluran_pumk"]}
             />
         </MainPUMK>

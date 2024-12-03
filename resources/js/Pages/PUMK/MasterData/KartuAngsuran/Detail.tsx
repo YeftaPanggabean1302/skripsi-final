@@ -183,6 +183,7 @@ const Detail = ({ details }: DetailProps) => {
                             <div className="tab-content p-1" id="myTabContent">
                                 <div className="tab-pane fade active show" id="home" role="tabpanel" aria-labelledby="home-tab">
                                     <Table
+                                        id={`${details.id_kartu_angsuran}`}
                                         linkAdd={``}
                                         linkDetail={``}
                                         columns={TableColumnDetailAngsuran}
