@@ -13,6 +13,7 @@ use App\Http\Controllers\PUMK\LembagaPenyalur\IndexController as LembagaPenyalur
 use App\Http\Controllers\PUMK\Kalkulator\IndexController as KalkulatorController;
 use App\Http\Controllers\PUMK\MasterData\MitraBinaan\IndexController as MitraBinaanController;
 use App\Http\Controllers\PUMK\AuditTrail\IndexController as AuditTrailController;
+use App\Http\Controllers\PUMK\ExcelController\IndexController as ExcelController;
 use App\Http\Controllers\PUMK\MasterData\SektorPenyalur\IndexController as SektorPenyalurController;
 use App\Http\Controllers\PUMK\SektorPenyalur\IndexController as SektorPenyaluranController;
 use App\Http\Controllers\PUMK\MasterData\KartuAngsuran\IndexController as KartuAngsuranController;
@@ -222,6 +223,14 @@ Route::middleware(['auth'])->group(function () {
 
         Route::get("/", [SektorPenyaluranController::class, 'index'])->name("sektor-penyaluran.index");
         // Route::get("/list", [SektoRPenyalurController::class, 'list'])->name("sektor-penyalur.list");
+
+    });
+
+    Route::prefix("excel")->group(function () {
+
+        Route::get("/", [ExcelController::class, 'index'])->name("excel.index");
+        Route::get('export', [ExcelController::class, 'export'])->name('excel.export');
+        Route::post('import', [ExcelController::class, 'import'])->name('excel.import');
 
     });
 

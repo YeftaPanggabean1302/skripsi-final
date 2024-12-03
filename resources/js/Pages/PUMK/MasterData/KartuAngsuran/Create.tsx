@@ -28,6 +28,7 @@ interface FormState {
     periode_pembayaran: string;
     grace_periode: string;
     jumlah_anggaran_pumk: string;
+    total_bayar_ke_SMI: string;
 }
 
 const Create = () => {
@@ -40,6 +41,7 @@ const Create = () => {
         periode_pembayaran: "",
         grace_periode: "",
         jumlah_anggaran_pumk: "",
+        total_bayar_ke_SMI: "",
     });
     const [tableDetail, settableDetail] = useState([]);
     const [tableDetailJadwal, settableDetailJadwal] = useState([]);
@@ -321,6 +323,18 @@ const Create = () => {
                             required={true}
                             value={formState.grace_periode}
                             errorMessage={errors.grace_periode}
+                        />
+                    </div>
+                    <div className="col-6">
+                    <InputForm
+                            type="text"
+                            label="NPWP"
+                            placeholder="Nilai Pembayran ke SMI"
+                            name="total_bayar_ke_SMI"
+                            onChange={handleChange("total_bayar_ke_SMI")}
+                            value={formState.total_bayar_ke_SMI}
+                            errorMessage={errors.total_bayar_ke_SMI}
+                            required
                         />
                     </div>
                 </div>

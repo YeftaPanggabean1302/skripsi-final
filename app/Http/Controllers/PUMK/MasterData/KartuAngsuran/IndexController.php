@@ -13,6 +13,7 @@ use App\Domain\PUMK\MasterData\Models\HistoryLogModels;
 use App\Domain\PUMK\MasterData\Models\KartuAngsuran;
 use App\Domain\PUMK\MasterData\Models\KartuAngsuranDetail;
 use App\Domain\PUMK\MasterData\Models\KartuAngsuranJadwal;
+use App\Domain\PUMK\MasterData\Models\MitraBinaanModels;
 use App\Http\Controllers\Controller;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -422,46 +423,98 @@ class IndexController extends Controller
     public function edit($id)
     {
         // get Details data
-        $parentsData = LembagaPenyalurModels::where('id', $id)->first();
+        $parentsData = KartuAngsuran::where('id_kartu_angsuran', $id)->first();
         $tables = [];
 
-        if (empty($parentsData)) return redirect()->route("pumk.lembaga-penyalur.index");
+        if (empty($parentsData)) return redirect()->route("pumk.kartu-angsuran.index");
 
         // Serialize tables details
-        $detailObject  = $parentsData->lembaga_penyaluran_details;
+        // $detailObject  = $parentsData->lembaga_penyaluran_details;
+        
 
-        foreach ($detailObject as $keyDetails => $valueDetails) :
+         // Get kartu_angsuran_details_pumk data
+        $details = DB::table('kartu_angsuran_details_pumk')
+        ->where('id_kartu_angsuran', $id)
+        ->get();
 
-            $tables[$keyDetails]["id"]                  = $valueDetails->id;
-            $tables[$keyDetails]["active"]              = (empty($valueDetails->assessment_pumk->id)) ? false : true;
-            $tables[$keyDetails]["tahunPenyaluran"]     = $valueDetails->tahun_penyaluran;
-            $tables[$keyDetails]["jumlahAnggaran"]      =  $this->formatThousand($valueDetails->jumlah_anggaran_pumk);
-            $tables[$keyDetails]["wilayahPenyaluran"]   = [];
-            $tables[$keyDetails]["provinsiPenyaluran"]  = [];
+        // Get jadwal_angsuran_pumk data
+        $jadwal = DB::table('jadwal_angsuran_pumk')
+        ->where('id_kartu_angsuran', $id)
+        ->get();
 
-            foreach ($valueDetails->lembaga_penyaluran_details_location as $keyLoc => $valueLoc) :
+        $firstDetail = $parentsData->first();
+        if ($firstDetail) {
+            $tahunPenyaluran = DB::table('lembaga_penyaluran_details_pumk')
+                ->select('tahun_penyaluran')
+                ->where('id', $firstDetail->id_lembaga_penyalur_details)
+                ->value('tahun_penyaluran');
+            $idPenyaluran = DB::table('lembaga_penyaluran_details_pumk')
+                ->select('lembaga_penyaluran_pumk_id')
+                ->where('id', $firstDetail->id_lembaga_penyalur_details)
+                ->value('lembaga_penyaluran_pumk_id');
+            $jumlahAnggaran = DB::table('lembaga_penyaluran_details_pumk')
+                ->select('jumlah_anggaran_pumk')
+                ->where('id', $firstDetail->id_lembaga_penyalur_details)
+                ->value('jumlah_anggaran_pumk');
+            
+            $namaLembagaPenyalur = DB::table('lembaga_penyaluran_pumk')
+            ->select('nama_lembaga_penyalur')
+            ->where('id', $idPenyaluran)
+            ->value('nama_lembaga_penyalur');
+            // Insert tahun_penyaluran into parent data
+            $parentsData->tahun_penyaluran = $tahunPenyaluran ?? null;
+            $parentsData->lembaga_penyaluran_pumk_id = $idPenyaluran ?? null;
+            $parentsData->nama_lembaga = $namaLembagaPenyalur ?? null;
+            $parentsData->jumlah_anggaran_pumk = $jumlahAnggaran ?? null;
+        }
 
-                // Get locations details
-                $locationDetails = $valueLoc->locations;
+        // foreach ($detailObject as $keyDetails => $valueDetails) :
 
-                // Ensure the province is not added more than once for the same keyDetails
-                if (!in_array($locationDetails->province, array_column($tables[$keyDetails]["provinsiPenyaluran"], 'province'))) {
-                    // Add the province if not already present
-                    $tables[$keyDetails]["provinsiPenyaluran"][] = ['province' => $locationDetails->province];
-                }
+        //     $tables[$keyDetails]["id"]                  = $valueDetails->id;
+        //     $tables[$keyDetails]["active"]              = (empty($valueDetails->assessment_pumk->id)) ? false : true;
+        //     $tables[$keyDetails]["tahunPenyaluran"]     = $valueDetails->tahun_penyaluran;
+        //     $tables[$keyDetails]["jumlahAnggaran"]      =  $this->formatThousand($valueDetails->jumlah_anggaran_pumk);
+        //     $tables[$keyDetails]["wilayahPenyaluran"]   = [];
+        //     $tables[$keyDetails]["provinsiPenyaluran"]  = [];
 
-                // Ensure the city is not added more than once for the same keyDetails
-                if (!in_array($locationDetails->city, array_column($tables[$keyDetails]["wilayahPenyaluran"], 'city'))) {
-                    // Add the city if not already present
-                    $tables[$keyDetails]["wilayahPenyaluran"][] = ['city' => $locationDetails->city];
-                }
-            endforeach;
+        //     foreach ($valueDetails->lembaga_penyaluran_details_location as $keyLoc => $valueLoc) :
 
-        endforeach;
+        //         // Get locations details
+        //         $locationDetails = $valueLoc->locations;
 
-        return Inertia::render('PUMK/MasterData/LembagaPenyalur/Edit', [
-            "forms" => $parentsData,
-            "table" => $tables
+        //         // Ensure the province is not added more than once for the same keyDetails
+        //         if (!in_array($locationDetails->province, array_column($tables[$keyDetails]["provinsiPenyaluran"], 'province'))) {
+        //             // Add the province if not already present
+        //             $tables[$keyDetails]["provinsiPenyaluran"][] = ['province' => $locationDetails->province];
+        //         }
+
+        //         // Ensure the city is not added more than once for the same keyDetails
+        //         if (!in_array($locationDetails->city, array_column($tables[$keyDetails]["wilayahPenyaluran"], 'city'))) {
+        //             // Add the city if not already present
+        //             $tables[$keyDetails]["wilayahPenyaluran"][] = ['city' => $locationDetails->city];
+        //         }
+        //     endforeach;
+
+        // endforeach;
+        // dd($parentsData);
+        // $processedData = $this->processParentData($parentsData);
+
+        return Inertia::render('PUMK/MasterData/KartuAngsuran/Edit', [
+            "data" => $parentsData,
+            // "table" => $tables
+            'details' => $details,
+            'jadwal' => $jadwal,
         ]);
     }
+
+    private function processParentData($parentsData)
+{
+    // Example of processing or modifying parent data
+
+    // $parentsData->totalDetails = count($details); // Add a field for the total number of details
+    // $parentsData->totalJadwal = count($jadwal);   // Add a field for the total number of jadwal
+
+    // Further processing can be done here...
+    dd($parentsData); // Return the modified parent data
+}
 }
