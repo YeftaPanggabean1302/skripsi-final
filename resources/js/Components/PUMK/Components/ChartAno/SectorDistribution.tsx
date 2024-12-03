@@ -1,39 +1,51 @@
 import React, { useState, useEffect } from 'react';
 import { Chart as ChartJS, ArcElement, Tooltip, Legend, Title, PieController } from 'chart.js';
+import axios from 'axios';
+import { EndPointRoutePumk, RoutePUMK } from '@/Enums/RoutePUMK';
 
-interface ChartData {
-  labels: string[];
-  datasets: {
-    data: number[];
-    backgroundColor: string[];
-  }[];
+interface DataItem {
+  label: string;
+  value: number;
+  color: string;
 }
 
 const SectorDistribution: React.FC = () => {
   const [selectedYear, setSelectedYear] = useState('');
   const [selectedInstitution, setSelectedInstitution] = useState('');
+  const [mitraData, setMitraData] = useState<DataItem[]>([]);
+  const [pembiayaanData, setPembiayaanData] = useState<DataItem[]>([]);
   const mitraChartRef = React.useRef<HTMLCanvasElement | null>(null);
   const pembiayaanChartRef = React.useRef<HTMLCanvasElement | null>(null);
 
-  const mitraData = [
-    { label: 'Perdagangan', value: 105, color: '#4caf50' },
-    { label: 'Jasa', value: 65, color: '#2196f3' },
-    { label: 'Pertanian', value: 45, color: '#ffeb3b' },
-    { label: 'Kerajinan/Kriya', value: 45, color: '#ff5722' },
-    { label: 'Perkebunan', value: 85, color: '#9c27b0' },
-    { label: 'Peternakan', value: 35, color: '#00bcd4' },
-  ];
-
-  const pembiayaanData = [
-    { label: 'Perdagangan', value: 3000, color: '#4caf50' }, // 3 T
-    { label: 'Jasa', value: 800, color: '#2196f3' }, // 800 JT
-    { label: 'Pertanian', value: 2000, color: '#ffeb3b' }, // 2 T
-    { label: 'Kerajinan/Kriya', value: 600, color: '#ff5722' }, // 600 JT
-    { label: 'Perkebunan', value: 1000, color: '#9c27b0' }, // 1 T
-    { label: 'Peternakan', value: 300, color: '#00bcd4' }, // 300 JT
-  ];
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const mitraResponse = await axios.get(`${EndPointRoutePumk.SektorPenyalurMitra}`);
+        const pembiayaanResponse = await axios.get(`${EndPointRoutePumk.SektorPenyalurPembiayan}`);
+        
+        // Convert 'value' field to a number
+        const mitraDataWithNumbers = mitraResponse.data.map((item) => ({
+          ...item,
+          value: Number(item.value), // Convert value to a number
+        }));
+        
+        const pembiayaanDataWithNumbers = pembiayaanResponse.data.map((item) => ({
+          ...item,
+          value: Number(item.value), // Convert value to a number
+        }));
+  
+        setMitraData(mitraDataWithNumbers);
+        setPembiayaanData(pembiayaanDataWithNumbers);
+      } catch (error) {
+        console.error('Error fetching data:', error);
+      }
+    };
+    fetchData();
+  }, []);
 
   useEffect(() => {
+
+    if (!mitraData.length || !pembiayaanData.length) return;
     // Register Chart.js components
     ChartJS.register(ArcElement, Tooltip, Legend, Title, PieController);
 
@@ -122,7 +134,7 @@ const SectorDistribution: React.FC = () => {
         });
       }
     }
-  }, []);
+  }, [mitraData, pembiayaanData]);
 
   const handleYearChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     setSelectedYear(e.target.value);
@@ -131,8 +143,9 @@ const SectorDistribution: React.FC = () => {
   const handleInstitutionChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     setSelectedInstitution(e.target.value);
   };
-
+ 
   return (
+    // <></>
     <div className="container bg-white rounded shadow p-4">
       <h2 className="text-center mb-4">Data Sektor Penyaluran</h2>
 
@@ -172,63 +185,91 @@ const SectorDistribution: React.FC = () => {
 
       <div className="row">
         <div className="col-md-6 text-center">
-          <h5>Persentase Mitra Binaan Per Sektor</h5>
-          <canvas ref={mitraChartRef}></canvas>
-          <ul className="list-group mt-3">
-            {mitraData.map((item, index) => (
-              <li
-                key={index}
-                className="list-group-item d-flex justify-content-between align-items-center"
-              >
-                <div style={{ display: 'flex', alignItems: 'center' }}>
-                  <span
-                    style={{
-                      width: '15px',
-                      height: '15px',
-                      backgroundColor: item.color,
-                      display: 'inline-block',
-                      marginRight: '10px',
-                      borderRadius: '50%',
-                    }}
-                  ></span>
-                  {item.label}
+          <div className="card">
+            <div className="card-body">
+            <h5>Total Mitra Binaan: {mitraData.reduce((acc, item) => acc + item.value, 0)} Mitra</h5>
+            </div>
+          </div>
+          <div className="card">
+            <div className="card-body">
+              <h5>Persentase Mitra Binaan Per Sektor</h5>
+              <canvas ref={mitraChartRef} width="300" height="300"></canvas>
+              <h5 className="my-3">Rincian Jumlah Mitra Binaan Per Sektor</h5>
+              <div className="container">
+                <div className="row">
+                  {mitraData.map((item, index) => (
+                    <div key={index} className="col-md-6 mb-3">
+                      <div className="d-flex justify-content-between align-items-center m2-3">
+                        <div style={{ display: 'flex', alignItems: 'center' }}>
+                          <span
+                            style={{
+                              width: '15px',
+                              height: '15px',
+                              backgroundColor: item.color,
+                              display: 'inline-block',
+                              marginRight: '10px',
+                              borderRadius: '50%',
+                            }}
+                          ></span>
+                          {item.label}
+                        </div>
+                        <span>{item.value} Mitra</span>
+                      </div>
+                    </div>
+                  ))}
                 </div>
-                <span>{item.value} Mitra</span>
-              </li>
-            ))}
-          </ul>
+              </div>
+            </div>
+          </div>          
         </div>
 
         <div className="col-md-6 text-center">
-          <h5>Persentase Pembiayaan Per Sektor</h5>
-          <canvas ref={pembiayaanChartRef}></canvas>
-          <ul className="list-group mt-3">
-            {pembiayaanData.map((item, index) => (
-              <li
-                key={index}
-                className="list-group-item d-flex justify-content-between align-items-center"
-              >
-                <div style={{ display: 'flex', alignItems: 'center' }}>
-                  <span
-                    style={{
-                      width: '15px',
-                      height: '15px',
-                      backgroundColor: item.color,
-                      display: 'inline-block',
-                      marginRight: '10px',
-                      borderRadius: '50%',
-                    }}
-                  ></span>
-                  {item.label}
+          <div className="card">
+            <div className="card-body"> 
+              <h5>
+                Total Pembiayaan :  
+                {new Intl.NumberFormat('id-ID', {
+                  style: 'currency',
+                  currency: 'IDR',
+                }).format(pembiayaanData.reduce((acc, item) => acc + item.value, 0))}
+              </h5>
+            </div>
+          </div>
+          <div className="card">
+            <div className="card-body">
+              <h5>Persentase Pembiayaan Per Sektor</h5>
+              <canvas ref={pembiayaanChartRef} width="300" height="300"></canvas>
+              <h5 className="my-3">Rincian Jumlah Pembiayaan Per Sektor</h5>
+              <div className="container">
+                <div className="row">
+                  {pembiayaanData.map((item, index) => (
+                    <div key={index} className="col-md-6 mb-3">
+                      <div className="d-flex justify-content-between align-items-center m2-3">
+                        <div style={{ display: 'flex', alignItems: 'center' }}>
+                          <span
+                            style={{
+                              width: '15px',
+                              height: '15px',
+                              backgroundColor: item.color,
+                              display: 'inline-block',
+                              marginRight: '10px',
+                              borderRadius: '50%',
+                            }}
+                          ></span>
+                          {item.label}
+                        </div>
+                        <span>
+                          {item.value >= 1000
+                            ? `${item.value / 1000} T`
+                            : `${item.value} JT`}
+                        </span>
+                      </div>
+                      </div>
+                  ))}
                 </div>
-                <span>
-                  {item.value >= 1000
-                    ? `${item.value / 1000} T`
-                    : `${item.value} JT`}
-                </span>
-              </li>
-            ))}
-          </ul>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </div>
