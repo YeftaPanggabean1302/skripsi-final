@@ -72,7 +72,7 @@ export const TableColumnDetailAngsuran = [
 ];
 export const TableColumnJadwalAngsuran = [
     { header: "Angsuran Bulan ke-", accessorKey: "angsuran_ke" },
-    { header: "Buindelan", accessorKey: "bulan" },
+    { header: "Bulan", accessorKey: "bulan" },
     { header: "Pokok (Rp)", accessorKey: "pokok" },
     { header: "Bunga x% (Rp) ", accessorKey: "bunga" },
     { header: "Angsuran (Bulan) ", accessorKey: "nilai_angsuran_per_bulan" },

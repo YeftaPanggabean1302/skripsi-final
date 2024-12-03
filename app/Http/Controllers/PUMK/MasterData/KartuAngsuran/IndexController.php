@@ -27,35 +27,36 @@ class IndexController extends Controller
 {
     use LogHistoryTraits;
     use NumbersFormat;
-    public function index() {
-        
-        return Inertia::render('PUMK/MasterData/KartuAngsuran/Index');        
+    public function index()
+    {
+
+        return Inertia::render('PUMK/MasterData/KartuAngsuran/Index');
     }
     public function list(Request $request)
     {
         $query = KartuAngsuran::query()
-        ->select(
-            'kartu_angsuran_pumk.*', 
-            'details.tahun_penyaluran', 
-            'details.jumlah_anggaran_pumk', 
-            'lembaga.nama_lembaga_penyalur'
-        )
-        ->leftJoin('lembaga_penyaluran_details_pumk as details', 'kartu_angsuran_pumk.id_lembaga_penyalur_details', '=', 'details.id')
-        ->leftJoin('lembaga_penyaluran_pumk as lembaga', 'details.lembaga_penyaluran_pumk_id', '=', 'lembaga.id');
+            ->select(
+                'kartu_angsuran_pumk.*',
+                'details.tahun_penyaluran',
+                'details.jumlah_anggaran_pumk',
+                'lembaga.nama_lembaga_penyalur'
+            )
+            ->leftJoin('lembaga_penyaluran_details_pumk as details', 'kartu_angsuran_pumk.id_lembaga_penyalur_details', '=', 'details.id')
+            ->leftJoin('lembaga_penyaluran_pumk as lembaga', 'details.lembaga_penyaluran_pumk_id', '=', 'lembaga.id');
 
         // Filter by search term if provided
         if ($request->has('search')) {
             $search = $request->input('search');
             $query->where(function ($q) use ($search) {
                 $q->where('kartu_angsuran_pumk.suku_bunga', 'like', '%' . $search . '%')
-                ->orWhere('kartu_angsuran_pumk.jangka_waktu_pembayaran', 'like', '%' . $search . '%')
-                ->orWhere('kartu_angsuran_pumk.angsuran', 'like', '%' . $search . '%')
-                ->orWhere('kartu_angsuran_pumk.status', 'like', '%' . $search . '%')
-                ->orWhere('details.tahun_penyaluran', 'like', '%' . $search . '%')
-                ->orWhere('details.jumlah_anggaran_pumk', 'like', '%' . $search . '%')
-                ->orWhere('lembaga.nama_lembaga_penyalur', 'like', '%' . $search . '%')
-                ->orWhere('kartu_angsuran_pumk.created_at', 'like', '%' . $search . '%')
-                ->orWhere('kartu_angsuran_pumk.updated_at', 'like', '%' . $search . '%');
+                    ->orWhere('kartu_angsuran_pumk.jangka_waktu_pembayaran', 'like', '%' . $search . '%')
+                    ->orWhere('kartu_angsuran_pumk.angsuran', 'like', '%' . $search . '%')
+                    ->orWhere('kartu_angsuran_pumk.status', 'like', '%' . $search . '%')
+                    ->orWhere('details.tahun_penyaluran', 'like', '%' . $search . '%')
+                    ->orWhere('details.jumlah_anggaran_pumk', 'like', '%' . $search . '%')
+                    ->orWhere('lembaga.nama_lembaga_penyalur', 'like', '%' . $search . '%')
+                    ->orWhere('kartu_angsuran_pumk.created_at', 'like', '%' . $search . '%')
+                    ->orWhere('kartu_angsuran_pumk.updated_at', 'like', '%' . $search . '%');
             });
         }
 
@@ -64,8 +65,8 @@ class IndexController extends Controller
             $year = $request->input('year');
             $query->where(function ($q) use ($year) {
                 $q->where('details.tahun_penyaluran', $year)
-                ->orWhereYear('kartu_angsuran_pumk.created_at', $year)
-                ->orWhereYear('kartu_angsuran_pumk.updated_at', $year);
+                    ->orWhereYear('kartu_angsuran_pumk.created_at', $year)
+                    ->orWhereYear('kartu_angsuran_pumk.updated_at', $year);
             });
         }
 
@@ -80,14 +81,15 @@ class IndexController extends Controller
 
         // Replace the collection in the paginator with the modified collection
         $data->setCollection($modifiedData);
-        
+
         return response()->json([
             'data' => $data
         ]);
     }
 
-    public function create() {
-        return Inertia::render('PUMK/MasterData/KartuAngsuran/Create');        
+    public function create()
+    {
+        return Inertia::render('PUMK/MasterData/KartuAngsuran/Create');
     }
 
     public function store(Request $request)
@@ -99,7 +101,7 @@ class IndexController extends Controller
         $curUser            = Auth::user();
         $saveData           = [];
         $saveDetails        = [];
-        
+
         // dd($formsData);
         // Save data forms
         $saveData = [
@@ -113,11 +115,11 @@ class IndexController extends Controller
             "created_at"                    => now(),
             // "updated_at"                    => now(),
         ];
-    
+
         // Save rows for kartu_angsuran_pumk and kartu_angsuran_details_pumk
         $saveAngsuran = [];
         $saveAngsuranDetails = [];
-    
+
         foreach ($tableDetail as $keyDetail => $detail) {
             // Save the main kartu_angsuran_pumk
             $saveAngsuran[] = [
@@ -135,7 +137,7 @@ class IndexController extends Controller
                 // "updated_at"                    => now(),
             ];
         }
-    
+
         foreach ($tableDetailsJadwal as $keyJadwal => $jadwal) {
             // Save kartu_angsuran_details_pumk
             $saveAngsuranDetails[] = [
@@ -155,42 +157,42 @@ class IndexController extends Controller
                 "updated_at"                    => now(),
             ];
         }
-    
+
         DB::beginTransaction();
-    
+
         try {
             // Save the main data
-            $saveLembaga = 
-            KartuAngsuran::create($saveData);
+            $saveLembaga =
+                KartuAngsuran::create($saveData);
             // dd( $saveLembaga);
-            
+
             // Add the id_angsuran to each item in saveAngsuran
             $idAngsuran = $saveLembaga->id; // Get the ID of the created record
             foreach ($saveAngsuran as &$angsuran) {
                 $angsuran['id_kartu_angsuran'] = $idAngsuran;
             }
-            
+
             foreach ($saveAngsuranDetails as &$angsuran) {
                 $angsuran['id_kartu_angsuran'] = $idAngsuran;
             }
-            
+
             // Insert into kartu_angsuran_pumk
             // dd($saveAngsuran);
             KartuAngsuranDetail::insert($saveAngsuran);
 
             // // Insert into kartu_angsuran_details_pumk
             KartuAngsuranJadwal::insert($saveAngsuranDetails);
-    
+
             // // Log the action
             $saveLog = $this->saveLog('kartu_angusran_pumk', $saveLembaga->id, "create new record", $curUser->id);
-    
+
             // // Commit the transaction
             DB::commit();
             // dd("tes");
             return redirect()->route("pumk.kartu-angsuran.index")->with('success', 'Data saved successfully!');
         } catch (\Throwable $th) {
             DB::rollback();
-            dd('sini '.$th->getMessage() );
+            dd('sini ' . $th->getMessage());
             Log::error('Error updating Lembaga Penyalur: ' . $th->getMessage());
             return redirect()->route('pumk.kartu-angsuran.index')->with('error', 'Something went wrong!');
         }
@@ -211,21 +213,21 @@ class IndexController extends Controller
         // ->where('kartu_angsuran_pumk.id_kartu_angsuran', $id)
         // ->first();
         $details = KartuAngsuran::query()
-        ->select(
-            'kartu_angsuran_pumk.*',
-            'details.tahun_penyaluran',
-            'details.jumlah_anggaran_pumk',
-            'lembaga.nama_lembaga_penyalur',
-            'lembaga.alamat_lembaga_penyalur',
-            // 'lembaga.nama_pic',
-            // 'lembaga.nomor_telepone',
-            // 'lembaga.npwp',
-            // 'lembaga.nib'
-        )
-        ->leftJoin('lembaga_penyaluran_details_pumk as details', 'kartu_angsuran_pumk.id_lembaga_penyalur_details', '=', 'details.id')
-        ->leftJoin('lembaga_penyaluran_pumk as lembaga', 'details.lembaga_penyaluran_pumk_id', '=', 'lembaga.id')
-        ->where('kartu_angsuran_pumk.id_kartu_angsuran', $id)
-        ->first();
+            ->select(
+                'kartu_angsuran_pumk.*',
+                'details.tahun_penyaluran',
+                'details.jumlah_anggaran_pumk',
+                'lembaga.nama_lembaga_penyalur',
+                'lembaga.alamat_lembaga_penyalur',
+                // 'lembaga.nama_pic',
+                // 'lembaga.nomor_telepone',
+                // 'lembaga.npwp',
+                // 'lembaga.nib'
+            )
+            ->leftJoin('lembaga_penyaluran_details_pumk as details', 'kartu_angsuran_pumk.id_lembaga_penyalur_details', '=', 'details.id')
+            ->leftJoin('lembaga_penyaluran_pumk as lembaga', 'details.lembaga_penyaluran_pumk_id', '=', 'lembaga.id')
+            ->where('kartu_angsuran_pumk.id_kartu_angsuran', $id)
+            ->first();
 
         if (empty($details)) :
             return redirect()->route("pumk.kartu-angsuran.index");
@@ -237,21 +239,21 @@ class IndexController extends Controller
         ]);
     }
     public function detailAngsuran($id)
-    {        
+    {
         if (empty($id)) :
             return redirect()->route("pumk.kartu-angsuran.index");
         endif;
 
         $angsuranDetails = DB::table('kartu_angsuran_details_pumk')
-        ->where('id_kartu_angsuran', $id)
-        ->get();
+            ->where('id_kartu_angsuran', $id)
+            ->get();
         // dd($angsuranDetails);
 
         if (empty($angsuranDetails)) :
             return redirect()->route("pumk.kartu-angsuran.index");
         endif;
 
-        return[
+        return [
             "data" => [
                 "data" => $angsuranDetails
             ]
@@ -265,22 +267,23 @@ class IndexController extends Controller
         endif;
 
         $angsuranDetails = DB::table('jadwal_angsuran_pumk')
-        ->where('id_kartu_angsuran', $id)
-        ->get();
+            ->where('id_kartu_angsuran', $id)
+            ->get();
 
         if (empty($angsuranDetails)) :
             return redirect()->route("pumk.kartu-angsuran.index");
         endif;
 
         // dd($details);
-        return[
+        return [
             "data" => [
                 "data" => $angsuranDetails
             ]
         ];
     }
 
-    public function uploadPayment(Request $request) {
+    public function uploadPayment(Request $request)
+    {
 
         // dd($request->input('form'), $request->file('form'));
         $formData   = $request->input('form');
@@ -288,43 +291,68 @@ class IndexController extends Controller
         // $status     = $request->input("status");
         $fileNames = [];
 
-        if (empty($formData) && empty($fileData)) return;
+        // if (empty($formData) && empty($fileData)) return;
 
-        $save_data = [
-            'tanggal_bayar'        => $formData['tanggal_bayar'],
-            // 'nama_file_bast'            => $formData['nama_file'],
-            // 'pihak_pertama'             => $formData['pihak_pertama'],
-            // 'pihak_kedua'               => $formData['pihak_kedua'],
-            // "jumlah_anggaran_pumk"      => (int)$formData["jumlah_anggaran_pumk"],
-            // "upload_file"               => json_encode($fileNames),
-            // "status"                    => $status,
-            "created_by"                => 1,
-            "updated_by"                => 1,
-            "created_at"                => date("Y-m-d H:i:s"),
-            // "updated_at"                => date("Y-m-d H:i:s")
-        ];
+        dd($formData);
+        // $save_data = [
+        //     'tanggal_bayar'        => $formData['tanggal_bayar'],
+        //     // 'nama_file_bast'            => $formData['nama_file'],
+        //     // 'pihak_pertama'             => $formData['pihak_pertama'],
+        //     // 'pihak_kedua'               => $formData['pihak_kedua'],
+        //     // "jumlah_anggaran_pumk"      => (int)$formData["jumlah_anggaran_pumk"],
+        //     // "upload_file"               => json_encode($fileNames),
+        //     // "status"                    => $status,
+        //     // "created_by"                => 1,
+        //     // "updated_by"                => 1,
+        //     "created_at"                => date("Y-m-d H:i:s"),
+        //     // "updated_at"                => date("Y-m-d H:i:s")
+        // ];
 
-        
-        if (!empty($fileData)):
+        // if (!empty($fileData)):
 
+        //     foreach ($fileData["upload_bukti_bayar"] as $key => $value) :
+        //         $fileNames[] = $value->getClientOriginalName();
+        //         $path = $value->storeAs('uploads', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
+        //     // dd( $path);
+        //     endforeach;
+
+        //     $save_data["upload_bukti_bayar"] = json_encode($fileNames);
+        // endif;
+
+        // DB::beginTransaction();
+
+        try {
+            // dd($formData['tanggal_bayar']." ".$save_data['upload_bukti_bayar']);
+            // Save data
             foreach ($fileData["upload_bukti_bayar"] as $key => $value) :
                 $fileNames[] = $value->getClientOriginalName();
                 $path = $value->storeAs('uploads', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
-                // dd( $path);
+            // dd( $path);
             endforeach;
 
-            $save_data["upload_bukti_bayar"] = json_encode($fileNames);
-        endif;
+            //             $datasu = KartuAngsuranJadwal::where('id_jadwal_angsuran', $formData["id_jadwal_angsuran"])->first();
+            // // dd($datasu);
+            //             $datasu->update(['bulan' => 1]);
 
-        DB::beginTransaction();
+            DB::table('jadwal_angsuran_pumk')
+                ->where('id_jadwal_angsuran', $formData["id_jadwal_angsuran"])
+                ->update([
+                    'tanggal_bayar' => $formData['tanggal_bayar'],
+                    'upload_bukti_bayar' => json_encode((array) $fileNames, JSON_UNESCAPED_UNICODE)
+                ]);
 
-        try {
-            // Save data
-            $update = KartuAngsuranJadwal::where('id_jadwal_angsuran', $formData["id_jadwal_angsuran"])
-            ->update($save_data);
 
+
+            // if ($datasu != null) {
+            //     // $datasu->upload_bukti_bayar = json_encode($fileNames);
+            //     $datasu->bulan = 1;
+            //     // $datasu->tanggal_bayar = date('Y-m-d', strtotime($formData['tanggal_bayar']));
+            //     $datasu->save();
+            // }
+
+            // ->update($save_data);
             // Save Log
-            $saveLog = $this->saveLog('jadwal_kartu_angsuran', $update->id, "create new record status : ", 1);
+            $saveLog = $this->saveLog('jadwal_kartu_angsuran',  $formData["id_jadwal_angsuran"], "create new record status : ", 1);
 
             DB::commit();
             return redirect()->route('pumk.kartu-angsuran.index')->with('success', 'Data saved successfully!');
@@ -337,7 +365,6 @@ class IndexController extends Controller
         }
 
         return redirect()->route("pumk.kartu-angsuran.index");
-
     }
 
     public function download($id)
@@ -369,7 +396,7 @@ class IndexController extends Controller
 
         // Create a new zip file
         $zip = new ZipArchive();
-        $zipFileName = 'bast'.$search->nama_file_bast.'.zip';
+        $zipFileName = 'bast' . $search->nama_file_bast . '.zip';
         $zipFilePath = storage_path('app/public/' . $zipFileName);
 
         if ($zip->open($zipFilePath, ZipArchive::CREATE) !== TRUE) {
@@ -392,5 +419,49 @@ class IndexController extends Controller
         // Return the zip file as a download response
         return response()->download($zipFilePath)->deleteFileAfterSend(true);
     }
-    
+    public function edit($id)
+    {
+        // get Details data
+        $parentsData = LembagaPenyalurModels::where('id', $id)->first();
+        $tables = [];
+
+        if (empty($parentsData)) return redirect()->route("pumk.lembaga-penyalur.index");
+
+        // Serialize tables details
+        $detailObject  = $parentsData->lembaga_penyaluran_details;
+
+        foreach ($detailObject as $keyDetails => $valueDetails) :
+
+            $tables[$keyDetails]["id"]                  = $valueDetails->id;
+            $tables[$keyDetails]["active"]              = (empty($valueDetails->assessment_pumk->id)) ? false : true;
+            $tables[$keyDetails]["tahunPenyaluran"]     = $valueDetails->tahun_penyaluran;
+            $tables[$keyDetails]["jumlahAnggaran"]      =  $this->formatThousand($valueDetails->jumlah_anggaran_pumk);
+            $tables[$keyDetails]["wilayahPenyaluran"]   = [];
+            $tables[$keyDetails]["provinsiPenyaluran"]  = [];
+
+            foreach ($valueDetails->lembaga_penyaluran_details_location as $keyLoc => $valueLoc) :
+
+                // Get locations details
+                $locationDetails = $valueLoc->locations;
+
+                // Ensure the province is not added more than once for the same keyDetails
+                if (!in_array($locationDetails->province, array_column($tables[$keyDetails]["provinsiPenyaluran"], 'province'))) {
+                    // Add the province if not already present
+                    $tables[$keyDetails]["provinsiPenyaluran"][] = ['province' => $locationDetails->province];
+                }
+
+                // Ensure the city is not added more than once for the same keyDetails
+                if (!in_array($locationDetails->city, array_column($tables[$keyDetails]["wilayahPenyaluran"], 'city'))) {
+                    // Add the city if not already present
+                    $tables[$keyDetails]["wilayahPenyaluran"][] = ['city' => $locationDetails->city];
+                }
+            endforeach;
+
+        endforeach;
+
+        return Inertia::render('PUMK/MasterData/LembagaPenyalur/Edit', [
+            "forms" => $parentsData,
+            "table" => $tables
+        ]);
+    }
 }

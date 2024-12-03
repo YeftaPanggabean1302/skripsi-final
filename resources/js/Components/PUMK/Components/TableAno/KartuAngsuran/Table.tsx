@@ -13,6 +13,7 @@ interface DataRow {
 }
 
 interface TableProps {
+    id?: string;
     linkAdd: string;
     linkDetail: string;
     columns: { header: string; accessorKey: string }[];
@@ -24,6 +25,7 @@ interface TableProps {
 }
 
 const TablePUMK = ({
+    id,
     linkAdd,
     columns,
     apiEndpoint,
@@ -233,7 +235,7 @@ const TablePUMK = ({
                                                                     title="Upload Bukti Bayar"
                                                                     isOpen={isModalOpen}
                                                                     onClose={() => setModalOpen(false)}
-                                                                    // data={modalData}  
+                                                                    data={data}  
                                                                     />
                                                                 )}
                                                             </>

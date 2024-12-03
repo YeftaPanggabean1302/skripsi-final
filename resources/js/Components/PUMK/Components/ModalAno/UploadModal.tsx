@@ -1,19 +1,20 @@
 import { toCurrency } from "@/Utils/utils";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { SubmitButton } from "../Buttons/SubmitButton";
 import { EndPointRoutePumk } from "@/Enums/RoutePUMK";
 import InputForm from "../Forms/InputForms";
 import FileInputForms from "../Forms/FileInputForms";
 
 interface ModalTableProps {
+  data:any
   title: string;
   isOpen: boolean;
   // toCurrencyColumn,
   onClose: () => void;
-  data?: {
-    id_jadwal_angsuran: string;
-    id_kartu_angsuran: string;
-  }[];
+  // data?: {
+  //   id_jadwal_angsuran: string;
+  //   id_kartu_angsuran: string;
+  // }[];
 }
 
 interface FormState {
@@ -45,6 +46,20 @@ const UploadModal: React.FC<ModalTableProps> = ({ title, isOpen, onClose, data, 
     }));
   };
 
+  useEffect(() => {
+    if (data) {
+      setFormState((prevState) => ({
+        ...prevState,
+        id_jadwal_angsuran: data[0].id_jadwal_angsuran ,
+        id_kartu_angsuran: data[0].id_kartu_angsuran
+        // tanggal_bayar: data.tanggal_bayar || prevState.tanggal_bayar,
+        // upload_bukti_bayar: data.upload_bukti_bayar || prevState.upload_bukti_bayar,
+      }));
+    }
+    console.log(typeof(data[0].id_jadwal_angsuran));
+    console.log(formState);
+  }, [data]);
+  
   const handleFileChange = (selectedFiles: File[] | null) => {
     setFormState((prevState) => ({
         ...prevState,
@@ -88,6 +103,7 @@ const UploadModal: React.FC<ModalTableProps> = ({ title, isOpen, onClose, data, 
     //   modalInstance?.hide();
     // }
   };
+
 
   return (
     <>
