@@ -22,7 +22,7 @@ interface DetailProps {
         jumlah_anggaran_pumk: string;
         jangka_waktu_pembayaran: string;
         angsuran: string;
-        grace_period: string;
+        grace_periode: string;
         pembayaran_ke_smi: string;
         deleteable: boolean;
     };
@@ -146,7 +146,7 @@ const Detail = ({ details }: DetailProps) => {
                                     </label>
                                 </div>
                                 <div className="col-6">
-                                    <label>{details.grace_period}</label>
+                                    <label>{details.grace_periode}</label>
                                 </div>
                             </div>
                             <div className="form-group row">

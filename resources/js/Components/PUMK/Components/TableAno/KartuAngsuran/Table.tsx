@@ -17,6 +17,7 @@ interface TableProps {
     linkAdd: string;
     linkDetail: string;
     columns: { header: string; accessorKey: string }[];
+    header?: string;
     apiEndpoint: string;
     showYearFilter?: boolean;
     showButtonAdd?: boolean;
@@ -34,6 +35,7 @@ const TablePUMK = ({
     showYearFilter = true,
     showButtonAdd = true,
     toCurrencyColumn = [],
+    header
 }: TableProps) => {
     const [data, setData] = useState<DataRow[]>([]);
     const [loading, setLoading] = useState(false);
