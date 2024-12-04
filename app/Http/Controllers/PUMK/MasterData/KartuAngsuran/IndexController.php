@@ -129,6 +129,7 @@ class IndexController extends Controller
             $saveAngsuran[] = [
                 "angsuran_ke"                   => $detail["angsuran_ke"],
                 "bulan"                         => $detail["bulan"],
+                "bunga"                         => $detail["bunga"],
                 "pokok"                         => $this->parseToDecimal($detail["pokok"]),
                 "nilai_angsuran_per_bulan"      => $this->parseToDecimal($detail["nilai_angsuran_per_bulan"]),
                 "jasa_admin_porsi_BUMN"         => $this->parseToDecimal($detail["jasa_admin_porsi_BUMN"]),
@@ -149,6 +150,7 @@ class IndexController extends Controller
                 // "id_kartu_angsuran"             => $jadwal['id'],  // Assuming you associate with the right row ID
                 "angsuran_ke"                   => (int)  $jadwal['angsuran_ke'],
                 "bulan"                         => (int)  $jadwal['bulan'],
+                "bunga"                         => (int)  $jadwal['bunga'],
                 "pokok"                         => $this->parseToDecimal($jadwal['pokok']),
                 "nilai_angsuran_per_bulan"      => $this->parseToDecimal($jadwal['nilai_angsuran_per_bulan']),
                 "jasa_admin_porsi_BUMN"         => $this->parseToDecimal($jadwal['jasa_admin_porsi_BUMN']),
@@ -162,7 +164,7 @@ class IndexController extends Controller
                 "updated_at"                    => now(),
             ];
         }
-
+        // dd($saveAngsuranDetails);
         DB::beginTransaction();
 
         try {
@@ -628,6 +630,37 @@ class IndexController extends Controller
             dd('sini ' . $th->getMessage());
             Log::error('Error updating Lembaga Penyalur: ' . $th->getMessage());
             return redirect()->route('pumk.kartu-angsuran.index')->with('error', 'Something went wrong!');
+        }
+    }
+
+    public function delete($id)
+    {
+        // Save Parents
+        // $kartuAngsuran = KartuAngsuran::find($id);
+        // $kartuAngsuranDetail = KartuAngsuranDetail::find($id);
+        // $kartuAngsuranJadwal = KartuAngsuranJadwal::find($id);
+        // dd($kartuAngsuran);
+        // if (empty($kartuAngsuran)) return;
+
+        DB::beginTransaction();
+
+        try {
+
+            KartuAngsuranDetail::where('id_kartu_angsuran', $id)->delete();
+
+            // Delete all related records in jadwal_angsuran_pumk
+            KartuAngsuranJadwal::where('id_kartu_angsuran', $id)->delete();
+    
+            // Delete the parent record in kartu_angsuran_pumk
+            KartuAngsuran::where('id_kartu_angsuran', $id)->delete();
+
+            DB::commit();
+
+            return true;
+        } catch (\Throwable $th) {
+            DB::rollBack();
+            return false;
+            //throw $th;
         }
     }
 }
