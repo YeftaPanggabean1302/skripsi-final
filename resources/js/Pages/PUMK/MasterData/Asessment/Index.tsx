@@ -14,6 +14,8 @@ const Index = () => {
                 columns={TableColumnAssessment}
                 apiEndpoint={`${EndPointRoutePumk.AssessmentList}`}
                 toCurrencyColumn={["jumlah_anggaran"]}
+                yearFormatColumn={["tahun_penyaluran"]}
+                dateFormatColumn={["tanggal_assessment"]}
             />
         </MainPUMK>
     );

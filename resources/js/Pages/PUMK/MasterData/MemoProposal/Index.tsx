@@ -12,6 +12,8 @@ const Index = () => {
                 linkDetail={`${RoutePUMK.DetailMemoPenyaluran}`}
                 columns={TableColumnMemoProposal}
                 apiEndpoint={`${EndPointRoutePumk.MemoProposalList}`}
+                yearFormatColumn={["tahun_penyaluran"]}
+                dateFormatColumn={["tanggal_memo"]}
             />
         </MainPUMK>
     );
