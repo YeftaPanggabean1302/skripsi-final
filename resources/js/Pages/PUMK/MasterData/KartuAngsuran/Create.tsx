@@ -11,7 +11,7 @@ import Table from "@/Components/PUMK/Components/TableAno/TableDetailAngsuran";
 import TableJadwal from "@/Components/PUMK/Components/TableAno/TableJadwalAngsuran";
 import { EndPointRoutePumk, RoutePUMK } from "@/Enums/RoutePUMK";
 import MainPUMK from "@/Layouts/MainPUMK";
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import SelectForm from "@/Components/PUMK/Components/Forms/SelectForms";
 import Select from "react-dropdown-select";
 import Axios from "axios";
@@ -81,9 +81,12 @@ const Create = () => {
     //     }));
     // };
 
-    const handleTableData = (data: any[]) => {
+    const handleTableData = useCallback((data: any[]) => {
         settableDetail(data);
-    };
+    }, []);
+    // const handleTableData = (data: any[]) => {
+    //     settableDetail(data);
+    // };
 
     const handleTableDataJadwal = (data: any[]) => {
         settableDetailJadwal(data);
@@ -140,29 +143,52 @@ const Create = () => {
 
     // Function to generate rows based on jangkaWaktu and periodePembayaran
     const handleGenerate = () => {
-        const numRows = Math.ceil(parseInt(formState.jangka_waktu) / parseInt(formState.periode_pembayaran)); // Number of rows to generate
+        const numRows = parseInt(formState.jangka_waktu); // Total rows to generate
         const newRows = [];
     
-        for (let i = 1; i <= numRows; i++) {
-            const startPeriod = (i - 1) * parseInt(formState.periode_pembayaran) + 1; // Start of the period
-            const endPeriod = Math.min(i * parseInt(formState.periode_pembayaran), parseInt(formState.jangka_waktu)); // End of the period
+        for (let i = 1; i < numRows; i++) {
+            const startPeriod = i * parseInt(formState.periode_pembayaran) + 1; // Start of the period
+            const endPeriod = Math.min(
+                i * parseInt(formState.periode_pembayaran),
+                parseInt(formState.jangka_waktu),
+            ); // End of the period
     
             newRows.push({
-                id: (tableDetail.length + i)-1, // Unique row ID
+                id: tableDetail.length + i, // Unique row ID
                 periode: `Bulan ${startPeriod} - ${endPeriod}`, // Example description
                 keterangan: `Periode ${i}`, // Additional info
             });
         }
     
-        // Update table only if there are new rows to add
         if (newRows.length > 0) {
-            settableDetail((prevData) => {
-                // Only update if there are new rows to add
-                const updatedData = [...prevData, ...newRows];
-                return updatedData; // Ensure the state is updated with new rows
-            });
+            const updatedData = [...tableDetail, ...newRows];
+            settableDetail(updatedData); // Update the data passed to the table
         }
     };
+    // const handleGenerate = () => {
+    //     const numRows = parseInt(formState.jangka_waktu) // Number of rows to generate
+    //     const newRows = [];
+    
+    //     for (let i = 1; i < numRows; i++) {
+    //         const startPeriod = (i) * parseInt(formState.periode_pembayaran) + 1; // Start of the period
+    //         const endPeriod = Math.min(i * parseInt(formState.periode_pembayaran), parseInt(formState.jangka_waktu)); // End of the period
+    
+    //         newRows.push({
+    //             id: (tableDetail.length + i), // Unique row ID
+    //             periode: `Bulan ${startPeriod} - ${endPeriod}`, // Example description
+    //             keterangan: `Periode ${i}`, // Additional info
+    //         });
+    //     }
+    
+    //     // Update table only if there are new rows to add
+    //     if (newRows.length > 0) {
+    //         settableDetail((prevData) => {
+    //             // Only update if there are new rows to add
+    //             const updatedData = [...prevData, ...newRows];
+    //             return updatedData; // Ensure the state is updated with new rows
+    //         });
+    //     }
+    // };
 
     return (
         <MainPUMK
@@ -328,8 +354,8 @@ const Create = () => {
                     <div className="col-6">
                     <InputForm
                             type="text"
-                            label="NPWP"
-                            placeholder="Nilai Pembayran ke SMI"
+                            label="Nilai Pembayaran ke SMI"
+                            placeholder="Masukkan Nilai Pembayaran ke SMI"
                             name="total_bayar_ke_SMI"
                             onChange={handleChange("total_bayar_ke_SMI")}
                             value={formState.total_bayar_ke_SMI}
