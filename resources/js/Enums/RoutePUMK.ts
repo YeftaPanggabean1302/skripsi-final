@@ -171,4 +171,6 @@ export const EndPointRoutePumk = {
     DownloadKartuAngsuran : "/pumk/kartu-angsuran/download",
     UploadBuktiBayar : "/pumk/kartu-angsuran/upload-bayar",
     SektorPenyalurList : "/pumk/sektor-penyalur/list",
+
+    MapsIndonesia : "/pumk/topoindonesia.json"
 };

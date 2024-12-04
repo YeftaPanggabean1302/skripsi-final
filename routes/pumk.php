@@ -22,6 +22,7 @@ Route::middleware(['auth'])->group(function () {
 
     Route::get("/", [DashboardController::class, 'index'])->name("index");
     Route::post("/locations", [MainController::class, 'getLocation']);
+    Route::get("/topoindonesia.json", [DashboardController::class, 'getTopoJsonIndonesia']);
 
     Route::prefix('memo-penyalur')->group(function () {
 
