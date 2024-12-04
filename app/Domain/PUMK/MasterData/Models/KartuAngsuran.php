@@ -27,6 +27,8 @@ class KartuAngsuran extends Model
        "id_lembaga_penyalur_details",
        "suku_bunga",
        "jangka_waktu_pembayaran",
+       "grace_periode",
+       "total_bayar_ke_SMI",
        "angsuran",
        "status",
        "created_at",

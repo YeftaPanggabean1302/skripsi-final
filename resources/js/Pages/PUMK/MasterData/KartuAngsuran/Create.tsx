@@ -311,7 +311,7 @@ const Create = () => {
                             name="jumlah_anggaran_pumk"
                             onChange={handleChange("jumlah_anggaran_pumk")}
                             value={formState.jumlah_anggaran_pumk}
-                            // readOnly={true}
+                            readOnly={true}
                             errorMessage={errors.jumlah_anggaran_pumk}
                             required
                         />
@@ -429,18 +429,28 @@ const Create = () => {
                     </ul>
                     <div className="tab-content pl-3 p-1" id="myTabContent">
                         <div className="tab-pane fade active show" id="home" role="tabpanel" aria-labelledby="home-tab">
-                            <Table onDataChange={handleTableData}  data={tableDetail} />
+                            <Table onDataChange={handleTableData}  data={tableDetail} header={formState.suku_bunga}/>
                         </div>
                         <div className="tab-pane fade" id="profile" role="tabpanel" aria-labelledby="profile-tab">
-                            <TableJadwal onDataChange={handleTableDataJadwal} />
+                            <TableJadwal onDataChange={handleTableDataJadwal} header={formState.suku_bunga}/>
                         </div>
                     </div>
                 </div>
                 
                 <div className="row mt-4 justify-content-end">
-                    <div className="col-3 text-right">
+                    <div className="col-6 text-right">
                         <div className="form-group">
                             <CancelButton />
+                            <DraftButton 
+                               data={{
+                                form: formState,
+                                detail: tableDetail,
+                                detailJadwal: tableDetailJadwal,
+                                status: "draft",
+                                }}
+                               url={EndPointRoutePumk.KartuAngsuranCreate}
+                               addClass="ml-2" 
+                            />
                             <SubmitButton
                                 data={{
                                     form: formState,

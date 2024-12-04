@@ -466,7 +466,7 @@ const Edit = ({ data }: any) => {
                             name="jumlah_anggaran_pumk"
                             onChange={handleChange("jumlah_anggaran_pumk")}
                             value={formState.jumlah_anggaran_pumk}
-                            // readOnly={true}
+                            readOnly={true}
                             errorMessage={errors.jumlah_anggaran_pumk}
                             required
                         />
@@ -593,9 +593,19 @@ const Edit = ({ data }: any) => {
                 </div>
                 
                 <div className="row mt-4 justify-content-end">
-                    <div className="col-3 text-right">
+                    <div className="col-6 text-right">
                         <div className="form-group">
                             <CancelButton />
+                            <DraftButton 
+                               data={{
+                                form: formState,
+                                detail: tableDetail,
+                                detailJadwal: tableJadwal,
+                                status: "draft",
+                                }}
+                               url={EndPointRoutePumk.KartuAngsuranEdit}
+                               addClass="ml-2" 
+                            />
                             <SubmitButton
                                 data={{
                                     form: formState,

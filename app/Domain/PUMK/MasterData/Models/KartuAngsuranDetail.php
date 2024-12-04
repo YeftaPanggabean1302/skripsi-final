@@ -27,6 +27,7 @@ class KartuAngsuranDetail extends Model
         "angsuran_ke",
         "bulan",
         "pokok",
+        "bunga",
         "nilai_angsuran_per_bulan",
         "jasa_admin_porsi_BUMN",
         "jasa_admin_porsi_BAV_PMVD",
