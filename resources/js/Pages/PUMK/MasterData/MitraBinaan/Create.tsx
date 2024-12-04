@@ -291,6 +291,18 @@ const Create = () => {
                     <div className="col-3 text-right">
                         <div className="form-group">
                             <CancelButton />
+                            <DraftButton 
+                               data={{
+                                form: formState,
+                                detail: tableDetail,
+                                status: "draft",
+                            }}
+                               url={EndPointRoutePumk.MitraBinaanCreate}
+                               addClass="ml-2" 
+                            //    requiredFields={[
+                            //     "file_assessment",
+                            // ]}
+                            />
                             <SubmitButton
                                 data={{
                                     form: formState,
