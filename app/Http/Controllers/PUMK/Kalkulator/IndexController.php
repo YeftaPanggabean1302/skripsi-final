@@ -180,8 +180,6 @@ class IndexController extends Controller
         $curUser    = Auth::user();
 
         $saveData = [
-            "lembaga_penyaluran_pumk_id"    => $form["nama_lembaga"][0]["value"],
-            "kalkulator_date"               => Carbon::parse($form["tanggal"])->format("Y-m-d"),
             "kalkulator"                    => json_encode($form["kalkulator"]),
             "created_by"                    => $curUser->id,
             "updated_by"                    => $curUser->id,
@@ -189,6 +187,13 @@ class IndexController extends Controller
             "updated_at"                    => date("Y-m-d H:i:s"),
             "status"                        => $status
         ];
+
+        if($status == "draft"):
+            $saveData = [
+                "lembaga_penyaluran_pumk_id"    => $form["nama_lembaga"][0]["value"],
+                "kalkulator_date"               => Carbon::parse($form["tanggal"])->format("Y-m-d"),
+            ];
+        endif;
 
         // Check if roa & roe exist
         if (array_key_exists("roa", $form["kalkulator"])):
