@@ -985,7 +985,7 @@ const FormKalkulatorDetail = ({ formState }) => {
                                     value={
                                         roundToDecimal(
                                             formState.kalkulator.debt_to_ebitda,
-                                            2,
+                                            1,
                                         ) || "0"
                                     }
                                 />
@@ -1018,7 +1018,7 @@ const FormKalkulatorDetail = ({ formState }) => {
                                     value={
                                         roundToDecimal(
                                             formState.kalkulator.ebitda_margin,
-                                            2,
+                                            1,
                                         ) || "0"
                                     }
                                 />
@@ -1044,10 +1044,11 @@ const FormKalkulatorDetail = ({ formState }) => {
                                     name={"gross_margin"}
                                     readOnly
                                     value={
-                                        roundToDecimal(
-                                            formState.kalkulator.gross_margin,
-                                            2,
-                                        ) || "0"
+                                        `${roundToDecimal(
+                                            formState.kalkulator.gross_margin *
+                                                100,
+                                            1,
+                                        )} %` || "0"
                                     }
                                 />
                             </div>
@@ -1063,7 +1064,7 @@ const FormKalkulatorDetail = ({ formState }) => {
                                         roundToDecimal(
                                             formState.kalkulator
                                                 .ebitda_to_interest_coverage_ratio,
-                                            2,
+                                            1,
                                         ) || "0"
                                     }
                                     readOnly
@@ -1077,11 +1078,11 @@ const FormKalkulatorDetail = ({ formState }) => {
                                     name={"operating_margin"}
                                     readOnly
                                     value={
-                                        roundToDecimal(
+                                        `${roundToDecimal(
                                             formState.kalkulator
-                                                .operating_margin,
-                                            2,
-                                        ) || "0"
+                                                .operating_margin * 100,
+                                            1,
+                                        )} %` || "0"
                                     }
                                 />
                             </div>
@@ -1096,7 +1097,7 @@ const FormKalkulatorDetail = ({ formState }) => {
                                     value={
                                         roundToDecimal(
                                             formState.kalkulator.dscr,
-                                            2,
+                                            1,
                                         ) || "0"
                                     }
                                     readOnly
@@ -1110,10 +1111,11 @@ const FormKalkulatorDetail = ({ formState }) => {
                                     name={"net_margin"}
                                     readOnly
                                     value={
-                                        roundToDecimal(
-                                            formState.kalkulator.net_margin,
-                                            2,
-                                        ) || "0"
+                                        `${roundToDecimal(
+                                            formState.kalkulator.net_margin *
+                                                100,
+                                            1,
+                                        )} %` || "0"
                                     }
                                 />
                             </div>
@@ -1128,7 +1130,7 @@ const FormKalkulatorDetail = ({ formState }) => {
                                     value={
                                         roundToDecimal(
                                             formState.kalkulator.current_ratio,
-                                            2,
+                                            1,
                                         ) || "0"
                                     }
                                     readOnly
@@ -1142,10 +1144,10 @@ const FormKalkulatorDetail = ({ formState }) => {
                                     name={"roe"}
                                     readOnly
                                     value={
-                                        roundToDecimal(
-                                            formState.kalkulator.roe,
-                                            2,
-                                        ) || "0"
+                                        `${roundToDecimal(
+                                            formState.kalkulator.roe * 100,
+                                            1,
+                                        )} %` || "0"
                                     }
                                 />
                             </div>
@@ -1163,7 +1165,7 @@ const FormKalkulatorDetail = ({ formState }) => {
                                         roundToDecimal(
                                             formState.kalkulator
                                                 .debt_to_equality_ratio,
-                                            2,
+                                            1,
                                         ) || "0"
                                     }
                                     readOnly
@@ -1177,10 +1179,10 @@ const FormKalkulatorDetail = ({ formState }) => {
                                     name={"roa"}
                                     readOnly
                                     value={
-                                        roundToDecimal(
-                                            formState.kalkulator.roa,
-                                            2,
-                                        ) || "0"
+                                        `${roundToDecimal(
+                                            formState.kalkulator.roa * 100,
+                                            1,
+                                        )} %` || "0"
                                     }
                                 />
                             </div>
