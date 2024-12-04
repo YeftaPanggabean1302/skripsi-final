@@ -192,10 +192,10 @@ const Create = () => {
 
     return (
         <MainPUMK
-            title="Tambah Mitra Binaan"
-            secondTitle="Tambah Baru Mitra Binaan"
+            title="Tambah Kartu Angsuran"
+            secondTitle="Tambah Baru Kartu Angsuran"
         >
-            <CardForm formTitle="Tambah Mitra Binaan">
+            <CardForm formTitle="Tambah Kartu Angsuran">
                 <div className="row justify-content-center">
                     <div className="col-6">
                     {/* <div className="form-group">
