@@ -103,13 +103,15 @@ class IndexController extends Controller
         $saveData           = [];
         $saveDetails        = [];
 
-        // dd($formsData);
+        // dd($tableDetail);
         // Save data forms
         $saveData = [
             "id_lembaga_penyalur_details"   => $formsData['lembaga_penyaluran_details_id'], // Assuming you associate details with this ID
             "suku_bunga"                    => $formsData["suku_bunga"],
             "jangka_waktu_pembayaran"       => $formsData["jangka_waktu"],
             "angsuran"                      => $formsData["periode_pembayaran"],
+            "grace_periode"                 => (int) $formsData["grace_periode"],
+            "total_bayar_ke_SMI"            => $this->parseToDecimal($formsData["total_bayar_ke_SMI"]),
             "status"                        => $status,
             // "created_by"                    => 1,
             // "updated_by"                    => $curUser->id,
@@ -121,18 +123,18 @@ class IndexController extends Controller
         $saveAngsuran = [];
         $saveAngsuranDetails = [];
 
-        // dd($request);
+        // dd($saveData);
         foreach ($tableDetail as $keyDetail => $detail) {
             // Save the main kartu_angsuran_pumk
             $saveAngsuran[] = [
                 "angsuran_ke"                   => $detail["angsuran_ke"],
                 "bulan"                         => $detail["bulan"],
-                "pokok"                         => (int) $detail["pokok"],
-                "nilai_angsuran_per_bulan"      => (int) $detail["nilai_angsuran_per_bulan"],
-                "jasa_admin_porsi_BUMN"         => (int) $detail["jasa_admin_porsi_BUMN"],
-                "jasa_admin_porsi_BAV_PMVD"     => (int) $detail["jasa_admin_porsi_BAV_PMVD"],
-                "total_bayar_ke_SMI"            => (int) $detail["total_bayar_ke_SMI"],
-                "sisa_pokok"                    => (int) $detail["sisa_pokok"],
+                "pokok"                         => $this->parseToDecimal($detail["pokok"]),
+                "nilai_angsuran_per_bulan"      => $this->parseToDecimal($detail["nilai_angsuran_per_bulan"]),
+                "jasa_admin_porsi_BUMN"         => $this->parseToDecimal($detail["jasa_admin_porsi_BUMN"]),
+                "jasa_admin_porsi_BAV_PMVD"     => $this->parseToDecimal($detail["jasa_admin_porsi_BAV_PMVD"]),
+                "total_bayar_ke_SMI"            => $this->parseToDecimal($detail["total_bayar_ke_SMI"]),
+                "sisa_pokok"                    => $this->parseToDecimal($detail["sisa_pokok"]),
                 // "created_by"                    => $curUser->id,
                 // "updated_by"                    => $curUser->id,
                 "created_at"                    => now(),
@@ -140,19 +142,19 @@ class IndexController extends Controller
             ];
         }
 
-        // dd($tableDetailsJadwal);
+        // dd($saveAngsuran);
         foreach ($tableDetailsJadwal as $keyJadwal => $jadwal) {
             // Save kartu_angsuran_details_pumk
             $saveAngsuranDetails[] = [
                 // "id_kartu_angsuran"             => $jadwal['id'],  // Assuming you associate with the right row ID
                 "angsuran_ke"                   => (int)  $jadwal['angsuran_ke'],
                 "bulan"                         => (int)  $jadwal['bulan'],
-                "pokok"                         => (int)  $jadwal['pokok'],
-                "nilai_angsuran_per_bulan"      => (int)  $jadwal['nilai_angsuran_per_bulan'],
-                "jasa_admin_porsi_BUMN"         => (int)  $jadwal['jasa_admin_porsi_BUMN'],
-                "jasa_admin_porsi_BAV_PMVD"     => (int)  $jadwal['jasa_admin_porsi_BAV_PMVD'],
-                "total_bayar_ke_SMI"            => (int)  $jadwal['total_bayar_ke_SMI'],
-                "sisa_pokok"                    => (int)  $jadwal['sisa_pokok'],
+                "pokok"                         => $this->parseToDecimal($jadwal['pokok']),
+                "nilai_angsuran_per_bulan"      => $this->parseToDecimal($jadwal['nilai_angsuran_per_bulan']),
+                "jasa_admin_porsi_BUMN"         => $this->parseToDecimal($jadwal['jasa_admin_porsi_BUMN']),
+                "jasa_admin_porsi_BAV_PMVD"     => $this->parseToDecimal($jadwal['jasa_admin_porsi_BAV_PMVD']),
+                "total_bayar_ke_SMI"            => $this->parseToDecimal($jadwal['total_bayar_ke_SMI']),
+                "sisa_pokok"                    => $this->parseToDecimal($jadwal['sisa_pokok']),
                 "jatuh_tempo"                   => date($jadwal['jatuh_tempo']),
                 // "created_by"                    => $curUser->id,
                 // "updated_by"                    => $curUser->id,
@@ -296,7 +298,7 @@ class IndexController extends Controller
 
         // if (empty($formData) && empty($fileData)) return;
 
-        dd($formData);
+        // dd($formData);
         // $save_data = [
         //     'tanggal_bayar'        => $formData['tanggal_bayar'],
         //     // 'nama_file_bast'            => $formData['nama_file'],

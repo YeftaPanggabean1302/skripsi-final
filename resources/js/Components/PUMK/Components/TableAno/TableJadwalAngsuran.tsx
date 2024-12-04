@@ -303,7 +303,7 @@ const Table = ({ data = [], onDataChange, header }: TableProps) => {
                                         <span className="text-danger">*</span>
                                     </th>
                                     <th>
-                                        Total Pembayran ke SMI (Rp){" "}
+                                        Nilai Pembayran ke SMI (Rp){" "}
                                         <span className="text-danger">*</span>
                                     </th>
                                     <th>
