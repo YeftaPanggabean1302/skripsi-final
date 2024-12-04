@@ -305,6 +305,18 @@ const Edit = () => {
                     <div className="col-3 text-right">
                         <div className="form-group">
                             <CancelButton />
+                            <DraftButton 
+                               data={{
+                                form: formState,
+                                detail: tableDetail,
+                                status: "draft",
+                            }}
+                               url={EndPointRoutePumk.BASTCreate}
+                               addClass="ml-2" 
+                               requiredFields={[
+                                "file_assessment",
+                            ]}
+                            />
                             <SubmitButton
                                 data={{
                                     form: formState,
