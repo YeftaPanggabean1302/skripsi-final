@@ -13,10 +13,10 @@ class IndexController extends Controller
         return Inertia::render('PUMK/SektorPenyaluran/Index');
     }
 
-    public function getMitraData()
+    public function getMitraData(Request $request)
     {
         // Query data from `mitra_binaan_details_pumk` and join with `sektor_penyaluran_pumk`
-        $data = DB::table('mitra_binaan_details_pumk as mitra')
+        $query = DB::table('mitra_binaan_details_pumk as mitra')
             ->join('sektor_penyaluran_pumk as sektor', 'mitra.id_sektor_penyaluran', '=', 'sektor.id')
             ->select(
                 'sektor.nama_sektor_penyaluran as label',
@@ -35,12 +35,32 @@ class IndexController extends Controller
             ->groupBy('sektor.nama_sektor_penyaluran')
             ->get();
     
-        return response()->json($data);
+        // if ($request->has('search')) {
+        //     $search = $request->input('search');
+        //     $query->where(function ($q) use ($search) {
+        //         $q->where('nama_file_bast', 'like', '%' . $search . '%')
+        //             ->orWhere('tahun_penyaluran', 'like', '%' . $search . '%')
+        //             ->orWhere('tanggal_bast', 'like', '%' . $search . '%')
+        //             ->orWhere('bast_pumk.status', 'like', '%' . $search . '%');
+        //     });
+        // }
+
+        // Filter by year if provided
+        if ($request->has('year') && !empty($request->input('year'))) {
+            $query->where('mitra.tahun_penyaluran', $request->input('year'));
+        }
+        // if ($request->has('year') && !empty($request->input('year'))) {
+        //     $query->where('tahun_penyaluran', $request->input('year'));
+        // }
+
+        // $data = $query->orderBy('id', "DESC")->paginate($request->get('per_page', 10));
+
+        return response()->json($query);
     }
     
-    public function getPembiayaanData()
+    public function getPembiayaanData(Request $request)
     {
-        $data = DB::table('mitra_binaan_details_pumk as mitra')
+        $query = DB::table('mitra_binaan_details_pumk as mitra')
             ->selectRaw('
                 sektor.nama_sektor_penyaluran as label,
                 SUM(mitra.jumlah_pembiayaan) as value,
@@ -59,7 +79,28 @@ class IndexController extends Controller
             ->groupBy('sektor.nama_sektor_penyaluran')
             ->get();
     
-        return response()->json($data);
+        // if ($request->has('search')) {
+        //     $search = $request->input('search');
+        //     $query->where(function ($q) use ($search) {
+        //         $q->where('nama_file_bast', 'like', '%' . $search . '%')
+        //             ->orWhere('tahun_penyaluran', 'like', '%' . $search . '%')
+        //             ->orWhere('tanggal_bast', 'like', '%' . $search . '%')
+        //             ->orWhere('bast_pumk.status', 'like', '%' . $search . '%');
+        //     });
+        // }
+
+        // Filter by year if provided
+        if ($request->has('year') && !empty($request->input('year'))) {
+            $query->where('tahun_penyaluran', $request->input('year'));
+        }
+        
+        if ($request->has('institution') && !empty($request->input('institution'))) {
+            $query->where('mitra.nama_lembaga', $request->input('institution'));
+        }
+
+        // $data = $query->orderBy('id', "DESC")->paginate($request->get('per_page', 10));
+
+        return response()->json($query);
     }
     
 }

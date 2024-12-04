@@ -20,9 +20,20 @@ const SectorDistribution: React.FC = () => {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const mitraResponse = await axios.get(`${EndPointRoutePumk.SektorPenyalurMitra}`);
-        const pembiayaanResponse = await axios.get(`${EndPointRoutePumk.SektorPenyalurPembiayan}`);
-        
+        // const mitraResponse = await axios.get(`${EndPointRoutePumk.SektorPenyalurMitra}`);
+        // const pembiayaanResponse = await axios.get(`${EndPointRoutePumk.SektorPenyalurPembiayan}`);
+        const mitraResponse = await axios.get(`${EndPointRoutePumk.SektorPenyalurMitra}`, {
+          params: {
+            year: 1999,
+            institution: selectedInstitution,
+          },
+        });
+        const pembiayaanResponse = await axios.get(`${EndPointRoutePumk.SektorPenyalurPembiayan}`, {
+          params: {
+            year: selectedYear,
+            institution: selectedInstitution,
+          },
+        });
         // Convert 'value' field to a number
         const mitraDataWithNumbers = mitraResponse.data.map((item) => ({
           ...item,
@@ -41,7 +52,7 @@ const SectorDistribution: React.FC = () => {
       }
     };
     fetchData();
-  }, []);
+  }, [selectedYear, selectedInstitution]);
 
   useEffect(() => {
 
