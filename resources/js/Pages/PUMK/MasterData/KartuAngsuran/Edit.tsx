@@ -1,6 +1,7 @@
 import { CancelButton } from "@/Components/PUMK/Components/Buttons/CancelButton";
 import { DraftButton } from "@/Components/PUMK/Components/Buttons/LembagaPenyalur/DraftButton";
-import { SubmitButton } from "@/Components/PUMK/Components/Buttons/LembagaPenyalur/SubmitButton";
+// import { SubmitButton } from "@/Components/PUMK/Components/Buttons/LembagaPenyalur/SubmitButton";
+import { SubmitButton } from "@/Components/PUMK/Components/Buttons/KartuAngsuran/SubmitButton";
 import { CardForm } from "@/Components/PUMK/Components/Cards/CardForm";
 import InputForm from "@/Components/PUMK/Components/Forms/InputForms";
 import SelectForm from "@/Components/PUMK/Components/Forms/SelectForms";
@@ -45,7 +46,7 @@ interface FormsDetails {
    id_kartu_angsuran_details: string,
    id_kartu_angsuran: string,
    angsuran_ke: string,
-   bunga: string,
+   suku_bunga: string,
    bulan: string,
    pokok: string,
    nilai_angsuran_per_bulan: string,
@@ -58,7 +59,7 @@ interface FormsJadwal {
    id_kartu_angsuran_details: string,
    id_kartu_angsuran: string,
    angsuran_ke: string,
-   bunga: string,
+   suku_bunga: string,
    bulan: string,
    pokok: string,
    nilai_angsuran_per_bulan: string,
@@ -76,7 +77,7 @@ const Edit = ({ data }: any) => {
     const props = usePage().props;
     const detailAngsuran = props.details as any[];
     const jadwalAngsuran = props.jadwal as any[];
-    // console.log(data);
+    console.log(data);
     const [formState, setFormState] = useState<FormState>({
         id: null,
         nama_lembaga: '',
@@ -196,6 +197,7 @@ const Edit = ({ data }: any) => {
     useEffect(() => {
         setFormState((prevState) => ({
             ...prevState,
+            id: data.id_lembaga_penyalur_details || "",
             nama_lembaga: data.nama_lembaga || "",
             tahun_penyaluran: data.tahun_penyaluran || "",
             wilayah_penyaluran: data.wilayah_penyaluran || "",
@@ -340,6 +342,8 @@ const Edit = ({ data }: any) => {
         }));
     };
 
+    console.log(tableDetail);
+    console.log(tableJadwal);
     return (
         <MainPUMK
             title="Edit Kartu Angsuran"
@@ -599,7 +603,7 @@ const Edit = ({ data }: any) => {
                                     detailJadwal: tableJadwal,
                                     status: "selesai",
                                 }}
-                                url={EndPointRoutePumk.KartuAngsuranCreate}
+                                url={EndPointRoutePumk.KartuAngsuranEdit}
                                 addClass="ml-2"
                                 redirectUrl={RoutePUMK.KartuAngsuran}
                                 setFieldError={setFieldError}

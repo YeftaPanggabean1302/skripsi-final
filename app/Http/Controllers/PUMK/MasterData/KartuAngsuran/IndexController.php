@@ -121,16 +121,17 @@ class IndexController extends Controller
         $saveAngsuran = [];
         $saveAngsuranDetails = [];
 
+        // dd($request);
         foreach ($tableDetail as $keyDetail => $detail) {
             // Save the main kartu_angsuran_pumk
             $saveAngsuran[] = [
-                "angsuran_ke"                   => $detail["angsuran_bulan_ke"],
+                "angsuran_ke"                   => $detail["angsuran_ke"],
                 "bulan"                         => $detail["bulan"],
                 "pokok"                         => (int) $detail["pokok"],
-                "nilai_angsuran_per_bulan"      => (int) $detail["angsuran"],
-                "jasa_admin_porsi_BUMN"         => (int) $detail["porsi_bumn"],
-                "jasa_admin_porsi_BAV_PMVD"     => (int) $detail["porsi_bav_pmvd"],
-                "total_bayar_ke_SMI"            => (int) $detail["nilai_pembayaran_ke_smi"],
+                "nilai_angsuran_per_bulan"      => (int) $detail["nilai_angsuran_per_bulan"],
+                "jasa_admin_porsi_BUMN"         => (int) $detail["jasa_admin_porsi_BUMN"],
+                "jasa_admin_porsi_BAV_PMVD"     => (int) $detail["jasa_admin_porsi_BAV_PMVD"],
+                "total_bayar_ke_SMI"            => (int) $detail["total_bayar_ke_SMI"],
                 "sisa_pokok"                    => (int) $detail["sisa_pokok"],
                 // "created_by"                    => $curUser->id,
                 // "updated_by"                    => $curUser->id,
@@ -139,17 +140,18 @@ class IndexController extends Controller
             ];
         }
 
+        // dd($tableDetailsJadwal);
         foreach ($tableDetailsJadwal as $keyJadwal => $jadwal) {
             // Save kartu_angsuran_details_pumk
             $saveAngsuranDetails[] = [
                 // "id_kartu_angsuran"             => $jadwal['id'],  // Assuming you associate with the right row ID
-                "angsuran_ke"                   => (int)  $jadwal['angsuran_bulan_ke'],
+                "angsuran_ke"                   => (int)  $jadwal['angsuran_ke'],
                 "bulan"                         => (int)  $jadwal['bulan'],
                 "pokok"                         => (int)  $jadwal['pokok'],
-                "nilai_angsuran_per_bulan"      => (int)  $jadwal['angsuran'],
-                "jasa_admin_porsi_BUMN"         => (int)  $jadwal['porsi_bumn'],
-                "jasa_admin_porsi_BAV_PMVD"     => (int)  $jadwal['porsi_bav_pmvd'],
-                "total_bayar_ke_SMI"            => (int)  $jadwal['nilai_pembayaran_ke_smi'],
+                "nilai_angsuran_per_bulan"      => (int)  $jadwal['nilai_angsuran_per_bulan'],
+                "jasa_admin_porsi_BUMN"         => (int)  $jadwal['jasa_admin_porsi_BUMN'],
+                "jasa_admin_porsi_BAV_PMVD"     => (int)  $jadwal['jasa_admin_porsi_BAV_PMVD'],
+                "total_bayar_ke_SMI"            => (int)  $jadwal['total_bayar_ke_SMI'],
                 "sisa_pokok"                    => (int)  $jadwal['sisa_pokok'],
                 "jatuh_tempo"                   => date($jadwal['jatuh_tempo']),
                 // "created_by"                    => $curUser->id,
@@ -508,13 +510,122 @@ class IndexController extends Controller
     }
 
     private function processParentData($parentsData)
-{
-    // Example of processing or modifying parent data
+    {
+        // Example of processing or modifying parent data
 
-    // $parentsData->totalDetails = count($details); // Add a field for the total number of details
-    // $parentsData->totalJadwal = count($jadwal);   // Add a field for the total number of jadwal
+        // $parentsData->totalDetails = count($details); // Add a field for the total number of details
+        // $parentsData->totalJadwal = count($jadwal);   // Add a field for the total number of jadwal
 
-    // Further processing can be done here...
-    dd($parentsData); // Return the modified parent data
-}
+        // Further processing can be done here...
+        dd($parentsData); // Return the modified parent data
+    }
+
+    public function update(Request $request)
+    {
+        $formsData          = $request->input("form");
+        $tableDetail        = $request->input("detail");
+        $tableDetailsJadwal = $request->input("detailJadwal");
+        $status             = $request->input("status");
+        $curUser            = Auth::user();
+        $saveData           = [];
+        $saveDetails        = [];
+
+        // dd($formsData);
+        // Save data forms
+        $saveData = [
+            "id_lembaga_penyalur_details"   => (int) $formsData['id'], // Assuming you associate details with this ID
+            "suku_bunga"                    => $formsData["suku_bunga"],
+            "jangka_waktu_pembayaran"       => $formsData["jangka_waktu"],
+            "angsuran"                      => $formsData["periode_pembayaran"],
+            "status"                        => $status,
+            // "created_by"                    => 1,
+            // "updated_by"                    => $curUser->id,
+            "created_at"                    => now(),
+            // "updated_at"                    => now(),
+        ];
+
+        // Save rows for kartu_angsuran_pumk and kartu_angsuran_details_pumk
+        $saveAngsuran = [];
+        $saveAngsuranDetails = [];
+
+        // dd($formsData);
+        foreach ($tableDetail as $keyDetail => $detail) {
+            // Save the main kartu_angsuran_pumk
+            $saveAngsuran[] = [
+                "angsuran_ke"                   => $detail["angsuran_ke"],
+                "bulan"                         => $detail["bulan"],
+                "pokok"                         => (int) $detail["pokok"],
+                "nilai_angsuran_per_bulan"      => (int) $detail["nilai_angsuran_per_bulan"],
+                "jasa_admin_porsi_BUMN"         => (int) $detail["jasa_admin_porsi_BUMN"],
+                "jasa_admin_porsi_BAV_PMVD"     => (int) $detail["jasa_admin_porsi_BAV_PMVD"],
+                "total_bayar_ke_SMI"            => (int) $detail["total_bayar_ke_SMI"],
+                "sisa_pokok"                    => (int) $detail["sisa_pokok"],
+                // "created_by"                    => $curUser->id,
+                // "updated_by"                    => $curUser->id,
+                "created_at"                    => now(),
+                // "updated_at"                    => now(),
+            ];
+        }
+
+        // dd($tableDetailsJadwal);
+        foreach ($tableDetailsJadwal as $keyJadwal => $jadwal) {
+            // Save kartu_angsuran_details_pumk
+            $saveAngsuranDetails[] = [
+                // "id_kartu_angsuran"             => $jadwal['id'],  // Assuming you associate with the right row ID
+                "angsuran_ke"                   => (int)  $jadwal['angsuran_ke'],
+                "bulan"                         => (int)  $jadwal['bulan'],
+                "pokok"                         => (int)  $jadwal['pokok'],
+                "nilai_angsuran_per_bulan"      => (int)  $jadwal['nilai_angsuran_per_bulan'],
+                "jasa_admin_porsi_BUMN"         => (int)  $jadwal['jasa_admin_porsi_BUMN'],
+                "jasa_admin_porsi_BAV_PMVD"     => (int)  $jadwal['jasa_admin_porsi_BAV_PMVD'],
+                "total_bayar_ke_SMI"            => (int)  $jadwal['total_bayar_ke_SMI'],
+                "sisa_pokok"                    => (int)  $jadwal['sisa_pokok'],
+                "jatuh_tempo"                   => date($jadwal['jatuh_tempo']),
+                // "created_by"                    => $curUser->id,
+                // "updated_by"                    => $curUser->id,
+                "created_at"                    => now(),
+                "updated_at"                    => now(),
+            ];
+        }
+
+        DB::beginTransaction();
+
+        try {
+            // Save the main data
+            // dd($saveData);
+            $saveLembaga =
+                KartuAngsuran::create($saveData);
+            // dd( $saveLembaga);
+
+            // Add the id_angsuran to each item in saveAngsuran
+            $idAngsuran = $saveLembaga->id; // Get the ID of the created record
+            foreach ($saveAngsuran as &$angsuran) {
+                $angsuran['id_kartu_angsuran'] = $idAngsuran;
+            }
+
+            foreach ($saveAngsuranDetails as &$angsuran) {
+                $angsuran['id_kartu_angsuran'] = $idAngsuran;
+            }
+
+            // Insert into kartu_angsuran_pumk
+            // dd($saveAngsuran);
+            KartuAngsuranDetail::insert($saveAngsuran);
+
+            // // Insert into kartu_angsuran_details_pumk
+            KartuAngsuranJadwal::insert($saveAngsuranDetails);
+
+            // // Log the action
+            $saveLog = $this->saveLog('kartu_angusran_pumk', $saveLembaga->id, "create new record", $curUser->id);
+
+            // // Commit the transaction
+            DB::commit();
+            dd("tes");
+            return redirect()->route("pumk.kartu-angsuran.index")->with('success', 'Data saved successfully!');
+        } catch (\Throwable $th) {
+            DB::rollback();
+            dd('sini ' . $th->getMessage());
+            Log::error('Error updating Lembaga Penyalur: ' . $th->getMessage());
+            return redirect()->route('pumk.kartu-angsuran.index')->with('error', 'Something went wrong!');
+        }
+    }
 }

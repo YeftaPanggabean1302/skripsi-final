@@ -376,7 +376,7 @@ console.log(data);
                                         <td>
                                             <InputForm
                                             type="text"
-                                            placeholder="Masukkan No Telepon"
+                                            placeholder="Masukkan Bunga"
                                             name="bunga"
                                             onChange={handleChange(
                                                 index,
