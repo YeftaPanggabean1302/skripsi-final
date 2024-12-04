@@ -667,7 +667,47 @@ class IndexController extends Controller
             }
         ])
         ->get();
+        // dd($lembagaPenyaluranDetails);
+        foreach ($lembagaPenyaluranDetails as $item) {
+            // dd($item->lembaga_penyaluran_pumk_id);
+            $parentsData = LembagaPenyalurModels::where('id', $item->id)->first();
+            
+            $detailObject = $parentsData->lembaga_penyaluran_details;
+            foreach ($detailObject as $keyDetails => $valueDetails) {
 
+                // Accumulate tahun_penyaluran
+                // if (!in_array($valueDetails->tahun_penyaluran, $parentsData->tahun_penyaluran)) {
+                $parentsData->tahun_penyaluran = $valueDetails->tahun_penyaluran;
+                // }
+
+                // Accumulate jumlah_anggaran_pumk
+                $parentsData->jumlah_anggaran_pumk += $valueDetails->jumlah_anggaran_pumk;
+
+                foreach ($valueDetails->lembaga_penyaluran_details_location as $keyLoc => $valueLoc) {
+
+                    // Get location details
+                    $locationDetails = $valueLoc->locations;
+
+                    // Ensure the province is not added more than once
+                    // if (!in_array($locationDetails->province, array_column($parentsData->provinsi_penyaluran, 'province'))) {
+                    // $parentsData->provinsi_penyaluran= ['province' => $locationDetails->province];
+                    $parentsData->provinsi_penyaluran = $locationDetails->province;
+                    // }
+
+                    // Ensure the city is not added more than once
+                    // if (!in_array($locationDetails->city, array_column($parentsData->wilayah_penyaluran, 'city'))) {
+                    // $parentsData->wilayah_penyaluran= ['city' => $locationDetails->city];
+                    $parentsData->wilayah_penyaluran =  $locationDetails->city;
+                    // }
+                }
+            }
+
+            $item->wilayah_penyaluran = $parentsData->wilayah_penyaluran;
+            $item->provinsi_penyaluran = $parentsData->provinsi_penyaluran;
+            // dd($parentsData);
+            
+        }
+        
         foreach ($lembagaPenyaluranDetails as $key => $value) :
             $locationData = [];
 
@@ -691,10 +731,11 @@ class IndexController extends Controller
                 "label" => $value->lembaga_penyaluran->nama_lembaga_penyalur,
                 "address" => $value->lembaga_penyaluran->alamat_lembaga_penyalur,
                 "anggaran" => $this->formatThousand($value->jumlah_anggaran_pumk),
-                "locations" => $locationData, // Include location data
+                "wilayah_penyaluran" => $value->wilayah_penyaluran, // Include location data
             ];
         endforeach;
 
+        // dd($dataSend);
         return $dataSend;
     }
 

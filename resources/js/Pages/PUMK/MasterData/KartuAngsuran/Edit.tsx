@@ -45,6 +45,7 @@ interface FormsDetails {
    id_kartu_angsuran_details: string,
    id_kartu_angsuran: string,
    angsuran_ke: string,
+   bunga: string,
    bulan: string,
    pokok: string,
    nilai_angsuran_per_bulan: string,
@@ -57,6 +58,7 @@ interface FormsJadwal {
    id_kartu_angsuran_details: string,
    id_kartu_angsuran: string,
    angsuran_ke: string,
+   bunga: string,
    bulan: string,
    pokok: string,
    nilai_angsuran_per_bulan: string,
@@ -578,10 +580,10 @@ const Edit = ({ data }: any) => {
                     </ul>
                     <div className="tab-content pl-3 p-1" id="myTabContent">
                         <div className="tab-pane fade active show" id="home" role="tabpanel" aria-labelledby="home-tab">
-                            <Table onDataChange={handleTableData}  data={tableDetail} />
+                            <Table onDataChange={handleTableData}  data={tableDetail} header={formState.suku_bunga} />
                         </div>
                         <div className="tab-pane fade" id="profile" role="tabpanel" aria-labelledby="profile-tab">
-                            <TableJadwal  onDataChange={handleTableData} data={tableJadwal} />
+                            <TableJadwal onDataChange={handleTableData} data={tableJadwal} header={formState.suku_bunga} />
                         </div>
                     </div>
                 </div>

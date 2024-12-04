@@ -170,5 +170,8 @@ export const EndPointRoutePumk = {
     KartuAngsuranGetHistory : "/pumk/kartu-angsuran/historyLogs",
     DownloadKartuAngsuran : "/pumk/kartu-angsuran/download",
     UploadBuktiBayar : "/pumk/kartu-angsuran/upload-bayar",
-    SektorPenyalurList : "/pumk/sektor-penyalur/list",
+
+    SektorPenyalurList : "/pumk/sektor-penyaluran/list",
+    SektorPenyalurMitra : "/pumk/sektor-penyaluran/mitra-data",
+    SektorPenyalurPembiayan : "/pumk/sektor-penyaluran/pembiayaan-data",
 };

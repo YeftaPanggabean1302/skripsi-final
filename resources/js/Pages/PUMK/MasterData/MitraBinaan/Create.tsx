@@ -77,6 +77,7 @@ const Create = () => {
                 jumlah_anggaran_pumk: "",
                 nama_lembaga: "",
                 lembaga_penyaluran_details_id: "",
+                wilayah_penyaluran: "",
                 tahun_penyaluran: value,
             }));
         } else if (key === "nama_lembaga" && value.length > 0) {
@@ -88,6 +89,7 @@ const Create = () => {
                 jumlah_anggaran_pumk: selected.anggaran,
                 nama_lembaga: selected.label,
                 lembaga_penyaluran_details_id: selected.value,
+                wilayah_penyaluran: selected.wilayah_penyaluran,
             }));
 
             setFieldError("nama_lembaga", null);
@@ -110,6 +112,7 @@ const Create = () => {
                 `${EndPointRoutePumk.ListLembagaPenyalurDetails}?tahun=${tahun}`,
                 // `${EndPointRoutePumk.LembagaPenyalurDetails}?tahun=${tahun}`,
             );
+            console.log(response);
             setLembagaOptions(response.data || []);
             setSelectedNamaLembaga([]);
         } catch (error) {

@@ -44,9 +44,10 @@ const fetchWilayahByProvinsi = async (provinsiList: string[]) => {
 interface TableProps {
     data?: any; // Optional prop to pass pre-existing data
     onDataChange: (data: any[]) => void;
+    header?:any
 }
 
-const Table = ({ data = [], onDataChange }: TableProps) => {
+const Table = ({ data = [], onDataChange, header }: TableProps) => {
     const [rows, setRows] = useState([
         {
             id: 0,
@@ -241,7 +242,7 @@ const Table = ({ data = [], onDataChange }: TableProps) => {
         <>
             <div className="row mb-3 mt-3 justify-content-end">
                 <div className="col-4 text-right">
-                    <button
+                    {/* <button
                         type="button"
                         className="btn btn-primary"
                         onClick={handleAddRow}
@@ -254,7 +255,7 @@ const Table = ({ data = [], onDataChange }: TableProps) => {
                         onClick={handleAddRow}
                     >
                         Export
-                    </button>
+                    </button> */}
                     <button
                         type="button"
                         className="btn btn-primary"
@@ -286,7 +287,7 @@ const Table = ({ data = [], onDataChange }: TableProps) => {
                                         <span className="text-danger">*</span>
                                     </th>
                                     <th>
-                                       Bunga X% (Rp){" "}
+                                       Bunga {header}% (Rp){" "}
                                         <span className="text-danger">*</span>
                                     </th>
                                     <th>

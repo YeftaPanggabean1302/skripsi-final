@@ -222,7 +222,8 @@ Route::middleware(['auth'])->group(function () {
     Route::prefix("sektor-penyaluran")->group(function () {
 
         Route::get("/", [SektorPenyaluranController::class, 'index'])->name("sektor-penyaluran.index");
-        // Route::get("/list", [SektoRPenyalurController::class, 'list'])->name("sektor-penyalur.list");
+        Route::get('/mitra-data', [SektorPenyaluranController::class, 'getMitraData']);
+        Route::get('/pembiayaan-data', [SektorPenyaluranController::class, 'getPembiayaanData']);        
 
     });
 
