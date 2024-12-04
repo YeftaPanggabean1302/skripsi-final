@@ -66,27 +66,11 @@ console.log(data);
     ]);
     // console.log(data);
 
-    // useEffect(() => {
-    //     // Update rows only if data changes and rows differ
-    //     if (data.length > 0 && JSON.stringify(data) !== JSON.stringify(rows)) {
-    //         setRows(data);
-    //     }
-    // }, [data, rows]);
-
     const [sektors, setSektors] = useState<any[]>([]);
     // const [wilayahOptions, setWilayahOptions] = useState<any[]>([]);
     const [error, setError] = useState<string | null>(null);
     const [selectedYears, setSelectedYears] = useState<string[]>([]);
 
-    // Fetch Provinsi options when component mounts
-    // useEffect(() => {
-    //     const loadProvinsi = async () => {
-    //         const data = await fetchProvinsi();
-    //         setProvinsiOptions(data);
-    //     };
-
-    //     loadProvinsi();
-    // }, []);
     useEffect(() => {
         const loadSektor = async () => {
             try {
@@ -107,21 +91,12 @@ console.log(data);
     }, []);
 
     useEffect(() => {
-        // console.log(rows.length);
-        if (rows.length === 1 && data.length > 0) {
-            setRows(data); // Set rows only if they are empty
+        if (data.length > 0) {
+            setRows([]); // Clear the current rows
+            setRows(data);
         }
-    }, [data, rows]);
-    
-    
-    // useEffect(() => {
-    //     if (data && data.length > 0) {
-    //         setRows(data);
-    //         // Update selectedYears based on initial data
-    //         const initialYears = data.map((row: any) => row.tahunPenyaluran);
-    //         setSelectedYears(initialYears);
-    //     }
-    // }, [data]);
+    }, [data]);
+
 
     // Handle change for each input field
     const handleChange = useCallback(
@@ -205,53 +180,6 @@ console.log(data);
     useEffect(() => {
         onDataChange(rows); // Pass the updated rows to the parent
     }, [rows, onDataChange]);  
-
-    // Fetch wilayah options based on provinsi selection
-    // Handle the province selection change for multiple selections
-    // const handleProvinsiChange = useCallback(
-    //     async (index: number, selectedProvinces: any[]) => {
-    //         const updatedRows = [...rows];
-    //         updatedRows[index].provinsiPenyaluran = selectedProvinces;
-
-    //         // Reset wilayah options for this row
-    //         const previousWilayahSelection =
-    //             updatedRows[index].wilayahPenyaluran;
-
-    //         // Extract the province IDs for all selected provinces
-    //         const provinsiIds = selectedProvinces.map(
-    //             (provinsi: any) => provinsi.province,
-    //         );
-
-    //         try {
-    //             // Fetch all wilayah for the selected provinces in one request
-    //             const wilayahData = await fetchWilayahByProvinsi(provinsiIds);
-
-    //             // Update the row with the fetched wilayah options
-    //             setWilayahOptions(wilayahData);
-
-    //             // Filter previously selected wilayah that are no longer available
-    //             const validWilayahSelection = previousWilayahSelection.filter(
-    //                 (wilayah: any) =>
-    //                     wilayahData.some(
-    //                         (validWilayah: any) =>
-    //                             validWilayah.city === wilayah.city,
-    //                     ),
-    //             );
-
-    //             // Update the row with the valid wilayah options
-    //             updatedRows[index].wilayahPenyaluran = validWilayahSelection;
-
-    //             setRows(updatedRows);
-    //         } catch (error) {
-    //             console.error("Error fetching wilayah data:", error);
-    //             setError("Failed to load wilayah data");
-    //         }
-    //     },
-    //     [rows],
-    // );
-
-    // Call onDataChange when rows data changes
-  
     
     return (
         <>
