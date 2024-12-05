@@ -23,13 +23,13 @@ interface DetailProps {
         jangka_waktu_pembayaran: string;
         angsuran: string;
         grace_periode: string;
-        total_pembayaran_ke_smi: string;
+        total_bayar_ke_SMI: string;
         deleteable: boolean;
     };
 }
 
 const Detail = ({ details }: DetailProps) => {
-    console.log(details);
+    // console.log(details);
     return (
         <MainPUMK
             title="Master Kartu Angsuran"
@@ -156,7 +156,7 @@ const Detail = ({ details }: DetailProps) => {
                                     </label>
                                 </div>
                                 <div className="col-6">
-                                    <label>{ toCurrency(details.total_pembayaran_ke_smi)}</label>
+                                    <label>{ toCurrency(details.total_bayar_ke_SMI)}</label>
                                 </div>
                             </div>
                         </div>
@@ -191,6 +191,7 @@ const Detail = ({ details }: DetailProps) => {
                                         showYearFilter={false}
                                         showButtonAdd={false}
                                         showSearch={false}
+                                        header={details.suku_bunga}
                                         // toCurrencyColumn={["jumlah_pembiayaan"]}
                                     />
                                 </div>
@@ -204,6 +205,7 @@ const Detail = ({ details }: DetailProps) => {
                                         showButtonAdd={false}
                                         showSearch={false}
                                         toCurrencyColumn={["jumlah_pembiayaan"]}
+                                        header={details.suku_bunga}
                                     />
                                 </div>
                             </div>

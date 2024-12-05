@@ -151,7 +151,7 @@ const Edit = ({ data }: any) => {
             }));
         } else if (key === "nama_lembaga") {
             if (value && value.length > 0) {
-                console.log(value);
+                // console.log(value);
                 const selected = value[0];
                 setSelectedNamaLembaga(value);
                 setFormState((prevState) => ({
