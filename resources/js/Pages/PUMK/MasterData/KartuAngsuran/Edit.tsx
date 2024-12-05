@@ -4,7 +4,8 @@ import { DraftButton } from "@/Components/PUMK/Components/Buttons/LembagaPenyalu
 import { SubmitButton } from "@/Components/PUMK/Components/Buttons/KartuAngsuran/SubmitButton";
 import { CardForm } from "@/Components/PUMK/Components/Cards/CardForm";
 import InputForm from "@/Components/PUMK/Components/Forms/InputForms";
-import SelectForm from "@/Components/PUMK/Components/Forms/SelectForms";
+import SelectForm from "@/Components/PUMK/Components/FormsAno/SelectForms";
+// import SelectForm from "@/Components/PUMK/Components/Forms/SelectForms";
 import TextAreaForm from "@/Components/PUMK/Components/Forms/TextAreaForm";
 // import Table from "@/Components/PUMK/Components/Table/LembagaPenyalur/Table";
 import Table from "@/Components/PUMK/Components/TableAno/TableDetailAngsuran";
@@ -77,7 +78,8 @@ const Edit = ({ data }: any) => {
     const props = usePage().props;
     const detailAngsuran = props.details as any[];
     const jadwalAngsuran = props.jadwal as any[];
-    console.log(data);
+    const [activeTab, setActiveTab] = useState("detail"); 
+    // console.log(data);
     const [formState, setFormState] = useState<FormState>({
         id: null,
         nama_lembaga: '',
@@ -184,6 +186,9 @@ const Edit = ({ data }: any) => {
     const handleTableData = (data: any[]) => {
         setTableDetail(data);
     };
+    const handleTableDataJadwal = (data: any[]) => {
+        setTableJadwal(data);
+    };
 
     const forms = usePage().props.forms as FormsDetails;
     const table = usePage().props.table;
@@ -209,13 +214,13 @@ const Edit = ({ data }: any) => {
             total_bayar_ke_SMI: data.total_bayar_ke_SMI || "",
         }));
 
-        // if (detailAngsuran) {
-            // setTableDetail(detailAngsuran);
-        // }
+        if (detailAngsuran) {
+            setTableDetail(detailAngsuran);
+        }
 
-        // if (jadwalAngsuran) {
-                setTableJadwal(jadwalAngsuran);
-        //     }
+        if (jadwalAngsuran) {
+            setTableJadwal(jadwalAngsuran);
+        }
     }, [data]);
 
     useEffect(() => {
@@ -329,6 +334,14 @@ const Edit = ({ data }: any) => {
     // };
 
     // Handle tahun_penyaluran change
+    const handleLanjutClick = () => {
+        if (tableDetail.length > 0) {
+            setActiveTab("jadwal"); // Switch to the "Tabel Jadwal Angsuran" tab
+        } else {
+            alert("Please fill in Tabel Detail Angsuran before proceeding.");
+        }
+    };
+
     useEffect(() => {
         if (formState.tahun_penyaluran) {
             fetchLembagaOptions(formState.tahun_penyaluran);
@@ -397,6 +410,7 @@ const Edit = ({ data }: any) => {
                             items={YearList}
                             onChange={handleChange("tahun_penyaluran")}
                             required={true}
+                            disabled={true}
                             value={formState.tahun_penyaluran}
                             errorMessage={errors.tahun_penyaluran}
                         />  
@@ -417,6 +431,7 @@ const Edit = ({ data }: any) => {
                             </label>
                             <Select
                                 multi={false}
+                                disabled={true}
                                 placeholder="Pilih nama lembaga penyalur"
                                 values={selectedNamaLembaga}
                                 onChange={
@@ -566,28 +581,31 @@ const Edit = ({ data }: any) => {
                     <ul className="nav nav-tabs" id="myTab" role="tablist">
                         <li className="nav-item">
                             <a 
-                            className="nav-link active show font-weight-bold" id="home-tab" 
-                            data-toggle="tab" href="#home" role="tab" 
-                            aria-controls="home" aria-selected="true" >
+                            className={`nav-link ${activeTab === "detail" ? "active show" : ""} font-weight-bold`}
+                            id="detail-tab" 
+                            data-toggle="tab" href="#detail" role="tab"             
+                            aria-controls="detail" aria-selected={activeTab === "detail"}
+                            onClick={() => setActiveTab("detail")} >
                                 Tabel Detail Angsuran
                             </a>
                         </li>
                         <li className="nav-item ">
                             <a 
-                            className="nav-link font-weight-bold" id="profile-tab" 
-                            data-toggle="tab" href="#profile" 
-                            role="tab" aria-controls="profile" 
-                            aria-selected="false" >
+                            className={`nav-link ${activeTab === "jadwal" ? "active show" : ""} font-weight-bold`}
+                            id="jadwal-tab" 
+                            data-toggle="tab" href="#jadwal" 
+                            role="tab" aria-controls="jadwal" 
+                            aria-selected="false"  >
                                 Tabel Jadwal Angsuran
                             </a>
                         </li>
                     </ul>
                     <div className="tab-content pl-3 p-1" id="myTabContent">
-                        <div className="tab-pane fade active show" id="home" role="tabpanel" aria-labelledby="home-tab">
+                        <div className="tab-pane fade active show" id="detail" role="tabpanel" aria-labelledby="detail-tab">
                             <Table onDataChange={handleTableData}  data={tableDetail} header={formState.suku_bunga} />
                         </div>
-                        <div className="tab-pane fade" id="profile" role="tabpanel" aria-labelledby="profile-tab">
-                            <TableJadwal onDataChange={handleTableData} data={tableJadwal} header={formState.suku_bunga} />
+                        <div className="tab-pane fade" id="jadwal" role="tabpanel" aria-labelledby="jadwal-tab">
+                            <TableJadwal onDataChange={handleTableDataJadwal} data={tableJadwal} header={formState.suku_bunga} />
                         </div>
                     </div>
                 </div>
@@ -606,28 +624,38 @@ const Edit = ({ data }: any) => {
                                url={EndPointRoutePumk.KartuAngsuranEdit}
                                addClass="ml-2" 
                             />
-                            <SubmitButton
-                                data={{
-                                    form: formState,
-                                    detail: tableDetail,
-                                    detailJadwal: tableJadwal,
-                                    status: "selesai",
-                                }}
-                                url={EndPointRoutePumk.KartuAngsuranEdit}
-                                addClass="ml-2"
-                                redirectUrl={RoutePUMK.KartuAngsuran}
-                                setFieldError={setFieldError}
-                                mode={"create"}
-                                requiredFields={[
-                                    "nama_lembaga",
-                                    "tahun_penyaluran",
-                                    "periode_pembayaran",
-                                    "jumlah_anggaran_pumk",
-                                    "grace_periode",
-                                    "suku_bunga",
-                                    "jangka_waktu",
-                                ]}
-                            />
+                             {activeTab === "detail" ? 
+                                <button
+                                    className="btn btn-primary mx-2 my-3"
+                                    onClick={handleLanjutClick}
+                                    disabled={tableDetail.length === 0}
+                                >
+                                    Lanjut
+                                </button>
+                            :
+                                <SubmitButton
+                                    data={{
+                                        form: formState,
+                                        detail: tableDetail,
+                                        detailJadwal: tableJadwal,
+                                        status: "selesai",
+                                    }}
+                                    url={EndPointRoutePumk.KartuAngsuranEdit}
+                                    addClass="ml-2"
+                                    redirectUrl={RoutePUMK.KartuAngsuran}
+                                    setFieldError={setFieldError}
+                                    mode={"create"}
+                                    requiredFields={[
+                                        "nama_lembaga",
+                                        "tahun_penyaluran",
+                                        "periode_pembayaran",
+                                        "jumlah_anggaran_pumk",
+                                        "grace_periode",
+                                        "suku_bunga",
+                                        "jangka_waktu",
+                                    ]}
+                                />
+                            }
                         </div>
                     </div>
                 </div>

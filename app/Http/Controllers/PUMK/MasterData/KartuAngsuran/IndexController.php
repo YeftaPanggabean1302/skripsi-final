@@ -340,7 +340,7 @@ class IndexController extends Controller
             ->first();
 
             if ($jadwal) {
-                $status = $formData['tanggal_bayar'] <= $jadwal->jatuh_tempo ? 'Tepat Waktu' : 'Terlambat';
+                $status = $formData['tanggal_bayar'] <= $jadwal->jatuh_tempo ? 'tepat waktu' : 'terlambat';
             
                 DB::table('jadwal_angsuran_pumk')
                     ->where('id_jadwal_angsuran', $formData['id_jadwal_angsuran'])
@@ -664,7 +664,7 @@ class IndexController extends Controller
             KartuAngsuran::where('id_kartu_angsuran', $id)->delete();
 
             DB::commit();
-
+            // dd('tes');
             return true;
         } catch (\Throwable $th) {
             DB::rollBack();
@@ -675,10 +675,10 @@ class IndexController extends Controller
 
     public function getHistoryLogs($id)
     {
-        // dd($id);
         // $query = HistoryLogModels::where('modules', 'verifikasi_pumk')->get();
         $query = HistoryLogModels::where('ids_primary_module', $id)->where("modules", "kartu_angsuran_pumk")->orderBy("created_at", "DESC")->get();
-
+        
+        // dd($query);
         return [
             'data' => $query
         ];

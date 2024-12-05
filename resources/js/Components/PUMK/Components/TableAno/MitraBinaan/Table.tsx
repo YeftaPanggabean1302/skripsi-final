@@ -14,7 +14,7 @@ const fetchSektor = async () => {
         const response = await Axios.get(EndPointRoutePumk.SektorPenyalurList, {
             // type: "province",
         });
-
+console.log(response);
         const data = response.data || [];
 
         return data;
@@ -85,6 +85,7 @@ console.log(data);
                     }));
                     setSektors(fetchedSektors);
                 }
+                console.log(response);
             } catch (error) {
                 console.error("Error fetching sektors:", error);
             }

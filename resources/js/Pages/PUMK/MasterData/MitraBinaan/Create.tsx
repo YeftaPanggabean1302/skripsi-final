@@ -109,7 +109,7 @@ const Create = () => {
         setLoading(true);
         try {
             const response = await Axios.get(
-                `${EndPointRoutePumk.ListLembagaPenyalurDetails}?tahun=${tahun}`,
+                `${EndPointRoutePumk.ListLembagaPenyalurDetailsMitra}?tahun=${tahun}`,
                 // `${EndPointRoutePumk.LembagaPenyalurDetails}?tahun=${tahun}`,
             );
             console.log(response);
@@ -288,7 +288,7 @@ const Create = () => {
                 <hr />
                 <Table onDataChange={handleTableData} />
                 <div className="row mt-4 justify-content-end">
-                    <div className="col-3 text-right">
+                    <div className="col-6 text-right">
                         <div className="form-group">
                             <CancelButton />
                             <DraftButton 
@@ -299,6 +299,10 @@ const Create = () => {
                             }}
                                url={EndPointRoutePumk.MitraBinaanCreate}
                                addClass="ml-2" 
+                               requiredFields={[
+                                "nama_lembaga",
+                                "tahun_penyaluran",
+                                ]}
                             />
                             <SubmitButton
                                 data={{
