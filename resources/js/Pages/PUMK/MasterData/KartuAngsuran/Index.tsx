@@ -7,13 +7,13 @@ import { TableColumnKartuAngsuran } from "@/Modules/PUMK";
 // import { TableLembagaPenyalur } from "@/Modules/PUMK";
 
 const Index = () => {
-    const formattedColumns = TableColumnKartuAngsuran.map(col => ({
+    const formattedColumns = TableColumnKartuAngsuran.map((col) => ({
         key: col.accessorKey,
         label: col.header,
     }));
 
     return (
-        <MainPUMK title="Master Kartu Angsuran" secondTitle="Dashboard">  
+        <MainPUMK title="Master Kartu Angsuran" secondTitle="Dashboard">
             <TablePUMK
                 linkAdd={`${RoutePUMK.CreateKartuAngsuran}`}
                 linkDetail={`${RoutePUMK.DetailKartuAngsuran}`}
@@ -23,6 +23,7 @@ const Index = () => {
                 apiEndpoint={`${EndPointRoutePumk.KartuAngsuranList}`}
                 showYearFilter={false}
                 toCurrencyColumn={["jumlah_anggaran_pumk"]}
+                yearFormatColumn={["tahun_penyaluran"]}
             />
         </MainPUMK>
     );

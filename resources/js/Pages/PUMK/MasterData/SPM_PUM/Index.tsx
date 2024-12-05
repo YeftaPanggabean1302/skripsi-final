@@ -5,7 +5,7 @@ import { RoutePUMK, EndPointRoutePumk } from "@/Enums/RoutePUMK";
 import { TableColumnSPM_PUM } from "@/Modules/PUMK";
 
 const Index = () => {
-    const formattedColumns = TableColumnSPM_PUM.map(col => ({
+    const formattedColumns = TableColumnSPM_PUM.map((col) => ({
         key: col.accessorKey,
         label: col.header,
     }));
@@ -16,6 +16,7 @@ const Index = () => {
                 linkDetail={`${RoutePUMK.DetailSPM_PUM}`}
                 columns={formattedColumns}
                 apiEndpoint={`${EndPointRoutePumk.SPM_PUMList}`}
+                yearFormatColumn={["tahun_penyaluran"]}
             />
         </MainPUMK>
     );

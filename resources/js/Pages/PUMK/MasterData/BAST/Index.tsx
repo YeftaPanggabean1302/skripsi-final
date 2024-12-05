@@ -5,7 +5,7 @@ import { RoutePUMK, EndPointRoutePumk } from "@/Enums/RoutePUMK";
 import { TableColumnBAST } from "@/Modules/PUMK";
 
 const Index = () => {
-    const formattedColumns = TableColumnBAST.map(col => ({
+    const formattedColumns = TableColumnBAST.map((col) => ({
         key: col.accessorKey,
         label: col.header,
     }));
@@ -18,6 +18,8 @@ const Index = () => {
                 linkDetail={`${RoutePUMK.DetailBAST}`}
                 columns={formattedColumns}
                 apiEndpoint={`${EndPointRoutePumk.BASTList}`}
+                yearFormatColumn={["tahun_penyaluran"]}
+                dateFormatColumn={["tanggal_bast"]}
             />
         </MainPUMK>
     );
