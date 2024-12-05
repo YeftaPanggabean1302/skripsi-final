@@ -445,6 +445,10 @@ const Create = () => {
                                 }}
                                url={EndPointRoutePumk.KartuAngsuranCreate}
                                addClass="ml-2" 
+                               requiredFields={[
+                                "nama_lembaga",
+                                "tahun_penyaluran",
+                                ]}
                             />
                             {activeTab === "detail" ? 
                                 <button

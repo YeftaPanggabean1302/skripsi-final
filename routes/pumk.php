@@ -200,7 +200,7 @@ Route::middleware(['auth'])->group(function () {
         Route::post("/create", [KartuAngsuranController::class, 'store']);
         Route::post("/edit", [KartuAngsuranController::class, 'update']);
         Route::post("/delete/{id}", [KartuAngsuranController::class, 'delete']);
-        Route::get("/historylog/{id}", [KartuAngsuranController::class, 'getHistoryLogs']);
+        Route::get("/historyLogs/{id}", [KartuAngsuranController::class, 'getHistoryLogs']);
         Route::post("/unique", [KartuAngsuranController::class, 'checkunique']);
         Route::get("/details-lembaga", [KartuAngsuranController::class, 'getListDetails']);
         Route::get("/details-angsuran/{id}", [KartuAngsuranController::class, 'detailAngsuran']);

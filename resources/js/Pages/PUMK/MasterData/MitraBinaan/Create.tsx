@@ -299,6 +299,10 @@ const Create = () => {
                             }}
                                url={EndPointRoutePumk.MitraBinaanCreate}
                                addClass="ml-2" 
+                               requiredFields={[
+                                "nama_lembaga",
+                                "tahun_penyaluran",
+                                ]}
                             />
                             <SubmitButton
                                 data={{
