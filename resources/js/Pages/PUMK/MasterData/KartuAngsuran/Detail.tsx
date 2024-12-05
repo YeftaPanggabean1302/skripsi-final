@@ -29,7 +29,7 @@ interface DetailProps {
 }
 
 const Detail = ({ details }: DetailProps) => {
-    console.log(details);
+    // console.log(details);
     return (
         <MainPUMK
             title="Master Kartu Angsuran"

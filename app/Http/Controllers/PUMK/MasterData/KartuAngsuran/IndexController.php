@@ -188,7 +188,7 @@ class IndexController extends Controller
             KartuAngsuranJadwal::insert($saveAngsuranDetails);
 
             // // Log the action
-            $saveLog = $this->saveLog('kartu_angusran_pumk', $saveLembaga->id, "create new record", $curUser->id);
+            $saveLog = $this->saveLog('kartu_angusran_pumk', $saveLembaga->id, "create new record status: ". $status ,   $curUser->id);
 
             // // Commit the transaction
             DB::commit();
