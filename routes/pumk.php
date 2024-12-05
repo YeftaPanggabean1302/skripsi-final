@@ -148,6 +148,7 @@ Route::middleware(['auth'])->group(function () {
         Route::post("/unique", [LembagaPenyalurController::class, 'checkunique']);
         Route::get("/details-lembaga", [LembagaPenyalurController::class, 'getListDetails']);
         Route::get("/list-details-lembaga", [LembagaPenyalurController::class, 'getListDetailsLembaga']);
+        Route::get("/list-details-lembaga-mitra", [LembagaPenyalurController::class, 'getListDetailsLembagaMitra']);
     });
 
     Route::prefix("kalkulator")->group(function() {

@@ -109,7 +109,7 @@ const Create = () => {
         setLoading(true);
         try {
             const response = await Axios.get(
-                `${EndPointRoutePumk.ListLembagaPenyalurDetails}?tahun=${tahun}`,
+                `${EndPointRoutePumk.ListLembagaPenyalurDetailsMitra}?tahun=${tahun}`,
                 // `${EndPointRoutePumk.LembagaPenyalurDetails}?tahun=${tahun}`,
             );
             console.log(response);
