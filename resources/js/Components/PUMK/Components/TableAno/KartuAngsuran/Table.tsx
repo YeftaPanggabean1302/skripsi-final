@@ -249,9 +249,19 @@ const TablePUMK = ({
                                                                         col
                                                                             .accessorKey
                                                                     ] ===
-                                                                    "selesai"
+                                                                    "selesai" || row[
+                                                                        col
+                                                                            .accessorKey
+                                                                    ] ===
+                                                                    "tepat waktu"
                                                                         ? "btn btn-success"
-                                                                        : "btn btn-secondary"
+                                                                        : row[
+                                                                            col
+                                                                                .accessorKey
+                                                                        ] ===
+                                                                        "terlambat" ? 
+                                                                        "btn btn-danger"
+                                                                        :"btn btn-secondary"
                                                                 }
                                                             >
                                                                 {row[

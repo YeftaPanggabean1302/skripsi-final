@@ -340,13 +340,28 @@ class IndexController extends Controller
             //             $datasu = KartuAngsuranJadwal::where('id_jadwal_angsuran', $formData["id_jadwal_angsuran"])->first();
             // // dd($datasu);
             //             $datasu->update(['bulan' => 1]);
+            $jadwal = DB::table('jadwal_angsuran_pumk')
+            ->where('id_jadwal_angsuran', $formData['id_jadwal_angsuran'])
+            ->first();
 
-            DB::table('jadwal_angsuran_pumk')
-                ->where('id_jadwal_angsuran', $formData["id_jadwal_angsuran"])
-                ->update([
-                    'tanggal_bayar' => $formData['tanggal_bayar'],
-                    'upload_bukti_bayar' => json_encode((array) $fileNames, JSON_UNESCAPED_UNICODE)
-                ]);
+            if ($jadwal) {
+                $status = $formData['tanggal_bayar'] <= $jadwal->jatuh_tempo ? 'Tepat Waktu' : 'Terlambat';
+            
+                DB::table('jadwal_angsuran_pumk')
+                    ->where('id_jadwal_angsuran', $formData['id_jadwal_angsuran'])
+                    ->update([
+                        'tanggal_bayar' => $formData['tanggal_bayar'],
+                        'upload_bukti_bayar' => json_encode((array) $fileNames, JSON_UNESCAPED_UNICODE),
+                        'status' => $status,
+                    ]);
+            }
+            // DB::table('jadwal_angsuran_pumk')
+            //     ->where('id_jadwal_angsuran', $formData["id_jadwal_angsuran"])
+            //     ->update([
+            //         'tanggal_bayar' => $formData['tanggal_bayar'],
+            //         'upload_bukti_bayar' => json_encode((array) $fileNames, JSON_UNESCAPED_UNICODE),
+            //         'status' => $formData['tanggal_bayar'] <= $formData['jatuh_tempo'] ? 'Tepat Waktu' : 'Terlambat',
+            //     ]);
 
 
 
@@ -662,5 +677,16 @@ class IndexController extends Controller
             return false;
             //throw $th;
         }
+    }
+
+    public function getHistoryLogs($id)
+    {
+        // dd($id);
+        // $query = HistoryLogModels::where('modules', 'verifikasi_pumk')->get();
+        $query = HistoryLogModels::where('ids_primary_module', $id)->where("modules", "kartu_angsuran_pumk")->orderBy("created_at", "DESC")->get();
+
+        return [
+            'data' => $query
+        ];
     }
 }
