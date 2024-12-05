@@ -257,8 +257,8 @@ const TablePUMK = ({
                                                                             .accessorKey
                                                                     ] ===
                                                                     "selesai"
-                                                                        ? "badge badge-success"
-                                                                        : "badge badge-secondary"
+                                                                        ? "badge badge-success p-2"
+                                                                        : "badge badge-secondary p-2"
                                                                 }
                                                             >
                                                                 {row[

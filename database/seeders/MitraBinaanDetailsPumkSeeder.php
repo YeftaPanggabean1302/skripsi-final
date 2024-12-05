@@ -19,7 +19,7 @@ class MitraBinaanDetailsPumkSeeder extends Seeder
 
         for ($i = 1; $i <= 50; $i++) {
             $data[] = [
-                'id_mitra_binaan_details' => Str::uuid(), // Generate unique UUID
+                // 'id_mitra_binaan_details' => Str::uuid(), // Generate unique UUID
                 'nama_mitra_binaan' => 'Mitra Binaan ' . $i, // Dummy name
                 'nik' => str_pad(rand(1000000000000000, 9999999999999999), 16, '0', STR_PAD_LEFT), // Random 16-digit NIK
                 'alamat_mitra_binaan' => 'Alamat Mitra Binaan ' . $i, // Dummy address
