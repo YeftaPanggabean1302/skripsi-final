@@ -35,6 +35,12 @@ class RouteServiceProvider extends ServiceProvider
             Route::prefix('api')
                 ->middleware('api')
                 ->group(base_path('routes/api.php'));
+
+            Route::prefix('pumk')
+                ->name("pumk.")
+                ->middleware(['web', 'auth', 'check.session.pumk.request']) //take out check.session.pumk
+                ->namespace($this->namespace)
+                ->group(base_path('routes/pumk.php'));
         });
     }
 

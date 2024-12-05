@@ -1,0 +1,47 @@
+import React from "react";
+
+interface SelectBoxItem {
+    value: string | number;
+    label: string | number;
+}
+
+interface SelectBoxProps {
+    label?: string;
+    addClass?: string;
+    items: SelectBoxItem[];
+    defaultValue?: string | number;
+    onChange?: (value: string | number) => void;
+    placeholderOptions?: string;
+}
+
+const SelectBox: React.FC<SelectBoxProps> = ({
+    label,
+    addClass = "",
+    items,
+    defaultValue,
+    onChange,
+    placeholderOptions = "Select Options",
+}) => {
+    return (
+        <>
+            {label && <label>{label}</label>}
+            <select
+                className={`form-control ${addClass}`}
+                value={defaultValue}
+                onChange={(e) => onChange && onChange(e.target.value)}
+                aria-label={label}
+            >
+                <option value="" disabled>
+                    {placeholderOptions}
+                </option>
+                {items.map((item) => (
+                    <option key={item.value} value={item.value}>
+                        {item.label}
+                    </option>
+                ))}
+            </select>
+        </>
+    );
+};
+
+export default SelectBox;

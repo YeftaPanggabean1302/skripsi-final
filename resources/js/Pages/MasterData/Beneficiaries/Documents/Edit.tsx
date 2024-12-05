@@ -196,7 +196,7 @@ const Edit = (props: TPropsBeneficiaryDocument): JSX.Element => {
                                                     </Space>
                                                 </Col>
                                                 <Col md={{ span: 14 }}>
-                                                    <ControlledFileInput
+                                                    {/* <ControlledFileInput
                                                         placeholder="Tambah File"
                                                         label=""
                                                         control={control}
@@ -228,7 +228,7 @@ const Edit = (props: TPropsBeneficiaryDocument): JSX.Element => {
                                                                       ],
                                                               }
                                                             : {})}
-                                                    />
+                                                    /> */}
                                                 </Col>
                                             </Row>
                                         </Col>

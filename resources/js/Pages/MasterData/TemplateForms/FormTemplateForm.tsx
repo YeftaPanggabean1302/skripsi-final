@@ -143,7 +143,7 @@ const FormTemplateForm = (props: TPropsTemplateForm): JSX.Element => {
                                 required
                             />
                         )}
-                        <ControlledFileInput
+                        {/* <ControlledFileInput
                             name="attachment"
                             label="Lampiran"
                             placeholder="Tambah File"
@@ -167,7 +167,7 @@ const FormTemplateForm = (props: TPropsTemplateForm): JSX.Element => {
                                       ]
                                     : []
                             }
-                        />
+                        /> */}
                         <ControlledCheckboxInput
                             control={control}
                             name="isActive"

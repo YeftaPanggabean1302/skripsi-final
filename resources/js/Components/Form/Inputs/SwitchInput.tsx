@@ -32,7 +32,7 @@ const SwitchInput = forwardRef(
         return (
             <Form.Item
                 label={label}
-                name={name}
+                // name={name}
                 labelCol={labelCol}
                 validateStatus={!!error ? "error" : ""}
                 help={error && error}

@@ -300,7 +300,7 @@ const Process = (props: TPropsSurvey) => {
                                                         md={16}
                                                         lg={{ span: "auto" }}
                                                     >
-                                                        <ControlledFileInput
+                                                        {/* <ControlledFileInput
                                                             accept={allFileType}
                                                             placeholder="Upload File"
                                                             label=""
@@ -315,7 +315,7 @@ const Process = (props: TPropsSurvey) => {
                                                                 className:
                                                                     "upload-file-responsive",
                                                             }}
-                                                        />
+                                                        /> */}
                                                     </Col>
                                                 </Row>
                                             </Col>

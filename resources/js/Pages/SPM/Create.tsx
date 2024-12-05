@@ -577,7 +577,7 @@ const Create = (props: TPropsCreateSPM) => {
                                                                 span: "auto",
                                                             }}
                                                         >
-                                                            <ControlledFileInput
+                                                            {/* <ControlledFileInput
                                                                 placeholder="Tambah File"
                                                                 label=""
                                                                 control={
@@ -601,7 +601,7 @@ const Create = (props: TPropsCreateSPM) => {
                                                                     handleUploadFileChange
                                                                 }
                                                                 required
-                                                            />
+                                                            /> */}
                                                         </Col>
 
                                                         <Col

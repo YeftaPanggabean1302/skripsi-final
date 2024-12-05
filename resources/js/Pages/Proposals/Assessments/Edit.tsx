@@ -356,7 +356,7 @@ const Edit = (props: TPropsAssessment) => {
                                                     md={16}
                                                     lg={{ span: "auto" }}
                                                 >
-                                                    <ControlledFileInput
+                                                    {/* <ControlledFileInput
                                                         accept={allFileType}
                                                         placeholder="Upload File"
                                                         label=""
@@ -393,7 +393,7 @@ const Edit = (props: TPropsAssessment) => {
                                                                       ],
                                                               }
                                                             : {})}
-                                                    />
+                                                    /> */}
                                                 </Col>
                                             </Row>
                                         </Col>

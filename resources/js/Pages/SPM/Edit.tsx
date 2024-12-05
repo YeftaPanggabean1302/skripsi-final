@@ -685,7 +685,7 @@ const Edit = (props: TPropsEditSPM) => {
                                                                 span: "auto",
                                                             }}
                                                         >
-                                                            <ControlledFileInput
+                                                            {/* <ControlledFileInput
                                                                 placeholder="Tambah File"
                                                                 label=""
                                                                 control={
@@ -733,7 +733,7 @@ const Edit = (props: TPropsEditSPM) => {
                                                                 onChange={
                                                                     handleUploadFileChange
                                                                 }
-                                                            />
+                                                            /> */}
                                                         </Col>
 
                                                         <Col

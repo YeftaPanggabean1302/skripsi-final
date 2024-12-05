@@ -9,7 +9,7 @@ export const each3Digits = /\B(?=(\d{3})+(?!\d))/g;
 export const anyComma = /\$\s?|(\.*)/g;
 
 export const toCurrency = (num?: number | string) =>
-    `Rp${`${num || 0}`.replace(each3Digits, ".")}`;
+    `Rp ${`${num || 0}`.replace(each3Digits, ".")}`;
 
 export const getParams = (url: string, paramsName: string): string => {
     const currentUrl = new URL(url);

@@ -46,12 +46,16 @@
         "@ant-design/charts": "^1.4.2",
         "@ant-design/icons": "^4.7.0",
         "@babel/plugin-syntax-dynamic-import": "^7.8.3",
+        "@emotion/cache": "^11.13.1",
+        "@emotion/react": "^11.13.3",
+        "@emotion/styled": "^11.13.0",
         "@fontsource/poppins": "^5.1.0",
         "@hookform/resolvers": "^2.9.3",
         "@inertiajs/inertia": "^0.11.0",
         "@inertiajs/inertia-react": "^0.8.0",
         "@inertiajs/progress": "^0.2.7",
         "@svg-maps/indonesia": "^1.0.0",
+        "@tanstack/react-table": "^8.20.5",
         "antd": "^4.21.2",
         "axios": "^0.19",
         "classnames": "^2.3.1",
@@ -65,9 +69,11 @@
         "nprogress": "^0.2.0",
         "react": "17.0.2",
         "react-dom": "^17.0.0",
+        "react-dropdown-select": "^4.11.3",
         "react-hook-form": "^7.33.0",
         "react-quill": "^2.0.0",
         "react-svg-map": "^2.2.0",
+        "sweetalert2": "^11.14.4",
         "yup": "^0.32.11"
     }
 }

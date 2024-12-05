@@ -97,7 +97,7 @@ const PKSFinalUpload = (props: PKSFinalUploadProps): JSX.Element => {
                             </Col>
 
                             <Col>
-                                <ControlledFileInput
+                                {/* <ControlledFileInput
                                     placeholder="Tambah File"
                                     label=""
                                     control={control}
@@ -107,7 +107,7 @@ const PKSFinalUpload = (props: PKSFinalUploadProps): JSX.Element => {
                                     prefix="final"
                                     fileVersion={1}
                                     accept={allFileType}
-                                />
+                                /> */}
                             </Col>
                         </Row>
 

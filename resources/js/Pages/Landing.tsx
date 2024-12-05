@@ -18,13 +18,14 @@ const Landing = (props: TLandingProps): JSX.Element => {
     const [selectedProvince, setSelectedProvince] = useState(null);
     const [modalVisible, setModalVisible] = useState(false);
 
-    const target = 2580000000;
+    const target: number = 21027000000;
+    const totalTersalur: number = 19740610000;
 
     let totalApprovedBudget = 0;
 
     const provinceData = dash_data.reduce(
         (acc, curr) => {
-            const province = curr.province;
+            const province: string = curr.province;
 
             if (!acc[province]) {
                 acc[province] = {
@@ -39,7 +40,7 @@ const Landing = (props: TLandingProps): JSX.Element => {
             // acc[province].total_beneficiaries += parseInt(curr.number_of_beneficiary,10,);
             // acc[province].total_proposed_budget += parseInt(curr.proposed_budget, 10);
             acc[province].total_approved_budget += parseInt(
-                curr.approved_budget,
+                "", // curr.approved_budget,
                 10,
             );
             acc[province].city_count += 1;
@@ -57,12 +58,12 @@ const Landing = (props: TLandingProps): JSX.Element => {
     );
 
     dash_data.forEach((item) => {
-        totalApprovedBudget += parseInt(item.approved_budget);
+        totalApprovedBudget += 0; //parseInt(item.approved_budget);
     });
 
     // Handle region click
     const handleLocationClick = (event) => {
-        const provinceName = event.target.getAttribute("name");
+        const provinceName: string = event.target.getAttribute("name");
 
         if (provinceName === "Jakarta Raya") {
             const provName = "DKI Jakarta";
@@ -211,7 +212,7 @@ const Landing = (props: TLandingProps): JSX.Element => {
                                     size="large"
                                     style={{ width: "8em", height: "3em" }}
                                 >
-                                    PUMK
+                                    <a href="/pumk">PUMK</a>
                                 </Button>
                             </div>
                         </Row>
@@ -226,7 +227,10 @@ const Landing = (props: TLandingProps): JSX.Element => {
                             padding: "1% 2%",
                         }}
                     >
-                        <Row className="text_target_capaian">
+                        <Row
+                            className="text_target_capaian"
+                            style={{ alignItems: "center" }}
+                        >
                             Progress Penyaluran Dana TJSL 2024
                         </Row>
                         <Row>
@@ -239,13 +243,10 @@ const Landing = (props: TLandingProps): JSX.Element => {
                             >
                                 <h3>Capaian Terakhir </h3>
                                 <h3>
-                                    {totalApprovedBudget.toLocaleString(
-                                        "id-ID",
-                                        {
-                                            style: "currency",
-                                            currency: "IDR",
-                                        },
-                                    )}
+                                    {totalTersalur.toLocaleString("id-ID", {
+                                        style: "currency",
+                                        currency: "IDR",
+                                    })}
                                 </h3>
                             </Col>
                             <Col
@@ -266,28 +267,20 @@ const Landing = (props: TLandingProps): JSX.Element => {
                         </Row>
 
                         <Row>
-                            <Col md={18} xl={18}>
-                                <div className="w3-light-grey w3-round-xlarge">
-                                    <div
-                                        className="w3-container w3-gradien w3-round-xlarge"
-                                        style={{
-                                            width:
-                                                Math.round(
-                                                    (totalApprovedBudget /
-                                                        target) *
-                                                        100,
-                                                ) + "%",
-                                        }}
-                                    >
-                                        {Math.round(
-                                            (totalApprovedBudget / target) *
-                                                100,
-                                        )}{" "}
-                                        %
-                                    </div>
-                                </div>
+                            <Col md={20} xl={20}>
+                                <progress
+                                    id="file"
+                                    value={totalTersalur.toString()}
+                                    max={target.toString()}
+                                ></progress>
                             </Col>
-                            <Col md={6} xl={6}></Col>
+                            <Col md={4} xl={4}>
+                                <h1 style={{ color: "#ffffff" }}>
+                                    {Math.round(
+                                        (totalTersalur / target) * 100,
+                                    ) + "%"}
+                                </h1>
+                            </Col>
                         </Row>
                     </Col>
                 </Row>
