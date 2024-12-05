@@ -359,14 +359,14 @@ const TablePUMK = ({
                                                             </Link>
                                                         ) : col.key ===
                                                           "status" ? (
-                                                            <button
+                                                            <div
                                                                 className={
                                                                     row[
                                                                         col.key
                                                                     ] ===
                                                                     "selesai"
-                                                                        ? "badge badge-success"
-                                                                        : "badge badge-secondary"
+                                                                        ? "badge badge-success p-2"
+                                                                        : "badge badge-secondary p-2"
                                                                 }
                                                             >
                                                                 {row[col.key]
@@ -375,7 +375,7 @@ const TablePUMK = ({
                                                                     row[
                                                                         col.key
                                                                     ].slice(1)}
-                                                            </button>
+                                                            </div>
                                                         ) : toCurrencyColumn?.includes(
                                                               col.key,
                                                           ) ? (
