@@ -224,11 +224,11 @@ const Detail = ({ details }: DetailProps) => {
                 </div>
             </div>
             <div className="col-2 px-0">
-                {/* <WorkLogHistory
-                    header={"Lembaga Penyalur"}
+                <WorkLogHistory
+                    header={"kartu Angsuran"}
                     message={"log history"}
                     apiEndpoint={`${EndPointRoutePumk.KartuAngsuranGetHistory}/${details.id_kartu_angsuran}`}
-                /> */}
+                />
             </div>
         </MainPUMK>
     );
