@@ -90,14 +90,6 @@ console.log(data);
         loadSektor();
     }, []);
 
-    useEffect(() => {
-        if (data.length > 0) {
-            setRows([]); // Clear the current rows
-            setRows(data);
-        }
-    }, [data]);
-
-
     // Handle change for each input field
     const handleChange = useCallback(
         // (index: number, field: string) => (value: string | number | any) => {
@@ -144,6 +136,13 @@ console.log(data);
         ]);
         // setSelectedYears([...selectedYears, ""]);
     };
+
+    useEffect(() => {
+        if (data.length > 0) {
+            setRows([]); // Clear the current rows
+            setRows(data);
+        }
+    }, [data]);
 
     // Remove a row at a specific index
     const handleRemoveRow = (index: number) => {
