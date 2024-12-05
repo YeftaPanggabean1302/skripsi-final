@@ -247,7 +247,7 @@ const TablePUMK = ({
                                 </span>
                             </div>
 
-                            <table className="table table-hover table-fixed shadow-sm">
+                            <table className="table table-hover table-fixed shadow">
                                 <thead
                                     style={{
                                         fontSize: "0.9rem",

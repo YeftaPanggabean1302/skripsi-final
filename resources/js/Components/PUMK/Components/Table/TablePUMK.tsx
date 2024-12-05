@@ -153,7 +153,7 @@ const TablePUMK = ({
                                 </span>
                             </div>
                             <table
-                                className="table table-hover table-fixed shadow-sm"
+                                className="table table-hover table-fixed shadow"
                                 style={{
                                     tableLayout: "auto",
                                 }}
