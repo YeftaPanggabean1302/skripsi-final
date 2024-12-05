@@ -30,7 +30,6 @@ class IndexController extends Controller
     use NumbersFormat;
     public function index()
     {
-
         return Inertia::render('PUMK/MasterData/KartuAngsuran/Index');
     }
     public function list(Request $request)
@@ -87,12 +86,10 @@ class IndexController extends Controller
             'data' => $data
         ]);
     }
-
     public function create()
     {
         return Inertia::render('PUMK/MasterData/KartuAngsuran/Create');
     }
-
     public function store(Request $request)
     {
         $formsData          = $request->input("form");
@@ -204,7 +201,6 @@ class IndexController extends Controller
             return redirect()->route('pumk.kartu-angsuran.index')->with('error', 'Something went wrong!');
         }
     }
-
     public function detail($id)
     {
 
@@ -288,7 +284,6 @@ class IndexController extends Controller
             ]
         ];
     }
-
     public function uploadPayment(Request $request)
     {
 
@@ -388,7 +383,6 @@ class IndexController extends Controller
 
         return redirect()->route("pumk.kartu-angsuran.index");
     }
-
     public function download($id)
     {
 
