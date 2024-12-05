@@ -355,7 +355,8 @@ const SectorDistribution: React.FC = () => {
                                             <span>
                                                 {mitraData.find(
                                                     (item) =>
-                                                        item.label === "Jasa",
+                                                        item.label.toLowerCase() ===
+                                                        "Jasa".toLowerCase(),
                                                 )?.value || 0}{" "}
                                                 Mitra
                                             </span>
@@ -385,8 +386,8 @@ const SectorDistribution: React.FC = () => {
                                             <span>
                                                 {mitraData.find(
                                                     (item) =>
-                                                        item.label ===
-                                                        "Kerajinan/Kriya",
+                                                        item.label.toLowerCase() ===
+                                                        "Kerajinan/Kriya".toLowerCase(),
                                                 )?.value || 0}{" "}
                                                 Mitra
                                             </span>
@@ -416,8 +417,8 @@ const SectorDistribution: React.FC = () => {
                                             <span>
                                                 {mitraData.find(
                                                     (item) =>
-                                                        item.label ===
-                                                        "Perdagangan",
+                                                        item.label.toLowerCase() ===
+                                                        "Perdagangan".toLowerCase(),
                                                 )?.value || 0}{" "}
                                                 Mitra
                                             </span>
@@ -447,8 +448,8 @@ const SectorDistribution: React.FC = () => {
                                             <span>
                                                 {mitraData.find(
                                                     (item) =>
-                                                        item.label ===
-                                                        "Perkebunan",
+                                                        item.label.toLowerCase() ===
+                                                        "Perkebunan".toLowerCase(),
                                                 )?.value || 0}{" "}
                                                 Mitra
                                             </span>
@@ -478,8 +479,8 @@ const SectorDistribution: React.FC = () => {
                                             <span>
                                                 {mitraData.find(
                                                     (item) =>
-                                                        item.label ===
-                                                        "Pertanian",
+                                                        item.label.toLowerCase() ===
+                                                        "Pertanian".toLowerCase(),
                                                 )?.value || 0}{" "}
                                                 Mitra
                                             </span>
@@ -509,8 +510,8 @@ const SectorDistribution: React.FC = () => {
                                             <span>
                                                 {mitraData.find(
                                                     (item) =>
-                                                        item.label ===
-                                                        "Peternakan",
+                                                        item.label.toLowerCase() ===
+                                                        "Peternakan".toLowerCase(),
                                                 )?.value || 0}{" "}
                                                 Mitra
                                             </span>
@@ -621,7 +622,8 @@ const SectorDistribution: React.FC = () => {
                                             <span>
                                                 {pembiayaanData.find(
                                                     (item) =>
-                                                        item.label === "Jasa",
+                                                        item.label.toLowerCase() ===
+                                                        "Jasa".toLowerCase(),
                                                 )?.value || 0}{" "}
                                                 JT
                                             </span>
@@ -651,8 +653,8 @@ const SectorDistribution: React.FC = () => {
                                             <span>
                                                 {pembiayaanData.find(
                                                     (item) =>
-                                                        item.label ===
-                                                        "Kerajinan/Kriya",
+                                                        item.label.toLowerCase() ===
+                                                        "Kerajinan/Kriya".toLowerCase(),
                                                 )?.value || 0}{" "}
                                                 JT
                                             </span>
@@ -682,8 +684,8 @@ const SectorDistribution: React.FC = () => {
                                             <span>
                                                 {pembiayaanData.find(
                                                     (item) =>
-                                                        item.label ===
-                                                        "Perdagangan",
+                                                        item.label.toLowerCase() ===
+                                                        "Perdagangan".toLowerCase(),
                                                 )?.value || 0}{" "}
                                                 JT
                                             </span>
@@ -713,8 +715,8 @@ const SectorDistribution: React.FC = () => {
                                             <span>
                                                 {pembiayaanData.find(
                                                     (item) =>
-                                                        item.label ===
-                                                        "Perkebunan",
+                                                        item.label.toLowerCase() ===
+                                                        "Perkebunan".toLowerCase(),
                                                 )?.value || 0}{" "}
                                                 JT
                                             </span>
@@ -744,8 +746,8 @@ const SectorDistribution: React.FC = () => {
                                             <span>
                                                 {pembiayaanData.find(
                                                     (item) =>
-                                                        item.label ===
-                                                        "Pertanian",
+                                                        item.label.toLowerCase() ===
+                                                        "Pertanian".toLowerCase(),
                                                 )?.value || 0}{" "}
                                                 JT
                                             </span>
@@ -775,8 +777,8 @@ const SectorDistribution: React.FC = () => {
                                             <span>
                                                 {pembiayaanData.find(
                                                     (item) =>
-                                                        item.label ===
-                                                        "Peternakan",
+                                                        item.label.toLowerCase() ===
+                                                        "Peternakan".toLowerCase(),
                                                 )?.value || 0}{" "}
                                                 JT
                                             </span>
