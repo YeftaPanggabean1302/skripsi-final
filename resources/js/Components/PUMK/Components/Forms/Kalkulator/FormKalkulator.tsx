@@ -20,6 +20,8 @@ const FormKalkulator = ({
     setFormState,
     mode = "create",
     status = "draft",
+    activeTab,
+    setActiveTab,
 }) => {
     const totalAktivaLancarList = [
         "kas_bank_dan_deposito",
@@ -325,8 +327,6 @@ const FormKalkulator = ({
         });
     };
 
-    const [activeTab, setActiveTab] = React.useState("kalkulator_ekonomi");
-
     const handleTabClick = (tabId) => {
         setActiveTab(tabId);
     };
@@ -412,7 +412,12 @@ const FormKalkulator = ({
                     </li>
                 </ul>
                 <div className="tab-content">
-                    <div className="tab-pane active" id="tab_default_1">
+                    <div
+                        className={`tab-pane ${
+                            activeTab == "kalkulator_ekonomi" ? "active" : ""
+                        }`}
+                        id="tab_default_1"
+                    >
                         {/* AKTIVA */}
                         <div className="d-flex justify-content-between py-4">
                             <h5>Aktiva</h5>
@@ -1485,7 +1490,12 @@ const FormKalkulator = ({
                         </div>
                     </div>
 
-                    <div className="tab-pane" id="tab_default_2">
+                    <div
+                        className={`tab-pane ${
+                            activeTab == "tabel_output" ? "active" : ""
+                        }`}
+                        id="tab_default_2"
+                    >
                         <div
                             className="row p-2"
                             style={{ background: "#d1d1d3" }}
