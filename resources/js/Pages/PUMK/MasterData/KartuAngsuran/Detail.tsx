@@ -23,7 +23,7 @@ interface DetailProps {
         jangka_waktu_pembayaran: string;
         angsuran: string;
         grace_periode: string;
-        pembayaran_ke_smi: string;
+        total_pembayaran_ke_smi: string;
         deleteable: boolean;
     };
 }
@@ -156,7 +156,7 @@ const Detail = ({ details }: DetailProps) => {
                                     </label>
                                 </div>
                                 <div className="col-6">
-                                    <label>{ toCurrency(details.pembayaran_ke_smi)}</label>
+                                    <label>{ toCurrency(details.total_pembayaran_ke_smi)}</label>
                                 </div>
                             </div>
                         </div>

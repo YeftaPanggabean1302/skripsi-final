@@ -102,11 +102,11 @@ const Edit = () => {
             const matchingLembaga = options.find(
                 (option) => option.nama_lembaga === formState.nama_lembaga_penyalur
             );
-            // setSelectedNamaLembaga
-            // setSelectedNamaLembaga((prevState) => ({
-            //     ...prevState,
-            //     nama_lembaga: matchingLembaga ? matchingLembaga.nama_lembaga : options[0]?.nama_lembaga || '',
-            // }));
+            setSelectedNamaLembaga
+            setSelectedNamaLembaga((prevState) => ({
+                ...prevState,
+                nama_lembaga: matchingLembaga ? matchingLembaga.nama_lembaga : options[0]?.nama_lembaga || '',
+            }));
             setFormState((prevState) => ({
                 ...prevState,
                 nama_lembaga_penyalur: matchingLembaga ? matchingLembaga.nama_lembaga_penyalur : options[0]?.nama_lembaga_penyalur || '',
@@ -305,7 +305,7 @@ const Edit = () => {
                 <hr />
                 <Table onDataChange={handleTableData} data={table}/>
                 <div className="row mt-4 justify-content-end">
-                    <div className="col-3 text-right">
+                    <div className="col-6 text-right">
                         <div className="form-group">
                             <CancelButton />
                             <DraftButton 

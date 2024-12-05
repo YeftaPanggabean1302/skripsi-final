@@ -98,20 +98,20 @@ export const DraftButton = ({
             return; // Stop if validation fails
         }
 
-        if (validationTables) {
-            // Show SweetAlert for validation error
-            Swal.fire({
-                title: "Required field!",
-                text: validationTables,
-                icon: "error",
-                showConfirmButton: false, // Remove the confirmation button
-                allowOutsideClick: false, // Disable closing by clicking outside
-                allowEscapeKey: false, // Disable closing with the ESC key
-                timer: 2000, // 2 second timer
-                timerProgressBar: true, // Show the progress bar
-            });
-            return; // Stop if validation fails
-        }
+        // if (validationTables) {
+        //     // Show SweetAlert for validation error
+        //     Swal.fire({
+        //         title: "Required field!",
+        //         text: validationTables,
+        //         icon: "error",
+        //         showConfirmButton: false, // Remove the confirmation button
+        //         allowOutsideClick: false, // Disable closing by clicking outside
+        //         allowEscapeKey: false, // Disable closing with the ESC key
+        //         timer: 2000, // 2 second timer
+        //         timerProgressBar: true, // Show the progress bar
+        //     });
+        //     return; // Stop if validation fails
+        // }
 
         // Set loading state
         setIsSubmitting(true);
