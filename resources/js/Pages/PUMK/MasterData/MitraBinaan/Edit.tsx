@@ -97,16 +97,16 @@ const Edit = () => {
             );
             const options = response.data || [];
             setLembagaOptions(options);
-
+            console.log(response);
             // Auto-select the matching lembaga if options exist
             const matchingLembaga = options.find(
                 (option) => option.nama_lembaga === formState.nama_lembaga_penyalur
             );
-            setSelectedNamaLembaga
-            setSelectedNamaLembaga((prevState) => ({
-                ...prevState,
-                nama_lembaga: matchingLembaga ? matchingLembaga.nama_lembaga : options[0]?.nama_lembaga || '',
-            }));
+            // setSelectedNamaLembaga
+            // setSelectedNamaLembaga((prevState) => ({
+            //     ...prevState,
+            //     nama_lembaga: matchingLembaga ? matchingLembaga.nama_lembaga : options[0]?.nama_lembaga || '',
+            // }));
             setFormState((prevState) => ({
                 ...prevState,
                 nama_lembaga_penyalur: matchingLembaga ? matchingLembaga.nama_lembaga_penyalur : options[0]?.nama_lembaga_penyalur || '',
@@ -138,10 +138,10 @@ const Edit = () => {
 
     return (
         <MainPUMK
-            title="Edit Kartu Angsuran"
-            secondTitle="Edit Baru Kartu Angsuran"
+            title="Edit Mitra Binaan"
+            secondTitle="Edit Baru Mitra Binaan"
         >
-            <CardForm formTitle="Edit Kartu Angsuran">
+            <CardForm formTitle="Edit Mitra Binaan">
                 <div className="row justify-content-center">
                     <div className="col-6">
                         {/* <InputForm

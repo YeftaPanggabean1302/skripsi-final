@@ -601,10 +601,10 @@ const Edit = ({ data }: any) => {
                         </li>
                     </ul>
                     <div className="tab-content pl-3 p-1" id="myTabContent">
-                        <div className="tab-pane fade active show" id="detail" role="tabpanel" aria-labelledby="detail-tab">
+                        <div className={`tab-pane fade ${activeTab === "detail" ? "active show" : ""}`} id="detail" role="tabpanel" aria-labelledby="detail-tab">
                             <Table onDataChange={handleTableData}  data={tableDetail} header={formState.suku_bunga} />
                         </div>
-                        <div className="tab-pane fade" id="jadwal" role="tabpanel" aria-labelledby="jadwal-tab">
+                        <div className={`tab-pane fade ${activeTab === "jadwal" ? "active show" : ""}`}  id="jadwal" role="tabpanel" aria-labelledby="jadwal-tab">
                             <TableJadwal onDataChange={handleTableDataJadwal} data={tableJadwal} header={formState.suku_bunga} />
                         </div>
                     </div>
