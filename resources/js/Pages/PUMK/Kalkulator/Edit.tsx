@@ -112,6 +112,8 @@ const Edit = () => {
         }));
     };
 
+    const [activeTab, setActiveTab] = useState("kalkulator_ekonomi");
+
     useEffect(() => {
         // Set form state from details
         setFormState((prevState) => ({
@@ -194,6 +196,8 @@ const Edit = () => {
                             setFormState={setFormState}
                             mode="edit"
                             status={status}
+                            activeTab={activeTab}
+                            setActiveTab={setActiveTab}
                         />
                     </div>
                 </div>
@@ -213,18 +217,28 @@ const Edit = () => {
                             requiredFields={["nama_lembaga", "tanggal"]}
                         />
                     )}
-                    <SubmitButton
-                        data={{
-                            form: formState,
-                            year: formState.kalkulator.rasio,
-                            status: "selesai",
-                            id: details.id,
-                        }}
-                        url={EndPointRoutePumk.KalkulatorEdit}
-                        addClass="ml-2"
-                        setFieldError={setFieldError}
-                        requiredFields={["nama_lembaga", "tanggal"]}
-                    />
+                    {activeTab == "tabel_output" ? (
+                        <SubmitButton
+                            data={{
+                                form: formState,
+                                year: formState.kalkulator.rasio,
+                                status: "selesai",
+                                id: details.id,
+                            }}
+                            url={EndPointRoutePumk.KalkulatorEdit}
+                            addClass="ml-2"
+                            setFieldError={setFieldError}
+                            requiredFields={["nama_lembaga", "tanggal"]}
+                        />
+                    ) : (
+                        <button
+                            type="button"
+                            className={`btn btn-primary ml-2`}
+                            onClick={() => setActiveTab("tabel_output")}
+                        >
+                            <i className="fa fa-arrow-right"></i> Lanjut
+                        </button>
+                    )}
                 </div>
             </CardForm>
         </MainPUMK>
