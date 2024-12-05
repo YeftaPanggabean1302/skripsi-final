@@ -11,6 +11,7 @@ use App\Domain\PUMK\MasterData\Models\HistoryLogModels;
 use App\Domain\PUMK\MasterData\Traits\LogHistoryTraits;
 use App\Domain\PUMK\MasterData\Traits\NumbersFormat;
 use App\Http\Controllers\Controller;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -71,16 +72,33 @@ class IndexController extends Controller
         if (empty($parentsData)) return redirect()->route("pumk.lembaga-penyalur.index");
 
         // Serialize tables details
-        $detailObject  = $parentsData->lembaga_penyaluran_details;
+        $detailObject       = $parentsData->lembaga_penyaluran_details;
+        $kalkulatorDetail   = $parentsData->kalkulator_ekonomi;
 
         foreach ($detailObject as $keyDetails => $valueDetails) :
 
             $tables[$keyDetails]["id"]                  = $valueDetails->id;
-            $tables[$keyDetails]["active"]              = (empty($valueDetails->assessment_pumk->id)) ? false : true;
             $tables[$keyDetails]["tahunPenyaluran"]     = $valueDetails->tahun_penyaluran;
-            $tables[$keyDetails]["jumlahAnggaran"]      =  $this->formatThousand($valueDetails->jumlah_anggaran_pumk);
+            $tables[$keyDetails]["jumlahAnggaran"]      = $this->formatThousand($valueDetails->jumlah_anggaran_pumk);
             $tables[$keyDetails]["wilayahPenyaluran"]   = [];
             $tables[$keyDetails]["provinsiPenyaluran"]  = [];
+            $tables[$keyDetails]["active"]              = false;
+
+            // Assessment Check
+            if (empty($valueDetails->assessment_pumk->id)):
+                $tables[$keyDetails]["active"]  = false;
+            else :
+                $tables[$keyDetails]["active"] = true;
+            endif;
+
+            // Kalkulator Ekonomi
+            if(empty($kalkulatorDetail)):
+                $tables[$keyDetails]["active"] = false;
+            else :
+                // Check if have thr same year than it flag true
+                $years = Carbon::parse($kalkulatorDetail->kalkulator_date)->format("Y");
+                $tables[$keyDetails]["active"] = ($years == $valueDetails->tahun_penyaluran) ? true : false;
+            endif;
 
             foreach ($valueDetails->lembaga_penyaluran_details_location as $keyLoc => $valueLoc) :
 
@@ -300,9 +318,9 @@ class IndexController extends Controller
                 'lembaga_penyaluran_details_pumk.jumlah_anggaran_pumk as jumlah_anggaran'
             )
             ->where("lembaga_penyaluran_pumk_id", $id)
-            ->join('lembaga_penyaluran_details_pumk_locations', function($join) {
+            ->join('lembaga_penyaluran_details_pumk_locations', function ($join) {
                 $join->on('lembaga_penyaluran_details_pumk.id', '=', 'lembaga_penyaluran_details_pumk_locations.lembaga_penyaluran_details_pumk_id')
-                ->whereNull('lembaga_penyaluran_details_pumk_locations.deleted_at');
+                    ->whereNull('lembaga_penyaluran_details_pumk_locations.deleted_at');
             })
             ->join('locations', 'lembaga_penyaluran_details_pumk_locations.locations_id', '=', 'locations.id')
 
@@ -671,7 +689,7 @@ class IndexController extends Controller
     //     foreach ($lembagaPenyaluranDetails as $item) {
     //         // dd($item->lembaga_penyaluran_pumk_id);
     //         $parentsData = LembagaPenyalurModels::where('id', $item->id)->first();
-            
+
     //         $detailObject = $parentsData->lembaga_penyaluran_details;
     //         foreach ($detailObject as $keyDetails => $valueDetails) {
 
@@ -705,9 +723,9 @@ class IndexController extends Controller
     //         $item->wilayah_penyaluran = $parentsData->wilayah_penyaluran;
     //         $item->provinsi_penyaluran = $parentsData->provinsi_penyaluran;
     //         // dd($parentsData);
-            
+
     //     }
-        
+
     //     foreach ($lembagaPenyaluranDetails as $key => $value) :
     //         $locationData = [];
 
@@ -793,6 +811,4 @@ class IndexController extends Controller
 
         return $dataSend;
     }
-
-
 }
