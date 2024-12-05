@@ -3,6 +3,8 @@
 namespace App\Domain\PUMK\LembagaPenyalur\Models;
 
 use App\Domain\PUMK\MasterData\Models\Assessment;
+use App\Domain\PUMK\MasterData\Models\BastModels;
+use App\Domain\PUMK\MasterData\Models\KartuAngsuran;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -31,5 +33,16 @@ class LembagaPenyalurDetailsModels extends Model implements Auditable
     public function assessment_pumk() {
         return $this->hasOne(Assessment::class, 'lembaga_penyaluran_details_pumk_id');
     }
+
+    public function bast()
+    {
+        return $this->hasOne(BastModels::class, 'assessment_pumk_id', 'id');
+    }
+
+    public function kartu_angsuran()
+    {
+        return $this->hasMany(KartuAngsuran::class, 'id_lembaga_penyalur_details', 'id');
+    }
+
     
 }

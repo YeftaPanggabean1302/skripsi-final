@@ -399,7 +399,7 @@ const Edit = ({ data }: any) => {
                             required={true}
                             value={formState.tahun_penyaluran}
                             errorMessage={errors.tahun_penyaluran}
-                        />
+                        />  
                     </div>
                     <div className="col-6">
                         {/* <SelectForm
