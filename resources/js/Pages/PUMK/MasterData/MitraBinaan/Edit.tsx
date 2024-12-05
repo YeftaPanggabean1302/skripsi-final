@@ -4,7 +4,8 @@ import { SubmitButton } from "@/Components/PUMK/Components/TableAno/MitraBinaan/
 // import { SubmitButton } from "@/Components/PUMK/Components/Buttons/LembagaPenyalur/SubmitButton";
 import { CardForm } from "@/Components/PUMK/Components/Cards/CardForm";
 import InputForm from "@/Components/PUMK/Components/Forms/InputForms";
-import SelectForm from "@/Components/PUMK/Components/Forms/SelectForms";
+import SelectForm from "@/Components/PUMK/Components/FormsAno/SelectForms";
+// import SelectForm from "@/Components/PUMK/Components/Forms/SelectForms";
 import TextAreaForm from "@/Components/PUMK/Components/Forms/TextAreaForm";
 // import Table from "@/Components/PUMK/Components/Table/LembagaPenyalur/Table";
 import Table from "@/Components/PUMK/Components/TableAno/MitraBinaan/Table";
@@ -160,6 +161,7 @@ const Edit = () => {
                             required={true}
                             value={formState.tahun_penyaluran}
                             errorMessage={errors.tahun_penyaluran}
+                            disabled={true}
                         />
                     </div>
                     <div className="col-6">
@@ -180,6 +182,7 @@ const Edit = () => {
                                 required={true}
                                 loading={loading}
                                 clearOnBlur={true}
+                                disabled={true}
                             />
                             {errors.nama_lembaga_penyalur && (
                                 <div
