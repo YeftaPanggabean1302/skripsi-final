@@ -79,7 +79,7 @@ const Table = ({ data = [], onDataChange, header }: TableProps) => {
 
     //     loadProvinsi();
     // }, []);
-    console.log(data);
+    // console.log(data);
     useEffect(() => {
         const loadSektor = async () => {
             try {
@@ -234,9 +234,9 @@ const Table = ({ data = [], onDataChange, header }: TableProps) => {
     // );
 
     // Call onDataChange when rows data changes
-    useEffect(() => {
-        onDataChange(rows); // Pass the updated rows to the parent
-    }, [rows, onDataChange]);    
+    // useEffect(() => {
+    //     onDataChange(rows); // Pass the updated rows to the parent
+    // }, [rows, onDataChange]);    
     
     return (
         <>

@@ -186,6 +186,9 @@ const Edit = ({ data }: any) => {
     const handleTableData = (data: any[]) => {
         setTableDetail(data);
     };
+    const handleTableDataJadwal = (data: any[]) => {
+        setTableJadwal(data);
+    };
 
     const forms = usePage().props.forms as FormsDetails;
     const table = usePage().props.table;
@@ -211,13 +214,13 @@ const Edit = ({ data }: any) => {
             total_bayar_ke_SMI: data.total_bayar_ke_SMI || "",
         }));
 
-        // if (detailAngsuran) {
-            // setTableDetail(detailAngsuran);
-        // }
+        if (detailAngsuran) {
+            setTableDetail(detailAngsuran);
+        }
 
-        // if (jadwalAngsuran) {
-                setTableJadwal(jadwalAngsuran);
-        //     }
+        if (jadwalAngsuran) {
+            setTableJadwal(jadwalAngsuran);
+        }
     }, [data]);
 
     useEffect(() => {
@@ -598,11 +601,11 @@ const Edit = ({ data }: any) => {
                         </li>
                     </ul>
                     <div className="tab-content pl-3 p-1" id="myTabContent">
-                        <div className="tab-pane fade active show" id="home" role="tabpanel" aria-labelledby="home-tab">
+                        <div className="tab-pane fade active show" id="detail" role="tabpanel" aria-labelledby="detail-tab">
                             <Table onDataChange={handleTableData}  data={tableDetail} header={formState.suku_bunga} />
                         </div>
-                        <div className="tab-pane fade" id="profile" role="tabpanel" aria-labelledby="profile-tab">
-                            <TableJadwal onDataChange={handleTableData} data={tableJadwal} header={formState.suku_bunga} />
+                        <div className="tab-pane fade" id="jadwal" role="tabpanel" aria-labelledby="jadwal-tab">
+                            <TableJadwal onDataChange={handleTableDataJadwal} data={tableJadwal} header={formState.suku_bunga} />
                         </div>
                     </div>
                 </div>

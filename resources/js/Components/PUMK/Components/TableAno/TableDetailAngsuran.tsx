@@ -48,7 +48,7 @@ interface TableProps {
 }
 
 const Table = ({ data = [], onDataChange, header }: TableProps) => {
-console.log(data);
+// console.log(data);
     const [rows, setRows] = useState([
         {
             id: 0,
@@ -90,11 +90,20 @@ console.log(data);
         loadSektor();
     }, []);
 
+    useEffect(() => {
+        if (data && data.length > 0) {
+            setRows(data);
+            // Update selectedYears based on initial data
+            const initialYears = data.map((row: any) => row.tahunPenyaluran);
+            setSelectedYears(initialYears);
+        }
+    }, [data]);
+    
     // Handle change for each input field
     const handleChange = useCallback(
         // (index: number, field: string) => (value: string | number | any) => {
-        //     const updatedRows = [...rows];
-        //     updatedRows[index][field] = value;
+            // const updatedRows = [...rows];
+            // updatedRows[index][field] = value;
         (index: number, field: string) => (value: string | number | any) => {
             const updatedRows = [...rows];
             updatedRows[index] = {
@@ -137,12 +146,12 @@ console.log(data);
         // setSelectedYears([...selectedYears, ""]);
     };
 
-    useEffect(() => {
-        if (data.length > 0) {
-            setRows([]); // Clear the current rows
-            setRows(data);
-        }
-    }, [data]);
+    // useEffect(() => {
+    //     if (data.length > 0) {
+    //         setRows([]); // Clear the current rows
+    //         setRows(data);
+    //     }
+    // }, []);
 
     // Remove a row at a specific index
     const handleRemoveRow = (index: number) => {
@@ -176,9 +185,9 @@ console.log(data);
         setRows(updatedRows);
     };
 
-    useEffect(() => {
-        onDataChange(rows); // Pass the updated rows to the parent
-    }, [rows, onDataChange]);  
+    // useEffect(() => {
+    //     onDataChange(rows); // Pass the updated rows to the parent
+    // }, [rows,onDataChange]);  
     
     return (
         <>

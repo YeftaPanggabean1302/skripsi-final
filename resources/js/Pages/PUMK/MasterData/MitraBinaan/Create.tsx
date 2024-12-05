@@ -288,7 +288,7 @@ const Create = () => {
                 <hr />
                 <Table onDataChange={handleTableData} />
                 <div className="row mt-4 justify-content-end">
-                    <div className="col-3 text-right">
+                    <div className="col-6 text-right">
                         <div className="form-group">
                             <CancelButton />
                             <DraftButton 
