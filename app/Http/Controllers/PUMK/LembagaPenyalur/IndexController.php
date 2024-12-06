@@ -73,8 +73,9 @@ class IndexController extends Controller
 
         // Serialize tables details
         $detailObject       = $parentsData->lembaga_penyaluran_details;
+        $MitraBinaanDetail   = $parentsData->mitra_binaan;
+        // dd($MitraBinaanDetail);
         $kalkulatorDetail   = $parentsData->kalkulator_ekonomi;
-
         foreach ($detailObject as $keyDetails => $valueDetails) :
 
             $tables[$keyDetails]["id"]                  = $valueDetails->id;
@@ -83,7 +84,7 @@ class IndexController extends Controller
             $tables[$keyDetails]["wilayahPenyaluran"]   = [];
             $tables[$keyDetails]["provinsiPenyaluran"]  = [];
             $tables[$keyDetails]["active"]              = false;
-
+            
             // Assessment Check
             if (empty($valueDetails->assessment_pumk->id)):
                 $tables[$keyDetails]["active"]  = false;
@@ -100,6 +101,13 @@ class IndexController extends Controller
                 $tables[$keyDetails]["active"] = ($years == $valueDetails->tahun_penyaluran) ? true : false;
             endif;
 
+            // Assessment Check
+            if (empty($MitraBinaanDetail)):
+                $tables[$keyDetails]["active"]  = false;
+            else :
+                $tables[$keyDetails]["active"] = true;
+            endif;
+            
             foreach ($valueDetails->lembaga_penyaluran_details_location as $keyLoc => $valueLoc) :
 
                 // Get locations details
@@ -821,11 +829,12 @@ class IndexController extends Controller
 
         // dd( $tahun );
         // Fetch `lembaga_penyalur_details` with required conditions
-        $lembagaPenyaluranDetails = LembagaPenyalurDetailsModels::where('tahun_penyaluran', $tahun)
-            ->whereHas('bast', function ($query) {
-                // Include only records with status 'selesai' in the `bast_pumk` table
-                $query->where('status', 'selesai');
-            })
+        try {
+            $lembagaPenyaluranDetails = LembagaPenyalurDetailsModels::where('tahun_penyaluran', $tahun)
+            // ->whereHas('spm_pum', function ($query) {
+            //     // Include only records with status 'selesai' in the `bast_pumk` table
+            //     $query->where('status', 'selesai');
+            // })
             // ->whereDoesntHave('kartu_angsuran', function ($query) use ($tahun) {
                 // Exclude records that exist in `kartu_angsuran_pumk` for the selected year
                 // $query->whereYear('created_at', $tahun);
@@ -839,32 +848,47 @@ class IndexController extends Controller
             ->get();
         // dd($lembagaPenyaluranDetails);
         foreach ($lembagaPenyaluranDetails as $key => $value) {
-            $locationData = [];
+            $locationStrings = []; // Array to hold each location's string representation
             if ($value->lembaga_penyaluran_details_location) {
                 foreach ($value->lembaga_penyaluran_details_location as $locationDetail) {
                     $location = $locationDetail->locations;
                     if ($location) {
-                        $locationData[] = [
-                            'village' => $location->village,
-                            'district' => $location->district,
-                            'city' => $location->city,
-                            'province' => $location->province,
-                            'postal_code' => $location->postal_code,
-                            'region' => $location->region,
-                        ];
+                        // Combine location details into a single string
+                        $locationStrings[] = implode(', ', [
+                            // $location->village,
+                            // $location->district,
+                            $location->city,
+                            // $location->province,
+                            // $location->postal_code,
+                            // $location->region
+                        ]);
                     }
                 }
             }
-
+        
+            // Combine all location strings into one, divided by ", "
+            $allLocations = implode(', ', $locationStrings);
+        
             $dataSend[$key] = [
                 "value" => $value->id,
                 "label" => $value->lembaga_penyaluran->nama_lembaga_penyalur,
                 "address" => $value->lembaga_penyaluran->alamat_lembaga_penyalur,
                 "anggaran" => $this->formatThousand($value->bast->jumlah_anggaran_pumk ?? 0),
-                "wilayah_penyaluran" => $locationData,
+                "wilayah_penyaluran" => $allLocations,
             ];
         }
+        
+        // dd($dataSend);
+        
+        // if (empty($dataSend)) {
+        // }
 
         return $dataSend;
+        } catch (\Throwable $th) {
+        return $dataSend = $th->getMessage();
+        }
+        
+
     }
+
 }
