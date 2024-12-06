@@ -100,7 +100,6 @@ class IndexController extends Controller
         $saveData           = [];
         $saveDetails        = [];
 
-        // dd($tableDetail);
         // Save data forms
         $saveData = [
             "id_lembaga_penyalur_details"   => $formsData['lembaga_penyaluran_details_id'], // Assuming you associate details with this ID
@@ -110,10 +109,10 @@ class IndexController extends Controller
             "grace_periode"                 => (int) $formsData["grace_periode"],
             "total_bayar_ke_SMI"            => $this->parseToDecimal($formsData["total_bayar_ke_SMI"]),
             "status"                        => $status,
-            // "created_by"                    => 1,
-            // "updated_by"                    => $curUser->id,
-            "created_at"                    => now(),
-            // "updated_at"                    => now(),
+            "created_by"                    => $curUser->id,
+            "updated_by"                    => $curUser->id,
+            "created_at"                    => date("Y-m-d H:i:s"),
+            "updated_at"                    => date("Y-m-d H:i:s"),
         ];
 
         // Save rows for kartu_angsuran_pumk and kartu_angsuran_details_pumk
@@ -133,18 +132,16 @@ class IndexController extends Controller
                 "jasa_admin_porsi_BAV_PMVD"     => $this->parseToDecimal($detail["jasa_admin_porsi_BAV_PMVD"]),
                 "total_bayar_ke_SMI"            => $this->parseToDecimal($detail["total_bayar_ke_SMI"]),
                 "sisa_pokok"                    => $this->parseToDecimal($detail["sisa_pokok"]),
-                // "created_by"                    => $curUser->id,
-                // "updated_by"                    => $curUser->id,
-                "created_at"                    => now(),
-                // "updated_at"                    => now(),
+                "created_by"                    => $curUser->id,
+                "updated_by"                    => $curUser->id,
+                "created_at"                    => date("Y-m-d H:i:s"),
+                "updated_at"                    => date("Y-m-d H:i:s")
             ];
         }
 
-        // dd($saveAngsuran);
         foreach ($tableDetailsJadwal as $keyJadwal => $jadwal) {
             // Save kartu_angsuran_details_pumk
             $saveAngsuranDetails[] = [
-                // "id_kartu_angsuran"             => $jadwal['id'],  // Assuming you associate with the right row ID
                 "angsuran_ke"                   => (int)  $jadwal['angsuran_ke'],
                 "bulan"                         => (int)  $jadwal['bulan'],
                 "bunga"                         => (int)  $jadwal['bunga'],
@@ -155,20 +152,18 @@ class IndexController extends Controller
                 "total_bayar_ke_SMI"            => $this->parseToDecimal($jadwal['total_bayar_ke_SMI']),
                 "sisa_pokok"                    => $this->parseToDecimal($jadwal['sisa_pokok']),
                 "jatuh_tempo"                   => date($jadwal['jatuh_tempo']),
-                // "created_by"                    => $curUser->id,
-                // "updated_by"                    => $curUser->id,
-                "created_at"                    => now(),
-                "updated_at"                    => now(),
+                "created_by"                    => $curUser->id,
+                "updated_by"                    => $curUser->id,
+                "created_at"                    => date("Y-m-d H:i:s"),
+                "updated_at"                    => date("Y-m-d H:i:s"),
             ];
         }
-        // dd($saveAngsuranDetails);
+
         DB::beginTransaction();
 
         try {
             // Save the main data
-            $saveLembaga =
-                KartuAngsuran::create($saveData);
-            // dd( $saveLembaga);
+            $saveLembaga = KartuAngsuran::create($saveData);
 
             // Add the id_angsuran to each item in saveAngsuran
             $idAngsuran = $saveLembaga->id; // Get the ID of the created record
@@ -181,7 +176,6 @@ class IndexController extends Controller
             }
 
             // Insert into kartu_angsuran_pumk
-            // dd($saveAngsuran);
             KartuAngsuranDetail::insert($saveAngsuran);
 
             // // Insert into kartu_angsuran_details_pumk
