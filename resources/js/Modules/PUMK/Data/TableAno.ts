@@ -54,6 +54,7 @@ export const TableColumnKartuAngsuran = [
     { header: "Jumlah Pinjaman", accessorKey: "jumlah_anggaran_pumk" },
     { header: "Jangka Waktu (Bulan)", accessorKey: "jangka_waktu_pembayaran" },
     { header: "Periode Pembayaran Angsuran (Bulan) ", accessorKey: "angsuran" },
+    { header: "Status ", accessorKey: "status" },
     { header: "Action", accessorKey: "id" }
 ];
 
@@ -72,7 +73,7 @@ export const TableColumnDetailAngsuran = [
 ];
 export const TableColumnJadwalAngsuran = [
     { header: "Angsuran Bulan ke-", accessorKey: "angsuran_ke" },
-    { header: "Buindelan", accessorKey: "bulan" },
+    { header: "Bulan", accessorKey: "bulan" },
     { header: "Pokok (Rp)", accessorKey: "pokok" },
     { header: "Bunga x% (Rp) ", accessorKey: "bunga" },
     { header: "Angsuran (Bulan) ", accessorKey: "nilai_angsuran_per_bulan" },
@@ -81,5 +82,6 @@ export const TableColumnJadwalAngsuran = [
     { header: "Nilai Pembayaran ke SMI ", accessorKey: "total_bayar_ke_SMI" },
     { header: "Sisa Pokok ", accessorKey: "sisa_pokok" },
     { header: "Jatuh Tempo ", accessorKey: "jatuh_tempo" },
+    { header: "Status ", accessorKey: "status" },
     { header: "Action", accessorKey: "id" }
 ];

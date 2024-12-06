@@ -13,6 +13,7 @@ use App\Http\Controllers\PUMK\LembagaPenyalur\IndexController as LembagaPenyalur
 use App\Http\Controllers\PUMK\Kalkulator\IndexController as KalkulatorController;
 use App\Http\Controllers\PUMK\MasterData\MitraBinaan\IndexController as MitraBinaanController;
 use App\Http\Controllers\PUMK\AuditTrail\IndexController as AuditTrailController;
+use App\Http\Controllers\PUMK\ExcelController\IndexController as ExcelController;
 use App\Http\Controllers\PUMK\MasterData\SektorPenyalur\IndexController as SektorPenyalurController;
 use App\Http\Controllers\PUMK\SektorPenyalur\IndexController as SektorPenyaluranController;
 use App\Http\Controllers\PUMK\MasterData\KartuAngsuran\IndexController as KartuAngsuranController;
@@ -148,6 +149,7 @@ Route::middleware(['auth'])->group(function () {
         Route::post("/unique", [LembagaPenyalurController::class, 'checkunique']);
         Route::get("/details-lembaga", [LembagaPenyalurController::class, 'getListDetails']);
         Route::get("/list-details-lembaga", [LembagaPenyalurController::class, 'getListDetailsLembaga']);
+        Route::get("/list-details-lembaga-mitra", [LembagaPenyalurController::class, 'getListDetailsLembagaMitra']);
     });
 
     Route::prefix("kalkulator")->group(function() {
@@ -199,12 +201,12 @@ Route::middleware(['auth'])->group(function () {
         Route::post("/create", [KartuAngsuranController::class, 'store']);
         Route::post("/edit", [KartuAngsuranController::class, 'update']);
         Route::post("/delete/{id}", [KartuAngsuranController::class, 'delete']);
-        Route::get("/historylog/{id}", [KartuAngsuranController::class, 'getHistoryLogs']);
+        Route::get("/historyLogs/{id}", [KartuAngsuranController::class, 'getHistoryLogs']);
         Route::post("/unique", [KartuAngsuranController::class, 'checkunique']);
         Route::get("/details-lembaga", [KartuAngsuranController::class, 'getListDetails']);
         Route::get("/details-angsuran/{id}", [KartuAngsuranController::class, 'detailAngsuran']);
         Route::get("/jadwal-angsuran/{id}", [KartuAngsuranController::class, 'jadwalAngsuran']);
-        Route::get("/upload-bayar", [KartuAngsuranController::class, 'uploadPayment']);
+        Route::post("/upload-bayar", [KartuAngsuranController::class, 'uploadPayment']);
     });
 
     Route::prefix("audit-trail")->group(function() {
@@ -222,7 +224,17 @@ Route::middleware(['auth'])->group(function () {
     Route::prefix("sektor-penyaluran")->group(function () {
 
         Route::get("/", [SektorPenyaluranController::class, 'index'])->name("sektor-penyaluran.index");
-        // Route::get("/list", [SektoRPenyalurController::class, 'list'])->name("sektor-penyalur.list");
+        Route::get('/mitra-data', [SektorPenyaluranController::class, 'getMitraData']);
+        Route::get('/pembiayaan-data', [SektorPenyaluranController::class, 'getPembiayaanData']);
+        Route::get('/lembaga-penyalur/list', [SektorPenyaluranController::class, 'getLembagaPenyalurList']);
+
+    });
+
+    Route::prefix("excel")->group(function () {
+
+        Route::get("/", [ExcelController::class, 'index'])->name("excel.index");
+        Route::get('export', [ExcelController::class, 'export'])->name('excel.export');
+        Route::post('import', [ExcelController::class, 'import'])->name('excel.import');
 
     });
 

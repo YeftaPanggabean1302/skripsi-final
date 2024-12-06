@@ -13,12 +13,15 @@ import {
     resetTotals,
 } from "../Kalkulator/Utils/Formula";
 import { stringToFloat } from "@/Utils/utilsPumk";
+import { roundToDecimal } from "@/Utils/utils";
 
 const FormKalkulator = ({
     formState,
     setFormState,
     mode = "create",
     status = "draft",
+    activeTab,
+    setActiveTab,
 }) => {
     const totalAktivaLancarList = [
         "kas_bank_dan_deposito",
@@ -219,16 +222,36 @@ const FormKalkulator = ({
                 (newKalkulator.ebitda_gi || 1) /
                 stringToFloat(newKalkulator.interest_expenses || "1");
 
+            newKalkulator.ebitda_to_interest_coverage_ratio_show = `${roundToDecimal(
+                newKalkulator.ebitda_to_interest_coverage_ratio,
+                1,
+            )} %`;
+
             newKalkulator.dscr =
                 newKalkulator.ebitda_to_interest_coverage_ratio || 0;
+
+            newKalkulator.dscr_show = `${roundToDecimal(
+                newKalkulator.dscr,
+                1,
+            )} %`;
 
             newKalkulator.current_ratio =
                 (newKalkulator.total_aktiva_lancar || 1) /
                 (newKalkulator.total_kewajiban_jangka_pendek || 1);
 
+            newKalkulator.current_ratio_show = `${roundToDecimal(
+                newKalkulator.current_ratio,
+                1,
+            )} %`;
+
             newKalkulator.debt_to_equality_ratio =
                 (newKalkulator.total_kewajiban || 1) /
                 (newKalkulator.modal_equity || 1);
+
+            newKalkulator.debt_to_equality_ratio_show = `${roundToDecimal(
+                newKalkulator.debt_to_equality_ratio,
+                1,
+            )} %`;
 
             newKalkulator.debt_to_ebitda =
                 (stringToFloat(newKalkulator.hutang_bank_jangka_pendek || "0") +
@@ -238,29 +261,64 @@ const FormKalkulator = ({
                     )) /
                 (newKalkulator.ebitda_gi || 1);
 
+            newKalkulator.debt_to_ebitda_show = `${roundToDecimal(
+                newKalkulator.debt_to_ebitda,
+                1,
+            )} %`;
+
             newKalkulator.ebitda_margin =
                 (newKalkulator.ebitda_gi || 1) /
                 stringToFloat(newKalkulator.operating_expenses || "1");
+
+            newKalkulator.ebitda_margin_show = `${roundToDecimal(
+                newKalkulator.ebitda_margin,
+                1,
+            )} %`;
 
             newKalkulator.gross_margin =
                 stringToFloat(newKalkulator.interest_expenses || "1") /
                 (newKalkulator.total_operating_income || 1);
 
+            newKalkulator.gross_margin_show = `${roundToDecimal(
+                newKalkulator.gross_margin * 100,
+                1,
+            )} %`;
+
             newKalkulator.operating_margin =
                 (newKalkulator.net_operating_income || 1) /
                 (newKalkulator.total_operating_income || 1);
+
+            newKalkulator.operating_margin_show = `${roundToDecimal(
+                newKalkulator.operating_margin * 100,
+                1,
+            )} %`;
 
             newKalkulator.net_margin =
                 (newKalkulator.net_income_profit || 1) /
                 (newKalkulator.total_operating_income || 1);
 
+            newKalkulator.net_margin_show = `${roundToDecimal(
+                newKalkulator.net_margin * 100,
+                1,
+            )} %`;
+
             newKalkulator.roe =
                 (newKalkulator.net_income_profit || 1) /
                 (newKalkulator.modal_equity || 1);
 
+            newKalkulator.roe_show = `${roundToDecimal(
+                newKalkulator.roe * 100,
+                1,
+            )} %`;
+
             newKalkulator.roa =
                 (newKalkulator.net_income_profit || 1) /
                 (newKalkulator.total_aktiva || 1);
+
+            newKalkulator.roa_show = `${roundToDecimal(
+                newKalkulator.roa * 100,
+                1,
+            )} %`;
 
             return {
                 ...prevState,
@@ -268,8 +326,6 @@ const FormKalkulator = ({
             };
         });
     };
-
-    const [activeTab, setActiveTab] = React.useState("kalkulator_ekonomi");
 
     const handleTabClick = (tabId) => {
         setActiveTab(tabId);
@@ -356,7 +412,12 @@ const FormKalkulator = ({
                     </li>
                 </ul>
                 <div className="tab-content">
-                    <div className="tab-pane active" id="tab_default_1">
+                    <div
+                        className={`tab-pane ${
+                            activeTab == "kalkulator_ekonomi" ? "active" : ""
+                        }`}
+                        id="tab_default_1"
+                    >
                         {/* AKTIVA */}
                         <div className="d-flex justify-content-between py-4">
                             <h5>Aktiva</h5>
@@ -384,7 +445,7 @@ const FormKalkulator = ({
                             </div>
                             <div className="col-4">
                                 <InputDecimalNumberBadge
-                                    readOnly={status == "draft" ? false : true}
+                                    // readOnly={status == "draft" ? false : true}
                                     name={"kas_bank_dan_deposito"}
                                     badge={"Rp"}
                                     badgePosition={"front"}
@@ -405,7 +466,7 @@ const FormKalkulator = ({
                             </div>
                             <div className="col-4">
                                 <InputDecimalNumberBadge
-                                    readOnly={status == "draft" ? false : true}
+                                    // readOnly={status == "draft" ? false : true}
                                     name={"penyertaan"}
                                     badge={"Rp"}
                                     badgePosition={"front"}
@@ -424,7 +485,7 @@ const FormKalkulator = ({
                             </div>
                             <div className="col-4">
                                 <InputDecimalNumberBadge
-                                    readOnly={status == "draft" ? false : true}
+                                    // readOnly={status == "draft" ? false : true}
                                     name={"penanaman_netto_guna_usaha"}
                                     badge={"Rp"}
                                     badgePosition={"front"}
@@ -445,7 +506,7 @@ const FormKalkulator = ({
                             </div>
                             <div className="col-4">
                                 <InputDecimalNumberBadge
-                                    readOnly={status == "draft" ? false : true}
+                                    // readOnly={status == "draft" ? false : true}
                                     name={"total_aktiva_tetap_netbook_value"}
                                     badge={"Rp"}
                                     badgePosition={"front"}
@@ -469,7 +530,7 @@ const FormKalkulator = ({
                             </div>
                             <div className="col-4">
                                 <InputDecimalNumberBadge
-                                    readOnly={status == "draft" ? false : true}
+                                    // readOnly={status == "draft" ? false : true}
                                     name={"piutang_usaha"}
                                     badge={"Rp"}
                                     badgePosition={"front"}
@@ -490,7 +551,7 @@ const FormKalkulator = ({
                             </div>
                             <div className="col-4">
                                 <InputDecimalNumberBadge
-                                    readOnly={status == "draft" ? false : true}
+                                    // readOnly={status == "draft" ? false : true}
                                     name={"aktiva_lain_lain"}
                                     badge={"Rp"}
                                     badgePosition={"front"}
@@ -513,7 +574,7 @@ const FormKalkulator = ({
                             </div>
                             <div className="col-4">
                                 <InputDecimalNumberBadge
-                                    readOnly={status == "draft" ? false : true}
+                                    // readOnly={status == "draft" ? false : true}
                                     name={"piutang_lain_lain"}
                                     badge={"Rp"}
                                     badgePosition={"front"}
@@ -534,7 +595,7 @@ const FormKalkulator = ({
                             </div>
                             <div className="col-4">
                                 <InputDecimalNumberBadge
-                                    readOnly={status == "draft" ? false : true}
+                                    // readOnly={status == "draft" ? false : true}
                                     name={"piutang_kredit_jangka_panjang"}
                                     badge={"Rp"}
                                     badgePosition={"front"}
@@ -558,7 +619,7 @@ const FormKalkulator = ({
                             </div>
                             <div className="col-4">
                                 <InputDecimalNumberBadge
-                                    readOnly={status == "draft" ? false : true}
+                                    // readOnly={status == "draft" ? false : true}
                                     name={"uang_muka"}
                                     badge={"Rp"}
                                     badgePosition={"front"}
@@ -596,7 +657,7 @@ const FormKalkulator = ({
                             </div>
                             <div className="col-4">
                                 <InputDecimalNumberBadge
-                                    readOnly={status == "draft" ? false : true}
+                                    // readOnly={status == "draft" ? false : true}
                                     name={"aktiva_pajak_tangguhan"}
                                     badge={"Rp"}
                                     badgePosition={"front"}
@@ -638,7 +699,7 @@ const FormKalkulator = ({
                             </div>
                             <div className="col-4">
                                 <InputDecimalNumberBadge
-                                    readOnly={status == "draft" ? false : true}
+                                    // readOnly={status == "draft" ? false : true}
                                     name={"aktiva_lancar_lainnya"}
                                     badge={"Rp"}
                                     badgePosition={"front"}
@@ -701,7 +762,7 @@ const FormKalkulator = ({
                             </div>
                             <div className="col-4">
                                 <InputDecimalNumberBadge
-                                    readOnly={status == "draft" ? false : true}
+                                    // readOnly={status == "draft" ? false : true}
                                     name={"hutang_bank_jangka_pendek"}
                                     badge={"Rp"}
                                     badgePosition={"front"}
@@ -743,7 +804,7 @@ const FormKalkulator = ({
                             </div>
                             <div className="col-4">
                                 <InputDecimalNumberBadge
-                                    readOnly={status == "draft" ? false : true}
+                                    // readOnly={status == "draft" ? false : true}
                                     name={"hutang_usaha"}
                                     badge={"Rp"}
                                     badgePosition={"front"}
@@ -760,7 +821,7 @@ const FormKalkulator = ({
                             </div>
                             <div className="col-4">
                                 <InputDecimalNumberBadge
-                                    readOnly={status == "draft" ? false : true}
+                                    // readOnly={status == "draft" ? false : true}
                                     name={"modal_disetor"}
                                     badge={"Rp"}
                                     badgePosition={"front"}
@@ -786,7 +847,7 @@ const FormKalkulator = ({
                             </div>
                             <div className="col-4">
                                 <InputDecimalNumberBadge
-                                    readOnly={status == "draft" ? false : true}
+                                    // readOnly={status == "draft" ? false : true}
                                     name={
                                         "hitung_lain_lain_dan_biaya_masih_harus_di_bayar"
                                     }
@@ -810,7 +871,7 @@ const FormKalkulator = ({
                             </div>
                             <div className="col-4">
                                 <InputDecimalNumberBadge
-                                    readOnly={status == "draft" ? false : true}
+                                    // readOnly={status == "draft" ? false : true}
                                     name={"laba_ditahan"}
                                     badge={"Rp"}
                                     badgePosition={"front"}
@@ -829,7 +890,7 @@ const FormKalkulator = ({
                             </div>
                             <div className="col-4">
                                 <InputDecimalNumberBadge
-                                    readOnly={status == "draft" ? false : true}
+                                    // readOnly={status == "draft" ? false : true}
                                     name={"hutang_pajak"}
                                     badge={"Rp"}
                                     badgePosition={"front"}
@@ -846,7 +907,7 @@ const FormKalkulator = ({
                             </div>
                             <div className="col-4">
                                 <InputDecimalNumberBadge
-                                    readOnly={status == "draft" ? false : true}
+                                    // readOnly={status == "draft" ? false : true}
                                     name={"saldo_laba_rugi"}
                                     badge={"Rp"}
                                     badgePosition={"front"}
@@ -889,7 +950,7 @@ const FormKalkulator = ({
                             </div>
                             <div className="col-4">
                                 <InputDecimalNumberBadge
-                                    readOnly={status == "draft" ? false : true}
+                                    // readOnly={status == "draft" ? false : true}
                                     name={"hak_pemegang_saham_minoritas"}
                                     badge={"Rp"}
                                     badgePosition={"front"}
@@ -912,7 +973,7 @@ const FormKalkulator = ({
                             </div>
                             <div className="col-4">
                                 <InputDecimalNumberBadge
-                                    readOnly={status == "draft" ? false : true}
+                                    // readOnly={status == "draft" ? false : true}
                                     name={"cadangan_manfaat_karyawan"}
                                     badge={"Rp"}
                                     badgePosition={"front"}
@@ -953,7 +1014,7 @@ const FormKalkulator = ({
                             </div>
                             <div className="col-4">
                                 <InputDecimalNumberBadge
-                                    readOnly={status == "draft" ? false : true}
+                                    // readOnly={status == "draft" ? false : true}
                                     name={"hutang_bank_jangka_panjang"}
                                     badge={"Rp"}
                                     badgePosition={"front"}
@@ -1055,7 +1116,7 @@ const FormKalkulator = ({
                             </div>
                             <div className="col-4">
                                 <InputDecimalNumberBadge
-                                    readOnly={status == "draft" ? false : true}
+                                    // readOnly={status == "draft" ? false : true}
                                     name={"interest_income"}
                                     badge={"Rp"}
                                     badgePosition={"front"}
@@ -1076,7 +1137,7 @@ const FormKalkulator = ({
                             </div>
                             <div className="col-4">
                                 <InputDecimalNumberBadge
-                                    readOnly={status == "draft" ? false : true}
+                                    // readOnly={status == "draft" ? false : true}
                                     name={"others_income"}
                                     badge={"Rp"}
                                     badgePosition={"front"}
@@ -1099,7 +1160,7 @@ const FormKalkulator = ({
                             </div>
                             <div className="col-4">
                                 <InputDecimalNumberBadge
-                                    readOnly={status == "draft" ? false : true}
+                                    // readOnly={status == "draft" ? false : true}
                                     name={"other_income_from_operating"}
                                     badge={"Rp"}
                                     badgePosition={"front"}
@@ -1120,7 +1181,7 @@ const FormKalkulator = ({
                             </div>
                             <div className="col-4">
                                 <InputDecimalNumberBadge
-                                    readOnly={status == "draft" ? false : true}
+                                    // readOnly={status == "draft" ? false : true}
                                     name={"other_expenses"}
                                     badge={"Rp"}
                                     badgePosition={"front"}
@@ -1183,7 +1244,7 @@ const FormKalkulator = ({
                             </div>
                             <div className="col-4">
                                 <InputDecimalNumberBadge
-                                    readOnly={status == "draft" ? false : true}
+                                    // readOnly={status == "draft" ? false : true}
                                     name={"interest_expenses"}
                                     badge={"Rp"}
                                     badgePosition={"front"}
@@ -1222,7 +1283,7 @@ const FormKalkulator = ({
                             </div>
                             <div className="col-4">
                                 <InputDecimalNumberBadge
-                                    readOnly={status == "draft" ? false : true}
+                                    // readOnly={status == "draft" ? false : true}
                                     name={"operating_expenses"}
                                     badge={"Rp"}
                                     badgePosition={"front"}
@@ -1243,7 +1304,7 @@ const FormKalkulator = ({
                             </div>
                             <div className="col-4">
                                 <InputDecimalNumberBadge
-                                    readOnly={status == "draft" ? false : true}
+                                    // readOnly={status == "draft" ? false : true}
                                     name={"provision_for_income_taxes"}
                                     badge={"Rp"}
                                     badgePosition={"front"}
@@ -1266,7 +1327,7 @@ const FormKalkulator = ({
                             </div>
                             <div className="col-4">
                                 <InputDecimalNumberBadge
-                                    readOnly={status == "draft" ? false : true}
+                                    // readOnly={status == "draft" ? false : true}
                                     name={"other_operating_expenses"}
                                     badge={"Rp"}
                                     badgePosition={"front"}
@@ -1287,7 +1348,7 @@ const FormKalkulator = ({
                             </div>
                             <div className="col-4">
                                 <InputDecimalNumberBadge
-                                    readOnly={status == "draft" ? false : true}
+                                    // readOnly={status == "draft" ? false : true}
                                     name={"laba_kepemilikan_minoritas"}
                                     badge={"Rp"}
                                     badgePosition={"front"}
@@ -1333,7 +1394,7 @@ const FormKalkulator = ({
                             </div>
                             <div className="col-4">
                                 <InputDecimalNumberBadge
-                                    readOnly={status == "draft" ? false : true}
+                                    readOnly
                                     name={"net_income_profit"}
                                     badge="Rp"
                                     badgePosition="front"
@@ -1354,7 +1415,8 @@ const FormKalkulator = ({
                             </div>
                             <div className="col-4">
                                 <InputDecimalNumberBadge
-                                    readOnly={status == "draft" ? false : true}
+                                    // readOnly={status == "draft" ? false : true}
+                                    readOnly
                                     name={"net_operating_income"}
                                     badge={"Rp"}
                                     badgePosition={"front"}
@@ -1371,7 +1433,7 @@ const FormKalkulator = ({
                             </div>
                             <div className="col-4">
                                 <InputDecimalNumberBadge
-                                    readOnly={status == "draft" ? false : true}
+                                    // readOnly={status == "draft" ? false : true}
                                     name={"plus_retained_earning"}
                                     badge="Rp"
                                     badgePosition="front"
@@ -1394,7 +1456,7 @@ const FormKalkulator = ({
                             </div>
                             <div className="col-4">
                                 <InputDecimalNumberBadge
-                                    readOnly={status == "draft" ? false : true}
+                                    // readOnly={status == "draft" ? false : true}
                                     name={"less_deviden"}
                                     badge={"Rp"}
                                     badgePosition={"front"}
@@ -1415,7 +1477,7 @@ const FormKalkulator = ({
                             </div>
                             <div className="col-4">
                                 <InputDecimalNumberBadge
-                                    readOnly={status == "draft" ? false : true}
+                                    readOnly
                                     name={"retained_earning_year"}
                                     badge="Rp"
                                     badgePosition="front"
@@ -1428,7 +1490,12 @@ const FormKalkulator = ({
                         </div>
                     </div>
 
-                    <div className="tab-pane" id="tab_default_2">
+                    <div
+                        className={`tab-pane ${
+                            activeTab == "tabel_output" ? "active" : ""
+                        }`}
+                        id="tab_default_2"
+                    >
                         <div
                             className="row p-2"
                             style={{ background: "#d1d1d3" }}
@@ -1452,7 +1519,7 @@ const FormKalkulator = ({
                             </div>
                             <div className="col-4">
                                 <InputDecimalNumberBadge
-                                    readOnly={status == "draft" ? false : true}
+                                    // readOnly={status == "draft" ? false : true}
                                     name={"penyusutan_dan_amortisasi"}
                                     badge={"Rp"}
                                     badgePosition={"front"}
@@ -1476,8 +1543,8 @@ const FormKalkulator = ({
                                     name={"debt_to_ebitda"}
                                     readOnly
                                     value={
-                                        formState.kalkulator.debt_to_ebitda ||
-                                        "0"
+                                        formState.kalkulator
+                                            .debt_to_ebitda_show || "0"
                                     }
                                 />
                             </div>
@@ -1490,7 +1557,7 @@ const FormKalkulator = ({
                             </div>
                             <div className="col-4">
                                 <InputDecimalNumberBadge
-                                    readOnly={status == "draft" ? false : true}
+                                    readOnly
                                     name={"ebitda_gi"}
                                     badge="Rp"
                                     badgePosition="front"
@@ -1507,8 +1574,8 @@ const FormKalkulator = ({
                                     name={"ebitda_margin"}
                                     readOnly
                                     value={
-                                        formState.kalkulator.ebitda_margin ||
-                                        "0"
+                                        formState.kalkulator
+                                            .ebitda_margin_show || "0"
                                     }
                                 />
                             </div>
@@ -1533,7 +1600,8 @@ const FormKalkulator = ({
                                     name={"gross_margin"}
                                     readOnly
                                     value={
-                                        formState.kalkulator.gross_margin || "0"
+                                        formState.kalkulator
+                                            .gross_margin_show || "0"
                                     }
                                 />
                             </div>
@@ -1547,7 +1615,7 @@ const FormKalkulator = ({
                                     name={"ebitda_to_interest_coverage_ratio"}
                                     value={
                                         formState.kalkulator
-                                            .ebitda_to_interest_coverage_ratio ||
+                                            .ebitda_to_interest_coverage_ratio_show ||
                                         "0"
                                     }
                                     readOnly
@@ -1561,8 +1629,8 @@ const FormKalkulator = ({
                                     name={"operating_margin"}
                                     readOnly
                                     value={
-                                        formState.kalkulator.operating_margin ||
-                                        "0"
+                                        formState.kalkulator
+                                            .operating_margin_show || "0"
                                     }
                                 />
                             </div>
@@ -1574,7 +1642,9 @@ const FormKalkulator = ({
                             <div className="col-4">
                                 <InputForm
                                     name={"dscr"}
-                                    value={formState.kalkulator.dscr || "0"}
+                                    value={
+                                        formState.kalkulator.dscr_show || "0"
+                                    }
                                     readOnly
                                 />
                             </div>
@@ -1586,7 +1656,8 @@ const FormKalkulator = ({
                                     name={"net_margin"}
                                     readOnly
                                     value={
-                                        formState.kalkulator.net_margin || "0"
+                                        formState.kalkulator.net_margin_show ||
+                                        "0"
                                     }
                                 />
                             </div>
@@ -1599,8 +1670,8 @@ const FormKalkulator = ({
                                 <InputForm
                                     name={"current_ratio"}
                                     value={
-                                        formState.kalkulator.current_ratio ||
-                                        "0"
+                                        formState.kalkulator
+                                            .current_ratio_show || "0"
                                     }
                                     readOnly
                                 />
@@ -1612,7 +1683,7 @@ const FormKalkulator = ({
                                 <InputForm
                                     name={"roe"}
                                     readOnly
-                                    value={formState.kalkulator.roe || "0"}
+                                    value={formState.kalkulator.roe_show || "0"}
                                 />
                             </div>
                         </div>
@@ -1627,7 +1698,7 @@ const FormKalkulator = ({
                                     name={"debt_to_equality_ratio"}
                                     value={
                                         formState.kalkulator
-                                            .debt_to_equality_ratio || "0"
+                                            .debt_to_equality_ratio_show || "0"
                                     }
                                     readOnly
                                 />
@@ -1639,7 +1710,7 @@ const FormKalkulator = ({
                                 <InputForm
                                     name={"roa"}
                                     readOnly
-                                    value={formState.kalkulator.roa || "0"}
+                                    value={formState.kalkulator.roa_show || "0"}
                                 />
                             </div>
                         </div>

@@ -189,10 +189,10 @@ const MainPUMK: React.FC<MainProps> = ({ children, title, secondTitle }) => {
                                             SPM/PUM
                                         </Link>
                                     </li>
-                                    <li>
+                                    {/* <li>
                                         <i className="fa fa-spinner"></i>
                                         <Link href="/pumk/bast">BAST</Link>
-                                    </li>
+                                    </li> */}
                                 </ul>
                             </li>
                             <li>

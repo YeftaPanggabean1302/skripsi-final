@@ -44,48 +44,33 @@ const fetchWilayahByProvinsi = async (provinsiList: string[]) => {
 interface TableProps {
     data?: any[]; // Optional prop to pass pre-existing data
     onDataChange: (data: any[]) => void;
-    
+    header?:any
 }
 
-const Table = ({ data = [], onDataChange }: TableProps) => {
+const Table = ({ data = [], onDataChange, header }: TableProps) => {
+// console.log(data);
     const [rows, setRows] = useState([
         {
             id: 0,
             active: false,
-            angsuran_bulan_ke: "",
+            angsuran_ke: "",
             bulan: "",
             pokok:"",
             bunga: "",
-            angsuran: "",
-            porsi_bumn: "",
-            porsi_bav_pmvd: "",
-            nilai_pembayaran_ke_smi: "",
+            nilai_angsuran_per_bulan: "",
+            jasa_admin_porsi_BUMN: "",
+            jasa_admin_porsi_BAV_PMVD: "",
+            total_bayar_ke_SMI: "",
             sisa_pokok: "",
         },
     ]);
     // console.log(data);
-
-    // useEffect(() => {
-    //     // Update rows only if data changes and rows differ
-    //     if (data.length > 0 && JSON.stringify(data) !== JSON.stringify(rows)) {
-    //         setRows(data);
-    //     }
-    // }, [data, rows]);
 
     const [sektors, setSektors] = useState<any[]>([]);
     // const [wilayahOptions, setWilayahOptions] = useState<any[]>([]);
     const [error, setError] = useState<string | null>(null);
     const [selectedYears, setSelectedYears] = useState<string[]>([]);
 
-    // Fetch Provinsi options when component mounts
-    // useEffect(() => {
-    //     const loadProvinsi = async () => {
-    //         const data = await fetchProvinsi();
-    //         setProvinsiOptions(data);
-    //     };
-
-    //     loadProvinsi();
-    // }, []);
     useEffect(() => {
         const loadSektor = async () => {
             try {
@@ -105,28 +90,20 @@ const Table = ({ data = [], onDataChange }: TableProps) => {
         loadSektor();
     }, []);
 
-    // useEffect(() => {
-    //     console.log(rows.length);
-    //     if (rows.length === 1 && data.length > 0) {
-    //         setRows(data); // Set rows only if they are empty
-    //     }
-    // }, [data, rows]);
+    useEffect(() => {
+        if (data && data.length > 0) {
+            setRows(data);
+            // Update selectedYears based on initial data
+            const initialYears = data.map((row: any) => row.tahunPenyaluran);
+            setSelectedYears(initialYears);
+        }
+    }, [data]);
     
-    
-    // useEffect(() => {
-    //     if (data && data.length > 0) {
-    //         setRows(data);
-    //         // Update selectedYears based on initial data
-    //         const initialYears = data.map((row: any) => row.tahunPenyaluran);
-    //         setSelectedYears(initialYears);
-    //     }
-    // }, [data]);
-
     // Handle change for each input field
     const handleChange = useCallback(
         // (index: number, field: string) => (value: string | number | any) => {
-        //     const updatedRows = [...rows];
-        //     updatedRows[index][field] = value;
+            // const updatedRows = [...rows];
+            // updatedRows[index][field] = value;
         (index: number, field: string) => (value: string | number | any) => {
             const updatedRows = [...rows];
             updatedRows[index] = {
@@ -153,14 +130,14 @@ const Table = ({ data = [], onDataChange }: TableProps) => {
             {
                 id: 0,
                 active: false,
-                angsuran_bulan_ke: "",
+                angsuran_ke: "",
                 bulan: "",
                 pokok:"",
-                angsuran: "",
+                nilai_angsuran_per_bulan: "",
                 bunga: "",
-                porsi_bumn: "",
-                porsi_bav_pmvd: "",
-                nilai_pembayaran_ke_smi: "",
+                jasa_admin_porsi_BUMN: "",
+                jasa_admin_porsi_BAV_PMVD: "",
+                total_bayar_ke_SMI: "",
                 sisa_pokok: "",
                 // provinsiPenyaluran: [],
                 // wilayahPenyaluran: [],
@@ -168,6 +145,13 @@ const Table = ({ data = [], onDataChange }: TableProps) => {
         ]);
         // setSelectedYears([...selectedYears, ""]);
     };
+
+    // useEffect(() => {
+    //     if (data.length > 0) {
+    //         setRows([]); // Clear the current rows
+    //         setRows(data);
+    //     }
+    // }, []);
 
     // Remove a row at a specific index
     const handleRemoveRow = (index: number) => {
@@ -186,14 +170,14 @@ const Table = ({ data = [], onDataChange }: TableProps) => {
         updatedRows[0] = {
             id: 0,
             active: false,
-            angsuran_bulan_ke: "",
+            angsuran_ke: "",
             bulan: "",
             pokok:"",
             bunga: "",
-            angsuran: "",
-            porsi_bumn: "",
-            porsi_bav_pmvd: "",
-            nilai_pembayaran_ke_smi: "",
+            nilai_angsuran_per_bulan: "",
+            jasa_admin_porsi_BUMN: "",
+            jasa_admin_porsi_BAV_PMVD: "",
+            total_bayar_ke_SMI: "",
             sisa_pokok: "",
             // provinsiPenyaluran: [],
             // wilayahPenyaluran: [],
@@ -201,62 +185,15 @@ const Table = ({ data = [], onDataChange }: TableProps) => {
         setRows(updatedRows);
     };
 
-    useEffect(() => {
-        onDataChange(rows); // Pass the updated rows to the parent
-    }, [rows, onDataChange]);  
-
-    // Fetch wilayah options based on provinsi selection
-    // Handle the province selection change for multiple selections
-    // const handleProvinsiChange = useCallback(
-    //     async (index: number, selectedProvinces: any[]) => {
-    //         const updatedRows = [...rows];
-    //         updatedRows[index].provinsiPenyaluran = selectedProvinces;
-
-    //         // Reset wilayah options for this row
-    //         const previousWilayahSelection =
-    //             updatedRows[index].wilayahPenyaluran;
-
-    //         // Extract the province IDs for all selected provinces
-    //         const provinsiIds = selectedProvinces.map(
-    //             (provinsi: any) => provinsi.province,
-    //         );
-
-    //         try {
-    //             // Fetch all wilayah for the selected provinces in one request
-    //             const wilayahData = await fetchWilayahByProvinsi(provinsiIds);
-
-    //             // Update the row with the fetched wilayah options
-    //             setWilayahOptions(wilayahData);
-
-    //             // Filter previously selected wilayah that are no longer available
-    //             const validWilayahSelection = previousWilayahSelection.filter(
-    //                 (wilayah: any) =>
-    //                     wilayahData.some(
-    //                         (validWilayah: any) =>
-    //                             validWilayah.city === wilayah.city,
-    //                     ),
-    //             );
-
-    //             // Update the row with the valid wilayah options
-    //             updatedRows[index].wilayahPenyaluran = validWilayahSelection;
-
-    //             setRows(updatedRows);
-    //         } catch (error) {
-    //             console.error("Error fetching wilayah data:", error);
-    //             setError("Failed to load wilayah data");
-    //         }
-    //     },
-    //     [rows],
-    // );
-
-    // Call onDataChange when rows data changes
-  
+    // useEffect(() => {
+    //     onDataChange(rows); // Pass the updated rows to the parent
+    // }, [rows,onDataChange]);  
     
     return (
         <>
             <div className="row mb-3 mt-3 justify-content-end">
                 <div className="col-6 text-right">
-                    <button
+                    {/* <button
                         type="button"
                         className="btn btn-primary"
                         onClick={handleAddRow}
@@ -276,7 +213,7 @@ const Table = ({ data = [], onDataChange }: TableProps) => {
                         onClick={handleAddRow}
                     >
                         Export
-                    </button>
+                    </button> */}
                 </div>
             </div>
             <div className="row">
@@ -301,7 +238,7 @@ const Table = ({ data = [], onDataChange }: TableProps) => {
                                         <span className="text-danger">*</span>
                                     </th>
                                     <th>
-                                       Bunga X% (Rp){" "}
+                                       Bunga {header}% (Rp){" "}
                                         <span className="text-danger">*</span>
                                     </th>
                                     <th>
@@ -334,14 +271,14 @@ const Table = ({ data = [], onDataChange }: TableProps) => {
                                             <InputForm
                                                 type="text"
                                                 placeholder="Masukkan nama mitra binaan"
-                                                name="angsuran_bulan_ke"
+                                                name="angsuran_ke"
                                                 onChange={handleChange(
                                                     index,
-                                                    "angsuran_bulan_ke",
+                                                    "angsuran_ke",
                                                 )}
-                                                value={row.angsuran_bulan_ke}
+                                                value={row.angsuran_ke}
                                                 // required={true}
-                                                // errorMessage={errors.angsuran_bulan_ke}
+                                                // errorMessage={errors.angsuran_ke}
                                             />
                                         </td>
                                         <td>
@@ -375,7 +312,7 @@ const Table = ({ data = [], onDataChange }: TableProps) => {
                                         <td>
                                             <InputForm
                                             type="text"
-                                            placeholder="Masukkan No Telepon"
+                                            placeholder="Masukkan Bunga"
                                             name="bunga"
                                             onChange={handleChange(
                                                 index,
@@ -390,12 +327,12 @@ const Table = ({ data = [], onDataChange }: TableProps) => {
                                             <InputForm
                                             type="text"
                                             placeholder="Masukkan Jenis"
-                                            name="angsuran"
+                                            name="nilai_angsuran_per_bulan"
                                             onChange={handleChange(
                                                 index,
-                                                "angsuran",
+                                                "nilai_angsuran_per_bulan",
                                             )}
-                                            value={row.angsuran}
+                                            value={row.nilai_angsuran_per_bulan}
                                             // required={true}
                                             // errorMessage={errors.angsuran}
                                         />
@@ -403,11 +340,11 @@ const Table = ({ data = [], onDataChange }: TableProps) => {
                                         <td>
 
                                         <InputDecimalNumber
-                                            name="porsi_bumn"
-                                            value={row.porsi_bumn}
+                                            name="jasa_admin_porsi_BUMN"
+                                            value={row.jasa_admin_porsi_BUMN}
                                             onChange={handleChange(
                                                 index,
-                                                "porsi_bumn",
+                                                "jasa_admin_porsi_BUMN",
                                             )}
                                             placeholder="Masukkan jumlah pembiayaan"
                                             required={true}
@@ -427,11 +364,11 @@ const Table = ({ data = [], onDataChange }: TableProps) => {
                                         </td>
                                         <td>
                                             <InputDecimalNumber
-                                                name="porsi_bav_pmvd"
-                                                value={row.porsi_bav_pmvd}
+                                                name="jasa_admin_porsi_BAV_PMVD"
+                                                value={row.jasa_admin_porsi_BAV_PMVD}
                                                 onChange={handleChange(
                                                     index,
-                                                    "porsi_bav_pmvd",
+                                                    "jasa_admin_porsi_BAV_PMVD",
                                                 )}
                                                 placeholder="Masukkan jumlah pembiayaan"
                                                 required={true}
@@ -439,11 +376,11 @@ const Table = ({ data = [], onDataChange }: TableProps) => {
                                         </td>
                                         <td>
                                             <InputDecimalNumber
-                                                name="nilai_pembayaran_ke_smi"
-                                                value={row.nilai_pembayaran_ke_smi}
+                                                name="total_bayar_ke_SMI"
+                                                value={row.total_bayar_ke_SMI}
                                                 onChange={handleChange(
                                                     index,
-                                                    "nilai_pembayaran_ke_smi",
+                                                    "total_bayar_ke_SMI",
                                                 )}
                                                 placeholder="Masukkan jumlah pembiayaan"
                                                 required={true}

@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class KartuAngsuranJadwal extends Model
 {
     use HasFactory;
-    use SoftDeletes;    
+    // use SoftDeletes;    
 
     protected $guarded = ['id'];    
 
@@ -19,23 +19,25 @@ class KartuAngsuranJadwal extends Model
 
     use HasFactory;
 
-    protected $table = 'jadwal_angsuran_pumk'; // Table name
+    protected $table = "jadwal_angsuran_pumk"; // Table name
     // protected $primaryKey = 'id_jadwal_angsuran'; // Primary key column
 
+    public $timestamp = false;
+
     protected $fillable = [
-        "angsuran_ke",
-        "bulan",
-        "pokok",
-        "nilai_angsuran_per_bulan",
-        "jasa_admin_porsi_BUMN",
-        "jasa_admin_porsi_BAV_PMVD",
-        "total_bayar_ke_SMI",
-        "sisa_pokok",
-        "jatuh_tempo",
-        "upload_bukti_bayar",
-        "status",
-        "tanggal_bayar",
-        "created_at",
-        "updated_at",
+        'angsuran_ke',
+        'bulan',
+        'pokok',
+        'nilai_angsuran_per_bulan',
+        'jasa_admin_porsi_BUMN',
+        'jasa_admin_porsi_BAV_PMVD',
+        'total_bayar_ke_SMI',
+        'sisa_pokok',
+        'jatuh_tempo',
+        'upload_bukti_bayar',
+        'status',
+        'tanggal_bayar',
+        'created_at',
+        'updated_at',
     ];
 }

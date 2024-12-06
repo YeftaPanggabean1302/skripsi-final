@@ -12,6 +12,8 @@ const Index = () => {
                 linkDetail={`${RoutePUMK.DetailPks}`}
                 columns={TableColumnPks}
                 apiEndpoint={`${EndPointRoutePumk.PksList}`}
+                yearFormatColumn={["tahun_penyaluran"]}
+                dateFormatColumn={["tanggal_pks"]}
             />
         </MainPUMK>
     );

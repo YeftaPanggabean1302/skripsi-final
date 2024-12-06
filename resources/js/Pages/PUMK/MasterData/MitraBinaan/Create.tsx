@@ -77,6 +77,7 @@ const Create = () => {
                 jumlah_anggaran_pumk: "",
                 nama_lembaga: "",
                 lembaga_penyaluran_details_id: "",
+                wilayah_penyaluran: "",
                 tahun_penyaluran: value,
             }));
         } else if (key === "nama_lembaga" && value.length > 0) {
@@ -88,6 +89,7 @@ const Create = () => {
                 jumlah_anggaran_pumk: selected.anggaran,
                 nama_lembaga: selected.label,
                 lembaga_penyaluran_details_id: selected.value,
+                wilayah_penyaluran: selected.wilayah_penyaluran,
             }));
 
             setFieldError("nama_lembaga", null);
@@ -107,9 +109,10 @@ const Create = () => {
         setLoading(true);
         try {
             const response = await Axios.get(
-                `${EndPointRoutePumk.ListLembagaPenyalurDetails}?tahun=${tahun}`,
+                `${EndPointRoutePumk.ListLembagaPenyalurDetailsMitra}?tahun=${tahun}`,
                 // `${EndPointRoutePumk.LembagaPenyalurDetails}?tahun=${tahun}`,
             );
+            console.log(response);
             setLembagaOptions(response.data || []);
             setSelectedNamaLembaga([]);
         } catch (error) {
@@ -285,9 +288,22 @@ const Create = () => {
                 <hr />
                 <Table onDataChange={handleTableData} />
                 <div className="row mt-4 justify-content-end">
-                    <div className="col-3 text-right">
+                    <div className="col-6 text-right">
                         <div className="form-group">
                             <CancelButton />
+                            <DraftButton 
+                               data={{
+                                form: formState,
+                                detail: tableDetail,
+                                status: "draft",
+                            }}
+                               url={EndPointRoutePumk.MitraBinaanCreate}
+                               addClass="ml-2" 
+                               requiredFields={[
+                                "nama_lembaga",
+                                "tahun_penyaluran",
+                                ]}
+                            />
                             <SubmitButton
                                 data={{
                                     form: formState,

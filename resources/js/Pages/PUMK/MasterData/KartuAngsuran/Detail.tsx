@@ -22,14 +22,14 @@ interface DetailProps {
         jumlah_anggaran_pumk: string;
         jangka_waktu_pembayaran: string;
         angsuran: string;
-        grace_period: string;
-        pembayaran_ke_smi: string;
+        grace_periode: string;
+        total_bayar_ke_SMI: string;
         deleteable: boolean;
     };
 }
 
 const Detail = ({ details }: DetailProps) => {
-    console.log(details);
+    // console.log(details);
     return (
         <MainPUMK
             title="Master Kartu Angsuran"
@@ -146,7 +146,7 @@ const Detail = ({ details }: DetailProps) => {
                                     </label>
                                 </div>
                                 <div className="col-6">
-                                    <label>{details.grace_period}</label>
+                                    <label>{details.grace_periode}</label>
                                 </div>
                             </div>
                             <div className="form-group row">
@@ -156,7 +156,7 @@ const Detail = ({ details }: DetailProps) => {
                                     </label>
                                 </div>
                                 <div className="col-6">
-                                    <label>{ toCurrency(details.pembayaran_ke_smi)}</label>
+                                    <label>{ toCurrency(details.total_bayar_ke_SMI)}</label>
                                 </div>
                             </div>
                         </div>
@@ -183,6 +183,7 @@ const Detail = ({ details }: DetailProps) => {
                             <div className="tab-content p-1" id="myTabContent">
                                 <div className="tab-pane fade active show" id="home" role="tabpanel" aria-labelledby="home-tab">
                                     <Table
+                                        id={`${details.id_kartu_angsuran}`}
                                         linkAdd={``}
                                         linkDetail={``}
                                         columns={TableColumnDetailAngsuran}
@@ -190,6 +191,7 @@ const Detail = ({ details }: DetailProps) => {
                                         showYearFilter={false}
                                         showButtonAdd={false}
                                         showSearch={false}
+                                        header={details.suku_bunga}
                                         // toCurrencyColumn={["jumlah_pembiayaan"]}
                                     />
                                 </div>
@@ -203,6 +205,7 @@ const Detail = ({ details }: DetailProps) => {
                                         showButtonAdd={false}
                                         showSearch={false}
                                         toCurrencyColumn={["jumlah_pembiayaan"]}
+                                        header={details.suku_bunga}
                                     />
                                 </div>
                             </div>
@@ -223,11 +226,11 @@ const Detail = ({ details }: DetailProps) => {
                 </div>
             </div>
             <div className="col-2 px-0">
-                {/* <WorkLogHistory
-                    header={"Lembaga Penyalur"}
+                <WorkLogHistory
+                    header={"kartu Angsuran"}
                     message={"log history"}
                     apiEndpoint={`${EndPointRoutePumk.KartuAngsuranGetHistory}/${details.id_kartu_angsuran}`}
-                /> */}
+                />
             </div>
         </MainPUMK>
     );

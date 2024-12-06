@@ -2,8 +2,9 @@ import React, { useEffect, useState } from "react";
 import { Link, usePage } from "@inertiajs/inertia-react";
 import SelectBox from "../Inputs/SelectBox";
 import Axios from "axios";
-import { toCurrency } from "@/Utils/utils";
+import { dateFormat, toCurrency } from "@/Utils/utils";
 import { YearList } from "@/Enums/YearList";
+import { DataPerPage } from "@/Enums/DataPerPage";
 
 interface DataRow {
     [key: string]: any;
@@ -19,6 +20,8 @@ interface TableProps {
     showSearch?: boolean;
     toCurrencyColumn?: string[];
     replaceBrower?: boolean;
+    dateFormatColumn?: string[];
+    yearFormatColumn?: string[];
 }
 
 const TablePUMK = ({
@@ -30,17 +33,24 @@ const TablePUMK = ({
     showYearFilter = true,
     showButtonAdd = true,
     toCurrencyColumn = [],
+    dateFormatColumn = [],
+    yearFormatColumn = [],
 }: TableProps) => {
     const [data, setData] = useState<DataRow[]>([]);
     const [loading, setLoading] = useState(false);
     const [searchTerm, setSearchTerm] = useState("");
     const [yearFilter, setYearFilter] = useState<string | number>("");
+    const [dataPerPage, setDataPerPage] = useState<string | number>("10");
     const [page, setPage] = useState(1);
     const [totalPages, setTotalPages] = useState(1);
 
     useEffect(() => {
         fetchData();
-    }, [searchTerm, yearFilter, page]);
+    }, [searchTerm, yearFilter, page, dataPerPage]);
+
+    useEffect(() => {
+        setPage(1);
+    }, [dataPerPage]);
 
     const fetchData = async () => {
         setLoading(true);
@@ -49,6 +59,7 @@ const TablePUMK = ({
                 params: {
                     search: searchTerm,
                     year: showYearFilter ? yearFilter : undefined,
+                    per_page: dataPerPage ?? 10,
                     page,
                 },
             });
@@ -116,29 +127,71 @@ const TablePUMK = ({
             {/* Table */}
             <div className="row mt-3">
                 <div className="col-12">
-                    <div className="card">
+                    <div className="card p-3">
                         <div className="card-body">
+                            <div className="d-flex align-items-center align-self-center py-2">
+                                <span
+                                    className="pr-2"
+                                    style={{ fontSize: "0.8rem" }}
+                                >
+                                    Show
+                                </span>
+                                <span>
+                                    <SelectBox
+                                        items={DataPerPage}
+                                        onChange={setDataPerPage}
+                                        defaultValue={dataPerPage}
+                                        placeholderOptions={""}
+                                        showPlaceHolder={false}
+                                    />
+                                </span>
+                                <span
+                                    className="pl-2"
+                                    style={{ fontSize: "0.8rem" }}
+                                >
+                                    Entries
+                                </span>
+                            </div>
                             <table
-                                className="table table-bordered"
-                                style={{ tableLayout: "auto" }}
+                                className="table table-hover table-fixed shadow"
+                                style={{
+                                    tableLayout: "auto",
+                                }}
                             >
-                                <thead>
+                                <thead
+                                    style={{
+                                        fontSize: "0.9rem",
+                                    }}
+                                    className="table-secondary"
+                                >
                                     <tr>
                                         {columns.map((col) => (
                                             <th
                                                 key={col.header}
                                                 className={
-                                                    col.header == "Action"
-                                                        ? "text-center"
-                                                        : ""
+                                                    "text-center align-middle"
                                                 }
+                                                style={{
+                                                    width: toCurrencyColumn.includes(
+                                                        col.accessorKey,
+                                                    )
+                                                        ? "15%"
+                                                        : col.header ===
+                                                          "Alamat"
+                                                        ? "30%"
+                                                        : "",
+                                                }}
                                             >
                                                 {col.header}
                                             </th>
                                         ))}
                                     </tr>
                                 </thead>
-                                <tbody>
+                                <tbody
+                                    style={{
+                                        fontSize: "0.8rem",
+                                    }}
+                                >
                                     {loading && (
                                         <tr>
                                             <td
@@ -166,9 +219,21 @@ const TablePUMK = ({
                                                         key={col.accessorKey}
                                                         className={
                                                             col.accessorKey ===
-                                                            "id"
-                                                                ? "text-center"
-                                                                : ""
+                                                                "id" ||
+                                                            col.accessorKey ===
+                                                                "status" ||
+                                                            yearFormatColumn.includes(
+                                                                col.accessorKey,
+                                                            )
+                                                                ? "text-center align-middle"
+                                                                : toCurrencyColumn.includes(
+                                                                      col.accessorKey,
+                                                                  ) ||
+                                                                  dateFormatColumn.includes(
+                                                                      col.accessorKey,
+                                                                  )
+                                                                ? "text-right align-middle"
+                                                                : "align-middle"
                                                         }
                                                     >
                                                         {col.accessorKey ===
@@ -185,15 +250,15 @@ const TablePUMK = ({
                                                             </Link>
                                                         ) : col.accessorKey ===
                                                           "status" ? (
-                                                            <button
+                                                            <div
                                                                 className={
                                                                     row[
                                                                         col
                                                                             .accessorKey
                                                                     ] ===
                                                                     "selesai"
-                                                                        ? "btn btn-success"
-                                                                        : "btn btn-secondary"
+                                                                        ? "badge badge-success p-2"
+                                                                        : "badge badge-secondary p-2"
                                                                 }
                                                             >
                                                                 {row[
@@ -206,12 +271,21 @@ const TablePUMK = ({
                                                                         col
                                                                             .accessorKey
                                                                     ].slice(1)}
-                                                            </button>
+                                                            </div>
                                                         ) : toCurrencyColumn.includes(
                                                               col.accessorKey,
                                                           ) ? (
                                                             // If the column key is in `toCurrency` and the value is a number, format it
                                                             toCurrency(
+                                                                row[
+                                                                    col
+                                                                        .accessorKey
+                                                                ],
+                                                            )
+                                                        ) : dateFormatColumn.includes(
+                                                              col.accessorKey,
+                                                          ) ? (
+                                                            dateFormat(
                                                                 row[
                                                                     col
                                                                         .accessorKey
@@ -231,8 +305,10 @@ const TablePUMK = ({
 
                             {/* Pagination */}
                             <div className="d-flex justify-content-between">
-                                <span>{`Showing page ${page} of ${totalPages}`}</span>
-                                <nav>
+                                <span
+                                    style={{ fontSize: "0.8rem" }}
+                                >{`Showing page ${page} of ${totalPages}`}</span>
+                                <nav style={{ fontSize: "0.8rem" }}>
                                     <ul className="pagination">
                                         <li
                                             className={`page-item ${

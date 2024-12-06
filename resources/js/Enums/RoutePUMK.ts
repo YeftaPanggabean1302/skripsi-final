@@ -92,6 +92,7 @@ export const EndPointRoutePumk = {
     LembagaPenyalurUniq: "/pumk/lembaga-penyalur/unique",
     LembagaPenyalurDetails: "/pumk/lembaga-penyalur/details-lembaga",
     ListLembagaPenyalurDetails: "/pumk/lembaga-penyalur/list-details-lembaga",
+    ListLembagaPenyalurDetailsMitra:"/pumk/lembaga-penyalur/list-details-lembaga-mitra",
 
     PksList: "/pumk/pks/list",
     PksCreate: "/pumk/pks/create",
@@ -170,7 +171,11 @@ export const EndPointRoutePumk = {
     KartuAngsuranGetHistory : "/pumk/kartu-angsuran/historyLogs",
     DownloadKartuAngsuran : "/pumk/kartu-angsuran/download",
     UploadBuktiBayar : "/pumk/kartu-angsuran/upload-bayar",
+
     SektorPenyalurList : "/pumk/sektor-penyalur/list",
 
-    MapsIndonesia : "/pumk/topoindonesia.json"
+    MapsIndonesia : "/pumk/topoindonesia.json",
+    SektorPenyalurMitra : "/pumk/sektor-penyaluran/mitra-data",
+    SektorPenyalurPembiayan : "/pumk/sektor-penyaluran/pembiayaan-data",
+    LembagaPenyalurListData : "/pumk/sektor-penyaluran/lembaga-penyalur/list",
 };

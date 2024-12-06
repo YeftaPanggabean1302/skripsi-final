@@ -4,7 +4,8 @@ import { SubmitButton } from "@/Components/PUMK/Components/TableAno/MitraBinaan/
 // import { SubmitButton } from "@/Components/PUMK/Components/Buttons/LembagaPenyalur/SubmitButton";
 import { CardForm } from "@/Components/PUMK/Components/Cards/CardForm";
 import InputForm from "@/Components/PUMK/Components/Forms/InputForms";
-import SelectForm from "@/Components/PUMK/Components/Forms/SelectForms";
+import SelectForm from "@/Components/PUMK/Components/FormsAno/SelectForms";
+// import SelectForm from "@/Components/PUMK/Components/Forms/SelectForms";
 import TextAreaForm from "@/Components/PUMK/Components/Forms/TextAreaForm";
 // import Table from "@/Components/PUMK/Components/Table/LembagaPenyalur/Table";
 import Table from "@/Components/PUMK/Components/TableAno/MitraBinaan/Table";
@@ -96,7 +97,7 @@ const Edit = () => {
             );
             const options = response.data || [];
             setLembagaOptions(options);
-
+            console.log(response);
             // Auto-select the matching lembaga if options exist
             const matchingLembaga = options.find(
                 (option) => option.nama_lembaga === formState.nama_lembaga_penyalur
@@ -160,6 +161,7 @@ const Edit = () => {
                             required={true}
                             value={formState.tahun_penyaluran}
                             errorMessage={errors.tahun_penyaluran}
+                            disabled={true}
                         />
                     </div>
                     <div className="col-6">
@@ -180,6 +182,7 @@ const Edit = () => {
                                 required={true}
                                 loading={loading}
                                 clearOnBlur={true}
+                                disabled={true}
                             />
                             {errors.nama_lembaga_penyalur && (
                                 <div
@@ -302,9 +305,21 @@ const Edit = () => {
                 <hr />
                 <Table onDataChange={handleTableData} data={table}/>
                 <div className="row mt-4 justify-content-end">
-                    <div className="col-3 text-right">
+                    <div className="col-6 text-right">
                         <div className="form-group">
                             <CancelButton />
+                            <DraftButton 
+                               data={{
+                                form: formState,
+                                detail: tableDetail,
+                                status: "draft",
+                            }}
+                               url={EndPointRoutePumk.BASTCreate}
+                               addClass="ml-2" 
+                               requiredFields={[
+                                "file_assessment",
+                            ]}
+                            />
                             <SubmitButton
                                 data={{
                                     form: formState,

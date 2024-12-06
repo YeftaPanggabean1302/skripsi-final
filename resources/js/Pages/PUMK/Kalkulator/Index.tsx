@@ -13,6 +13,7 @@ const Index = () => {
                 columns={TableKalkulator}
                 apiEndpoint={`${EndPointRoutePumk.KalkulatorList}`}
                 showYearFilter={false}
+                yearFormatColumn={["rasio_ekonomi", "roa", "roe"]}
             />
         </MainPUMK>
     );

@@ -16,12 +16,12 @@ class SektorPenyaluranSeeder extends Seeder
     {
         // Data to be inserted
         $sektors = [
-            ['nama_sektor_penyaluran' => 'Perdagangan', 'created_by' => 1],
-            ['nama_sektor_penyaluran' => 'Pertanian', 'created_by' => 1],
-            ['nama_sektor_penyaluran' => 'Perkebunan', 'created_by' => 1],
-            ['nama_sektor_penyaluran' => 'Jasa', 'created_by' => 1],
-            ['nama_sektor_penyaluran' => 'Kerajinan/Kriya', 'created_by' => 1],
-            ['nama_sektor_penyaluran' => 'Peternakan', 'created_by' => 1],
+            ['nama_sektor_penyaluran' => 'Perdagangan', 'created_by' => 1, 'created_at' => now()],
+            ['nama_sektor_penyaluran' => 'Pertanian', 'created_by' => 1, 'created_at' => now()],
+            ['nama_sektor_penyaluran' => 'Perkebunan', 'created_by' => 1, 'created_at' => now()],
+            ['nama_sektor_penyaluran' => 'Jasa', 'created_by' => 1, 'created_at' => now()],
+            ['nama_sektor_penyaluran' => 'Kerajinan/Kriya', 'created_by' => 1, 'created_at' => now()],
+            ['nama_sektor_penyaluran' => 'Peternakan', 'created_by' => 1, 'created_at' => now()],
         ];
 
         // Insert data into the sektor_penyaluran_pumk table

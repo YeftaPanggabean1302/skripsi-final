@@ -1,6 +1,6 @@
 import { CardForm } from "@/Components/PUMK/Components/Cards/CardForm";
 import MainPUMK from "@/Layouts/MainPUMK";
-import React, { useState, useCallback } from "react";
+import React, { useState, useCallback, useEffect } from "react";
 import Select from "react-dropdown-select";
 import FormKalkulator from "@/Components/PUMK/Components/Forms/Kalkulator/FormKalkulator";
 import InputForm from "@/Components/PUMK/Components/Forms/InputForms";
@@ -32,6 +32,8 @@ const Create = () => {
         nama_lembaga: null,
         tanggal: null,
     });
+
+    const [activeTab, setActiveTab] = useState("kalkulator_ekonomi");
 
     const handleChange = useCallback(
         (key: keyof FormKalkulator) => (value: any) => {
@@ -149,6 +151,8 @@ const Create = () => {
                         <FormKalkulator
                             formState={formState}
                             setFormState={setFormState}
+                            activeTab={activeTab}
+                            setActiveTab={setActiveTab}
                         />
                     </div>
                 </div>
@@ -165,17 +169,28 @@ const Create = () => {
                         setFieldError={setFieldError}
                         requiredFields={["nama_lembaga", "tanggal"]}
                     />
-                    <SubmitButton
-                        data={{
-                            form: formState,
-                            year: formState.kalkulator.rasio,
-                            status: "selesai",
-                        }}
-                        url={EndPointRoutePumk.KalkulatorCreate}
-                        addClass="ml-2"
-                        setFieldError={setFieldError}
-                        requiredFields={["nama_lembaga", "tanggal"]}
-                    />
+
+                    {activeTab == "tabel_output" ? (
+                        <SubmitButton
+                            data={{
+                                form: formState,
+                                year: formState.kalkulator.rasio,
+                                status: "selesai",
+                            }}
+                            url={EndPointRoutePumk.KalkulatorCreate}
+                            addClass="ml-2"
+                            setFieldError={setFieldError}
+                            requiredFields={["nama_lembaga", "tanggal"]}
+                        />
+                    ) : (
+                        <button
+                            type="button"
+                            className={`btn btn-primary ml-2`}
+                            onClick={() => setActiveTab("tabel_output")}
+                        >
+                            <i className="fa fa-arrow-right"></i> Lanjut
+                        </button>
+                    )}
                 </div>
             </CardForm>
         </MainPUMK>

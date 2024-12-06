@@ -36,6 +36,7 @@ class IndexController extends Controller
 
         $data = $query->orderBy('id', "DESC")->paginate($request->get('per_page', 10));
 
+        // dd($data);
         return [
             'data' => $data
         ];

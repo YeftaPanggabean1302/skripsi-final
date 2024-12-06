@@ -13,9 +13,11 @@ interface DataRow {
 }
 
 interface TableProps {
+    id?: string;
     linkAdd: string;
     linkDetail: string;
     columns: { header: string; accessorKey: string }[];
+    header?: string;
     apiEndpoint: string;
     showYearFilter?: boolean;
     showButtonAdd?: boolean;
@@ -24,6 +26,7 @@ interface TableProps {
 }
 
 const TablePUMK = ({
+    id,
     linkAdd,
     columns,
     apiEndpoint,
@@ -32,6 +35,7 @@ const TablePUMK = ({
     showYearFilter = true,
     showButtonAdd = true,
     toCurrencyColumn = [],
+    header
 }: TableProps) => {
     const [data, setData] = useState<DataRow[]>([]);
     const [loading, setLoading] = useState(false);
@@ -174,7 +178,7 @@ const TablePUMK = ({
                                                         : ""
                                                 }
                                             >
-                                                {col.header}
+                                                {col.header === "Bunga" ? `Bunga ${header}` : col.header }
                                             </th>
                                         ))}
                                     </tr>
@@ -233,7 +237,7 @@ const TablePUMK = ({
                                                                     title="Upload Bukti Bayar"
                                                                     isOpen={isModalOpen}
                                                                     onClose={() => setModalOpen(false)}
-                                                                    // data={modalData}  
+                                                                    data={data}  
                                                                     />
                                                                 )}
                                                             </>
@@ -245,9 +249,19 @@ const TablePUMK = ({
                                                                         col
                                                                             .accessorKey
                                                                     ] ===
-                                                                    "selesai"
+                                                                    "selesai" || row[
+                                                                        col
+                                                                            .accessorKey
+                                                                    ] ===
+                                                                    "tepat waktu"
                                                                         ? "btn btn-success"
-                                                                        : "btn btn-secondary"
+                                                                        : row[
+                                                                            col
+                                                                                .accessorKey
+                                                                        ] ===
+                                                                        "terlambat" ? 
+                                                                        "btn btn-danger"
+                                                                        :"btn btn-secondary"
                                                                 }
                                                             >
                                                                 {row[
