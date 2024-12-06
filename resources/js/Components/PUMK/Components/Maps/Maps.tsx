@@ -14,34 +14,186 @@ const Maps = () => {
     // Define markers with coordinates, names, and statuses
     const markers = [
         {
-            name: "Jakarta",
+            name: "Maluku Utara",
+            coordinates: [127.5, 1.5],
+            status: "completed",
+        },
+        {
+            name: "Nusa Tenggara Timur",
+            coordinates: [123.0, -10.0],
+            status: "in-progress",
+        },
+        {
+            name: "Sulawesi Utara",
+            coordinates: [124.842, 1.5],
+            status: "completed",
+        },
+        {
+            name: "Jawa Tengah",
+            coordinates: [110.5, -7.0],
+            status: "in-progress",
+        },
+        {
+            name: "Sumatera Utara",
+            coordinates: [99.0, 2.0],
+            status: "completed",
+        },
+        {
+            name: "Banten",
+            coordinates: [106.0, -6.0],
+            status: "in-progress",
+        },
+        {
+            name: "Maluku",
+            coordinates: [128.0, -3.0],
+            status: "completed",
+        },
+        {
+            name: "Kalimantan Selatan",
+            coordinates: [115.5, -3.5],
+            status: "in-progress",
+        },
+        {
+            name: "Jawa Barat",
+            coordinates: [107.5, -7.0],
+            status: "completed",
+        },
+        {
+            name: "Kepulauan Riau",
+            coordinates: [104.5, 0.5],
+            status: "in-progress",
+        },
+        {
+            name: "Kalimantan Tengah",
+            coordinates: [113.5, -2.5],
+            status: "completed",
+        },
+        {
+            name: "Nanggroe Aceh Darussalam",
+            coordinates: [96.5, 4.5],
+            status: "in-progress",
+        },
+        {
+            name: "DKI Jakarta",
             coordinates: [106.84513, -6.20876],
             status: "completed",
         },
         {
-            name: "Surabaya",
-            coordinates: [112.7521, -7.2575],
+            name: "Riau",
+            coordinates: [102.5, 0.5],
             status: "in-progress",
         },
-        { name: "Medan", coordinates: [98.6869, 3.5952], status: "completed" },
+        {
+            name: "Sumatera Selatan",
+            coordinates: [104.0, -3.0],
+            status: "completed",
+        },
+        {
+            name: "Jawa Timur",
+            coordinates: [112.5, -7.5],
+            status: "in-progress",
+        },
+        {
+            name: "Kepulauan Bangka Belitung",
+            coordinates: [106.0, -2.5],
+            status: "completed",
+        },
+        {
+            name: "Kalimantan Timur",
+            coordinates: [116.5, -1.5],
+            status: "in-progress",
+        },
+        {
+            name: "Sulawesi Tengah",
+            coordinates: [120.5, -1.0],
+            status: "completed",
+        },
+        {
+            name: "DI Yogyakarta",
+            coordinates: [110.3626, -7.7956],
+            status: "in-progress",
+        },
+        {
+            name: "Sumatera Barat",
+            coordinates: [100.5, -0.5],
+            status: "completed",
+        },
+        {
+            name: "Bengkulu",
+            coordinates: [102.3, -3.8],
+            status: "in-progress",
+        },
+        {
+            name: "Kalimantan Barat",
+            coordinates: [109.5, -0.5],
+            status: "completed",
+        },
         {
             name: "Bali",
             coordinates: [115.1889, -8.4095],
             status: "in-progress",
         },
-        // Add more markers as needed
+        {
+            name: "Sulawesi Tenggara",
+            coordinates: [121.5, -4.0],
+            status: "completed",
+        },
+        {
+            name: "Papua",
+            coordinates: [140.0, -4.0],
+            status: "in-progress",
+        },
+        {
+            name: "Gorontalo",
+            coordinates: [123.1, 0.6],
+            status: "completed",
+        },
+        {
+            name: "Lampung",
+            coordinates: [105.5, -5.5],
+            status: "in-progress",
+        },
+        {
+            name: "Sulawesi Selatan",
+            coordinates: [119.5, -4.0],
+            status: "completed",
+        },
+        {
+            name: "Papua Barat",
+            coordinates: [132.0, -2.0],
+            status: "in-progress",
+        },
+        {
+            name: "Jambi",
+            coordinates: [103.6, -1.6],
+            status: "completed",
+        },
+        {
+            name: "Nusa Tenggara Barat",
+            coordinates: [116.0, -8.5],
+            status: "in-progress",
+        },
+        {
+            name: "Sulawesi Barat",
+            coordinates: [119.0, -2.5],
+            status: "completed",
+        },
     ];
 
     // Function to determine marker color based on status
     const getMarkerColor = (status) => {
         switch (status) {
             case "completed":
-                return "#4CAF50"; // Green
+                return "#1EFF00"; // Green
             case "in-progress":
-                return "#FFEB3B"; // Yellow
+                return "#FFE500"; // Yellow
             default:
                 return "#9E9E9E"; // Gray
         }
+    };
+
+    const markerSelected = (marker) => {
+        console.log(marker);
     };
 
     return (
@@ -50,9 +202,10 @@ const Maps = () => {
                 <ComposableMap
                     projection="geoMercator"
                     projectionConfig={{
-                        scale: 550,
+                        scale: 1000,
                         center: [106.84513, -6.20876],
                     }}
+                    viewBox="190 40 800 360"
                 >
                     <Geographies geography={TOPO_JSON_URL}>
                         {({ geographies }) =>
@@ -60,21 +213,31 @@ const Maps = () => {
                                 <Geography
                                     key={geo.rsmKey}
                                     geography={geo}
-                                    fill="#EAEAEA"
-                                    stroke="#FFFFFF"
+                                    fill="#7BA4E9"
+                                    stroke="#6083bd"
                                 />
                             ))
                         }
                     </Geographies>
                     {markers.map(({ name, coordinates, status }) => (
                         <Marker key={name} coordinates={coordinates}>
-                            <circle r={8} fill={getMarkerColor(status)} />
+                            <circle
+                                r={5}
+                                fill={getMarkerColor(status)}
+                                onClick={() =>
+                                    markerSelected({
+                                        name: name,
+                                        coordinates: coordinates,
+                                        status: status,
+                                    })
+                                }
+                            />
                             <text
                                 textAnchor="middle"
                                 y={15}
                                 style={{ fontFamily: "Arial", fontSize: 8 }}
                             >
-                                {name}
+                                {/* {name} */}
                             </text>
                         </Marker>
                     ))}
