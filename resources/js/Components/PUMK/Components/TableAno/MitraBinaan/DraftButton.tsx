@@ -1,0 +1,145 @@
+import { Inertia } from "@inertiajs/inertia";
+import React, { useState } from "react";
+import Swal from "sweetalert2";
+
+interface DraftButtonProps {
+    addClass?: string;
+    data: Record<string, any>;
+    url: string;
+    onSuccess?: (response: any) => void;
+    requiredFields?: string[]; // New prop for required fields
+    redirectUrl?: string;
+}
+
+export const DraftButton = ({
+    addClass = "",
+    data,
+    url,
+    onSuccess,
+    requiredFields = [], // Default to an empty array if not provided
+    redirectUrl = "/",
+}: DraftButtonProps) => {
+    const [error, setError] = useState<string | null>(null);
+    const [isSubmitting, setIsSubmitting] = useState(false);
+
+    const validateData = () => {
+        for (const field of requiredFields) {
+            // Handle text fields (strings)
+            const trimmedField = data["form"][field].trim();
+
+            // Check if the text input is empty or just whitespace
+            if (!trimmedField) {
+                return `Field "${field
+                    .replace(
+                        /_./g,
+                        (match) => " " + match.charAt(1).toUpperCase(),
+                    )
+                    .replace(/^./, (match) =>
+                        match.toUpperCase(),
+                    )}" is required.`;
+            }
+        }
+
+        return null;
+    };
+
+    const validateTables = () => {
+        for (const [index, details] of Object.entries(data.detail)) {
+            // Check Tahun penyaluran
+            if (!details["tahunPenyaluran"]) {
+                return `Field Tahun Penyalur Row ${
+                    parseFloat(index) + 1
+                } is required.`;
+            }
+
+            // Check Tahun penyaluran
+            // if (!details["jumlahAnggaran"] || details["jumlahAnggaran"] == 0) {
+            //     return `Field Jumlah Anggaran Row ${
+            //         parseFloat(index) + 1
+            //     } is required.`;
+            // }
+
+            if (details["provinsiPenyaluran"].length === 0) {
+                return `Field Provinsi Row ${
+                    parseFloat(index) + 1
+                } is required.`;
+            }
+
+            // if (details["wilayahPenyaluran"].length === 0) {
+            //     return `Field Provinsi Row ${
+            //         parseFloat(index) + 1
+            //     } is required.`;
+            // }
+        }
+    };
+
+    const handleSubmit = async (e: React.MouseEvent<HTMLButtonElement>) => {
+        e.preventDefault();
+
+        // Validate the form data
+        const validationError = validateData();
+
+        const validationTables = validateTables();
+
+        setError(null); // Clear previous errors
+
+        if (validationError) {
+            // Show SweetAlert for validation error
+            Swal.fire({
+                title: "Required field!",
+                text: validationError,
+                icon: "error",
+                showConfirmButton: false, // Remove the confirmation button
+                allowOutsideClick: false, // Disable closing by clicking outside
+                allowEscapeKey: false, // Disable closing with the ESC key
+                timer: 2000, // 2 second timer
+                timerProgressBar: true, // Show the progress bar
+            });
+            return; // Stop if validation fails
+        }
+
+        // if (validationTables) {
+        //     // Show SweetAlert for validation error
+        //     Swal.fire({
+        //         title: "Required field!",
+        //         text: validationTables,
+        //         icon: "error",
+        //         showConfirmButton: false, // Remove the confirmation button
+        //         allowOutsideClick: false, // Disable closing by clicking outside
+        //         allowEscapeKey: false, // Disable closing with the ESC key
+        //         timer: 2000, // 2 second timer
+        //         timerProgressBar: true, // Show the progress bar
+        //     });
+        //     return; // Stop if validation fails
+        // }
+
+        // Set loading state
+        setIsSubmitting(true);
+
+        // Post the data
+        Inertia.post(url, data, {
+            onSuccess: (response) => {
+                if (onSuccess) {
+                    onSuccess(response);
+                }
+            },
+        });
+    };
+
+    return (
+        <>
+            <button
+                type="button"
+                className={`btn btn-info ${addClass}`}
+                onClick={handleSubmit}
+            >
+                <i className="fa fa-archive"></i> Draft
+            </button>
+            {error && (
+                <div className="error-message" style={{ color: "red" }}>
+                    {error}
+                </div>
+            )}
+        </>
+    );
+};

@@ -178,7 +178,7 @@ const TablePUMK = ({
                                                         : ""
                                                 }
                                             >
-                                                {col.header === "Bunga" ? `Bunga ${header}` : col.header }
+                                                {col.header === "Bunga x% (Rp)" ? `Bunga ${header}% (Rp)` : col.header }
                                             </th>
                                         ))}
                                     </tr>

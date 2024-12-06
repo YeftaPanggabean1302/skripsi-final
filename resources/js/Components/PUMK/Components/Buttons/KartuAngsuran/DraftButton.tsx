@@ -79,7 +79,7 @@ export const DraftButton = ({
         // Validate the form data
         const validationError = validateData();
 
-        const validationTables = validateTables();
+        // const validationTables = validateTables();
 
         setError(null); // Clear previous errors
 
