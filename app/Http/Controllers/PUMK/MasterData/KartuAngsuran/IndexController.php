@@ -201,6 +201,7 @@ class IndexController extends Controller
             return redirect()->route('pumk.kartu-angsuran.index')->with('error', 'Something went wrong!');
         }
     }
+
     public function detail($id)
     {
 
@@ -241,6 +242,7 @@ class IndexController extends Controller
             "details" => $details
         ]);
     }
+
     public function detailAngsuran($id)
     {
         if (empty($id)) :
@@ -262,6 +264,7 @@ class IndexController extends Controller
             ]
         ];
     }
+
     public function jadwalAngsuran($id)
     {
 
@@ -284,6 +287,7 @@ class IndexController extends Controller
             ]
         ];
     }
+
     public function uploadPayment(Request $request)
     {
 
@@ -341,7 +345,7 @@ class IndexController extends Controller
 
             if ($jadwal) {
                 $status = $formData['tanggal_bayar'] <= $jadwal->jatuh_tempo ? 'tepat waktu' : 'terlambat';
-            
+
                 DB::table('jadwal_angsuran_pumk')
                     ->where('id_jadwal_angsuran', $formData['id_jadwal_angsuran'])
                     ->update([
@@ -445,7 +449,7 @@ class IndexController extends Controller
 
         // Serialize tables details
         // $detailObject  = $parentsData->lembaga_penyaluran_details;
-        
+
 
          // Get kartu_angsuran_details_pumk data
         $details = DB::table('kartu_angsuran_details_pumk')
@@ -471,7 +475,7 @@ class IndexController extends Controller
                 ->select('jumlah_anggaran_pumk')
                 ->where('id', $firstDetail->id_lembaga_penyalur_details)
                 ->value('jumlah_anggaran_pumk');
-            
+
             $namaLembagaPenyalur = DB::table('lembaga_penyaluran_pumk')
             ->select('nama_lembaga_penyalur')
             ->where('id', $idPenyaluran)
@@ -659,7 +663,7 @@ class IndexController extends Controller
 
             // Delete all related records in jadwal_angsuran_pumk
             KartuAngsuranJadwal::where('id_kartu_angsuran', $id)->delete();
-    
+
             // Delete the parent record in kartu_angsuran_pumk
             KartuAngsuran::where('id_kartu_angsuran', $id)->delete();
 
@@ -677,7 +681,7 @@ class IndexController extends Controller
     {
         // $query = HistoryLogModels::where('modules', 'verifikasi_pumk')->get();
         $query = HistoryLogModels::where('ids_primary_module', $id)->where("modules", "kartu_angsuran_pumk")->orderBy("created_at", "DESC")->get();
-        
+
         // dd($query);
         return [
             'data' => $query
