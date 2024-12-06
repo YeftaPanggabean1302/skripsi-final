@@ -764,7 +764,7 @@ class IndexController extends Controller
 
         $dataSend = [];
 
-        dd( $tahun );
+        // dd( $tahun );
         // Fetch `lembaga_penyalur_details` with required conditions
         $lembagaPenyaluranDetails = LembagaPenyalurDetailsModels::where('tahun_penyaluran', $tahun)
             // ->whereHas('bast', function ($query) {
