@@ -1,5 +1,6 @@
 import { CancelButton } from "@/Components/PUMK/Components/Buttons/CancelButton";
-import { DraftButton } from "@/Components/PUMK/Components/Buttons/LembagaPenyalur/DraftButton";
+import { DraftButton } from "@/Components/PUMK/Components/TableAno/MitraBinaan/DraftButton";
+// import { DraftButton } from "@/Components/PUMK/Components/Buttons/LembagaPenyalur/DraftButton";
 import { SubmitButton } from "@/Components/PUMK/Components/TableAno/MitraBinaan/SubmitButton";
 // import { SubmitButton } from "@/Components/PUMK/Components/Buttons/LembagaPenyalur/SubmitButton";
 import { CardForm } from "@/Components/PUMK/Components/Cards/CardForm";
@@ -80,7 +81,9 @@ const Create = () => {
                 wilayah_penyaluran: "",
                 tahun_penyaluran: value,
             }));
+
         } else if (key === "nama_lembaga" && value.length > 0) {
+            
             const selected = value[0];
             setSelectedNamaLembaga(value);
             setFormState((prevState) => ({

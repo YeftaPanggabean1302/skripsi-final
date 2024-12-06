@@ -98,19 +98,52 @@ const Edit = () => {
             const options = response.data || [];
             setLembagaOptions(options);
             console.log(response);
+
+            if (forms.tahun_penyaluran === tahun) {
+                setSelectedNamaLembaga([
+                    {
+                        value: forms.id,
+                        label: forms.nama_lembaga_penyalur,
+                        // address: forms.alamat_lembaga,
+                        // anggaran: forms.jumlah_anggaran,
+                    },
+                    // id: number;
+                    // nama_lembaga_penyalur: string;
+                    // tahun_penyaluran: string;
+                    // wilayah_penyaluran: string;
+                    // jumlah_anggaran_pumk: string;
+                    
+                ]);
+                setFormState((prevState) => ({
+                    ...prevState,
+                    // alamat_lembaga_penyalur: "",
+                    jumlah_anggaran_pumk: forms.jumlah_anggaran_pumk,
+                    // nama_lembaga: "",
+                    // lembaga_penyaluran_details_id: "",
+                }));
+            } else {
+                setFormState((prevState) => ({
+                    ...prevState,
+                    alamat_lembaga_penyalur: "",
+                    jumlah_anggaran_pumk: "",
+                    nama_lembaga: "",
+                    lembaga_penyaluran_details_id: "",
+                }));
+            }
+
             // Auto-select the matching lembaga if options exist
-            const matchingLembaga = options.find(
-                (option) => option.nama_lembaga === formState.nama_lembaga_penyalur
-            );
+            // const matchingLembaga = options.find(
+            //     (option) => option.nama_lembaga === formState.nama_lembaga_penyalur
+            // );
             // setSelectedNamaLembaga
             // setSelectedNamaLembaga((prevState) => ({
             //     ...prevState,
             //     nama_lembaga: matchingLembaga ? matchingLembaga.nama_lembaga : options[0]?.nama_lembaga || '',
             // }));
-            setFormState((prevState) => ({
-                ...prevState,
-                nama_lembaga_penyalur: matchingLembaga ? matchingLembaga.nama_lembaga_penyalur : options[0]?.nama_lembaga_penyalur || '',
-            }));
+            // setFormState((prevState) => ({
+            //     ...prevState,
+            //     nama_lembaga_penyalur: matchingLembaga ? matchingLembaga.nama_lembaga_penyalur : options[0]?.nama_lembaga_penyalur || '',
+            // }));
         } catch (error) {
             setLembagaOptions([]);
             setFormState((prevState) => ({
