@@ -13,6 +13,7 @@ interface SubmitButtonProps {
     redirectUrl?: string;
     setFieldError?: (field: string, message: string) => void; // Optional error handler
     mode?: string;
+    disabled?: boolean;
 }
 
 export const SubmitButton = ({
@@ -24,6 +25,7 @@ export const SubmitButton = ({
     redirectUrl = "/",
     setFieldError = () => {},
     mode = "create",
+    disabled = false,
 }: SubmitButtonProps) => {
     const [error, setError] = useState<string | null>(null);
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -89,50 +91,30 @@ export const SubmitButton = ({
     const validateDetail = () => {
         const usedYears = [];
 
-        for (const [index, details] of Object.entries(data.detail)) {
-            // Check if theres duplicated years selected
-            // if (!usedYears.includes(details["angsuran_ke"])) {
-            //     usedYears.push(details["angsuran_ke"]);
-            // } else {
-            //     return `Tahun Penyaluran is duplicated!`;
-            // }
+        console.log(data);
 
+        for (const [index, details] of Object.entries(data.detail)) {
             // Check Tahun penyaluran
             if (!details["angsuran_ke"]) {
-                return `Angsuran ke Row ${
-                    parseFloat(index) + 1
-                } is required.`;
+                console.log("2222asasd");
+
+                return `Angsuran ke Row ${parseFloat(index) + 1} is required.`;
             }
 
-            // Check Tahun penyaluran
-            // if (!details["jumlahAnggaran"] || details["jumlahAnggaran"] == 0) {
-            //     return `Field Jumlah Anggaran Row ${
-            //         parseFloat(index) + 1
-            //     } is required.`;
-            // }
-
             if (details["bulan"].length === 0) {
-                return `Bulan  Row ${
-                    parseFloat(index) + 1
-                } is required.`;
+                return `Bulan  Row ${parseFloat(index) + 1} is required.`;
             }
 
             if (details["pokok"].length === 0) {
-                return `Pokok Row ${
-                    parseFloat(index) + 1
-                } is required.`;
+                return `Pokok Row ${parseFloat(index) + 1} is required.`;
             }
 
             if (details["bunga"].length === 0) {
-                return `Bunga Row ${
-                    parseFloat(index) + 1
-                } is required.`;
+                return `Bunga Row ${parseFloat(index) + 1} is required.`;
             }
 
             if (details["nilai_angsuran_per_bulan"].length === 0) {
-                return `Angsuran Row ${
-                    parseFloat(index) + 1
-                } is required.`;
+                return `Angsuran Row ${parseFloat(index) + 1} is required.`;
             }
 
             if (details["jasa_admin_porsi_BUMN"].length === 0) {
@@ -154,9 +136,7 @@ export const SubmitButton = ({
             }
 
             if (details["sisa_pokok"].length === 0) {
-                return `Sisa Pokok Row ${
-                    parseFloat(index) + 1
-                } is required.`;
+                return `Sisa Pokok Row ${parseFloat(index) + 1} is required.`;
             }
         }
     };
@@ -165,49 +145,27 @@ export const SubmitButton = ({
         const usedYears = [];
 
         for (const [index, details] of Object.entries(data.detail)) {
-            // Check if theres duplicated years selected
-            // if (!usedYears.includes(details["angsuran_ke"])) {
-            //     usedYears.push(details["angsuran_ke"]);
-            // } else {
-            //     return `Tahun Penyaluran is duplicated!`;
-            // }
-
             // Check Tahun penyaluran
             if (!details["angsuran_ke"]) {
-                return `Angsuran ke Row ${
-                    parseFloat(index) + 1
-                } is required.`;
+                console.log("21312321");
+
+                return `Angsuran ke Row ${parseFloat(index) + 1} is required.`;
             }
 
-            // Check Tahun penyaluran
-            // if (!details["jumlahAnggaran"] || details["jumlahAnggaran"] == 0) {
-            //     return `Field Jumlah Anggaran Row ${
-            //         parseFloat(index) + 1
-            //     } is required.`;
-            // }
-
             if (details["bulan"].length === 0) {
-                return `Bulan  Row ${
-                    parseFloat(index) + 1
-                } is required.`;
+                return `Bulan  Row ${parseFloat(index) + 1} is required.`;
             }
 
             if (details["pokok"].length === 0) {
-                return `Pokok Row ${
-                    parseFloat(index) + 1
-                } is required.`;
+                return `Pokok Row ${parseFloat(index) + 1} is required.`;
             }
 
             if (details["bunga"].length === 0) {
-                return `Bunga Row ${
-                    parseFloat(index) + 1
-                } is required.`;
+                return `Bunga Row ${parseFloat(index) + 1} is required.`;
             }
 
             if (details["nilai_angsuran_per_bulan"].length === 0) {
-                return `Angsuran Row ${
-                    parseFloat(index) + 1
-                } is required.`;
+                return `Angsuran Row ${parseFloat(index) + 1} is required.`;
             }
 
             if (details["jasa_admin_porsi_BUMN"].length === 0) {
@@ -229,9 +187,7 @@ export const SubmitButton = ({
             }
 
             if (details["sisa_pokok"].length === 0) {
-                return `Sisa Pokok Row ${
-                    parseFloat(index) + 1
-                } is required.`;
+                return `Sisa Pokok Row ${parseFloat(index) + 1} is required.`;
             }
         }
     };
@@ -329,6 +285,7 @@ export const SubmitButton = ({
                 type="button"
                 className={`btn btn-success ${addClass}`}
                 onClick={handleSubmit}
+                disabled={disabled}
             >
                 <i className="fa fa-save"></i> Simpan
             </button>
