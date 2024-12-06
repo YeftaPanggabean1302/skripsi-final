@@ -134,8 +134,8 @@ class IndexController extends Controller
                 'lembaga_penyaluran_pumk.alamat_lembaga_penyalur',
                 'lembaga_penyaluran_details_pumk.tahun_penyaluran',
                 'location_agg.wilayah'
-            );
-
+            )
+            ->having(DB::raw('COUNT(DISTINCT mitra_binaan_pumk.id_mitra_binaan)'), '>', 0);
 
         // Apply filtering in the subquery
         if ($request->has('search')) {
@@ -345,10 +345,11 @@ class IndexController extends Controller
             'lembagaPenyalur',
             // 'lembagaPenyaluranLocations' // Use the defined relationship name
         ])
-            ->where('id_mitra_binaan', $id + 1)
+            ->where('id_mitra_binaan', $id)
             ->first();
 
         $parentsData = LembagaPenyalurModels::where('id', $id)->first();
+        // $parentsData = LembagaPenyalurModels::where('id', $id)->first();
 
         // Check if the record exists
         if (empty($details)) {
