@@ -22,9 +22,9 @@ class UpdateNullableMitraBinaanDetailsPumk extends Migration
             $table->string('jenis_usaha')->nullable()->change();
             $table->unsignedBigInteger('id_sektor_penyaluran')->nullable()->change();
             $table->decimal('jumlah_pembiayaan', 15, 2)->nullable()->change();
-            $table->timestamp('created_at')->nullable()->change();
-            $table->timestamp('updated_at')->nullable()->change();
-            $table->softDeletes(); // Ensures 'deleted_at' column is nullable
+            // $table->timestamp('created_at')->nullable()->change();
+            // $table->timestamp('updated_at')->nullable()->change();
+            // $table->softDeletes(); // Ensures 'deleted_at' column is nullable
         });
     }
 
@@ -44,9 +44,9 @@ class UpdateNullableMitraBinaanDetailsPumk extends Migration
             $table->string('jenis_usaha')->nullable(false)->change();
             $table->unsignedBigInteger('id_sektor_penyaluran')->nullable(false)->change();
             $table->decimal('jumlah_pembiayaan', 15, 2)->nullable(false)->change();
-            $table->timestamp('created_at')->nullable(false)->change();
-            $table->timestamp('updated_at')->nullable(false)->change();
-            $table->dropSoftDeletes(); // Remove 'deleted_at' column if necessary
+            // $table->timestamp('created_at')->nullable(false)->change();
+            // $table->timestamp('updated_at')->nullable(false)->change();
+            // $table->dropSoftDeletes(); // Remove 'deleted_at' column if necessary
         });
     }
 }
