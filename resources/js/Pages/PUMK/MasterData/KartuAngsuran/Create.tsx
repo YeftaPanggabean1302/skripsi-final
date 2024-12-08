@@ -425,15 +425,15 @@ const Create = () => {
                                     redirectUrl={RoutePUMK.KartuAngsuran}
                                     setFieldError={setFieldError}
                                     mode={"create"}
-                                    // requiredFields={[
-                                    //     "nama_lembaga",
-                                    //     "tahun_penyaluran",
-                                    //     "periode_pembayaran",
-                                    //     "jumlah_anggaran_pumk",
-                                    //     "grace_periode",
-                                    //     "suku_bunga",
-                                    //     "jangka_waktu",
-                                    // ]}
+                                    requiredFields={[
+                                        "nama_lembaga",
+                                        "tahun_penyaluran",
+                                        "periode_pembayaran",
+                                        "jumlah_anggaran_pumk",
+                                        "grace_periode",
+                                        "suku_bunga",
+                                        "jangka_waktu",
+                                    ]}
                                     disabled={generate}
                                 />
                             )}

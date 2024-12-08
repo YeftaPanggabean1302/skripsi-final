@@ -7,7 +7,13 @@ import TablePUMK from "@/Components/PUMK/Components/Table/TablePUMK";
 import Table from "@/Components/PUMK/Components/TableAno/KartuAngsuran/Table";
 import { EndPointRoutePumk, RoutePUMK } from "@/Enums/RoutePUMK";
 import MainPUMK from "@/Layouts/MainPUMK";
-import { TableColumnDetailAngsuran, TableColumnJadwalAngsuran, TableColumnMitraBinaan, TableColumnMitraBinaanDetail, TableLembagaPenyalurDetail } from "@/Modules/PUMK";
+import {
+    TableColumnDetailAngsuran,
+    TableColumnJadwalAngsuran,
+    TableColumnMitraBinaan,
+    TableColumnMitraBinaanDetail,
+    TableLembagaPenyalurDetail,
+} from "@/Modules/PUMK";
 import { toCurrency } from "@/Utils/utils";
 import { log } from "logrocket";
 import React from "react";
@@ -37,7 +43,7 @@ const Detail = ({ details }: DetailProps) => {
         >
             <div className="col-10">
                 <div className="col-6">
-                <label>Status Kartu Angsuran : </label>
+                    <label>Status Kartu Angsuran : </label>
                     {details.status == "draft" ? (
                         <button
                             type="button"
@@ -64,13 +70,11 @@ const Detail = ({ details }: DetailProps) => {
                         url={`${RoutePUMK.EditKartuAngsuran}/${details.id_kartu_angsuran}`}
                     />
 
-                    {/* {details.deleteable && ( */}
-                        <DeleteButton
-                            addClass="ml-2"
-                            apiUrl={`${EndPointRoutePumk.KartuAngsuranDelete}/${details.id_kartu_angsuran}`}
-                            redirectUrl={`${RoutePUMK.KartuAngsuran}`}
-                        />
-                    {/* )} */}
+                    <DeleteButton
+                        addClass="ml-2"
+                        apiUrl={`${EndPointRoutePumk.KartuAngsuranDelete}/${details.id_kartu_angsuran}`}
+                        redirectUrl={`${RoutePUMK.KartuAngsuran}`}
+                    />
                 </div>
                 <div className="col-12 mt-3">
                     <CardNoHeader addClass="mt-3">
@@ -82,9 +86,7 @@ const Detail = ({ details }: DetailProps) => {
                                     </label>
                                 </div>
                                 <div className="col-6">
-                                    <label>
-                                        {details.tahun_penyaluran}
-                                    </label>
+                                    <label>{details.tahun_penyaluran}</label>
                                 </div>
                             </div>
                             <div className="form-group row">
@@ -116,7 +118,11 @@ const Detail = ({ details }: DetailProps) => {
                                     </label>
                                 </div>
                                 <div className="col-6">
-                                    <label>{ toCurrency(details.jumlah_anggaran_pumk)}</label>
+                                    <label>
+                                        {toCurrency(
+                                            details.jumlah_anggaran_pumk,
+                                        )}
+                                    </label>
                                 </div>
                             </div>
                             <div className="form-group row">
@@ -126,17 +132,21 @@ const Detail = ({ details }: DetailProps) => {
                                     </label>
                                 </div>
                                 <div className="col-6">
-                                    <label>{ details.jangka_waktu_pembayaran}</label>
+                                    <label>
+                                        {details.jangka_waktu_pembayaran}
+                                    </label>
                                 </div>
                             </div>
                             <div className="form-group row">
                                 <div className="col-6">
                                     <label>
-                                        <strong>Periode Pembayaran Angsuran (Bulan)</strong>
+                                        <strong>
+                                            Periode Pembayaran Angsuran (Bulan)
+                                        </strong>
                                     </label>
                                 </div>
                                 <div className="col-6">
-                                    <label>{ details.angsuran}</label>
+                                    <label>{details.angsuran}</label>
                                 </div>
                             </div>
                             <div className="form-group row">
@@ -156,32 +166,52 @@ const Detail = ({ details }: DetailProps) => {
                                     </label>
                                 </div>
                                 <div className="col-6">
-                                    <label>{ toCurrency(details.total_bayar_ke_SMI)}</label>
+                                    <label>
+                                        {toCurrency(details.total_bayar_ke_SMI)}
+                                    </label>
                                 </div>
                             </div>
                         </div>
                         <div className="mt-4 col-12">
-                            <ul className="nav nav-tabs" id="myTab" role="tablist">
+                            <ul
+                                className="nav nav-tabs"
+                                id="myTab"
+                                role="tablist"
+                            >
                                 <li className="nav-item">
-                                    <a 
-                                    className="nav-link active show font-weight-bold" id="home-tab" 
-                                    data-toggle="tab" href="#home" role="tab" 
-                                    aria-controls="home" aria-selected="true" >
+                                    <a
+                                        className="nav-link active show font-weight-bold"
+                                        id="home-tab"
+                                        data-toggle="tab"
+                                        href="#home"
+                                        role="tab"
+                                        aria-controls="home"
+                                        aria-selected="true"
+                                    >
                                         Tabel Detail Angsuran
                                     </a>
                                 </li>
                                 <li className="nav-item ">
-                                    <a 
-                                    className="nav-link font-weight-bold" id="profile-tab" 
-                                    data-toggle="tab" href="#profile" 
-                                    role="tab" aria-controls="profile" 
-                                    aria-selected="false" >
+                                    <a
+                                        className="nav-link font-weight-bold"
+                                        id="profile-tab"
+                                        data-toggle="tab"
+                                        href="#profile"
+                                        role="tab"
+                                        aria-controls="profile"
+                                        aria-selected="false"
+                                    >
                                         Tabel Jadwal Angsuran
                                     </a>
                                 </li>
                             </ul>
                             <div className="tab-content p-1" id="myTabContent">
-                                <div className="tab-pane fade active show" id="home" role="tabpanel" aria-labelledby="home-tab">
+                                <div
+                                    className="tab-pane fade active show"
+                                    id="home"
+                                    role="tabpanel"
+                                    aria-labelledby="home-tab"
+                                >
                                     <Table
                                         id={`${details.id_kartu_angsuran}`}
                                         linkAdd={``}
@@ -195,7 +225,12 @@ const Detail = ({ details }: DetailProps) => {
                                         // toCurrencyColumn={["jumlah_pembiayaan"]}
                                     />
                                 </div>
-                                <div className="tab-pane fade" id="profile" role="tabpanel" aria-labelledby="profile-tab">
+                                <div
+                                    className="tab-pane fade"
+                                    id="profile"
+                                    role="tabpanel"
+                                    aria-labelledby="profile-tab"
+                                >
                                     <Table
                                         linkAdd={``}
                                         linkDetail={``}
@@ -210,18 +245,6 @@ const Detail = ({ details }: DetailProps) => {
                                 </div>
                             </div>
                         </div>
-                        {/* <div className="col-12">
-                            <TablePUMK
-                                linkAdd={``}
-                                linkDetail={``}
-                                columns={TableColumnMitraBinaanDetail}
-                                apiEndpoint={`${EndPointRoutePumk.MitraBinaanListDetail}/${details.id}`}
-                                showYearFilter={false}
-                                showButtonAdd={false}
-                                showSearch={false}
-                                toCurrencyColumn={["jumlah_pembiayaan"]}
-                            />
-                        </div> */}
                     </CardNoHeader>
                 </div>
             </div>
