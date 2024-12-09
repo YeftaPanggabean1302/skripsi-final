@@ -18,6 +18,7 @@ interface DataRow {
     id_sektor_penyaluran: string;
     sektor_penyaluran: string;
     jumlah_pembiayaan: string;
+    id_lembaga_penyalur_details?:number
 }
 
 interface TableProps {
@@ -326,7 +327,7 @@ const TablePUMK = ({
                                                                     className="btn btn-sm btn-primary"
                                                                     onClick={() =>
                                                                         fetchModalData(
-                                                                            row.id,
+                                                                            row.id_lembaga_penyalur_details,
                                                                         )
                                                                     }
                                                                 >
@@ -351,7 +352,7 @@ const TablePUMK = ({
                                                         ) : col.key === "id" ? (
                                                             <Link
                                                                 href={`${linkDetail}/${
-                                                                    row[col.key]
+                                                                    row.id_lembaga_penyalur_details
                                                                 }`}
                                                             >
                                                                 <i className="fa fa-arrow-right"></i>
