@@ -91,51 +91,47 @@ export const SubmitButton = ({
     const validateDetail = () => {
         const usedYears = [];
 
-        console.log(data);
-
         for (const [index, details] of Object.entries(data.detail)) {
             // Check Tahun penyaluran
             if (!details["angsuran_ke"]) {
-                console.log("2222asasd");
-
                 return `Angsuran ke Row ${parseFloat(index) + 1} is required.`;
             }
 
-            if (details["bulan"].length === 0) {
+            if (details["bulan"] === "") {
                 return `Bulan  Row ${parseFloat(index) + 1} is required.`;
             }
 
-            if (details["pokok"].length === 0) {
+            if (details["pokok"] === "") {
                 return `Pokok Row ${parseFloat(index) + 1} is required.`;
             }
 
-            if (details["bunga"].length === 0) {
+            if (details["bunga"] === "") {
                 return `Bunga Row ${parseFloat(index) + 1} is required.`;
             }
 
-            if (details["nilai_angsuran_per_bulan"].length === 0) {
+            if (details["nilai_angsuran_per_bulan"] === "") {
                 return `Angsuran Row ${parseFloat(index) + 1} is required.`;
             }
 
-            if (details["jasa_admin_porsi_BUMN"].length === 0) {
+            if (details["jasa_admin_porsi_BUMN"] === "") {
                 return `Jasa Admin Porsi BUMN Row ${
                     parseFloat(index) + 1
                 } is required.`;
             }
 
-            if (details["jasa_admin_porsi_BAV_PMVD"].length === 0) {
+            if (details["jasa_admin_porsi_BAV_PMVD"] === "") {
                 return `Jasa Admin Porsi BAV/PMVD Row ${
                     parseFloat(index) + 1
                 } is required.`;
             }
 
-            if (details["total_bayar_ke_SMI"].length === 0) {
+            if (details["total_bayar_ke_SMI"] === "") {
                 return `Nilai Bayar ke SMI Row ${
                     parseFloat(index) + 1
                 } is required.`;
             }
 
-            if (details["sisa_pokok"].length === 0) {
+            if (details["sisa_pokok"] === "") {
                 return `Sisa Pokok Row ${parseFloat(index) + 1} is required.`;
             }
         }
@@ -147,46 +143,44 @@ export const SubmitButton = ({
         for (const [index, details] of Object.entries(data.detail)) {
             // Check Tahun penyaluran
             if (!details["angsuran_ke"]) {
-                console.log("21312321");
-
                 return `Angsuran ke Row ${parseFloat(index) + 1} is required.`;
             }
 
-            if (details["bulan"].length === 0) {
+            if (details["bulan"] === "") {
                 return `Bulan  Row ${parseFloat(index) + 1} is required.`;
             }
 
-            if (details["pokok"].length === 0) {
+            if (details["pokok"] === "") {
                 return `Pokok Row ${parseFloat(index) + 1} is required.`;
             }
 
-            if (details["bunga"].length === 0) {
+            if (details["bunga"] === "") {
                 return `Bunga Row ${parseFloat(index) + 1} is required.`;
             }
 
-            if (details["nilai_angsuran_per_bulan"].length === 0) {
+            if (details["nilai_angsuran_per_bulan"] === "") {
                 return `Angsuran Row ${parseFloat(index) + 1} is required.`;
             }
 
-            if (details["jasa_admin_porsi_BUMN"].length === 0) {
+            if (details["jasa_admin_porsi_BUMN"] === "") {
                 return `Jasa Admin Porsi BUMN Row ${
                     parseFloat(index) + 1
                 } is required.`;
             }
 
-            if (details["jasa_admin_porsi_BAV_PMVD"].length === 0) {
+            if (details["jasa_admin_porsi_BAV_PMVD"] === "") {
                 return `Jasa Admin Porsi BAV/PMVD Row ${
                     parseFloat(index) + 1
                 } is required.`;
             }
 
-            if (details["total_bayar_ke_SMI"].length === 0) {
+            if (details["total_bayar_ke_SMI"] === "") {
                 return `Nilai Bayar ke SMI Row ${
                     parseFloat(index) + 1
                 } is required.`;
             }
 
-            if (details["sisa_pokok"].length === 0) {
+            if (details["sisa_pokok"] === "") {
                 return `Sisa Pokok Row ${parseFloat(index) + 1} is required.`;
             }
         }
@@ -285,7 +279,7 @@ export const SubmitButton = ({
                 type="button"
                 className={`btn btn-success ${addClass}`}
                 onClick={handleSubmit}
-                disabled={disabled}
+                // disabled={disabled}
             >
                 <i className="fa fa-save"></i> Simpan
             </button>

@@ -8,6 +8,7 @@ use App\Domain\PUMK\LembagaPenyalur\Models\LembagaPenyalurDetailsModels;
 use App\Domain\PUMK\LembagaPenyalur\Models\LembagaPenyalurModels;
 use App\Domain\PUMK\MasterData\Models\Assessment;
 use App\Domain\PUMK\MasterData\Models\HistoryLogModels;
+use App\Domain\PUMK\MasterData\Models\KartuAngsuran;
 use App\Domain\PUMK\MasterData\Traits\LogHistoryTraits;
 use App\Domain\PUMK\MasterData\Traits\NumbersFormat;
 use App\Http\Controllers\Controller;
@@ -84,7 +85,7 @@ class IndexController extends Controller
             $tables[$keyDetails]["wilayahPenyaluran"]   = [];
             $tables[$keyDetails]["provinsiPenyaluran"]  = [];
             $tables[$keyDetails]["active"]              = false;
-            
+
             // Assessment Check
             if (empty($valueDetails->assessment_pumk->id)):
                 $tables[$keyDetails]["active"]  = false;
@@ -93,7 +94,7 @@ class IndexController extends Controller
             endif;
 
             // Kalkulator Ekonomi
-            if(empty($kalkulatorDetail)):
+            if (empty($kalkulatorDetail)):
                 $tables[$keyDetails]["active"] = false;
             else :
                 // Check if have thr same year than it flag true
@@ -107,7 +108,7 @@ class IndexController extends Controller
             else :
                 $tables[$keyDetails]["active"] = true;
             endif;
-            
+
             foreach ($valueDetails->lembaga_penyaluran_details_location as $keyLoc => $valueLoc) :
 
                 // Get locations details
@@ -772,16 +773,19 @@ class IndexController extends Controller
 
         $dataSend = [];
 
-        // dd( $tahun );
+        // Get Already have record in Kartu Angusaran for excluding ids!
+        $listKA = KartuAngsuran::pluck('id_lembaga_penyaluran_details_pumk');
+
         // Fetch `lembaga_penyalur_details` with required conditions
         $lembagaPenyaluranDetails = LembagaPenyalurDetailsModels::where('tahun_penyaluran', $tahun)
+            ->whereNotIn("id", $listKA)
             // ->whereHas('bast', function ($query) {
             //     // Include only records with status 'selesai' in the `bast_pumk` table
             //     $query->where('status', 'selesai');
             // })
             // ->whereDoesntHave('kartu_angsuran', function ($query) use ($tahun) {
-                // Exclude records that exist in `kartu_angsuran_pumk` for the selected year
-                // $query->whereYear('created_at', $tahun);
+            // Exclude records that exist in `kartu_angsuran_pumk` for the selected year
+            // $query->whereYear('created_at', $tahun);
             // })
             ->with([
                 'lembaga_penyaluran',
@@ -790,7 +794,7 @@ class IndexController extends Controller
                 }
             ])
             ->get();
-        // dd($lembagaPenyaluranDetails);
+
         foreach ($lembagaPenyaluranDetails as $key => $value) {
             $locationData = [];
             if ($value->lembaga_penyaluran_details_location) {
@@ -820,6 +824,7 @@ class IndexController extends Controller
 
         return $dataSend;
     }
+
     public function getListDetailsLembagaMitra(Request $request)
     {
         $tahun = $request->input("tahun");
@@ -831,64 +836,57 @@ class IndexController extends Controller
         // Fetch `lembaga_penyalur_details` with required conditions
         try {
             $lembagaPenyaluranDetails = LembagaPenyalurDetailsModels::where('tahun_penyaluran', $tahun)
-            // ->whereHas('spm_pum', function ($query) {
-            //     // Include only records with status 'selesai' in the `bast_pumk` table
-            //     $query->where('status', 'selesai');
-            // })
-            // ->whereDoesntHave('kartu_angsuran', function ($query) use ($tahun) {
+                // ->whereHas('spm_pum', function ($query) {
+                //     // Include only records with status 'selesai' in the `bast_pumk` table
+                //     $query->where('status', 'selesai');
+                // })
+                // ->whereDoesntHave('kartu_angsuran', function ($query) use ($tahun) {
                 // Exclude records that exist in `kartu_angsuran_pumk` for the selected year
                 // $query->whereYear('created_at', $tahun);
-            // })
-            ->with([
-                'lembaga_penyaluran',
-                'lembaga_penyaluran_details_location.locations' => function ($query) {
-                    $query->select('id', 'village', 'district', 'city', 'province', 'postal_code', 'region');
-                }
-            ])
-            ->get();
-        // dd($lembagaPenyaluranDetails);
-        foreach ($lembagaPenyaluranDetails as $key => $value) {
-            $locationStrings = []; // Array to hold each location's string representation
-            if ($value->lembaga_penyaluran_details_location) {
-                foreach ($value->lembaga_penyaluran_details_location as $locationDetail) {
-                    $location = $locationDetail->locations;
-                    if ($location) {
-                        // Combine location details into a single string
-                        $locationStrings[] = implode(', ', [
-                            // $location->village,
-                            // $location->district,
-                            $location->city,
-                            // $location->province,
-                            // $location->postal_code,
-                            // $location->region
-                        ]);
+                // })
+                ->with([
+                    'lembaga_penyaluran',
+                    'lembaga_penyaluran_details_location.locations' => function ($query) {
+                        $query->select('id', 'village', 'district', 'city', 'province', 'postal_code', 'region');
+                    }
+                ])
+                ->get();
+            // dd($lembagaPenyaluranDetails);
+            foreach ($lembagaPenyaluranDetails as $key => $value) {
+                $locationStrings = []; // Array to hold each location's string representation
+                if ($value->lembaga_penyaluran_details_location) {
+                    foreach ($value->lembaga_penyaluran_details_location as $locationDetail) {
+                        $location = $locationDetail->locations;
+                        if ($location) {
+                            // Combine location details into a single string
+                            $locationStrings[] = implode(', ', [
+                                // $location->village,
+                                // $location->district,
+                                $location->city,
+                                // $location->province,
+                                // $location->postal_code,
+                                // $location->region
+                            ]);
+                        }
                     }
                 }
+
+                // Combine all location strings into one, divided by ", "
+                $allLocations = implode(', ', $locationStrings);
+
+                $dataSend[$key] = [
+                    "value" => $value->id,
+                    "label" => $value->lembaga_penyaluran->nama_lembaga_penyalur,
+                    "address" => $value->lembaga_penyaluran->alamat_lembaga_penyalur,
+                    "anggaran" => $this->formatThousand($value->jumlah_anggaran_pumk ?? 0),
+                    "wilayah_penyaluran" => $allLocations,
+                ];
             }
-        
-            // Combine all location strings into one, divided by ", "
-            $allLocations = implode(', ', $locationStrings);
-        
-            $dataSend[$key] = [
-                "value" => $value->id,
-                "label" => $value->lembaga_penyaluran->nama_lembaga_penyalur,
-                "address" => $value->lembaga_penyaluran->alamat_lembaga_penyalur,
-                "anggaran" => $this->formatThousand($value->jumlah_anggaran_pumk ?? 0),
-                "wilayah_penyaluran" => $allLocations,
-            ];
-        }
-        
-        // dd($dataSend);
-        
-        // if (empty($dataSend)) {
-        // }
 
-        return $dataSend;
-        } catch (\Throwable $th) {
-        return $dataSend = $th->getMessage();
+            return $dataSend;
         }
-        
-
+        catch (\Throwable $th) {
+            return $dataSend = $th->getMessage();
+        }
     }
-
 }

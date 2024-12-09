@@ -1,9 +1,6 @@
 import { CancelButton } from "@/Components/PUMK/Components/Buttons/CancelButton";
-import { DraftButton } from "@/Components/PUMK/Components/Buttons/LembagaPenyalur/DraftButton";
-// import { SubmitButton } from "@/Components/PUMK/Components/TableAno/KartuAngsuran/SubmitButtonJadwal";
+import { DraftButton } from "@/Components/PUMK/Components/Buttons/KartuAngsuran/DraftButton";
 import { SubmitButton } from "@/Components/PUMK/Components/Buttons/KartuAngsuran/SubmitButton";
-// import { SubmitButton } from "@/Components/PUMK/Components/TableAno/MitraBinaan/SubmitButton";
-// import { SubmitButton } from "@/Components/PUMK/Components/Buttons/LembagaPenyalur/SubmitButton";
 import { CardForm } from "@/Components/PUMK/Components/Cards/CardForm";
 import InputForm from "@/Components/PUMK/Components/Forms/InputForms";
 import TextAreaForm from "@/Components/PUMK/Components/Forms/TextAreaForm";
@@ -91,9 +88,6 @@ const Create = () => {
             }));
         } else if (key === "nama_lembaga" && value.length > 0) {
             const selected = value[0];
-
-            console.log(selected);
-
             setSelectedNamaLembaga(value);
             setFormState((prevState) => ({
                 ...prevState,
@@ -135,13 +129,14 @@ const Create = () => {
     const handleGenerate = () => {
         const numRows = parseInt(formState.jangka_waktu);
         const newRows = [];
+        let angsuran = 1;
 
         if (numRows > 1) {
             for (let i = 0; i < numRows; i++) {
                 newRows.push({
                     id: i, // Unique row ID
                     active: false, // Additional info
-                    angsuran_ke: "",
+                    angsuran_ke: angsuran,
                     bulan: "",
                     pokok: "",
                     bunga: "",
@@ -151,12 +146,14 @@ const Create = () => {
                     total_bayar_ke_SMI: "",
                     sisa_pokok: "",
                 });
+
+                angsuran++;
             }
         } else {
             newRows.push({
                 id: 0, // Unique row ID
                 active: false, // Additional info
-                angsuran_ke: "",
+                angsuran_ke: angsuran,
                 bulan: "",
                 pokok: "",
                 bunga: "",
