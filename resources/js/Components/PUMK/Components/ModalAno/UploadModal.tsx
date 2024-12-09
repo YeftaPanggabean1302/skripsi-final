@@ -11,6 +11,7 @@ interface ModalTableProps {
     isOpen: boolean;
     // toCurrencyColumn,
     onClose: () => void;
+    id?: number | string;
     // data?: {
     //   id_jadwal_angsuran: string;
     //   id_kartu_angsuran: string;
@@ -29,6 +30,7 @@ const UploadModal: React.FC<ModalTableProps> = ({
     isOpen,
     onClose,
     data,
+    id = 0,
 }) => {
     const [file, setFile] = useState<File | null>(null);
     const [uploadDate, setUploadDate] = useState<string>("");
@@ -57,8 +59,6 @@ const UploadModal: React.FC<ModalTableProps> = ({
                 ...prevState,
                 id_jadwal_angsuran: data[0].id,
                 id_kartu_angsuran: data[0].id_kartu_angsuran,
-                // tanggal_bayar: data.tanggal_bayar || prevState.tanggal_bayar,
-                // upload_bukti_bayar: data.upload_bukti_bayar || prevState.upload_bukti_bayar,
             }));
         }
     }, [data]);
@@ -99,13 +99,6 @@ const UploadModal: React.FC<ModalTableProps> = ({
         // Reset form
         setFile(null);
         setUploadDate("");
-
-        // Close the modal using Bootstrap
-        // const modalElement = document.getElementById("uploadModal");
-        // if (modalElement) {
-        //   const modalInstance = window.bootstrap.Modal.getInstance(modalElement);
-        //   modalInstance?.hide();
-        // }
     };
 
     return (
@@ -120,12 +113,6 @@ const UploadModal: React.FC<ModalTableProps> = ({
                             <h5 className="modal-title" id="uploadModalLabel">
                                 Upload Bukti Bayar
                             </h5>
-                            {/* <button
-                type="button"
-                className="btn-close"
-                data-bs-dismiss="modal"
-                aria-label="Close"
-              ></button> */}
                         </div>
                         <div className="modal-body">
                             <form>
@@ -165,15 +152,12 @@ const UploadModal: React.FC<ModalTableProps> = ({
                             >
                                 Batal
                             </button>
-                            {/* <button
-                type="button"
-                className="btn btn-primary"
-                onClick={handleSave}
-              >
-                Simpan
-              </button> */}
                             <SubmitButton
-                                data={{ form: formState, status: "selesai" }}
+                                data={{
+                                    form: formState,
+                                    status: "selesai",
+                                    id: id,
+                                }}
                                 url={EndPointRoutePumk.UploadBuktiBayar}
                                 addClass="ml-2"
                                 setFieldError={setFieldError}

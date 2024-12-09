@@ -28,6 +28,7 @@ interface FormsData {
     grace_periode: string;
     jumlah_anggaran_pumk: string;
     total_bayar_ke_SMI: string;
+    status: string;
 }
 
 interface FormState {
@@ -382,21 +383,24 @@ const Edit = () => {
                     <div className="col-6 text-right">
                         <div className="form-group">
                             <CancelButton />
-                            <DraftButton
-                                data={{
-                                    form: formState,
-                                    detail: tableDetail,
-                                    detailJadwal: tableDetailJadwal,
-                                    status: "draft",
-                                    id: forms.id,
-                                }}
-                                url={EndPointRoutePumk.KartuAngsuranEdit}
-                                addClass="ml-2"
-                                requiredFields={[
-                                    "nama_lembaga",
-                                    "tahun_penyaluran",
-                                ]}
-                            />
+                            {forms.status == "draft" && (
+                                <DraftButton
+                                    data={{
+                                        form: formState,
+                                        detail: tableDetail,
+                                        detailJadwal: tableDetailJadwal,
+                                        status: "draft",
+                                        id: forms.id,
+                                    }}
+                                    url={EndPointRoutePumk.KartuAngsuranEdit}
+                                    addClass="ml-2"
+                                    requiredFields={[
+                                        "nama_lembaga",
+                                        "tahun_penyaluran",
+                                    ]}
+                                />
+                            )}
+
                             {activeTab === "detail" ? (
                                 <button
                                     className="btn btn-primary mx-2 my-3"

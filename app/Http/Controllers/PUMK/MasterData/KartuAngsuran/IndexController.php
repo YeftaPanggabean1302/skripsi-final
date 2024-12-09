@@ -196,10 +196,6 @@ class IndexController extends Controller
                 'details.jumlah_anggaran_pumk',
                 'lembaga.nama_lembaga_penyalur',
                 'lembaga.alamat_lembaga_penyalur',
-                // 'lembaga.nama_pic',
-                // 'lembaga.nomor_telepone',
-                // 'lembaga.npwp',
-                // 'lembaga.nib'
             )
             ->leftJoin('lembaga_penyaluran_details_pumk as details', 'kartu_angsuran_pumk.id_lembaga_penyaluran_details_pumk', '=', 'details.id')
             ->leftJoin('lembaga_penyaluran_pumk as lembaga', 'details.lembaga_penyaluran_pumk_id', '=', 'lembaga.id')
@@ -241,15 +237,13 @@ class IndexController extends Controller
             return redirect()->route("pumk.kartu-angsuran.index");
         endif;
 
-        $angsuranDetails = DB::table('jadwal_angsuran_pumk')
-            ->where('id_kartu_angsuran', $id)
+        $angsuranDetails = KartuAngsuranJadwal::where('id_kartu_angsuran', $id)
             ->paginate(10);
 
         if (empty($angsuranDetails)) :
             return redirect()->route("pumk.kartu-angsuran.index");
         endif;
 
-        // dd($details);
         return [
             "data" => $angsuranDetails
         ];
@@ -257,89 +251,32 @@ class IndexController extends Controller
 
     public function uploadPayment(Request $request)
     {
-
-        // dd($request->input('form'), $request->file('form'));
         $formData   = $request->input('form');
         $fileData   = $request->file('form');
+        $idForms    = $request->input("id");
         $curUser    = Auth::user();
-        // $status     = $request->input("status");
         $fileNames = [];
 
-        // if (empty($formData) && empty($fileData)) return;
-
-        // dd($formData);
-        // $save_data = [
-        //     'tanggal_bayar'        => $formData['tanggal_bayar'],
-        //     // 'nama_file_bast'            => $formData['nama_file'],
-        //     // 'pihak_pertama'             => $formData['pihak_pertama'],
-        //     // 'pihak_kedua'               => $formData['pihak_kedua'],
-        //     // "jumlah_anggaran_pumk"      => (int)$formData["jumlah_anggaran_pumk"],
-        //     // "upload_file"               => json_encode($fileNames),
-        //     // "status"                    => $status,
-        //     // "created_by"                => 1,
-        //     // "updated_by"                => 1,
-        //     "created_at"                => date("Y-m-d H:i:s"),
-        //     // "updated_at"                => date("Y-m-d H:i:s")
-        // ];
-
-        // if (!empty($fileData)):
-
-        //     foreach ($fileData["upload_bukti_bayar"] as $key => $value) :
-        //         $fileNames[] = $value->getClientOriginalName();
-        //         $path = $value->storeAs('uploads', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
-        //     // dd( $path);
-        //     endforeach;
-
-        //     $save_data["upload_bukti_bayar"] = json_encode($fileNames);
-        // endif;
-
-        // DB::beginTransaction();
+        DB::beginTransaction();
 
         try {
-            // dd($formData['tanggal_bayar']." ".$save_data['upload_bukti_bayar']);
-            // Save data
             foreach ($fileData["upload_bukti_bayar"] as $key => $value) :
                 $fileNames[] = $value->getClientOriginalName();
                 $path = $value->storeAs('uploads/kartu_angsuran', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
-            // dd( $path);
             endforeach;
 
-            //             $datasu = KartuAngsuranJadwal::where('id_jadwal_angsuran', $formData["id_jadwal_angsuran"])->first();
-            // // dd($datasu);
-            //             $datasu->update(['bulan' => 1]);
-            $jadwal = DB::table('jadwal_angsuran_pumk')
-                ->where('id', $formData['id_jadwal_angsuran'])
-                ->first();
+            $jadwal = KartuAngsuranJadwal::find($idForms);
 
             if ($jadwal) {
                 $status = $formData['tanggal_bayar'] <= $jadwal->jatuh_tempo ? 'tepat waktu' : 'terlambat';
 
-                DB::table('jadwal_angsuran_pumk')
-                    ->where('id', $formData['id_jadwal_angsuran'])
-                    ->update([
-                        'tanggal_bayar' => $formData['tanggal_bayar'],
-                        'upload_bukti_bayar' => json_encode((array) $fileNames, JSON_UNESCAPED_UNICODE),
-                        'status' => $status,
-                    ]);
+                KartuAngsuranJadwal::where("id", $idForms)->update([
+                    'tanggal_bayar' => $formData['tanggal_bayar'],
+                    'upload_bukti_bayar' => json_encode((array) $fileNames, JSON_UNESCAPED_UNICODE),
+                    'status' => $status,
+                ]);
             }
-            // DB::table('jadwal_angsuran_pumk')
-            //     ->where('id_jadwal_angsuran', $formData["id_jadwal_angsuran"])
-            //     ->update([
-            //         'tanggal_bayar' => $formData['tanggal_bayar'],
-            //         'upload_bukti_bayar' => json_encode((array) $fileNames, JSON_UNESCAPED_UNICODE),
-            //         'status' => $formData['tanggal_bayar'] <= $formData['jatuh_tempo'] ? 'Tepat Waktu' : 'Terlambat',
-            //     ]);
 
-
-
-            // if ($datasu != null) {
-            //     // $datasu->upload_bukti_bayar = json_encode($fileNames);
-            //     $datasu->bulan = 1;
-            //     // $datasu->tanggal_bayar = date('Y-m-d', strtotime($formData['tanggal_bayar']));
-            //     $datasu->save();
-            // }
-
-            // ->update($save_data);
             // Save Log
             $saveLog = $this->saveLog('kartu_angsuran_pumk',  $formData["id_kartu_angsuran"], "Upload Bukti Angsuran : " . Carbon::parse($formData["tanggal_bayar"])->format("d/m/Y"), $curUser->id);
 
@@ -451,7 +388,7 @@ class IndexController extends Controller
 
         foreach ($parentsData->jadwal_kartu_angsuran_details_pumk as $key => $value) :
             $jadwal[$key]["id"]                    = $value->id;
-            $jadwal[$key]["active"]                = true;
+            $jadwal[$key]["active"]                = (empty($value->upload_bukti_bayar)) ? false : true;
             $jadwal[$key]["id_kartu_angsuran"]     = $value->id_kartu_angsuran;
             $jadwal[$key]["angsuran_ke"]           = $value->angsuran_ke;
             $jadwal[$key]["bulan"]                 = $value->bulan;
@@ -493,8 +430,10 @@ class IndexController extends Controller
         $status             = $request->input("status");
         $id                 = $request->input("id");
         $curUser            = Auth::user();
+        $kartuAngsuran      = KartuAngsuran::find($id);
         $saveData           = [];
-        $saveDetails        = [];
+        $idActJadwal        = array_column($kartuAngsuran->jadwal_kartu_angsuran_details_pumk->toArray(), "id");
+        $currentIdJadwal    = [];
 
         // Save data forms
         $saveData = [
@@ -536,6 +475,7 @@ class IndexController extends Controller
 
         foreach ($tableDetailsJadwal as $keyJadwal => $jadwal) {
             // Save kartu_angsuran_details_pumk
+            $currentIdJadwal[] = $jadwal["id"];
             $saveAngsuranDetails[] = [
                 "id"                            => $jadwal["id"],
                 "active"                        => $jadwal["active"],
@@ -558,11 +498,11 @@ class IndexController extends Controller
 
         try {
             // Save the main data
-            $update = KartuAngsuran::where("id", $id)->update($saveData);
+            $update = $kartuAngsuran->update($saveData);
 
             // Create or update on kartu angsuran details!
             foreach ($saveAngsuran as $keySa => $valueSa) :
-                if ($valueSa["active"]):
+                if (!empty($valueSa["id"])):
                     KartuAngsuranDetail::where("id", $valueSa["id"])->update([
                         "angsuran_ke"                   => $valueSa["angsuran_ke"],
                         "bulan"                         => $valueSa["bulan"],
@@ -595,10 +535,14 @@ class IndexController extends Controller
                 endif;
             endforeach;
 
+            // Get index need to delete on Jadwal Angsuran
+            $needToDelete = array_values(array_diff($idActJadwal, $currentIdJadwal));
+            KartuAngsuranJadwal::whereIn("id", $needToDelete)->delete();
+
             // Create or update on jadwal kartu angsuran!
             foreach ($saveAngsuranDetails as $keyJad => $valueJad) :
 
-                if ($valueJad["active"]):
+                if (!empty($valueJad["id"])):
                     KartuAngsuranJadwal::where("id", $valueJad["id"])->update([
                         "angsuran_ke"                   => (int)  $valueJad['angsuran_ke'],
                         "bulan"                         => (int)  $valueJad['bulan'],
@@ -632,7 +576,6 @@ class IndexController extends Controller
                         "updated_at"                    => date("Y-m-d H:i:s")
                     ]);
                 endif;
-
 
             endforeach;
 
