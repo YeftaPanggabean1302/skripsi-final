@@ -23,7 +23,11 @@ const Index = () => {
                 apiEndpoint={`${EndPointRoutePumk.KartuAngsuranList}`}
                 showYearFilter={false}
                 toCurrencyColumn={["jumlah_anggaran_pumk"]}
-                yearFormatColumn={["tahun_penyaluran"]}
+                yearFormatColumn={[
+                    "tahun_penyaluran",
+                    "jangka_waktu_pembayaran",
+                    "angsuran",
+                ]}
             />
         </MainPUMK>
     );

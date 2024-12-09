@@ -90,7 +90,7 @@ const TablePUMK = ({
                     // per_page:perpage
                 },
             });
-            console.log(response);
+            // console.log(response);
             setData(response.data.data.data);
             setPaginationLinks(response.data.data.links);
             setTotalPages(response.data.data.last_page);
@@ -166,7 +166,6 @@ const TablePUMK = ({
         }
     };
 
-    console.log(data);
     return (
         <>
             {/* Filters */}

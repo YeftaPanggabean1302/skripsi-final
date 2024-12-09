@@ -66,7 +66,6 @@ const Edit = () => {
     const forms = usePage().props.forms as FormsDetails;
     const table = usePage().props.table;
 
-    console.log(table);
     useEffect(() => {
         setFormState((prevState) => ({
             ...prevState,

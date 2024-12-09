@@ -35,7 +35,7 @@ const TablePUMK = ({
     showYearFilter = true,
     showButtonAdd = true,
     toCurrencyColumn = [],
-    header
+    header,
 }: TableProps) => {
     const [data, setData] = useState<DataRow[]>([]);
     const [loading, setLoading] = useState(false);
@@ -53,7 +53,7 @@ const TablePUMK = ({
         // setModalVisible(true);
         setModalOpen(true);
     };
-    
+
     const handleCloseModal = () => {
         // setModalVisible(false);
         setSelectedRowId(null);
@@ -73,7 +73,6 @@ const TablePUMK = ({
                     page,
                 },
             });
-            console.log(response);
             setData(response.data.data.data); // Adjust based on API response structure
             setTotalPages(response.data.data.last_page); // Adjust based on API response structure
         } catch (error) {
@@ -88,7 +87,7 @@ const TablePUMK = ({
         // try {
         //     const response = await Axios.get(`${EndPointRoutePumk.MitraBinaanListMitra}/${id}`);
         //     const rawData = response.data.data; // Raw modal data
-    
+
         //     // Map sektor_penyaluran to the correct name
         //     console.log(sektorPenyalurList); // Debugging
 
@@ -98,7 +97,7 @@ const TablePUMK = ({
         //             (sector) => parseInt(sector.id) === parseInt(item.id_sektor_penyaluran)
         //         )?.nama_sektor_penyaluran || "Unknown", // Default to "Unknown" if no match
         //     }));
-    
+
         //     setModalData(mappedData); // Update state with mapped data
         //     setModalOpen(true);
         // } catch (error) {
@@ -178,7 +177,9 @@ const TablePUMK = ({
                                                         : ""
                                                 }
                                             >
-                                                {col.header === "Bunga x% (Rp)" ? `Bunga ${header}% (Rp)` : col.header }
+                                                {col.header === "Bunga x% (Rp)"
+                                                    ? `Bunga ${header}% (Rp)`
+                                                    : col.header}
                                             </th>
                                         ))}
                                     </tr>
@@ -221,7 +222,14 @@ const TablePUMK = ({
                                                             <>
                                                                 <button
                                                                     className="btn btn-light"
-                                                                    onClick={() => handleOpenModal(row[col.accessorKey])}
+                                                                    onClick={() =>
+                                                                        handleOpenModal(
+                                                                            row[
+                                                                                col
+                                                                                    .accessorKey
+                                                                            ],
+                                                                        )
+                                                                    }
                                                                 >
                                                                     <i className="fa fa-arrow-right"></i>
                                                                     {/* <i className="fas fa-upload"></i>
@@ -230,14 +238,25 @@ const TablePUMK = ({
                                                                         alt="icon"
                                                                         style={{ width: "16px", height: "16px" }}
                                                                     /> */}
-
                                                                 </button>
-                                                                { selectedRowId === row[col.accessorKey] && (
+                                                                {selectedRowId ===
+                                                                    row[
+                                                                        col
+                                                                            .accessorKey
+                                                                    ] && (
                                                                     <UploadModal
-                                                                    title="Upload Bukti Bayar"
-                                                                    isOpen={isModalOpen}
-                                                                    onClose={() => setModalOpen(false)}
-                                                                    data={data}  
+                                                                        title="Upload Bukti Bayar"
+                                                                        isOpen={
+                                                                            isModalOpen
+                                                                        }
+                                                                        onClose={() =>
+                                                                            setModalOpen(
+                                                                                false,
+                                                                            )
+                                                                        }
+                                                                        data={
+                                                                            data
+                                                                        }
                                                                     />
                                                                 )}
                                                             </>
@@ -249,19 +268,20 @@ const TablePUMK = ({
                                                                         col
                                                                             .accessorKey
                                                                     ] ===
-                                                                    "selesai" || row[
+                                                                        "selesai" ||
+                                                                    row[
                                                                         col
                                                                             .accessorKey
                                                                     ] ===
-                                                                    "tepat waktu"
+                                                                        "tepat waktu"
                                                                         ? "btn btn-success"
                                                                         : row[
-                                                                            col
-                                                                                .accessorKey
-                                                                        ] ===
-                                                                        "terlambat" ? 
-                                                                        "btn btn-danger"
-                                                                        :"btn btn-secondary"
+                                                                              col
+                                                                                  .accessorKey
+                                                                          ] ===
+                                                                          "terlambat"
+                                                                        ? "btn btn-danger"
+                                                                        : "btn btn-secondary"
                                                                 }
                                                             >
                                                                 {row[
