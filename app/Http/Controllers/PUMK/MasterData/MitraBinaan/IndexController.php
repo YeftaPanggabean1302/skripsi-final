@@ -70,7 +70,8 @@ class IndexController extends Controller
                 'lembaga_penyaluran_details_pumk.id as id_lembaga_penyalur_details',
                 DB::raw('COALESCE(location_agg.wilayah, \'\') as wilayah'), // Concatenate villages
                 DB::raw('SUM(lembaga_penyaluran_details_pumk.jumlah_anggaran_pumk) as jumlah_penyaluran_pumk'),
-                DB::raw('COUNT(DISTINCT mitra_binaan_pumk.id_mitra_binaan) as jumlah_mitra_binaan')
+                DB::raw('COUNT(DISTINCT mitra_binaan_pumk.id_mitra_binaan) as jumlah_mitra_binaan'),
+                DB::raw('MAX(mitra_binaan_pumk.status) as status'),
             )
             ->groupBy(
                 'lembaga_penyaluran_pumk.id',
@@ -293,6 +294,16 @@ class IndexController extends Controller
         $parentsData->provinsi_penyaluran = implode(', ', array_unique($provinsiList));
         $parentsData->wilayah_penyaluran = implode(', ', array_unique($wilayahList));
 
+        // Fetch the mitra binaan status
+        $mitraBinaan = DB::table('mitra_binaan_pumk')
+        ->where('id_lembaga_penyalur_details', $id)
+        ->whereNull('deleted_at')
+        ->select('status')
+        ->first();
+
+        if ($mitraBinaan) {
+            $status = $mitraBinaan->status;
+        }
         // dd($parentsData);
         // Format the data for response
 
@@ -302,6 +313,7 @@ class IndexController extends Controller
             'nama_lembaga_penyalur' => $parentsData->nama_lembaga_penyalur ?? null,
             'id_lembaga_penyaluran_details' => $id,
             'tahun_penyaluran' => $parentsData->tahun_penyaluran,
+            'status' => $status,
             'jumlah_anggaran_pumk' => $parentsData->jumlah_anggaran_pumk,
             // Accessing the related locations
             // 'wilayah_penyaluran' => $parentsData->provinsi_penyaluran= $locationDetails->province." ".$parentsData->wilayah_penyaluran,
@@ -630,10 +642,11 @@ class IndexController extends Controller
         $formsData = $request->input("form");
         $details = $request->input("detail");
         $idParents = $formsData['id'];
+        $id_lembaga_penyalur_details = $formsData['lembaga_penyaluran_details_id'];
         // $idParents = $request->input("id");
         $status = $request->input("status");
         $curUser = Auth::user();
-
+// dd($formsData);
         $saveData = [];
         $saveDetails = [];
         $activeData = [];
@@ -684,7 +697,8 @@ class IndexController extends Controller
         DB::beginTransaction();
         try {
             // Update or create the record for mitra_binaan_pumk
-            $parentRecord = MitraBinaanModels::find($idParents);
+            // dd($idParents);
+            $parentRecord = MitraBinaanModels::find($id_lembaga_penyalur_details);
             if ($parentRecord) {
                 // Update the existing record if it exists
                 $parentRecord->update($saveData);
@@ -740,7 +754,11 @@ class IndexController extends Controller
             $parentRecord->delete(); // Delete the parent record if no details exist
             }
 
+            // dd($saveData);
             // die;
+             // Save Log
+             $saveLog = $this->saveLog('mitra_binaan_pumk', $formsData['id'], "create new record status : " . $status, 1);
+
             DB::commit();
             return redirect()->route('pumk.mitra-binaan.index')->with('success', 'Data updated successfully!');
         }    
