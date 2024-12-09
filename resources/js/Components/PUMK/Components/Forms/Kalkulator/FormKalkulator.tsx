@@ -43,7 +43,7 @@ const FormKalkulator = ({
     const totalKewajibanJangkaPendekList = [
         "hutang_bank_jangka_pendek",
         "hutang_usaha",
-        "hitung_lain_lain_dan_biaya_masih_harus_di_bayar",
+        "hutang_lain_lain_dan_biaya_masih_harus_di_bayar",
         "hutang_pajak",
     ];
 
@@ -256,7 +256,7 @@ const FormKalkulator = ({
             newKalkulator.debt_to_ebitda =
                 (stringToFloat(newKalkulator.hutang_bank_jangka_pendek || "0") +
                     stringToFloat(
-                        newKalkulator.hitung_lain_lain_dan_biaya_masih_harus_di_bayar ||
+                        newKalkulator.hutang_lain_lain_dan_biaya_masih_harus_di_bayar ||
                             "0",
                     )) /
                 (newKalkulator.ebitda_gi || 1);
@@ -841,7 +841,7 @@ const FormKalkulator = ({
                         <div className="row p-2 underline">
                             <div className="col-2">
                                 <label>
-                                    Hitung Lain-lain & Biaya masih harus di
+                                    Hutang Lain-lain & Biaya masih harus di
                                     bayar
                                 </label>
                             </div>
@@ -849,18 +849,18 @@ const FormKalkulator = ({
                                 <InputDecimalNumberBadge
                                     // readOnly={status == "draft" ? false : true}
                                     name={
-                                        "hitung_lain_lain_dan_biaya_masih_harus_di_bayar"
+                                        "hutang_lain_lain_dan_biaya_masih_harus_di_bayar"
                                     }
                                     badge={"Rp"}
                                     badgePosition={"front"}
                                     value={
                                         formState.kalkulator
-                                            .hitung_lain_lain_dan_biaya_masih_harus_di_bayar ||
+                                            .hutang_lain_lain_dan_biaya_masih_harus_di_bayar ||
                                         "0"
                                     }
                                     onChange={(value) =>
                                         handleInputChange(
-                                            "hitung_lain_lain_dan_biaya_masih_harus_di_bayar",
+                                            "hutang_lain_lain_dan_biaya_masih_harus_di_bayar",
                                             value,
                                         )
                                     }
