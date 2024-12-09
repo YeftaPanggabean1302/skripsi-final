@@ -31,6 +31,7 @@ interface FormsDetails {
     tahun_penyaluran: string;
     wilayah_penyaluran: string;
     jumlah_anggaran_pumk: string;
+    lembaga_penyaluran_details:any
     // nomor_rekening_bank: string;
     // nama_akun_rekening: string;
     // nama_bank: string;
@@ -72,8 +73,12 @@ const Edit = () => {
     const forms = usePage().props.forms as FormsDetails;
     const table = usePage().props.table;
 
-    console.log(table);
+    console.log(forms);
     useEffect(() => {
+        const matchingDetails = forms.lembaga_penyaluran_details.find(
+            (detail) => detail.tahun_penyaluran === forms.tahun_penyaluran
+        );
+
         setFormState((prevState) => ({
             ...prevState,
             id:forms.id,
@@ -81,7 +86,7 @@ const Edit = () => {
             tahun_penyaluran: forms.tahun_penyaluran || "",
             wilayah_penyaluran: forms.wilayah_penyaluran || "",
             jumlah_anggaran_pumk: forms.jumlah_anggaran_pumk || "",
-
+            lembaga_penyaluran_details_id: matchingDetails ? matchingDetails.id : null,
         }));
     }, [forms]);
 
