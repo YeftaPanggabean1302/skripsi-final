@@ -873,7 +873,7 @@ class IndexController extends Controller
                 "value" => $value->id,
                 "label" => $value->lembaga_penyaluran->nama_lembaga_penyalur,
                 "address" => $value->lembaga_penyaluran->alamat_lembaga_penyalur,
-                "anggaran" => $this->formatThousand($value->bast->jumlah_anggaran_pumk ?? 0),
+                "anggaran" => $this->formatThousand($value->jumlah_anggaran_pumk ?? 0),
                 "wilayah_penyaluran" => $allLocations,
             ];
         }

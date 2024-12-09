@@ -244,7 +244,7 @@ class IndexController extends Controller
         ->first();
 
         $parentsData = LembagaPenyalurModels::where('id', $lembagaPenyaluranDetails->lembaga_penyaluran_pumk_id)->first();
-        // dd($parentsData);
+        // dd($lembagaPenyaluranDetails);x
         
         // Check if the record exists
         if (empty($parentsData)) {
@@ -252,14 +252,15 @@ class IndexController extends Controller
         }
         $detailObject = $parentsData->lembaga_penyaluran_details;
         foreach ($detailObject as $keyDetails => $valueDetails) {
-            // dd($valueDetails);
+            // dump($valueDetails);
 
             if ($idLembagaPenyaluranDetails === null) {
                 $idLembagaPenyaluranDetails = $valueDetails->id;
             }
             // Accumulate tahun_penyaluran
             // if (!in_array($valueDetails->tahun_penyaluran, $parentsData->tahun_penyaluran)) {
-            $parentsData->tahun_penyaluran = $valueDetails->tahun_penyaluran;
+            $parentsData->tahun_penyaluran = $lembagaPenyaluranDetails->tahun_penyaluran;
+            // dd($parentsData);
             // }
 
             // Accumulate jumlah_anggaran_pumk
@@ -287,6 +288,7 @@ class IndexController extends Controller
             }
             // dump( $parentsData->provinsi_penyaluran);
         }
+        // dd($parentsData);
         // die;
         $parentsData->provinsi_penyaluran = implode(', ', array_unique($provinsiList));
         $parentsData->wilayah_penyaluran = implode(', ', array_unique($wilayahList));
@@ -294,7 +296,7 @@ class IndexController extends Controller
         // dd($parentsData);
         // Format the data for response
 
-            // dd($details);
+            // dd($parentsData);
         $formattedDetails = [
             'id' => $id,
             'nama_lembaga_penyalur' => $parentsData->nama_lembaga_penyalur ?? null,
