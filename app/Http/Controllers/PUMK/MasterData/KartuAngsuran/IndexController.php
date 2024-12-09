@@ -584,7 +584,6 @@ class IndexController extends Controller
 
             // Commit the transaction
             DB::commit();
-
             return redirect()->route("pumk.kartu-angsuran.index")->with('success', 'Data saved successfully!');
         } catch (\Throwable $th) {
             DB::rollback();
