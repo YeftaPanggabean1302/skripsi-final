@@ -21,17 +21,11 @@ class LembagaPenyalurModels extends Model implements Auditable
     protected $guarded = ['id'];
 
     public function lembaga_penyaluran_details()  {
-
         return $this->hasMany(LembagaPenyalurDetailsModels::class, 'lembaga_penyaluran_pumk_id');
-
     }
 
     public function kalkulator_ekonomi() {
         return $this->hasOne(KalkulatorModel::class, 'lembaga_penyaluran_pumk_id');
-    }
-
-    public function mitra_binaan() {
-        return $this->hasMany(MitraBinaanModels::class, 'lembaga_penyaluran_pumk_id');
     }
 
     protected static function boot()

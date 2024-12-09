@@ -20,7 +20,7 @@ const fetchSektor = async () => {
 };
 
 interface TableProps {
-    data?: any[]; // Optional prop to pass pre-existing data
+    data?: any; // Optional prop to pass pre-existing data
     onDataChange: (data: any[]) => void;
     header?: any;
     generate?: boolean;
@@ -32,7 +32,7 @@ const Table = ({ data = [], onDataChange, header, generate }: TableProps) => {
         {
             id: 0,
             active: false,
-            angsuran_ke: "",
+            angsuran_ke: "1",
             bulan: "",
             pokok: "",
             bunga: "",
@@ -90,27 +90,6 @@ const Table = ({ data = [], onDataChange, header, generate }: TableProps) => {
         },
         [rows],
     );
-
-    // Add a new row when "Tambah Data Penyaluran" is clicked
-    const handleAddRow = () => {
-        setRows([
-            ...rows,
-            {
-                id: 0,
-                active: false,
-                angsuran_ke: "",
-                bulan: "",
-                pokok: "",
-                nilai_angsuran_per_bulan: "",
-                bunga: "",
-                jasa_admin_porsi_BUMN: "",
-                jasa_admin_porsi_BAV_PMVD: "",
-                total_bayar_ke_SMI: "",
-                sisa_pokok: "",
-            },
-        ]);
-        // setSelectedYears([...selectedYears, ""]);
-    };
 
     // Remove a row at a specific index
     const handleRemoveRow = (index: number) => {
@@ -206,66 +185,66 @@ const Table = ({ data = [], onDataChange, header, generate }: TableProps) => {
                                         <td>
                                             <InputForm
                                                 type="text"
-                                                placeholder="Masukkan nama mitra binaan"
                                                 name="angsuran_ke"
                                                 onChange={handleChange(
                                                     index,
                                                     "angsuran_ke",
                                                 )}
-                                                value={row.angsuran_ke}
-                                                readOnly={generate}
+                                                value={row.angsuran_ke || ""}
+                                                readOnly
                                             />
                                         </td>
                                         <td>
                                             <InputForm
                                                 type="text"
-                                                placeholder="Masukkan NIK"
+                                                placeholder="Masukkan Bulan"
                                                 name="bulan"
                                                 onChange={handleChange(
                                                     index,
                                                     "bulan",
                                                 )}
-                                                value={row.bulan}
+                                                value={row.bulan || ""}
                                                 readOnly={generate}
                                             />
                                         </td>
                                         <td>
                                             <InputForm
                                                 type="text"
-                                                placeholder="Masukkan NIK"
+                                                placeholder="Pokok"
                                                 name="pokok"
                                                 onChange={handleChange(
                                                     index,
                                                     "pokok",
                                                 )}
-                                                value={row.pokok}
+                                                value={row.pokok || ""}
                                                 readOnly={generate}
                                             />
                                         </td>
                                         <td>
                                             <InputForm
                                                 type="text"
-                                                placeholder="Masukkan Bunga"
+                                                placeholder="Bunga"
                                                 name="bunga"
                                                 onChange={handleChange(
                                                     index,
                                                     "bunga",
                                                 )}
-                                                value={row.bunga}
+                                                value={row.bunga || ""}
                                                 readOnly={generate}
                                             />
                                         </td>
                                         <td>
                                             <InputForm
                                                 type="text"
-                                                placeholder="Masukkan Jenis"
+                                                placeholder="Angsuran"
                                                 name="nilai_angsuran_per_bulan"
                                                 onChange={handleChange(
                                                     index,
                                                     "nilai_angsuran_per_bulan",
                                                 )}
                                                 value={
-                                                    row.nilai_angsuran_per_bulan
+                                                    row.nilai_angsuran_per_bulan ||
+                                                    ""
                                                 }
                                                 readOnly={generate}
                                             />
@@ -274,7 +253,8 @@ const Table = ({ data = [], onDataChange, header, generate }: TableProps) => {
                                             <InputDecimalNumber
                                                 name="jasa_admin_porsi_BUMN"
                                                 value={
-                                                    row.jasa_admin_porsi_BUMN
+                                                    row.jasa_admin_porsi_BUMN ||
+                                                    "0"
                                                 }
                                                 onChange={handleChange(
                                                     index,
@@ -289,7 +269,8 @@ const Table = ({ data = [], onDataChange, header, generate }: TableProps) => {
                                             <InputDecimalNumber
                                                 name="jasa_admin_porsi_BAV_PMVD"
                                                 value={
-                                                    row.jasa_admin_porsi_BAV_PMVD
+                                                    row.jasa_admin_porsi_BAV_PMVD ||
+                                                    "0"
                                                 }
                                                 onChange={handleChange(
                                                     index,
@@ -303,7 +284,10 @@ const Table = ({ data = [], onDataChange, header, generate }: TableProps) => {
                                         <td>
                                             <InputDecimalNumber
                                                 name="total_bayar_ke_SMI"
-                                                value={row.total_bayar_ke_SMI}
+                                                value={
+                                                    row.total_bayar_ke_SMI ||
+                                                    "0"
+                                                }
                                                 onChange={handleChange(
                                                     index,
                                                     "total_bayar_ke_SMI",
@@ -316,7 +300,7 @@ const Table = ({ data = [], onDataChange, header, generate }: TableProps) => {
                                         <td>
                                             <InputDecimalNumber
                                                 name="sisa_pokok"
-                                                value={row.sisa_pokok}
+                                                value={row.sisa_pokok || "0"}
                                                 onChange={handleChange(
                                                     index,
                                                     "sisa_pokok",
