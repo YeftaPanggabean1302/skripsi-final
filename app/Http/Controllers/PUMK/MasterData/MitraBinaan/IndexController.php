@@ -207,7 +207,7 @@ class IndexController extends Controller
             // }
 
             // Save Log
-            // $saveLog = $this->saveLog('mitra_binaan_pumk', $pumkRecord->id_mitra_binaan, "create new record status : " . $status, 1);
+            $saveLog = $this->saveLog('mitra_binaan_pumk', $pumkRecord->id_mitra_binaan, "create new record status : " . $status, 1);
 
             // Commit Transaction
             DB::commit();
