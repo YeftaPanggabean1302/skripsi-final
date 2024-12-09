@@ -74,9 +74,8 @@ class IndexController extends Controller
 
         // Serialize tables details
         $detailObject       = $parentsData->lembaga_penyaluran_details;
-        $MitraBinaanDetail   = $parentsData->mitra_binaan;
-        // dd($MitraBinaanDetail);
         $kalkulatorDetail   = $parentsData->kalkulator_ekonomi;
+
         foreach ($detailObject as $keyDetails => $valueDetails) :
 
             $tables[$keyDetails]["id"]                  = $valueDetails->id;
@@ -103,7 +102,7 @@ class IndexController extends Controller
             endif;
 
             // Assessment Check
-            if (empty($MitraBinaanDetail)):
+            if (empty($valueDetails->mitra_binaan)) :
                 $tables[$keyDetails]["active"]  = false;
             else :
                 $tables[$keyDetails]["active"] = true;

@@ -5,8 +5,8 @@ namespace App\Domain\PUMK\LembagaPenyalur\Models;
 use App\Domain\PUMK\MasterData\Models\Assessment;
 use App\Domain\PUMK\MasterData\Models\BastModels;
 use App\Domain\PUMK\MasterData\Models\KartuAngsuran;
+use App\Domain\PUMK\MasterData\Models\MitraBinaanModels;
 use App\Domain\PUMK\MasterData\Models\SpmPumModels;
-use Database\Seeders\MitraBinaan;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -50,6 +50,6 @@ class LembagaPenyalurDetailsModels extends Model implements Auditable
 
     public function mitra_binaan()
     {
-        return $this->hasOne(MitraBinaan::class, 'id_lembaga_penyalur_details');
+        return $this->hasOne(MitraBinaanModels::class, 'id_lembaga_penyalur_details');
     }
 }
