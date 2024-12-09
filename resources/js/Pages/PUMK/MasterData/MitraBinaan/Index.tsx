@@ -1,5 +1,6 @@
 // import TablePUMK from "@/Components/PUMK/Components/Table/TablePUMK";
-import TablePUMK from "@/Components/PUMK/Components/TableAno/TablePUMK";
+// import TablePUMK from "@/Components/PUMK/Components/TableAno/TablePUMK";
+import TablePUMK from "@/Components/PUMK/Components/TableAno/MitraBinaan/TablePUMK";
 import MainPUMK from "@/Layouts/MainPUMK";
 import React from "react";
 import { EndPointRoutePumk, RoutePUMK } from "@/Enums/RoutePUMK";
