@@ -179,8 +179,6 @@ const Edit = () => {
         }));
     }, [forms]);
 
-    console.log(jadwal);
-
     return (
         <MainPUMK
             title="Tambah Kartu Angsuran"
@@ -374,7 +372,7 @@ const Edit = () => {
                             <TableJadwal
                                 onDataChange={handleTableDataJadwal}
                                 header={formState.suku_bunga}
-                                // data={jadwal}
+                                data={jadwal}
                             />
                         </div>
                     </div>
@@ -390,6 +388,7 @@ const Edit = () => {
                                     detail: tableDetail,
                                     detailJadwal: tableDetailJadwal,
                                     status: "draft",
+                                    id: forms.id,
                                 }}
                                 url={EndPointRoutePumk.KartuAngsuranEdit}
                                 addClass="ml-2"
@@ -413,6 +412,7 @@ const Edit = () => {
                                         detail: tableDetail,
                                         detailJadwal: tableDetailJadwal,
                                         status: "selesai",
+                                        id: forms.id,
                                     }}
                                     url={EndPointRoutePumk.KartuAngsuranEdit}
                                     addClass="ml-2"

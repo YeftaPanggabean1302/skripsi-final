@@ -147,8 +147,6 @@ export const SubmitButton = ({
         for (const [index, details] of Object.entries(data.detail)) {
             // Check Tahun penyaluran
             if (!details["angsuran_ke"]) {
-                console.log("21312321");
-
                 return `Angsuran ke Row ${parseFloat(index) + 1} is required.`;
             }
 
@@ -285,7 +283,7 @@ export const SubmitButton = ({
                 type="button"
                 className={`btn btn-success ${addClass}`}
                 onClick={handleSubmit}
-                disabled={disabled}
+                // disabled={disabled}
             >
                 <i className="fa fa-save"></i> Simpan
             </button>
