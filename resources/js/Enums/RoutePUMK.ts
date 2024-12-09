@@ -59,10 +59,16 @@ export const RoutePUMK = {
     DetailKartuAngsuran : "/pumk/kartu-angsuran/detail",
     EditKartuAngsuran : "/pumk/kartu-angsuran/edit",
 
+    
     SektorPenyalur : "/pumk/sektor-penyaluran",
     // CreateSektorPenyalur : "/pumk/sektor-penyalur/create",
     // DetailSektorPenyalur : "/pumk/sektor-penyalur/detail",
     // EditSektorPenyalur : "/pumk/sektor-penyalur/edit"
+    
+    Rekap : "/pumk/rekap",
+    CreateRekap : "/pumk/rekap/create",
+    DetailRekap : "/pumk/rekap/detail",
+    EditRekap : "/pumk/rekap/edit",
 };
 
 export const EndPointRoutePumk = {
@@ -171,6 +177,19 @@ export const EndPointRoutePumk = {
     KartuAngsuranGetHistory : "/pumk/kartu-angsuran/historyLogs",
     DownloadKartuAngsuran : "/pumk/kartu-angsuran/download",
     UploadBuktiBayar : "/pumk/kartu-angsuran/upload-bayar",
+
+    RekapList : "/pumk/rekap/list",
+    RekapCreate : "/pumk/rekap/create",
+    // RekapGetAssessment : "/pumk/rekap/getAssessment",
+    RekapEdit : "/pumk/rekap/edit",
+    RekapDelete : "/pumk/rekap/delete",
+    RekapDetail : "/pumk/rekap/detail",
+    RekapDetailAngsuran : "/pumk/rekap/details-angsuran",
+    RekapDetailJadwal : "/pumk/rekap/jadwal-angsuran",
+    RekapListDetail : "/pumk/rekap/list-table",
+    RekapListMitra : "/pumk/rekap/list-mitra",
+    RekapGetHistory : "/pumk/rekap/historyLogs",
+    DownloadRekap : "/pumk/rekap/download",    
 
     SektorPenyalurList : "/pumk/sektor-penyalur/list",
     SektorPenyalurMitra : "/pumk/sektor-penyaluran/mitra-data",
