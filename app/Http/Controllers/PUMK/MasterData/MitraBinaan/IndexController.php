@@ -80,8 +80,8 @@ class IndexController extends Controller
                 'lembaga_penyaluran_details_pumk.tahun_penyaluran',
                 'lembaga_penyaluran_details_pumk.id',
                 'location_agg.wilayah'
-            );
-            // ->having(DB::raw('COUNT(DISTINCT mitra_binaan_pumk.id_mitra_binaan)'), '>', 0);
+            )
+            ->having(DB::raw('COUNT(DISTINCT mitra_binaan_pumk.id_mitra_binaan)'), '>', 0);
 
         // Apply filtering in the subquery
         if ($request->has('search')) {
@@ -703,18 +703,44 @@ class IndexController extends Controller
                 } else {
                     // Create a new record for mitra_binaan_details_pumk if ID is 0
                     $detail["id_mitra_binaan"] = $parentRecord->id; // Associate with the parent record
+                    // $detail["id_mitra_binaan"] = $parentRecord->id; // Associate with the parent record
                     MitraBinaanDetailModels::create($detail);
                 }
             }
     
             // Handle deleting inactive details
-            // $existingIds = MitraBinaanDetailModels::where('id_mitra_binaan', $parentRecord->id)->pluck('id_mitra_binaan_details')->toArray();
-            // $inactiveIds = array_diff($existingIds, $activeData);
-            // MitraBinaanDetailModels::whereIn('id', $inactiveIds)->delete();
-    
-            DB::commit();
+            // Fetch all IDs of details associated with the given parent ID
+            $existingIds = DB::table('mitra_binaan_details_pumk')
+            ->join('mitra_binaan_pumk', 'mitra_binaan_details_pumk.id_mitra_binaan_details', '=', 'mitra_binaan_pumk.id_mitra_binaan_details')
+            ->where('mitra_binaan_pumk.id_mitra_binaan', $parentRecord->id)
+            ->pluck('mitra_binaan_details_pumk.id_mitra_binaan_details')
+            ->toArray();
+
+            // dd(['Existing IDs' => $existingIds]); // Debugging: Check fetched IDs
+
+            // Ensure $activeData matches the correct format
+            $activeData = array_map('intval', $activeData);
+            // dd(['Active Data' => $activeData]); // Debugging: Check active IDs
+
+            // Determine which IDs are inactive
+            $inactiveIds = array_diff($existingIds, $activeData);
+            // dd(['Inactive IDs' => $inactiveIds]);
+            // Delete inactive details
+            MitraBinaanDetailModels::whereIn('id_mitra_binaan_details', $inactiveIds)->delete();
+
+            // Check if all associated details are deleted
+            $remainingDetailsCount = DB::table('mitra_binaan_details_pumk')
+            ->join('mitra_binaan_pumk', 'mitra_binaan_pumk.id_mitra_binaan_details', '=', 'mitra_binaan_details_pumk.id_mitra_binaan_details')
+            ->where('mitra_binaan_pumk.id_mitra_binaan', $parentRecord->id)
+            ->count();
+
+            if ($remainingDetailsCount === 0) {
+            $parentRecord->delete(); // Delete the parent record if no details exist
+            }
+
             // die;
-            return redirect()->route('pumk.mitar-binaan.index')->with('success', 'Data updated successfully!');
+            DB::commit();
+            return redirect()->route('pumk.mitra-binaan.index')->with('success', 'Data updated successfully!');
         }    
         // try {
         //     // Update main record
