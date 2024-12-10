@@ -943,7 +943,7 @@ class IndexController extends Controller
             $alreadyExistData = MitraBinaanModels::whereIn('id_lembaga_penyalur_details', $lembagaPenyaluranIds)
                 ->pluck('id_lembaga_penyalur_details') // Get only the IDs
                 ->toArray();
-        dd($lembagaPenyaluranDetails);
+        // dd($lembagaPenyaluranDetails);
             // Step 4: Filter out the already existing records
             $lembagaPenyalur = LembagaPenyalurDetailsModels::whereIn('id', $lembagaPenyaluranIds)
                 ->whereNotIn('id', $alreadyExistData)
