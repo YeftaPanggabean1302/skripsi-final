@@ -399,6 +399,7 @@ const Create = () => {
                                 requiredFields={[
                                     "nama_lembaga",
                                     "tahun_penyaluran",
+                                    "jangka_waktu"
                                 ]}
                             />
                             {activeTab === "detail" ? (
