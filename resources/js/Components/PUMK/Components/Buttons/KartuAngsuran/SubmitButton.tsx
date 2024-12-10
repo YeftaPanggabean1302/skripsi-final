@@ -105,6 +105,10 @@ export const SubmitButton = ({
     const validateDetail = () => {
         const usedYears = [];
 
+        if (data.generate) {
+            return `Table Detail Angsuran need to generated first!`;
+        }
+
         for (const [index, details] of Object.entries(data.detail)) {
             // Check Tahun penyaluran
             if (!details["angsuran_ke"]) {
