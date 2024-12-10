@@ -150,6 +150,7 @@ class IndexController extends Controller
         DB::beginTransaction();
 
 
+        dd($request);
         try {
             foreach ($details as $detail) {
                 $saveDetail = [
@@ -208,7 +209,7 @@ class IndexController extends Controller
             // }
 
             // Save Log
-            $saveLog = $this->saveLog('mitra_binaan_pumk', $pumkRecord->id_mitra_binaan, "create new record status : " . $status, 1);
+            // $saveLog = $this->saveLog('mitra_binaan_pumk', $pumkRecord->id_mitra_binaan, "create new record status : " . $status, 1);
 
             // Commit Transaction
             DB::commit();
@@ -494,7 +495,7 @@ class IndexController extends Controller
 
             // Accumulate tahun_penyaluran
             // if (!in_array($valueDetails->tahun_penyaluran, $parentsData->tahun_penyaluran)) {
-            $parentsData->tahun_penyaluran = $valueDetails->tahun_penyaluran;
+            $parentsData->tahun_penyaluran = $lembagaPenyaluranDetails->tahun_penyaluran;
             // }
 
             // Accumulate jumlah_anggaran_pumk
@@ -523,12 +524,18 @@ class IndexController extends Controller
                 // }
             }
         }
-
+        // dd($parentsData);
+        
         $parentsData->provinsi_penyaluran = implode(', ', array_unique($provinsiList));
         $parentsData->wilayah_penyaluran = implode(', ', array_unique($wilayahList));
         // Format jumlahAnggaran
         $parentsData->jumlah_anggaran_pumk = $this->formatThousand($parentsData->jumlah_anggaran_pumk);
-
+        
+        $status = DB::table('mitra_binaan_pumk')
+        ->where('id_lembaga_penyalur_details', $id) // Use the provided $id
+        ->whereNull('deleted_at') // Exclude soft-deleted records
+        ->value('status');
+        $parentsData->status_lembaga_penyaluran_details = $status;
         // dd($parentsData);
         // Fetch additional details using list_detail logic
         // $listDetails = MitraBinaanModels::with(['mitraBinaanDetails.sektorPenyaluran'])
@@ -553,11 +560,13 @@ class IndexController extends Controller
             'mitra_binaan_details_pumk.jumlah_pembiayaan',
             'lembaga_penyaluran_pumk.nama_lembaga_penyalur',
             'lembaga_penyaluran_details_pumk.tahun_penyaluran',
-            'lembaga_penyaluran_details_pumk.jumlah_anggaran_pumk'
+            'lembaga_penyaluran_details_pumk.jumlah_anggaran_pumk',
+            'mitra_binaan_pumk.status'
         )
         ->where('lembaga_penyaluran_details_pumk.id', $id) // Filter by lembaga_penyalur_id
         ->whereNull('mitra_binaan_details_pumk.deleted_at') // Exclude soft-deleted records
         ->whereNull('mitra_binaan_pumk.deleted_at')->get();
+
 
         // dd($details);
         $formattedDetails = $details->map(function ($detail) {
@@ -574,6 +583,7 @@ class IndexController extends Controller
                 'nama_lembaga_penyalur' => $detail->nama_lembaga_penyalur,
                 'tahun_penyaluran' => $detail->tahun_penyaluran,
                 'jumlah_anggaran_pumk' => $detail->jumlah_anggaran_pumk,
+                'status' => $detail->status
             ];
         });
         // if (!empty($listDetails)) {
@@ -646,7 +656,7 @@ class IndexController extends Controller
         // $idParents = $request->input("id");
         $status = $request->input("status");
         $curUser = Auth::user();
-// dd($formsData);
+        // dd($id_lembaga_penyalur_details);
         $saveData = [];
         $saveDetails = [];
         $activeData = [];
@@ -664,135 +674,48 @@ class IndexController extends Controller
             "updated_by" => $curUser->id,
             "updated_at" => now(),
         ];
-
-        // dd($details);
-        // $id = null;
-        foreach ($details as $keyDetails => $valueDetails) {
-            // Check required fields
-            // dd($valueDetails);
-            if (empty($valueDetails["nama_mitra_binaan"])) {
-                return redirect()->back()->with('error', 'Required fields are missing!');
-            }
-            $ids[] = $valueDetails["id"]; 
-            $saveDetails[$keyDetails] = [
-                // $id => $valueDetails["id"],
-                // "lembaga_penyaluran_pumk_id" => $idParents,
-                "nama_mitra_binaan" => $valueDetails["nama_mitra_binaan"],
-                "nik" => $valueDetails["nik"],
-                "alamat_mitra_binaan" => $valueDetails["alamat"],
-                "nomor_telepon" => $valueDetails["nomor_telepon"],
-                "jenis_usaha" => $valueDetails["jenis_usaha"],
-                "id_sektor_penyaluran" => $valueDetails["sektor_penyaluran"],
-                "jumlah_pembiayaan" => $this->parseToDecimal($valueDetails["jumlah_pembiayaan"]),
-                // "created_by" => $curUser->id,
-                // "updated_by" => $curUser->id,
-                "created_at" => now(),
-                "updated_at" => now(),
-            ];
-
-            if ($valueDetails["id"] != 0) $activeData[] = $valueDetails["id"];
-        }
-
         // dd($details);
         DB::beginTransaction();
+
         try {
-            // Update or create the record for mitra_binaan_pumk
-            // dd($idParents);
-            $parentRecord = MitraBinaanModels::find($id_lembaga_penyalur_details);
-            if ($parentRecord) {
-                // Update the existing record if it exists
-                $parentRecord->update($saveData);
-            } else {
-                // Create a new record if it doesn't exist
-                $parentRecord = MitraBinaanModels::create($saveData);
-            }
-            // dd($parentRecord);
-            // Process the details for mitra_binaan_details_pumk
-            foreach ($saveDetails as $key => $detail) {
-                // dd($detail);
-                if ($ids) {
-                    // Update the existing details if the ID exists
-                    $x = 
-                    MitraBinaanDetailModels::where("id_mitra_binaan_details", $ids)
-                        ->update($detail);
-                    // dd($x);  // Debugging, remove this in production
+            $mitraBinaanIds_new = [];
+            $mitraBinaanIds_old = MitraBinaanModels::where("id_lembaga_penyalur_details", $id_lembaga_penyalur_details)->pluck('id_mitra_binaan_details')->toArray();
+            foreach($details as $detail)
+            {
+                if($detail["id"] == 0)
+                {
+                    $mitraBinaanDetail = MitraBinaanDetailModels::create($detail);
+                    $mitraBinaanDetail->update(['alamat_mitra_binaan' => $detail['alamat']]);
+                    $mitraBinaanDetail->update(['id_sektor_penyaluran' => $detail['sektor_penyaluran']]);
+                    $mitraBinaanPUMK = MitraBinaanModels::create(
+                        [
+                            'id_lembaga_penyalur_details' => $id_lembaga_penyalur_details,
+                            'id_mitra_binaan_details' => $mitraBinaanDetail->id_mitra_binaan_details,
+                            'status' => $status,
+                        ]);
                 } else {
-                    // Create a new record for mitra_binaan_details_pumk if ID is 0
-                    $detail["id_mitra_binaan"] = $parentRecord->id; // Associate with the parent record
-                    // $detail["id_mitra_binaan"] = $parentRecord->id; // Associate with the parent record
-                    MitraBinaanDetailModels::create($detail);
+                    $mitraBinaanDetail = MitraBinaanDetailModels::where('id_mitra_binaan_details', $detail["id"])->first();
+                    $mitraBinaanDetail->update($detail);
+                    $mitraBinaanDetail->update(['alamat_mitra_binaan' => $detail['alamat']]);
+                    $mitraBinaanDetail->update(['id_sektor_penyaluran' => $detail['sektor_penyaluran']]);
                 }
+    
+                array_push($mitraBinaanIds_new, $mitraBinaanDetail->id_mitra_binaan_details);
             }
     
-            // Handle deleting inactive details
-            // Fetch all IDs of details associated with the given parent ID
-            $existingIds = DB::table('mitra_binaan_details_pumk')
-            ->join('mitra_binaan_pumk', 'mitra_binaan_details_pumk.id_mitra_binaan_details', '=', 'mitra_binaan_pumk.id_mitra_binaan_details')
-            ->where('mitra_binaan_pumk.id_mitra_binaan', $parentRecord->id)
-            ->pluck('mitra_binaan_details_pumk.id_mitra_binaan_details')
-            ->toArray();
+            $idsToDelete = array_diff($mitraBinaanIds_old, $mitraBinaanIds_new);
+            MitraBinaanModels::whereIn('id_mitra_binaan_details', $idsToDelete)->where('id_lembaga_penyalur_details', $id_lembaga_penyalur_details)->delete();
 
-            // dd(['Existing IDs' => $existingIds]); // Debugging: Check fetched IDs
-
-            // Ensure $activeData matches the correct format
-            $activeData = array_map('intval', $activeData);
-            // dd(['Active Data' => $activeData]); // Debugging: Check active IDs
-
-            // Determine which IDs are inactive
-            $inactiveIds = array_diff($existingIds, $activeData);
-            // dd(['Inactive IDs' => $inactiveIds]);
-            // Delete inactive details
-            MitraBinaanDetailModels::whereIn('id_mitra_binaan_details', $inactiveIds)->delete();
-
-            // Check if all associated details are deleted
-            $remainingDetailsCount = DB::table('mitra_binaan_details_pumk')
-            ->join('mitra_binaan_pumk', 'mitra_binaan_pumk.id_mitra_binaan_details', '=', 'mitra_binaan_details_pumk.id_mitra_binaan_details')
-            ->where('mitra_binaan_pumk.id_mitra_binaan', $parentRecord->id)
-            ->count();
-
-            if ($remainingDetailsCount === 0) {
-            $parentRecord->delete(); // Delete the parent record if no details exist
-            }
-
-            // dd($saveData);
-            // die;
-             // Save Log
-             $saveLog = $this->saveLog('mitra_binaan_pumk', $formsData['id'], "create new record status : " . $status, 1);
-
+            $saveLog = $this->saveLog('mitra_binaan_pumk', $formsData['id'], "create new record status : " . $status, 1);
             DB::commit();
             return redirect()->route('pumk.mitra-binaan.index')->with('success', 'Data updated successfully!');
-        }    
-        // try {
-        //     // Update main record
-        //     dd($details);
-        //     $parentRecord = LembagaPenyalurModels::findOrFail($idParents);
-        //     // dd($parentRecord);
-        //     $parentRecord->update($saveData);
-        //     // dd($saveData);
-        //     // Delete unused child records
-        //     $existingIds = $parentRecord->lembaga_penyaluran_details()->pluck('id')->toArray();
-        //     $inactiveIds = array_diff($existingIds, $activeData);
-
-        //     LembagaPenyalurDetailsModels::whereIn('id', $inactiveIds)->delete();
-
-        //     // Update or create new details
-        //     foreach ($saveDetails as $detail) {
-        //         if ($detail["id"] > 0) {
-        //             LembagaPenyalurDetailsModels::where("id", $detail["id"])->update($detail);
-        //         } else {
-        //             LembagaPenyalurDetailsModels::create($detail);
-        //         }
-        //     }
-
-        //     DB::commit();
-        //     return redirect()->route('pumk.mitar-binaan.index')->with('success', 'Data updated successfully!');
-        // } 
-        catch (\Throwable $e) {
-            dd($e);
-            DB::rollback();
-            Log::error('Error updating Lembaga Penyalur: ' . $e->getMessage());
+            
+        } catch (\Throwable $th) {
+            Log::error('Error updating Lembaga Penyalur: ' . $th->getMessage());
+            // throw $th;
             return redirect()->back()->with('error', 'An error occurred!');
         }
+
     }
 
     public function delete($id)

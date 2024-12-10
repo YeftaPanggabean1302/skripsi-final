@@ -32,6 +32,8 @@ interface FormsDetails {
     wilayah_penyaluran: string;
     jumlah_anggaran_pumk: string;
     lembaga_penyaluran_details:any
+    status_lembaga_penyaluran_details: string;
+    status: string;
     // nomor_rekening_bank: string;
     // nama_akun_rekening: string;
     // nama_bank: string;
@@ -346,18 +348,21 @@ const Edit = () => {
                     <div className="col-6 text-right">
                         <div className="form-group">
                             <CancelButton />
-                            <DraftButton 
-                               data={{
-                                form: formState,
-                                detail: tableDetail,
-                                status: "draft",
-                            }}
-                               url={EndPointRoutePumk.BASTCreate}
-                               addClass="ml-2" 
-                               requiredFields={[
-                                "file_assessment",
-                            ]}
-                            />
+                            {forms.status_lembaga_penyaluran_details == "selesai" ?
+                                 "" :
+                                <DraftButton 
+                                data={{
+                                    form: formState,
+                                    detail: tableDetail,
+                                    status: "draft",
+                                }}
+                                url={EndPointRoutePumk.MitraBinaanCreate}
+                                addClass="ml-2" 
+                                requiredFields={[
+                                    "file_assessment",
+                                ]}
+                                />
+                            }
                             <SubmitButton
                                 data={{
                                     form: formState,
@@ -373,7 +378,7 @@ const Edit = () => {
                                     "nama_lembaga_penyalur",
                                     "tahun_penyaluran",
                                     // "wilayah_penyaluran",
-                                    "jumlah_anggaran_pumk",
+                                    // "jumlah_anggaran_pumk",
                                     // "nomor_rekening_lembaga",
                                     // "nama_akun_rekening",
                                     // "nama_bank",
