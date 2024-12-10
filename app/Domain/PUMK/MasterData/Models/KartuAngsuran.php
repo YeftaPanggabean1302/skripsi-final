@@ -2,37 +2,51 @@
 
 namespace App\Domain\PUMK\MasterData\Models;
 
+use App\Domain\PUMK\LembagaPenyalur\Models\LembagaPenyalurDetailsModels;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use OwenIt\Auditing\Auditable as AuditingAuditable;
+use OwenIt\Auditing\Contracts\Auditable;
 
-class KartuAngsuran extends Model
+class KartuAngsuran extends Model  implements Auditable
 {
     use HasFactory;
-    use SoftDeletes;    
+    use SoftDeletes;
+    use AuditingAuditable;
 
-    protected $guarded = ['id'];    
+    protected $guarded = ['id'];
 
-    // public function assessment()  {
-    //     return $this->hasOne(Assessment::class, 'id', 'assessment_pumk_id');
-    // }
+    protected $table = 'kartu_angsuran_pumk';
 
-    use HasFactory;
+    public function kartu_angsuran_details_pumk()  {
 
-    protected $table = 'kartu_angsuran_pumk'; // Table name
-    // protected $primaryKey = 'id_kartu_angsuran'; // Primary key column
+        return $this->hasMany(KartuAngsuranDetail::class, 'id_kartu_angsuran');
 
-    protected $fillable = [
-    //    "id_kartu_angsuran",
-       "id_lembaga_penyalur_details",
-       "suku_bunga",
-       "jangka_waktu_pembayaran",
-       "grace_periode",
-       "total_bayar_ke_SMI",
-       "angsuran",
-       "status",
-       "created_at",
-       "updated_at",
-       "deleted_at",
-    ];
+    }
+
+    public function jadwal_kartu_angsuran_details_pumk()  {
+
+        return $this->hasMany(KartuAngsuranJadwal::class, 'id_kartu_angsuran');
+
+    }
+
+    public function lembaga_penyaluran_details() {
+        return $this->hasOne(LembagaPenyalurDetailsModels::class, 'id', 'id_lembaga_penyaluran_details_pumk');
+    }
+
+    protected static function boot()
+    {
+        parent::boot();
+
+        static::deleting(function ($post) {
+            $post->kartu_angsuran_details_pumk->each(function($details) {
+                $details->delete();
+            });
+            $post->jadwal_kartu_angsuran_details_pumk->each(function($jadwal) {
+                $jadwal->delete();
+            });
+        });
+    }
+
 }

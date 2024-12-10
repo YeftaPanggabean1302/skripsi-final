@@ -96,7 +96,12 @@ console.log(data);
 
     useEffect(() => {
         if (data && data.length > 0) {
-            setRows(data);
+            const updatedRows = data.map((item) => ({
+                ...item,
+                sektor_penyaluran: item.sektor_penyaluran_id, // Ensure dropdown gets the correct value
+            }));
+            setRows(updatedRows);
+
             // Update selectedYears based on initial data
             const initialYears = data.map((row: any) => row.tahunPenyaluran);
             setSelectedYears(initialYears);

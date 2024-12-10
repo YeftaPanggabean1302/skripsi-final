@@ -19,7 +19,7 @@ interface DetailProps {
         nama_lembaga_penyalur: string;
         wilayah_penyaluran: string;
         jumlah_anggaran_pumk: string;
-        // nama_akun_rekening: string;
+        id_lembaga_penyaluran_details: string;
         // nama_bank: string;
         // npwp: string;
         // nib: string;
@@ -54,9 +54,9 @@ const Detail = ({ details }: DetailProps) => {
                     )}
                 </div>
                 <div className="col-6 d-flex justify-content-end">
-                    <DownloadButton
+                    {/* <DownloadButton
                         url={`${EndPointRoutePumk.DownloadMitraBinaan}/${details.id}`}
-                    />
+                    /> */}
                     <EditButton
                         label={"Mitra Binaan"}
                         addClass="ml-2"
@@ -124,7 +124,7 @@ const Detail = ({ details }: DetailProps) => {
                                 linkAdd={``}
                                 linkDetail={``}
                                 columns={TableColumnMitraBinaanDetail}
-                                apiEndpoint={`${EndPointRoutePumk.MitraBinaanListDetail}/${details.id}`}
+                                apiEndpoint={`${EndPointRoutePumk.MitraBinaanListDetail}/${details.id_lembaga_penyaluran_details}`}
                                 showYearFilter={false}
                                 showButtonAdd={false}
                                 showSearch={false}

@@ -18,6 +18,7 @@ interface DataRow {
     id_sektor_penyaluran: string;
     sektor_penyaluran: string;
     jumlah_pembiayaan: string;
+    // id_lembaga_penyalur_details?:number
 }
 
 interface TableProps {
@@ -90,7 +91,7 @@ const TablePUMK = ({
                     // per_page:perpage
                 },
             });
-            console.log(response);
+            // console.log(response);
             setData(response.data.data.data);
             setPaginationLinks(response.data.data.links);
             setTotalPages(response.data.data.last_page);
@@ -166,7 +167,6 @@ const TablePUMK = ({
         }
     };
 
-    console.log(data);
     return (
         <>
             {/* Filters */}

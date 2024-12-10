@@ -3,6 +3,7 @@
 namespace App\Domain\PUMK\LembagaPenyalur\Models;
 
 use App\Domain\PUMK\KalkulatorEkonomi\KalkulatorModel;
+use App\Domain\PUMK\MasterData\Models\MitraBinaanModels;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -20,9 +21,7 @@ class LembagaPenyalurModels extends Model implements Auditable
     protected $guarded = ['id'];
 
     public function lembaga_penyaluran_details()  {
-
         return $this->hasMany(LembagaPenyalurDetailsModels::class, 'lembaga_penyaluran_pumk_id');
-
     }
 
     public function kalkulator_ekonomi() {

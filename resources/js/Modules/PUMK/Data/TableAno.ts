@@ -34,7 +34,7 @@ export const TableColumnMitraBinaan = [
     { header: "Jumlah Mitra Binaan", accessorKey: "jumlah_mitra_binaan" },
     { header: "Wilayah ", accessorKey: "wilayah" },
     { header: "List Mitra Binaan ", accessorKey: "list_mitra_binaan" },
-    // { header: "Status ", accessorKey: "status" },
+    { header: "Status ", accessorKey: "status" },
     { header: "Action", accessorKey: "id" }
 ];
 export const TableColumnMitraBinaanDetail = [
@@ -62,7 +62,7 @@ export const TableColumnDetailAngsuran = [
     { header: "Angsuran Bulan ke-", accessorKey: "angsuran_ke" },
     { header: "Bulan", accessorKey: "bulan" },
     { header: "Pokok (Rp)", accessorKey: "pokok" },
-    { header: "Bunga x% (Rp) ", accessorKey: "bunga" },
+    { header: "Bunga x% (Rp)", accessorKey: "bunga" },
     // { header: "Status ", accessorKey: "status" },
     { header: "Angsuran ", accessorKey: "nilai_angsuran_per_bulan" },
     { header: "Jasa Admin Porsi BUMN 5% ", accessorKey: "jasa_admin_porsi_BUMN" },
@@ -75,7 +75,7 @@ export const TableColumnJadwalAngsuran = [
     { header: "Angsuran Bulan ke-", accessorKey: "angsuran_ke" },
     { header: "Bulan", accessorKey: "bulan" },
     { header: "Pokok (Rp)", accessorKey: "pokok" },
-    { header: "Bunga x% (Rp) ", accessorKey: "bunga" },
+    { header: "Bunga x% (Rp)", accessorKey: "bunga" },
     { header: "Angsuran (Bulan) ", accessorKey: "nilai_angsuran_per_bulan" },
     { header: "Jasa Admin Porsi BUMN 5% (Rp) ", accessorKey: "jasa_admin_porsi_BUMN" },
     { header: "Jasa Admin Porsi BAV-PMVD 95% (Rp) ", accessorKey: "jasa_admin_porsi_BAV_PMVD" },
@@ -83,5 +83,14 @@ export const TableColumnJadwalAngsuran = [
     { header: "Sisa Pokok ", accessorKey: "sisa_pokok" },
     { header: "Jatuh Tempo ", accessorKey: "jatuh_tempo" },
     { header: "Status ", accessorKey: "status" },
+    { header: "Action", accessorKey: "id" }
+];
+export const TableColumnRekap = [
+    { header: "No", accessorKey: "no" },
+    { header: "Nama Lembaga Penyalur", accessorKey: "nama_lembaga_penyalur" },
+    { header: "Tahun Penyaluran", accessorKey: "tahun_penyaluran" },
+    { header: "Jumlah Pinjaman", accessorKey: "jumlah_anggaran_pumk" },
+    { header: "Jangka Waktu Pinjaman ", accessorKey: "jangka_waktu" },
+    // { header: "Status ", accessorKey: "status" },
     { header: "Action", accessorKey: "id" }
 ];
