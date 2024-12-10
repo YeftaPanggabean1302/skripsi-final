@@ -79,6 +79,9 @@ class IndexController extends Controller
 
     public function store(Request $request)
     {
+
+        dd("dasdasd");
+
         $formsData          = $request->input("form");
         $tableDetail        = $request->input("detail");
         $tableDetailsJadwal = $request->input("detailJadwal");
@@ -424,6 +427,9 @@ class IndexController extends Controller
 
     public function update(Request $request)
     {
+
+        dd("dsadasd");
+
         $formsData          = $request->input("form");
         $tableDetail        = $request->input("detail");
         $tableDetailsJadwal = $request->input("detailJadwal");
