@@ -17,6 +17,7 @@ import { GracePeriode } from "@/Enums/GracePeriode";
 import { PeriodePembayaran } from "@/Enums/PeriodePembayaran";
 import GenerateButton from "@/Components/PUMK/Components/ButtonsAno/GenerateButton";
 import InputDecimalNumber from "@/Components/PUMK/Components/Forms/InputDecimalNumber";
+import Swal from "sweetalert2";
 
 interface FormState {
     nama_lembaga: string;
@@ -128,6 +129,17 @@ const Create = () => {
     // Function to generate rows based on jangkaWaktu and periodePembayaran
     const handleGenerate = () => {
         const numRows = parseInt(formState.jangka_waktu);
+
+        if (numRows == 0) {
+            Swal.fire({
+                title: "Required field!",
+                text: "Jangka Waktu Cannot Be Empty!",
+                icon: "error",
+                confirmButtonText: "OK",
+            });
+            return;
+        }
+
         const newRows = [];
         let angsuran = 1;
 
@@ -393,14 +405,16 @@ const Create = () => {
                                     detail: tableDetail,
                                     detailJadwal: tableDetailJadwal,
                                     status: "draft",
+                                    generate: generate,
                                 }}
                                 url={EndPointRoutePumk.KartuAngsuranCreate}
                                 addClass="ml-2"
                                 requiredFields={[
                                     "nama_lembaga",
                                     "tahun_penyaluran",
-                                    "jangka_waktu"
+                                    "jangka_waktu",
                                 ]}
+                                setFieldError={setFieldError}
                             />
                             {activeTab === "detail" ? (
                                 <button
@@ -417,6 +431,7 @@ const Create = () => {
                                         detail: tableDetail,
                                         detailJadwal: tableDetailJadwal,
                                         status: "selesai",
+                                        generate: generate,
                                     }}
                                     url={EndPointRoutePumk.KartuAngsuranCreate}
                                     addClass="ml-2"

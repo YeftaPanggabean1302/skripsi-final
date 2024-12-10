@@ -45,7 +45,7 @@ class LembagaPenyalurDetailsModels extends Model implements Auditable
 
     public function kartu_angsuran()
     {
-        return $this->hasMany(KartuAngsuran::class, 'id_lembaga_penyalur_details', 'id');
+        return $this->hasOne(KartuAngsuran::class, 'id_lembaga_penyaluran_details_pumk', 'id');
     }
 
     public function mitra_binaan()

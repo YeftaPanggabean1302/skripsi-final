@@ -102,8 +102,15 @@ class IndexController extends Controller
                 $tables[$keyDetails]["active"] = ($years == $valueDetails->tahun_penyaluran) ? true : false;
             endif;
 
-            // Assessment Check
+            // Mitra Binaan Check
             if (empty($valueDetails->mitra_binaan)) :
+                $tables[$keyDetails]["active"]  = false;
+            else :
+                $tables[$keyDetails]["active"] = true;
+            endif;
+
+            // Kartu Angsuran Check
+            if (empty($valueDetails->kartu_angsuran)):
                 $tables[$keyDetails]["active"]  = false;
             else :
                 $tables[$keyDetails]["active"] = true;
@@ -974,9 +981,7 @@ class IndexController extends Controller
                 ];
             }
             return $dataSend;
-        
-        }
-        catch (\Throwable $th) {
+        } catch (\Throwable $th) {
             return $dataSend = $th->getMessage();
         }
     }

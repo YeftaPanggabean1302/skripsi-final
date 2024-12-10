@@ -437,7 +437,7 @@ class IndexController extends Controller
 
         // Save data forms
         $saveData = [
-            "id_lembaga_penyaluran_details_pumk"    => $formsData['lembaga_penyaluran_details_id'], // Assuming you associate details with this ID
+            // "id_lembaga_penyaluran_details_pumk"    => $formsData['lembaga_penyaluran_details_id'], // Assuming you associate details with this ID
             "suku_bunga"                            => $formsData["suku_bunga"],
             "tahun"                                 => $formsData["tahun_penyaluran"],
             "jangka_waktu_pembayaran"               => $formsData["jangka_waktu"],
