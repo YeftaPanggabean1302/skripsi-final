@@ -188,14 +188,24 @@ const Edit = () => {
             <CardForm formTitle="Tambah Kartu Angsuran">
                 <div className="row justify-content-center">
                     <div className="col-6">
-                        <SelectForm
-                            label="Tahun Penyaluran"
-                            items={YearList}
-                            onChange={handleChange("tahun_penyaluran")}
-                            required={true}
-                            value={formState.tahun_penyaluran}
-                            errorMessage={errors.tahun_penyaluran}
-                        />
+                        {forms.status == "draft" ? (
+                            <SelectForm
+                                label="Tahun Penyaluran"
+                                items={YearList}
+                                onChange={handleChange("tahun_penyaluran")}
+                                required={true}
+                                value={formState.tahun_penyaluran}
+                                errorMessage={errors.tahun_penyaluran}
+                            />
+                        ) : (
+                            <InputForm
+                                label="Tahun Penyaluran"
+                                name="tahun_penyaluran"
+                                readOnly
+                                required
+                                value={formState.tahun_penyaluran}
+                            />
+                        )}
                     </div>
                     <div className="col-6">
                         <div className="form-group">
@@ -203,18 +213,26 @@ const Edit = () => {
                                 <strong>Nama Lembaga Penyalur</strong>
                                 <span style={{ color: "red" }}> *</span>
                             </label>
-                            <Select
-                                multi={false}
-                                placeholder="Pilih nama lembaga penyalur"
-                                values={selectedNamaLembaga}
-                                onChange={(selected) =>
-                                    handleChange("nama_lembaga")(selected)
-                                }
-                                options={lembagaOptions}
-                                required={true}
-                                loading={loading}
-                                clearOnBlur={true}
-                            />
+                            {forms.status == "draft" ? (
+                                <Select
+                                    multi={false}
+                                    placeholder="Pilih nama lembaga penyalur"
+                                    values={selectedNamaLembaga}
+                                    onChange={(selected) =>
+                                        handleChange("nama_lembaga")(selected)
+                                    }
+                                    options={lembagaOptions}
+                                    required={true}
+                                    loading={loading}
+                                    clearOnBlur={true}
+                                />
+                            ) : (
+                                <InputForm
+                                    name="nama_lembaga"
+                                    readOnly
+                                    value={formState.nama_lembaga}
+                                />
+                            )}
                             {errors.nama_lembaga && (
                                 <div
                                     style={{

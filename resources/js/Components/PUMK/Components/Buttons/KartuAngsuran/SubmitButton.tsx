@@ -43,8 +43,6 @@ export const SubmitButton = ({
             const fieldValue = data["form"][field];
             let errorMessage = null;
 
-            console.log(field, fieldValue);
-
             // Check for required field validation
             if (fieldValue == null || fieldValue === "") {
                 errorMessage = `"${field
@@ -78,9 +76,10 @@ export const SubmitButton = ({
                     )}" is required.`;
             }
 
-            if (field == "total_bayar_ke_SMI") {
-                console.log(fieldValue);
-
+            if (
+                field == "total_bayar_ke_SMI" &&
+                (fieldValue == "" || fieldValue == "0")
+            ) {
                 errorMessage = `"${field
                     .replace(
                         /_./g,
