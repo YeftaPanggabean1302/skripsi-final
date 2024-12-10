@@ -269,6 +269,7 @@ const Edit = () => {
                             value={formState.jangka_waktu}
                             errorMessage={errors.jangka_waktu}
                             required
+                            readOnly
                         />
                     </div>
                     <div className="col-6">
@@ -397,6 +398,7 @@ const Edit = () => {
                                     requiredFields={[
                                         "nama_lembaga",
                                         "tahun_penyaluran",
+                                        "jangka_waktu",
                                     ]}
                                 />
                             )}
@@ -431,6 +433,7 @@ const Edit = () => {
                                         "grace_periode",
                                         "suku_bunga",
                                         "jangka_waktu",
+                                        "total_bayar_ke_SMI",
                                     ]}
                                     disabled={false}
                                 />

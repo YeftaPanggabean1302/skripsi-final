@@ -43,6 +43,8 @@ export const SubmitButton = ({
             const fieldValue = data["form"][field];
             let errorMessage = null;
 
+            console.log(field, fieldValue);
+
             // Check for required field validation
             if (fieldValue == null || fieldValue === "") {
                 errorMessage = `"${field
@@ -76,6 +78,19 @@ export const SubmitButton = ({
                     )}" is required.`;
             }
 
+            if (field == "total_bayar_ke_SMI") {
+                console.log(fieldValue);
+
+                errorMessage = `"${field
+                    .replace(
+                        /_./g,
+                        (match) => " " + match.charAt(1).toUpperCase(),
+                    )
+                    .replace(/^./, (match) =>
+                        match.toUpperCase(),
+                    )}" is required.`;
+            }
+
             // If there's an error, trigger setFieldError to display it in InputForm (if setFieldError is provided)
             if (errorMessage) {
                 errorFound = true;
@@ -94,115 +109,70 @@ export const SubmitButton = ({
         for (const [index, details] of Object.entries(data.detail)) {
             // Check Tahun penyaluran
             if (!details["angsuran_ke"]) {
-                return `Angsuran ke Row ${parseFloat(index) + 1} is required.`;
+                return `Angsuran ke Row ${
+                    parseFloat(index) + 1
+                } on Table Detail Angsuran is required.`;
             }
 
-            if (details["bulan"] === "") {
-                return `Bulan  Row ${parseFloat(index) + 1} is required.`;
+            if (details["bulan"] === "" || details["bulan"] === "0") {
+                return `Bulan  Row ${
+                    parseFloat(index) + 1
+                } on Table Detail Angsuran is required.`;
             }
 
-            if (details["pokok"] === "") {
-                return `Pokok Row ${parseFloat(index) + 1} is required.`;
+            if (details["pokok"] === "" || details["pokok"] === "0") {
+                return `Pokok Row ${
+                    parseFloat(index) + 1
+                } on Table Detail Angsuran is required.`;
             }
 
-            if (details["bunga"] === "") {
-                return `Bunga Row ${parseFloat(index) + 1} is required.`;
+            if (details["bunga"] === "" || details["bunga"] === "0") {
+                return `Bunga Row ${
+                    parseFloat(index) + 1
+                } on Table Detail Angsuran is required.`;
             }
 
-            if (details["nilai_angsuran_per_bulan"] === "") {
-                return `Angsuran Row ${parseFloat(index) + 1} is required.`;
+            if (
+                details["nilai_angsuran_per_bulan"] === "" ||
+                details["nilai_angsuran_per_bulan"] === "0"
+            ) {
+                return `Angsuran Row ${
+                    parseFloat(index) + 1
+                } on Table Detail Angsuran is required.`;
             }
 
-            if (details["jasa_admin_porsi_BUMN"] === "") {
+            if (
+                details["jasa_admin_porsi_BUMN"] === "" ||
+                details["jasa_admin_porsi_BUMN"] === "0"
+            ) {
                 return `Jasa Admin Porsi BUMN Row ${
                     parseFloat(index) + 1
-                } is required.`;
+                } on Table Detail Angsuran is required.`;
             }
 
-            if (details["jasa_admin_porsi_BAV_PMVD"] === "") {
+            if (
+                details["jasa_admin_porsi_BAV_PMVD"] === "" ||
+                details["jasa_admin_porsi_BAV_PMVD"] === "0"
+            ) {
                 return `Jasa Admin Porsi BAV/PMVD Row ${
                     parseFloat(index) + 1
-                } is required.`;
+                } on Table Detail Angsuran is required.`;
             }
 
-            if (details["total_bayar_ke_SMI"] === "") {
+            if (
+                details["total_bayar_ke_SMI"] === "" ||
+                details["total_bayar_ke_SMI"] === "0"
+            ) {
                 return `Nilai Bayar ke SMI Row ${
                     parseFloat(index) + 1
-                } is required.`;
+                } on Table Detail Angsuran is required.`;
             }
 
-            if (details["sisa_pokok"] === "") {
-                return `Sisa Pokok Row ${parseFloat(index) + 1} is required.`;
-            }
-        }
-    };
-
-    const validateTables = () => {
-        const usedYears = [];
-
-        for (const [index, details] of Object.entries(data.detail)) {
-            // Check Tahun penyaluran
-            if (!details["angsuran_ke"]) {
-                return `Angsuran ke Row ${parseFloat(index) + 1} is required.`;
-            }
-
-            if (details["bulan"] === "") {
-                return `Bulan  Row ${parseFloat(index) + 1} is required.`;
-            }
-
-            if (details["pokok"] === "") {
-                return `Pokok Row ${parseFloat(index) + 1} is required.`;
-            }
-
-            if (details["bunga"] === "") {
-                return `Bunga Row ${parseFloat(index) + 1} is required.`;
-            }
-
-            if (details["nilai_angsuran_per_bulan"] === "") {
-                return `Angsuran Row ${parseFloat(index) + 1} is required.`;
-            }
-
-            if (details["jasa_admin_porsi_BUMN"] === "") {
-                return `Jasa Admin Porsi BUMN Row ${
+            if (details["sisa_pokok"] === "" || details["sisa_pokok"] === "0") {
+                return `Sisa Pokok Row ${
                     parseFloat(index) + 1
-                } is required.`;
+                } on Table Detail Angsuran is required.`;
             }
-
-            if (details["jasa_admin_porsi_BAV_PMVD"] === "") {
-                return `Jasa Admin Porsi BAV/PMVD Row ${
-                    parseFloat(index) + 1
-                } is required.`;
-            }
-
-            if (details["total_bayar_ke_SMI"] === "") {
-                return `Nilai Bayar ke SMI Row ${
-                    parseFloat(index) + 1
-                } is required.`;
-            }
-
-            if (details["sisa_pokok"] === "") {
-                return `Sisa Pokok Row ${parseFloat(index) + 1} is required.`;
-            }
-        }
-    };
-
-    // Asynchronous check for unique values
-    const validateUniq = async (): Promise<boolean> => {
-        try {
-            const response = await Axios.post(
-                EndPointRoutePumk.LembagaPenyalurUniq,
-                { npwp: data["form"]["npwp"], nib: data["form"]["nib"] },
-            );
-
-            if (response.data.exist) {
-                setUniq(false);
-                return false;
-            }
-
-            return true;
-        } catch (error) {
-            setError("There was an error with the unique validation check.");
-            return false;
         }
     };
 
@@ -238,24 +208,6 @@ export const SubmitButton = ({
                 timerProgressBar: true, // Show the progress bar
             });
             return; // Stop if validation fails
-        }
-
-        if (mode === "create") {
-            // Validate uniqueness before creating
-            const isUnique = await validateUniq();
-            if (!isUnique) {
-                Swal.fire({
-                    title: "Duplicate Found!",
-                    text: "The value already exists, please check.",
-                    icon: "error",
-                    showConfirmButton: false, // Remove the confirmation button
-                    allowOutsideClick: false, // Disable closing by clicking outside
-                    allowEscapeKey: false, // Disable closing with the ESC key
-                    timer: 2000, // 2 second timer
-                    timerProgressBar: true, // Show the progress bar
-                });
-                return; // Stop submission if validation fails
-            }
         }
 
         setError(null); // Clear previous errors
