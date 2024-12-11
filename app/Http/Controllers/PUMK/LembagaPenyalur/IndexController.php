@@ -10,6 +10,7 @@ use App\Domain\PUMK\MasterData\Models\Assessment;
 use App\Domain\PUMK\MasterData\Models\HistoryLogModels;
 use App\Domain\PUMK\MasterData\Models\KartuAngsuran;
 use App\Domain\PUMK\MasterData\Models\MitraBinaanModels;
+use App\Domain\PUMK\MasterData\Models\SpmPumModels;
 use App\Domain\PUMK\MasterData\Traits\LogHistoryTraits;
 use App\Domain\PUMK\MasterData\Traits\NumbersFormat;
 use App\Http\Controllers\Controller;
@@ -89,6 +90,36 @@ class IndexController extends Controller
             $tables[$keyDetails]["active"]              = false;
 
             $tables[$keyDetails]["active"] = $this->checkActionDelete($valueDetails, $kalkulatorDetail) ?? false;
+            // // Assessment Check
+            // if (empty($valueDetails->assessment_pumk->id)):
+            //     $tables[$keyDetails]["active"]  = false;
+            // else :
+            //     $tables[$keyDetails]["active"] = true;
+            // endif;
+
+            // // Kalkulator Ekonomi
+            // if (empty($kalkulatorDetail)):
+            //     $tables[$keyDetails]["active"] = false;
+            // else :
+            //     // Check if have thr same year than it flag true
+            //     $years = Carbon::parse($kalkulatorDetail->kalkulator_date)->format("Y");
+            //     $tables[$keyDetails]["active"] = ($years == $valueDetails->tahun_penyaluran) ? true : false;
+            // endif;
+
+            // // Mitra Binaan Check
+            // if (count($valueDetails->mitra_binaan) > 0) :
+            //     // dd('masuk');
+            //     $tables[$keyDetails]["active"] = true;
+            // else :
+            //     $tables[$keyDetails]["active"]  = false;
+            // endif;
+
+            // // Kartu Angsuran Check
+            // if (empty($valueDetails->kartu_angsuran)):
+            //     $tables[$keyDetails]["active"]  = false;
+            // else :
+            //     $tables[$keyDetails]["active"] = true;
+            // endif;
 
             foreach ($valueDetails->lembaga_penyaluran_details_location as $keyLoc => $valueLoc) :
 
@@ -635,7 +666,8 @@ class IndexController extends Controller
         // Fetch `lembaga_penyalur_details` with required conditions
         $lembagaPenyaluranDetails = LembagaPenyalurDetailsModels::where('tahun_penyaluran', $tahun)
             ->whereNotIn("id", $listKA)
-            // ->whereHas('bast', function ($query) {
+            ->whereHas('assessment_pumk')
+            // , function ($query) {
             //     // Include only records with status 'selesai' in the `bast_pumk` table
             //     $query->where('status', 'selesai');
             // })
@@ -652,6 +684,9 @@ class IndexController extends Controller
             ->get();
 
         foreach ($lembagaPenyaluranDetails as $key => $value) {
+
+            if(empty($value->assessment_pumk->spm_pum->status) || $value->assessment_pumk->spm_pum->status == 'draft') continue;
+
             $locationData = [];
             if ($value->lembaga_penyaluran_details_location) {
                 foreach ($value->lembaga_penyaluran_details_location as $locationDetail) {
@@ -678,7 +713,7 @@ class IndexController extends Controller
             ];
         }
 
-        return $dataSend;
+        return array_values($dataSend);
     }
 
     public function getListDetailsLembagaMitra(Request $request)
@@ -844,7 +879,8 @@ class IndexController extends Controller
         endif;
 
         // Mitra Binaan Check
-        if (!$valueDetails->mitra_binaan->isEmpty()) :
+        // if (!$valueDetails->mitra_binaan->isEmpty()) :
+        if (empty($valueDetails->mitra_binaan) || $valueDetails->mitra_binaan->isEmpty()) :
             return true;
         endif;
 
