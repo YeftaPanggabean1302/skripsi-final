@@ -50,6 +50,6 @@ class LembagaPenyalurDetailsModels extends Model implements Auditable
 
     public function mitra_binaan()
     {
-        return $this->hasOne(MitraBinaanModels::class, 'id_lembaga_penyalur_details');
+        return $this->hasOne(MitraBinaanModels::class, 'id_lembaga_penyalur_details', 'id');
     }
 }
