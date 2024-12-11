@@ -582,7 +582,7 @@ class IndexController extends Controller
                 'jumlah_pembiayaan' => $detail->jumlah_pembiayaan,
                 'nama_lembaga_penyalur' => $detail->nama_lembaga_penyalur,
                 'tahun_penyaluran' => $detail->tahun_penyaluran,
-                'jumlah_anggaran_pumk' => $detail->jumlah_anggaran_pumk,
+                'jumlah_anggaran_pumk' => $this->parseToDecimal($detail->jumlah_anggaran_pumk),
                 'status' => $detail->status
             ];
         });
