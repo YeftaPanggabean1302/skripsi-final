@@ -25,6 +25,8 @@ class IndexController extends Controller
     use NumbersFormat;
     use LogHistoryTraits;
 
+    public $parentsData;
+
     public function Index()
     {
         return Inertia::render('PUMK/LembagaPenyalur/Index');
@@ -86,35 +88,7 @@ class IndexController extends Controller
             $tables[$keyDetails]["provinsiPenyaluran"]  = [];
             $tables[$keyDetails]["active"]              = false;
 
-            // Assessment Check
-            if (empty($valueDetails->assessment_pumk->id)):
-                $tables[$keyDetails]["active"]  = false;
-            else :
-                $tables[$keyDetails]["active"] = true;
-            endif;
-
-            // Kalkulator Ekonomi
-            if (empty($kalkulatorDetail)):
-                $tables[$keyDetails]["active"] = false;
-            else :
-                // Check if have thr same year than it flag true
-                $years = Carbon::parse($kalkulatorDetail->kalkulator_date)->format("Y");
-                $tables[$keyDetails]["active"] = ($years == $valueDetails->tahun_penyaluran) ? true : false;
-            endif;
-
-            // Mitra Binaan Check
-            if (empty($valueDetails->mitra_binaan)) :
-                $tables[$keyDetails]["active"]  = false;
-            else :
-                $tables[$keyDetails]["active"] = true;
-            endif;
-
-            // Kartu Angsuran Check
-            if (empty($valueDetails->kartu_angsuran)):
-                $tables[$keyDetails]["active"]  = false;
-            else :
-                $tables[$keyDetails]["active"] = true;
-            endif;
+            $tables[$keyDetails]["active"] = $this->checkActionDelete($valueDetails, $kalkulatorDetail) ?? false;
 
             foreach ($valueDetails->lembaga_penyaluran_details_location as $keyLoc => $valueLoc) :
 
@@ -138,7 +112,7 @@ class IndexController extends Controller
 
         // Create logs
         $this->auditCustomLog(LembagaPenyalurModels::class, "Open Edit Tab", $id);
-
+        // dd($tables);
         return Inertia::render('PUMK/MasterData/LembagaPenyalur/Edit', [
             "forms" => $parentsData,
             "table" => $tables
@@ -648,141 +622,6 @@ class IndexController extends Controller
         return $dataSend;
     }
 
-    // public function getListDetails(Request $request)
-    // {
-    //     $tahun  = $request->input("tahun");
-    //     $mode   = $request->input("mode");
-    //     $dataSend = [];
-
-    //     if (empty($tahun)) return [];
-
-    //     // Now get available data in Lembaga_penyaluran_details
-    //     $lembagaPenyaluranDetails = LembagaPenyalurDetailsModels::where("tahun_penyaluran", $tahun)
-    //         ->with('lembaga_penyaluran') // Eager load related lembaga_penyaluran to avoid N+1 query issue
-    //         ->get();
-
-    //     foreach ($lembagaPenyaluranDetails as $key => $value) :
-    //         $dataSend[$key]["value"] = $value->id;
-    //         $dataSend[$key]["label"] = $value->lembaga_penyaluran->nama_lembaga_penyalur;
-    //         $dataSend[$key]["address"] = $value->lembaga_penyaluran->alamat_lembaga_penyalur;
-    //         $dataSend[$key]["anggaran"] = $this->formatThousand($value->jumlah_anggaran_pumk);
-    //     endforeach;
-
-    //     // Added already selected if mode is edit!
-    //     if ($mode == "edit") :
-    //         // Get the currently selected lembaga_penyaluran_details (if applicable)
-    //         $selectedDetail = $request->input("selected_detail");
-
-    //         // If a selected detail exists and it matches the year, add it to the response
-    //         if ($selectedDetail) :
-    //             $selectedDetail = LembagaPenyalurDetailsModels::with('lembaga_penyaluran')
-    //                 ->where("id", $selectedDetail)
-    //                 ->where("tahun_penyaluran", $tahun)
-    //                 ->first();
-
-    //             if ($selectedDetail) :
-    //                 $dataSend[] = [
-    //                     "value"     => $selectedDetail->id,
-    //                     "label"     => $selectedDetail->lembaga_penyaluran->nama_lembaga_penyalur,
-    //                     "address"   => $selectedDetail->lembaga_penyaluran->alamat_lembaga_penyalur,
-    //                     "anggaran"  => $this->formatThousand($selectedDetail->jumlah_anggaran_pumk)
-    //                 ];
-    //             endif;
-    //         endif;
-    //     endif;
-
-    //     return $dataSend;
-    // }
-
-    // public function getListDetailsLembaga(Request $request)
-    // {
-    //     $tahun = $request->input("tahun");
-    //     $mode = $request->input("mode");
-    //     $dataSend = [];
-
-    //     if (empty($tahun)) return [];
-
-    //     // Now get available data in Lembaga_penyaluran_details
-    //     $lembagaPenyaluranDetails = LembagaPenyalurDetailsModels::where('tahun_penyaluran', $tahun)
-    //     ->with([
-    //         'lembaga_penyaluran',
-    //         'lembaga_penyaluran_details_location.locations' => function ($query) {
-    //             $query->select('id', 'village', 'district', 'city', 'province', 'postal_code', 'region');
-    //         }
-    //     ])
-    //     ->get();
-    //     // dd($lembagaPenyaluranDetails);
-    //     foreach ($lembagaPenyaluranDetails as $item) {
-    //         // dd($item->lembaga_penyaluran_pumk_id);
-    //         $parentsData = LembagaPenyalurModels::where('id', $item->id)->first();
-
-    //         $detailObject = $parentsData->lembaga_penyaluran_details;
-    //         foreach ($detailObject as $keyDetails => $valueDetails) {
-
-    //             // Accumulate tahun_penyaluran
-    //             // if (!in_array($valueDetails->tahun_penyaluran, $parentsData->tahun_penyaluran)) {
-    //             $parentsData->tahun_penyaluran = $valueDetails->tahun_penyaluran;
-    //             // }
-
-    //             // Accumulate jumlah_anggaran_pumk
-    //             $parentsData->jumlah_anggaran_pumk += $valueDetails->jumlah_anggaran_pumk;
-
-    //             foreach ($valueDetails->lembaga_penyaluran_details_location as $keyLoc => $valueLoc) {
-
-    //                 // Get location details
-    //                 $locationDetails = $valueLoc->locations;
-
-    //                 // Ensure the province is not added more than once
-    //                 // if (!in_array($locationDetails->province, array_column($parentsData->provinsi_penyaluran, 'province'))) {
-    //                 // $parentsData->provinsi_penyaluran= ['province' => $locationDetails->province];
-    //                 $parentsData->provinsi_penyaluran = $locationDetails->province;
-    //                 // }
-
-    //                 // Ensure the city is not added more than once
-    //                 // if (!in_array($locationDetails->city, array_column($parentsData->wilayah_penyaluran, 'city'))) {
-    //                 // $parentsData->wilayah_penyaluran= ['city' => $locationDetails->city];
-    //                 $parentsData->wilayah_penyaluran =  $locationDetails->city;
-    //                 // }
-    //             }
-    //         }
-
-    //         $item->wilayah_penyaluran = $parentsData->wilayah_penyaluran;
-    //         $item->provinsi_penyaluran = $parentsData->provinsi_penyaluran;
-    //         // dd($parentsData);
-
-    //     }
-
-    //     foreach ($lembagaPenyaluranDetails as $key => $value) :
-    //         $locationData = [];
-
-    //         // Check and gather location data if available
-    //         if ($value->locations) {
-    //             foreach ($value->locations as $location) {
-    //                 $locationData[] = [
-    //                     'village' => $location->village,
-    //                     'district' => $location->district,
-    //                     'city' => $location->city,
-    //                     'province' => $location->province,
-    //                     'postal_code' => $location->postal_code,
-    //                     'region' => $location->region,
-    //                 ];
-    //             }
-    //         }
-
-    //         // Add data to the response
-    //         $dataSend[$key] = [
-    //             "value" => $value->id,
-    //             "label" => $value->lembaga_penyaluran->nama_lembaga_penyalur,
-    //             "address" => $value->lembaga_penyaluran->alamat_lembaga_penyalur,
-    //             "anggaran" => $this->formatThousand($value->jumlah_anggaran_pumk),
-    //             "wilayah_penyaluran" => $value->wilayah_penyaluran, // Include location data
-    //         ];
-    //     endforeach;
-
-    //     // dd($dataSend);
-    //     return $dataSend;
-    // }
-
     public function getListDetailsLembaga(Request $request)
     {
         $tahun = $request->input("tahun");
@@ -990,5 +829,30 @@ class IndexController extends Controller
         } catch (\Throwable $th) {
             return $dataSend = $th->getMessage();
         }
+    }
+    public function checkActionDelete($valueDetails, $kalkulatorDetail)
+    {
+        // Assessment Check
+        if (!empty($valueDetails->assessment_pumk->id)):
+            return  true;
+        endif;
+
+        // Kalkulator Ekonomi
+        if (!empty($kalkulatorDetail)):
+            $years = Carbon::parse($kalkulatorDetail->kalkulator_date)->format("Y");
+            return ($years == $valueDetails->tahun_penyaluran) ? true : false;
+        endif;
+
+        // Mitra Binaan Check
+        if (!$valueDetails->mitra_binaan->isEmpty()) :
+            return true;
+        endif;
+
+        // Kartu Angsuran Check
+        if (!empty($valueDetails->kartu_angsuran)):
+            return true;
+        endif;
+
+        return false;
     }
 }
