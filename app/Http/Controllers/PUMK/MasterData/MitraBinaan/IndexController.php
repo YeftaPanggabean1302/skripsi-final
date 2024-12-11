@@ -150,7 +150,7 @@ class IndexController extends Controller
         DB::beginTransaction();
 
 
-        dd($request);
+        // dd($request);
         try {
             foreach ($details as $detail) {
                 $saveDetail = [
