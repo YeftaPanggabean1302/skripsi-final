@@ -136,6 +136,9 @@ class IndexController extends Controller
 
         endforeach;
 
+        // Create logs
+        $this->auditCustomLog(LembagaPenyalurModels::class, "Open Edit Tab", $id);
+
         return Inertia::render('PUMK/MasterData/LembagaPenyalur/Edit', [
             "forms" => $parentsData,
             "table" => $tables
@@ -285,7 +288,7 @@ class IndexController extends Controller
                 'lembaga_penyaluran_pumk.alamat_lembaga_penyalur'
             );
 
-       
+
         // Filter by search term if provided
         if ($request->has('search')) {
             $searchTerm = $request->input('search');
@@ -322,6 +325,9 @@ class IndexController extends Controller
         if (empty($details)) :
             return redirect()->route("pumk.lembaga-penyalur.index");
         endif;
+
+        // Create logs
+        $this->auditCustomLog(LembagaPenyalurModels::class, "Open Detail Tab");
 
         return Inertia::render("PUMK/LembagaPenyalur/Detail", [
             "details" => $details
@@ -849,10 +855,10 @@ class IndexController extends Controller
         // try {
 
         //     // Unselected lembaga penyalur when its already made in same year!
-           
+
 
         //     // Get data Lembaga Penyalur base on
-            
+
 
         //     $lembagaPenyaluranDetails = LembagaPenyalurDetailsModels::where('tahun_penyaluran', $tahun)
         //         // ->whereHas('spm_pum', function ($query) {
@@ -877,19 +883,19 @@ class IndexController extends Controller
         //     foreach ($lembagaPenyaluranDetails as $detail) {
         //         // Access the `id` of each lembaga_penyaluran_detail
         //         $id = $detail->id;
-            
+
         //         // Query for already existing data
         //         $alreadyExistData = MitraBinaanModels::where("id_lembaga_penyalur_details", $id)
         //             // ->select(["lembaga_penyaluran_pumk_id"])
         //             ->get();
-            
+
         //         // Output for debugging
         //         // dd($alreadyExistData);
         //     }
         //     // dd($alreadyExistData);
 
         //     $lembagaPenyalur = LembagaPenyalurDetailsModels::where("id", $alreadyExistData)->whereNotIn("lembaga_penyaluran_pumk_id", $alreadyExistData)->get();
-            
+
         //     dd($lembagaPenyaluranDetails);
         //     foreach ($lembagaPenyaluranDetails as $key => $value) {
         //         $locationStrings = []; // Array to hold each location's string representation
@@ -934,21 +940,21 @@ class IndexController extends Controller
                     }
                 ])
                 ->get();
-                
-        // dd($lembagaPenyaluranDetails);
+
+            // dd($lembagaPenyaluranDetails);
             // Step 2: Collect IDs from Lembaga Penyalur Details
             $lembagaPenyaluranIds = $lembagaPenyaluranDetails->pluck('id')->toArray();
-        
+
             // Step 3: Get IDs of records that already exist in MitraBinaanModels
             $alreadyExistData = MitraBinaanModels::whereIn('id_lembaga_penyalur_details', $lembagaPenyaluranIds)
                 ->pluck('id_lembaga_penyalur_details') // Get only the IDs
                 ->toArray();
-        // dd($lembagaPenyaluranDetails);
+            // dd($lembagaPenyaluranDetails);
             // Step 4: Filter out the already existing records
             $lembagaPenyalur = LembagaPenyalurDetailsModels::whereIn('id', $lembagaPenyaluranIds)
                 ->whereNotIn('id', $alreadyExistData)
                 ->get();
-        
+
             // Debug the final filtered result
             foreach ($lembagaPenyalur as $key => $value) {
                 $locationStrings = []; // Array to hold each location's string representation
