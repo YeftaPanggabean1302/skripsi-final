@@ -179,12 +179,42 @@ export const SubmitButton = ({
         }
     };
 
+    const validateTotalBayar = (data) => {
+        // Parse the total_bayar_ke_SMI from the form and convert to a number
+        const formTotalBayar = parseFloat(data.form.total_bayar_ke_SMI) || 0;
+    
+        // Sum up the total_bayar_ke_SMI values from the detail array
+        const detailTotalBayar = data.detail.reduce((sum, detail) => {
+            const totalBayar = parseFloat(detail.total_bayar_ke_SMI) || 0;
+            return sum + totalBayar;
+        }, 0);
+    
+        // Check if the totals match
+        if (formTotalBayar === detailTotalBayar) {
+            return { isValid: true};
+        } else {
+            return { isValid: false};
+        }
+    };
+
     const handleSubmit = async (e: React.MouseEvent<HTMLButtonElement>) => {
         e.preventDefault();
+        const isTotalBayarValid = validateTotalBayar(data);
 
         // Validate the form data
-        const isValid = validateData();
+        if (!isTotalBayarValid) {
+            // If validation fails, show SweetAlert and stop submission
+            Swal.fire({
+                title: "Data not valid!",
+                text: "Nilai Pembayaran ke SMI pada form tidak sama dengan jumlah Nilai Pembayaran ke SMI pada tabel Detail Angsuran.",
+                icon: "error",
+                confirmButtonText: "OK",
+            });
+            return; // Stop the form submission process
+        }
 
+        const isValid = validateData();
+        
         if (!isValid) {
             // If validation fails, show SweetAlert and stop submission
             Swal.fire({
