@@ -21,11 +21,12 @@ export const DraftButton = ({
 }: DraftButtonProps) => {
     const [error, setError] = useState<string | null>(null);
     const [isSubmitting, setIsSubmitting] = useState(false);
-
+// console.log(data);
     const validateData = () => {
         for (const field of requiredFields) {
+            // console.log(field);
             // Handle text fields (strings)
-            const trimmedField = data["form"][field].trim();
+            const trimmedField = data["form"][field]?.trim();
 
             // Check if the text input is empty or just whitespace
             if (!trimmedField) {
@@ -46,11 +47,11 @@ export const DraftButton = ({
     const validateTables = () => {
         for (const [index, details] of Object.entries(data.detail)) {
             // Check Tahun penyaluran
-            if (!details["tahunPenyaluran"]) {
-                return `Field Tahun Penyalur Row ${
-                    parseFloat(index) + 1
-                } is required.`;
-            }
+            // if (!details["tahunPenyaluran"]) {
+            //     return `Field Tahun Penyalur Row ${
+            //         parseFloat(index) + 1
+            //     } is required.`;
+            // }
 
             // Check Tahun penyaluran
             // if (!details["jumlahAnggaran"] || details["jumlahAnggaran"] == 0) {
@@ -59,11 +60,11 @@ export const DraftButton = ({
             //     } is required.`;
             // }
 
-            if (details["provinsiPenyaluran"].length === 0) {
-                return `Field Provinsi Row ${
-                    parseFloat(index) + 1
-                } is required.`;
-            }
+            // if (details["provinsiPenyaluran"].length === 0) {
+            //     return `Field Provinsi Row ${
+            //         parseFloat(index) + 1
+            //     } is required.`;
+            // }
 
             // if (details["wilayahPenyaluran"].length === 0) {
             //     return `Field Provinsi Row ${

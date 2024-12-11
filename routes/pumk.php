@@ -182,7 +182,7 @@ Route::middleware(['auth'])->group(function () {
         Route::post("/create", [MitraBinaanController::class, 'store']);
         Route::post("/edit", [MitraBinaanController::class, 'update']);
         Route::post("/delete/{id}", [MitraBinaanController::class, 'delete']);
-        Route::get("/historylog/{id}", [MitraBinaanController::class, 'getHistoryLogs']);
+        Route::get("/historyLogs/{id}", [MitraBinaanController::class, 'getHistoryLogs']);
         Route::post("/unique", [MitraBinaanController::class, 'checkunique']);
         Route::get("/details-lembaga", [MitraBinaanController::class, 'getListDetails']);
     });

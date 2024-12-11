@@ -9,6 +9,7 @@ use App\Domain\PUMK\LembagaPenyalur\Models\LembagaPenyalurModels;
 use App\Domain\PUMK\MasterData\Models\Assessment;
 use App\Domain\PUMK\MasterData\Models\HistoryLogModels;
 use App\Domain\PUMK\MasterData\Models\KartuAngsuran;
+use App\Domain\PUMK\MasterData\Models\MitraBinaanModels;
 use App\Domain\PUMK\MasterData\Traits\LogHistoryTraits;
 use App\Domain\PUMK\MasterData\Traits\NumbersFormat;
 use App\Http\Controllers\Controller;
@@ -134,6 +135,9 @@ class IndexController extends Controller
             endforeach;
 
         endforeach;
+
+        // Create logs
+        $this->auditCustomLog(LembagaPenyalurModels::class, "Open Edit Tab", $id);
 
         return Inertia::render('PUMK/MasterData/LembagaPenyalur/Edit', [
             "forms" => $parentsData,
@@ -284,6 +288,7 @@ class IndexController extends Controller
                 'lembaga_penyaluran_pumk.alamat_lembaga_penyalur'
             );
 
+
         // Filter by search term if provided
         if ($request->has('search')) {
             $searchTerm = $request->input('search');
@@ -297,6 +302,9 @@ class IndexController extends Controller
             });
         }
 
+        if ($request->has('year') && !empty($request->input('year'))) {
+            $query->where('tahun_penyaluran', $request->input('year'));
+        }
         $data = $query->orderBy("lembaga_penyaluran_pumk.id", "DESC")->paginate($request->get('per_page', 10));
 
         return [
@@ -317,6 +325,9 @@ class IndexController extends Controller
         if (empty($details)) :
             return redirect()->route("pumk.lembaga-penyalur.index");
         endif;
+
+        // Create logs
+        $this->auditCustomLog(LembagaPenyalurModels::class, "Open Detail Tab");
 
         return Inertia::render("PUMK/LembagaPenyalur/Detail", [
             "details" => $details
@@ -834,22 +845,94 @@ class IndexController extends Controller
     public function getListDetailsLembagaMitra(Request $request)
     {
         $tahun = $request->input("tahun");
+        // dd( $request);
         if (empty($tahun)) return [];
 
         $dataSend = [];
 
         // dd( $tahun );
         // Fetch `lembaga_penyalur_details` with required conditions
+        // try {
+
+        //     // Unselected lembaga penyalur when its already made in same year!
+
+
+        //     // Get data Lembaga Penyalur base on
+
+
+        //     $lembagaPenyaluranDetails = LembagaPenyalurDetailsModels::where('tahun_penyaluran', $tahun)
+        //         // ->whereHas('spm_pum', function ($query) {
+        //         //     // Include only records with status 'selesai' in the `bast_pumk` table
+        //         //     $query->where('status', 'selesai');
+        //         // })
+        //         // ->whereDoesntHave('kartu_angsuran', function ($query) use ($tahun) {
+        //         // Exclude records that exist in `kartu_angsuran_pumk` for the selected year
+        //         // $query->whereYear('created_at', $tahun);
+        //         // })
+        //         ->with([
+        //             'lembaga_penyaluran',
+        //             'lembaga_penyaluran_details_location.locations' => function ($query) {
+        //                 $query->select('id', 'village', 'district', 'city', 'province', 'postal_code', 'region');
+        //             }
+        //         ])
+        //         ->get();
+        //         // ->toArray();
+        //     $alreadyExistData=[];
+        //     // dd($lembagaPenyaluranDetails);
+        //     // $alreadyExistData = MitraBinaanModels::where("id_lembaga_penyalur_details", $lembagaPenyaluranDetails->id)->select(["lembaga_penyaluran_pumk_id"])->get();
+        //     foreach ($lembagaPenyaluranDetails as $detail) {
+        //         // Access the `id` of each lembaga_penyaluran_detail
+        //         $id = $detail->id;
+
+        //         // Query for already existing data
+        //         $alreadyExistData = MitraBinaanModels::where("id_lembaga_penyalur_details", $id)
+        //             // ->select(["lembaga_penyaluran_pumk_id"])
+        //             ->get();
+
+        //         // Output for debugging
+        //         // dd($alreadyExistData);
+        //     }
+        //     // dd($alreadyExistData);
+
+        //     $lembagaPenyalur = LembagaPenyalurDetailsModels::where("id", $alreadyExistData)->whereNotIn("lembaga_penyaluran_pumk_id", $alreadyExistData)->get();
+
+        //     dd($lembagaPenyaluranDetails);
+        //     foreach ($lembagaPenyaluranDetails as $key => $value) {
+        //         $locationStrings = []; // Array to hold each location's string representation
+        //         if ($value->lembaga_penyaluran_details_location) {
+        //             foreach ($value->lembaga_penyaluran_details_location as $locationDetail) {
+        //                 $location = $locationDetail->locations;
+        //                 if ($location) {
+        //                     // Combine location details into a single string
+        //                     $locationStrings[] = implode(', ', [
+        //                         // $location->village,
+        //                         // $location->district,
+        //                         $location->city,
+        //                         // $location->province,
+        //                         // $location->postal_code,
+        //                         // $location->region
+        //                     ]);
+        //                 }
+        //             }
+        //         }
+
+        //         // Combine all location strings into one, divided by ", "
+        //         $allLocations = implode(', ', $locationStrings);
+
+        //         $dataSend[$key] = [
+        //             "value" => $value->id,
+        //             "label" => $value->lembaga_penyaluran->nama_lembaga_penyalur,
+        //             "address" => $value->lembaga_penyaluran->alamat_lembaga_penyalur,
+        //             "anggaran" => $this->formatThousand($value->jumlah_anggaran_pumk ?? 0),
+        //             "wilayah_penyaluran" => $allLocations,
+        //         ];
+        //     }
+
+        //     return $dataSend;
+        // }
         try {
+            // Step 1: Get Lembaga Penyalur Details for the specified year
             $lembagaPenyaluranDetails = LembagaPenyalurDetailsModels::where('tahun_penyaluran', $tahun)
-                // ->whereHas('spm_pum', function ($query) {
-                //     // Include only records with status 'selesai' in the `bast_pumk` table
-                //     $query->where('status', 'selesai');
-                // })
-                // ->whereDoesntHave('kartu_angsuran', function ($query) use ($tahun) {
-                // Exclude records that exist in `kartu_angsuran_pumk` for the selected year
-                // $query->whereYear('created_at', $tahun);
-                // })
                 ->with([
                     'lembaga_penyaluran',
                     'lembaga_penyaluran_details_location.locations' => function ($query) {
@@ -857,8 +940,23 @@ class IndexController extends Controller
                     }
                 ])
                 ->get();
+
             // dd($lembagaPenyaluranDetails);
-            foreach ($lembagaPenyaluranDetails as $key => $value) {
+            // Step 2: Collect IDs from Lembaga Penyalur Details
+            $lembagaPenyaluranIds = $lembagaPenyaluranDetails->pluck('id')->toArray();
+
+            // Step 3: Get IDs of records that already exist in MitraBinaanModels
+            $alreadyExistData = MitraBinaanModels::whereIn('id_lembaga_penyalur_details', $lembagaPenyaluranIds)
+                ->pluck('id_lembaga_penyalur_details') // Get only the IDs
+                ->toArray();
+            // dd($lembagaPenyaluranDetails);
+            // Step 4: Filter out the already existing records
+            $lembagaPenyalur = LembagaPenyalurDetailsModels::whereIn('id', $lembagaPenyaluranIds)
+                ->whereNotIn('id', $alreadyExistData)
+                ->get();
+
+            // Debug the final filtered result
+            foreach ($lembagaPenyalur as $key => $value) {
                 $locationStrings = []; // Array to hold each location's string representation
                 if ($value->lembaga_penyaluran_details_location) {
                     foreach ($value->lembaga_penyaluran_details_location as $locationDetail) {
@@ -888,7 +986,6 @@ class IndexController extends Controller
                     "wilayah_penyaluran" => $allLocations,
                 ];
             }
-
             return $dataSend;
         } catch (\Throwable $th) {
             return $dataSend = $th->getMessage();

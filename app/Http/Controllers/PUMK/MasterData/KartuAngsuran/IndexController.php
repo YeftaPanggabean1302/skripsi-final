@@ -206,6 +206,9 @@ class IndexController extends Controller
             return redirect()->route("pumk.kartu-angsuran.index");
         endif;
 
+        // Create logs
+        $this->auditCustomLog(KartuAngsuran::class, "Open Detail Tab", $id);
+
         return Inertia::render("PUMK/MasterData/KartuAngsuran/Detail", [
             "details" => $details
         ]);
@@ -295,7 +298,6 @@ class IndexController extends Controller
 
     public function download($id)
     {
-
         // Find data
         $search = KartuAngsuran::find($id);
         $fileNotExist = [];
@@ -342,6 +344,10 @@ class IndexController extends Controller
         $zip->close();
 
         $saveLog = $this->saveLog('kartu-angsuran_pumk', $id, "downloaded file : " . $file, 1);
+
+        // Create logs
+        $this->auditCustomLog(KartuAngsuran::class, "Download", $id);
+
         // Return the zip file as a download response
         return response()->download($zipFilePath)->deleteFileAfterSend(true);
     }
@@ -401,6 +407,9 @@ class IndexController extends Controller
             $jadwal[$key]["sisa_pokok"]    = $value->sisa_pokok;
             $jadwal[$key]["jatuh_tempo"]   = Carbon::parse($value->jatuh_tempo)->format("Y-m-d");
         endforeach;
+
+        // Create logs
+        $this->auditCustomLog(KartuAngsuran::class, "Open Edit Tab", $id);
 
         return Inertia::render('PUMK/MasterData/KartuAngsuran/Edit', [
             "data"                          => $forms,

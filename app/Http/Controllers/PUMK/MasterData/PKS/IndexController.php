@@ -197,6 +197,9 @@ class IndexController extends Controller
             ["id" => $details->assessment_id, "nama_file_assessment" => $details->nama_file_assessment]
         ];
 
+        // Create logs
+        $this->auditCustomLog(PKSModels::class, "Open Edit Tab", $id);
+
         return Inertia::render('PUMK/MasterData/PKS/Edit', [
             "details"            => $details,
             "detailAsessment"    => $availAssesment
@@ -322,6 +325,9 @@ class IndexController extends Controller
 
         // Save Log
         $saveLog = $this->saveLog('perjanjian_kerjasama_pumk', $id, "Download Record PKS", $curUser->id);
+
+        // Create logs
+        $this->auditCustomLog(PKSModels::class, "Download", $id);
 
         // Return the zip file as a download response
         return response()->download($zipFilePath)->deleteFileAfterSend(true);
