@@ -133,6 +133,9 @@ class IndexController extends Controller
         $details->nama_lembaga          = $details->lembaga_penyaluran_details_pumk->lembaga_penyaluran->nama_lembaga_penyalur;
         $details->alamat_lembaga        = $details->lembaga_penyaluran_details_pumk->lembaga_penyaluran->alamat_lembaga_penyalur;
 
+        // Create logs
+        $this->auditCustomLog(Assessment::class, "Open Detail Tab", $id);
+
         return Inertia::render("PUMK/MasterData/Asessment/Detail", [
             "details" => $details
         ]);
@@ -155,6 +158,9 @@ class IndexController extends Controller
         $details->lembaga_penyaluran_details_pumk = $details->lembaga_penyaluran_details_pumk;
         $details->lembaga_penyaluran_details_pumk->jumlah_anggaran_pumk = $this->formatThousand($details->lembaga_penyaluran_details_pumk->jumlah_anggaran_pumk);
         $details->lembaga_penyaluran = $details->lembaga_penyaluran_details_pumk->lembaga_penyaluran;
+
+        // Create logs
+        $this->auditCustomLog(Assessment::class, "Open Edit Tab", $id);
 
         return Inertia::render("PUMK/MasterData/Asessment/Edit", [
             "details" => $details
@@ -256,7 +262,6 @@ class IndexController extends Controller
 
     public function download($id)
     {
-
         // Find data
         $search = Assessment::find($id);
         $curUser = Auth::user();
@@ -304,6 +309,9 @@ class IndexController extends Controller
         $zip->close();
 
         $saveLog = $this->saveLog('assessment_pumk', $id, "download dokumen assessment", $curUser->id);
+
+        // Create logs
+        $this->auditCustomLog(Assessment::class, "Download", $id);
 
         // Return the zip file as a download response
         return response()->download($zipFilePath)->deleteFileAfterSend(true);

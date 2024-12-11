@@ -57,6 +57,9 @@ class IndexController extends Controller
             ["id" => $details->assessment_id, "nama_file_assessment" => $details->nama_file_assessment]
         ];
 
+        // Create logs
+        $this->auditCustomLog(MemoProposal::class, "Open Edit Tab", $id);
+
         return Inertia::render('PUMK/MasterData/MemoProposal/Edit', [
             "detailAsessment" => $availAssesment,
             "details"         => $details
@@ -73,6 +76,9 @@ class IndexController extends Controller
 
         $details->tanggal_memo      = Carbon::parse($details->tanggal_memo)->format("d-m-Y");
         $details->upload_file       = implode(",", json_decode($details->upload_file));
+
+        // Create logs
+        $this->auditCustomLog(MemoProposal::class, "Open Detail Tab", $id);
 
         return Inertia::render('PUMK/MasterData/MemoProposal/Detail', [
             'details' => $details
@@ -286,6 +292,9 @@ class IndexController extends Controller
 
         // Save Log
         $saveLog = $this->saveLog('memo_penyaluran_pumk', $id, "Download file memo penyaluran", $curUser->id);
+
+        // Create logs
+        $this->auditCustomLog(MemoProposal::class, "Download", $id);
 
         // Return the zip file as a download response
         return response()->download($zipFilePath)->deleteFileAfterSend(true);

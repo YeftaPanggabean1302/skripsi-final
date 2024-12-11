@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers\PUMK\Kalkulator;
 
+use App\Domain\IAM\Models\User;
 use App\Domain\PUMK\KalkulatorEkonomi\KalkulatorModel;
 use App\Domain\PUMK\LembagaPenyalur\Models\LembagaPenyalurDetailsModels;
 use App\Domain\PUMK\MasterData\Models\HistoryLogModels;
+use App\Domain\PUMK\MasterData\Models\KartuAngsuran;
 use App\Domain\PUMK\MasterData\Traits\LogHistoryTraits;
 use App\Http\Controllers\Controller;
 use Carbon\Carbon;
@@ -36,6 +38,9 @@ class IndexController extends Controller
         if (empty($details)):
             return redirect()->route("pumk.kalkulator.index")->with('error', "Cannot find kalkulator detail!");
         endif;
+
+        // Create logs
+        $this->auditCustomLog(KalkulatorModel::class, "Open Edit Tab", $id);
 
         return Inertia::render("PUMK/Kalkulator/Edit", [
             "details" => [
@@ -70,6 +75,9 @@ class IndexController extends Controller
         ];
 
         $kalkulator = json_decode($details->kalkulator);
+
+        // Create logs
+        $this->auditCustomLog(KalkulatorModel::class, "Open Detail Tab", $id);
 
         return Inertia::render("PUMK/Kalkulator/Detail", [
             "forms"         => $forms,
@@ -171,7 +179,8 @@ class IndexController extends Controller
         };
     }
 
-    public function update(Request $request) {
+    public function update(Request $request)
+    {
 
         $status     = $request->input("status");
         $form       = $request->input("form");
@@ -188,7 +197,7 @@ class IndexController extends Controller
             "status"                        => $status
         ];
 
-        if($status == "draft"):
+        if ($status == "draft"):
             $saveData = [
                 "lembaga_penyaluran_pumk_id"    => $form["nama_lembaga"][0]["value"],
                 "kalkulator_date"               => Carbon::parse($form["tanggal"])->format("Y-m-d"),
@@ -227,7 +236,6 @@ class IndexController extends Controller
 
             return redirect()->route("pumk.kalkulator.index")->with('error', 'Something went wrong!');
         };
-
     }
 
     public function lembaga_penyalur_list(Request $request)

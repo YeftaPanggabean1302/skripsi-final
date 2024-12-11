@@ -120,7 +120,6 @@ class IndexController extends Controller
         return [
             'data' => $data
         ];
-
     }
 
     public function create()
@@ -213,7 +212,7 @@ class IndexController extends Controller
 
             // Commit Transaction
             DB::commit();
-            
+
             return redirect()->route("pumk.mitra-binaan.index")->with('success', 'Data saved successfully!');
         } catch (\Throwable $th) {
             // Rollback Transaction
@@ -223,6 +222,7 @@ class IndexController extends Controller
             return redirect()->route('pumk.mitra-binaan.index')->with('error', 'Something went wrong!');
         }
     }
+
     public function detail($id)
     {
         $idLembagaPenyaluranDetails = null;
@@ -242,12 +242,12 @@ class IndexController extends Controller
         //     ->where('id_mitra_binaan', $id+"1")
         //     ->first();
         $lembagaPenyaluranDetails = DB::table('lembaga_penyaluran_details_pumk')
-        ->where('id', $id) // Use the given $id to filter the record
-        ->first();
+            ->where('id', $id) // Use the given $id to filter the record
+            ->first();
 
         $parentsData = LembagaPenyalurModels::where('id', $lembagaPenyaluranDetails->lembaga_penyaluran_pumk_id)->first();
         // dd($lembagaPenyaluranDetails);x
-        
+
         // Check if the record exists
         if (empty($parentsData)) {
             return redirect()->route("pumk.mitra-binaan.index");
@@ -268,7 +268,7 @@ class IndexController extends Controller
             // Accumulate jumlah_anggaran_pumk
             $parentsData->jumlah_anggaran_pumk += $valueDetails->jumlah_anggaran_pumk;
             foreach ($valueDetails->lembaga_penyaluran_details_location as $keyLoc => $valueLoc) {
-                
+
                 // Get location details
                 $locationDetails = $valueLoc->locations;
                 if ($locationDetails) {
@@ -281,7 +281,7 @@ class IndexController extends Controller
                 // // $parentsData->provinsi_penyaluran= ['province' => $locationDetails->province];
                 // $parentsData->provinsi_penyaluran = $locationDetails->province;
                 // // }
-                
+
                 // // Ensure the city is not added more than once
                 // // if (!in_array($locationDetails->city, array_column($parentsData->wilayah_penyaluran, 'city'))) {
                 //     // $parentsData->wilayah_penyaluran= ['city' => $locationDetails->city];
@@ -297,10 +297,10 @@ class IndexController extends Controller
 
         // Fetch the mitra binaan status
         $mitraBinaan = DB::table('mitra_binaan_pumk')
-        ->where('id_lembaga_penyalur_details', $id)
-        ->whereNull('deleted_at')
-        ->select('status')
-        ->first();
+            ->where('id_lembaga_penyalur_details', $id)
+            ->whereNull('deleted_at')
+            ->select('status')
+            ->first();
 
         if ($mitraBinaan) {
             $status = $mitraBinaan->status;
@@ -308,7 +308,7 @@ class IndexController extends Controller
         // dd($parentsData);
         // Format the data for response
 
-            // dd($parentsData);
+        // dd($parentsData);
         $formattedDetails = [
             'id' => $id,
             'nama_lembaga_penyalur' => $parentsData->nama_lembaga_penyalur ?? null,
@@ -323,6 +323,10 @@ class IndexController extends Controller
         // dd($formattedDetails);
         // $this->list_detail($parentsData->lembaga_penyaluran_pumk_id);
         // Render the Inertia view with the fetched data
+
+        // Create logs
+        $this->auditCustomLog(MitraBinaanModels::class, "Open Detail Tab", $id);
+
         return Inertia::render("PUMK/MasterData/MitraBinaan/Detail", [
             "details" => $formattedDetails,
         ]);
@@ -344,7 +348,7 @@ class IndexController extends Controller
 
         $detail = MitraBinaanModels::where('id_lembaga_penyalur_details', $id)->pluck('id_mitra_binaan_details')->toArray();
         $details = MitraBinaanDetailModels::whereIn('id_mitra_binaan_details', $detail)->get();
-        
+
         // Check if the record exists
         if (empty($details)) {
             return redirect()->route("pumk.mitra-binaan.index");
@@ -356,7 +360,7 @@ class IndexController extends Controller
         // Fetch the sector names
         $sektorPenyalur = SektorPenyalurModels::whereIn('id', $idSektorPenyaluran)
             ->pluck('nama_sektor_penyaluran', 'id');
-            // ->toArray();
+        // ->toArray();
         // dd($sektorPenyalur);
         // Format the data to include only the required fields
         $formattedDetails = $details->map(function ($detail) use ($sektorPenyalur) {
@@ -432,50 +436,50 @@ class IndexController extends Controller
     // }
 
     public function list_mitra($id)
-{
-    if (empty($id)) {
-        return redirect()->route("pumk.mitra-binaan.index");
+    {
+        if (empty($id)) {
+            return redirect()->route("pumk.mitra-binaan.index");
+        }
+
+        // Fetch the details from mitra_binaan_pumk and join mitra_binaan_details_pumk
+        // Fetch the details using the provided lembaga_penyalur_details_id
+        $details = DB::table('mitra_binaan_pumk')
+            ->join('mitra_binaan_details_pumk', 'mitra_binaan_pumk.id_mitra_binaan_details', '=', 'mitra_binaan_details_pumk.id_mitra_binaan_details')
+            ->join('lembaga_penyaluran_details_pumk', 'mitra_binaan_pumk.id_lembaga_penyalur_details', '=', 'lembaga_penyaluran_details_pumk.id')
+            ->join('lembaga_penyaluran_pumk', 'lembaga_penyaluran_details_pumk.lembaga_penyaluran_pumk_id', '=', 'lembaga_penyaluran_pumk.id')
+            ->select(
+                'mitra_binaan_details_pumk.nama_mitra_binaan',
+                'mitra_binaan_details_pumk.nik',
+                'mitra_binaan_details_pumk.alamat_mitra_binaan',
+                'mitra_binaan_details_pumk.nomor_telepon',
+                'mitra_binaan_details_pumk.jenis_usaha',
+                'mitra_binaan_details_pumk.id_sektor_penyaluran',
+                'mitra_binaan_details_pumk.jumlah_pembiayaan',
+                'lembaga_penyaluran_pumk.nama_lembaga_penyalur',
+                'lembaga_penyaluran_details_pumk.tahun_penyaluran',
+                'lembaga_penyaluran_details_pumk.jumlah_anggaran_pumk'
+            )
+            ->where('mitra_binaan_pumk.id_lembaga_penyalur_details', $id) // Filter by lembaga_penyalur_details_id
+            ->whereNull('mitra_binaan_details_pumk.deleted_at') // Exclude soft-deleted records
+            ->whereNull('mitra_binaan_pumk.deleted_at')
+            ->paginate(100000); // Adjust the pagination limit as needed
+
+        // Check if the record exists
+        if ($details->isEmpty()) {
+            return redirect()->route("pumk.mitra-binaan.index");
+        }
+
+        // Return the data in a JSON response
+        return response()->json($details, 200);
     }
-
-    // Fetch the details from mitra_binaan_pumk and join mitra_binaan_details_pumk
-    // Fetch the details using the provided lembaga_penyalur_details_id
-    $details = DB::table('mitra_binaan_pumk')
-        ->join('mitra_binaan_details_pumk', 'mitra_binaan_pumk.id_mitra_binaan_details', '=', 'mitra_binaan_details_pumk.id_mitra_binaan_details')
-        ->join('lembaga_penyaluran_details_pumk', 'mitra_binaan_pumk.id_lembaga_penyalur_details', '=', 'lembaga_penyaluran_details_pumk.id')
-        ->join('lembaga_penyaluran_pumk', 'lembaga_penyaluran_details_pumk.lembaga_penyaluran_pumk_id', '=', 'lembaga_penyaluran_pumk.id')
-        ->select(
-            'mitra_binaan_details_pumk.nama_mitra_binaan',
-            'mitra_binaan_details_pumk.nik',
-            'mitra_binaan_details_pumk.alamat_mitra_binaan',
-            'mitra_binaan_details_pumk.nomor_telepon',
-            'mitra_binaan_details_pumk.jenis_usaha',
-            'mitra_binaan_details_pumk.id_sektor_penyaluran',
-            'mitra_binaan_details_pumk.jumlah_pembiayaan',
-            'lembaga_penyaluran_pumk.nama_lembaga_penyalur',
-            'lembaga_penyaluran_details_pumk.tahun_penyaluran',
-            'lembaga_penyaluran_details_pumk.jumlah_anggaran_pumk'
-        )
-        ->where('mitra_binaan_pumk.id_lembaga_penyalur_details', $id) // Filter by lembaga_penyalur_details_id
-        ->whereNull('mitra_binaan_details_pumk.deleted_at') // Exclude soft-deleted records
-        ->whereNull('mitra_binaan_pumk.deleted_at')
-        ->paginate(100000); // Adjust the pagination limit as needed
-
-    // Check if the record exists
-    if ($details->isEmpty()) {
-        return redirect()->route("pumk.mitra-binaan.index");
-    }
-
-    // Return the data in a JSON response
-    return response()->json($details, 200);
-}
 
     public function edit($id)
     {
         // dd($id);
         // get Details data
         $lembagaPenyaluranDetails = DB::table('lembaga_penyaluran_details_pumk')
-        ->where('id', $id) // Use the given $id to filter the record
-        ->first();
+            ->where('id', $id) // Use the given $id to filter the record
+            ->first();
         $parentsData = LembagaPenyalurModels::where('id', $lembagaPenyaluranDetails->lembaga_penyaluran_pumk_id)->first();
         $tables = [];
 
@@ -504,13 +508,13 @@ class IndexController extends Controller
             foreach ($valueDetails->lembaga_penyaluran_details_location as $keyLoc => $valueLoc) {
 
                 // Get location details
-                $locationDetails = $valueLoc->locations;                
+                $locationDetails = $valueLoc->locations;
                 if ($locationDetails) {
                     // Collect province and city into arrays
                     $provinsiList[] = $locationDetails->province;
                     $wilayahList[] = $locationDetails->city;
                 }
-                // 
+                //
                 // // Ensure the province is not added more than once
                 // // if (!in_array($locationDetails->province, array_column($parentsData->provinsi_penyaluran, 'province'))) {
                 // // $parentsData->provinsi_penyaluran= ['province' => $locationDetails->province];
@@ -525,47 +529,47 @@ class IndexController extends Controller
             }
         }
         // dd($parentsData);
-        
+
         $parentsData->provinsi_penyaluran = implode(', ', array_unique($provinsiList));
         $parentsData->wilayah_penyaluran = implode(', ', array_unique($wilayahList));
         // Format jumlahAnggaran
         $parentsData->jumlah_anggaran_pumk = $this->formatThousand($parentsData->jumlah_anggaran_pumk);
-        
+
         $status = DB::table('mitra_binaan_pumk')
-        ->where('id_lembaga_penyalur_details', $id) // Use the provided $id
-        ->whereNull('deleted_at') // Exclude soft-deleted records
-        ->value('status');
+            ->where('id_lembaga_penyalur_details', $id) // Use the provided $id
+            ->whereNull('deleted_at') // Exclude soft-deleted records
+            ->value('status');
         $parentsData->status_lembaga_penyaluran_details = $status;
         // dd($parentsData);
         // Fetch additional details using list_detail logic
         // $listDetails = MitraBinaanModels::with(['mitraBinaanDetails.sektorPenyaluran'])
         //     ->where('id_mitra_binaan', $id) // Adjust ID as needed
         //     ->first();
-        
+
         // $detail = MitraBinaanModels::where('id_lembaga_penyalur_details', $id)->pluck('id_mitra_binaan_details')->toArray();;
         // $details = MitraBinaanDetailModels::whereIn('id_mitra_binaan_details', $detail)->get();
 
         $details = DB::table('mitra_binaan_pumk')
-        ->join('mitra_binaan_details_pumk', 'mitra_binaan_pumk.id_mitra_binaan_details', '=', 'mitra_binaan_details_pumk.id_mitra_binaan_details')
-        ->join('lembaga_penyaluran_details_pumk', 'mitra_binaan_pumk.id_lembaga_penyalur_details', '=', 'lembaga_penyaluran_details_pumk.id')
-        ->join('lembaga_penyaluran_pumk', 'lembaga_penyaluran_details_pumk.lembaga_penyaluran_pumk_id', '=', 'lembaga_penyaluran_pumk.id')
-        ->select(
-            'mitra_binaan_details_pumk.id_mitra_binaan_details',
-            'mitra_binaan_details_pumk.nama_mitra_binaan',
-            'mitra_binaan_details_pumk.nik',
-            'mitra_binaan_details_pumk.alamat_mitra_binaan',
-            'mitra_binaan_details_pumk.nomor_telepon',
-            'mitra_binaan_details_pumk.jenis_usaha',
-            'mitra_binaan_details_pumk.id_sektor_penyaluran',
-            'mitra_binaan_details_pumk.jumlah_pembiayaan',
-            'lembaga_penyaluran_pumk.nama_lembaga_penyalur',
-            'lembaga_penyaluran_details_pumk.tahun_penyaluran',
-            'lembaga_penyaluran_details_pumk.jumlah_anggaran_pumk',
-            'mitra_binaan_pumk.status'
-        )
-        ->where('lembaga_penyaluran_details_pumk.id', $id) // Filter by lembaga_penyalur_id
-        ->whereNull('mitra_binaan_details_pumk.deleted_at') // Exclude soft-deleted records
-        ->whereNull('mitra_binaan_pumk.deleted_at')->get();
+            ->join('mitra_binaan_details_pumk', 'mitra_binaan_pumk.id_mitra_binaan_details', '=', 'mitra_binaan_details_pumk.id_mitra_binaan_details')
+            ->join('lembaga_penyaluran_details_pumk', 'mitra_binaan_pumk.id_lembaga_penyalur_details', '=', 'lembaga_penyaluran_details_pumk.id')
+            ->join('lembaga_penyaluran_pumk', 'lembaga_penyaluran_details_pumk.lembaga_penyaluran_pumk_id', '=', 'lembaga_penyaluran_pumk.id')
+            ->select(
+                'mitra_binaan_details_pumk.id_mitra_binaan_details',
+                'mitra_binaan_details_pumk.nama_mitra_binaan',
+                'mitra_binaan_details_pumk.nik',
+                'mitra_binaan_details_pumk.alamat_mitra_binaan',
+                'mitra_binaan_details_pumk.nomor_telepon',
+                'mitra_binaan_details_pumk.jenis_usaha',
+                'mitra_binaan_details_pumk.id_sektor_penyaluran',
+                'mitra_binaan_details_pumk.jumlah_pembiayaan',
+                'lembaga_penyaluran_pumk.nama_lembaga_penyalur',
+                'lembaga_penyaluran_details_pumk.tahun_penyaluran',
+                'lembaga_penyaluran_details_pumk.jumlah_anggaran_pumk',
+                'mitra_binaan_pumk.status'
+            )
+            ->where('lembaga_penyaluran_details_pumk.id', $id) // Filter by lembaga_penyalur_id
+            ->whereNull('mitra_binaan_details_pumk.deleted_at') // Exclude soft-deleted records
+            ->whereNull('mitra_binaan_pumk.deleted_at')->get();
 
 
         // dd($details);
@@ -587,23 +591,23 @@ class IndexController extends Controller
             ];
         });
         // if (!empty($listDetails)) {
-            // $formattedDetails = $listDetails->mitraBinaanDetails->map(function ($detail) {
-            // $formattedDetails = $details->map(function ($detail) {
-            //     return [
-            //         'id' => $detail->id_mitra_binaan_details,
-            //         'nama_mitra_binaan' => $detail->nama_mitra_binaan,
-            //         'nik' => $detail->nik,
-            //         'alamat' => $detail->alamat_mitra_binaan,
-            //         'nomor_telepon' => $detail->nomor_telepon,
-            //         'jenis_usaha' => $detail->jenis_usaha,
-            //         'sektor_penyaluran_id' => $detail->sektorPenyaluran->id ?? 'N/A',
-            //         'sektor_penyaluran' => $detail->sektorPenyaluran->nama_sektor_penyaluran ?? 'N/A',
-            //         'jumlah_pembiayaan' => $detail->jumlah_pembiayaan,
-            //     ];
-            // });
+        // $formattedDetails = $listDetails->mitraBinaanDetails->map(function ($detail) {
+        // $formattedDetails = $details->map(function ($detail) {
+        //     return [
+        //         'id' => $detail->id_mitra_binaan_details,
+        //         'nama_mitra_binaan' => $detail->nama_mitra_binaan,
+        //         'nik' => $detail->nik,
+        //         'alamat' => $detail->alamat_mitra_binaan,
+        //         'nomor_telepon' => $detail->nomor_telepon,
+        //         'jenis_usaha' => $detail->jenis_usaha,
+        //         'sektor_penyaluran_id' => $detail->sektorPenyaluran->id ?? 'N/A',
+        //         'sektor_penyaluran' => $detail->sektorPenyaluran->nama_sektor_penyaluran ?? 'N/A',
+        //         'jumlah_pembiayaan' => $detail->jumlah_pembiayaan,
+        //     ];
+        // });
         // dd( $formattedDetails);
-            // Insert into tables
-            $tables = $formattedDetails;
+        // Insert into tables
+        $tables = $formattedDetails;
         // }
 
         // // Serialize tables details
@@ -639,6 +643,9 @@ class IndexController extends Controller
         // endforeach;
         // dd($tables);
         // dd($parentsData);
+
+        // Create logs
+        $this->auditCustomLog(MitraBinaanModels::class, "Open Edit Tab", $id);
 
         // dd($parentsData);
         return Inertia::render('PUMK/MasterData/MitraBinaan/Edit', [
@@ -680,10 +687,8 @@ class IndexController extends Controller
         try {
             $mitraBinaanIds_new = [];
             $mitraBinaanIds_old = MitraBinaanModels::where("id_lembaga_penyalur_details", $id_lembaga_penyalur_details)->pluck('id_mitra_binaan_details')->toArray();
-            foreach($details as $detail)
-            {
-                if($detail["id"] == 0)
-                {
+            foreach ($details as $detail) {
+                if ($detail["id"] == 0) {
                     $mitraBinaanDetail = MitraBinaanDetailModels::create($detail);
                     $mitraBinaanDetail->update(['alamat_mitra_binaan' => $detail['alamat']]);
                     $mitraBinaanDetail->update(['id_sektor_penyaluran' => $detail['sektor_penyaluran']]);
@@ -692,30 +697,29 @@ class IndexController extends Controller
                             'id_lembaga_penyalur_details' => $id_lembaga_penyalur_details,
                             'id_mitra_binaan_details' => $mitraBinaanDetail->id_mitra_binaan_details,
                             'status' => $status,
-                        ]);
+                        ]
+                    );
                 } else {
                     $mitraBinaanDetail = MitraBinaanDetailModels::where('id_mitra_binaan_details', $detail["id"])->first();
                     $mitraBinaanDetail->update($detail);
                     $mitraBinaanDetail->update(['alamat_mitra_binaan' => $detail['alamat']]);
                     $mitraBinaanDetail->update(['id_sektor_penyaluran' => $detail['sektor_penyaluran']]);
                 }
-    
+
                 array_push($mitraBinaanIds_new, $mitraBinaanDetail->id_mitra_binaan_details);
             }
-    
+
             $idsToDelete = array_diff($mitraBinaanIds_old, $mitraBinaanIds_new);
             MitraBinaanModels::whereIn('id_mitra_binaan_details', $idsToDelete)->where('id_lembaga_penyalur_details', $id_lembaga_penyalur_details)->delete();
 
             $saveLog = $this->saveLog('mitra_binaan_pumk', $formsData['id'], "create new record status : " . $status, 1);
             DB::commit();
             return redirect()->route('pumk.mitra-binaan.index')->with('success', 'Data updated successfully!');
-            
         } catch (\Throwable $th) {
             Log::error('Error updating Lembaga Penyalur: ' . $th->getMessage());
             // throw $th;
             return redirect()->back()->with('error', 'An error occurred!');
         }
-
     }
 
     public function delete($id)
