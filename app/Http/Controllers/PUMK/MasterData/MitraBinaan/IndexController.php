@@ -118,7 +118,7 @@ class IndexController extends Controller
             $tahun = $request->input('year');
             $subQuery->where('lembaga_penyaluran_details_pumk.tahun_penyaluran', $tahun);
         }
-        
+
         // Wrap the subquery for pagination
         $query = DB::table(DB::raw("({$subQuery->toSql()}) as sub"))
             ->mergeBindings($subQuery) // Ensure bindings are applied correctly
@@ -322,8 +322,6 @@ class IndexController extends Controller
             // 'wilayah_penyaluran' => $parentsData->provinsi_penyaluran= $locationDetails->province." ".$parentsData->wilayah_penyaluran,
             'wilayah_penyaluran' => $parentsData->wilayah_penyaluran,
         ];
-
-        dd($formattedDetails);
 
         // dd($formattedDetails);
         // $this->list_detail($parentsData->lembaga_penyaluran_pumk_id);
@@ -696,9 +694,9 @@ class IndexController extends Controller
                 $detail['jumlah_pembiayaan'] = $this->parseToDecimal($detail["jumlah_pembiayaan"]);
 
                 if ($detail["id"] == 0) {
-                    $mitraBinaanDetail = MitraBinaanDetailModels::create($detail);                    
+                    $mitraBinaanDetail = MitraBinaanDetailModels::create($detail);
                     $mitraBinaanDetail->update(['alamat_mitra_binaan' => $detail['alamat']]);
-                    $mitraBinaanDetail->update(['id_sektor_penyaluran' => $detail['sektor_penyaluran']]);                    
+                    $mitraBinaanDetail->update(['id_sektor_penyaluran' => $detail['sektor_penyaluran']]);
                     MitraBinaanModels::create(
                         [
                             'id_lembaga_penyalur_details' => $id_lembaga_penyalur_details,
@@ -706,7 +704,7 @@ class IndexController extends Controller
                             'status' => $status,
                         ]
                     );
-                   
+
                 } else {
                     $mitraBinaanDetail = MitraBinaanDetailModels::where('id_mitra_binaan_details', $detail["id"])->first();
                     $mitraBinaanDetail->update($detail);
