@@ -1,5 +1,6 @@
 import { CancelButton } from "@/Components/PUMK/Components/Buttons/CancelButton";
-import { DraftButton } from "@/Components/PUMK/Components/Buttons/LembagaPenyalur/DraftButton";
+// import { DraftButton } from "@/Components/PUMK/Components/Buttons/LembagaPenyalur/DraftButton";
+import { DraftButton } from "@/Components/PUMK/Components/TableAno/MitraBinaan/DraftButton";
 import { SubmitButton } from "@/Components/PUMK/Components/TableAno/MitraBinaan/SubmitButton";
 // import { SubmitButton } from "@/Components/PUMK/Components/Buttons/LembagaPenyalur/SubmitButton";
 import { CardForm } from "@/Components/PUMK/Components/Cards/CardForm";
@@ -356,10 +357,10 @@ const Edit = () => {
                                     detail: tableDetail,
                                     status: "draft",
                                 }}
-                                url={EndPointRoutePumk.MitraBinaanCreate}
+                                url={EndPointRoutePumk.MitraBinaanEdit}
                                 addClass="ml-2" 
                                 requiredFields={[
-                                    "file_assessment",
+                                    // "file_assessment",
                                 ]}
                                 />
                             }

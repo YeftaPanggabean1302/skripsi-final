@@ -40,7 +40,8 @@ class LembagaPenyalurDetailsModels extends Model implements Auditable
 
     public function spm_pum()
     {
-        return $this->hasOne(SpmPumModels::class, 'assessment_pumk_id', 'id');
+        // return $this->hasMany(SpmPumModels::class, 'assessment_pumk_id', 'id');
+        return $this->hasMany(SpmPumModels::class, 'assessment_pumk_id','id');
     }
 
     public function kartu_angsuran()
@@ -50,6 +51,6 @@ class LembagaPenyalurDetailsModels extends Model implements Auditable
 
     public function mitra_binaan()
     {
-        return $this->hasOne(MitraBinaanModels::class, 'id_lembaga_penyalur_details');
+        return $this->hasMany(MitraBinaanModels::class, 'id_lembaga_penyalur_details', 'id');
     }
 }
