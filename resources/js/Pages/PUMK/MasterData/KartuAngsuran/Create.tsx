@@ -280,7 +280,7 @@ const Create = () => {
                         <InputForm
                             type="text"
                             label="Jangka Waktu (Bulan)"
-                            placeholder="Masukan Nomor Rekening Lembaga"
+                            placeholder="Jangka Waktu (Bulan)"
                             name="jangka_waktu"
                             onChange={handleChange("jangka_waktu")}
                             value={formState.jangka_waktu}

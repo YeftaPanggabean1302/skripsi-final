@@ -6,7 +6,11 @@ import WorkLogHistory from "@/Components/PUMK/Components/LogHistoryAno/WorkLogHi
 import TablePUMK from "@/Components/PUMK/Components/Table/TablePUMK";
 import { EndPointRoutePumk, RoutePUMK } from "@/Enums/RoutePUMK";
 import MainPUMK from "@/Layouts/MainPUMK";
-import { TableColumnMitraBinaan, TableColumnMitraBinaanDetail, TableLembagaPenyalurDetail } from "@/Modules/PUMK";
+import {
+    TableColumnMitraBinaan,
+    TableColumnMitraBinaanDetail,
+    TableLembagaPenyalurDetail,
+} from "@/Modules/PUMK";
 import { toCurrency } from "@/Utils/utils";
 import { log } from "logrocket";
 import React from "react";
@@ -30,13 +34,10 @@ interface DetailProps {
 const Detail = ({ details }: DetailProps) => {
     console.log(details);
     return (
-        <MainPUMK
-            title="Master Mitra Binaan"
-            secondTitle="Detail Mitra Binaan"
-        >
+        <MainPUMK title="Master Mitra Binaan" secondTitle="Detail Mitra Binaan">
             <div className="col-10">
                 <div className="col-6">
-                <label>Status Mitra Binaan : </label>
+                    <label>Status Mitra Binaan : </label>
                     {details.status == "draft" ? (
                         <button
                             type="button"
@@ -64,11 +65,11 @@ const Detail = ({ details }: DetailProps) => {
                     />
 
                     {/* {details.deleteable && ( */}
-                        <DeleteButton
-                            addClass="ml-2"
-                            apiUrl={`${EndPointRoutePumk.MitraBinaanDelete}/${details.id}`}
-                            redirectUrl={`${RoutePUMK.MitraBinaan}`}
-                        />
+                    <DeleteButton
+                        addClass="ml-2"
+                        apiUrl={`${EndPointRoutePumk.MitraBinaanDelete}/${details.id}`}
+                        redirectUrl={`${RoutePUMK.MitraBinaan}`}
+                    />
                     {/* )} */}
                 </div>
                 <div className="col-12 mt-3">
@@ -81,9 +82,7 @@ const Detail = ({ details }: DetailProps) => {
                                     </label>
                                 </div>
                                 <div className="col-6">
-                                    <label>
-                                        {details.tahun_penyaluran}
-                                    </label>
+                                    <label>{details.tahun_penyaluran}</label>
                                 </div>
                             </div>
                             <div className="form-group row">
@@ -115,7 +114,11 @@ const Detail = ({ details }: DetailProps) => {
                                     </label>
                                 </div>
                                 <div className="col-6">
-                                    <label>{ toCurrency(details.jumlah_anggaran_pumk)}</label>
+                                    <label>
+                                        {toCurrency(
+                                            details.jumlah_anggaran_pumk,
+                                        )}
+                                    </label>
                                 </div>
                             </div>
                         </div>
