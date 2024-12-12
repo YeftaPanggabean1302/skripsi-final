@@ -1,5 +1,5 @@
 import { EndPointRoutePumk } from "@/Enums/RoutePUMK";
-import React from "react";
+import React, { useState } from "react";
 import {
     ComposableMap,
     Geographies,
@@ -10,7 +10,14 @@ import {
 // URL to a TopoJSON file for Indonesia
 const TOPO_JSON_URL = `${EndPointRoutePumk.MapsIndonesia}`;
 
-const Maps = () => {
+interface MapsProps {
+    mode?: string | number;
+}
+
+const Maps = ({ mode }: MapsProps) => {
+    // State to track the hovered geography
+    const [hovered, setHovered] = useState(null);
+
     // Define markers with coordinates, names, and statuses
     const markers = [
         {
@@ -180,20 +187,24 @@ const Maps = () => {
         },
     ];
 
+    // Function to determine geography color based on hover state
+    const getGeographyColor = (geo) => {
+        if (hovered === geo.rsmKey) {
+            return "#E9E9FF"; // Color when hovered
+        }
+        return "#7BA4E9"; // Default color
+    };
+
     // Function to determine marker color based on status
     const getMarkerColor = (status) => {
         switch (status) {
             case "completed":
                 return "#1EFF00"; // Green
             case "in-progress":
-                return "#FFE500"; // Yellow
+                return "#FF544D"; // Red
             default:
                 return "#9E9E9E"; // Gray
         }
-    };
-
-    const markerSelected = (marker) => {
-        console.log(marker);
     };
 
     return (
@@ -213,38 +224,77 @@ const Maps = () => {
                                 <Geography
                                     key={geo.rsmKey}
                                     geography={geo}
-                                    fill="#7BA4E9"
+                                    fill={getGeographyColor(geo)}
                                     stroke="#6083bd"
+                                    onMouseEnter={() => setHovered(geo.rsmKey)} // Set hovered geography
+                                    onMouseLeave={() => setHovered(null)} // Reset hovered geography
                                 />
                             ))
                         }
                     </Geographies>
-                    {markers.map(({ name, coordinates, status }) => (
-                        <Marker key={name} coordinates={coordinates}>
-                            <circle
-                                r={5}
-                                fill={getMarkerColor(status)}
-                                onClick={() =>
-                                    markerSelected({
-                                        name: name,
-                                        coordinates: coordinates,
-                                        status: status,
-                                    })
-                                }
-                            />
-                            <text
-                                textAnchor="middle"
-                                y={15}
-                                style={{ fontFamily: "Arial", fontSize: 8 }}
-                            >
-                                {/* {name} */}
-                            </text>
-                        </Marker>
-                    ))}
+                    {markers.map(({ name, coordinates, status }) => {
+                        if (
+                            status == "completed" &&
+                            mode == "mayoritas_sudah_selesai"
+                        ) {
+                            return (
+                                <Marker key={name} coordinates={coordinates}>
+                                    <circle
+                                        r={5}
+                                        fill={getMarkerColor(status)}
+                                    />
+                                    <text
+                                        textAnchor="middle"
+                                        y={15}
+                                        style={{
+                                            fontFamily: "Arial",
+                                            fontSize: 8,
+                                        }}
+                                    />
+                                </Marker>
+                            );
+                        } else if (
+                            status == "in-progress" &&
+                            mode == "mayoritas_dalam_pembangunan"
+                        ) {
+                            return (
+                                <Marker key={name} coordinates={coordinates}>
+                                    <circle
+                                        r={5}
+                                        fill={getMarkerColor(status)}
+                                    />
+                                    <text
+                                        textAnchor="middle"
+                                        y={15}
+                                        style={{
+                                            fontFamily: "Arial",
+                                            fontSize: 8,
+                                        }}
+                                    />
+                                </Marker>
+                            );
+                        } else {
+                            return (
+                                <Marker key={name} coordinates={coordinates}>
+                                    <circle
+                                        r={5}
+                                        fill={getMarkerColor(status)}
+                                    />
+                                    <text
+                                        textAnchor="middle"
+                                        y={15}
+                                        style={{
+                                            fontFamily: "Arial",
+                                            fontSize: 8,
+                                        }}
+                                    />
+                                </Marker>
+                            );
+                        }
+                    })}
                 </ComposableMap>
             </div>
         </>
     );
 };
-
 export default Maps;

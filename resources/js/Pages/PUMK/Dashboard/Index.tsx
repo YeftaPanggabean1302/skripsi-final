@@ -27,7 +27,7 @@ const circleComplete = {
 const circleProgress = {
     width: "1.4em",
     height: "1.4em",
-    backgroundColor: "#FFE500",
+    backgroundColor: "#FF544D",
     borderRadius: "50%",
     display: "flex",
     alignItems: "center",
@@ -38,7 +38,7 @@ const circleProgress = {
 };
 
 const Index = () => {
-    const [choice, setChoice] = useState<string>("");
+    const [choice, setChoice] = useState<string | number>("");
 
     return (
         <>
@@ -56,6 +56,7 @@ const Index = () => {
                             items={dashboardItems}
                             defaultValue={choice}
                             placeholderOptions={"Pilih"}
+                            onChange={setChoice}
                         />
                     </div>
                     <div className="col-9 d-flex">
@@ -69,7 +70,7 @@ const Index = () => {
                         </a>
                     </div>
                 </div>
-                <Maps />
+                <Maps mode={choice} />
             </MainPUMK>
         </>
     );
