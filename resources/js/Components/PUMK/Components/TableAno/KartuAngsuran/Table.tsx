@@ -1,11 +1,9 @@
 import React, { useEffect, useState } from "react";
 import { Link, usePage } from "@inertiajs/inertia-react";
 import SelectBox from "../../Inputs/SelectBox";
-// import SelectBox from "../Inputs/SelectBox";
 import Axios from "axios";
 import { toCurrency } from "@/Utils/utils";
 import { YearList } from "@/Enums/YearList";
-// import ModalBuktiBayar from "../../ModalAno/UploadModal";
 import UploadModal from "../../ModalAno/UploadModal";
 
 interface DataRow {
@@ -78,8 +76,6 @@ const TablePUMK = ({
             setLoading(false);
         }
     };
-
-    console.log(data);
 
     return (
         <>
@@ -195,25 +191,33 @@ const TablePUMK = ({
                                                         {col.accessorKey ===
                                                         "id" ? (
                                                             <>
-                                                                <button
-                                                                    className="btn btn-light"
-                                                                    onClick={() =>
-                                                                        handleOpenModal(
-                                                                            row[
-                                                                                col
-                                                                                    .accessorKey
-                                                                            ],
-                                                                        )
-                                                                    }
-                                                                >
-                                                                    <i className="fa fa-arrow-right"></i>
-                                                                    {/* <i className="fas fa-upload"></i>
-                                                                    <img
-                                                                        src="../../../Icons/uploadBuktiBayar"
-                                                                        alt="icon"
-                                                                        style={{ width: "16px", height: "16px" }}
-                                                                    /> */}
-                                                                </button>
+                                                                {row[
+                                                                    "status"
+                                                                ] == "draft" ? (
+                                                                    <button
+                                                                        type="button"
+                                                                        className="btn btn-secondary"
+                                                                    >
+                                                                        <i
+                                                                            className="fa fa-lock"
+                                                                            title="This row is active and cannot be removed"
+                                                                        ></i>
+                                                                    </button>
+                                                                ) : (
+                                                                    <button
+                                                                        className="btn btn-light"
+                                                                        onClick={() =>
+                                                                            handleOpenModal(
+                                                                                row[
+                                                                                    col
+                                                                                        .accessorKey
+                                                                                ],
+                                                                            )
+                                                                        }
+                                                                    >
+                                                                        <i className="fa fa-arrow-right"></i>
+                                                                    </button>
+                                                                )}
                                                                 {selectedRowId ===
                                                                     row[
                                                                         col
