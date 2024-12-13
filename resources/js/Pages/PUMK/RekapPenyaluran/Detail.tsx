@@ -2,6 +2,9 @@ import DeleteButton from "@/Components/PUMK/Components/Buttons/DeleteButton";
 import DownloadButton from "@/Components/PUMK/Components/Buttons/DownloadButton";
 import EditButton from "@/Components/PUMK/Components/Buttons/EditButton";
 import CardNoHeader from "@/Components/PUMK/Components/Cards/CardNoHeader";
+import DoughnutProgress from "@/Components/PUMK/Components/ChartAno/DoughnutProgress";
+import InfoBoxes from "@/Components/PUMK/Components/ChartAno/InfoBoxes";
+import ProgressTracker from "@/Components/PUMK/Components/ChartAno/ProgressTracker";
 import WorkLogHistory from "@/Components/PUMK/Components/LogHistoryAno/WorkLogHistory";
 import TablePUMK from "@/Components/PUMK/Components/Table/TablePUMK";
 import Table from "@/Components/PUMK/Components/TableAno/KartuAngsuran/Table";
@@ -36,224 +39,31 @@ interface DetailProps {
 
 const Detail = ({ details }: DetailProps) => {
     // console.log(details);
+    const steps = [
+        { label: "Assessment", completed: true, active: false },
+        { label: "Memo Penyaluran", completed: true, active: false },
+        { label: "PKS", completed: false, active: true },
+        { label: "Verifikasi", completed: false, active: false },
+        { label: "FPKK", completed: false, active: false },
+        { label: "SPM / PUM", completed: false, active: false },
+      ];
+
     return (
         <MainPUMK
-            title="Master Kartu Angsuran"
-            secondTitle="Detail Kartu Angsuran"
+            title="Rekap Penyaluran"
+            secondTitle="Detail Rekap Penyaluran"
         >
-            <div className="col-10">
-                <div className="col-6">
-                    <label>Status Kartu Angsuran : </label>
-                    {details.status == "draft" ? (
-                        <button
-                            type="button"
-                            className="btn btn-secondary btn-sm ml-2"
-                        >
-                            Draft Kartu Angsuran
-                        </button>
-                    ) : (
-                        <button
-                            type="button"
-                            className="btn btn-success btn-sm ml-2"
-                        >
-                            Kartu Angsuran Selesai
-                        </button>
-                    )}
-                </div>
-                <div className="col-6 d-flex justify-content-end">
-                    {/* <DownloadButton
-                        url={`${EndPointRoutePumk.DownloadKartuAngsuran}/${details.id_kartu_angsuran}`}
-                    /> */}
-                    <EditButton
-                        label={"Kartu Angsuran"}
-                        addClass="ml-2"
-                        url={`${RoutePUMK.EditKartuAngsuran}/${details.id_kartu_angsuran}`}
-                    />
-
-                    <DeleteButton
-                        addClass="ml-2"
-                        apiUrl={`${EndPointRoutePumk.KartuAngsuranDelete}/${details.id_kartu_angsuran}`}
-                        redirectUrl={`${RoutePUMK.KartuAngsuran}`}
-                    />
-                </div>
+            <div className="col-12">
                 <div className="col-12 mt-3">
                     <CardNoHeader addClass="mt-3">
-                        <div className="col-6">
-                            <div className="form-group row">
-                                <div className="col-6">
-                                    <label>
-                                        <strong>Tahun Penyaluran</strong>
-                                    </label>
-                                </div>
-                                <div className="col-6">
-                                    <label>{details.tahun_penyaluran}</label>
-                                </div>
-                            </div>
-                            <div className="form-group row">
-                                <div className="col-6">
-                                    <label>
-                                        <strong>Nama Lembaga Penyalur</strong>
-                                    </label>
-                                </div>
-                                <div className="col-6">
-                                    <label>
-                                        {details.nama_lembaga_penyalur}
-                                    </label>
-                                </div>
-                            </div>
-                            <div className="form-group row">
-                                <div className="col-6">
-                                    <label>
-                                        <strong>Suku Bunga</strong>
-                                    </label>
-                                </div>
-                                <div className="col-6">
-                                    <label>{details.suku_bunga}</label>
-                                </div>
-                            </div>
-                            <div className="form-group row">
-                                <div className="col-6">
-                                    <label>
-                                        <strong>Jumlah Anggaran PUMK</strong>
-                                    </label>
-                                </div>
-                                <div className="col-6">
-                                    <label>
-                                        {toCurrency(
-                                            details.jumlah_anggaran_pumk,
-                                        )}
-                                    </label>
-                                </div>
-                            </div>
-                            <div className="form-group row">
-                                <div className="col-6">
-                                    <label>
-                                        <strong>Jangka Waktu (Bulan)</strong>
-                                    </label>
-                                </div>
-                                <div className="col-6">
-                                    <label>
-                                        {details.jangka_waktu_pembayaran}
-                                    </label>
-                                </div>
-                            </div>
-                            <div className="form-group row">
-                                <div className="col-6">
-                                    <label>
-                                        <strong>
-                                            Periode Pembayaran Angsuran (Bulan)
-                                        </strong>
-                                    </label>
-                                </div>
-                                <div className="col-6">
-                                    <label>{details.angsuran}</label>
-                                </div>
-                            </div>
-                            <div className="form-group row">
-                                <div className="col-6">
-                                    <label>
-                                        <strong>Grace Period Penyaluran</strong>
-                                    </label>
-                                </div>
-                                <div className="col-6">
-                                    <label>{details.grace_periode}</label>
-                                </div>
-                            </div>
-                            <div className="form-group row">
-                                <div className="col-6">
-                                    <label>
-                                        <strong>Total Pembayaran ke SMI</strong>
-                                    </label>
-                                </div>
-                                <div className="col-6">
-                                    <label>
-                                        {toCurrency(details.total_bayar_ke_SMI)}
-                                    </label>
-                                </div>
-                            </div>
-                        </div>
-                        <div className="mt-4 col-12">
-                            <ul
-                                className="nav nav-tabs"
-                                id="myTab"
-                                role="tablist"
-                            >
-                                <li className="nav-item">
-                                    <a
-                                        className="nav-link active show font-weight-bold"
-                                        id="home-tab"
-                                        data-toggle="tab"
-                                        href="#home"
-                                        role="tab"
-                                        aria-controls="home"
-                                        aria-selected="true"
-                                    >
-                                        Tabel Detail Angsuran
-                                    </a>
-                                </li>
-                                <li className="nav-item ">
-                                    <a
-                                        className="nav-link font-weight-bold"
-                                        id="profile-tab"
-                                        data-toggle="tab"
-                                        href="#profile"
-                                        role="tab"
-                                        aria-controls="profile"
-                                        aria-selected="false"
-                                    >
-                                        Tabel Jadwal Angsuran
-                                    </a>
-                                </li>
-                            </ul>
-                            <div className="tab-content p-1" id="myTabContent">
-                                <div
-                                    className="tab-pane fade active show"
-                                    id="home"
-                                    role="tabpanel"
-                                    aria-labelledby="home-tab"
-                                >
-                                    <Table
-                                        id={`${details.id_kartu_angsuran}`}
-                                        linkAdd={``}
-                                        linkDetail={``}
-                                        columns={TableColumnDetailAngsuran}
-                                        apiEndpoint={`${EndPointRoutePumk.KartuAngsuranDetailAngsuran}/${details.id_kartu_angsuran}`}
-                                        showYearFilter={false}
-                                        showButtonAdd={false}
-                                        showSearch={false}
-                                        header={details.suku_bunga}
-                                        // toCurrencyColumn={["jumlah_pembiayaan"]}
-                                    />
-                                </div>
-                                <div
-                                    className="tab-pane fade"
-                                    id="profile"
-                                    role="tabpanel"
-                                    aria-labelledby="profile-tab"
-                                >
-                                    <Table
-                                        linkAdd={``}
-                                        linkDetail={``}
-                                        columns={TableColumnJadwalAngsuran}
-                                        apiEndpoint={`${EndPointRoutePumk.KartuAngsuranDetailJadwal}/${details.id_kartu_angsuran}`}
-                                        showYearFilter={false}
-                                        showButtonAdd={false}
-                                        showSearch={false}
-                                        toCurrencyColumn={["jumlah_pembiayaan"]}
-                                        header={details.suku_bunga}
-                                    />
-                                </div>
-                            </div>
-                        </div>
+                        <h2>Progress Dokumentasi Penyaluran</h2>
+                        <DoughnutProgress percentage={75} label="Progress" />    
+                        <div style={{ padding: "24px" }}>
+                            <ProgressTracker steps={steps} />
+                        </div>  
+                        <InfoBoxes/>
                     </CardNoHeader>
                 </div>
-            </div>
-            <div className="col-2 px-0">
-                <WorkLogHistory
-                    header={"kartu Angsuran"}
-                    message={"log history"}
-                    apiEndpoint={`${EndPointRoutePumk.KartuAngsuranGetHistory}/${details.id_kartu_angsuran}`}
-                />
             </div>
         </MainPUMK>
     );

@@ -71,7 +71,7 @@ class IndexController extends Controller
 
         // Replace the collection in the paginator with the modified collection
         $data->setCollection($modifiedData);
-dd($data);
+// dd($data);
         return response()->json([
             'data' => $data
         ]);
