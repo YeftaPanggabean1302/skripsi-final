@@ -69,6 +69,8 @@ class IndexController extends Controller
                 'lembaga_penyaluran_pumk.alamat_lembaga_penyalur',
                 'lembaga_penyaluran_details_pumk.tahun_penyaluran',
                 'lembaga_penyaluran_details_pumk.id as id_lembaga_penyalur_details',
+                'lembaga_penyaluran_details_pumk.updated_at', // Include updated_at
+                'lembaga_penyaluran_details_pumk.created_at',
                 DB::raw('COALESCE(location_agg.wilayah, \'\') as wilayah'), // Concatenate villages
                 DB::raw('SUM(lembaga_penyaluran_details_pumk.jumlah_anggaran_pumk) as jumlah_penyaluran_pumk'),
                 DB::raw('COUNT(DISTINCT mitra_binaan_pumk.id_mitra_binaan) as jumlah_mitra_binaan'),
@@ -81,6 +83,8 @@ class IndexController extends Controller
                 'lembaga_penyaluran_pumk.alamat_lembaga_penyalur',
                 'lembaga_penyaluran_details_pumk.tahun_penyaluran',
                 'lembaga_penyaluran_details_pumk.id',
+                'lembaga_penyaluran_details_pumk.updated_at', // Group by updated_at
+                'lembaga_penyaluran_details_pumk.created_at',
                 'location_agg.wilayah'
             )
             ->having(DB::raw('COUNT(DISTINCT mitra_binaan_pumk.id_mitra_binaan)'), '>', 0);
@@ -114,12 +118,13 @@ class IndexController extends Controller
             $tahun = $request->input('year');
             $subQuery->where('lembaga_penyaluran_details_pumk.tahun_penyaluran', $tahun);
         }
-        
+
         // Wrap the subquery for pagination
         $query = DB::table(DB::raw("({$subQuery->toSql()}) as sub"))
             ->mergeBindings($subQuery) // Ensure bindings are applied correctly
             ->select('*')
-            ->orderBy('id', 'DESC');
+            ->orderByRaw('COALESCE(updated_at, created_at) DESC');
+            // ->orderBy('id', 'DESC');
 
         // Apply pagination
         $data = $query->paginate($request->get('per_page', 10));
@@ -238,17 +243,7 @@ class IndexController extends Controller
         if (empty($id)) {
             return redirect()->route("pumk.mitra-binaan.index");
         }
-        // $details = MitraBinaanModels::with([
-        //     'lembagaPenyalurDetails',
-        //     'lembagaPenyalur',
-        //     // 'lembagaPenyaluranLocations' // Use the defined relationship name
-        // ])
-        //     ->where('id_mitra_binaan', $id)
-        //     ->first();
-        // Fetch the details of Mitra Binaan with related Lembaga Penyalur and other necessary fields
-        // $details = MitraBinaanModels::with(['mitraBinaanDetails', 'lembagaPenyalurDetails'])
-        //     ->where('id_mitra_binaan', $id+"1")
-        //     ->first();
+
         $lembagaPenyaluranDetails = DB::table('lembaga_penyaluran_details_pumk')
             ->where('id', $id) // Use the given $id to filter the record
             ->first();
@@ -298,8 +293,7 @@ class IndexController extends Controller
             }
             // dump( $parentsData->provinsi_penyaluran);
         }
-        // dd($parentsData);
-        // die;
+
         $parentsData->provinsi_penyaluran = implode(', ', array_unique($provinsiList));
         $parentsData->wilayah_penyaluran = implode(', ', array_unique($wilayahList));
 
@@ -328,6 +322,7 @@ class IndexController extends Controller
             // 'wilayah_penyaluran' => $parentsData->provinsi_penyaluran= $locationDetails->province." ".$parentsData->wilayah_penyaluran,
             'wilayah_penyaluran' => $parentsData->wilayah_penyaluran,
         ];
+
         // dd($formattedDetails);
         // $this->list_detail($parentsData->lembaga_penyaluran_pumk_id);
         // Render the Inertia view with the fetched data
@@ -696,13 +691,12 @@ class IndexController extends Controller
             $mitraBinaanIds_new = [];
             $mitraBinaanIds_old = MitraBinaanModels::where("id_lembaga_penyalur_details", $id_lembaga_penyalur_details)->pluck('id_mitra_binaan_details')->toArray();
             foreach ($details as $detail) {
+                $detail['jumlah_pembiayaan'] = $this->parseToDecimal($detail["jumlah_pembiayaan"]);
+
                 if ($detail["id"] == 0) {
                     $mitraBinaanDetail = MitraBinaanDetailModels::create($detail);
                     $mitraBinaanDetail->update(['alamat_mitra_binaan' => $detail['alamat']]);
                     $mitraBinaanDetail->update(['id_sektor_penyaluran' => $detail['sektor_penyaluran']]);
-                    $mitraBinaanDetail->update([
-                        'jumlah_pembiayaan' => (int) round($detail['jumlah_pembiayaan'])
-                    ]);
                     MitraBinaanModels::create(
                         [
                             'id_lembaga_penyalur_details' => $id_lembaga_penyalur_details,
@@ -710,14 +704,13 @@ class IndexController extends Controller
                             'status' => $status,
                         ]
                     );
+
                 } else {
                     $mitraBinaanDetail = MitraBinaanDetailModels::where('id_mitra_binaan_details', $detail["id"])->first();
                     $mitraBinaanDetail->update($detail);
                     $mitraBinaanDetail->update(['alamat_mitra_binaan' => $detail['alamat']]);
                     $mitraBinaanDetail->update(['id_sektor_penyaluran' => $detail['sektor_penyaluran']]);
-                    $mitraBinaanDetail->update([
-                        'jumlah_pembiayaan' => (int) round($detail['jumlah_pembiayaan'])
-                    ]);
+                    $mitraBinaanDetail->update(["jumlah_pembiayaan" => $this->parseToDecimal($detail["jumlah_pembiayaan"])]);
                     MitraBinaanModels::updateOrCreate(
                         // Condition to find the existing record
                         [
@@ -737,7 +730,7 @@ class IndexController extends Controller
             $idsToDelete = array_diff($mitraBinaanIds_old, $mitraBinaanIds_new);
             MitraBinaanModels::whereIn('id_mitra_binaan_details', $idsToDelete)->where('id_lembaga_penyalur_details', $id_lembaga_penyalur_details)->delete();
 
-            $saveLog = $this->saveLog('mitra_binaan_pumk', $id_lembaga_penyalur_details, "create new record status : " . $status, 1);
+            $saveLog = $this->saveLog('mitra_binaan_pumk', $id_lembaga_penyalur_details, "update record status : " . $status, 1);
             // DB::commit();
             return redirect()->route('pumk.mitra-binaan.index')->with('success', 'Data updated successfully!');
         // } catch (\Throwable $th) {
