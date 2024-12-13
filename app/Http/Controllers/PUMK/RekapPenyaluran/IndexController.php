@@ -71,9 +71,39 @@ class IndexController extends Controller
 
         // Replace the collection in the paginator with the modified collection
         $data->setCollection($modifiedData);
-// dd($data);
+        
         return response()->json([
             'data' => $data
+        ]);
+    }
+    public function detail($id)
+    {
+
+        // Detail Kalkulator Ekonomi
+        $details = KalkulatorModel::where("id", $id)->first();
+        $kalkulator = [];
+        $forms = [];
+
+        if (empty($details)):
+            return redirect()->route("pumk.kalkulator.index")->with('error', "Kalkulator Ekonomi Detail Not Exist!");
+        endif;
+
+        // Serialize data
+        $forms = [
+            "nama_lembaga_penyalur" => $details->lembaga_penyaluran->nama_lembaga_penyalur,
+            "tanggal"               => Carbon::parse($details->kalkulator_date)->format("d/m/Y"),
+            "status"                => $details->status,
+            "id"                    => $details->id
+        ];
+
+        $kalkulator = json_decode($details->kalkulator);
+
+        // Create logs
+        $this->auditCustomLog(KalkulatorModel::class, "Open Detail Tab", $id);
+
+        return Inertia::render("PUMK/Kalkulator/Detail", [
+            "forms"         => $forms,
+            "kalkulator"    => $kalkulator
         ]);
     }
 }
