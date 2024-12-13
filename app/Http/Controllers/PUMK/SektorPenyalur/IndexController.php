@@ -35,7 +35,11 @@ class IndexController extends Controller
             )
             ->leftJoin('mitra_binaan_pumk', 'mitra_binaan_pumk.id_mitra_binaan_details', '=', 'mitra.id_mitra_binaan_details')
             ->leftJoin('lembaga_penyaluran_details_pumk', 'mitra_binaan_pumk.id_lembaga_penyalur_details', '=', 'lembaga_penyaluran_details_pumk.id')
+            ->where('mitra_binaan_pumk.status', 'selesai') // where mitra status selesai
             ->whereNull('mitra.deleted_at') // Exclude deleted records
+            ->whereNull('sektor.deleted_at') // Exclude deleted records
+            ->whereNull('mitra_binaan_pumk.deleted_at') // Exclude deleted records
+            ->whereNull('lembaga_penyaluran_details_pumk.deleted_at') // Exclude deleted records
             ->groupBy('sektor.nama_sektor_penyaluran');
 
         // if ($request->has('search')) {
@@ -85,7 +89,11 @@ class IndexController extends Controller
             ->join('sektor_penyaluran_pumk as sektor', 'mitra.id_sektor_penyaluran', '=', 'sektor.id')
             ->leftJoin('mitra_binaan_pumk', 'mitra_binaan_pumk.id_mitra_binaan_details', '=', 'mitra.id_mitra_binaan_details')
             ->leftJoin('lembaga_penyaluran_details_pumk', 'mitra_binaan_pumk.id_lembaga_penyalur_details', '=', 'lembaga_penyaluran_details_pumk.id')
+            ->where('mitra_binaan_pumk.status', 'selesai') // where mitra status selesai
             ->whereNull('mitra.deleted_at')
+            ->whereNull('sektor.deleted_at')
+            ->whereNull('mitra_binaan_pumk.deleted_at')
+            ->whereNull('lembaga_penyaluran_details_pumk.deleted_at')
             ->groupBy('sektor.nama_sektor_penyaluran');
             // ->get();
 

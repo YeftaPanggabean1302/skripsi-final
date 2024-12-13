@@ -241,6 +241,8 @@ class IndexController extends Controller
         endif;
 
         $angsuranDetails = KartuAngsuranJadwal::where('id_kartu_angsuran', $id)
+            ->leftJoin("kartu_angsuran_pumk", "kartu_angsuran_pumk.id", "=", "jadwal_angsuran_pumk.id_kartu_angsuran")
+            ->select(["jadwal_angsuran_pumk.*", "kartu_angsuran_pumk.status"])
             ->paginate(10);
 
         if (empty($angsuranDetails)) :

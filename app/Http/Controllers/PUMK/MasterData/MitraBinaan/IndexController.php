@@ -118,7 +118,7 @@ class IndexController extends Controller
             $tahun = $request->input('year');
             $subQuery->where('lembaga_penyaluran_details_pumk.tahun_penyaluran', $tahun);
         }
-        
+
         // Wrap the subquery for pagination
         $query = DB::table(DB::raw("({$subQuery->toSql()}) as sub"))
             ->mergeBindings($subQuery) // Ensure bindings are applied correctly
@@ -243,17 +243,7 @@ class IndexController extends Controller
         if (empty($id)) {
             return redirect()->route("pumk.mitra-binaan.index");
         }
-        // $details = MitraBinaanModels::with([
-        //     'lembagaPenyalurDetails',
-        //     'lembagaPenyalur',
-        //     // 'lembagaPenyaluranLocations' // Use the defined relationship name
-        // ])
-        //     ->where('id_mitra_binaan', $id)
-        //     ->first();
-        // Fetch the details of Mitra Binaan with related Lembaga Penyalur and other necessary fields
-        // $details = MitraBinaanModels::with(['mitraBinaanDetails', 'lembagaPenyalurDetails'])
-        //     ->where('id_mitra_binaan', $id+"1")
-        //     ->first();
+
         $lembagaPenyaluranDetails = DB::table('lembaga_penyaluran_details_pumk')
             ->where('id', $id) // Use the given $id to filter the record
             ->first();
@@ -303,8 +293,7 @@ class IndexController extends Controller
             }
             // dump( $parentsData->provinsi_penyaluran);
         }
-        // dd($parentsData);
-        // die;
+
         $parentsData->provinsi_penyaluran = implode(', ', array_unique($provinsiList));
         $parentsData->wilayah_penyaluran = implode(', ', array_unique($wilayahList));
 
@@ -333,6 +322,7 @@ class IndexController extends Controller
             // 'wilayah_penyaluran' => $parentsData->provinsi_penyaluran= $locationDetails->province." ".$parentsData->wilayah_penyaluran,
             'wilayah_penyaluran' => $parentsData->wilayah_penyaluran,
         ];
+
         // dd($formattedDetails);
         // $this->list_detail($parentsData->lembaga_penyaluran_pumk_id);
         // Render the Inertia view with the fetched data
@@ -704,9 +694,9 @@ class IndexController extends Controller
                 $detail['jumlah_pembiayaan'] = $this->parseToDecimal($detail["jumlah_pembiayaan"]);
 
                 if ($detail["id"] == 0) {
-                    $mitraBinaanDetail = MitraBinaanDetailModels::create($detail);                    
+                    $mitraBinaanDetail = MitraBinaanDetailModels::create($detail);
                     $mitraBinaanDetail->update(['alamat_mitra_binaan' => $detail['alamat']]);
-                    $mitraBinaanDetail->update(['id_sektor_penyaluran' => $detail['sektor_penyaluran']]);                    
+                    $mitraBinaanDetail->update(['id_sektor_penyaluran' => $detail['sektor_penyaluran']]);
                     MitraBinaanModels::create(
                         [
                             'id_lembaga_penyalur_details' => $id_lembaga_penyalur_details,
@@ -714,7 +704,7 @@ class IndexController extends Controller
                             'status' => $status,
                         ]
                     );
-                   
+
                 } else {
                     $mitraBinaanDetail = MitraBinaanDetailModels::where('id_mitra_binaan_details', $detail["id"])->first();
                     $mitraBinaanDetail->update($detail);

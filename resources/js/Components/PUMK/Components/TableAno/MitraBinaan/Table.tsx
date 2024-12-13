@@ -14,7 +14,7 @@ const fetchSektor = async () => {
         const response = await Axios.get(EndPointRoutePumk.SektorPenyalurList, {
             // type: "province",
         });
-console.log(response);
+        console.log(response);
         const data = response.data || [];
 
         return data;
@@ -52,14 +52,14 @@ const Table = ({ data = [], onDataChange }: TableProps) => {
             active: false,
             nama_mitra_binaan: "",
             nik: "",
-            alamat:"",
+            alamat: "",
             nomor_telepon: "",
             jenis_usaha: "",
             sektor_penyaluran: "",
             jumlah_pembiayaan: "",
         },
     ]);
-console.log(data);
+    console.log(data);
     const [sektors, setSektors] = useState<any[]>([]);
     // const [wilayahOptions, setWilayahOptions] = useState<any[]>([]);
     const [error, setError] = useState<string | null>(null);
@@ -90,7 +90,7 @@ console.log(data);
                 console.error("Error fetching sektors:", error);
             }
         };
-    
+
         loadSektor();
     }, []);
 
@@ -119,7 +119,7 @@ console.log(data);
                 ...updatedRows[index], // Preserve the existing fields, including `id`
                 [field]: value, // Update the specific field being edited
             };
-            
+
             // If the field is 'tahunPenyaluran', update selectedYears array
             if (field === "tahunPenyaluran") {
                 const updatedSelectedYears = [...selectedYears];
@@ -141,7 +141,7 @@ console.log(data);
                 active: false,
                 nama_mitra_binaan: "",
                 nik: "",
-                alamat:"",
+                alamat: "",
                 jenis_usaha: "",
                 nomor_telepon: "",
                 sektor_penyaluran: "",
@@ -172,7 +172,7 @@ console.log(data);
             active: false,
             nama_mitra_binaan: "",
             nik: "",
-            alamat:"",
+            alamat: "",
             nomor_telepon: "",
             jenis_usaha: "",
             sektor_penyaluran: "",
@@ -230,8 +230,8 @@ console.log(data);
     // Call onDataChange when rows data changes
     useEffect(() => {
         onDataChange(rows); // Pass the updated rows to the parent
-    }, [rows, onDataChange]);    
-    
+    }, [rows, onDataChange]);
+
     return (
         <>
             <div className="row mb-3 justify-content-end">
@@ -304,73 +304,72 @@ console.log(data);
                                         </td>
                                         <td>
                                             <InputForm
-                                            type="text"
-                                            placeholder="Masukkan NIK"
-                                            name="nik"
-                                            onChange={handleChange(
-                                                index,
-                                                "nik",
-                                            )}
-                                            value={row.nik}
-                                            // required={true}
-                                            // errorMessage={errors.nik}
-                                        />
+                                                type="text"
+                                                placeholder="Masukkan NIK"
+                                                name="nik"
+                                                onChange={handleChange(
+                                                    index,
+                                                    "nik",
+                                                )}
+                                                value={row.nik}
+                                                // required={true}
+                                                // errorMessage={errors.nik}
+                                            />
                                         </td>
                                         <td>
                                             <InputForm
-                                            type="text"
-                                            placeholder="Masukkan NIK"
-                                            name="alamat"
-                                            onChange={handleChange(
-                                                index,
-                                                "alamat",
-                                            )}
-                                            value={row.alamat}
-                                            // required={true}
-                                            // errorMessage={errors.alamat"}
-                                        />
+                                                type="text"
+                                                placeholder="Masukkan Alamat"
+                                                name="alamat"
+                                                onChange={handleChange(
+                                                    index,
+                                                    "alamat",
+                                                )}
+                                                value={row.alamat}
+                                                // required={true}
+                                                // errorMessage={errors.alamat"}
+                                            />
                                         </td>
                                         <td>
                                             <InputForm
-                                            type="text"
-                                            placeholder="Masukkan No Telepon"
-                                            name="nomor_telepon"
-                                            onChange={handleChange(
-                                                index,
-                                                "nomor_telepon",
-                                            )}
-                                            value={row.nomor_telepon}
-                                            // required={true}
-                                            // errorMessage={errors.nomor_telepone}
-                                        />
+                                                type="text"
+                                                placeholder="Masukkan No Telepon"
+                                                name="nomor_telepon"
+                                                onChange={handleChange(
+                                                    index,
+                                                    "nomor_telepon",
+                                                )}
+                                                value={row.nomor_telepon}
+                                                // required={true}
+                                                // errorMessage={errors.nomor_telepone}
+                                            />
                                         </td>
                                         <td>
                                             <InputForm
-                                            type="text"
-                                            placeholder="Masukkan Jenis"
-                                            name="jenis_usaha"
-                                            onChange={handleChange(
-                                                index,
-                                                "jenis_usaha",
-                                            )}
-                                            value={row.jenis_usaha}
-                                            // required={true}
-                                            // errorMessage={errors.jenis_usaha}
-                                        />
+                                                type="text"
+                                                placeholder="Masukkan Jenis"
+                                                name="jenis_usaha"
+                                                onChange={handleChange(
+                                                    index,
+                                                    "jenis_usaha",
+                                                )}
+                                                value={row.jenis_usaha}
+                                                // required={true}
+                                                // errorMessage={errors.jenis_usaha}
+                                            />
                                         </td>
                                         <td>
-
-                                        <SelectForm
-                                            // label="File Assessment"
-                                            items={sektors}
-                                            onChange={handleChange(
-                                                index,
-                                                "sektor_penyaluran",
-                                            )}
-                                            required={true}
-                                            value={row.sektor_penyaluran}
-                                            // errorMessage={errors.file_assessment}
-                                        />
+                                            <SelectForm
+                                                // label="File Assessment"
+                                                items={sektors}
+                                                onChange={handleChange(
+                                                    index,
+                                                    "sektor_penyaluran",
+                                                )}
+                                                required={true}
+                                                value={row.sektor_penyaluran}
+                                                // errorMessage={errors.file_assessment}
+                                            />
                                             {/* <InputForm
                                             type="text"
                                             placeholder="Masukkan Sektor Penyaluran"

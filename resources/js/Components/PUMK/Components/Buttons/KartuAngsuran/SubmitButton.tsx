@@ -171,7 +171,7 @@ export const SubmitButton = ({
                 } on Table Detail Angsuran is required.`;
             }
 
-            if (details["sisa_pokok"] === "" || details["sisa_pokok"] === "0") {
+            if (details["sisa_pokok"] === "") {
                 return `Sisa Pokok Row ${
                     parseFloat(index) + 1
                 } on Table Detail Angsuran is required.`;
@@ -182,18 +182,18 @@ export const SubmitButton = ({
     const validateTotalBayar = (data) => {
         // Parse the total_bayar_ke_SMI from the form and convert to a number
         const formTotalBayar = parseFloat(data.form.total_bayar_ke_SMI) || 0;
-    
+
         // Sum up the total_bayar_ke_SMI values from the detail array
         const detailTotalBayar = data.detail.reduce((sum, detail) => {
             const totalBayar = parseFloat(detail.total_bayar_ke_SMI) || 0;
             return sum + totalBayar;
         }, 0);
-    
+
         // Check if the totals match
         if (formTotalBayar === detailTotalBayar) {
-            return { isValid: true};
+            return { isValid: true };
         } else {
-            return { isValid: false};
+            return { isValid: false };
         }
     };
 
@@ -214,7 +214,7 @@ export const SubmitButton = ({
         }
 
         const isValid = validateData();
-        
+
         if (!isValid) {
             // If validation fails, show SweetAlert and stop submission
             Swal.fire({

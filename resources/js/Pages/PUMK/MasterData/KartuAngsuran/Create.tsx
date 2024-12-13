@@ -156,7 +156,7 @@ const Create = () => {
                     jasa_admin_porsi_BUMN: "",
                     jasa_admin_porsi_BAV_PMVD: "",
                     total_bayar_ke_SMI: "",
-                    sisa_pokok: "",
+                    sisa_pokok: "0",
                 });
 
                 angsuran++;
@@ -173,7 +173,7 @@ const Create = () => {
                 jasa_admin_porsi_BUMN: "",
                 jasa_admin_porsi_BAV_PMVD: "",
                 total_bayar_ke_SMI: "",
-                sisa_pokok: "",
+                sisa_pokok: "0",
             });
         }
 
@@ -280,7 +280,7 @@ const Create = () => {
                         <InputForm
                             type="text"
                             label="Jangka Waktu (Bulan)"
-                            placeholder="Masukan Nomor Rekening Lembaga"
+                            placeholder="Jangka Waktu (Bulan)"
                             name="jangka_waktu"
                             onChange={handleChange("jangka_waktu")}
                             value={formState.jangka_waktu}
