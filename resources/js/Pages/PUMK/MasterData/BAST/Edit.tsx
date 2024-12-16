@@ -16,13 +16,13 @@ import React, { useState, useEffect } from "react";
 interface EditForm {
     details: {
         id: number;
-        assessment_pumk_id:number;
+        assessment_pumk_id: number;
         nama_file_assessment: string;
         nama_file_bast: string;
         tanggal_bast: string;
         tahun_penyaluran: string;
         pihak_pertama: string;
-        
+
         pihak_kedua: string;
         jumlah_anggaran_pumk: number;
         status: string;
@@ -33,7 +33,7 @@ interface EditForm {
 
 interface FormState {
     nama_file_assessment: string;
-    nama_file_bast:string;
+    nama_file_bast: string;
     tanggal_bast: string;
     tahun_penyaluran: string;
     pihak_pertama: string;
@@ -67,7 +67,7 @@ const Edit = ({ details }: EditForm) => {
     const [loading, setLoading] = useState(false);
     const [formState, setFormState] = useState<FormState>({
         nama_file_assessment: "",
-        nama_file_bast:"",
+        nama_file_bast: "",
         tanggal_bast: "",
         tahun_penyaluran: "",
         pihak_pertama: "",
@@ -79,7 +79,7 @@ const Edit = ({ details }: EditForm) => {
 
     const [errors, setErrors] = useState<{ [key: string]: string | null }>({
         nama_file_assessment: null,
-        nama_file_bast:null,
+        nama_file_bast: null,
         tanggal_bast: null,
         tahun_penyaluran: null,
         pihak_pertama: null,
@@ -100,7 +100,9 @@ const Edit = ({ details }: EditForm) => {
         fetchData();
     }, []);
 
-    const fetchData = async (url = `${EndPointRoutePumk.FPKKDetailAssessment}`) => {
+    const fetchData = async (
+        url = `${EndPointRoutePumk.FPKKDetailAssessment}`,
+    ) => {
         setLoading(true);
         try {
             const response = await Axios.get(url, {
@@ -113,13 +115,13 @@ const Edit = ({ details }: EditForm) => {
             });
             console.log(response);
             console.log(details);
-            const assessmentData = response.data.data.map(item => ({
+            const assessmentData = response.data.data.map((item) => ({
                 value: item.id,
                 label: item.nama_file_assessment,
             }));
             setAssessment(assessmentData);
             const defaultSelection = assessmentData.find(
-                (item) => item.value == details.assessment_pumk_id
+                (item) => item.value == details.assessment_pumk_id,
             );
             if (defaultSelection) {
                 setFormState((prevState) => ({
@@ -158,35 +160,36 @@ const Edit = ({ details }: EditForm) => {
     //     }));
     // };
 
-    const handleChange = (key: keyof FormState) => async (value: string | number) => {
-        if (key == "nama_file_assessment") {
-            try {
-                const response = await Axios.get(
-                    EndPointRoutePumk.AssessmentDetail,
-                    {
-                        params: {
-                            id_assessment: value,
+    const handleChange =
+        (key: keyof FormState) => async (value: string | number) => {
+            if (key == "nama_file_assessment") {
+                try {
+                    const response = await Axios.get(
+                        EndPointRoutePumk.AssessmentDetail,
+                        {
+                            params: {
+                                id_assessment: value,
+                            },
                         },
-                    },
-                );
+                    );
 
-                setFormState((prevState) => ({
-                    ...prevState,
-                    tahun_penyaluran: response.data.tahun_penyaluran, // Update the upload_files in the state
-                    jumlah_anggaran_pumk: response.data.jumlah_anggaran, // Update the upload_files in the state
-                }));
-            } catch (error) {
-                // console.error("Error fetching data", error);
-            } finally {
-                // setLoading(false);
+                    setFormState((prevState) => ({
+                        ...prevState,
+                        tahun_penyaluran: response.data.tahun_penyaluran, // Update the upload_files in the state
+                        jumlah_anggaran_pumk: response.data.jumlah_anggaran, // Update the upload_files in the state
+                    }));
+                } catch (error) {
+                    // console.error("Error fetching data", error);
+                } finally {
+                    // setLoading(false);
+                }
             }
-        }
 
-        setFormState((prevState) => ({
-            ...prevState,
-            [key]: value,
-        }));
-    };
+            setFormState((prevState) => ({
+                ...prevState,
+                [key]: value,
+            }));
+        };
 
     const handleFileChange = (selectedFiles: File[] | null) => {
         setFormState((prevState) => ({
@@ -207,19 +210,18 @@ const Edit = ({ details }: EditForm) => {
                             value={formState.nama_file_assessment}
                             required={true}
                             errorMessage={errors.nama_file_assessment}
-                            
                         />
                     </div>
                     <div className="col-8">
                         <InputForm
                             type="text"
-                            label="Nama File"
-                            placeholder="Masukan nama file bast"
+                            label="Nama File BAST"
                             name="nama_file_bast"
                             onChange={handleChange("nama_file_bast")}
                             value={formState.nama_file_bast}
                             required={true}
                             errorMessage={errors.nama_file_bast}
+                            maxLength={150}
                         />
                     </div>
                 </div>
@@ -283,18 +285,18 @@ const Edit = ({ details }: EditForm) => {
                             required={true}
                             readOnly={true}
                         />
-                    </div>  
+                    </div>
                     <div className="col-4">
                         <FileInputForms
                             label="Upload File BAST"
-                            placeholder={"Please upload a PDF"}
+                            placeholder={"Please upload a .pdf file"}
                             onChange={handleFileChange}
                             required={true}
                             value={formState.upload_file}
                             acceptTypes="pdf"
                             errorMessage={errors.upload_file}
                         />
-                    </div>                  
+                    </div>
                 </div>
                 <div className="row justify-content-center">
                     {/* <div className="col-4">
@@ -318,8 +320,8 @@ const Edit = ({ details }: EditForm) => {
                 <div className="row justify-content-center mt-4">
                     <div className="col-8">
                         <div className="form-group">
-                            <CancelButton url={RoutePUMK.BAST}/>
-                            {details.status !== "selesai" ?
+                            <CancelButton url={RoutePUMK.BAST} />
+                            {details.status !== "selesai" ? (
                                 <DraftButton
                                     data={{
                                         form: formState,
@@ -329,8 +331,9 @@ const Edit = ({ details }: EditForm) => {
                                     url={EndPointRoutePumk.BASTEdit}
                                     addClass="ml-2"
                                 />
-                                :""
-                            }
+                            ) : (
+                                ""
+                            )}
                             <SubmitButton
                                 data={{
                                     form: formState,

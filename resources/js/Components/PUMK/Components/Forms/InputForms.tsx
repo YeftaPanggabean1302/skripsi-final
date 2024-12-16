@@ -58,6 +58,10 @@ const InputForm: React.FC<InputFormProperty> = ({
         }
     };
 
+    const updatedPlaceholder = maxLength
+        ? `${placeholder} (max ${maxLength} characters)`
+        : placeholder;
+
     return (
         <div className="form-group">
             {label && (
@@ -74,7 +78,7 @@ const InputForm: React.FC<InputFormProperty> = ({
                 })}
                 value={value}
                 onChange={handleChange}
-                placeholder={placeholder}
+                placeholder={updatedPlaceholder}
                 readOnly={readOnly}
                 name={name}
                 id={name} // Added for better accessibility

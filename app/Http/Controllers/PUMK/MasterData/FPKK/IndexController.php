@@ -16,6 +16,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Log;
 use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
 use ZipArchive;
 
@@ -24,6 +25,7 @@ class IndexController extends Controller
 {
     use LogHistoryTraits;
     use NumbersFormat;
+
     public function index()
     {
 
@@ -32,29 +34,34 @@ class IndexController extends Controller
 
     public function list(Request $request)
     {
+        // Start building the query
         $query = FpkkModels::query()
-            ->select('fpkk_pumk.*', 'assessment_pumk.tahun_penyaluran')
-            ->join('assessment_pumk', 'assessment_pumk.id', '=', 'fpkk_pumk.assessment_pumk_id');
-
+            ->select('fpkk_pumk.*', 'assessment_pumk.tahun_penyaluran', 'lembaga_penyaluran_pumk.nama_lembaga_penyalur')
+            ->leftJoin('assessment_pumk', 'assessment_pumk.id', '=', 'fpkk_pumk.assessment_pumk_id')
+            ->leftJoin('lembaga_penyaluran_details_pumk', 'assessment_pumk.lembaga_penyaluran_details_pumk_id', '=', 'lembaga_penyaluran_details_pumk.id')
+            ->leftJoin('lembaga_penyaluran_pumk', 'lembaga_penyaluran_details_pumk.lembaga_penyaluran_pumk_id', '=', 'lembaga_penyaluran_pumk.id');
 
         // Filter by search term if provided
-        if ($request->has('search')) {
+        if ($request->filled('search')) {
             $search = $request->input('search');
             $query->where(function ($q) use ($search) {
-                $q->where('nama_file_fpkk', 'like', '%' . $search . '%')
-                    ->orWhere('tahun_penyaluran', 'like', '%' . $search . '%')
+                $q->where('fpkk_pumk.nama_file_fpkk', 'like', '%' . $search . '%')
+                    ->orWhere('assessment_pumk.tahun_penyaluran', 'like', '%' . $search . '%')
                     ->orWhere('fpkk_pumk.nomor_fpkk', 'like', '%' . $search . '%')
                     ->orWhere('fpkk_pumk.tanggal_fpkk', 'like', '%' . $search . '%')
-                    ->orWhere('fpkk_pumk.status', 'like', '%' . $search . '%');
+                    ->orWhere('fpkk_pumk.status', 'like', '%' . $search . '%')
+                    ->orWhere('lembaga_penyaluran_pumk.nama_lembaga_penyalur', 'like', '%' . $search . '%');
             });
         }
 
         // Filter by year if provided
-        if ($request->has('year') && !empty($request->input('year'))) {
-            $query->where('tahun_penyaluran', $request->input('year'));
+        if ($request->filled('year')) {
+            $year = $request->input('year');
+            $query->where('assessment_pumk.tahun_penyaluran', $year);
         }
 
-        $data = $query->orderBy('id', "DESC")->paginate($request->get('per_page', 10));
+        // Order by id and paginate the results
+        $data = $query->orderBy('fpkk_pumk.updated_at', 'DESC')->paginate($request->get('per_page', 10));
 
         return [
             'data' => $data
@@ -64,10 +71,10 @@ class IndexController extends Controller
     public function store(Request $request)
     {
 
-        // dd($request->input('form'), $request->file('form'));
         $formData   = $request->input('form');
         $fileData   = $request->file('form');
         $status     = $request->input("status");
+        $curUser    = Auth::user();
         $fileNames = [];
 
         if (empty($formData) && empty($fileData)) return;
@@ -79,20 +86,17 @@ class IndexController extends Controller
             "nama_kegiatan"             => $formData["nama_kegiatan"],
             "tanggal_fpkk"              => Carbon::parse($formData['tanggal_fpkk'])->format("Y-m-d"),
             "estimasi_biaya"            => $this->parseToDecimal($formData["estimasi_biaya"]),
-            "waktu_pelaksanaan"         => Carbon::parse($formData['waktu_pelaksanaan'])->format("Y-m-d"),
-            // "upload_file"               => json_encode($fileNames),
             "status"                    => $status,
-            "created_by"                => 1,
-            "updated_by"                => 1,
+            "created_by"                => $curUser->id,
+            "updated_by"                => $curUser->id,
             "created_at"                => date("Y-m-d H:i:s"),
-            // "updated_at"                => date("Y-m-d H:i:s")
         ];
 
         if (!empty($fileData)):
 
             foreach ($fileData["upload_file"] as $key => $value) :
                 $fileNames[] = $value->getClientOriginalName();
-                $path = $value->storeAs('uploads', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
+                $path = $value->storeAs('uploads/fpkk_pumk', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
             // dd( $path);
             endforeach;
 
@@ -106,7 +110,7 @@ class IndexController extends Controller
             $create = FpkkModels::create($save_data);
 
             // Save Log
-            $saveLog = $this->saveLog('fpkk_pumk', $create->id, "create new record status : " . $status, 1);
+            $saveLog = $this->saveLog('fpkk_pumk', $create->id, "create new record status : " . $status, $curUser->id);
 
             DB::commit();
             return redirect()->route('pumk.fpkk.index')->with('success', 'Data saved successfully!');
@@ -159,7 +163,6 @@ class IndexController extends Controller
         endif;
 
         // Get Detail PUMK
-        // $details = FpkkModels::where("id", $id)->first();
         $details = FpkkModels::query()
             ->select('fpkk_pumk.*', 'assessment_pumk.tahun_penyaluran', 'assessment_pumk.nama_file_assessment')
             ->join('assessment_pumk', 'assessment_pumk.id', '=', 'fpkk_pumk.assessment_pumk_id')
@@ -174,6 +177,8 @@ class IndexController extends Controller
         // Create logs
         $this->auditCustomLog(FpkkModels::class, "Open Detail Tab", $id);
 
+        $details->nama_lembaga_penyalur = $details->assessment->lembaga_penyaluran_details_pumk->lembaga_penyaluran->nama_lembaga_penyalur;
+
         return Inertia::render("PUMK/MasterData/FPKK/Detail", [
             "details" => $details
         ]);
@@ -182,16 +187,6 @@ class IndexController extends Controller
     public function edit($id)
     {
         if (empty($id)) return;
-
-        // Get Detail PUMK
-        // $details = FpkkModels::where("id", $id)->first();
-        // $details = FpkkModels::query()
-        // ->select('fpkk_pumk.*', 'assessment_pumk.tahun_penyaluran', 'assessment_pumk.nama_file_assessment')
-        // ->join('assessment_pumk', 'assessment_pumk.id', '=', 'fpkk_pumk.assessment_pumk_id')
-        // ->where('fpkk_pumk.id', $id)
-        // ->first();
-
-        // if (empty($details)) return;
 
         // Details Memo Penyaluran
         $details = FpkkModels::where("fpkk_pumk.id", $id)
@@ -212,6 +207,8 @@ class IndexController extends Controller
         // Create logs
         $this->auditCustomLog(FpkkModels::class, "Open Edit Tab", $id);
 
+        $details->nama_lembaga_penyalur = $details->assessment->lembaga_penyaluran_details_pumk->lembaga_penyaluran->nama_lembaga_penyalur;
+
         return Inertia::render("PUMK/MasterData/FPKK/Edit", [
             "details" => $details,
             "detailAsessment"    => $availAssesment
@@ -228,25 +225,13 @@ class IndexController extends Controller
 
         if (empty($formData) && empty($fileData)) return;
 
-        // if (!empty($fileData)):
-
-        //     foreach ($fileData["upload_file"] as $key => $value) :
-        //         $fileNames[] = $value->getClientOriginalName();
-        //         $path = $value->storeAs('uploads', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
-        //     endforeach;
-
-        // endif;
-
         $save_data = [
             'assessment_pumk_id'        => $formData['nama_file_assessment'],
             'nama_file_fpkk'            => $formData['nama_file_fpkk'],
             "nomor_fpkk"                => $formData["nomor_fpkk"],
             "nama_kegiatan"             => $formData["nama_kegiatan"],
-            // "jumlah_anggaran"           => $this->parseToDecimal($formData["jumlah_anggaran_pumk"]),
             "tanggal_fpkk"              => Carbon::parse($formData['tanggal_fpkk'])->format("Y-m-d"),
             "estimasi_biaya"            => $this->parseToDecimal($formData["estimasi_biaya"]),
-            "waktu_pelaksanaan"         => Carbon::parse($formData['waktu_pelaksanaan'])->format("Y-m-d"),
-            // "upload_file"               => json_encode($fileNames),
             "status"                    => $status,
             "updated_by"                => 1,
             "updated_at"                => date("Y-m-d H:i:s")
@@ -256,7 +241,7 @@ class IndexController extends Controller
 
             foreach ($fileData["upload_file"] as $key => $value) :
                 $fileNames[] = $value->getClientOriginalName();
-                $path = $value->storeAs('uploads', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
+                $path = $value->storeAs('uploads/fpkk_pumk', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
             endforeach;
 
             $save_data["upload_file"] = json_encode($fileNames);
@@ -345,8 +330,8 @@ class IndexController extends Controller
         foreach ($files as $key => $file) :
 
             // Check if exist files
-            $fullPath = public_path('storage/uploads/' . $file);
-            // $fullPath = storage_path('app/public/uploads/' . $file);
+            $fullPath = public_path('storage/uploads/fpkk_pumk/' . $file);
+
             if (!File::exists($fullPath)) :
                 $fileNotExist[] = $file;
             endif;
@@ -367,7 +352,7 @@ class IndexController extends Controller
         // Add files to the zip archive
         foreach ($files as $file) {
             // Get the full path to the file in public/storage/uploads
-            $fullPath = public_path('storage/uploads/' . $file);
+            $fullPath = public_path('storage/uploads/fpkk_pumk/' . $file);
             // Add file to the zip with its base name (without the full path)
             $zip->addFile($fullPath, basename($fullPath));
         }

@@ -21,6 +21,7 @@ interface DetailProps {
         nama_kegiatan: string;
         tanggal_fpkk: string;
         waktu_pelaksanaan: string;
+        nama_lembaga_penyalur: string;
         upload_file: string;
     };
 }
@@ -87,6 +88,20 @@ const Detail = ({ details }: DetailProps) => {
                                     <label>{details.nama_file_fpkk}</label>
                                 </div>
                             </div>
+
+                            <div className="form-group row">
+                                <div className="col-6">
+                                    <label>
+                                        <strong>Nama Lembaga Penyalur</strong>
+                                    </label>
+                                </div>
+                                <div className="col-6">
+                                    <label>
+                                        {details.nama_lembaga_penyalur}
+                                    </label>
+                                </div>
+                            </div>
+
                             <div className="form-group row">
                                 <div className="col-6">
                                     <label>
@@ -127,8 +142,6 @@ const Detail = ({ details }: DetailProps) => {
                                     <label>{details.tanggal_fpkk}</label>
                                 </div>
                             </div>
-                            {/* </div>
-                        <div className="col-6"> */}
                             <div className="form-group row">
                                 <div className="col-6">
                                     <label>
@@ -137,19 +150,12 @@ const Detail = ({ details }: DetailProps) => {
                                 </div>
 
                                 <div className="col-6">
-                                    <label>Rp. {new Intl.NumberFormat('id-ID').format(details.estimasi_biaya)}</label>
-                                </div>
-                            </div>
-
-                            <div className="form-group row">
-                                <div className="col-6">
                                     <label>
-                                        <strong>Waktu Pelaksanaan</strong>
+                                        Rp.{" "}
+                                        {new Intl.NumberFormat("id-ID").format(
+                                            details.estimasi_biaya,
+                                        )}
                                     </label>
-                                </div>
-
-                                <div className="col-6">
-                                    <label>{details.waktu_pelaksanaan}</label>
                                 </div>
                             </div>
 

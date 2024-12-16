@@ -17,7 +17,8 @@ interface DetailProps {
         nama_lembaga: string;
         nomor_perjanjian: string;
         tanggal_verifikasi: string;
-        upload_file:string;
+        upload_file: string;
+        nomor_pks: string;
     };
 }
 
@@ -80,7 +81,9 @@ const Detail = ({ details }: DetailProps) => {
                                     </label>
                                 </div>
                                 <div className="col-6">
-                                    <label>{details.nama_file_verifikasi}</label>
+                                    <label>
+                                        {details.nama_file_verifikasi}
+                                    </label>
                                 </div>
                             </div>
                             <div className="form-group row">
@@ -110,10 +113,10 @@ const Detail = ({ details }: DetailProps) => {
                                     </label>
                                 </div>
                                 <div className="col-6">
-                                    <label>{details.nomor_perjanjian}</label>
+                                    <label>{details.nomor_pks}</label>
                                 </div>
                             </div>
-                        {/* </div>
+                            {/* </div>
                         <div className="col-6"> */}
                             <div className="form-group row">
                                 <div className="col-6">
@@ -141,7 +144,7 @@ const Detail = ({ details }: DetailProps) => {
                 </div>
             </div>
             <div className="col-2 px-0">
-                <WorkLogHistory 
+                <WorkLogHistory
                     header={"Verifikasi"}
                     message={"log history"}
                     apiEndpoint={`${EndPointRoutePumk.VerifikasiGetHistory}/${details.id}`}

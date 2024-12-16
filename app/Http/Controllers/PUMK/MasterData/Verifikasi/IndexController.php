@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
 use ZipArchive;
 
@@ -22,6 +23,7 @@ class IndexController extends Controller
 {
     use LogHistoryTraits;
     use NumbersFormat;
+
     public function list(Request $request)
     {
         $query = VerifikasiModels::query()
@@ -55,10 +57,10 @@ class IndexController extends Controller
 
     public function store(Request $request) {
 
-        // dd($request->input('form'), $request->file('form'));
         $formData   = $request->input('form');
         $fileData   = $request->file('form');
         $status     = $request->input("status");
+        $curUser    = Auth::user();
         $fileNames = [];
 
         if (empty($formData) && empty($fileData)) return;
@@ -66,26 +68,23 @@ class IndexController extends Controller
         $save_data = [
             'assessment_pumk_id'        => $formData['file_assessment'],
             'nama_file_verifikasi'      => $formData['nama_file'],
-            "nomor_perjanjian"          => $formData["nomor_perjanjian"],
             "tanggal_verifikasi"        => Carbon::parse($formData['tanggal_verifikasi'])->format("Y-m-d"),
-            // "upload_file"               => json_encode($fileNames),
             "status"                    => $status,
-            "created_by"                => 1,
-            "updated_by"                => 1,
+            "created_by"                => $curUser->id,
+            "updated_by"                => $curUser->id,
             "created_at"                => date("Y-m-d H:i:s"),
-            // "updated_at"                => date("Y-m-d H:i:s")
         ];
 
         if (!empty($fileData)):
 
             foreach ($fileData["upload_file"] as $key => $value) :
                 $fileNames[] = $value->getClientOriginalName();
-                $path = $value->storeAs('uploads', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
+                $path = $value->storeAs('uploads/verifikasi_pumk', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
             endforeach;
 
             $save_data["upload_file"] = json_encode($fileNames);
         endif;
-        
+
         DB::beginTransaction();
 
         try {
@@ -93,8 +92,8 @@ class IndexController extends Controller
             $create = VerifikasiModels::create($save_data);
 
             // Save Log
-            $saveLog = $this->saveLog('verifikasi_pumk', $create->id, "create new record status : " . $status, 1);
-           
+            $saveLog = $this->saveLog('verifikasi_pumk', $create->id, "create new record status : " . $status, $curUser->id);
+
             DB::commit();
             return redirect()->route('pumk.verifikasi.index')->with('success', 'Data saved successfully!');
         } catch (\Throwable $th) {
@@ -127,7 +126,7 @@ class IndexController extends Controller
         $canUsedId = array_diff($validAssessmentId, $alreadyUsed);
         // $canUsedId = array_values(array_unique(array_diff($alreadyUsed, $validAssessmentId)));
         // dd($canUsedId);
-        
+
         $availAssesment = Assessment::whereIn("id", $canUsedId)->get(['id', 'nama_file_assessment']);
 
         return Inertia::render("PUMK/MasterData/Verifikasi/Create", [
@@ -164,6 +163,8 @@ class IndexController extends Controller
             return redirect()->route("pumk.verifikasi.index");
         endif;
 
+        $details->nomor_pks = $details->assessment->pks->nomor_pks;
+
         return Inertia::render("PUMK/MasterData/Verifikasi/Detail", [
             "details" => $details
         ]);
@@ -171,18 +172,6 @@ class IndexController extends Controller
 
     public function edit($id)
     {
-        // if (empty($id)) return;
-
-        // // Get Detail PUMK
-        // // $details = VerifikasiModels::where("id", $id)->first();
-        // $details = VerifikasiModels::query()
-        // ->select('verifikasi_pumk.*', 'assessment_pumk.tahun_penyaluran', 'assessment_pumk.nama_file_assessment', 'assessment_pumk.nama_lembaga')
-        // ->join('assessment_pumk', 'assessment_pumk.id', '=', 'verifikasi_pumk.assessment_pumk_id')
-        // ->where('verifikasi_pumk.id', $id)
-        // ->first();
-
-        // if (empty($details)) return;
-
         // Details Memo Penyaluran
         $details = VerifikasiModels::where("verifikasi_pumk.id", $id)
         ->select(['verifikasi_pumk.*', 'assessment_pumk.id as assessment_id', 'assessment_pumk.nama_file_assessment', 'assessment_pumk.tahun_penyaluran', 'assessment_pumk.nama_lembaga'])
@@ -197,7 +186,9 @@ class IndexController extends Controller
         $availAssesment = [
             ["id" => $details->assessment_id, "nama_file_assessment" => $details->nama_file_assessment]
         ];
-        
+
+        $details->nomor_pks = $details->assessment->pks->nomor_pks;
+
         return Inertia::render("PUMK/MasterData/Verifikasi/Edit", [
             "details" => $details,
             "detailAsessment"    => $availAssesment
@@ -214,21 +205,10 @@ class IndexController extends Controller
 
         if (empty($formData) && empty($fileData)) return;
 
-        // if (!empty($fileData)):
-
-        //     foreach ($fileData["upload_file"] as $key => $value) :
-        //         $fileNames[] = $value->getClientOriginalName();
-        //         $path = $value->storeAs('uploads', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
-        //     endforeach;
-
-        // endif;
-
         $save_data = [
             'assessment_pumk_id'        => $formData['nama_file_assessment'],
             'nama_file_verifikasi'      => $formData['nama_file_verifikasi'],
-            "nomor_perjanjian"          => $formData["nomor_perjanjian"],
             "tanggal_verifikasi"        => Carbon::parse($formData['tanggal_verifikasi'])->format("Y-m-d"),
-            // "upload_file"               => json_encode($fileNames),
             "status"                    => $status,
             "updated_by"                => 1,
             "updated_at"                => date("Y-m-d H:i:s")
@@ -238,12 +218,12 @@ class IndexController extends Controller
 
             foreach ($fileData["upload_file"] as $key => $value) :
                 $fileNames[] = $value->getClientOriginalName();
-                $path = $value->storeAs('uploads', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
+                $path = $value->storeAs('uploads/verifikasi_pumk', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
             endforeach;
 
             $save_data["upload_file"] = json_encode($fileNames);
         endif;
-        
+
         DB::beginTransaction();
 
         try {
@@ -280,9 +260,8 @@ class IndexController extends Controller
 
         try {
             VerifikasiModels::where("id", $id)->delete();
-            DB::commit();
 
-            // $saveLog = $this->saveLog('verifikasi_pumk', $id, "deleted record " , 1);
+            DB::commit();
 
             return true;
         } catch (\Throwable $th) {
@@ -301,8 +280,6 @@ class IndexController extends Controller
 
     public function getHistoryLogs($id)
     {
-        // dd($id);
-        // $query = HistoryLogModels::where('modules', 'verifikasi_pumk')->get();
         $query = HistoryLogModels::where('ids_primary_module', $id)->where("modules", "verifikasi_pumk")->orderBy("created_at", "DESC")->get();
 
         return [
@@ -325,9 +302,7 @@ class IndexController extends Controller
 
         foreach ($files as $key => $file) :
 
-            // Check if exist files
-            // $fullPath = storage_path('app/public/uploads/' . $file);
-            $fullPath = public_path('storage/uploads/' . $file);
+            $fullPath = public_path('storage/uploads/verifikasi_pumk/' . $file);
 
             if (!File::exists($fullPath)) :
                 $fileNotExist[] = $file;
@@ -349,8 +324,7 @@ class IndexController extends Controller
         // Add files to the zip archive
         foreach ($files as $file) {
             // Get the full path to the file in public/storage/uploads
-            // $fullPath = storage_path('app/public/uploads/' . $file);
-            $fullPath = public_path('storage/uploads/' . $file);
+            $fullPath = public_path('storage/uploads/verifikasi_pumk/' . $file);
 
             // Add file to the zip with its base name (without the full path)
             $zip->addFile($fullPath, basename($fullPath));

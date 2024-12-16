@@ -86,7 +86,7 @@ class IndexController extends Controller
             // }
             foreach ($fileData["upload_file_invoice"] as $key => $value) :
                 $fileNamesInvoice[] = $value->getClientOriginalName();
-                $path = $value->storeAs('uploads', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
+                $path = $value->storeAs('uploads/spm_pum_pumk', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
             endforeach;
 
             $save_data["upload_file_invoice"] = json_encode($fileNamesInvoice);
@@ -102,7 +102,7 @@ class IndexController extends Controller
             // }
             foreach ($fileData["upload_file_kwitansi"] as $key => $value) :
                 $fileNamesKwitansi[] = $value->getClientOriginalName();
-                $path = $value->storeAs('uploads', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
+                $path = $value->storeAs('uploads/spm_pum_pumk', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
             endforeach;
 
             $save_data["upload_file_kwitansi"] = json_encode($fileNamesKwitansi);
@@ -273,7 +273,7 @@ class IndexController extends Controller
             // }
             foreach ($fileData["upload_file_invoice"] as $key => $value) :
                 $fileNamesInvoice[] = $value->getClientOriginalName();
-                $path = $value->storeAs('uploads', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
+                $path = $value->storeAs('uploads/spm_pum_pumk', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
             endforeach;
 
             $save_data["upload_file_invoice"] = json_encode($fileNamesInvoice);
@@ -289,7 +289,7 @@ class IndexController extends Controller
             // }
             foreach ($fileData["upload_file_kwitansi"] as $key => $value) :
                 $fileNamesKwitansi[] = $value->getClientOriginalName();
-                $path = $value->storeAs('uploads', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
+                $path = $value->storeAs('uploads/spm_pum_pumk', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
             endforeach;
 
             $save_data["upload_file_kwitansi"] = json_encode($fileNamesKwitansi);
@@ -331,9 +331,9 @@ class IndexController extends Controller
 
         DB::beginTransaction();
 
-        $checkBAST = BastModels::where("assessment_pumk_id", $checkExist->assessment_pumk_id)->first();
+        // $checkBAST = BastModels::where("assessment_pumk_id", $checkExist->assessment_pumk_id)->first();
 
-        if (!empty($checkBAST)) return response()->json(["messages" => "Must delete from BAST : " . $checkBAST->nama_file_bast . " first!"], 400);
+        // if (!empty($checkBAST)) return response()->json(["messages" => "Must delete from BAST : " . $checkBAST->nama_file_bast . " first!"], 400);
 
         try {
             SPMPUMModels::where("id", $id)->delete();
@@ -451,7 +451,7 @@ class IndexController extends Controller
         // Helper function to add files to zip if they exist
         $addFilesToZip = function ($files) use ($zip, &$fileNotExist) {
             foreach ($files as $file) {
-                $fullPath = public_path('storage/uploads/' . $file);
+                $fullPath = public_path('storage/uploads/spm_pumk_pumk' . $file);
                 if (File::exists($fullPath)) {
                     $zip->addFile($fullPath, basename($fullPath));
                 } else {

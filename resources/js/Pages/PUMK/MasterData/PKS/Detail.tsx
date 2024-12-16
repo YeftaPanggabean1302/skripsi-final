@@ -23,6 +23,8 @@ interface DetailProps {
     nama_pks: string;
     tanggal_pks: string;
     nama_pihak_kedua: string;
+    nomor_pks_pihak_kedua: string;
+    nama_lembaga_penyalur: string;
     upload_file_legal_review: string;
     upload_file_pks: string;
 }
@@ -33,7 +35,7 @@ const Detail = () => {
     const details = props.details as DetailProps;
 
     return (
-        <MainPUMK title="PKS" secondTitle="Lihat Detail PKS">
+        <MainPUMK title="Perjanjian Kerjasama" secondTitle="Lihat Detail PKS">
             <div className="col-10">
                 <div className="col-6">
                     <label>Status Proposal : </label>
@@ -145,7 +147,21 @@ const Detail = () => {
                                     </label>
                                 </div>
                                 <div className="col-6">
-                                    <label>{details.nama_pihak_kedua}</label>
+                                    <label>
+                                        {details.nama_lembaga_penyalur}
+                                    </label>
+                                </div>
+                            </div>
+                            <div className="form-group row">
+                                <div className="col-6">
+                                    <label>
+                                        <strong>Nama PKS Pihak Kedua</strong>
+                                    </label>
+                                </div>
+                                <div className="col-6">
+                                    <label>
+                                        {details.nomor_pks_pihak_kedua}
+                                    </label>
                                 </div>
                             </div>
                             <div className="form-group row">
