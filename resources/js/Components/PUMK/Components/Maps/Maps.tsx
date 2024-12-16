@@ -1,11 +1,13 @@
 import { EndPointRoutePumk } from "@/Enums/RoutePUMK";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
     ComposableMap,
     Geographies,
     Geography,
     Marker,
 } from "react-simple-maps";
+import { Tooltip } from "react-tooltip";
+import "../../../../../../public/pumk_resource/maps/tooltip.css";
 
 // URL to a TopoJSON file for Indonesia
 const TOPO_JSON_URL = `${EndPointRoutePumk.MapsIndonesia}`;
@@ -17,6 +19,7 @@ interface MapsProps {
 const Maps = ({ mode }: MapsProps) => {
     // State to track the hovered geography
     const [hovered, setHovered] = useState(null);
+    const [filteredMarkers, setFilteredMarkers] = useState([]);
 
     // Define markers with coordinates, names, and statuses
     const markers = [
@@ -207,6 +210,19 @@ const Maps = ({ mode }: MapsProps) => {
         }
     };
 
+    // Effect to filter markers based on mode
+    useEffect(() => {
+        const newFilteredMarkers = markers.filter(({ status }) => {
+            if (mode === "mayoritas_sudah_selesai") {
+                return status === "completed";
+            } else if (mode === "mayoritas_dalam_pembangunan") {
+                return status === "in-progress";
+            }
+            return true; // Default case, show all markers
+        });
+        setFilteredMarkers(newFilteredMarkers);
+    }, [mode]); // Run effect when mode changes
+
     return (
         <>
             <div style={{ width: "100%" }}>
@@ -232,67 +248,44 @@ const Maps = ({ mode }: MapsProps) => {
                             ))
                         }
                     </Geographies>
-                    {markers.map(({ name, coordinates, status }) => {
-                        if (
-                            status == "completed" &&
-                            mode == "mayoritas_sudah_selesai"
-                        ) {
-                            return (
-                                <Marker key={name} coordinates={coordinates}>
-                                    <circle
-                                        r={5}
-                                        fill={getMarkerColor(status)}
-                                    />
-                                    <text
-                                        textAnchor="middle"
-                                        y={15}
-                                        style={{
-                                            fontFamily: "Arial",
-                                            fontSize: 8,
-                                        }}
-                                    />
-                                </Marker>
-                            );
-                        } else if (
-                            status == "in-progress" &&
-                            mode == "mayoritas_dalam_pembangunan"
-                        ) {
-                            return (
-                                <Marker key={name} coordinates={coordinates}>
-                                    <circle
-                                        r={5}
-                                        fill={getMarkerColor(status)}
-                                    />
-                                    <text
-                                        textAnchor="middle"
-                                        y={15}
-                                        style={{
-                                            fontFamily: "Arial",
-                                            fontSize: 8,
-                                        }}
-                                    />
-                                </Marker>
-                            );
-                        } else {
-                            return (
-                                <Marker key={name} coordinates={coordinates}>
-                                    <circle
-                                        r={5}
-                                        fill={getMarkerColor(status)}
-                                    />
-                                    <text
-                                        textAnchor="middle"
-                                        y={15}
-                                        style={{
-                                            fontFamily: "Arial",
-                                            fontSize: 8,
-                                        }}
-                                    />
-                                </Marker>
-                            );
-                        }
-                    })}
+                    {filteredMarkers.map(({ name, coordinates, status }) => (
+                        <Marker
+                            key={name}
+                            coordinates={coordinates}
+                            data-tooltip-id="tooltip-maps"
+                            data-name-province={name}
+                        >
+                            <circle r={5} fill={getMarkerColor(status)} />
+                        </Marker>
+                    ))}
                 </ComposableMap>
+                <Tooltip
+                    arrowColor="transparent"
+                    opacity={1}
+                    id="tooltip-maps"
+                    place="right-start"
+                    style={{
+                        padding: "0px",
+                        borderRadius: "10px",
+                        backgroundColor: "#FFFFF",
+                    }}
+                    render={({ activeAnchor }) => (
+                        <div className="container">
+                            <h1>
+                                Provinsi{" "}
+                                {activeAnchor?.getAttribute(
+                                    "data-name-province",
+                                ) || ""}
+                            </h1>
+                            <p>Total Kota / Kabupaten Tersalurkan</p>
+                            <h2>15 Kabupatan Kota</h2>
+                            <p>Total Mitra Binaan</p>
+                            <h2>150 Mitra Binaan</h2>
+                            <p>Jumlah Dana Tersalur</p>
+                            <h2>Rp 650,000,000,000</h2>
+                        </div>
+                    )}
+                />
             </div>
         </>
     );

@@ -56,6 +56,7 @@
         "@inertiajs/progress": "^0.2.7",
         "@svg-maps/indonesia": "^1.0.0",
         "@tanstack/react-table": "^8.20.5",
+        "@types/react-tooltip": "^4.2.4",
         "antd": "^4.21.2",
         "axios": "^0.19",
         "chart.js": "^4.4.6",
