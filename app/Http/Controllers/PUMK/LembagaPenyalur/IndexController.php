@@ -865,6 +865,7 @@ class IndexController extends Controller
             return $dataSend = $th->getMessage();
         }
     }
+
     public function checkActionDelete($valueDetails, $kalkulatorDetail)
     {
         // Assessment Check

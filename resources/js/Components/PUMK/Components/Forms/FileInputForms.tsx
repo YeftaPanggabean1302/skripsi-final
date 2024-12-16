@@ -23,7 +23,7 @@ const FileInputForms = ({
     className,
     required,
     acceptTypes = "both",
-    maxSize = 200, // Default max size: no limit
+    maxSize = 10.3, // Default max size: no limit
     errorMessage, // Prop for error message
 }: InputFormProperty) => {
     const [fileError, setFileError] = useState<string | null>(null); // Track error messages
@@ -81,10 +81,7 @@ const FileInputForms = ({
 
                 // Check file size
                 if (convertFileSize > maxSize) {
-                    error = `File size exceeds the limit of ${(
-                        maxSize /
-                        (1024 * 1024)
-                    ).toFixed(2)} MB.`;
+                    error = `File size exceeds the limit of ${maxSize} MB.`;
                     break;
                 }
             }

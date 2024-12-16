@@ -82,7 +82,7 @@ class IndexController extends Controller
 
             foreach ($fileData["upload_file"] as $key => $value) :
                 $fileNames[] = $value->getClientOriginalName();
-                $path = $value->storeAs('uploads', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
+                $path = $value->storeAs('uploads/bast_pumk', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
             // dd( $path);
             endforeach;
 
@@ -174,18 +174,6 @@ class IndexController extends Controller
     }
     public function edit($id)
     {
-        // if (empty($id)) return;
-
-        // // Get Detail PUMK
-        // // $details = BASTModels::where("id", $id)->first();
-        // $details = BASTModels::query()
-        // ->select('bast_pumk.*', 'assessment_pumk.tahun_penyaluran', 'assessment_pumk.nama_file_assessment')
-        // ->join('assessment_pumk', 'assessment_pumk.id', '=', 'bast_pumk.assessment_pumk_id')
-        // ->where('bast_pumk.id', $id)
-        // ->first();
-
-        // if (empty($details)) return;
-
         // Details Memo Penyaluran
         $details = BastModels::where("bast_pumk.id", $id)
             ->select(['bast_pumk.*', 'assessment_pumk.id as assessment_id', 'assessment_pumk.nama_file_assessment', 'assessment_pumk.tahun_penyaluran', 'assessment_pumk.nama_lembaga'])
@@ -221,15 +209,6 @@ class IndexController extends Controller
 
         if (empty($formData) && empty($fileData)) return;
 
-        // if (!empty($fileData)):
-
-        //     foreach ($fileData["upload_file"] as $key => $value) :
-        //         $fileNames[] = $value->getClientOriginalName();
-        //         $path = $value->storeAs('uploads', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
-        //     endforeach;
-
-        // endif;
-
         $save_data = [
             'assessment_pumk_id'        => $formData['nama_file_assessment'],
             'nama_file_bast'            => $formData['nama_file_bast'],
@@ -262,7 +241,7 @@ class IndexController extends Controller
 
             foreach ($fileData["upload_file"] as $key => $value) :
                 $fileNames[] = $value->getClientOriginalName();
-                $path = $value->storeAs('uploads', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
+                $path = $value->storeAs('uploads/bast_pumk', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
             endforeach;
 
             $save_data["upload_file"] = json_encode($fileNames);
@@ -346,7 +325,7 @@ class IndexController extends Controller
         foreach ($files as $key => $file) :
 
             // Check if exist files
-            $fullPath = public_path('storage/uploads/' . $file);
+            $fullPath = public_path('storage/uploads/bast_pumk' . $file);
 
             if (!File::exists($fullPath)) :
                 $fileNotExist[] = $file;

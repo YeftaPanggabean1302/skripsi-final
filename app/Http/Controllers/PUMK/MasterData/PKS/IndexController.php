@@ -8,6 +8,7 @@ use App\Domain\PUMK\MasterData\Models\MemoProposal;
 use App\Domain\PUMK\MasterData\Models\PKSModels;
 use App\Domain\PUMK\MasterData\Models\VerifikasiModels;
 use App\Domain\PUMK\MasterData\Traits\LogHistoryTraits;
+use App\Domain\Transaction\Models\Pks;
 use App\Http\Controllers\Controller;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -63,7 +64,7 @@ class IndexController extends Controller
             "nomor_pks"                     => $formData["nomor_pks"],
             "nama_pks"                      => $formData["nama_pks"],
             "tanggal_pks"                   => $formData["tanggal_pks"],
-            "nama_pihak_kedua"              => $formData["nama_pihak_kedua"],
+            "nomor_pks_pihak_kedua"         => $formData["nomor_pihak_kedua"],
             "status"                        => $status,
             "created_by"                    => $curUser->id,
             "created_at"                    => date("Y-m-d H:i:s"),
@@ -74,7 +75,7 @@ class IndexController extends Controller
 
             foreach ($fileData["upload_file_legal_review"] as $key => $value) :
                 $fileNames_legal_review[] = $value->getClientOriginalName();
-                $path = $value->storeAs('uploads', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
+                $path = $value->storeAs('uploads/pks_pumk', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
             endforeach;
 
             $save_data["upload_file_legal_review"] = json_encode($fileNames_legal_review);
@@ -85,7 +86,7 @@ class IndexController extends Controller
 
             foreach ($fileData["upload_file_pks"] as $key => $value) :
                 $fileNames_file_pks[] = $value->getClientOriginalName();
-                $path = $value->storeAs('uploads', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
+                $path = $value->storeAs('uploads/pks_pumk', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
             endforeach;
 
             $save_data["upload_file_pks"] = json_encode($fileNames_file_pks);
@@ -148,6 +149,7 @@ class IndexController extends Controller
         $details->upload_file_pks           = (!empty($details->upload_file_pks)) ? implode(", ", json_decode($details->upload_file_pks))  : "";
         $details->upload_file_legal_review  = (!empty($details->upload_file_legal_review)) ? implode(", ", json_decode($details->upload_file_legal_review)) : "";
         $details->tanggal_pks               = Carbon::parse($details->tanggal_pks)->format("d-m-Y");
+        $details->nama_lembaga_penyalur     = $details->assessment->lembaga_penyaluran_details_pumk->lembaga_penyaluran->nama_lembaga_penyalur;
 
         return Inertia::render('PUMK/MasterData/PKS/Detail', [
             'details'       => $details,
@@ -190,19 +192,20 @@ class IndexController extends Controller
 
         // List Avail Assessment
         $listSelectedAssessmentId = PKSModels::pluck('assessment_pumk_id')->toArray();
-        // $availAssesment = Assessment::whereNotIn("id", $listSelectedAssessmentId)->get(['id', 'nama_file_assessment']);
+        $availAssesment = Assessment::whereNotIn("id", $listSelectedAssessmentId)->get(['id', 'nama_file_assessment']);
 
         // Push selected details
-        $availAssesment = [
-            ["id" => $details->assessment_id, "nama_file_assessment" => $details->nama_file_assessment]
-        ];
+        $availAssesment[] = ["id" => $details->assessment_id, "nama_file_assessment" => $details->nama_file_assessment];
+
+        // Details refactored
+        $details->nama_lembaga_penyalur = $details->assessment->lembaga_penyaluran_details_pumk->lembaga_penyaluran->nama_lembaga_penyalur;
 
         // Create logs
         $this->auditCustomLog(PKSModels::class, "Open Edit Tab", $id);
 
         return Inertia::render('PUMK/MasterData/PKS/Edit', [
-            "details"            => $details,
-            "detailAsessment"    => $availAssesment
+            "details"               => $details,
+            "detailAsessment"       => $availAssesment
         ]);
     }
 
@@ -224,7 +227,7 @@ class IndexController extends Controller
             "nomor_pks"                     => $formData["nomor_pks"],
             "nama_pks"                      => $formData["nama_pks"],
             "tanggal_pks"                   => $formData["tanggal_pks"],
-            "nama_pihak_kedua"              => $formData["nama_pihak_kedua"],
+            "nomor_pks_pihak_kedua"         => $formData["nomor_pks_pihak_kedua"],
             "status"                        => $status,
             "created_by"                    => $curUser->id,
             "created_at"                    => date("Y-m-d H:i:s"),
@@ -235,7 +238,7 @@ class IndexController extends Controller
 
             foreach ($fileData["upload_file_legal_review"] as $key => $value) :
                 $fileNames_legal_review[] = $value->getClientOriginalName();
-                $path = $value->storeAs('uploads', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
+                $path = $value->storeAs('uploads/pks_pumk', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
             endforeach;
 
             $save_data["upload_file_legal_review"] = json_encode($fileNames_legal_review);
@@ -246,7 +249,7 @@ class IndexController extends Controller
 
             foreach ($fileData["upload_file_pks"] as $key => $value) :
                 $fileNames_file_pks[] = $value->getClientOriginalName();
-                $path = $value->storeAs('uploads', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
+                $path = $value->storeAs('uploads/pks_pumk', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
             endforeach;
 
             $save_data["upload_file_pks"] = json_encode($fileNames_file_pks);
@@ -292,7 +295,7 @@ class IndexController extends Controller
         foreach ($files as $key => $file) :
 
             // Check if exist files
-            $fullPath = public_path('storage/uploads/' . $file);
+            $fullPath = public_path('storage/uploads/pks_pumk/' . $file);
 
             if (!File::exists($fullPath)) :
                 $fileNotExist[] = $file;
@@ -314,7 +317,7 @@ class IndexController extends Controller
         // Add files to the zip archive
         foreach ($files as $file) {
             // Get the full path to the file in public/storage/uploads
-            $fullPath = public_path('storage/uploads/' . $file);
+            $fullPath = public_path('storage/uploads/pks_pumk/' . $file);
 
             // Add file to the zip with its base name (without the full path)
             $zip->addFile($fullPath, basename($fullPath));
@@ -340,5 +343,15 @@ class IndexController extends Controller
         return [
             'data' => $query
         ];
+    }
+
+    public function getPksDetailsByAssessmentId($id) {
+
+        if(empty($id)) return;
+
+        $result = PKSModels::where("assessment_pumk_id", $id)->first();
+
+        return $result;
+
     }
 }

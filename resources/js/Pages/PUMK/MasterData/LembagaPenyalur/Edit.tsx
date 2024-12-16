@@ -115,15 +115,26 @@ const Edit = () => {
                     </div>
                 </div>
                 <div className="row justify-content-center">
-                    <div className="col-6">
+                    <div className="col-3">
                         <InputForm
                             type="text"
-                            label="Nama PIC"
-                            placeholder="Masukan nama pic"
-                            name="nama_pic"
-                            onChange={handleChange("nama_pic")}
-                            value={formState.nama_pic}
-                            required
+                            label="NPWP"
+                            placeholder="Masukan NPWP"
+                            name="npwp"
+                            onChange={handleChange("npwp")}
+                            value={formState.npwp}
+                            readOnly={true}
+                        />
+                    </div>
+                    <div className="col-3">
+                        <InputForm
+                            type="text"
+                            label="NIB"
+                            placeholder="Masukan NIB"
+                            name="nib"
+                            onChange={handleChange("nib")}
+                            value={formState.nib}
+                            readOnly={true}
                         />
                     </div>
                     <div className="col-6">
@@ -166,34 +177,23 @@ const Edit = () => {
                     <div className="col-6">
                         <InputForm
                             type="text"
+                            label="Nama PIC"
+                            placeholder="Masukan nama pic"
+                            name="nama_pic"
+                            onChange={handleChange("nama_pic")}
+                            value={formState.nama_pic}
+                            required
+                        />
+                    </div>
+                    <div className="col-6">
+                        <InputForm
+                            type="text"
                             label="Nama Bank"
                             placeholder="Masukan nama bank"
                             name="nama_bank"
                             onChange={handleChange("nama_bank")}
                             value={formState.nama_bank}
                             required
-                        />
-                    </div>
-                    <div className="col-3">
-                        <InputForm
-                            type="text"
-                            label="NPWP"
-                            placeholder="Masukan NPWP"
-                            name="npwp"
-                            onChange={handleChange("npwp")}
-                            value={formState.npwp}
-                            readOnly={true}
-                        />
-                    </div>
-                    <div className="col-3">
-                        <InputForm
-                            type="text"
-                            label="NIB"
-                            placeholder="Masukan NIB"
-                            name="nib"
-                            onChange={handleChange("nib")}
-                            value={formState.nib}
-                            readOnly={true}
                         />
                     </div>
                 </div>
@@ -205,6 +205,7 @@ const Edit = () => {
                             name="perihal"
                             onChange={handleChange("perihal")}
                             value={formState.perihal}
+                            maxLength={500}
                         />
                     </div>
                 </div>
