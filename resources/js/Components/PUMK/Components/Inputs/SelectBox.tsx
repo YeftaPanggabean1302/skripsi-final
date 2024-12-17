@@ -13,6 +13,7 @@ interface SelectBoxProps {
     onChange?: (value: string | number) => void;
     placeholderOptions?: string;
     showPlaceHolder?: boolean;
+    showError?: string;
 }
 
 const SelectBox: React.FC<SelectBoxProps> = ({
@@ -23,6 +24,7 @@ const SelectBox: React.FC<SelectBoxProps> = ({
     onChange,
     placeholderOptions = "Select Options",
     showPlaceHolder = true,
+    showError = "",
 }) => {
     return (
         <>
@@ -44,6 +46,14 @@ const SelectBox: React.FC<SelectBoxProps> = ({
                     </option>
                 ))}
             </select>
+            {showError && (
+                <div
+                    className="text-danger mt-2"
+                    style={{ fontSize: "0.8rem" }}
+                >
+                    {showError}
+                </div>
+            )}
         </>
     );
 };

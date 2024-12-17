@@ -166,6 +166,9 @@ Route::middleware(['auth'])->group(function () {
         Route::get("/lembaga-penyalur-list", [KalkulatorController::class, 'lembaga_penyalur_list']);
         Route::get("/historylog/{id}", [KalkulatorController::class, 'getHistoryLogs']);
         Route::post("/delete/{id}", [KalkulatorController::class, 'delete']);
+        Route::get("/simulasi/get-simulasi-data", [KalkulatorController::class, 'getSimulasiData']);
+        Route::get("/simulasi/lembaga-penyalur/{id}", [KalkulatorController::class, 'simulasi']);
+        Route::post("/simulasi/export-simulasi-data", [KalkulatorController::class, 'exportSimulasiData']);
     });
 
     Route::prefix("mitra-binaan")->group(function () {

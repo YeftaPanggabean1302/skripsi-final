@@ -1,1936 +1,737 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import InputDecimalNumberBadge from "../InputDecimalNumberBadge";
 import "../../../../../../css/tab-pane.css";
+import { YearList } from "@/Enums/YearList";
+import SelectBox from "../../Inputs/SelectBox";
+import Axios from "axios";
+import { EndPointRoutePumk } from "@/Enums/RoutePUMK";
+import InputForm from "../InputForms";
 
-const FormSimulasi = () => {
+interface FormProps {
+    selectedInstitution: string | number;
+}
+
+const FormSimulasi = ({ selectedInstitution }: FormProps) => {
     const [activeTab, setActiveTab] = useState("kalkulator_ekonomi");
+    const [selectedYear, setSelectedYear] = useState<string>("");
+    const [data, setData] = useState({});
+    const [loading, setLoading] = useState(false);
 
-    // Function to handle tab change
+    const ikhtisarLabels = [
+        { label: "Pertumbuhan Laba Usaha", value: "pertumbuhan_laba_usaha" },
+        { label: "Pertumbuhan Laba Bersih", value: "pertumbuhan_laba_bersih" },
+        { label: "Current Ratio", value: "current_ratio" },
+        {
+            label: "Debt to Equity Ratio (Gearing Factors)",
+            value: "debt_to_equity_ratio_gearing_factors",
+        },
+        { label: "Pertumbuhan Assets (%)", value: "pertumbuhan_assets" },
+        { label: "Pertumbuhan Equity", value: "pertumbuhan_equity" },
+        {
+            label: "Porsi Pembiayaan Anjak Piutang (%)",
+            value: "porsi_pembiayaan_anjak_piutang",
+        },
+        { label: "Porsi Piutang Usaha (%)", value: "porsi_piutang_usaha" },
+        { label: "Total Lending Out", value: "total_lending_out" },
+        { label: "Pertumbuhan Lending Out", value: "pertumbuhan_lending_out" },
+        { label: "ROE", value: "roe_ikhtisar" },
+        { label: "ROA", value: "roa_ikhtisar" },
+    ];
+    const aktivaLabels = [
+        { label: "Kas, Bank, dan Deposito", value: "kas_bank_dan_deposito" },
+        {
+            label: "Penanaman Netto Guna Usaha",
+            value: "penanaman_netto_guna_usaha",
+        },
+        { label: "Piutang Usaha", value: "piutang_usaha" },
+        { label: "Piutang Lain-lain", value: "piutang_lain_lain" },
+        { label: "Uang Muka", value: "uang_muka" },
+        { label: "Aktiva Pajak Tangguhan", value: "aktiva_pajak_tangguhan" },
+        { label: "Aktiva Lancar Lainnya", value: "aktiva_lancar_lainnya" },
+        { label: "Total Aktiva Lancar", value: "total_aktiva_lancar" },
+        {
+            label: "Aktiva Tetap (net book value)",
+            value: "total_aktiva_tetap_netbook_value",
+        },
+        { label: "Aktiva Lain-lain", value: "aktiva_lain_lain" },
+        {
+            label: "Piutang Kredit Jk Panjang",
+            value: "piutang_kredit_jangka_panjang",
+        },
+        { label: "Penyertaan", value: "penyertaan" },
+        { label: "Total Aktiva Tetap", value: "total_aktiva_tetap" },
+        { label: "Total Aktiva", value: "total_aktiva" },
+    ];
+    const kewajibanModalLabels = [
+        {
+            label: "Hutang Bank (Jangka Pendek)",
+            value: "hutang_bank_jangka_pendek",
+        },
+        { label: "Hutang Usaha", value: "hutang_usaha" },
+        {
+            label: "Hutang Lain-lain & biaya masih harus dibayar",
+            value: "hutang_lain_lain_dan_biaya_masih_harus_di_bayar",
+        },
+        { label: "Hutang Pajak", value: "hutang_pajak" },
+        { label: "Uang Muka", value: "uang_muka" },
+        {
+            label: "Total Kewajiban Jangka Pendek",
+            value: "total_kewajiban_jangka_pendek",
+        },
+        {
+            label: "Cadangan Manfaat Karyawan",
+            value: "cadangan_manfaat_karyawan",
+        },
+        {
+            label: "Hutang Bank (Jangka Panjang)",
+            value: "hutang_bank_jangka_panjang",
+        },
+        {
+            label: "Total Kewajiban Jangka Panjang",
+            value: "total_kewajiban_jangka_panjang",
+        },
+        { label: "Total Kewajiban", value: "total_kewajiban" },
+        { label: "Modal Disetor", value: "modal_disetor" },
+        { label: "Laba Ditahan", value: "laba_ditahan" },
+        { label: "Saldo Laba (Rugi)", value: "saldo_laba_rugi" },
+        {
+            label: "Hak Pemegang Saham Minoritas",
+            value: "hak_pemegang_saham_minoritas",
+        },
+        { label: "Modal/Equity", value: "modal_equity" },
+        { label: "Total Kewajiban Modal", value: "total_kewajiban_modal" },
+    ];
+    const laporanLabaRugiLabels = [
+        { label: "Interest Income", value: "interest_income" },
+        {
+            label: "Other Income from Operating",
+            value: "other_income_from_operating",
+        },
+        { label: "Total Operating Income", value: "total_operating_income" },
+        { label: "Interest Expenses", value: "interest_expenses" },
+        { label: "Operating Expenses", value: "operating_expenses" },
+        {
+            label: "Other Operating Expenses",
+            value: "other_operating_expenses",
+        },
+        {
+            label: "Total Operating Expenses",
+            value: "total_operating_expenses",
+        },
+        { label: "Net Operating Income", value: "net_operating_income" },
+        { label: "Other Incomes", value: "others_income" },
+        { label: "Other Expenses", value: "other_expenses" },
+        {
+            label: "Non-operating Income Expenses",
+            value: "non_operating_income",
+        },
+        { label: "EBT", value: "ebt" },
+        {
+            label: "Provision for income taxes",
+            value: "provision_for_income_taxes",
+        },
+        {
+            label: "Laba Kepemilikan Minoritas",
+            value: "laba_kepemilikan_minoritas",
+        },
+        { label: "NET Income/Profit", value: "net_income_profit" },
+        { label: "Retained Earning and Year", value: "retained_earning_year" },
+    ];
+
+    const outputLabels = [
+        {
+            label: "Penyusutan dan Amortisasi",
+            value: "penyusutan_dan_amortisasi",
+        },
+        {
+            label: "Ebitda (GI + Depreciation / amortization)",
+            value: "ebitda_gi_depreciation_amortization",
+        },
+        { label: "Rasio", value: "rasio_output" },
+        {
+            label: "EBITDA to Interest Coverage Ratio",
+            value: "ebitda_to_interest_coverage_ratio",
+        },
+        { label: "DSCR", value: "dscr" },
+        { label: "Current Ratio", value: "current_ratio_output" },
+        {
+            label: "Debt to Equity Ratio (Gearing Factor)",
+            value: "debt_to_equity_ratio_gearing_factor",
+        },
+        { label: "Debt to EBITDA", value: "debt_to_ebitda" },
+        { label: "EBITDA Margin", value: "ebitda_margin" },
+        { label: "Gross Margin", value: "gross_margin" },
+        { label: "Operating Margin", value: "operating_margin" },
+        { label: "Net Margin", value: "net_margin" },
+        { label: "ROE", value: "roe_output" },
+        { label: "ROA", value: "roa_output" },
+    ];
+
+    // const [columns, setColumns] = useState([1, 2]);
+    const [columns, setColumns] = useState<
+        { colIndex: number; year: string | null; data: {} }[]
+    >([
+        { colIndex: 0, year: null, data: {} },
+        { colIndex: 1, year: null, data: {} },
+    ]);
+
+    const TypeList = [
+        { value: "audit", label: "Audit" },
+        { value: "un-audit", label: "Un-Audit" },
+    ];
+
+    const [selectedType, setSelectedType] = useState<string | number>("Audit");
+
     const handleTabClick = (tabId) => {
         setActiveTab(tabId);
     };
 
+    // Handle year change
+    const handleYearChange = async (year: string, colIndex: number) => {
+        setSelectedYear(year);
+        try {
+            const currentYear = year;
+            const previousYear = colIndex > 0 ? columns[colIndex - 1].year : 0;
+
+            const response = await Axios.get(
+                `${EndPointRoutePumk.KalkulatorGetSimulasiData}`,
+                {
+                    params: {
+                        institution: selectedInstitution,
+                        currentColIndex: colIndex,
+                        currentYear: currentYear,
+                        previousYear: previousYear,
+                    },
+                },
+            );
+
+            // console.log(response);
+            const kalkulatorData = response.data;
+            const fetchedRows = {
+                // Ikhtisar Table
+                pertumbuhan_laba_usaha: kalkulatorData.pertumbuhan_laba_usaha,
+                pertumbuhan_laba_bersih: kalkulatorData.pertumbuhan_laba_bersih,
+                current_ratio: kalkulatorData.current_ratio,
+                debt_to_equity_ratio_gearing_factors:
+                    kalkulatorData.debt_to_equity_ratio_gearing_factors,
+                pertumbuhan_assets: kalkulatorData.pertumbuhan_assets,
+                pertumbuhan_equity: kalkulatorData.pertumbuhan_equity,
+                porsi_pembiayaan_anjak_piutang:
+                    kalkulatorData.porsi_pembiayaan_anjak_piutang,
+                porsi_piutang_usaha: kalkulatorData.porsi_piutang_usaha,
+                total_lending_out: kalkulatorData.total_lending_out,
+                pertumbuhan_lending_out: kalkulatorData.pertumbuhan_lending_out,
+                roe_ikhtisar: kalkulatorData.roe_ikhtisar,
+                roa_ikhtisar: kalkulatorData.roa_ikhtisar,
+
+                // Aktiva Table
+                kas_bank_dan_deposito:
+                    kalkulatorData.kas_bank_dan_deposito || 0,
+                penanaman_netto_guna_usaha:
+                    kalkulatorData.penanaman_netto_guna_usaha || 0,
+                piutang_usaha: kalkulatorData.piutang_usaha || 0,
+                piutang_lain_lain: kalkulatorData.piutang_lain_lain || 0,
+                uang_muka: kalkulatorData.uang_muka || 0,
+                aktiva_pajak_tangguhan:
+                    kalkulatorData.aktiva_pajak_tangguhan || 0,
+                aktiva_lancar_lainnya:
+                    kalkulatorData.aktiva_lancar_lainnya || 0,
+                total_aktiva_lancar: kalkulatorData.total_aktiva_lancar || 0,
+                total_aktiva_tetap_netbook_value:
+                    kalkulatorData.total_aktiva_tetap_netbook_value || 0,
+                aktiva_lain_lain: kalkulatorData.aktiva_lain_lain || 0,
+                piutang_kredit_jangka_panjang:
+                    kalkulatorData.piutang_kredit_jangka_panjang || 0,
+                penyertaan: kalkulatorData.penyertaan || 0,
+                total_aktiva_tetap: kalkulatorData.total_aktiva_tetap || 0,
+                total_aktiva: kalkulatorData.total_aktiva || 0,
+
+                // Kewajiban & Modal Table
+                hutang_bank_jangka_pendek:
+                    kalkulatorData.hutang_bank_jangka_pendek || 0,
+                hutang_usaha: kalkulatorData.hutang_usaha || 0,
+                hutang_lain_lain_dan_biaya_masih_harus_di_bayar:
+                    kalkulatorData.hutang_lain_lain_dan_biaya_masih_harus_di_bayar ||
+                    0,
+                total_kewajiban_jangka_pendek:
+                    kalkulatorData.total_kewajiban_jangka_pendek || 0,
+                cadangan_manfaat_karyawan:
+                    kalkulatorData.cadangan_manfaat_karyawan || 0,
+                hutang_bank_jangka_panjang:
+                    kalkulatorData.hutang_bank_jangka_panjang || 0,
+                total_kewajiban_jangka_panjang:
+                    kalkulatorData.total_kewajiban_jangka_panjang || 0,
+                total_kewajiban: kalkulatorData.total_kewajiban || 0,
+                modal_disetor: kalkulatorData.modal_disetor || 0,
+                laba_ditahan: kalkulatorData.laba_ditahan || 0,
+                saldo_laba_rugi: kalkulatorData.saldo_laba_rugi || 0,
+                modal_equity: kalkulatorData.modal_equity || 0,
+                total_kewajiban_modal:
+                    kalkulatorData.total_kewajiban_modal || 0,
+
+                // Laporan Laba Rugi Table
+                interest_income: kalkulatorData.interest_income || 0,
+                other_income_from_operating:
+                    kalkulatorData.other_income_from_operating || 0,
+                total_operating_income:
+                    kalkulatorData.total_operating_income || 0,
+                interest_expenses: kalkulatorData.interest_expenses || 0,
+                operating_expenses: kalkulatorData.operating_expenses || 0,
+                other_operating_expenses:
+                    kalkulatorData.other_operating_expenses || 0,
+                total_operating_expenses:
+                    kalkulatorData.total_operating_expenses || 0,
+                net_operating_income: kalkulatorData.net_operating_income || 0,
+                others_income: kalkulatorData.others_income || 0,
+                other_expenses: kalkulatorData.other_expenses || 0,
+                non_operating_income: kalkulatorData.non_operating_income || 0,
+                ebt: kalkulatorData.ebt || 0,
+                provision_for_income_taxes:
+                    kalkulatorData.provision_for_income_taxes || 0,
+                laba_kepemilikan_minoritas:
+                    kalkulatorData.laba_kepemilikan_minoritas || 0,
+                net_income_profit: kalkulatorData.net_income_profit || 0,
+                retained_earning_year:
+                    kalkulatorData.retained_earning_year || 0,
+
+                // Output Table
+                penyusutan_dan_amortisasi:
+                    kalkulatorData.penyusutan_dan_amortisasi || 0,
+                ebitda_gi_depreciation_amortization:
+                    kalkulatorData.ebitda_gi || 0,
+                rasio_output: year || 0,
+                ebitda_to_interest_coverage_ratio:
+                    kalkulatorData.ebitda_to_interest_coverage_ratio
+                        ? kalkulatorData.ebitda_to_interest_coverage_ratio.toFixed(
+                              1,
+                          )
+                        : 0,
+                dscr: kalkulatorData.dscr ? kalkulatorData.dscr.toFixed(1) : 0,
+                current_ratio_output: kalkulatorData.current_ratio
+                    ? kalkulatorData.current_ratio.toFixed(1)
+                    : 0,
+                debt_to_equity_ratio_gearing_factor:
+                    kalkulatorData.debt_to_equality_ratio
+                        ? kalkulatorData.debt_to_equality_ratio.toFixed(1)
+                        : 0,
+                debt_to_ebitda: kalkulatorData.debt_to_ebitda
+                    ? kalkulatorData.debt_to_ebitda.toFixed(1)
+                    : 0,
+                ebitda_margin: kalkulatorData.ebitda_margin
+                    ? kalkulatorData.ebitda_margin.toFixed(1)
+                    : 0,
+                gross_margin: kalkulatorData.gross_margin
+                    ? (kalkulatorData.gross_margin * 100).toFixed(1)
+                    : 0,
+                operating_margin: kalkulatorData.operating_margin
+                    ? (kalkulatorData.operating_margin * 100).toFixed(1)
+                    : 0,
+                net_margin: kalkulatorData.net_margin
+                    ? (kalkulatorData.net_margin * 100).toFixed(1)
+                    : 0,
+                roe_output: kalkulatorData.roe
+                    ? (kalkulatorData.roe * 100).toFixed(1)
+                    : 0,
+                roa_output: kalkulatorData.roa
+                    ? (kalkulatorData.roa * 100).toFixed(1)
+                    : 0,
+            };
+
+            setColumns((prevColumns) => {
+                return prevColumns.map((col, index) => {
+                    // Perform the mapping
+                    if (index === colIndex) {
+                        // Log the column being updated
+                        return {
+                            colIndex: colIndex,
+                            year, // Update the year
+                            data: fetchedRows, // Map the fetched data
+                        };
+                    } else {
+                        // Log the column that remains unchanged
+                        return col;
+                    }
+                });
+            });
+        } catch (error) {
+            console.log(error);
+            alert("Failed to fetch data for the selected year.");
+        }
+    };
+
+    // Add a new column
+    const addColumn = () => {
+        if (columns.length < 3) {
+            setColumns((prev) => [
+                ...prev,
+                {
+                    colIndex: prev.length,
+                    year: null,
+                    data: {},
+                },
+            ]);
+        }
+    };
+
+    // Delete a column
+    const deleteColumn = (colIndexToDelete) => {
+        setColumns(
+            (prevColumns) =>
+                prevColumns
+                    .filter((col) => col.colIndex !== colIndexToDelete)
+                    .map((col, index) => ({ ...col, colIndex: index })), // Re-index remaining columns
+        );
+    };
+
+    //Define array for label output
+    const outputLabelRp = [
+        "penyusutan_dan_amortisasi",
+        "ebitda_gi_depreciation_amortization",
+    ];
+    const outputLabelX = [
+        "ebitda_to_interest_coverage_ratio",
+        "dscr",
+        "current_ratio",
+        "debt_to_equity_ration_gearing_factor",
+        "debt_to_ebitda",
+        "ebitda_margin",
+    ];
+
     return (
-        <>
-            <div className="tabbable-line" style={{ padding: "1em" }}>
-                <ul className="nav nav-tabs ">
-                    <li
-                        onClick={() => handleTabClick("kalkulator_ekonomi")}
-                        className={
-                            activeTab == "kalkulator_ekonomi" ? "active" : ""
-                        }
-                    >
-                        <a href="#tab_default_1" data-toggle="tab">
-                            Tabel Kalkulator Ekonomi
-                        </a>
-                    </li>
-                    <li
-                        onClick={() => handleTabClick("tabel_output")}
-                        className={activeTab == "tabel_output" ? "active" : ""}
-                    >
-                        <a href="#tab_default_2" data-toggle="tab">
-                            Tabel Output
-                        </a>
-                    </li>
-                </ul>
-                <div className="tab-content">
-                    <div className="tab-pane active" id="tab_default_1">
+        <div className="tabbable-line" style={{ padding: "1em" }}>
+            <ul className="nav nav-tabs ">
+                <li
+                    onClick={() => handleTabClick("kalkulator_ekonomi")}
+                    className={
+                        activeTab == "kalkulator_ekonomi" ? "active" : ""
+                    }
+                >
+                    <a href="#tab_default_1" data-toggle="tab">
+                        Tabel Kalkulator Ekonomi
+                    </a>
+                </li>
+                <li
+                    onClick={() => handleTabClick("tabel_output")}
+                    className={activeTab == "tabel_output" ? "active" : ""}
+                >
+                    <a href="#tab_default_2" data-toggle="tab">
+                        Tabel Output
+                    </a>
+                </li>
+            </ul>
+            <div className="tab-content">
+                <div className="tab-pane active" id="tab_default_1">
+                    <div className="container">
                         <div className="d-flex justify-content-between pt-4">
                             <h5>Ikhtisar Keuangan</h5>
-                            <button type="button" className="btn btn-primary">
+                            <button
+                                onClick={addColumn}
+                                className="btn btn-primary mb-3"
+                                disabled={columns.length >= 3}
+                            >
                                 Tambah Kolom
                             </button>
                         </div>
-                        <div className="row p-2"></div>
-                        {/* Pertumbuhan Laba Usaha */}
-                        <div className="row p-2 underline">
-                            <div className="col-3">
-                                <label>
-                                    <strong>Pertumbuhan Laba Usaha</strong>
-                                </label>
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name={"pertumbuhan_laba_usaha"}
-                                    badge={"%"}
-                                    badgePosition={"back"}
-                                />
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name={"pertumbuhan_laba_usaha"}
-                                    badge={"%"}
-                                    badgePosition={"back"}
-                                />
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name={"pertumbuhan_laba_usaha"}
-                                    badge={"%"}
-                                    badgePosition={"back"}
-                                />
-                            </div>
-                            <hr />
-                        </div>
-                        {/* Pertumbuhan Laba Bersih */}
-                        <div className="row p-2 underline">
-                            <div className="col-3">
-                                <label>
-                                    <strong>Pertumbuhan Laba Bersih</strong>
-                                </label>
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name={"pertumbuhan_laba_bersih"}
-                                    badge={"%"}
-                                    badgePosition={"back"}
-                                />
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name={"pertumbuhan_laba_bersih"}
-                                    badge={"%"}
-                                    badgePosition={"back"}
-                                />
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name={"pertumbuhan_laba_bersih"}
-                                    badge={"%"}
-                                    badgePosition={"back"}
-                                />
-                            </div>
-                        </div>
-                        {/* Current Ratio */}
-                        <div className="row p-2 underline">
-                            <div className="col-3">
-                                <label>
-                                    <strong>Current Ratio</strong>
-                                </label>
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name={"current_ratio"}
-                                    badge={"%"}
-                                    badgePosition={"back"}
-                                    readOnly={true}
-                                />
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name={"current_ratio"}
-                                    badge={"%"}
-                                    badgePosition={"back"}
-                                    readOnly={true}
-                                />
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name={"current_ratio"}
-                                    badge={"%"}
-                                    badgePosition={"back"}
-                                    readOnly
-                                />
-                            </div>
-                        </div>
-                        {/* Debt to Equity Ratio (Gearing Factors) */}
-                        <div className="row p-2 underline">
-                            <div className="col-3">
-                                <label>
-                                    <strong>
-                                        Debt to Equity Ratio (Gearing Factors)
-                                    </strong>
-                                </label>
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name={"debt_to_equity_ratio"}
-                                    badge={"%"}
-                                    badgePosition={"back"}
-                                    readOnly={true}
-                                />
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name={"debt_to_equity_ratio"}
-                                    badge={"%"}
-                                    badgePosition={"back"}
-                                    readOnly={true}
-                                />
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name={"debt_to_equity_ratio"}
-                                    badge={"%"}
-                                    badgePosition={"back"}
-                                    readOnly
-                                />
-                            </div>
-                        </div>
-                        {/* Pertumbuhan Assets */}
-                        <div className="row p-2 underline">
-                            <div className="col-3">
-                                <label>
-                                    <strong>Pertumbuhan Assets (%)</strong>
-                                </label>
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name={"pertumbuhan_assets"}
-                                    badge={"%"}
-                                    badgePosition={"back"}
-                                    readOnly={true}
-                                />
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name={"pertumbuhan_assets"}
-                                    badge={"%"}
-                                    badgePosition={"back"}
-                                    readOnly={true}
-                                />
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name={"pertumbuhan_assets"}
-                                    badge={"%"}
-                                    badgePosition={"back"}
-                                    readOnly
-                                />
-                            </div>
-                        </div>
-                        {/* Pertumbuhan Equity */}
-                        <div className="row p-2 underline">
-                            <div className="col-3">
-                                <label>
-                                    <strong>Pertumbuhan Equity</strong>
-                                </label>
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name={"pertumbuhan_equity"}
-                                    badge={"%"}
-                                    badgePosition={"back"}
-                                    readOnly={true}
-                                />
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name={"pertumbuhan_equity"}
-                                    badge={"%"}
-                                    badgePosition={"back"}
-                                    readOnly={true}
-                                />
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name={"pertumbuhan_equity"}
-                                    badge={"%"}
-                                    badgePosition={"back"}
-                                    readOnly
-                                />
-                            </div>
-                        </div>
-                        {/* Porsi Pembiayaan Anjak Piutang */}
-                        <div className="row p-2 underline">
-                            <div className="col-3">
-                                <label>
-                                    <strong>
-                                        Porsi Pembiayaan Anjak Piutang (%)
-                                    </strong>
-                                </label>
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name={"porsi_pembiayaan_anjak_piutang"}
-                                    badge={"%"}
-                                    badgePosition={"back"}
-                                    readOnly={true}
-                                />
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name={"porsi_pembiayaan_anjak_piutang"}
-                                    badge={"%"}
-                                    badgePosition={"back"}
-                                    readOnly={true}
-                                />
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name={"porsi_pembiayaan_anjak_piutang"}
-                                    badge={"%"}
-                                    badgePosition={"back"}
-                                    readOnly
-                                />
-                            </div>
-                        </div>
-                        {/* Porsi Piutang Usaha */}
-                        <div className="row p-2 underline">
-                            <div className="col-3">
-                                <label>
-                                    <strong>Porsi Piutang Usaha (%)</strong>
-                                </label>
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name={"porsi_piutang_usaha"}
-                                    badge={"%"}
-                                    badgePosition={"back"}
-                                    readOnly={true}
-                                />
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name={"porsi_piutang_usaha"}
-                                    badge={"%"}
-                                    badgePosition={"back"}
-                                    readOnly={true}
-                                />
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name={"porsi_piutang_usaha"}
-                                    badge={"%"}
-                                    badgePosition={"back"}
-                                    readOnly
-                                />
-                            </div>
-                        </div>
-                        {/* Pertumbuhan Anjak Piutang */}
-                        <div className="row p-2 underline">
-                            <div className="col-3">
-                                <label>
-                                    <strong>Pertumbuhan Anjak Piutang</strong>
-                                </label>
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name={"pertumbuhan_anjak_piutang"}
-                                    badge={"%"}
-                                    badgePosition={"back"}
-                                    readOnly={true}
-                                />
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name={"pertumbuhan_anjak_piutang"}
-                                    badge={"%"}
-                                    badgePosition={"back"}
-                                    readOnly={true}
-                                />
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name={"pertumbuhan_anjak_piutang"}
-                                    badge={"%"}
-                                    badgePosition={"back"}
-                                    readOnly
-                                />
-                            </div>
-                        </div>
-                        {/* Pertumbuhan Pembiayaan Konsumen */}
-                        <div className="row p-2 underline">
-                            <div className="col-3">
-                                <label>
-                                    <strong>
-                                        Pertumbuhan Pembiayaan Konsumen
-                                    </strong>
-                                </label>
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name={"pertumbuhan_pembiayaan_konsumen"}
-                                    badge={"%"}
-                                    badgePosition={"back"}
-                                    readOnly={true}
-                                />
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name={"pertumbuhan_pembiayaan_konsumen"}
-                                    badge={"%"}
-                                    badgePosition={"back"}
-                                    readOnly={true}
-                                />
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name={"pertumbuhan_pembiayaan_konsumen"}
-                                    badge={"%"}
-                                    badgePosition={"back"}
-                                    readOnly
-                                />
-                            </div>
-                        </div>
-                        {/* Total Lending Out */}
-                        <div className="row p-2 underline">
-                            <div className="col-3">
-                                <label>
-                                    <strong>Total Lending Out</strong>
-                                </label>
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name={"total_lending_out"}
-                                    badge={"%"}
-                                    badgePosition={"back"}
-                                    readOnly={true}
-                                />
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name={"total_lending_out"}
-                                    badge={"%"}
-                                    badgePosition={"back"}
-                                    readOnly={true}
-                                />
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name={"total_lending_out"}
-                                    badge={"%"}
-                                    badgePosition={"back"}
-                                    readOnly
-                                />
-                            </div>
-                        </div>
-                        {/* Pertumbuhan Lending Out */}
-                        <div className="row p-2 underline">
-                            <div className="col-3">
-                                <label>
-                                    <strong>Pertumbuhan Lending Out</strong>
-                                </label>
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name={"pertumbuhan_lending_out"}
-                                    badge={"%"}
-                                    badgePosition={"back"}
-                                    readOnly={true}
-                                />
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name={"pertumbuhan_lending_out"}
-                                    badge={"%"}
-                                    badgePosition={"back"}
-                                    readOnly={true}
-                                />
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name={"pertumbuhan_lending_out"}
-                                    badge={"%"}
-                                    badgePosition={"back"}
-                                    readOnly
-                                />
-                            </div>
-                        </div>
-                        {/* ROE */}
-                        <div className="row p-2 underline">
-                            <div className="col-3">
-                                <label>
-                                    <strong>ROE</strong>
-                                </label>
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name={"roe"}
-                                    badge={"%"}
-                                    badgePosition={"back"}
-                                    readOnly={true}
-                                />
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name={"roe"}
-                                    badge={"%"}
-                                    badgePosition={"back"}
-                                    readOnly={true}
-                                />
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name={"roe"}
-                                    badge={"%"}
-                                    badgePosition={"back"}
-                                    readOnly
-                                />
-                            </div>
-                        </div>
-                        {/* ROA */}
-                        <div className="row p-2 underline">
-                            <div className="col-3">
-                                <label>
-                                    <strong>ROA</strong>
-                                </label>
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name={"roa"}
-                                    badge={"%"}
-                                    badgePosition={"back"}
-                                    readOnly={true}
-                                />
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name={"roa"}
-                                    badge={"%"}
-                                    badgePosition={"back"}
-                                    readOnly={true}
-                                />
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name={"roa"}
-                                    badge={"%"}
-                                    badgePosition={"back"}
-                                    readOnly
-                                />
-                            </div>
+
+                        {/* Header Row */}
+                        <div className="row p-1 table-secondary">
+                            <div className="col-3 font-weight-bold"></div>
+                            {columns.map((col, index) => (
+                                <div
+                                    key={index}
+                                    className="col d-flex justify-content-between align-items-center"
+                                >
+                                    {index == 2 ? (
+                                        <SelectBox
+                                            addClass="m-1 small"
+                                            items={TypeList}
+                                            defaultValue={selectedType}
+                                            placeholderOptions={"Pilih Tipe"}
+                                            onChange={setSelectedType}
+                                        />
+                                    ) : (
+                                        <label className="m-1 small">
+                                            <strong>Audit:</strong>
+                                        </label>
+                                    )}
+                                    <SelectBox
+                                        addClass="m-1 small"
+                                        items={YearList}
+                                        defaultValue={col.year || ""}
+                                        placeholderOptions={"Pilih Tahun"}
+                                        onChange={(year) =>
+                                            handleYearChange(
+                                                year.toString(),
+                                                col.colIndex,
+                                            )
+                                        }
+                                    />
+                                    {index == 2 ? (
+                                        <button
+                                            className="btn btn-secondary btn-sm m-1"
+                                            onClick={() =>
+                                                deleteColumn(col.colIndex)
+                                            }
+                                        >
+                                            <i className="fa fa-trash-o"></i>
+                                        </button>
+                                    ) : (
+                                        <></>
+                                    )}
+                                </div>
+                            ))}
                         </div>
 
+                        {/* Data Rows */}
+                        {ikhtisarLabels.map((label, rowIndex) => (
+                            <div className="row p-2 underline" key={rowIndex}>
+                                <div className="col-3">
+                                    <strong>{label.label}</strong>
+                                </div>
+                                {columns.map((col, colIndex) => (
+                                    <div key={colIndex} className="col">
+                                        {label.value == "total_lending_out" ? (
+                                            <InputDecimalNumberBadge
+                                                name={label.value}
+                                                className="text-left"
+                                                badge={"Rp"}
+                                                badgePosition={"front"}
+                                                value={
+                                                    col.data &&
+                                                    (col.data[label.value] || 0)
+                                                }
+                                                readOnly={true}
+                                            />
+                                        ) : (
+                                            <InputDecimalNumberBadge
+                                                name={label.value}
+                                                className="text-right"
+                                                badge={"%"}
+                                                badgePosition={"back"}
+                                                value={
+                                                    col.data &&
+                                                    (col.data[label.value] || 0)
+                                                }
+                                                readOnly={true}
+                                            />
+                                        )}
+                                    </div>
+                                ))}
+                            </div>
+                        ))}
+                    </div>
+
+                    <div className="container">
                         <div className="d-flex justify-content-between py-4">
                             <h5>Aktiva</h5>
                         </div>
-                        <div
-                            className="row p-2"
-                            style={{ background: "#d1d1d3" }}
-                        >
+
+                        {/* Header Row */}
+                        <div className="row p-2 table-secondary">
                             <div className="col-3"></div>
-                            <div className="col-3 text-center">
-                                <label>
-                                    <strong>Audit Tanggal</strong>
-                                </label>
-                            </div>
-                            <div className="col-3 text-center">
-                                <label>
-                                    <strong>Audit Tanggal</strong>
-                                </label>
-                            </div>
-                            <div className="col-3 text-center">
-                                <label>
-                                    <strong>Tipe Tanggal</strong>
-                                </label>
-                            </div>
-                            <hr />
-                        </div>
-                        {/* Kas, Bank Dan Deposito */}
-                        <div className="row p-2 underline">
-                            <div className="col-3">
-                                <label>
-                                    <strong>Kas, Bank Dan Deposito</strong>
-                                </label>
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name={"kas_bank_dan_deposito"}
-                                    badge={"Rp"}
-                                    badgePosition={"front"}
-                                />
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name={"kas_bank_dan_deposito"}
-                                    badge={"Rp"}
-                                    badgePosition={"front"}
-                                />
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name={"kas_bank_dan_deposito"}
-                                    badge={"Rp"}
-                                    badgePosition={"front"}
-                                />
-                            </div>
-                            <hr />
-                        </div>
-                        {/* Penanaman Netto Guna Usaha */}
-                        <div className="row p-2 underline">
-                            <div className="col-3">
-                                <label>
-                                    <strong>Penanaman Netto Guna Usaha</strong>
-                                </label>
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name={"penanaman_netto_guna_usaha"}
-                                    badge={"Rp"}
-                                    badgePosition={"front"}
-                                />
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name={"penanaman_netto_guna_usaha"}
-                                    badge={"Rp"}
-                                    badgePosition={"front"}
-                                />
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name={"penanaman_netto_guna_usaha"}
-                                    badge={"Rp"}
-                                    badgePosition={"front"}
-                                />
-                            </div>
-                        </div>
-                        {/* Pitungan Usaha */}
-                        <div className="row p-2 underline">
-                            <div className="col-3">
-                                <label>
-                                    <strong>Piutang Usaha</strong>
-                                </label>
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name={"piutang_usaha"}
-                                    badge={"Rp"}
-                                    badgePosition={"front"}
-                                />
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name={"piutang_usaha"}
-                                    badge={"Rp"}
-                                    badgePosition={"front"}
-                                />
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name={"piutang_usaha"}
-                                    badge={"Rp"}
-                                    badgePosition={"front"}
-                                />
-                            </div>
-                        </div>
-                        {/* Piutang dan Lain-lain */}
-                        <div className="row p-2 underline">
-                            <div className="col-3">
-                                <label>
-                                    <strong>Piutang dan lain-lain</strong>
-                                </label>
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name={"piutang_dan_lain_lain"}
-                                    badge={"Rp"}
-                                    badgePosition={"front"}
-                                />
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name={"piutang_dan_lain_lain"}
-                                    badge={"Rp"}
-                                    badgePosition={"front"}
-                                />
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name={"piutang_dan_lain_lain"}
-                                    badge={"Rp"}
-                                    badgePosition={"front"}
-                                />
-                            </div>
-                        </div>
-                        {/* Uang Muka */}
-                        <div className="row p-2 underline">
-                            <div className="col-3">
-                                <label>
-                                    <strong>Uang Muka</strong>
-                                </label>
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name={"uang_muka"}
-                                    badge={"Rp"}
-                                    badgePosition={"front"}
-                                />
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name={"uang_muka"}
-                                    badge={"Rp"}
-                                    badgePosition={"front"}
-                                />
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name={"uang_muka"}
-                                    badge={"Rp"}
-                                    badgePosition={"front"}
-                                />
-                            </div>
-                        </div>
-                        {/* Aktiva Pajak Tangguhan */}
-                        <div className="row p-2 underline">
-                            <div className="col-3">
-                                <label>
-                                    <strong>Aktiva Pajak Tangguhan</strong>
-                                </label>
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name={"aktiva_pajak_tangguhan"}
-                                    badge={"Rp"}
-                                    badgePosition={"front"}
-                                />
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name={"aktiva_pajak_tangguhan"}
-                                    badge={"Rp"}
-                                    badgePosition={"front"}
-                                />
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name={"aktiva_pajak_tangguhan"}
-                                    badge={"Rp"}
-                                    badgePosition={"front"}
-                                />
-                            </div>
-                        </div>
-                        {/* Aktiva Lancar Lainnya */}
-                        <div className="row p-2 underline">
-                            <div className="col-3">
-                                <label>
-                                    <strong>Aktiva Lancar Lainnya</strong>
-                                </label>
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name={"aktiva_lancar_lainnya"}
-                                    badge={"Rp"}
-                                    badgePosition={"front"}
-                                />
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name={"aktiva_lancar_lainnya"}
-                                    badge={"Rp"}
-                                    badgePosition={"front"}
-                                />
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name={"aktiva_lancar_lainnya"}
-                                    badge={"Rp"}
-                                    badgePosition={"front"}
-                                />
-                            </div>
-                        </div>
-                        {/* Total Aktiva Lancar */}
-                        <div
-                            className="row p-2 underline"
-                            style={{ background: "#d1d1d3" }}
-                        >
-                            <div className="col-3">
-                                <label>
-                                    <strong>Total Aktiva Lancar</strong>
-                                </label>
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name={"total_aktiva_lancar"}
-                                    badge={"Rp"}
-                                    badgePosition={"front"}
-                                />
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name={"total_aktiva_lancar"}
-                                    badge={"Rp"}
-                                    badgePosition={"front"}
-                                />
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name={"total_aktiva_lancar"}
-                                    badge={"Rp"}
-                                    badgePosition={"front"}
-                                />
-                            </div>
-                        </div>
-                        {/* Aktiva Tetap (net book value) */}
-                        <div className="row p-2 underline">
-                            <div className="col-3">
-                                <label>
-                                    <strong>
-                                        Aktiva Tetap (net book value)
-                                    </strong>
-                                </label>
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name={"aktiva_tetap"}
-                                    badge={"Rp"}
-                                    badgePosition={"front"}
-                                />
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name={"aktiva_tetap"}
-                                    badge={"Rp"}
-                                    badgePosition={"front"}
-                                />
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name={"aktiva_tetap"}
-                                    badge={"Rp"}
-                                    badgePosition={"front"}
-                                />
-                            </div>
-                        </div>
-                        {/* Aktiva Lain-lain */}
-                        <div className="row p-2 underline">
-                            <div className="col-3">
-                                <label>
-                                    <strong>Aktiva Lain-lain</strong>
-                                </label>
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name={"aktiva_lain_lain"}
-                                    badge={"Rp"}
-                                    badgePosition={"front"}
-                                />
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name={"aktiva_lain_lain"}
-                                    badge={"Rp"}
-                                    badgePosition={"front"}
-                                />
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name={"aktiva_lain_lain"}
-                                    badge={"Rp"}
-                                    badgePosition={"front"}
-                                />
-                            </div>
-                        </div>
-                        {/* Aktiva Lain-lain */}
-                        <div className="row p-2 underline">
-                            <div className="col-3">
-                                <label>
-                                    <strong>Aktiva Lain-lain</strong>
-                                </label>
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name={"aktiva_lain_lain"}
-                                    badge={"Rp"}
-                                    badgePosition={"front"}
-                                />
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name={"aktiva_lain_lain"}
-                                    badge={"Rp"}
-                                    badgePosition={"front"}
-                                />
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name={"aktiva_lain_lain"}
-                                    badge={"Rp"}
-                                    badgePosition={"front"}
-                                />
-                            </div>
+                            {columns.map((col, index) => (
+                                <div
+                                    key={index}
+                                    className="col font-weight-bold text-center"
+                                >
+                                    {col.year || "Audit Tanggal"}
+                                </div>
+                            ))}
                         </div>
 
-                        {/* Piutang Kredit Jk Panjang */}
-                        <div className="row p-2 underline">
-                            <div className="col-3">
-                                <label>
-                                    <strong>Piutang Kredit Jk Panjang</strong>
-                                </label>
+                        {/* Data Rows */}
+                        {aktivaLabels.map((label, rowIndex) => (
+                            <div className="row p-1 underline" key={rowIndex}>
+                                <div className="col-3">
+                                    <strong>{label.label}</strong>
+                                </div>
+                                {columns.map((col, colIndex) => (
+                                    <div key={colIndex} className="col">
+                                        <InputDecimalNumberBadge
+                                            name={label.value}
+                                            badge={"Rp"}
+                                            badgePosition={"front"}
+                                            value={
+                                                col.data &&
+                                                (col.data[label.value] || 0)
+                                            }
+                                            readOnly={true}
+                                        />
+                                    </div>
+                                ))}
                             </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name={"piutang_kredit_jk_panjang"}
-                                    badge={"Rp"}
-                                    badgePosition={"front"}
-                                />
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name={"piutang_kredit_jk_panjang"}
-                                    badge={"Rp"}
-                                    badgePosition={"front"}
-                                />
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name={"piutang_kredit_jk_panjang"}
-                                    badge={"Rp"}
-                                    badgePosition={"front"}
-                                />
-                            </div>
-                            <hr />
-                        </div>
-                        {/* Penyertaan */}
-                        <div className="row p-2 underline">
-                            <div className="col-3">
-                                <label>
-                                    <strong>Penyertaan</strong>
-                                </label>
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name={"penyertaan"}
-                                    badge={"Rp"}
-                                    badgePosition={"front"}
-                                />
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name={"penyertaan"}
-                                    badge={"Rp"}
-                                    badgePosition={"front"}
-                                />
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name={"penyertaan"}
-                                    badge={"Rp"}
-                                    badgePosition={"front"}
-                                />
-                            </div>
-                            <hr />
-                        </div>
-                        {/* Total Aktiva Tetap */}
-                        <div className="row p-2 underline">
-                            <div className="col-3">
-                                <label>
-                                    <strong>Total Aktiva Tetap</strong>
-                                </label>
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name={"total_aktiva_tetap"}
-                                    badge={"Rp"}
-                                    badgePosition={"front"}
-                                />
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name={"total_aktiva_tetap"}
-                                    badge={"Rp"}
-                                    badgePosition={"front"}
-                                />
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name={"total_aktiva_tetap"}
-                                    badge={"Rp"}
-                                    badgePosition={"front"}
-                                />
-                            </div>
-                            <hr />
-                        </div>
-                        {/* TOTAL AKTIVA */}
-                        <div className="row p-2 underline">
-                            <div className="col-3">
-                                <label>
-                                    <strong>TOTAL AKTIVA</strong>
-                                </label>
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name={"total_aktiva"}
-                                    badge={"Rp"}
-                                    badgePosition={"front"}
-                                />
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name={"total_aktiva"}
-                                    badge={"Rp"}
-                                    badgePosition={"front"}
-                                />
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name={"total_aktiva"}
-                                    badge={"Rp"}
-                                    badgePosition={"front"}
-                                />
-                            </div>
-                            <hr />
-                        </div>
+                        ))}
+                    </div>
 
+                    <div className="container">
                         <div className="d-flex justify-content-between py-4">
                             <h5>Kewajiban & Modal</h5>
                         </div>
-                        <div
-                            className="row p-2"
-                            style={{ background: "#d1d1d3" }}
-                        >
+
+                        {/* Header Row */}
+                        <div className="row p-2 table-secondary">
                             <div className="col-3"></div>
-                            <div className="col-3 text-center">
-                                <label>
-                                    <strong>Audit Tanggal</strong>
-                                </label>
-                            </div>
-                            <div className="col-3 text-center">
-                                <label>
-                                    <strong>Audit Tanggal</strong>
-                                </label>
-                            </div>
-                            <div className="col-3 text-center">
-                                <label>
-                                    <strong>Audit Tanggal</strong>
-                                </label>
-                            </div>
-                            <hr />
+                            {columns.map((col, index) => (
+                                <div
+                                    key={index}
+                                    className="col font-weight-bold text-center"
+                                >
+                                    {col.year || "Audit Tanggal"}
+                                </div>
+                            ))}
                         </div>
 
-                        {/* Hutang Bank */}
-                        <div className="row p-2 underline">
-                            <div className="col-3">
-                                <label>
-                                    <strong>Hutang Bank</strong>
-                                </label>
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name="hutang_bank"
-                                    badge="Rp"
-                                    badgePosition="front"
-                                />
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name="hutang_bank_2"
-                                    badge="Rp"
-                                    badgePosition="front"
-                                />
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name="hutang_bank_3"
-                                    badge="Rp"
-                                    badgePosition="front"
-                                />
-                            </div>
-                        </div>
-
-                        {/* Hutang Usaha */}
-                        <div className="row p-2 underline">
-                            <div className="col-3">
-                                <label>
-                                    <strong>Hutang Usaha</strong>
-                                </label>
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name="hutang_usaha"
-                                    badge="Rp"
-                                    badgePosition="front"
-                                />
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name="hutang_usaha_2"
-                                    badge="Rp"
-                                    badgePosition="front"
-                                />
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name="hutang_usaha_3"
-                                    badge="Rp"
-                                    badgePosition="front"
-                                />
-                            </div>
-                        </div>
-
-                        {/* Hutang Lain-lain & biaya masih harus dibayar */}
-                        <div className="row p-2 underline">
-                            <div className="col-3">
-                                <label>
-                                    <strong>
-                                        Hutang Lain-lain & biaya masih harus
-                                        dibayar
-                                    </strong>
-                                </label>
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name="hutang_lain_lain"
-                                    badge="Rp"
-                                    badgePosition="front"
-                                />
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name="hutang_lain_lain_2"
-                                    badge="Rp"
-                                    badgePosition="front"
-                                />
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name="hutang_lain_lain_3"
-                                    badge="Rp"
-                                    badgePosition="front"
-                                />
-                            </div>
-                        </div>
-
-                        {/* Hutang Pajak */}
-                        <div className="row p-2 underline">
-                            <div className="col-3">
-                                <label>
-                                    <strong>Hutang Pajak</strong>
-                                </label>
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name="hutang_pajak"
-                                    badge="Rp"
-                                    badgePosition="front"
-                                />
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name="hutang_pajak_2"
-                                    badge="Rp"
-                                    badgePosition="front"
-                                />
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name="hutang_pajak_3"
-                                    badge="Rp"
-                                    badgePosition="front"
-                                />
-                            </div>
-                        </div>
-
-                        {/* Total Kewajiban Jangka Pendek */}
-                        <div className="row p-2 underline">
-                            <div className="col-3">
-                                <label>
-                                    <strong>
-                                        Total Kewajiban Jangka Pendek
-                                    </strong>
-                                </label>
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name="total_kewajiban_jangka_pendek"
-                                    badge="Rp"
-                                    badgePosition="front"
-                                />
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name="total_kewajiban_jangka_pendek_2"
-                                    badge="Rp"
-                                    badgePosition="front"
-                                />
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name="total_kewajiban_jangka_pendek_3"
-                                    badge="Rp"
-                                    badgePosition="front"
-                                />
-                            </div>
-                        </div>
-
-                        {/* Cadangan Manfaat Karyawan */}
-                        <div className="row p-2 underline">
-                            <div className="col-3">
-                                <label>
-                                    <strong>Cadangan Manfaat Karyawan</strong>
-                                </label>
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name="cadangan_manfaat_karyawan"
-                                    badge="Rp"
-                                    badgePosition="front"
-                                />
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name="cadangan_manfaat_karyawan_2"
-                                    badge="Rp"
-                                    badgePosition="front"
-                                />
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name="cadangan_manfaat_karyawan_3"
-                                    badge="Rp"
-                                    badgePosition="front"
-                                />
-                            </div>
-                        </div>
-
-                        {/* Hutang Bank (Total Kewajiban Jangka Panjang) */}
-                        <div className="row p-2 underline">
-                            <div className="col-3">
-                                <label>
-                                    <strong>
-                                        Hutang Bank (Total Kewajiban Jangka
-                                        Panjang)
-                                    </strong>
-                                </label>
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name="hutang_bank_jangka_panjang"
-                                    badge="Rp"
-                                    badgePosition="front"
-                                />
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name="hutang_bank_jangka_panjang_2"
-                                    badge="Rp"
-                                    badgePosition="front"
-                                />
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name="hutang_bank_jangka_panjang_3"
-                                    badge="Rp"
-                                    badgePosition="front"
-                                />
-                            </div>
-                        </div>
-
-                        {/* TOTAL KEWAJIBAN */}
-                        <div className="row p-2 underline">
-                            <div className="col-3">
-                                <label>
-                                    <strong>TOTAL KEWAJIBAN</strong>
-                                </label>
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name="total_kewajiban"
-                                    badge="Rp"
-                                    badgePosition="front"
-                                />
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name="total_kewajiban_2"
-                                    badge="Rp"
-                                    badgePosition="front"
-                                />
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name="total_kewajiban_3"
-                                    badge="Rp"
-                                    badgePosition="front"
-                                />
-                            </div>
-                        </div>
-
-                        {/* Modal disetor */}
-                        <div className="row p-2 underline">
-                            <div className="col-3">
-                                <label>
-                                    <strong>Modal disetor</strong>
-                                </label>
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name="modal_disetor"
-                                    badge="Rp"
-                                    badgePosition="front"
-                                />
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name="modal_disetor_2"
-                                    badge="Rp"
-                                    badgePosition="front"
-                                />
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name="modal_disetor_3"
-                                    badge="Rp"
-                                    badgePosition="front"
-                                />
-                            </div>
-                        </div>
-
-                        {/* Laba Ditahan */}
-                        <div className="row p-2 underline">
-                            <div className="col-3">
-                                <label>
-                                    <strong>Laba Ditahan</strong>
-                                </label>
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name="laba_ditahan"
-                                    badge="Rp"
-                                    badgePosition="front"
-                                />
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name="laba_ditahan_2"
-                                    badge="Rp"
-                                    badgePosition="front"
-                                />
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name="laba_ditahan_3"
-                                    badge="Rp"
-                                    badgePosition="front"
-                                />
-                            </div>
-                        </div>
-
-                        {/* Saldo laba (rugi) */}
-                        <div className="row p-2 underline">
-                            <div className="col-3">
-                                <label>
-                                    <strong>Saldo laba (rugi)</strong>
-                                </label>
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name="saldo_laba_rugi"
-                                    badge="Rp"
-                                    badgePosition="front"
-                                />
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name="saldo_laba_rugi_2"
-                                    badge="Rp"
-                                    badgePosition="front"
-                                />
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name="saldo_laba_rugi_3"
-                                    badge="Rp"
-                                    badgePosition="front"
-                                />
-                            </div>
-                        </div>
-
-                        {/* Hak Pemegang Saham Minoritas */}
-                        <div className="row p-2 underline">
-                            <div className="col-3">
-                                <label>
-                                    <strong>
-                                        Hak Pemegang Saham Minoritas
-                                    </strong>
-                                </label>
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name="hak_pemegang_saham_minoritas"
-                                    badge="Rp"
-                                    badgePosition="front"
-                                />
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name="hak_pemegang_saham_minoritas_2"
-                                    badge="Rp"
-                                    badgePosition="front"
-                                />
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name="hak_pemegang_saham_minoritas_3"
-                                    badge="Rp"
-                                    badgePosition="front"
-                                />
-                            </div>
-                        </div>
-
-                        {/* MODAL / EQUITY */}
-                        <div className="row p-2 underline">
-                            <div className="col-3">
-                                <label>
-                                    <strong>MODAL / EQUITY</strong>
-                                </label>
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name="modal_equity"
-                                    badge="Rp"
-                                    badgePosition="front"
-                                />
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name="modal_equity_2"
-                                    badge="Rp"
-                                    badgePosition="front"
-                                />
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name="modal_equity_3"
-                                    badge="Rp"
-                                    badgePosition="front"
-                                />
-                            </div>
-                        </div>
-
-                        {/* TOTAL KEWAJIBAN & MODAL */}
-                        <div className="row p-2 underline">
-                            <div className="col-3">
-                                <label>
-                                    <strong>TOTAL KEWAJIBAN & MODAL</strong>
-                                </label>
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name="total_kewajiban_modal"
-                                    badge="Rp"
-                                    badgePosition="front"
-                                />
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name="total_kewajiban_modal_2"
-                                    badge="Rp"
-                                    badgePosition="front"
-                                />
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name="total_kewajiban_modal_3"
-                                    badge="Rp"
-                                    badgePosition="front"
-                                />
-                            </div>
-                        </div>
-
-                        {/* Check Balance */}
-                        <div className="row p-2 underline">
-                            <div className="col-3">
-                                <label>
-                                    <strong>Check Balance</strong>
-                                </label>
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name="check_balance"
-                                    badge="Rp"
-                                    badgePosition="front"
-                                />
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name="check_balance_2"
-                                    badge="Rp"
-                                    badgePosition="front"
-                                />
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name="check_balance_3"
-                                    badge="Rp"
-                                    badgePosition="front"
-                                />
-                            </div>
-                        </div>
-
-                        <div className="d-flex justify-content-between py-4">
-                            <h5>LAPORAN LABA RUGI</h5>
-                        </div>
-                        <div
-                            className="row p-2"
-                            style={{ background: "#d1d1d3" }}
-                        >
-                            <div className="col-3"></div>
-                            <div className="col-3 text-center">
-                                <label>
-                                    <strong>Audit Tanggal</strong>
-                                </label>
-                            </div>
-                            <div className="col-3 text-center">
-                                <label>
-                                    <strong>Audit Tanggal</strong>
-                                </label>
-                            </div>
-                            <div className="col-3 text-center">
-                                <label>
-                                    <strong>Audit Tanggal</strong>
-                                </label>
-                            </div>
-                            <hr />
-                        </div>
-                        {/* Interest Income */}
-                        <div className="row p-2 underline">
-                            <div className="col-3">
-                                <label>
-                                    <strong>Interest Income</strong>
-                                </label>
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name="interest_income"
-                                    badge="Rp"
-                                    badgePosition="front"
-                                />
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name="interest_income_2"
-                                    badge="Rp"
-                                    badgePosition="front"
-                                />
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name="interest_income_3"
-                                    badge="Rp"
-                                    badgePosition="front"
-                                />
-                            </div>
-                        </div>
-
-                        {/* Other Income from Operating */}
-                        <div className="row p-2 underline">
-                            <div className="col-3">
-                                <label>
-                                    <strong>Other Income from Operating</strong>
-                                </label>
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name="other_income_operating"
-                                    badge="Rp"
-                                    badgePosition="front"
-                                />
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name="other_income_operating_2"
-                                    badge="Rp"
-                                    badgePosition="front"
-                                />
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name="other_income_operating_3"
-                                    badge="Rp"
-                                    badgePosition="front"
-                                />
-                            </div>
-                        </div>
-
-                        {/* Total Operating Income */}
-                        <div className="row p-2 underline">
-                            <div className="col-3">
-                                <label>
-                                    <strong>Total Operating Income</strong>
-                                </label>
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name="total_operating_income"
-                                    badge="Rp"
-                                    badgePosition="front"
-                                />
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name="total_operating_income_2"
-                                    badge="Rp"
-                                    badgePosition="front"
-                                />
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name="total_operating_income_3"
-                                    badge="Rp"
-                                    badgePosition="front"
-                                />
-                            </div>
-                        </div>
-
-                        {/* Interest Expenses */}
-                        <div className="row p-2 underline">
-                            <div className="col-3">
-                                <label>
-                                    <strong>Interest Expenses</strong>
-                                </label>
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name="interest_expenses"
-                                    badge="Rp"
-                                    badgePosition="front"
-                                />
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name="interest_expenses_2"
-                                    badge="Rp"
-                                    badgePosition="front"
-                                />
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name="interest_expenses_3"
-                                    badge="Rp"
-                                    badgePosition="front"
-                                />
-                            </div>
-                        </div>
-
-                        {/* Operating Expenses */}
-                        <div className="row p-2 underline">
-                            <div className="col-3">
-                                <label>
-                                    <strong>Operating Expenses</strong>
-                                </label>
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name="operating_expenses"
-                                    badge="Rp"
-                                    badgePosition="front"
-                                />
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name="operating_expenses_2"
-                                    badge="Rp"
-                                    badgePosition="front"
-                                />
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name="operating_expenses_3"
-                                    badge="Rp"
-                                    badgePosition="front"
-                                />
-                            </div>
-                        </div>
-
-                        {/* Other Operating Expenses */}
-                        <div className="row p-2 underline">
-                            <div className="col-3">
-                                <label>
-                                    <strong>Other Operating Expenses</strong>
-                                </label>
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name="other_operating_expenses"
-                                    badge="Rp"
-                                    badgePosition="front"
-                                />
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name="other_operating_expenses_2"
-                                    badge="Rp"
-                                    badgePosition="front"
-                                />
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name="other_operating_expenses_3"
-                                    badge="Rp"
-                                    badgePosition="front"
-                                />
-                            </div>
-                        </div>
-
-                        {/* Total Operating Expenses */}
-                        <div className="row p-2 underline">
-                            <div className="col-3">
-                                <label>
-                                    <strong>Total Operating Expenses</strong>
-                                </label>
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name="total_operating_expenses"
-                                    badge="Rp"
-                                    badgePosition="front"
-                                />
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name="total_operating_expenses_2"
-                                    badge="Rp"
-                                    badgePosition="front"
-                                />
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name="total_operating_expenses_3"
-                                    badge="Rp"
-                                    badgePosition="front"
-                                />
-                            </div>
-                        </div>
-
-                        {/* Net Operating Income */}
-                        <div className="row p-2 underline">
-                            <div className="col-3">
-                                <label>
-                                    <strong>Net Operating Income</strong>
-                                </label>
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name="net_operating_income"
-                                    badge="Rp"
-                                    badgePosition="front"
-                                />
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name="net_operating_income_2"
-                                    badge="Rp"
-                                    badgePosition="front"
-                                />
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name="net_operating_income_3"
-                                    badge="Rp"
-                                    badgePosition="front"
-                                />
-                            </div>
-                        </div>
-
-                        {/* Other Income */}
-                        <div className="row p-2 underline">
-                            <div className="col-3">
-                                <label>
-                                    <strong>Other Income</strong>
-                                </label>
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name="other_income"
-                                    badge="Rp"
-                                    badgePosition="front"
-                                />
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name="other_income_2"
-                                    badge="Rp"
-                                    badgePosition="front"
-                                />
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name="other_income_3"
-                                    badge="Rp"
-                                    badgePosition="front"
-                                />
-                            </div>
-                        </div>
-
-                        {/* Other Expenses */}
-                        <div className="row p-2 underline">
-                            <div className="col-3">
-                                <label>
-                                    <strong>Other Expenses</strong>
-                                </label>
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name="other_expenses"
-                                    badge="Rp"
-                                    badgePosition="front"
-                                />
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name="other_expenses_2"
-                                    badge="Rp"
-                                    badgePosition="front"
-                                />
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name="other_expenses_3"
-                                    badge="Rp"
-                                    badgePosition="front"
-                                />
-                            </div>
-                        </div>
-
-                        {/* Non-operating Income (Expenses) */}
-                        <div className="row p-2 underline">
-                            <div className="col-3">
-                                <label>
-                                    <strong>
-                                        Non-operating Income (Expenses)
-                                    </strong>
-                                </label>
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name="non_operating_income_expenses"
-                                    badge="Rp"
-                                    badgePosition="front"
-                                />
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name="non_operating_income_expenses_2"
-                                    badge="Rp"
-                                    badgePosition="front"
-                                />
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name="non_operating_income_expenses_3"
-                                    badge="Rp"
-                                    badgePosition="front"
-                                />
-                            </div>
-                        </div>
-
-                        {/* EBT */}
-                        <div className="row p-2 underline">
-                            <div className="col-3">
-                                <label>
-                                    <strong>EBT</strong>
-                                </label>
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name="ebt"
-                                    badge="Rp"
-                                    badgePosition="front"
-                                />
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name="ebt_2"
-                                    badge="Rp"
-                                    badgePosition="front"
-                                />
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name="ebt_3"
-                                    badge="Rp"
-                                    badgePosition="front"
-                                />
-                            </div>
-                        </div>
-
-                        {/* Provision for Income Taxes */}
-                        <div className="row p-2 underline">
-                            <div className="col-3">
-                                <label>
-                                    <strong>Provision for Income Taxes</strong>
-                                </label>
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name="provision_income_taxes"
-                                    badge="Rp"
-                                    badgePosition="front"
-                                />
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name="provision_income_taxes_2"
-                                    badge="Rp"
-                                    badgePosition="front"
-                                />
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name="provision_income_taxes_3"
-                                    badge="Rp"
-                                    badgePosition="front"
-                                />
-                            </div>
-                        </div>
-
-                        {/* Laba Kepemilikan Minoritas */}
-                        <div className="row p-2 underline">
-                            <div className="col-3">
-                                <label>
-                                    <strong>Laba Kepemilikan Minoritas</strong>
-                                </label>
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name="laba_kepemilikan_minoritas"
-                                    badge="Rp"
-                                    badgePosition="front"
-                                />
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name="laba_kepemilikan_minoritas_2"
-                                    badge="Rp"
-                                    badgePosition="front"
-                                />
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name="laba_kepemilikan_minoritas_3"
-                                    badge="Rp"
-                                    badgePosition="front"
-                                />
-                            </div>
-                        </div>
-
-                        {/* NET INCOME / PROFIT */}
-                        <div className="row p-2 underline">
-                            <div className="col-3">
-                                <label>
-                                    <strong>NET INCOME / PROFIT</strong>
-                                </label>
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name="net_income_profit"
-                                    badge="Rp"
-                                    badgePosition="front"
-                                />
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name="net_income_profit_2"
-                                    badge="Rp"
-                                    badgePosition="front"
-                                />
-                            </div>
-                            <div className="col-3">
-                                <InputDecimalNumberBadge
-                                    name="net_income_profit_3"
-                                    badge="Rp"
-                                    badgePosition="front"
-                                />
-                            </div>
-                        </div>
+                        {/* Data Rows */}
+                        {kewajibanModalLabels.map((label, rowIndex) => (
+                            <div className="row p-1 underline" key={rowIndex}>
+                                <div className="col-3">
+                                    <strong>{label.label}</strong>
+                                </div>
+                                {columns.map((col, colIndex) => (
+                                    <div key={colIndex} className="col">
+                                        <InputDecimalNumberBadge
+                                            name={label.value}
+                                            badge={"Rp"}
+                                            badgePosition={"front"}
+                                            value={
+                                                col.data &&
+                                                (col.data[label.value] || 0)
+                                            }
+                                            readOnly={true}
+                                        />
+                                    </div>
+                                ))}
+                            </div>
+                        ))}
                     </div>
-                    <div className="tab-pane" id="tab_default_2"></div>
+
+                    <div className="container">
+                        <div className="d-flex justify-content-between py-4">
+                            <h5>Laporan Laba Rugi</h5>
+                        </div>
+
+                        {/* Header Row */}
+                        <div className="row p-2 table-secondary">
+                            <div className="col-3"></div>
+                            {columns.map((col, index) => (
+                                <div
+                                    key={index}
+                                    className="col font-weight-bold text-center"
+                                >
+                                    {col.year || "Audit Tanggal"}
+                                </div>
+                            ))}
+                        </div>
+
+                        {/* Data Rows */}
+                        {laporanLabaRugiLabels.map((label, rowIndex) => (
+                            <div className="row p-1 underline" key={rowIndex}>
+                                <div className="col-3">
+                                    <strong>{label.label}</strong>
+                                </div>
+                                {columns.map((col, colIndex) => (
+                                    <div key={colIndex} className="col">
+                                        <InputDecimalNumberBadge
+                                            name={label.value}
+                                            badge={"Rp"}
+                                            badgePosition={"front"}
+                                            value={
+                                                col.data &&
+                                                (col.data[label.value] || 0)
+                                            }
+                                            readOnly={true}
+                                        />
+                                    </div>
+                                ))}
+                            </div>
+                        ))}
+                    </div>
+                </div>
+                <div className="tab-pane" id="tab_default_2">
+                    <div className="container">
+                        <div className="d-flex justify-content-between py-4">
+                            <h5>Ikhtisar Keuangan</h5>
+                        </div>
+                        {/* Header Row */}
+                        <div className="row p-2 table-secondary">
+                            <div className="col-3"></div>
+                            {columns.map((col, index) => (
+                                <div
+                                    key={index}
+                                    className="col font-weight-bold text-center"
+                                >
+                                    {col.year || "Audit Tanggal"}
+                                </div>
+                            ))}
+                        </div>
+                        {/* Data Rows */}
+                        {outputLabels.map((label, rowIndex) => (
+                            <div className="row p-1 underline" key={rowIndex}>
+                                <div className="col-3">
+                                    <strong>{label.label}</strong>
+                                </div>
+                                {columns.map((col, colIndex) => (
+                                    <div key={colIndex} className="col">
+                                        {outputLabelRp.includes(label.value) ? (
+                                            <InputDecimalNumberBadge
+                                                name={label.value}
+                                                badge={"Rp"}
+                                                badgePosition={"front"}
+                                                value={
+                                                    col.data &&
+                                                    (col.data[label.value] || 0)
+                                                }
+                                                readOnly={true}
+                                            />
+                                        ) : outputLabelX.includes(
+                                              label.value,
+                                          ) ? (
+                                            <InputDecimalNumberBadge
+                                                name={label.value}
+                                                className="text-right"
+                                                badge={"X"}
+                                                badgePosition={"back"}
+                                                value={
+                                                    col.data &&
+                                                    (col.data[label.value] || 0)
+                                                }
+                                                readOnly={true}
+                                                formatText={false}
+                                            />
+                                        ) : label.value == "rasio_output" ? (
+                                            <InputForm
+                                                name={label.value}
+                                                className="text-right"
+                                                label=""
+                                                value={
+                                                    col.data &&
+                                                    (col.data[label.value] || 0)
+                                                }
+                                                errorMessage=""
+                                                readOnly={true}
+                                            />
+                                        ) : (
+                                            <InputDecimalNumberBadge
+                                                name={label.value}
+                                                className="text-right"
+                                                badge={"%"}
+                                                badgePosition={"back"}
+                                                value={
+                                                    col.data &&
+                                                    (col.data[label.value] || 0)
+                                                }
+                                                readOnly={true}
+                                                formatText={false}
+                                            />
+                                        )}
+                                    </div>
+                                ))}
+                            </div>
+                        ))}
+                    </div>
                 </div>
             </div>
-        </>
+        </div>
     );
 };
 
