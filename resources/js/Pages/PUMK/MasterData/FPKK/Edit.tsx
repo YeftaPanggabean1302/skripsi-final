@@ -323,6 +323,7 @@ const Edit = ({ details }: EditForm) => {
                             value={formState.upload_file}
                             acceptTypes="pdf"
                             errorMessage={errors.upload_file}
+                            multiple={false}
                         />
                     </div>
                 </div>

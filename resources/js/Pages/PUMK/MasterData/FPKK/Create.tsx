@@ -260,6 +260,7 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
                             required={true}
                             acceptTypes="pdf"
                             errorMessage={errors.upload_file}
+                            multiple={false}
                         />
                     </div>
                 </div>

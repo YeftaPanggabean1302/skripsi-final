@@ -12,6 +12,7 @@ interface InputFormProperty {
     acceptTypes?: "pdf" | "image" | "both";
     maxSize?: number;
     errorMessage?: string;
+    multiple?: boolean;
 }
 
 const FileInputForms = ({
@@ -25,6 +26,7 @@ const FileInputForms = ({
     acceptTypes = "both",
     maxSize = 200,
     errorMessage,
+    multiple = true,
 }: InputFormProperty) => {
     const [fileError, setFileError] = useState<string | null>(null);
     const [files, setFiles] = useState<File[]>([]);
@@ -120,7 +122,7 @@ const FileInputForms = ({
                 readOnly={readOnly}
                 disabled={readOnly}
                 required={required}
-                multiple
+                multiple={multiple}
             />
             {placeholder && (
                 <small className="form-text text-muted">{placeholder}</small>
