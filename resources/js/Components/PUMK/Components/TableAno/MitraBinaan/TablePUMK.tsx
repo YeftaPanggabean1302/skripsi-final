@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "@inertiajs/inertia-react";
 import SelectBox from "../../Inputs/SelectBox";
-// import SelectBox from "../Inputs/SelectBox";
 import Axios from "axios";
 import { dateFormat, toCurrency } from "@/Utils/utils";
 import { YearList } from "@/Enums/YearList";
@@ -19,7 +18,7 @@ interface DataRow {
     id_sektor_penyaluran: string;
     sektor_penyaluran: string;
     jumlah_pembiayaan: string;
-    id_lembaga_penyalur_details?:number
+    id_lembaga_penyalur_details?: number;
 }
 
 interface TableProps {
@@ -32,24 +31,15 @@ interface TableProps {
     showYearFilter?: boolean;
     showButtonAdd?: boolean;
     showSearch?: boolean;
-    // data: DataRow[];
     dateFormatColumn?: string[];
     yearFormatColumn?: string[];
 }
-
-const yearList = [
-    { value: "2024", label: "2024" },
-    { value: "2025", label: "2025" },
-    { value: "2026", label: "2026" },
-    { value: "2027", label: "2027" },
-];
 
 const TablePUMK = ({
     linkAdd,
     columns,
     apiEndpoint,
     linkDetail,
-    linkMitra,
     toCurrencyColumn = [],
     showSearch = true,
     showYearFilter = true,
@@ -89,10 +79,8 @@ const TablePUMK = ({
                     year: showYearFilter ? yearFilter : undefined,
                     per_page: dataPerPage ?? 10,
                     page,
-                    // per_page:perpage
                 },
             });
-            console.log(response);
             setData(response.data.data.data);
             setPaginationLinks(response.data.data.links);
             setTotalPages(response.data.data.last_page);
@@ -103,41 +91,14 @@ const TablePUMK = ({
         }
     };
 
-    // const fetchModalData = async (id: number) => {
-    //     setLoading(true);
-    //     try {
-    //         const response = await Axios.get(`${EndPointRoutePumk.MitraBinaanListMitra}/${id}`);
-    //         setModalData(response.data.data); // Adjust based on your API structure
-    //         setModalOpen(true);
-    //     } catch (error) {
-    //         console.error("Error fetching modal data", error);
-    //     } finally {
-    //         setLoading(false);
-    //     }
-    // };
-
     const fetchModalData = async (id: number) => {
         setLoading(true);
         try {
             const response = await Axios.get(
                 `${EndPointRoutePumk.MitraBinaanListMitra}/${id}`,
-            );
-            const rawData = response.data.data; // Raw modal data
+            ); // Raw modal data
 
-            // Map sektor_penyaluran to the correct name
-            console.log(sektorPenyalurList); // Debugging
-
-            const mappedData = rawData.map((item: DataRow) => ({
-                ...item,
-                sektor_penyaluran:
-                    sektorPenyalurList.find(
-                        (sector) =>
-                            parseInt(sector.id) ===
-                            parseInt(item.id_sektor_penyaluran),
-                    )?.nama_sektor_penyaluran || "Unknown", // Default to "Unknown" if no match
-            }));
-
-            setModalData(mappedData); // Update state with mapped data
+            setModalData(response.data); // Update state with mapped data
             setModalOpen(true);
         } catch (error) {
             console.error("Error fetching modal data", error);
@@ -151,7 +112,7 @@ const TablePUMK = ({
             const response = await Axios.get(
                 EndPointRoutePumk.SektorPenyalurList,
             ); // Update with your endpoint
-            console.log(response);
+
             setSektorPenyalurList(response.data.data.data); // Adjust based on your API structure
         } catch (error) {
             console.error("Error fetching sektor penyalur list", error);
@@ -168,7 +129,6 @@ const TablePUMK = ({
         }
     };
 
-    console.log(data);
     return (
         <>
             {/* Filters */}
@@ -313,23 +273,11 @@ const TablePUMK = ({
                                                         {col.key ===
                                                         "list_mitra_binaan" ? (
                                                             <>
-                                                                {/* <button
-                                                                className="btn btn-primary"
-                                                                onClick={() => setModalOpen(true)}
-                                                            >
-                                                                Lihat List Mitra Binaan
-                                                            </button>
-                                                                <ModalTable
-                                                                title="List Mitra Binaan"
-                                                                isOpen={isModalOpen}
-                                                                onClose={() => setModalOpen(false)}
-                                                                data={sampleData}
-                                                            /> */}
                                                                 <button
                                                                     className="btn btn-sm btn-primary"
                                                                     onClick={() =>
                                                                         fetchModalData(
-                                                                            row.id_lembaga_penyalur_details,
+                                                                            row.id,
                                                                         )
                                                                     }
                                                                 >
@@ -353,9 +301,7 @@ const TablePUMK = ({
                                                             </>
                                                         ) : col.key === "id" ? (
                                                             <Link
-                                                                href={`${linkDetail}/${
-                                                                    row.id_lembaga_penyalur_details
-                                                                }`}
+                                                                href={`${linkDetail}/${row.id}`}
                                                             >
                                                                 <i className="fa fa-arrow-right"></i>
                                                             </Link>

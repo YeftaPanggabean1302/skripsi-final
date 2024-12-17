@@ -225,6 +225,7 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
                             value={formState.nama_kegiatan}
                             required={true}
                             errorMessage={errors.nama_kegiatan}
+                            maxLength={150}
                         />
                     </div>
                     <div className="col-4">
