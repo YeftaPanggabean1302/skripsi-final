@@ -125,6 +125,14 @@ class IndexController extends Controller
         // Apply pagination
         $data = $query->paginate($request->get('per_page', 10));
 
+        // Reinitialize
+        foreach ($data as $key => $value) :
+            // Rearrange
+            $wilayah = implode(", ", array_unique(explode(",", str_replace(", ", ",", $value->wilayah))));
+
+            $value->wilayah = $wilayah;
+        endforeach;
+
         // Return response
         return [
             'data' => $data
