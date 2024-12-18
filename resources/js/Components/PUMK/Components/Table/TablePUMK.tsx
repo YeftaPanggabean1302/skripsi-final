@@ -6,6 +6,7 @@ import { dateFormat, toCurrency } from "@/Utils/utils";
 import { YearList } from "@/Enums/YearList";
 import { StatusList } from "@/Enums/StatusList";
 import { DataPerPage } from "@/Enums/DataPerPage";
+import InputForm from "../Forms/InputForms";
 
 interface DataRow {
     [key: string]: any;
@@ -20,6 +21,7 @@ interface TableProps {
     showStatusFilter?: boolean;
     showButtonAdd?: boolean;
     showSearch?: boolean;
+    showRangedDateFilter?: boolean;
     toCurrencyColumn?: string[];
     replaceBrower?: boolean;
     dateFormatColumn?: string[];
@@ -35,6 +37,7 @@ const TablePUMK = ({
     showYearFilter = true,
     showStatusFilter = true,
     showButtonAdd = true,
+    showRangedDateFilter = false,
     toCurrencyColumn = [],
     dateFormatColumn = [],
     yearFormatColumn = [],
@@ -47,10 +50,20 @@ const TablePUMK = ({
     const [dataPerPage, setDataPerPage] = useState<string | number>("10");
     const [page, setPage] = useState(1);
     const [totalPages, setTotalPages] = useState(1);
+    const [startDate, setStartDate] = useState<string | number>("");
+    const [endDate, setEndDate] = useState<string | number>("");
 
     useEffect(() => {
         fetchData();
-    }, [searchTerm, yearFilter, page, dataPerPage, statusFilter]);
+    }, [
+        searchTerm,
+        yearFilter,
+        page,
+        dataPerPage,
+        statusFilter,
+        startDate,
+        endDate,
+    ]);
 
     useEffect(() => {
         setPage(1);
@@ -65,6 +78,8 @@ const TablePUMK = ({
                     year: showYearFilter ? yearFilter : undefined,
                     status: showStatusFilter ? statusFilter : undefined,
                     per_page: dataPerPage ?? 10,
+                    start_date: startDate ? startDate : null,
+                    end_date: endDate ? endDate : null,
                     page,
                 },
             });
@@ -135,6 +150,26 @@ const TablePUMK = ({
                                 placeholderOptions={"Filter Status"}
                             />
                         </div>
+                    )}
+                    {showRangedDateFilter && (
+                        <>
+                            <div className="col-3">
+                                <InputForm
+                                    type="date"
+                                    label={"End"}
+                                    name="end_date"
+                                    onChange={setEndDate}
+                                />
+                            </div>
+                            <div className="col-3">
+                                <InputForm
+                                    type="date"
+                                    label="Start"
+                                    name="start_date"
+                                    onChange={setStartDate}
+                                />
+                            </div>
+                        </>
                     )}
                 </div>
             </div>
