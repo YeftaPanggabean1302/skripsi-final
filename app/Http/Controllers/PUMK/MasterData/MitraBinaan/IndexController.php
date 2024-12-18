@@ -377,7 +377,7 @@ class IndexController extends Controller
             $updateParents = MitraBinaanModels::where("id", $idParents)->update($saveData);
 
             // Delete unactive details
-            $deleteDetails = MitraBinaanDetailModels::whereNotIn("id", $activeData)->delete();
+            $deleteDetails = MitraBinaanDetailModels::whereNotIn("id", $activeData)->where("id_mitra_binaan", $idParents)->delete();
 
             // Update details data if exist
             if(!empty($updateDetails)):
