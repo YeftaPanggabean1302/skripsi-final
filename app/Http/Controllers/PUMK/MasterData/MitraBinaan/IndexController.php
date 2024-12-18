@@ -116,6 +116,12 @@ class IndexController extends Controller
             $subQuery->where('lembaga_penyaluran_details_pumk.tahun_penyaluran', $tahun);
         }
 
+        // Filter by status
+        if ($request->filled('status')) {
+            $status = $request->input('status');
+            $subQuery->where('mitra_binaan_pumk.status', $status);
+        }
+
         // Wrap the subquery for pagination
         $query = DB::table(DB::raw("({$subQuery->toSql()}) as sub"))
             ->mergeBindings($subQuery) // Ensure bindings are applied correctly

@@ -4,6 +4,7 @@ import SelectBox from "../Inputs/SelectBox";
 import Axios from "axios";
 import { dateFormat, toCurrency } from "@/Utils/utils";
 import { YearList } from "@/Enums/YearList";
+import { StatusList } from "@/Enums/StatusList";
 import { DataPerPage } from "@/Enums/DataPerPage";
 
 interface DataRow {
@@ -16,6 +17,7 @@ interface TableProps {
     columns: { header: string; accessorKey: string }[];
     apiEndpoint: string;
     showYearFilter?: boolean;
+    showStatusFilter?: boolean;
     showButtonAdd?: boolean;
     showSearch?: boolean;
     toCurrencyColumn?: string[];
@@ -31,6 +33,7 @@ const TablePUMK = ({
     linkDetail,
     showSearch = true,
     showYearFilter = true,
+    showStatusFilter = true,
     showButtonAdd = true,
     toCurrencyColumn = [],
     dateFormatColumn = [],
@@ -40,13 +43,14 @@ const TablePUMK = ({
     const [loading, setLoading] = useState(false);
     const [searchTerm, setSearchTerm] = useState("");
     const [yearFilter, setYearFilter] = useState<string | number>("");
+    const [statusFilter, setStatusFilter] = useState<string | number>("");
     const [dataPerPage, setDataPerPage] = useState<string | number>("10");
     const [page, setPage] = useState(1);
     const [totalPages, setTotalPages] = useState(1);
 
     useEffect(() => {
         fetchData();
-    }, [searchTerm, yearFilter, page, dataPerPage]);
+    }, [searchTerm, yearFilter, page, dataPerPage, statusFilter]);
 
     useEffect(() => {
         setPage(1);
@@ -59,11 +63,12 @@ const TablePUMK = ({
                 params: {
                     search: searchTerm,
                     year: showYearFilter ? yearFilter : undefined,
+                    status: showStatusFilter ? statusFilter : undefined,
                     per_page: dataPerPage ?? 10,
                     page,
                 },
             });
-            console.log(response);
+
             setData(response.data.data.data); // Adjust based on API response structure
             setTotalPages(response.data.data.last_page); // Adjust based on API response structure
         } catch (error) {
@@ -117,7 +122,17 @@ const TablePUMK = ({
                                 items={YearList}
                                 onChange={setYearFilter}
                                 defaultValue={yearFilter}
-                                placeholderOptions={"Filter"}
+                                placeholderOptions={"Filter Tahun"}
+                            />
+                        </div>
+                    )}
+                    {showStatusFilter && (
+                        <div className="mr-3" style={{ width: "8em" }}>
+                            <SelectBox
+                                items={StatusList}
+                                onChange={setStatusFilter}
+                                defaultValue={statusFilter}
+                                placeholderOptions={"Filter Status"}
                             />
                         </div>
                     )}
@@ -224,12 +239,12 @@ const TablePUMK = ({
                                                                 "status" ||
                                                             yearFormatColumn.includes(
                                                                 col.accessorKey,
+                                                            ) ||
+                                                            dateFormatColumn.includes(
+                                                                col.accessorKey,
                                                             )
                                                                 ? "text-center align-middle"
                                                                 : toCurrencyColumn.includes(
-                                                                      col.accessorKey,
-                                                                  ) ||
-                                                                  dateFormatColumn.includes(
                                                                       col.accessorKey,
                                                                   )
                                                                 ? "text-right align-middle"

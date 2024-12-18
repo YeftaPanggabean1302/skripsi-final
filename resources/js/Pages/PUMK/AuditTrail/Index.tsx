@@ -15,6 +15,7 @@ const Index = () => {
                 apiEndpoint={`${EndPointRoutePumk.AuditTrailList}`}
                 showButtonAdd={false}
                 showYearFilter={false}
+                showStatusFilter={false}
             />
         </MainPUMK>
     );

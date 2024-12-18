@@ -113,6 +113,7 @@ const Detail = ({ details }: DetailProps) => {
                                 columns={TableColumnMitraBinaanDetail}
                                 apiEndpoint={`${EndPointRoutePumk.MitraBinaanListDetail}/${details.id}`}
                                 showYearFilter={false}
+                                showStatusFilter={false}
                                 showButtonAdd={false}
                                 showSearch={false}
                                 toCurrencyColumn={["jumlah_pembiayaan"]}

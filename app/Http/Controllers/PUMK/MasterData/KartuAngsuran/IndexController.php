@@ -65,6 +65,12 @@ class IndexController extends Controller
             });
         }
 
+        // Filter by status  if provided
+        if ($request->has('status') && !empty($request->input('status'))) {
+            $status = $request->input('status');
+            $query->where('kartu_angsuran_pumk.status', $status);
+        }
+
         $data = $query->orderBy('kartu_angsuran_pumk.id', "DESC")->paginate($request->get('per_page', 10));
 
         return response()->json([
