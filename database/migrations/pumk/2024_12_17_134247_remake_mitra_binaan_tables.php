@@ -28,7 +28,7 @@ class RemakeMitraBinaanTables extends Migration
 
         Schema::create("mitra_binaan_details_pumk", function(Blueprint $table) {
             $table->id();
-            $table->foreignId("id_sektor_penyaluran");
+            $table->foreignId("id_sektor_penyaluran")->default(0);
             $table->foreignId("id_mitra_binaan");
             $table->string("nama_mitra_binaan", 150)->nullable();
             $table->string("nik", 150)->nullable();
@@ -65,7 +65,7 @@ class RemakeMitraBinaanTables extends Migration
 
         Schema::create("mitra_binaan_details_pumk", function(Blueprint $table) {
             $table->id();
-            $table->foreignId("id_sektor_penyaluran");
+            $table->foreignId("id_sektor_penyaluran")->default(0);
             $table->foreignId("id_mitra_binaan");
             $table->string("nama_mitra_binaan", 150)->nullable();
             $table->string("nik", 150)->nullable();

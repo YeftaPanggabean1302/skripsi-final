@@ -131,6 +131,14 @@ class IndexController extends Controller
         // Apply pagination
         $data = $query->paginate($request->get('per_page', 10));
 
+        // Reinitialize
+        foreach ($data as $key => $value) :
+            // Rearrange
+            $wilayah = implode(", ", array_unique(explode(",", str_replace(", ", ",", $value->wilayah))));
+
+            $value->wilayah = $wilayah;
+        endforeach;
+
         // Return response
         return [
             'data' => $data
@@ -164,13 +172,13 @@ class IndexController extends Controller
 
             $saveDetails[] = [
                 "id_mitra_binaan"       => 0,
-                "id_sektor_penyaluran"  => $value["sektor_penyaluran"],
+                "id_sektor_penyaluran"  => (empty($value["sektor_penyaluran"])) ? 0 : $value["sektor_penyaluran"],
                 "nama_mitra_binaan"     => $value["nama_mitra_binaan"],
                 "nik"                   => $value["nik"],
                 "alamat_mitra_binaan"   => $value["alamat"],
                 "nomor_telepon"         => $value["nomor_telepon"],
                 "jenis_usaha"           => $value["jenis_usaha"],
-                "jumlah_pembiayaan"     => $this->parseToDecimal($value["jumlah_pembiayaan"]),
+                "jumlah_pembiayaan"     => (empty($value["jumlah_pembiayaan"])) ? 0 : $this->parseToDecimal($value["jumlah_pembiayaan"]),
                 "created_by"            => $curUser->id,
                 "updated_by"            => $curUser->id,
                 "created_at"            => date("Y-m-d H:i:s"),
@@ -249,7 +257,7 @@ class IndexController extends Controller
             return redirect()->route("pumk.mitra-binaan.index");
         }
 
-        $details = MitraBinaanDetailModels::where('id_mitra_binaan', $id)->join("sektor_penyaluran_pumk", "sektor_penyaluran_pumk.id", "=", "mitra_binaan_details_pumk.id_sektor_penyaluran")
+        $details = MitraBinaanDetailModels::where('id_mitra_binaan', $id)->leftJoin("sektor_penyaluran_pumk", "sektor_penyaluran_pumk.id", "=", "mitra_binaan_details_pumk.id_sektor_penyaluran")
             ->select(["mitra_binaan_details_pumk.*", "sektor_penyaluran_pumk.nama_sektor_penyaluran as sektor_penyaluran"]);
 
         // Check if the record exists
@@ -351,7 +359,7 @@ class IndexController extends Controller
                     "alamat_mitra_binaan"   => $value["alamat"],
                     "nomor_telepon"         => $value["nomor_telepon"],
                     "jenis_usaha"           => $value["jenis_usaha"],
-                    "jumlah_pembiayaan"     => $this->parseToDecimal($value["jumlah_pembiayaan"]),
+                    "jumlah_pembiayaan"     => (empty($value["jumlah_pembiayaan"])) ? 0 : $this->parseToDecimal($value["jumlah_pembiayaan"]),
                     "updated_by"            => $curUser->id,
                     "updated_at"            => date("Y-m-d H:i:s"),
                 ];
@@ -364,7 +372,7 @@ class IndexController extends Controller
                     "alamat_mitra_binaan"   => $value["alamat"],
                     "nomor_telepon"         => $value["nomor_telepon"],
                     "jenis_usaha"           => $value["jenis_usaha"],
-                    "jumlah_pembiayaan"     => $this->parseToDecimal($value["jumlah_pembiayaan"]),
+                    "jumlah_pembiayaan"     => (empty($value["jumlah_pembiayaan"])) ? 0 : $this->parseToDecimal($value["jumlah_pembiayaan"]),
                     "created_by"            => $curUser->id,
                     "updated_by"            => $curUser->id,
                     "created_at"            => date("Y-m-d H:i:s"),
