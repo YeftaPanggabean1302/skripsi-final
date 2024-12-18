@@ -1,14 +1,4 @@
 import React, { useState, useEffect } from "react";
-import {
-    Chart as ChartJS,
-    ArcElement,
-    Tooltip,
-    Legend,
-    Title,
-    PieController,
-    ChartConfiguration,
-} from "chart.js";
-import ChartDataLabels from "chartjs-plugin-datalabels";
 import axios from "axios";
 import { EndPointRoutePumk, RoutePUMK } from "@/Enums/RoutePUMK";
 import SelectBox from "../Inputs/SelectBox";
@@ -44,10 +34,6 @@ const SectorDistribution: React.FC = () => {
     >("");
     const [mitraData, setMitraData] = useState<DataItem[]>([]);
     const [pembiayaanData, setPembiayaanData] = useState<DataItem[]>([]);
-    const mitraChartRef = React.useRef<HTMLCanvasElement | null>(null);
-    const pembiayaanChartRef = React.useRef<HTMLCanvasElement | null>(null);
-    const mitraChartInstanceRef = React.useRef(null);
-    const pembiayaanChartInstanceRef = React.useRef(null);
     const [institutionList, setInstitutionList] = useState<DataItem[]>([]);
 
     useEffect(() => {
@@ -93,6 +79,12 @@ const SectorDistribution: React.FC = () => {
                     (item) => ({
                         ...item,
                         value: Number(item.value), // Convert value to a number
+                        label: item.label,
+                        sliceSettings: {
+                            fill: am5.color(item.color),
+                            stroke: am5.color(item.color),
+                            pulled: true,
+                        },
                     }),
                 );
 
@@ -137,122 +129,6 @@ const SectorDistribution: React.FC = () => {
 
     useEffect(() => {
         if (!mitraData.length || !pembiayaanData.length) return;
-        // Register Chart.js components
-        ChartJS.register(ArcElement, Tooltip, Legend, Title, PieController);
-
-        // Chart for Mitra Binaan
-
-        // if (mitraChartRef.current) {
-        //     const ctx = mitraChartRef.current.getContext("2d");
-
-        //     if (mitraChartInstanceRef.current) {
-        //         mitraChartInstanceRef.current.destroy();
-        //     }
-
-        //     if (ctx) {
-        //         mitraChartInstanceRef.current = new ChartJS(ctx, {
-        //             type: "pie",
-        //             data: {
-        //                 labels: mitraData.map((d) => d.label),
-        //                 datasets: [
-        //                     {
-        //                         data: mitraData.map((d) => d.value),
-        //                         backgroundColor: mitraData.map((d) => d.color),
-        //                     },
-        //                 ],
-        //             },
-        //             options: {
-        //                 responsive: true,
-        //                 plugins: {
-        //                     legend: {
-        //                         display: false, // Hide default legend
-        //                     },
-        //                     title: {
-        //                         display: true,
-        //                         text: "Persentase Mitra Binaan Per Sektor",
-        //                     },
-        //                     tooltip: {
-        //                         callbacks: {
-        //                             label: (context) => {
-        //                                 const total = mitraData.reduce(
-        //                                     (sum, data) => sum + data.value,
-        //                                     0,
-        //                                 );
-        //                                 const value = context.raw as number;
-        //                                 const percentage = (
-        //                                     (value / total) *
-        //                                     100
-        //                                 ).toFixed(2);
-        //                                 const valueLabel = `${value} Mitra`;
-        //                                 // value >= 1000 ? `${value / 1000} T` : `${value} JT`;
-        //                                 return `${context.label}: ${valueLabel} (${percentage}%)`;
-        //                             },
-        //                         },
-        //                     },
-        //                 },
-        //             },
-        //             // plugins: [ChartLabel],
-        //         });
-        //     }
-        // }
-
-        // Chart for Pembiayaan
-        // if (pembiayaanChartRef.current) {
-        //     const ctx = pembiayaanChartRef.current.getContext("2d");
-
-        //     if (pembiayaanChartInstanceRef.current) {
-        //         pembiayaanChartInstanceRef.current.destroy();
-        //     }
-
-        //     if (ctx) {
-        //         pembiayaanChartInstanceRef.current = new ChartJS(ctx, {
-        //             type: "pie",
-        //             data: {
-        //                 labels: pembiayaanData.map((d) => d.label),
-        //                 datasets: [
-        //                     {
-        //                         data: pembiayaanData.map((d) => d.value),
-        //                         backgroundColor: pembiayaanData.map(
-        //                             (d) => d.color,
-        //                         ),
-        //                     },
-        //                 ],
-        //             },
-        //             options: {
-        //                 responsive: true,
-        //                 plugins: {
-        //                     legend: {
-        //                         display: false, // Hide default legend
-        //                     },
-        //                     title: {
-        //                         display: true,
-        //                         text: "Persentase Pembiayaan Per Sektor",
-        //                     },
-        //                     tooltip: {
-        //                         callbacks: {
-        //                             label: (context) => {
-        //                                 const total = pembiayaanData.reduce(
-        //                                     (sum, data) => sum + data.value,
-        //                                     0,
-        //                                 );
-        //                                 const value = context.raw as number;
-        //                                 const percentage = (
-        //                                     (value / total) *
-        //                                     100
-        //                                 ).toFixed(2);
-        //                                 const valueLabel =
-        //                                     value >= 1000
-        //                                         ? `${value / 1000} T`
-        //                                         : `${value} JT`;
-        //                                 return `${context.label}: ${valueLabel} (${percentage}%)`;
-        //                             },
-        //                         },
-        //                     },
-        //                 },
-        //             },
-        //         });
-        //     }
-        // }
 
         // Function to create a pie chart
         const createPieChart = (
@@ -260,11 +136,11 @@ const SectorDistribution: React.FC = () => {
             chartData: any,
             title: string,
         ) => {
-            console.log(chartData);
-
             const root = am5.Root.new(chartContainer);
 
             root.setThemes([am5themes_Animated.new(root)]);
+            // code to remove the logo
+            root._logo.dispose();
 
             const chart = root.container.children.push(
                 am5percent.PieChart.new(root, {}),
@@ -277,36 +153,12 @@ const SectorDistribution: React.FC = () => {
                 }),
             );
 
-            // Add data
-            series.data.setAll(chartData);
+            // Set slice colors
             series.slices.template.setAll({
                 templateField: "sliceSettings",
             });
-            // Set slice colors
 
-            // series.slices.template.adapters.add("fill", (fill, chartData) => {
-            //     const dataContext = chartData.dataItem?.dataContext as DataItem;
-            //     return am5.color(dataContext.color);
-            // });
-
-            // Customize slices with colors
-            // series.slices.template.adapters.add("fill", (fill, target) => {
-            //     const dataContext = target.dataItem?.dataContext as {
-            //         color: am5.Color;
-            //     };
-
-            //     return dataContext?.color ?? fill;
-            // });
-
-            // Configure circular labels
-            // series.labels.template.setAll({
-            //     radius: 10, // Distance of label from slice center
-            //     // textType: "circular", // Makes the label circular
-            //     text: `{valuePercentTotal.formatNumber('0.a')}%`, // Customize the label content
-            //     inside: true, // Place label outside the slice
-            //     fill: am5.color(0xffffff), // Label color
-            //     fontSize: 12, // Adjust font size
-            // });
+            // set the label
             series.labels.template.setAll({
                 text: "{valuePercentTotal.formatNumber('#.0')}%",
                 fontSize: 12,
@@ -314,37 +166,13 @@ const SectorDistribution: React.FC = () => {
                 fill: am5.color(0x000000), // Optional: Set text color
             });
 
+            // Add data
+            series.data.setAll(chartData);
+
             return root;
         };
 
-        const data = [
-            {
-                label: "France",
-                value: 100000,
-                sliceSettings: {
-                    fill: am5.color("#000"),
-                    stroke: am5.color("#000"),
-                },
-            },
-            {
-                label: "Spain",
-                value: 160000,
-                sliceSettings: {
-                    fill: am5.color("#ff5722"),
-                    stroke: am5.color("#ff5722"),
-                },
-            },
-            {
-                label: "United Kingdom",
-                value: 80000,
-                sliceSettings: {
-                    fill: am5.color("#4caf50"),
-                    stroke: am5.color("#4caf50"),
-                },
-            },
-        ];
-
-        // Initialize charts
+        // Chart for Mitra Binaan
         if (chartRef1.current) {
             root1Ref.current = createPieChart(
                 chartRef1.current,
@@ -352,6 +180,7 @@ const SectorDistribution: React.FC = () => {
                 "Persentase Mitra Binaan Per Sektor",
             );
         }
+        // Chart for Pembiayaan
         if (chartRef2.current) {
             root2Ref.current = createPieChart(
                 chartRef2.current,
@@ -433,6 +262,7 @@ const SectorDistribution: React.FC = () => {
                             </h5>
                             <div className="container">
                                 <div className="row">
+                                    {/* DON'T REMOVE THIS!! This code for future implementation of dynamic "Sektor Penyalur" */}
                                     {/* {mitraData.map((item, index) => (
                                         <div
                                             key={index}
@@ -685,11 +515,6 @@ const SectorDistribution: React.FC = () => {
                                     Data Tidak Tersedia
                                 </div>
                             ) : (
-                                // <canvas
-                                //     ref={pembiayaanChartRef}
-                                //     width="300"
-                                //     height="300"
-                                // ></canvas>
                                 <div
                                     ref={chartRef2}
                                     style={{ width: "100%", height: "300px" }}
@@ -700,6 +525,7 @@ const SectorDistribution: React.FC = () => {
                             </h5>
                             <div className="container">
                                 <div className="row">
+                                    {/* DON'T REMOVE THIS!! This code for future implementation of dynamic "Sektor Penyalur" */}
                                     {/* {pembiayaanData.map((item, index) => (
                                         <div
                                             key={index}
