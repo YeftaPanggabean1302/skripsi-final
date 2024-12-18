@@ -87,39 +87,7 @@ class IndexController extends Controller
             $tables[$keyDetails]["jumlahAnggaran"]      = $this->formatThousand($valueDetails->jumlah_anggaran_pumk);
             $tables[$keyDetails]["wilayahPenyaluran"]   = [];
             $tables[$keyDetails]["provinsiPenyaluran"]  = [];
-            $tables[$keyDetails]["active"]              = false;
-
-            $tables[$keyDetails]["active"] = $this->checkActionDelete($valueDetails, $kalkulatorDetail) ?? false;
-            // // Assessment Check
-            // if (empty($valueDetails->assessment_pumk->id)):
-            //     $tables[$keyDetails]["active"]  = false;
-            // else :
-            //     $tables[$keyDetails]["active"] = true;
-            // endif;
-
-            // // Kalkulator Ekonomi
-            // if (empty($kalkulatorDetail)):
-            //     $tables[$keyDetails]["active"] = false;
-            // else :
-            //     // Check if have thr same year than it flag true
-            //     $years = Carbon::parse($kalkulatorDetail->kalkulator_date)->format("Y");
-            //     $tables[$keyDetails]["active"] = ($years == $valueDetails->tahun_penyaluran) ? true : false;
-            // endif;
-
-            // // Mitra Binaan Check
-            // if (count($valueDetails->mitra_binaan) > 0) :
-            //     // dd('masuk');
-            //     $tables[$keyDetails]["active"] = true;
-            // else :
-            //     $tables[$keyDetails]["active"]  = false;
-            // endif;
-
-            // // Kartu Angsuran Check
-            // if (empty($valueDetails->kartu_angsuran)):
-            //     $tables[$keyDetails]["active"]  = false;
-            // else :
-            //     $tables[$keyDetails]["active"] = true;
-            // endif;
+            $tables[$keyDetails]["active"]              = $this->checkActionDelete($valueDetails, $kalkulatorDetail) ?? false;
 
             foreach ($valueDetails->lembaga_penyaluran_details_location as $keyLoc => $valueLoc) :
 
@@ -781,28 +749,29 @@ class IndexController extends Controller
 
     public function checkActionDelete($valueDetails, $kalkulatorDetail)
     {
+        $return = false;
+
         // Assessment Check
-        if (!empty($valueDetails->assessment_pumk->id)):
-            return  true;
+        if (!empty($valueDetails->assessment_pumk)):
+            $return = true;
         endif;
 
         // Kalkulator Ekonomi
         if (!empty($kalkulatorDetail)):
             $years = Carbon::parse($kalkulatorDetail->kalkulator_date)->format("Y");
-            return ($years == $valueDetails->tahun_penyaluran) ? true : false;
+            $return = ($years == $valueDetails->tahun_penyaluran) ? true : false;
         endif;
 
         // Mitra Binaan Check
-        // if (!$valueDetails->mitra_binaan->isEmpty()) :
-        if (empty($valueDetails->mitra_binaan) || $valueDetails->mitra_binaan->isEmpty()) :
-            return true;
+        if (!empty($valueDetails->mitra_binaan->toArray())) :
+            $return = true;
         endif;
 
         // Kartu Angsuran Check
         if (!empty($valueDetails->kartu_angsuran)):
-            return true;
+            $return = true;
         endif;
 
-        return false;
+        return $return;
     }
 }
