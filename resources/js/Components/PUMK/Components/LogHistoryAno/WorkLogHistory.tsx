@@ -4,12 +4,12 @@ import "../LogHistoryAno/style.css";
 import ChevronRightIcon from "../../Icons/chevron-right";
 import ChevronDownIcon from "../../Icons/chevron-down";
 import Circle from "../../Icons/circle";
+import { formatDateTimeID } from "@/Utils/utilsPumk";
 
 interface LogEntry {
     header: string;
     message: string;
     apiEndpoint: string;
-    // type: 'workflow' | 'history' | 'reminder';
 }
 
 const WorkLogHistory = ({ header, message, apiEndpoint }: LogEntry) => {
@@ -21,7 +21,6 @@ const WorkLogHistory = ({ header, message, apiEndpoint }: LogEntry) => {
             try {
                 const response = await axios.get(apiEndpoint);
                 setLogs(response.data.data);
-                console.log(response.data);
             } catch (error) {
                 console.error("Error fetching logs:", error);
             }
@@ -82,13 +81,13 @@ const WorkLogHistory = ({ header, message, apiEndpoint }: LogEntry) => {
                             >
                                 {logs?.length > 0 ? (
                                     logs?.map((log, index) => {
-                                        const timestamp = log.modified_at
-                                            ? log.modified_at
-                                            : log.created_at;
-                                        const formattedTimestamp = `${timestamp.slice(
-                                            0,
-                                            10,
-                                        )} ${timestamp.slice(11, 16)}`;
+                                        const formattedTimestamp =
+                                            formatDateTimeID(
+                                                log.modified_at
+                                                    ? log.modified_at
+                                                    : log.created_at,
+                                            );
+
                                         return (
                                             <div key={index} className="d-flex">
                                                 <div className="mr-2 text-primary">
