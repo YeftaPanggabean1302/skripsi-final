@@ -18,6 +18,7 @@ const Index = () => {
                 columns={formattedColumns}
                 apiEndpoint={`${EndPointRoutePumk.MitraBinaanList}`}
                 showYearFilter={true}
+                showStatusFilter={true}
                 toCurrencyColumn={["jumlah_penyaluran_pumk"]}
                 yearFormatColumn={["tahun_penyaluran"]}
             />
