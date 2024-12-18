@@ -335,11 +335,17 @@ const TablePUMK = ({
                                                         ) : dateFormatColumn.includes(
                                                               col.accessorKey,
                                                           ) ? (
-                                                            dateFormat(
-                                                                row[
-                                                                    col
-                                                                        .accessorKey
-                                                                ],
+                                                            row[
+                                                                col.accessorKey
+                                                            ] ? (
+                                                                dateFormat(
+                                                                    row[
+                                                                        col
+                                                                            .accessorKey
+                                                                    ],
+                                                                )
+                                                            ) : (
+                                                                ""
                                                             )
                                                         ) : (
                                                             // Default case for any other column values
