@@ -429,6 +429,7 @@ class IndexController extends Controller
         try {
 
             $delete->delete();
+            $this->deleteLog("mitra_binaan_pumk", $id);
 
             DB::commit();
 
