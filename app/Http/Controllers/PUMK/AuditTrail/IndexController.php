@@ -13,7 +13,6 @@ class IndexController extends Controller
 
     public function index()
     {
-
         return Inertia::render('PUMK/AuditTrail/Index');
     }
 
