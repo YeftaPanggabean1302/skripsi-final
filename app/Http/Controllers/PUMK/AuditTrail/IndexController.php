@@ -6,6 +6,7 @@ use App\Domain\PUMK\AuditTrail\AuditTrailModel;
 use App\Http\Controllers\Controller;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 
 class IndexController extends Controller
@@ -20,7 +21,15 @@ class IndexController extends Controller
     {
 
         $query = AuditTrailModel::query()
-            ->select(["audits.*", "users.name"])
+            ->select([
+                "users.name",
+                "audits.url",
+                "audits.event",
+                "audits.ip_address",
+                DB::raw("FORMAT(audits.created_at, 'dd/MM/yyyy HH:mm:ss') as formated_dates"),
+                "audits.updated_at",
+                "audits.created_at"
+            ])
             ->join("users", "users.id", "=", "audits.user_id");
 
         // Filter by search term if provided
@@ -42,7 +51,7 @@ class IndexController extends Controller
 
         if($request->has("end_date") || !empty($request->input("end_date"))):
             $end_date = $request->input("end_date");
-            $query->where("audits.created_at", "<=", Carbon::parse($end_date)->format("Y-m-d H:i:s"));
+            $query->where("audits.created_at", "<=", Carbon::parse($end_date)->addDays(1)->format("Y-m-d H:i:s"));
         endif;
 
         $data = $query->orderBy('updated_at', "DESC")->paginate($request->get('per_page', 10));
