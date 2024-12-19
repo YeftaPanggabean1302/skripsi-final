@@ -200,8 +200,8 @@ const Edit = () => {
                 <div className="row">
                     <div className="col-12">
                         <TextAreaForm
-                            label="Perihal"
-                            placeholder="Masukkan Perihal"
+                            label="Deskripsi"
+                            placeholder="Masukkan Deskripsi"
                             name="perihal"
                             onChange={handleChange("perihal")}
                             value={formState.perihal}
