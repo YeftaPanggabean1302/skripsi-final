@@ -197,9 +197,9 @@ const Create = () => {
                 <div className="row">
                     <div className="col-12">
                         <TextAreaForm
-                            label="Perihal"
-                            placeholder="Masukkan Perihal"
-                            name="perihal"
+                            label="Deskripsi"
+                            placeholder="Masukkan Deskripsi"
+                            name="deskripsi"
                             onChange={handleChange("perihal")}
                             value={formState.perihal}
                             maxLength={500}
