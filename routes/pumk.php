@@ -54,6 +54,7 @@ Route::middleware(['auth'])->group(function () {
         Route::get("/detail-assessment", [AssessmentController::class, 'detailAssessment']);
         Route::get("/download/{id}", [AssessmentController::class, 'download']);
         Route::get("/historylog/{id}", [AssessmentController::class, 'getHistoryLogs']);
+        Route::get("/details-lembaga-penyalur-as-assessment/{id}", [AssessmentController::class, 'getDetailsJsonByAssessment']);
     });
 
     Route::prefix("verifikasi")->group(function () {
@@ -130,6 +131,7 @@ Route::middleware(['auth'])->group(function () {
         Route::post("/delete/{id}", [PKSController::class, 'delete']);
         Route::get("/historylog/{id}", [PKSController::class, 'getHistoryLogs']);
         Route::get("/download/{id}", [PKSController::class, 'download']);
+        Route::get("/details-pks-by-assessment-id/{id}", [PKSController::class, 'getPksDetailsByAssessmentId']);
     });
 
     Route::prefix("lembaga-penyalur")->group(function () {
@@ -219,6 +221,7 @@ Route::middleware(['auth'])->group(function () {
 
         Route::get("/", [SektorPenyalurController::class, 'index'])->name("sektor-penyalur.index");
         Route::get("/list", [SektoRPenyalurController::class, 'list'])->name("sektor-penyalur.list");
+        Route::get("/list2", [SektoRPenyalurController::class, 'listNew']);
 
     });
 

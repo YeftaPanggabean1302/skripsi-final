@@ -59,12 +59,12 @@ export const RoutePUMK = {
     DetailKartuAngsuran : "/pumk/kartu-angsuran/detail",
     EditKartuAngsuran : "/pumk/kartu-angsuran/edit",
 
-    
+
     SektorPenyalur : "/pumk/sektor-penyaluran",
     // CreateSektorPenyalur : "/pumk/sektor-penyalur/create",
     // DetailSektorPenyalur : "/pumk/sektor-penyalur/detail",
     // EditSektorPenyalur : "/pumk/sektor-penyalur/edit"
-    
+
     Rekap : "/pumk/rekap",
     CreateRekap : "/pumk/rekap/create",
     DetailRekap : "/pumk/rekap/detail",
@@ -99,6 +99,7 @@ export const EndPointRoutePumk = {
     LembagaPenyalurDetails: "/pumk/lembaga-penyalur/details-lembaga",
     ListLembagaPenyalurDetails: "/pumk/lembaga-penyalur/list-details-lembaga",
     ListLembagaPenyalurDetailsMitra:"/pumk/lembaga-penyalur/list-details-lembaga-mitra",
+    DetailLembagaPenyaluranByAsessment : "/pumk/assessment/details-lembaga-penyalur-as-assessment",
 
     PksList: "/pumk/pks/list",
     PksCreate: "/pumk/pks/create",
@@ -106,6 +107,7 @@ export const EndPointRoutePumk = {
     PksDelete: "/pumk/pks/delete",
     PksGetHistory: "/pumk/pks/historylog",
     DownloadPks: "/pumk/pks/download",
+    DetailsPksByAssessment : "/pumk/pks/details-pks-by-assessment-id",
 
     VerifikasiGetAssessment: "/pumk/verifikasi/getAssessment",
     VerifikasiCreate: "/pumk/verifikasi/create",
@@ -189,11 +191,12 @@ export const EndPointRoutePumk = {
     RekapListDetail : "/pumk/rekap/list-table",
     RekapListMitra : "/pumk/rekap/list-mitra",
     RekapGetHistory : "/pumk/rekap/historyLogs",
-    DownloadRekap : "/pumk/rekap/download",    
+    DownloadRekap : "/pumk/rekap/download",
 
     SektorPenyalurList : "/pumk/sektor-penyalur/list",
 
     MapsIndonesia : "/pumk/topoindonesia.json",
+    SektorPenyalurList2 : "/pumk/sektor-penyalur/list2",
     SektorPenyalurMitra : "/pumk/sektor-penyaluran/mitra-data",
     SektorPenyalurPembiayan : "/pumk/sektor-penyaluran/pembiayaan-data",
     LembagaPenyalurListData : "/pumk/sektor-penyaluran/lembaga-penyalur/list",

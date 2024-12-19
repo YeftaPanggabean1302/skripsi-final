@@ -32,4 +32,8 @@ class FpkkModels extends Model implements Auditable
         'created_at',
     ];
 
+    public function assessment()  {
+        return $this->hasOne(Assessment::class, 'id', 'assessment_pumk_id');
+    }
+
 }

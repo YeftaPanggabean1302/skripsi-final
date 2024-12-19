@@ -111,6 +111,11 @@ class IndexController extends Controller
             });
         }
 
+        // Filter by status if provided
+        if ($request->has('status') && !empty($request->input('status'))) {
+            $query->where('kalkulator_ekonomi_pumk.status', $request->input('status'));
+        }
+
         $data = $query->orderBy('kalkulator_ekonomi_pumk.updated_at', "DESC")->paginate($request->get('per_page', 10));
 
         return [

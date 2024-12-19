@@ -1,4 +1,5 @@
 import { EndPointRoutePumk } from "@/Enums/RoutePUMK";
+import { stringToFloat } from "@/Utils/utilsPumk";
 import { Inertia } from "@inertiajs/inertia";
 import Axios from "axios";
 import React, { useState } from "react";
@@ -28,8 +29,8 @@ export const SubmitButton = ({
     const [error, setError] = useState<string | null>(null);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [uniq, setUniq] = useState(true);
+    const [totalAnggaran, setTotalAnggaran] = useState(0);
 
-    // console.log(data);
     const validateData = () => {
         let errorFound = false;
 
@@ -88,16 +89,9 @@ export const SubmitButton = ({
     };
 
     const validateTables = () => {
-        const usedYears = [];
+        let totalAnggaranSum = 0;
 
         for (const [index, details] of Object.entries(data.detail)) {
-            // Check if theres duplicated years selected
-            // if (!usedYears.includes(details["nama_mitra_binaan"])) {
-            //     usedYears.push(details["nama_mitra_binaan"]);
-            // } else {
-            //     return `Tahun Penyaluran is duplicated!`;
-            // }
-
             // Check Tahun penyaluran
             if (!details["nama_mitra_binaan"]) {
                 return `Field Nama Mitra Binaan Row ${
@@ -105,14 +99,10 @@ export const SubmitButton = ({
                 } is required.`;
             }
             if (!details["nik"]) {
-                return `Field NIK Row ${
-                    parseFloat(index) + 1
-                } is required.`;
+                return `Field NIK Row ${parseFloat(index) + 1} is required.`;
             }
             if (!details["alamat"]) {
-                return `Field Alamat Row ${
-                    parseFloat(index) + 1
-                } is required.`;
+                return `Field Alamat Row ${parseFloat(index) + 1} is required.`;
             }
             if (!details["nomor_telepon"]) {
                 return `Field Nomor Telepon Row ${
@@ -135,46 +125,12 @@ export const SubmitButton = ({
                 } is required.`;
             }
 
-            // Check Tahun penyaluran
-            // if (!details["jumlahAnggaran"] || details["jumlahAnggaran"] == 0) {
-            //     return `Field Jumlah Anggaran Row ${
-            //         parseFloat(index) + 1
-            //     } is required.`;
-            // }
-
-            // if (details["provinsiPenyaluran"].length === 0) {
-            //     return `Field Provinsi Row ${
-            //         parseFloat(index) + 1
-            //     } is required.`;
-            // }
-
-            // if (details["wilayahPenyaluran"].length === 0) {
-            //     return `Field Provinsi Row ${
-            //         parseFloat(index) + 1
-            //     } is required.`;
-            // }
+            // Add jumlah pembiayaan for next improvement
+            totalAnggaranSum += stringToFloat(details["jumlah_pembiayaan"]);
         }
+
+        console.log(totalAnggaranSum);
     };
-
-    // Asynchronous check for unique values
-    // const validateUniq = async (): Promise<boolean> => {
-    //     try {
-    //         const response = await Axios.post(
-    //             EndPointRoutePumk.LembagaPenyalurUniq,
-    //             { npwp: data["form"]["npwp"], nib: data["form"]["nib"] },
-    //         );
-
-    //         if (response.data.exist) {
-    //             setUniq(false);
-    //             return false;
-    //         }
-
-    //         return true;
-    //     } catch (error) {
-    //         setError("There was an error with the unique validation check.");
-    //         return false;
-    //     }
-    // };
 
     const handleSubmit = async (e: React.MouseEvent<HTMLButtonElement>) => {
         e.preventDefault();
@@ -208,24 +164,6 @@ export const SubmitButton = ({
                 timerProgressBar: true, // Show the progress bar
             });
             return; // Stop if validation fails
-        }
-
-        if (mode === "create") {
-            // Validate uniqueness before creating
-            // const isUnique = await validateUniq();
-            // if (!isUnique) {
-            //     Swal.fire({
-            //         title: "Duplicate Found!",
-            //         text: "The value already exists, please check.",
-            //         icon: "error",
-            //         showConfirmButton: false, // Remove the confirmation button
-            //         allowOutsideClick: false, // Disable closing by clicking outside
-            //         allowEscapeKey: false, // Disable closing with the ESC key
-            //         timer: 2000, // 2 second timer
-            //         timerProgressBar: true, // Show the progress bar
-            //     });
-            //     return; // Stop submission if validation fails
-            // }
         }
 
         setError(null); // Clear previous errors

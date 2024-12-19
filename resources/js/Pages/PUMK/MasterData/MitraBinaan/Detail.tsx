@@ -1,18 +1,12 @@
 import DeleteButton from "@/Components/PUMK/Components/Buttons/DeleteButton";
-import DownloadButton from "@/Components/PUMK/Components/Buttons/DownloadButton";
 import EditButton from "@/Components/PUMK/Components/Buttons/EditButton";
 import CardNoHeader from "@/Components/PUMK/Components/Cards/CardNoHeader";
 import WorkLogHistory from "@/Components/PUMK/Components/LogHistoryAno/WorkLogHistory";
 import TablePUMK from "@/Components/PUMK/Components/Table/TablePUMK";
 import { EndPointRoutePumk, RoutePUMK } from "@/Enums/RoutePUMK";
 import MainPUMK from "@/Layouts/MainPUMK";
-import {
-    TableColumnMitraBinaan,
-    TableColumnMitraBinaanDetail,
-    TableLembagaPenyalurDetail,
-} from "@/Modules/PUMK";
+import { TableColumnMitraBinaanDetail } from "@/Modules/PUMK";
 import { toCurrency } from "@/Utils/utils";
-import { log } from "logrocket";
 import React from "react";
 
 interface DetailProps {
@@ -24,15 +18,11 @@ interface DetailProps {
         wilayah_penyaluran: string;
         jumlah_anggaran_pumk: string;
         id_lembaga_penyaluran_details: string;
-        // nama_bank: string;
-        // npwp: string;
-        // nib: string;
         deleteable: boolean;
     };
 }
 
 const Detail = ({ details }: DetailProps) => {
-    console.log(details);
     return (
         <MainPUMK title="Master Mitra Binaan" secondTitle="Detail Mitra Binaan">
             <div className="col-10">
@@ -55,22 +45,16 @@ const Detail = ({ details }: DetailProps) => {
                     )}
                 </div>
                 <div className="col-6 d-flex justify-content-end">
-                    {/* <DownloadButton
-                        url={`${EndPointRoutePumk.DownloadMitraBinaan}/${details.id}`}
-                    /> */}
                     <EditButton
                         label={"Mitra Binaan"}
                         addClass="ml-2"
                         url={`${RoutePUMK.EditMitraBinaan}/${details.id}`}
                     />
-
-                    {/* {details.deleteable && ( */}
                     <DeleteButton
                         addClass="ml-2"
                         apiUrl={`${EndPointRoutePumk.MitraBinaanDelete}/${details.id}`}
                         redirectUrl={`${RoutePUMK.MitraBinaan}`}
                     />
-                    {/* )} */}
                 </div>
                 <div className="col-12 mt-3">
                     <CardNoHeader addClass="mt-3">
@@ -127,8 +111,9 @@ const Detail = ({ details }: DetailProps) => {
                                 linkAdd={``}
                                 linkDetail={``}
                                 columns={TableColumnMitraBinaanDetail}
-                                apiEndpoint={`${EndPointRoutePumk.MitraBinaanListDetail}/${details.id_lembaga_penyaluran_details}`}
+                                apiEndpoint={`${EndPointRoutePumk.MitraBinaanListDetail}/${details.id}`}
                                 showYearFilter={false}
+                                showStatusFilter={false}
                                 showButtonAdd={false}
                                 showSearch={false}
                                 toCurrencyColumn={["jumlah_pembiayaan"]}
@@ -139,7 +124,7 @@ const Detail = ({ details }: DetailProps) => {
             </div>
             <div className="col-2 px-0">
                 <WorkLogHistory
-                    header={"Lembaga Penyalur"}
+                    header={"Mitra Binaan"}
                     message={"log history"}
                     apiEndpoint={`${EndPointRoutePumk.MitraBinaanGetHistory}/${details.id}`}
                 />
