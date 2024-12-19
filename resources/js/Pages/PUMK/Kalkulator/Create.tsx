@@ -1,0 +1,200 @@
+import { CardForm } from "@/Components/PUMK/Components/Cards/CardForm";
+import MainPUMK from "@/Layouts/MainPUMK";
+import React, { useState, useCallback, useEffect } from "react";
+import Select from "react-dropdown-select";
+import FormKalkulator from "@/Components/PUMK/Components/Forms/Kalkulator/FormKalkulator";
+import InputForm from "@/Components/PUMK/Components/Forms/InputForms";
+import { CancelButton } from "@/Components/PUMK/Components/Buttons/CancelButton";
+import { DraftButton } from "@/Components/PUMK/Components/Buttons/KalkulatorEkonomi/DraftButton";
+import { EndPointRoutePumk } from "@/Enums/RoutePUMK";
+import { SubmitButton } from "@/Components/PUMK/Components/Buttons/KalkulatorEkonomi/SubmitButton";
+import Axios from "axios";
+import { extractDateComponents } from "@/Utils/Date";
+
+interface FormKalkulator {
+    tanggal: string;
+    nama_lembaga: any[] | null; // Adjusted to allow null
+    kalkulator: any;
+}
+
+const Create = () => {
+    const [selectedNamaLembaga, setSelectedNamaLembaga] = useState<any[]>([]);
+    const [lembagaOptions, setLembagaOptions] = useState<any[]>([]);
+    const [loadingNamaLembaga, setLoadingNamaLembaga] =
+        useState<boolean>(false);
+    const [formState, setFormState] = useState<FormKalkulator>({
+        tanggal: "",
+        nama_lembaga: null,
+        kalkulator: {}, // Changed to an object instead of an array
+    });
+
+    const [errors, setErrors] = useState<{ [key: string]: string | null }>({
+        nama_lembaga: null,
+        tanggal: null,
+    });
+
+    const [activeTab, setActiveTab] = useState("kalkulator_ekonomi");
+
+    const handleChange = useCallback(
+        (key: keyof FormKalkulator) => (value: any) => {
+            if (key === "tanggal") {
+                const selectedDate = extractDateComponents(value);
+                fetchLembagaOptions(selectedDate.year);
+                setFormState((prevState) => ({
+                    ...prevState,
+                    nama_lembaga: null,
+                    tanggal: value,
+                    kalkulator: {
+                        ...prevState.kalkulator,
+                        rasio: selectedDate.year,
+                    },
+                }));
+            } else if (key === "nama_lembaga" && value.length > 0) {
+                setSelectedNamaLembaga(value);
+                setFormState((prevState) => ({
+                    ...prevState,
+                    nama_lembaga: value,
+                }));
+                setErrors((prevState) => ({
+                    ...prevState,
+                    nama_lembaga: null,
+                }));
+            } else {
+                setFormState((prevState) => ({
+                    ...prevState,
+                    [key]: value,
+                }));
+            }
+        },
+        [],
+    );
+
+    const fetchLembagaOptions = async (tahun: string | number) => {
+        if (!tahun) return;
+
+        setLoadingNamaLembaga(true);
+        try {
+            const response = await Axios.get(
+                `${EndPointRoutePumk.KalkulatorLembagaPenyalur}?tahun=${tahun}`,
+            );
+            setLembagaOptions(response.data || []);
+            setSelectedNamaLembaga([]);
+        } catch (error) {
+            console.error("Error fetching lembaga options:", error);
+            setLembagaOptions([]);
+        } finally {
+            setLoadingNamaLembaga(false);
+        }
+    };
+
+    const setFieldError = (field: string, message: string) => {
+        setErrors((prevErrors) => ({
+            ...prevErrors,
+            [field]: message,
+        }));
+    };
+
+    return (
+        <MainPUMK
+            title="Kalkulator Ekonomi"
+            secondTitle="Tambah Baru Kalkulator Ekonomi"
+        >
+            <CardForm formTitle="Tambah Baru Kalkulator Ekonomi">
+                <div className="row">
+                    <div className="col-5 pl-3">
+                        <div className="form-group">
+                            <label>
+                                <strong>Nama Lembaga Penyalur</strong>
+                                <span style={{ color: "red" }}> *</span>
+                            </label>
+                            <Select
+                                multi={false}
+                                placeholder="Pilih nama lembaga penyalur"
+                                values={selectedNamaLembaga}
+                                onChange={(selected) => {
+                                    handleChange("nama_lembaga")(selected);
+                                }}
+                                options={lembagaOptions}
+                                required={true}
+                                loading={loadingNamaLembaga}
+                                clearOnBlur={true}
+                            />
+                            {errors.nama_lembaga && (
+                                <div
+                                    style={{
+                                        width: "100%",
+                                        color: "#dc3545",
+                                        marginTop: ".25rem",
+                                        fontSize: "80%",
+                                    }}
+                                >
+                                    "Nama Lembaga" is required.
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                    <div className="col-3">
+                        <InputForm
+                            name="tanggal"
+                            type="date"
+                            placeholder="Pilih tanggal"
+                            required
+                            label="Tanggal"
+                            onChange={handleChange("tanggal")}
+                            value={formState.tanggal}
+                            errorMessage={errors.tanggal}
+                        />
+                    </div>
+                </div>
+                <div className="row">
+                    <div className="col-12">
+                        <FormKalkulator
+                            formState={formState}
+                            setFormState={setFormState}
+                            activeTab={activeTab}
+                            setActiveTab={setActiveTab}
+                        />
+                    </div>
+                </div>
+                <div className="d-flex justify-content-end">
+                    <CancelButton />
+                    <DraftButton
+                        data={{
+                            form: formState,
+                            year: formState.kalkulator.rasio,
+                            status: "draft",
+                        }}
+                        url={EndPointRoutePumk.KalkulatorCreate}
+                        addClass="ml-2"
+                        setFieldError={setFieldError}
+                        requiredFields={["nama_lembaga", "tanggal"]}
+                    />
+
+                    {activeTab == "tabel_output" ? (
+                        <SubmitButton
+                            data={{
+                                form: formState,
+                                year: formState.kalkulator.rasio,
+                                status: "selesai",
+                            }}
+                            url={EndPointRoutePumk.KalkulatorCreate}
+                            addClass="ml-2"
+                            setFieldError={setFieldError}
+                            requiredFields={["nama_lembaga", "tanggal"]}
+                        />
+                    ) : (
+                        <button
+                            type="button"
+                            className={`btn btn-primary ml-2`}
+                            onClick={() => setActiveTab("tabel_output")}
+                        >
+                            <i className="fa fa-arrow-right"></i> Lanjut
+                        </button>
+                    )}
+                </div>
+            </CardForm>
+        </MainPUMK>
+    );
+};
+
+export default Create;

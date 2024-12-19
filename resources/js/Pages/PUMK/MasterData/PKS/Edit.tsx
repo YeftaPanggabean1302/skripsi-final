@@ -10,6 +10,7 @@ import MainPUMK from "@/Layouts/MainPUMK";
 import { usePage } from "@inertiajs/inertia-react";
 import Axios from "axios";
 import React, { useEffect, useState } from "react";
+import { getLembagaPenyalurDetailsByAssessment } from "../../Traits/LembagaPenyalur";
 
 interface DetailAssessment {
     id: string | number;
@@ -19,6 +20,7 @@ interface DetailAssessment {
 interface FormEditDetails {
     id: number;
     assessment_id: string | number;
+    nama_lembaga_penyalur: string;
     nama_file_pks: string;
     tahun_penyaluran: string;
     nomor_pks: string;
@@ -26,6 +28,7 @@ interface FormEditDetails {
     tanggal_pks: string;
     nama_pihak_kedua: string;
     status: string;
+    nomor_pks_pihak_kedua: string;
     upload_file_legal_review: File[] | null;
     upload_file_pks: File[] | null;
 }
@@ -38,6 +41,8 @@ interface FormState {
     nama_pks: string;
     tanggal_pks: string;
     nama_pihak_kedua: string;
+    nama_lembaga_penyalur: string;
+    nomor_pks_pihak_kedua: string;
     upload_file_legal_review: File[] | null;
     upload_file_pks: File[] | null;
 }
@@ -51,6 +56,8 @@ const Edit = () => {
         nama_pks: "",
         tanggal_pks: "",
         nama_pihak_kedua: "",
+        nama_lembaga_penyalur: "",
+        nomor_pks_pihak_kedua: "",
         upload_file_legal_review: null,
         upload_file_pks: null,
     });
@@ -63,6 +70,8 @@ const Edit = () => {
         nama_pks: null,
         tanggal_pks: null,
         nama_pihak_kedua: null,
+        nama_lembaga_penyalur: null,
+        nomor_pks_pihak_kedua: null,
         upload_file_legal_review: null,
         upload_file_pks: null,
     });
@@ -82,9 +91,13 @@ const Edit = () => {
                         },
                     );
 
+                    const lembagaResponse =
+                        await getLembagaPenyalurDetailsByAssessment(value);
+
                     setFormState((prevState) => ({
                         ...prevState,
-                        tahun_penyaluran: response.data.tahun_penyaluran, // Update the upload_files in the state
+                        tahun_penyaluran: response.data.tahun_penyaluran,
+                        nama_pihak_kedua: lembagaResponse.nama_lembaga_penyalur, // Update the upload_files in the state
                     }));
                 } catch (error) {
                     // console.error("Error fetching data", error);
@@ -136,14 +149,15 @@ const Edit = () => {
             nomor_pks: formDetails.nomor_pks,
             nama_pks: formDetails.nama_pks,
             tanggal_pks: formDetails.tanggal_pks,
-            nama_pihak_kedua: formDetails.nama_pihak_kedua,
+            nama_pihak_kedua: formDetails.nama_lembaga_penyalur,
+            nomor_pks_pihak_kedua: formDetails.nomor_pks_pihak_kedua,
             upload_file_legal_review: formDetails.upload_file_legal_review,
             upload_file_pks: formDetails.upload_file_pks,
         }));
     }, [formDetails]);
 
     return (
-        <MainPUMK title="PKS" secondTitle="Tambah PKS">
+        <MainPUMK title="Perjanjian Kerjasama" secondTitle="Tambah PKS">
             <CardForm formTitle="Tambah PKS">
                 <div className="row justify-content-center">
                     <div className="col-8">
@@ -158,25 +172,23 @@ const Edit = () => {
                     </div>
                 </div>
                 <div className="row justify-content-center">
-                    <div className="col-8">
+                    <div className="col-4">
                         <InputForm
                             type="text"
-                            label="Nama File"
-                            placeholder="Masukan Nama file PKS"
+                            label="Nama File PKS"
                             name="nama_file_pks"
                             onChange={handleChange("nama_file_pks")}
                             value={formState.nama_file_pks}
                             required={true}
                             errorMessage={errors.nama_file_pks}
+                            maxLength={150}
                         />
                     </div>
-                </div>
-                <div className="row justify-content-center">
                     <div className="col-4">
                         <InputForm
                             type="text"
                             label="Tahun Penyaluran"
-                            placeholder="Tahun Penyaluran"
+                            placeholder={"Tahun Penyaluran"}
                             name="tahun_penyaluran"
                             onChange={handleChange("tahun_penyaluran")}
                             value={formState.tahun_penyaluran}
@@ -185,11 +197,26 @@ const Edit = () => {
                             errorMessage={errors.tahun_penyaluran}
                         />
                     </div>
+                </div>
+                <div className="row justify-content-center">
+                    <div className="col-4">
+                        <InputForm
+                            type="text"
+                            label="Nama PKS"
+                            placeholder="Masukan Nama PKS"
+                            name="nama_pks"
+                            onChange={handleChange("nama_pks")}
+                            value={formState.nama_pks}
+                            required={true}
+                            errorMessage={errors.nama_pks}
+                            maxLength={40}
+                        />
+                    </div>
                     <div className="col-4">
                         <InputForm
                             type="text"
                             label="Nomor PKS"
-                            placeholder="Masukan Nomor Memo"
+                            placeholder="Masukan Nomor PKS"
                             name="nomor_pks"
                             onChange={handleChange("nomor_pks")}
                             value={formState.nomor_pks}
@@ -199,16 +226,29 @@ const Edit = () => {
                     </div>
                 </div>
                 <div className="row justify-content-center">
-                    <div className="col-8">
+                    <div className="col-4">
                         <InputForm
                             type="text"
-                            label="Nama PKS"
-                            placeholder="Masukan Nomor Memo"
-                            name="nama_pks"
-                            onChange={handleChange("nama_pks")}
-                            value={formState.nama_pks}
+                            label="Nama Pihak Kedua"
+                            placeholder="Masukkan nama pihak kedua ( Lembaga Penyalur )"
+                            name="nama_pihak_kedua"
+                            onChange={handleChange("nama_pihak_kedua")}
+                            value={formState.nama_pihak_kedua}
+                            readOnly
                             required={true}
-                            errorMessage={errors.nama_pks}
+                            errorMessage={errors.nama_pihak_kedua}
+                        />
+                    </div>
+                    <div className="col-4">
+                        <InputForm
+                            type="text"
+                            label="Nomor Pihak Kedua"
+                            placeholder="Masukkan nomor pihak kedua"
+                            name="nomor_pks_pihak_kedua"
+                            onChange={handleChange("nomor_pks_pihak_kedua")}
+                            value={formState.nomor_pks_pihak_kedua}
+                            required={true}
+                            errorMessage={errors.nomor_pks_pihak_kedua}
                         />
                     </div>
                 </div>
@@ -225,24 +265,10 @@ const Edit = () => {
                             errorMessage={errors.tanggal_pks}
                         />
                     </div>
-                    <div className="col-4">
-                        <InputForm
-                            type="text"
-                            label="Nama Pihak Kedua"
-                            placeholder="Masukkan nama pihak kedua"
-                            name="nama_pihak_kedua"
-                            onChange={handleChange("nama_pihak_kedua")}
-                            value={formState.nama_pihak_kedua}
-                            required={true}
-                            errorMessage={errors.nama_pihak_kedua}
-                        />
-                    </div>
-                </div>
-                <div className="row justify-content-center">
-                    <div className="col-4">
+                    <div className="col-2">
                         <FileInputForms
                             label="Upload File Legal Review"
-                            placeholder={"Please upload PDF file"}
+                            placeholder={"Please upload .pdf file"}
                             onChange={handleFileChangeLegalReview}
                             acceptTypes={"pdf"}
                             required={true}
@@ -250,10 +276,10 @@ const Edit = () => {
                             value={formState.upload_file_legal_review}
                         />
                     </div>
-                    <div className="col-4">
+                    <div className="col-2">
                         <FileInputForms
-                            label="Upload File File PKS"
-                            placeholder={"Please upload a PDF file"}
+                            label="Upload File PKS"
+                            placeholder={"Please upload a .pdf file"}
                             onChange={handleFileChangeFilePks}
                             acceptTypes={"pdf"}
                             required={true}
@@ -265,14 +291,12 @@ const Edit = () => {
                 <div className="row justify-content-center mt-4">
                     <div className="col-8">
                         <div className="form-group">
-                            <CancelButton redirect={RoutePUMK.Pks} />
-                            {formDetails.status === "draft" && (
-                                <DraftButton
-                                    data={{ form: formState, status: "draft" }}
-                                    url={EndPointRoutePumk.PksEdit}
-                                    addClass="ml-2"
-                                />
-                            )}
+                            <CancelButton />
+                            <DraftButton
+                                data={{ form: formState, status: "draft" }}
+                                url={EndPointRoutePumk.PksEdit}
+                                addClass="ml-2"
+                            />
                             <SubmitButton
                                 data={{
                                     form: formState,
@@ -281,8 +305,8 @@ const Edit = () => {
                                 }}
                                 url={EndPointRoutePumk.PksEdit}
                                 addClass="ml-2"
-                                redirectUrl={RoutePUMK.Pks}
                                 setFieldError={setFieldError}
+                                redirectUrl={RoutePUMK.Pks}
                                 requiredFields={[
                                     "nama_file_assessment",
                                     "nama_file_pks",
@@ -291,6 +315,7 @@ const Edit = () => {
                                     "nama_pks",
                                     "tanggal_pks",
                                     "nama_pihak_kedua",
+                                    "nomor_pks_pihak_kedua",
                                     "upload_file_legal_review",
                                     "upload_file_pks",
                                 ]}

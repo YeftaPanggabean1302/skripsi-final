@@ -140,12 +140,12 @@ const Edit = () => {
                         <InputForm
                             type="text"
                             label="Nama File Memo Penyaluran"
-                            placeholder="Masukan Nama File Memo Penyaluran"
                             name="nama_file_memo"
                             onChange={handleChange("nama_file_memo")}
                             value={formState.nama_file_memo}
                             required={true}
                             errorMessage={errors.nama_file_memo}
+                            maxLength={150}
                         />
                     </div>
                 </div>
@@ -205,7 +205,7 @@ const Edit = () => {
                     <div className="col-4">
                         <FileInputForms
                             label="Upload File Memo Penyaluran"
-                            placeholder="Please upload a PDF files"
+                            placeholder="Please upload a .pdf file"
                             onChange={handleFileChange}
                             acceptTypes={"pdf"}
                             errorMessage={errors.upload_file}

@@ -2,19 +2,40 @@ import React, { useEffect, useState } from "react";
 import { Link } from "@inertiajs/inertia-react";
 import SelectBox from "../Inputs/SelectBox";
 import Axios from "axios";
-import { toCurrency } from "@/Utils/utils";
+import { dateFormat, toCurrency } from "@/Utils/utils";
+import { YearList } from "@/Enums/YearList";
+import ModalTable from "../ModalAno/Modal";
+import { EndPointRoutePumk } from "@/Enums/RoutePUMK";
+import { DataPerPage } from "@/Enums/DataPerPage";
+import { StatusList } from "@/Enums/StatusList";
 
 interface DataRow {
-    [key: string]: any;
+    id: number;
+    nama_mitra_binaan: string;
+    nik: string;
+    alamat_mitra_binaan: string;
+    nomor_telepon: string;
+    jenis_usaha: string;
+    id_sektor_penyaluran: string;
+    sektor_penyaluran: string;
+    jumlah_pembiayaan: string;
+    // id_lembaga_penyalur_details?:number
 }
 
 interface TableProps {
     linkAdd: string;
     columns: { key: string; label: string }[];
     apiEndpoint: string;
-    linkDetail:string
+    linkDetail: string;
+    linkMitra?: string;
     toCurrencyColumn?: string[];
+    showYearFilter?: boolean;
+    showStatusFilter?: boolean;
+    showButtonAdd?: boolean;
+    showSearch?: boolean;
     // data: DataRow[];
+    dateFormatColumn?: string[];
+    yearFormatColumn?: string[];
 }
 
 const yearList = [
@@ -24,19 +45,43 @@ const yearList = [
     { value: "2027", label: "2027" },
 ];
 
-const TablePUMK = ({ linkAdd, columns, apiEndpoint, linkDetail, toCurrencyColumn }: TableProps) => {
+const TablePUMK = ({
+    linkAdd,
+    columns,
+    apiEndpoint,
+    linkDetail,
+    linkMitra,
+    toCurrencyColumn = [],
+    showSearch = true,
+    showYearFilter = true,
+    showStatusFilter = true,
+    showButtonAdd = true,
+    dateFormatColumn = [],
+    yearFormatColumn = [],
+}: TableProps) => {
     const [data, setData] = useState<DataRow[]>([]);
     const [loading, setLoading] = useState(false);
     const [searchTerm, setSearchTerm] = useState("");
     const [perpage, setPerPage] = useState("");
     const [yearFilter, setYearFilter] = useState<string | number>("");
+    const [statusFilter, setStatusFilter] = useState<string | number>("");
     const [paginationLinks, setPaginationLinks] = useState([]);
+    const [dataPerPage, setDataPerPage] = useState<string | number>("10");
     const [page, setPage] = useState(1);
     const [totalPages, setTotalPages] = useState(1);
+    const [isModalOpen, setModalOpen] = useState(false);
+    const [modalData, setModalData] = useState<DataRow[]>([]);
+    const [sektorPenyalurList, setSektorPenyalurList] = useState<
+        { id: string; nama_sektor_penyaluran: string }[]
+    >([]);
 
     useEffect(() => {
         fetchData();
-    }, [searchTerm, yearFilter,page]);
+    }, [searchTerm, yearFilter, page, dataPerPage, statusFilter]);
+
+    useEffect(() => {
+        setPage(1);
+    }, [dataPerPage]);
 
     const fetchData = async (url = apiEndpoint) => {
         setLoading(true);
@@ -44,14 +89,16 @@ const TablePUMK = ({ linkAdd, columns, apiEndpoint, linkDetail, toCurrencyColumn
             const response = await Axios.get(url, {
                 params: {
                     search: searchTerm,
-                    year: yearFilter,
-                    page
+                    year: showYearFilter ? yearFilter : undefined,
+                    status: showStatusFilter ? statusFilter : undefined,
+                    per_page: dataPerPage ?? 10,
+                    page,
                     // per_page:perpage
                 },
             });
-            console.log(response);
-            setData(response.data.data.data); 
-            setPaginationLinks(response.data.data.links); 
+            // console.log(response);
+            setData(response.data.data.data);
+            setPaginationLinks(response.data.data.links);
             setTotalPages(response.data.data.last_page);
         } catch (error) {
             console.error("Error fetching data", error);
@@ -59,6 +106,65 @@ const TablePUMK = ({ linkAdd, columns, apiEndpoint, linkDetail, toCurrencyColumn
             setLoading(false);
         }
     };
+
+    // const fetchModalData = async (id: number) => {
+    //     setLoading(true);
+    //     try {
+    //         const response = await Axios.get(`${EndPointRoutePumk.MitraBinaanListMitra}/${id}`);
+    //         setModalData(response.data.data); // Adjust based on your API structure
+    //         setModalOpen(true);
+    //     } catch (error) {
+    //         console.error("Error fetching modal data", error);
+    //     } finally {
+    //         setLoading(false);
+    //     }
+    // };
+
+    const fetchModalData = async (id: number) => {
+        setLoading(true);
+        try {
+            const response = await Axios.get(
+                `${EndPointRoutePumk.MitraBinaanListMitra}/${id}`,
+            );
+            const rawData = response.data.data; // Raw modal data
+
+            // Map sektor_penyaluran to the correct name
+            console.log(sektorPenyalurList); // Debugging
+
+            const mappedData = rawData.map((item: DataRow) => ({
+                ...item,
+                sektor_penyaluran:
+                    sektorPenyalurList.find(
+                        (sector) =>
+                            parseInt(sector.id) ===
+                            parseInt(item.id_sektor_penyaluran),
+                    )?.nama_sektor_penyaluran || "Unknown", // Default to "Unknown" if no match
+            }));
+
+            setModalData(mappedData); // Update state with mapped data
+            setModalOpen(true);
+        } catch (error) {
+            console.error("Error fetching modal data", error);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const fetchSektorPenyalurList = async () => {
+        try {
+            const response = await Axios.get(
+                EndPointRoutePumk.SektorPenyalurList,
+            ); // Update with your endpoint
+            console.log(response);
+            setSektorPenyalurList(response.data.data.data); // Adjust based on your API structure
+        } catch (error) {
+            console.error("Error fetching sektor penyalur list", error);
+        }
+    };
+
+    useEffect(() => {
+        fetchSektorPenyalurList();
+    }, [modalData]);
 
     const handlePageChange = (url: string | null) => {
         if (url) {
@@ -72,138 +178,247 @@ const TablePUMK = ({ linkAdd, columns, apiEndpoint, linkDetail, toCurrencyColumn
             <div className="row">
                 <div className="col-3">
                     <div className="input-group">
-                        <input
-                            type="text"
-                            placeholder="Pencarian data ..."
-                            className="form-control"
-                            value={searchTerm}
-                            onChange={(e) => setSearchTerm(e.target.value)}
-                        />
-                        <div className="input-group-btn">
-                            <button className="btn btn-primary" onClick={() => fetchData(apiEndpoint)}>
-                                <i className="fa fa-search"></i>
-                            </button>
-                        </div>
+                        {showSearch && (
+                            <>
+                                <input
+                                    type="text"
+                                    placeholder="Pencarian data ..."
+                                    className="form-control"
+                                    value={searchTerm}
+                                    onChange={(e) =>
+                                        setSearchTerm(e.target.value)
+                                    }
+                                />
+                                <div className="input-group-btn">
+                                    <button
+                                        className="btn btn-primary"
+                                        onClick={() => setPage(1)}
+                                    >
+                                        <i className="fa fa-search"></i>
+                                    </button>
+                                </div>
+                            </>
+                        )}
                     </div>
                 </div>
                 <div className="col-9 d-flex flex-row-reverse">
-                    <Link href={linkAdd}>
-                        <button type="button" className="btn btn-primary">
-                            <i className="fa fa-plus-circle"></i> Tambah Baru
-                        </button>
-                    </Link>
-                    <div className="mr-3" style={{ width: "6em" }}>
-                        <SelectBox
-                            label=""
-                            items={yearList}
-                            onChange={setYearFilter}
-                            defaultValue={yearFilter}
-                            placeholderOptions={"Filter"}
-                        />
-                    </div>
+                    {showButtonAdd && (
+                        <Link href={linkAdd}>
+                            <button type="button" className="btn btn-primary">
+                                <i className="fa fa-plus-circle"></i> Tambah
+                                Baru
+                            </button>
+                        </Link>
+                    )}
+                    {showYearFilter && (
+                        <div className="mr-3" style={{ width: "8em" }}>
+                            <SelectBox
+                                items={YearList}
+                                onChange={setYearFilter}
+                                defaultValue={yearFilter}
+                                placeholderOptions={"Filter"}
+                            />
+                        </div>
+                    )}
+
+                    {showStatusFilter && (
+                        <div className="mr-3" style={{ width: "8em" }}>
+                            <SelectBox
+                                items={StatusList}
+                                onChange={setStatusFilter}
+                                defaultValue={statusFilter}
+                                placeholderOptions={"Filter Status"}
+                            />
+                        </div>
+                    )}
                 </div>
             </div>
 
             {/* Table */}
             <div className="row mt-3">
                 <div className="col-12">
-                    <div className="card">
+                    <div className="card p-3">
                         <div className="card-body">
-                            <table className="table table-bordered">
-                                <thead>
+                            <div className="d-flex align-items-center align-self-center py-2">
+                                <span
+                                    className="pr-2"
+                                    style={{ fontSize: "0.8rem" }}
+                                >
+                                    Show
+                                </span>
+                                <span>
+                                    <SelectBox
+                                        items={DataPerPage}
+                                        onChange={setDataPerPage}
+                                        defaultValue={dataPerPage}
+                                        placeholderOptions={""}
+                                        showPlaceHolder={false}
+                                    />
+                                </span>
+                                <span
+                                    className="pl-2"
+                                    style={{ fontSize: "0.8rem" }}
+                                >
+                                    Entries
+                                </span>
+                            </div>
+
+                            <table className="table table-hover table-fixed shadow">
+                                <thead
+                                    style={{
+                                        fontSize: "0.9rem",
+                                    }}
+                                    className="table-secondary"
+                                >
                                     <tr>
                                         {columns.map((col) => (
                                             // <th key={col.key}>{col.label}</th>
                                             <th
-                                            key={col.key}
-                                            className={
-                                                col.key == "Action"
-                                                    ? "text-center"
-                                                    : ""
-                                            }
-                                        >
-                                            {col.label}
-                                        </th>
+                                                key={col.key}
+                                                className={
+                                                    "text-center align-middle"
+                                                }
+                                            >
+                                                {col.label}
+                                            </th>
                                         ))}
                                     </tr>
                                 </thead>
-                                <tbody>
+                                <tbody
+                                    style={{
+                                        fontSize: "0.8rem",
+                                    }}
+                                >
                                     {loading ? (
                                         <tr>
-                                            <td colSpan={columns.length} className="text-center">
+                                            <td
+                                                colSpan={columns.length}
+                                                className="text-center"
+                                            >
                                                 Loading...
                                             </td>
                                         </tr>
                                     ) : data.length > 0 ? (
                                         data.map((row, index) => (
                                             <tr key={index}>
-                                            {columns.map((col) => (
-                                                <td
-                                                    key={col.key}
-                                                    className={
-                                                        col.key ===
-                                                        "id"
-                                                            ? "text-center"
-                                                            : ""
-                                                    }
-                                                >
-                                                    {col.key ===
-                                                    "id" ? (
-                                                        <Link
-                                                            href={`${linkDetail}/${
-                                                                row[
-                                                                    col
-                                                                        .key
-                                                                ]
-                                                            }`}
-                                                        >
-                                                            <i className="fa fa-arrow-right"></i>
-                                                        </Link>
-                                                    ) : col.key ===
-                                                      "status" ? (
-                                                        <button
-                                                            className={
-                                                                row[
-                                                                    col
-                                                                        .key
-                                                                ] ===
-                                                                "selesai"
-                                                                    ? "btn btn-success"
-                                                                    : "btn btn-secondary"
-                                                            }
-                                                        >
-                                                            {row[
-                                                                col
-                                                                    .key
-                                                            ]
-                                                                .charAt(0)
-                                                                .toUpperCase() +
-                                                                row[
-                                                                    col
-                                                                        .key
-                                                                ].slice(1)}
-                                                        </button>
-                                                    ) : toCurrencyColumn?.includes(
-                                                          col.key,
-                                                      ) ? (
-                                                        // If the column key is in `toCurrency` and the value is a number, format it
-                                                        toCurrency(
-                                                            row[
-                                                                col
-                                                                    .key
-                                                            ],
-                                                        )
-                                                    ) : (
-                                                        // Default case for any other column values
-                                                        row[col.key]
-                                                    )}
-                                                </td>
-                                            ))}
-                                        </tr>
+                                                {columns.map((col) => (
+                                                    <td
+                                                        key={col.key}
+                                                        className={
+                                                            col.key === "id" ||
+                                                            col.key ===
+                                                                "status" ||
+                                                            col.key ===
+                                                                "list_mitra_binaan" ||
+                                                            yearFormatColumn.includes(
+                                                                col.key,
+                                                            ) ||
+                                                            dateFormatColumn.includes(
+                                                                col.key,
+                                                            )
+                                                                ? "text-center align-middle"
+                                                                : toCurrencyColumn.includes(
+                                                                      col.key,
+                                                                  )
+                                                                ? "text-right align-middle"
+                                                                : "align-middle"
+                                                        }
+                                                    >
+                                                        {col.key ===
+                                                        "list_mitra_binaan" ? (
+                                                            <>
+                                                                {/* <button
+                                                                className="btn btn-primary"
+                                                                onClick={() => setModalOpen(true)}
+                                                            >
+                                                                Lihat List Mitra Binaan
+                                                            </button>
+                                                                <ModalTable
+                                                                title="List Mitra Binaan"
+                                                                isOpen={isModalOpen}
+                                                                onClose={() => setModalOpen(false)}
+                                                                data={sampleData}
+                                                            /> */}
+                                                                <button
+                                                                    className="btn btn-sm btn-primary"
+                                                                    onClick={() =>
+                                                                        fetchModalData(
+                                                                            row.id,
+                                                                        )
+                                                                    }
+                                                                >
+                                                                    Lihat List
+                                                                    Mitra Binaan
+                                                                </button>
+                                                                <ModalTable
+                                                                    title="List Mitra Binaan"
+                                                                    isOpen={
+                                                                        isModalOpen
+                                                                    }
+                                                                    onClose={() =>
+                                                                        setModalOpen(
+                                                                            false,
+                                                                        )
+                                                                    }
+                                                                    data={
+                                                                        modalData
+                                                                    }
+                                                                />
+                                                            </>
+                                                        ) : col.key === "id" ? (
+                                                            <Link
+                                                                href={`${linkDetail}/${
+                                                                    row[col.key]
+                                                                }`}
+                                                            >
+                                                                <i className="fa fa-arrow-right"></i>
+                                                            </Link>
+                                                        ) : col.key ===
+                                                          "status" ? (
+                                                            <div
+                                                                className={
+                                                                    row[
+                                                                        col.key
+                                                                    ] ===
+                                                                    "selesai"
+                                                                        ? "badge badge-success p-2"
+                                                                        : "badge badge-secondary p-2"
+                                                                }
+                                                            >
+                                                                {row[col.key]
+                                                                    .charAt(0)
+                                                                    .toUpperCase() +
+                                                                    row[
+                                                                        col.key
+                                                                    ].slice(1)}
+                                                            </div>
+                                                        ) : toCurrencyColumn?.includes(
+                                                              col.key,
+                                                          ) ? (
+                                                            // If the column key is in `toCurrency` and the value is a number, format it
+                                                            toCurrency(
+                                                                row[col.key],
+                                                            )
+                                                        ) : dateFormatColumn.includes(
+                                                              col.key,
+                                                          ) ? (
+                                                            dateFormat(
+                                                                row[col.key],
+                                                            )
+                                                        ) : (
+                                                            // Default case for any other column values
+                                                            row[col.key]
+                                                        )}
+                                                    </td>
+                                                ))}
+                                            </tr>
                                         ))
                                     ) : (
                                         <tr>
-                                            <td colSpan={columns.length} className="text-center">
+                                            <td
+                                                colSpan={columns.length}
+                                                className="text-center"
+                                            >
                                                 No data available
                                             </td>
                                         </tr>
@@ -212,8 +427,10 @@ const TablePUMK = ({ linkAdd, columns, apiEndpoint, linkDetail, toCurrencyColumn
                             </table>
                             {/* Pagination */}
                             <div className="d-flex justify-content-between">
-                                <span>{`Showing page ${page} of ${totalPages}`}</span>
-                                <nav>
+                                <span
+                                    style={{ fontSize: "0.8rem" }}
+                                >{`Showing page ${page} of ${totalPages}`}</span>
+                                <nav style={{ fontSize: "0.8rem" }}>
                                     <ul className="pagination">
                                         <li
                                             className={`page-item ${

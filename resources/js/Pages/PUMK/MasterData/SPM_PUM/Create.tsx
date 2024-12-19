@@ -65,35 +65,36 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
         }));
     };
 
-    const handleChange = (key: keyof FormState) => async (value: string | number) => {
-        if (key == "file_assessment") {
-            try {
-                const response = await Axios.get(
-                    EndPointRoutePumk.AssessmentDetail,
-                    {
-                        params: {
-                            id_assessment: value,
+    const handleChange =
+        (key: keyof FormState) => async (value: string | number) => {
+            if (key == "file_assessment") {
+                try {
+                    const response = await Axios.get(
+                        EndPointRoutePumk.AssessmentDetail,
+                        {
+                            params: {
+                                id_assessment: value,
+                            },
                         },
-                    },
-                );
+                    );
 
-                setFormState((prevState) => ({
-                    ...prevState,
-                    tahun_penyaluran: response.data.tahun_penyaluran, // Update the upload_files in the state
-                    lembaga_penyalur: response.data.nama_lembaga, // Update the upload_files in the state
-                }));
-            } catch (error) {
-                // console.error("Error fetching data", error);
-            } finally {
-                // setLoading(false);
+                    setFormState((prevState) => ({
+                        ...prevState,
+                        tahun_penyaluran: response.data.tahun_penyaluran, // Update the upload_files in the state
+                        lembaga_penyalur: response.data.nama_lembaga, // Update the upload_files in the state
+                    }));
+                } catch (error) {
+                    // console.error("Error fetching data", error);
+                } finally {
+                    // setLoading(false);
+                }
             }
-        }
 
-        setFormState((prevState) => ({
-            ...prevState,
-            [key]: value,
-        }));
-    };
+            setFormState((prevState) => ({
+                ...prevState,
+                [key]: value,
+            }));
+        };
 
     // const handleChange = (key: keyof FormState) => (value: string | number) => {
     //     setFormState((prevState) => ({
@@ -119,7 +120,9 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
         fetchData();
     }, []);
 
-    const fetchData = async (url = `${EndPointRoutePumk.SPM_PUMGetAssessment}`) => {
+    const fetchData = async (
+        url = `${EndPointRoutePumk.SPM_PUMGetAssessment}`,
+    ) => {
         setLoading(true);
         try {
             const response = await Axios.get(url, {
@@ -130,13 +133,13 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
                 },
             });
             console.log(response);
-            const assessmentData = response.data.map(item => ({
+            const assessmentData = response.data.map((item) => ({
                 value: item.id,
                 label: item.nama_file_assessment,
             }));
             setAssessment(assessmentData);
-            // setData(response.data.data.data); 
-            // setPaginationLinks(response.data.data.links); 
+            // setData(response.data.data.data);
+            // setPaginationLinks(response.data.data.links);
             // setTotalPages(response.data.data.last_page);
         } catch (error) {
             console.error("Error fetching data", error);
@@ -194,9 +197,9 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
                     <div className="col-4">
                         <FileInputForms
                             label="Upload File Invoice"
-                            placeholder={"Masukkan file invoice"}
+                            placeholder={"Please upload a .pdf / images file"}
                             onChange={handleFileChangeInvoice}
-                            // required={true}
+                            required={true}
                             acceptTypes={"both"}
                             errorMessage={errors.upload_file_invoice}
                         />
@@ -204,7 +207,7 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
                     <div className="col-4">
                         <FileInputForms
                             label="Upload File Kwitansi"
-                            placeholder={"Masukkan file kwitansi"}
+                            placeholder={"Please upload a .pdf / images file"}
                             onChange={handleFileChangeKwitansi}
                             required={true}
                             acceptTypes={"both"}
@@ -216,16 +219,14 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
                     <div className="col-8">
                         <div className="form-group">
                             <CancelButton />
-                            <DraftButton 
-                               data={{ form: formState, status: "draft" }}
-                               url={EndPointRoutePumk.SPM_PUMCreate}
-                               addClass="ml-2" 
-                               requiredFields={[
-                                "file_assessment",
-                            ]}
+                            <DraftButton
+                                data={{ form: formState, status: "draft" }}
+                                url={EndPointRoutePumk.SPM_PUMCreate}
+                                addClass="ml-2"
+                                requiredFields={["file_assessment"]}
                             />
                             <SubmitButton
-                                data={{ form: formState, status: "selesai"  }}
+                                data={{ form: formState, status: "selesai" }}
                                 url={EndPointRoutePumk.SPM_PUMCreate}
                                 addClass="ml-2"
                                 setFieldError={setFieldError}
@@ -233,7 +234,7 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
                                     "tahun_penyaluran",
                                     "file_assessment",
                                     "lembaga_penyalur",
-                                    // "upload_file_invoice",
+                                    "upload_file_invoice",
                                     "upload_file_kwitansi",
                                 ]}
                             />

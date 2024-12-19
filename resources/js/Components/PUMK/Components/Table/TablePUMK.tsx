@@ -2,8 +2,11 @@ import React, { useEffect, useState } from "react";
 import { Link, usePage } from "@inertiajs/inertia-react";
 import SelectBox from "../Inputs/SelectBox";
 import Axios from "axios";
-import { toCurrency } from "@/Utils/utils";
+import { dateFormat, toCurrency } from "@/Utils/utils";
 import { YearList } from "@/Enums/YearList";
+import { StatusList } from "@/Enums/StatusList";
+import { DataPerPage } from "@/Enums/DataPerPage";
+import InputForm from "../Forms/InputForms";
 
 interface DataRow {
     [key: string]: any;
@@ -15,9 +18,14 @@ interface TableProps {
     columns: { header: string; accessorKey: string }[];
     apiEndpoint: string;
     showYearFilter?: boolean;
+    showStatusFilter?: boolean;
     showButtonAdd?: boolean;
     showSearch?: boolean;
+    showRangedDateFilter?: boolean;
     toCurrencyColumn?: string[];
+    replaceBrower?: boolean;
+    dateFormatColumn?: string[];
+    yearFormatColumn?: string[];
 }
 
 const TablePUMK = ({
@@ -27,19 +35,39 @@ const TablePUMK = ({
     linkDetail,
     showSearch = true,
     showYearFilter = true,
+    showStatusFilter = true,
     showButtonAdd = true,
+    showRangedDateFilter = false,
     toCurrencyColumn = [],
+    dateFormatColumn = [],
+    yearFormatColumn = [],
 }: TableProps) => {
     const [data, setData] = useState<DataRow[]>([]);
     const [loading, setLoading] = useState(false);
     const [searchTerm, setSearchTerm] = useState("");
     const [yearFilter, setYearFilter] = useState<string | number>("");
+    const [statusFilter, setStatusFilter] = useState<string | number>("");
+    const [dataPerPage, setDataPerPage] = useState<string | number>("10");
     const [page, setPage] = useState(1);
     const [totalPages, setTotalPages] = useState(1);
+    const [startDate, setStartDate] = useState<string | number>("");
+    const [endDate, setEndDate] = useState<string | number>("");
 
     useEffect(() => {
         fetchData();
-    }, [searchTerm, yearFilter, page]);
+    }, [
+        searchTerm,
+        yearFilter,
+        page,
+        dataPerPage,
+        statusFilter,
+        startDate,
+        endDate,
+    ]);
+
+    useEffect(() => {
+        setPage(1);
+    }, [dataPerPage]);
 
     const fetchData = async () => {
         setLoading(true);
@@ -48,9 +76,14 @@ const TablePUMK = ({
                 params: {
                     search: searchTerm,
                     year: showYearFilter ? yearFilter : undefined,
+                    status: showStatusFilter ? statusFilter : undefined,
+                    per_page: dataPerPage ?? 10,
+                    start_date: startDate ? startDate : null,
+                    end_date: endDate ? endDate : null,
                     page,
                 },
             });
+
             setData(response.data.data.data); // Adjust based on API response structure
             setTotalPages(response.data.data.last_page); // Adjust based on API response structure
         } catch (error) {
@@ -104,9 +137,39 @@ const TablePUMK = ({
                                 items={YearList}
                                 onChange={setYearFilter}
                                 defaultValue={yearFilter}
-                                placeholderOptions={"Filter"}
+                                placeholderOptions={"Filter Tahun"}
                             />
                         </div>
+                    )}
+                    {showStatusFilter && (
+                        <div className="mr-3" style={{ width: "8em" }}>
+                            <SelectBox
+                                items={StatusList}
+                                onChange={setStatusFilter}
+                                defaultValue={statusFilter}
+                                placeholderOptions={"Filter Status"}
+                            />
+                        </div>
+                    )}
+                    {showRangedDateFilter && (
+                        <>
+                            <div className="col-3">
+                                <InputForm
+                                    type="date"
+                                    label={"End"}
+                                    name="end_date"
+                                    onChange={setEndDate}
+                                />
+                            </div>
+                            <div className="col-3">
+                                <InputForm
+                                    type="date"
+                                    label="Start"
+                                    name="start_date"
+                                    onChange={setStartDate}
+                                />
+                            </div>
+                        </>
                     )}
                 </div>
             </div>
@@ -114,29 +177,71 @@ const TablePUMK = ({
             {/* Table */}
             <div className="row mt-3">
                 <div className="col-12">
-                    <div className="card">
+                    <div className="card p-3">
                         <div className="card-body">
+                            <div className="d-flex align-items-center align-self-center py-2">
+                                <span
+                                    className="pr-2"
+                                    style={{ fontSize: "0.8rem" }}
+                                >
+                                    Show
+                                </span>
+                                <span>
+                                    <SelectBox
+                                        items={DataPerPage}
+                                        onChange={setDataPerPage}
+                                        defaultValue={dataPerPage}
+                                        placeholderOptions={""}
+                                        showPlaceHolder={false}
+                                    />
+                                </span>
+                                <span
+                                    className="pl-2"
+                                    style={{ fontSize: "0.8rem" }}
+                                >
+                                    Entries
+                                </span>
+                            </div>
                             <table
-                                className="table table-bordered"
-                                style={{ tableLayout: "auto" }}
+                                className="table table-hover table-fixed shadow"
+                                style={{
+                                    tableLayout: "auto",
+                                }}
                             >
-                                <thead>
+                                <thead
+                                    style={{
+                                        fontSize: "0.9rem",
+                                    }}
+                                    className="table-secondary"
+                                >
                                     <tr>
                                         {columns.map((col) => (
                                             <th
                                                 key={col.header}
                                                 className={
-                                                    col.header == "Action"
-                                                        ? "text-center"
-                                                        : ""
+                                                    "text-center align-middle"
                                                 }
+                                                style={{
+                                                    width: toCurrencyColumn.includes(
+                                                        col.accessorKey,
+                                                    )
+                                                        ? "15%"
+                                                        : col.header ===
+                                                          "Alamat"
+                                                        ? "30%"
+                                                        : "",
+                                                }}
                                             >
                                                 {col.header}
                                             </th>
                                         ))}
                                     </tr>
                                 </thead>
-                                <tbody>
+                                <tbody
+                                    style={{
+                                        fontSize: "0.8rem",
+                                    }}
+                                >
                                     {loading && (
                                         <tr>
                                             <td
@@ -164,9 +269,21 @@ const TablePUMK = ({
                                                         key={col.accessorKey}
                                                         className={
                                                             col.accessorKey ===
-                                                            "id"
-                                                                ? "text-center"
-                                                                : ""
+                                                                "id" ||
+                                                            col.accessorKey ===
+                                                                "status" ||
+                                                            yearFormatColumn.includes(
+                                                                col.accessorKey,
+                                                            ) ||
+                                                            dateFormatColumn.includes(
+                                                                col.accessorKey,
+                                                            )
+                                                                ? "text-center align-middle"
+                                                                : toCurrencyColumn.includes(
+                                                                      col.accessorKey,
+                                                                  )
+                                                                ? "text-right align-middle"
+                                                                : "align-middle"
                                                         }
                                                     >
                                                         {col.accessorKey ===
@@ -183,15 +300,15 @@ const TablePUMK = ({
                                                             </Link>
                                                         ) : col.accessorKey ===
                                                           "status" ? (
-                                                            <button
+                                                            <div
                                                                 className={
                                                                     row[
                                                                         col
                                                                             .accessorKey
                                                                     ] ===
                                                                     "selesai"
-                                                                        ? "btn btn-success"
-                                                                        : "btn btn-secondary"
+                                                                        ? "badge badge-success p-2"
+                                                                        : "badge badge-secondary p-2"
                                                                 }
                                                             >
                                                                 {row[
@@ -204,7 +321,7 @@ const TablePUMK = ({
                                                                         col
                                                                             .accessorKey
                                                                     ].slice(1)}
-                                                            </button>
+                                                            </div>
                                                         ) : toCurrencyColumn.includes(
                                                               col.accessorKey,
                                                           ) ? (
@@ -214,6 +331,21 @@ const TablePUMK = ({
                                                                     col
                                                                         .accessorKey
                                                                 ],
+                                                            )
+                                                        ) : dateFormatColumn.includes(
+                                                              col.accessorKey,
+                                                          ) ? (
+                                                            row[
+                                                                col.accessorKey
+                                                            ] ? (
+                                                                dateFormat(
+                                                                    row[
+                                                                        col
+                                                                            .accessorKey
+                                                                    ],
+                                                                )
+                                                            ) : (
+                                                                ""
                                                             )
                                                         ) : (
                                                             // Default case for any other column values
@@ -229,8 +361,10 @@ const TablePUMK = ({
 
                             {/* Pagination */}
                             <div className="d-flex justify-content-between">
-                                <span>{`Showing page ${page} of ${totalPages}`}</span>
-                                <nav>
+                                <span
+                                    style={{ fontSize: "0.8rem" }}
+                                >{`Showing page ${page} of ${totalPages}`}</span>
+                                <nav style={{ fontSize: "0.8rem" }}>
                                     <ul className="pagination">
                                         <li
                                             className={`page-item ${

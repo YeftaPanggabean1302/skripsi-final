@@ -11,6 +11,11 @@ export const anyComma = /\$\s?|(\.*)/g;
 export const toCurrency = (num?: number | string) =>
     `Rp ${`${num || 0}`.replace(each3Digits, ".")}`;
 
+export const dateFormat = (dateString) => {
+    const [year, month, day] = dateString.split('-');
+    return `${day}/${month}/${year}`;
+  }
+
 export const getParams = (url: string, paramsName: string): string => {
     const currentUrl = new URL(url);
     const params = new URLSearchParams(currentUrl.search);
@@ -291,4 +296,9 @@ export const normalizeArticle = (article: string) =>
 export const getLocationId = (location: any) => {
     const locationId = location.target.id;
     return locationId;
+};
+
+export const roundToDecimal = (num, decimalPlaces) => {
+    const factor = Math.pow(10, decimalPlaces);
+    return Math.round(num * factor) / factor;
 };

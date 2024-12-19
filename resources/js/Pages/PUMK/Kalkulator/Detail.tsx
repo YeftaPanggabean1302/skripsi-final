@@ -1,0 +1,120 @@
+import DeleteButton from "@/Components/PUMK/Components/Buttons/DeleteButton";
+import DownloadButton from "@/Components/PUMK/Components/Buttons/DownloadButton";
+import EditButton from "@/Components/PUMK/Components/Buttons/EditButton";
+import SimulasiButton from "@/Components/PUMK/Components/Buttons/KalkulatorEkonomi/SimulasiButton";
+import CardNoHeader from "@/Components/PUMK/Components/Cards/CardNoHeader";
+import FormKalkulatorDetail from "@/Components/PUMK/Components/Forms/Kalkulator/FormKalkulatorDetail";
+import WorkLogHistory from "@/Components/PUMK/Components/LogHistoryAno/WorkLogHistory";
+import { EndPointRoutePumk, RoutePUMK } from "@/Enums/RoutePUMK";
+import MainPUMK from "@/Layouts/MainPUMK";
+import { usePage } from "@inertiajs/inertia-react";
+import React, { useEffect, useState } from "react";
+
+interface DetailProps {
+    status: string;
+    id: number;
+    nama_lembaga_penyalur: string;
+    tanggal: string;
+}
+
+const Detail = () => {
+    const { props } = usePage();
+
+    const forms = props.forms as DetailProps;
+    const kalkulator = props.kalkulator;
+
+    const [formState, setFormState] = useState({
+        kalkulator: {},
+    });
+
+    useEffect(() => {
+        setFormState((prevState) => ({
+            ...prevState,
+            kalkulator: kalkulator,
+        }));
+    }, [kalkulator]);
+
+    return (
+        <MainPUMK
+            title="Kalkulator Ekonomi"
+            secondTitle="Detail Kalkulator Ekonomi"
+        >
+            <div className="col-10">
+                <div className="col-6">
+                    <label>Status Kalkulator : </label>
+                    {forms.status == "draft" ? (
+                        <button
+                            type="button"
+                            className="btn btn-secondary btn-sm ml-2"
+                        >
+                            Draft Kalkulator
+                        </button>
+                    ) : (
+                        <button
+                            type="button"
+                            className="btn btn-success btn-sm ml-2"
+                        >
+                            Kalkulator Selesai
+                        </button>
+                    )}
+                </div>
+                <div className="col-6 d-flex justify-content-end">
+                    {/* <SimulasiButton
+                        label={" Perhitungan"}
+                        addClass="ml-2"
+                        url={"#"}
+                    ></SimulasiButton> */}
+                    <EditButton
+                        label={" Kalkulator Ekonomi"}
+                        addClass="ml-2"
+                        url={`${RoutePUMK.KalkulatorEdit}/${forms.id}`}
+                    />
+                    <DeleteButton
+                        addClass="ml-2"
+                        apiUrl={`${EndPointRoutePumk.KalkulatorDelete}/${forms.id}`}
+                        redirectUrl={`${RoutePUMK.Kalkulator}`}
+                    />
+                </div>
+                <div className="col-12 mt-3">
+                    <CardNoHeader addClass="mt-3">
+                        <div className="col-6">
+                            <div className="form-group row">
+                                <div className="col-6">
+                                    <label>
+                                        <strong>Nama Lembaga Penyalur</strong>
+                                    </label>
+                                </div>
+                                <div className="col-6">
+                                    <label>{forms.nama_lembaga_penyalur}</label>
+                                </div>
+                            </div>
+                            <div className="form-group row">
+                                <div className="col-6">
+                                    <label>
+                                        <strong>Tanggal</strong>
+                                    </label>
+                                </div>
+                                <div className="col-6">
+                                    <label>{forms.tanggal}</label>
+                                </div>
+                            </div>
+                        </div>
+                        <div className="col-12">
+                            <FormKalkulatorDetail formState={formState} />
+                        </div>
+                    </CardNoHeader>
+                </div>
+            </div>
+
+            <div className="col-2 px-0">
+                <WorkLogHistory
+                    header={"Kalkulator Ekonomi"}
+                    message={"log history"}
+                    apiEndpoint={`${EndPointRoutePumk.KalkulatorGetHistory}/${forms.id}`}
+                />
+            </div>
+        </MainPUMK>
+    );
+};
+
+export default Detail;

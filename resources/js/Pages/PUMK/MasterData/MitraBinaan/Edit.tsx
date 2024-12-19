@@ -1,61 +1,65 @@
 import { CancelButton } from "@/Components/PUMK/Components/Buttons/CancelButton";
-import { DraftButton } from "@/Components/PUMK/Components/Buttons/LembagaPenyalur/DraftButton";
-import { SubmitButton } from "@/Components/PUMK/Components/Buttons/LembagaPenyalur/SubmitButton";
+import { DraftButton } from "@/Components/PUMK/Components/TableAno/MitraBinaan/DraftButton";
+import { SubmitButton } from "@/Components/PUMK/Components/TableAno/MitraBinaan/SubmitButton";
 import { CardForm } from "@/Components/PUMK/Components/Cards/CardForm";
 import InputForm from "@/Components/PUMK/Components/Forms/InputForms";
-import TextAreaForm from "@/Components/PUMK/Components/Forms/TextAreaForm";
-import Table from "@/Components/PUMK/Components/Table/LembagaPenyalur/Table";
+import { YearList } from "@/Enums/YearList";
+import Table from "@/Components/PUMK/Components/TableAno/MitraBinaan/Table";
 import { EndPointRoutePumk, RoutePUMK } from "@/Enums/RoutePUMK";
 import MainPUMK from "@/Layouts/MainPUMK";
-import { usePage } from "@inertiajs/inertia-react";
 import React, { useEffect, useState } from "react";
+import SelectForm from "@/Components/PUMK/Components/Forms/SelectForms";
+import Select from "react-dropdown-select";
+import Axios from "axios";
+import { usePage } from "@inertiajs/inertia-react";
 
 interface FormState {
-    nama_lembaga_penyalur: string;
-    alamat_lembaga_penyalur: string;
-    nama_pic: string;
-    nomor_kontak_pic: string;
-    nomor_rekening_lembaga: string;
-    nama_akun_rekening: string;
-    nama_bank: string;
-    perihal: string;
-    npwp: string;
-    nib: string;
+    nama_lembaga: string;
+    tahun_penyaluran: string;
+    wilayah_penyaluran: string;
+    jumlah_anggaran_pumk: string;
 }
 
-interface FormsDetails {
-    id: number;
-    nama_lembaga_penyalur: string;
-    alamat_lembaga_penyalur: string;
-    nama_pic: string;
-    nomor_telepone: string;
-    nomor_rekening_bank: string;
-    nama_akun_rekening: string;
-    nama_bank: string;
-    prihal: string;
-    nib: string;
-    npwp: string;
+interface FormEditState {
+    id: string;
+    id_lembaga_penyalur_details: string;
+    nama_lembaga: string;
+    tahun_penyaluran: string;
+    wilayah_penyaluran: string;
+    jumlah_anggaran_pumk: string;
+    status: string;
 }
 
 const Edit = () => {
+    const { props } = usePage();
+
     const [formState, setFormState] = useState<FormState>({
-        nama_lembaga_penyalur: "",
-        alamat_lembaga_penyalur: "",
-        nama_pic: "",
-        nomor_kontak_pic: "",
-        nomor_rekening_lembaga: "",
-        nama_akun_rekening: "",
-        nama_bank: "",
-        perihal: "",
-        npwp: "",
-        nib: "",
+        nama_lembaga: "",
+        tahun_penyaluran: "",
+        wilayah_penyaluran: "",
+        jumlah_anggaran_pumk: "",
     });
     const [tableDetail, settableDetail] = useState([]);
+    const [selectedNamaLembaga, setSelectedNamaLembaga] = useState([]);
+    const [lembagaOptions, setLembagaOptions] = useState<any[]>([]);
+    const [loading, setLoading] = useState<boolean>(false);
+    const [errors, setErrors] = useState<{ [key: string]: string | null }>({
+        nama_lembaga: null,
+    });
 
-    const handleChange = (key: keyof FormState) => (value: string | number) => {
-        setFormState((prevState) => ({
-            ...prevState,
-            [key]: value,
+    const forms = props.forms as FormEditState;
+    const tables = props.table;
+
+    useEffect(() => {
+        if (formState.tahun_penyaluran) {
+            fetchLembagaOptions(formState.tahun_penyaluran);
+        }
+    }, [formState.tahun_penyaluran]);
+
+    const setFieldError = (field: string, message: string) => {
+        setErrors((prevErrors) => ({
+            ...prevErrors,
+            [field]: message,
         }));
     };
 
@@ -63,176 +67,214 @@ const Edit = () => {
         settableDetail(data);
     };
 
-    const forms = usePage().props.forms as FormsDetails;
-    const table = usePage().props.table;
+    const handleChange = (key: keyof FormState) => (value: any) => {
+        if (key === "tahun_penyaluran") {
+            setFormState((prevState) => ({
+                ...prevState,
+                jumlah_anggaran_pumk: "",
+                nama_lembaga: "",
+                wilayah_penyaluran: "",
+                lembaga_penyaluran_details_id: "",
+                tahun_penyaluran: value,
+            }));
+        } else if (key === "nama_lembaga" && value.length > 0) {
+            const selected = value[0];
+            setSelectedNamaLembaga(value);
+            setFormState((prevState) => ({
+                ...prevState,
+                jumlah_anggaran_pumk: selected.anggaran,
+                nama_lembaga: selected.label,
+                lembaga_penyaluran_details_id: selected.value,
+                wilayah_penyaluran: selected.wilayah_penyaluran,
+            }));
 
+            setFieldError("nama_lembaga", null);
+            setFieldError("jumlah_anggaran_pumk", null);
+        } else {
+            setFormState((prevState) => ({
+                ...prevState,
+                [key]: value,
+            }));
+        }
+    };
+
+    const fetchLembagaOptions = async (tahun: string | number) => {
+        if (!tahun) return;
+
+        setLoading(true);
+        try {
+            const response = await Axios.get(
+                `${EndPointRoutePumk.ListLembagaPenyalurDetailsMitra}?tahun=${tahun}`,
+            );
+
+            setLembagaOptions(response.data || []);
+            setSelectedNamaLembaga([]);
+
+            if (tahun == forms.tahun_penyaluran) {
+                setSelectedNamaLembaga([
+                    {
+                        value: forms.id_lembaga_penyalur_details,
+                        label: forms.nama_lembaga,
+                        anggaran: forms.jumlah_anggaran_pumk,
+                        wilayah_penyaluran: forms.wilayah_penyaluran,
+                    },
+                ]);
+            } else {
+                setSelectedNamaLembaga([]);
+            }
+        } catch (error) {
+            setLembagaOptions([]);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    // Populated the data
     useEffect(() => {
         setFormState((prevState) => ({
             ...prevState,
-            nama_lembaga_penyalur: forms.nama_lembaga_penyalur || "",
-            alamat_lembaga_penyalur: forms.alamat_lembaga_penyalur || "",
-            nama_pic: forms.nama_pic || "",
-            nomor_kontak_pic: forms.nomor_telepone || "",
-            nomor_rekening_lembaga: forms.nomor_rekening_bank,
-            nama_akun_rekening: forms.nama_akun_rekening,
-            nama_bank: forms.nama_bank,
-            perihal: forms.prihal,
-            nib: forms.nib,
-            npwp: forms.npwp,
+            tahun_penyaluran: forms.tahun_penyaluran,
+            nama_lembaga: forms.nama_lembaga,
+            wilayah_penyaluran: forms.wilayah_penyaluran,
+            jumlah_anggaran_pumk: forms.jumlah_anggaran_pumk,
+            lembaga_penyaluran_details_id: forms.id_lembaga_penyalur_details,
         }));
     }, [forms]);
 
     return (
         <MainPUMK
-            title="Tambah Lembaga Penyalur"
-            secondTitle="Tambah Baru Lembaga Penyalur"
+            title="Tambah Mitra Binaan"
+            secondTitle="Tambah Baru Mitra Binaan"
         >
-            <CardForm formTitle="Tambah Lembaga Penyalur">
+            <CardForm formTitle="Tambah Mitra Binaan">
                 <div className="row justify-content-center">
                     <div className="col-6">
-                        <InputForm
-                            type="text"
-                            label="Nama Lembaga Penyalur"
-                            placeholder="Masukan lembaga penyalur"
-                            name="nama_lembaga_penyalur"
-                            onChange={handleChange("nama_lembaga_penyalur")}
-                            value={formState.nama_lembaga_penyalur}
-                            required
-                        />
+                        {forms.status == "selesai" ? (
+                            <InputForm
+                                name="tahun_penyaluran"
+                                label="Tahun Penyaluran"
+                                readOnly
+                                value={formState.tahun_penyaluran}
+                            />
+                        ) : (
+                            <SelectForm
+                                label="Tahun Penyaluran"
+                                items={YearList}
+                                onChange={handleChange("tahun_penyaluran")}
+                                required={true}
+                                value={formState.tahun_penyaluran}
+                                errorMessage={errors.tahun_penyaluran}
+                            />
+                        )}
                     </div>
                     <div className="col-6">
-                        <InputForm
-                            type="text"
-                            label="Alamat Lembaga Penyalur"
-                            placeholder="Masukan alamat lembaga penyalur"
-                            name="alamat_lembaga_penyalur"
-                            onChange={handleChange("alamat_lembaga_penyalur")}
-                            value={formState.alamat_lembaga_penyalur}
-                            required
-                        />
+                        <div className="form-group">
+                            <label>
+                                <strong>Nama Lembaga</strong>
+                                <span style={{ color: "red" }}> *</span>
+                            </label>
+                            {forms.status == "selesai" ? (
+                                <InputForm
+                                    name="nama_lembaga"
+                                    readOnly
+                                    value={formState.nama_lembaga}
+                                />
+                            ) : (
+                                <Select
+                                    multi={false}
+                                    placeholder="Pilih nama lembaga penyalur"
+                                    values={selectedNamaLembaga}
+                                    onChange={(selected) =>
+                                        handleChange("nama_lembaga")(selected)
+                                    }
+                                    options={lembagaOptions}
+                                    required={true}
+                                    loading={loading}
+                                    clearOnBlur={true}
+                                />
+                            )}
+                            {errors.nama_lembaga && (
+                                <div
+                                    style={{
+                                        width: "100%",
+                                        color: "#dc3545",
+                                        marginTop: ".25rem",
+                                        fontSize: "80%",
+                                    }}
+                                >
+                                    "Nama Lembaga" is required.
+                                </div>
+                            )}
+                        </div>
                     </div>
                 </div>
                 <div className="row justify-content-center">
                     <div className="col-6">
                         <InputForm
                             type="text"
-                            label="Nama PIC"
-                            placeholder="Masukan nama pic"
-                            name="nama_pic"
-                            onChange={handleChange("nama_pic")}
-                            value={formState.nama_pic}
-                            required
-                        />
-                    </div>
-                    <div className="col-6">
-                        <InputForm
-                            type="text"
-                            label="Nomor kontak PIC"
-                            placeholder="Masukan nomor kontak PIC"
-                            name="nomor_kontak_pic"
-                            onChange={handleChange("nomor_kontak_pic")}
-                            value={formState.nomor_kontak_pic}
-                            required
-                        />
-                    </div>
-                </div>
-                <div className="row justify-content-center">
-                    <div className="col-6">
-                        <InputForm
-                            type="text"
-                            label="Nomor Rekening Lembaga"
-                            placeholder="Masukan Nomor Rekening Lembaga"
-                            name="nomor_rekening_lembaga"
-                            onChange={handleChange("nomor_rekening_lembaga")}
-                            value={formState.nomor_rekening_lembaga}
-                            required
-                        />
-                    </div>
-                    <div className="col-6">
-                        <InputForm
-                            type="text"
-                            label="Nama akun rekening"
-                            placeholder="Masukan nama akun rekening"
-                            name="nama_akun_rekening"
-                            onChange={handleChange("nama_akun_rekening")}
-                            value={formState.nama_akun_rekening}
-                            required
-                        />
-                    </div>
-                </div>
-                <div className="row">
-                    <div className="col-6">
-                        <InputForm
-                            type="text"
-                            label="Nama Bank"
-                            placeholder="Masukan nama bank"
-                            name="nama_bank"
-                            onChange={handleChange("nama_bank")}
-                            value={formState.nama_bank}
-                            required
-                        />
-                    </div>
-                    <div className="col-3">
-                        <InputForm
-                            type="text"
-                            label="NPWP"
-                            placeholder="Masukan NPWP"
-                            name="npwp"
-                            onChange={handleChange("npwp")}
-                            value={formState.npwp}
+                            label="Wilayah Penyaluran"
+                            placeholder=""
+                            name="wilayah_penyaluran"
+                            onChange={handleChange("wilayah_penyaluran")}
+                            value={formState.wilayah_penyaluran}
                             readOnly={true}
+                            errorMessage={errors.wilayah_penyaluran}
+                            required
                         />
                     </div>
-                    <div className="col-3">
+                    <div className="col-6">
                         <InputForm
                             type="text"
-                            label="NIB"
-                            placeholder="Masukan NIB"
-                            name="nib"
-                            onChange={handleChange("nib")}
-                            value={formState.nib}
+                            label="Jumlah Anggaran PUMK"
+                            placeholder=""
+                            name="jumlah_anggaran_pumk"
+                            onChange={handleChange("jumlah_anggaran_pumk")}
+                            value={formState.jumlah_anggaran_pumk}
                             readOnly={true}
-                        />
-                    </div>
-                </div>
-                <div className="row">
-                    <div className="col-12">
-                        <TextAreaForm
-                            label="Perihal"
-                            placeholder="Masukkan Perihal"
-                            name="perihal"
-                            onChange={handleChange("perihal")}
-                            value={formState.perihal}
+                            errorMessage={errors.jumlah_anggaran_pumk}
+                            required
                         />
                     </div>
                 </div>
                 <hr />
-                <Table onDataChange={handleTableData} data={table} />
+                <Table onDataChange={handleTableData} data={tables} />
                 <div className="row mt-4 justify-content-end">
-                    <div className="col-2 text-right">
+                    <div className="col-6 text-right">
                         <div className="form-group">
                             <CancelButton />
+
+                            {forms.status == "draft" && (
+                                <DraftButton
+                                    data={{
+                                        form: formState,
+                                        detail: tableDetail,
+                                        id: forms.id,
+                                        status: "draft",
+                                    }}
+                                    url={EndPointRoutePumk.MitraBinaanEdit}
+                                    addClass="ml-2"
+                                    requiredFields={[
+                                        "nama_lembaga",
+                                        "tahun_penyaluran",
+                                    ]}
+                                />
+                            )}
+
                             <SubmitButton
                                 data={{
                                     form: formState,
-                                    detail: tableDetail,
                                     id: forms.id,
+                                    detail: tableDetail,
                                     status: "selesai",
                                 }}
-                                url={EndPointRoutePumk.LembagaPenyalurEdit}
+                                url={EndPointRoutePumk.MitraBinaanEdit}
                                 addClass="ml-2"
-                                redirectUrl={RoutePUMK.LembagaPenyalur}
-                                mode={"edit"}
+                                redirectUrl={RoutePUMK.MitraBinaan}
+                                setFieldError={setFieldError}
                                 requiredFields={[
-                                    "nama_lembaga_penyalur",
-                                    "alamat_lembaga_penyalur",
-                                    "nama_pic",
-                                    "nomor_kontak_pic",
-                                    "nomor_rekening_lembaga",
-                                    "nama_akun_rekening",
-                                    "nama_bank",
-                                    "nib",
-                                    "npwp",
+                                    "nama_lembaga",
+                                    "tahun_penyaluran",
+                                    "jumlah_anggaran_pumk",
                                 ]}
                             />
                         </div>

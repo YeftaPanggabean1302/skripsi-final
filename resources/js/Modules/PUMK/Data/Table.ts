@@ -43,3 +43,20 @@ export const TableLembagaPenyalurDetail = [
     {header : "Provinsi Penyaluran", accessorKey : "province"},
     {header : "Wilayah Penyaluran", accessorKey : "city"},
 ];
+
+export const TableKalkulator = [
+    {header : "Nama Lembaga Penyalur", accessorKey : "nama_lembaga_penyalur"},
+    {header : "ROA", accessorKey : "roa"},
+    {header : "ROE", accessorKey : "roe"},
+    {header : "Rasio Ekonomi", accessorKey : "rasio_ekonomi"},
+    {header : "Status", accessorKey : "status"},
+    { header: "Action", accessorKey: "id" },
+];
+
+export const TableAuditTrail = [
+    {header : "Username", accessorKey : "name"},
+    {header : "Events", accessorKey : "event"},
+    {header : "Urls", accessorKey : "url"},
+    { header: "IP Address", accessorKey: "ip_address" },
+    { header : "Date", accessorKey : "formated_dates"}
+];

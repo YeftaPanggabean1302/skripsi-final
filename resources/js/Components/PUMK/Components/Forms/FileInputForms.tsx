@@ -12,6 +12,7 @@ interface InputFormProperty {
     acceptTypes?: "pdf" | "image" | "both"; // Accept types (pdf, image, or both)
     maxSize?: number; // Optional maximum file size in bytes
     errorMessage?: string; // Prop for error message
+    multiple?: boolean;
 }
 
 const FileInputForms = ({
@@ -23,8 +24,9 @@ const FileInputForms = ({
     className,
     required,
     acceptTypes = "both",
-    maxSize = 200, // Default max size: no limit
+    maxSize = 10.3, // Default max size: no limit
     errorMessage, // Prop for error message
+    multiple = true,
 }: InputFormProperty) => {
     const [fileError, setFileError] = useState<string | null>(null); // Track error messages
 
@@ -81,10 +83,7 @@ const FileInputForms = ({
 
                 // Check file size
                 if (convertFileSize > maxSize) {
-                    error = `File size exceeds the limit of ${(
-                        maxSize /
-                        (1024 * 1024)
-                    ).toFixed(2)} MB.`;
+                    error = `File size exceeds the limit of ${maxSize} MB.`;
                     break;
                 }
             }
@@ -116,7 +115,7 @@ const FileInputForms = ({
                 readOnly={readOnly}
                 disabled={readOnly}
                 required={required}
-                multiple
+                multiple={multiple}
             />
             {placeholder && (
                 <small className="form-text text-muted">{placeholder}</small>

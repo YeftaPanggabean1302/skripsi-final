@@ -50,6 +50,11 @@ class IndexController extends Controller
             $query->where('tahun_penyaluran', $request->input('year'));
         }
 
+        // Filter by status if provided
+        if ($request->has('status') && !empty($request->input('status'))) {
+            $query->where('status', $request->input('status'));
+        }
+
         $data = $query->orderBy('updated_at', "DESC")->paginate($request->get('per_page', 10));
 
         return [
@@ -71,7 +76,7 @@ class IndexController extends Controller
 
             foreach ($fileData["upload_file"] as $key => $value) :
                 $fileNames[] = $value->getClientOriginalName();
-                $path = $value->storeAs('uploads', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
+                $path = $value->storeAs('uploads/assessment_pumk', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
             endforeach;
 
         endif;
@@ -133,6 +138,9 @@ class IndexController extends Controller
         $details->nama_lembaga          = $details->lembaga_penyaluran_details_pumk->lembaga_penyaluran->nama_lembaga_penyalur;
         $details->alamat_lembaga        = $details->lembaga_penyaluran_details_pumk->lembaga_penyaluran->alamat_lembaga_penyalur;
 
+        // Create logs
+        $this->auditCustomLog(Assessment::class, "Open Detail Tab", $id);
+
         return Inertia::render("PUMK/MasterData/Asessment/Detail", [
             "details" => $details
         ]);
@@ -155,6 +163,9 @@ class IndexController extends Controller
         $details->lembaga_penyaluran_details_pumk = $details->lembaga_penyaluran_details_pumk;
         $details->lembaga_penyaluran_details_pumk->jumlah_anggaran_pumk = $this->formatThousand($details->lembaga_penyaluran_details_pumk->jumlah_anggaran_pumk);
         $details->lembaga_penyaluran = $details->lembaga_penyaluran_details_pumk->lembaga_penyaluran;
+
+        // Create logs
+        $this->auditCustomLog(Assessment::class, "Open Edit Tab", $id);
 
         return Inertia::render("PUMK/MasterData/Asessment/Edit", [
             "details" => $details
@@ -191,7 +202,7 @@ class IndexController extends Controller
 
             foreach ($fileData["upload_file"] as $key => $value) :
                 $fileNames[] = $value->getClientOriginalName();
-                $path = $value->storeAs('uploads', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
+                $path = $value->storeAs('uploads/assessment_pumk', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
             endforeach;
 
             $save_data["upload_file"] = json_encode($fileNames);
@@ -256,7 +267,6 @@ class IndexController extends Controller
 
     public function download($id)
     {
-
         // Find data
         $search = Assessment::find($id);
         $curUser = Auth::user();
@@ -272,7 +282,7 @@ class IndexController extends Controller
         foreach ($files as $key => $file) :
 
             // Check if exist files
-            $fullPath = public_path('storage/uploads/' . $file);
+            $fullPath = public_path('storage/uploads/assessment_pumk/' . $file);
 
             if (!File::exists($fullPath)) :
                 $fileNotExist[] = $file;
@@ -294,7 +304,7 @@ class IndexController extends Controller
         // Add files to the zip archive
         foreach ($files as $file) {
             // Get the full path to the file in public/storage/uploads
-            $fullPath = public_path('storage/uploads/' . $file);
+            $fullPath = public_path('storage/uploads/assessment_pumk/' . $file);
 
             // Add file to the zip with its base name (without the full path)
             $zip->addFile($fullPath, basename($fullPath));
@@ -304,6 +314,9 @@ class IndexController extends Controller
         $zip->close();
 
         $saveLog = $this->saveLog('assessment_pumk', $id, "download dokumen assessment", $curUser->id);
+
+        // Create logs
+        $this->auditCustomLog(Assessment::class, "Download", $id);
 
         // Return the zip file as a download response
         return response()->download($zipFilePath)->deleteFileAfterSend(true);
@@ -316,5 +329,21 @@ class IndexController extends Controller
         return [
             'data' => $query
         ];
+    }
+
+    public function getDetailsJsonByAssessment($id) {
+
+        if(empty($id)) return;
+
+        // Get Details
+        $details = Assessment::find($id);
+
+        if(empty($details));
+
+        return [
+            "id_lembaga_penyalur"   => $details->lembaga_penyaluran_details_pumk->lembaga_penyaluran->id,
+            "nama_lembaga_penyalur" => $details->lembaga_penyaluran_details_pumk->lembaga_penyaluran->nama_lembaga_penyalur
+        ];
+
     }
 }

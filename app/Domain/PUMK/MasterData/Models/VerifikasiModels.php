@@ -5,11 +5,14 @@ namespace App\Domain\PUMK\MasterData\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use OwenIt\Auditing\Auditable as AuditingAuditable;
+use OwenIt\Auditing\Contracts\Auditable;
 
-class VerifikasiModels extends Model
+class VerifikasiModels extends Model implements Auditable
 {
     use SoftDeletes;
     use HasFactory;
+    use AuditingAuditable;
 
     protected $table = "verifikasi_pumk";
 
@@ -24,4 +27,9 @@ class VerifikasiModels extends Model
         'updated_by',
         'created_at',
     ];
+
+    public function assessment()
+    {
+        return $this->hasOne(Assessment::class, 'id', 'assessment_pumk_id');
+    }
 }

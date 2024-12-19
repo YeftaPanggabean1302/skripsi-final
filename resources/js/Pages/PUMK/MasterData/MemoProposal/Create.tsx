@@ -117,13 +117,14 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
                     <div className="col-8">
                         <InputForm
                             type="text"
+                            placeholder={"Masukkan Nama File Memo Penyalur"}
                             label="Nama File Memo Penyaluran"
-                            placeholder="Masukan Nama File Memo Penyaluran"
                             name="nama_file_memo"
                             onChange={handleChange("nama_file_memo")}
                             value={formState.nama_file_memo}
                             required={true}
                             errorMessage={errors.nama_file_memo}
+                            maxLength={150}
                         />
                     </div>
                 </div>
@@ -164,6 +165,7 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
                             value={formState.perihal}
                             required={true}
                             errorMessage={errors.perihal}
+                            maxLength={500}
                         />
                     </div>
                 </div>
@@ -183,7 +185,7 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
                     <div className="col-4">
                         <FileInputForms
                             label="Upload File Memo Penyaluran"
-                            placeholder={"Please upload a PDF File"}
+                            placeholder={"Please upload a .pdf file"}
                             onChange={handleFileChange}
                             required={true}
                             acceptTypes={"pdf"}

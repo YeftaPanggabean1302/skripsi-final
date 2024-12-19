@@ -6,19 +6,20 @@ import { TableColumnVerifikasi } from "@/Modules/PUMK";
 import { format } from "maplibre-gl";
 
 const Index = () => {
-    
-    const formattedColumns = TableColumnVerifikasi.map(col => ({
+    const formattedColumns = TableColumnVerifikasi.map((col) => ({
         key: col.accessorKey,
         label: col.header,
     }));
-    
+
     return (
         <MainPUMK title="Verifikasi" secondTitle="Dashboard">
             <TablePUMK
                 linkAdd={`${RoutePUMK.CreateVerifikasi}`}
                 linkDetail={`${RoutePUMK.DetailVerifikasi}`}
                 columns={formattedColumns}
-                apiEndpoint={`${EndPointRoutePumk.VerifikasiList}`}                
+                apiEndpoint={`${EndPointRoutePumk.VerifikasiList}`}
+                yearFormatColumn={["tahun_penyaluran"]}
+                dateFormatColumn={["tanggal_verifikasi"]}
             />
         </MainPUMK>
     );

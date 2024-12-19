@@ -3,7 +3,7 @@ import React, { useEffect, useState } from "react";
 
 interface InputFormProperty {
     name: string;
-    label: string;
+    label?: string;
     value?: string | number;
     placeholder?: string;
     className?: string; // Optional additional class
@@ -58,13 +58,19 @@ const InputForm: React.FC<InputFormProperty> = ({
         }
     };
 
+    const updatedPlaceholder = maxLength
+        ? `${placeholder} (max ${maxLength} characters)`
+        : placeholder;
+
     return (
         <div className="form-group">
-            <label htmlFor={name}>
-                <strong>{label}</strong>
-                {required && <span style={{ color: "red" }}> *</span>}{" "}
-                {/* Indicate required field */}
-            </label>
+            {label && (
+                <label htmlFor={name}>
+                    <strong>{label}</strong>
+                    {required && <span style={{ color: "red" }}> *</span>}{" "}
+                    {/* Indicate required field */}
+                </label>
+            )}
             <input
                 type={type}
                 className={classNames("form-control", className, {
@@ -72,7 +78,7 @@ const InputForm: React.FC<InputFormProperty> = ({
                 })}
                 value={value}
                 onChange={handleChange}
-                placeholder={placeholder}
+                placeholder={updatedPlaceholder}
                 readOnly={readOnly}
                 name={name}
                 id={name} // Added for better accessibility

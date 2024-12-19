@@ -33,9 +33,10 @@ interface EditForm {
 }
 
 const jumlahMitraBinaan = [
-    { value: "< 100", label: "< 100" },
-    { value: "100 > 200", label: "100 > 200" },
-    { value: "200 >=", label: "200 >=" },
+    { value: "< 50", label: "< 50" },
+    { value: "50 > 100", label: "50 > 100" },
+    { value: "101 >= 150", label: "101 >= 150" },
+    { value: "151 >=", label: "151 >=" },
 ];
 
 const Edit = ({ details }: EditForm) => {
@@ -158,12 +159,12 @@ const Edit = ({ details }: EditForm) => {
                         <InputForm
                             type="text"
                             label="Nama File Assessment"
-                            placeholder="Masukan nama file memo penyaluran"
                             name="nama_file_assessment"
                             onChange={handleChange("nama_file_assessment")}
                             value={formState.nama_file_assessment}
                             required={true}
                             errorMessage={errors.nama_file_assessment}
+                            maxLength={150}
                         />
                     </div>
                 </div>
@@ -263,6 +264,7 @@ const Edit = ({ details }: EditForm) => {
                             readOnly={true}
                             required={true}
                             errorMessage={errors.alamat_lembaga_penyalur}
+                            maxLength={40}
                         />
                     </div>
                 </div>
@@ -306,7 +308,7 @@ const Edit = ({ details }: EditForm) => {
                     <div className="col-4">
                         <FileInputForms
                             label="Upload File Assessment"
-                            placeholder={"Please upload PDF File"}
+                            placeholder={"Please upload .pdf File"}
                             onChange={handleFileChange}
                             acceptTypes="pdf"
                             required={true}

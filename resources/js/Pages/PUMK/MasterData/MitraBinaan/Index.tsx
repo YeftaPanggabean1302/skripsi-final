@@ -1,21 +1,26 @@
-import TablePUMK from "@/Components/PUMK/Components/Table/TablePUMK";
+import TablePUMK from "@/Components/PUMK/Components/TableAno/MitraBinaan/TablePUMK";
 import MainPUMK from "@/Layouts/MainPUMK";
 import React from "react";
 import { EndPointRoutePumk, RoutePUMK } from "@/Enums/RoutePUMK";
 import { TableColumnMitraBinaan } from "@/Modules/PUMK";
-// import { TableLembagaPenyalur } from "@/Modules/PUMK";
 
 const Index = () => {
+    const formattedColumns = TableColumnMitraBinaan.map((col) => ({
+        key: col.accessorKey,
+        label: col.header,
+    }));
+
     return (
-        <MainPUMK title="Master Mitra Binaan" secondTitle="Dashboard">  
+        <MainPUMK title="Master Mitra Binaan" secondTitle="Dashboard">
             <TablePUMK
                 linkAdd={`${RoutePUMK.CreateMitraBinaan}`}
-                linkDetail={``}
-                // linkDetail={`${RoutePUMK.DetailMitraBinaanMasterData}`}
-                columns={TableColumnMitraBinaan}
+                linkDetail={`${RoutePUMK.DetailMitraBinaan}`}
+                columns={formattedColumns}
                 apiEndpoint={`${EndPointRoutePumk.MitraBinaanList}`}
-                showYearFilter={false}
+                showYearFilter={true}
+                showStatusFilter={true}
                 toCurrencyColumn={["jumlah_penyaluran_pumk"]}
+                yearFormatColumn={["tahun_penyaluran"]}
             />
         </MainPUMK>
     );
