@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "ca70221cb9a47ce23deb3decc9998790",
+    "content-hash": "bf0d4ba7136df931ee10ec760eafc5be",
     "packages": [
         {
             "name": "24slides/laravel-saml2",
@@ -11604,6 +11604,6 @@
     "platform": {
         "php": "^8.0"
     },
-    "platform-dev": {},
+    "platform-dev": [],
     "plugin-api-version": "2.6.0"
 }

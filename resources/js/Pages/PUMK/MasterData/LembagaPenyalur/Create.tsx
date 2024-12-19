@@ -85,7 +85,7 @@ const Create = () => {
                             value={formState.nama_lembaga_penyalur}
                             errorMessage={errors.nama_lembaga_penyalur}
                             required
-                            maxLength={40}
+                            maxLength={150}
                         />
                     </div>
                     <div className="col-6">
@@ -98,7 +98,7 @@ const Create = () => {
                             value={formState.alamat_lembaga_penyalur}
                             errorMessage={errors.alamat_lembaga_penyalur}
                             required
-                            maxLength={40}
+                            maxLength={150}
                         />
                     </div>
                 </div>
@@ -177,6 +177,7 @@ const Create = () => {
                             value={formState.nama_pic}
                             errorMessage={errors.nama_pic}
                             required
+                            maxLength={150}
                         />
                     </div>
                     <div className="col-6">
@@ -189,6 +190,7 @@ const Create = () => {
                             value={formState.nama_bank}
                             errorMessage={errors.nama_bank}
                             required
+                            maxLength={50}
                         />
                     </div>
                 </div>

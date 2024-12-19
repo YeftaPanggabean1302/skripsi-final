@@ -197,6 +197,7 @@ export const EndPointRoutePumk = {
     DownloadRekap : "/pumk/rekap/download",
 
     SektorPenyalurList : "/pumk/sektor-penyalur/list",
+    SektorPenyalurList2 : "/pumk/sektor-penyalur/list2",
     SektorPenyalurMitra : "/pumk/sektor-penyaluran/mitra-data",
     SektorPenyalurPembiayan : "/pumk/sektor-penyaluran/pembiayaan-data",
     LembagaPenyalurListData : "/pumk/sektor-penyaluran/lembaga-penyalur/list",

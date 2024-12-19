@@ -21,7 +21,7 @@ trait LogHistoryTraits
                 "actions"               => $actions,
                 "created_by"            => $created_by,
                 "updated_by"            => $created_by,
-                "created_at"            => Carbon::now()->format("Y-m-d H:i:s")
+                "created_at"            => date("Y-m-d H:i:s")
             ]);
 
             DB::commit();

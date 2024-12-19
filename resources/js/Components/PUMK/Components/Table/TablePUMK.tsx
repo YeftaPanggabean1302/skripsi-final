@@ -4,7 +4,9 @@ import SelectBox from "../Inputs/SelectBox";
 import Axios from "axios";
 import { dateFormat, toCurrency } from "@/Utils/utils";
 import { YearList } from "@/Enums/YearList";
+import { StatusList } from "@/Enums/StatusList";
 import { DataPerPage } from "@/Enums/DataPerPage";
+import InputForm from "../Forms/InputForms";
 
 interface DataRow {
     [key: string]: any;
@@ -16,8 +18,10 @@ interface TableProps {
     columns: { header: string; accessorKey: string }[];
     apiEndpoint: string;
     showYearFilter?: boolean;
+    showStatusFilter?: boolean;
     showButtonAdd?: boolean;
     showSearch?: boolean;
+    showRangedDateFilter?: boolean;
     toCurrencyColumn?: string[];
     replaceBrower?: boolean;
     dateFormatColumn?: string[];
@@ -31,7 +35,9 @@ const TablePUMK = ({
     linkDetail,
     showSearch = true,
     showYearFilter = true,
+    showStatusFilter = true,
     showButtonAdd = true,
+    showRangedDateFilter = false,
     toCurrencyColumn = [],
     dateFormatColumn = [],
     yearFormatColumn = [],
@@ -40,13 +46,24 @@ const TablePUMK = ({
     const [loading, setLoading] = useState(false);
     const [searchTerm, setSearchTerm] = useState("");
     const [yearFilter, setYearFilter] = useState<string | number>("");
+    const [statusFilter, setStatusFilter] = useState<string | number>("");
     const [dataPerPage, setDataPerPage] = useState<string | number>("10");
     const [page, setPage] = useState(1);
     const [totalPages, setTotalPages] = useState(1);
+    const [startDate, setStartDate] = useState<string | number>("");
+    const [endDate, setEndDate] = useState<string | number>("");
 
     useEffect(() => {
         fetchData();
-    }, [searchTerm, yearFilter, page, dataPerPage]);
+    }, [
+        searchTerm,
+        yearFilter,
+        page,
+        dataPerPage,
+        statusFilter,
+        startDate,
+        endDate,
+    ]);
 
     useEffect(() => {
         setPage(1);
@@ -59,11 +76,14 @@ const TablePUMK = ({
                 params: {
                     search: searchTerm,
                     year: showYearFilter ? yearFilter : undefined,
+                    status: showStatusFilter ? statusFilter : undefined,
                     per_page: dataPerPage ?? 10,
+                    start_date: startDate ? startDate : null,
+                    end_date: endDate ? endDate : null,
                     page,
                 },
             });
-            console.log(response);
+
             setData(response.data.data.data); // Adjust based on API response structure
             setTotalPages(response.data.data.last_page); // Adjust based on API response structure
         } catch (error) {
@@ -117,9 +137,39 @@ const TablePUMK = ({
                                 items={YearList}
                                 onChange={setYearFilter}
                                 defaultValue={yearFilter}
-                                placeholderOptions={"Filter"}
+                                placeholderOptions={"Filter Tahun"}
                             />
                         </div>
+                    )}
+                    {showStatusFilter && (
+                        <div className="mr-3" style={{ width: "8em" }}>
+                            <SelectBox
+                                items={StatusList}
+                                onChange={setStatusFilter}
+                                defaultValue={statusFilter}
+                                placeholderOptions={"Filter Status"}
+                            />
+                        </div>
+                    )}
+                    {showRangedDateFilter && (
+                        <>
+                            <div className="col-3">
+                                <InputForm
+                                    type="date"
+                                    label={"End"}
+                                    name="end_date"
+                                    onChange={setEndDate}
+                                />
+                            </div>
+                            <div className="col-3">
+                                <InputForm
+                                    type="date"
+                                    label="Start"
+                                    name="start_date"
+                                    onChange={setStartDate}
+                                />
+                            </div>
+                        </>
                     )}
                 </div>
             </div>
@@ -224,12 +274,12 @@ const TablePUMK = ({
                                                                 "status" ||
                                                             yearFormatColumn.includes(
                                                                 col.accessorKey,
+                                                            ) ||
+                                                            dateFormatColumn.includes(
+                                                                col.accessorKey,
                                                             )
                                                                 ? "text-center align-middle"
                                                                 : toCurrencyColumn.includes(
-                                                                      col.accessorKey,
-                                                                  ) ||
-                                                                  dateFormatColumn.includes(
                                                                       col.accessorKey,
                                                                   )
                                                                 ? "text-right align-middle"
@@ -285,11 +335,17 @@ const TablePUMK = ({
                                                         ) : dateFormatColumn.includes(
                                                               col.accessorKey,
                                                           ) ? (
-                                                            dateFormat(
-                                                                row[
-                                                                    col
-                                                                        .accessorKey
-                                                                ],
+                                                            row[
+                                                                col.accessorKey
+                                                            ] ? (
+                                                                dateFormat(
+                                                                    row[
+                                                                        col
+                                                                            .accessorKey
+                                                                    ],
+                                                                )
+                                                            ) : (
+                                                                ""
                                                             )
                                                         ) : (
                                                             // Default case for any other column values

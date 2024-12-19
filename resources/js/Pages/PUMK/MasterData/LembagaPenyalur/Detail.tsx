@@ -156,6 +156,7 @@ const Detail = ({ details }: DetailProps) => {
                                 columns={TableLembagaPenyalurDetail}
                                 apiEndpoint={`${EndPointRoutePumk.LembagaPenyalurDetailTable}/${details.id}`}
                                 showYearFilter={false}
+                                showStatusFilter={false}
                                 showButtonAdd={false}
                                 showSearch={false}
                                 toCurrencyColumn={["jumlah_anggaran"]}

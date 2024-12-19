@@ -223,6 +223,7 @@ Route::middleware(['auth'])->group(function () {
 
         Route::get("/", [SektorPenyalurController::class, 'index'])->name("sektor-penyalur.index");
         Route::get("/list", [SektoRPenyalurController::class, 'list'])->name("sektor-penyalur.list");
+        Route::get("/list2", [SektoRPenyalurController::class, 'listNew']);
 
     });
 

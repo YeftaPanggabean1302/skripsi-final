@@ -60,6 +60,12 @@ class IndexController extends Controller
             $query->where('assessment_pumk.tahun_penyaluran', $year);
         }
 
+        // Filter by status if provided
+        if ($request->filled('status')) {
+            $status = $request->input('status');
+            $query->where('fpkk_pumk.status', $status);
+        }
+
         // Order by id and paginate the results
         $data = $query->orderBy('fpkk_pumk.updated_at', 'DESC')->paginate($request->get('per_page', 10));
 

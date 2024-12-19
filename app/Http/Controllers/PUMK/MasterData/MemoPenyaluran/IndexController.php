@@ -104,6 +104,11 @@ class IndexController extends Controller
             $query->where('tahun_penyaluran', $request->input('year'));
         }
 
+        // Filter by status if provided
+        if ($request->has('status') && !empty($request->input('status'))) {
+            $query->where('memo_penyaluran_pumk.status', $request->input('status'));
+        }
+
         $data = $query->orderBy("memo_penyaluran_pumk.updated_at", "DESC")->paginate($request->get('per_page', 10));
 
         return [

@@ -225,6 +225,7 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
                             value={formState.nama_kegiatan}
                             required={true}
                             errorMessage={errors.nama_kegiatan}
+                            maxLength={150}
                         />
                     </div>
                     <div className="col-4">
@@ -260,6 +261,7 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
                             required={true}
                             acceptTypes="pdf"
                             errorMessage={errors.upload_file}
+                            multiple={false}
                         />
                     </div>
                 </div>
