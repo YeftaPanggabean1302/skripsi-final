@@ -1,5 +1,5 @@
 export const TableColumnVerifikasi = [
-    { header: "Nama File", accessorKey: "nama_file_verifikasi" },
+    { header: "Nama File Verifikasi", accessorKey: "nama_file_verifikasi" },
     { header: "Tahun Penyaluran", accessorKey: "tahun_penyaluran" },
     { header: "Nama Lembaga Penyalur", accessorKey: "nama_lembaga" },
     { header: "Tanggal Verifikasi ", accessorKey: "tanggal_verifikasi" },

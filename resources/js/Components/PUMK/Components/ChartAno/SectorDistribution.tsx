@@ -230,7 +230,7 @@ const SectorDistribution: React.FC = () => {
             <div className="row">
                 <div className="col-md-6 text-center">
                     <div className="card">
-                        <div className="card-body">
+                        <div className="card-body table-secondary">
                             <h5>
                                 Total Mitra Binaan:{" "}
                                 {mitraData.reduce(
@@ -487,9 +487,9 @@ const SectorDistribution: React.FC = () => {
 
                 <div className="col-md-6 text-center">
                     <div className="card">
-                        <div className="card-body">
+                        <div className="card-body table-secondary">
                             <h5>
-                                Total Pembiayaan :
+                                Total Pembiayaan :{" "}
                                 {new Intl.NumberFormat("id-ID", {
                                     style: "currency",
                                     currency: "IDR",
