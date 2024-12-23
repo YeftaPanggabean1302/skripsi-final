@@ -10,6 +10,7 @@ interface TextAreaProps {
     name: string;
     required?: boolean;
     errorMessage?: string; // Prop for error message
+    maxLength?: number; // New prop for maximum character limit
 }
 
 const TextAreaForm = ({
@@ -22,8 +23,10 @@ const TextAreaForm = ({
     name,
     required = false,
     errorMessage,
+    maxLength,
 }: TextAreaProps) => {
     const [error, setError] = useState<string | null>(null);
+    const [charCount, setCharCount] = useState<number>(value.length);
 
     // Whenever errorMessage prop changes, update local state
     useEffect(() => {
@@ -34,7 +37,14 @@ const TextAreaForm = ({
     const handleChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
         const newValue = e.target.value;
 
+        // Check if the new value exceeds the maxLength
+        if (maxLength && newValue.length > maxLength) {
+            setError(`Maximum ${maxLength} characters allowed.`);
+            return; // Prevent further processing if limit is exceeded
+        }
+
         onChange?.(newValue);
+        setCharCount(newValue.length);
 
         // Validate for required fields
         if (required && !newValue) {
@@ -43,6 +53,11 @@ const TextAreaForm = ({
             setError(null);
         }
     };
+
+    // Update placeholder to include maxLength if provided
+    const updatedPlaceholder = maxLength
+        ? `${placeholder} (max ${maxLength} characters)`
+        : placeholder;
 
     return (
         <div className="form-group">
@@ -56,15 +71,21 @@ const TextAreaForm = ({
                     error ? "is-invalid" : ""
                 }`}
                 rows={3}
-                placeholder={placeholder}
+                placeholder={updatedPlaceholder}
                 value={value}
                 onChange={handleChange}
                 readOnly={readOnly}
                 name={name}
                 id={name}
                 required={required}
+                maxLength={maxLength}
             />
             {error && <div className="invalid-feedback">{error}</div>}
+            {/* {maxLength && (
+                <div className="char-count">
+                    {charCount}/{maxLength} characters
+                </div>
+            )} */}
         </div>
     );
 };

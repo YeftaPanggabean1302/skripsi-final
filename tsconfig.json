@@ -22,5 +22,9 @@
         "jsx": "react",
         "skipLibCheck": true,
         "lib": ["ES2021", "DOM"]
-    }
+    },
+    "include": [
+        "resources/js/**/*",
+        "chartjs-plugin-labels.d.ts"
+    ]
 }

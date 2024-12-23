@@ -125,8 +125,6 @@ const Detail = ({ details }: DetailProps) => {
                                     <label>{details.sektor_bantuan}</label>
                                 </div>
                             </div>
-                        </div>
-                        <div className="col-6">
                             <div className="form-group row">
                                 <div className="col-6">
                                     <label>

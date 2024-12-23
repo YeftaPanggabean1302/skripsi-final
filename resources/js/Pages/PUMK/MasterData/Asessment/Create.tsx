@@ -27,9 +27,10 @@ interface FormState {
 }
 
 const jumlahMitraBinaan = [
-    { value: "< 100", label: "< 100" },
-    { value: "100 > 200", label: "100 > 200" },
-    { value: "200 >=", label: "200 >=" },
+    { value: "< 50", label: "< 50" },
+    { value: "50 > 100", label: "50 > 100" },
+    { value: "101 >= 150", label: "101 >= 150" },
+    { value: "151 >=", label: "151 >=" },
 ];
 
 const Create = () => {
@@ -140,13 +141,13 @@ const Create = () => {
                         <InputForm
                             type="text"
                             label="Nama File Assessment"
-                            placeholder="Masukan nama file assessment"
+                            placeholder={"Masukan Nama File Assessment"}
                             name="nama_file_assessment"
                             onChange={handleChange("nama_file_assessment")}
                             value={formState.nama_file_assessment}
                             required={true}
                             errorMessage={errors.nama_file_assessment}
-                            maxLength={50}
+                            maxLength={150}
                         />
                     </div>
                 </div>
@@ -264,7 +265,7 @@ const Create = () => {
                     <div className="col-4">
                         <FileInputForms
                             label="Upload File Assessment"
-                            placeholder={"Please upload a PDF file"}
+                            placeholder={"Please upload a .pdf file"}
                             onChange={handleFileChange}
                             acceptTypes={"pdf"}
                             required={true}

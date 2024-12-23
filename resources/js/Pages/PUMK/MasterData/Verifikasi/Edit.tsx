@@ -21,14 +21,6 @@ interface DetailAssessment {
 }
 
 interface FormEditDetails {
-    // id: number;
-    // assessment_id: string | number;
-    // nama_file_pks: string;
-    // tahun_penyaluran: string;
-    // nomor_pks: string;
-    // nama_pks: string;
-    // tanggal_pks: string;
-    // nama_pihak_kedua: string;
     id: number;
     assessment_pumk_id: number;
     nama_file_assessment: string;
@@ -51,6 +43,7 @@ interface EditForm {
         tahun_penyaluran: string;
         nama_lembaga: string;
         nomor_perjanjian: string;
+        nomor_pks: string;
         status: string;
         upload_file: File[] | null;
     };
@@ -70,19 +63,6 @@ interface AssessmentOption {
     value: string;
     label: string;
 }
-
-const tahunPenyaluranList = [
-    { value: "2024", label: "2024" },
-    { value: "2025", label: "2025" },
-    { value: "2026", label: "2026" },
-    { value: "2027", label: "2027" },
-];
-
-const jumlahMitraBinaan = [
-    { value: "< 100", label: "< 100" },
-    { value: "100 > 200", label: "100 > 200" },
-    { value: "200 >=", label: "200 >=" },
-];
 
 const Edit = ({ details }: EditForm) => {
     const [assessment, setAssessment] = useState<AssessmentOption[]>([]);
@@ -133,8 +113,6 @@ const Edit = ({ details }: EditForm) => {
                     // per_page:perpage
                 },
             });
-            console.log(response);
-            console.log(details);
             const assessmentData = response.data.data.map((item) => ({
                 value: item.id,
                 label: item.nama_file_assessment,
@@ -172,17 +150,10 @@ const Edit = ({ details }: EditForm) => {
             tanggal_verifikasi: details.tanggal_verifikasi || "",
             tahun_penyaluran: details.tahun_penyaluran || "",
             nama_lembaga: details.nama_lembaga || "",
-            nomor_perjanjian: details.nomor_perjanjian || "",
+            nomor_perjanjian: details.nomor_pks || "",
             upload_file: details.upload_file || null,
         }));
     }, [details]);
-
-    // const handleChange = (key: keyof FormState) => (value: string | number) => {
-    //     setFormState((prevState) => ({
-    //         ...prevState,
-    //         [key]: value,
-    //     }));
-    // };
 
     const handleChange =
         (key: keyof FormState) => async (value: string | number) => {
@@ -221,7 +192,7 @@ const Edit = ({ details }: EditForm) => {
             upload_file: selectedFiles, // Update the upload_files in the state
         }));
     };
-    console.log(formState);
+
     return (
         <MainPUMK title="Edit Verifikasi" secondTitle="Edit Baru Verifikasi">
             <CardForm formTitle="Edit Verifikasi">
@@ -239,13 +210,14 @@ const Edit = ({ details }: EditForm) => {
                     <div className="col-8">
                         <InputForm
                             type="text"
-                            label="Nama File"
-                            placeholder="Masukan nama file fpkk"
+                            label="Nama File Verifikasi"
+                            placeholder="Masukan nama file verifikasi"
                             name="nama_file_verifikasi"
                             onChange={handleChange("nama_file_verifikasi")}
                             value={formState.nama_file_verifikasi}
                             required={true}
                             errorMessage={errors.nama_file_verifikasi}
+                            maxLength={150}
                         />
                     </div>
                 </div>
@@ -283,6 +255,7 @@ const Edit = ({ details }: EditForm) => {
                             value={formState.nomor_perjanjian}
                             required={true}
                             errorMessage={errors.nomor_perjanjian}
+                            readOnly
                         />
                     </div>
                     <div className="col-4">
@@ -302,7 +275,7 @@ const Edit = ({ details }: EditForm) => {
                     <div className="col-8">
                         <FileInputForms
                             label="Upload File Verifikasi"
-                            placeholder={"Upload pdf only"}
+                            placeholder={"Please upload a .pdf / images file"}
                             onChange={handleFileChange}
                             required={true}
                             acceptTypes="pdf"
@@ -315,8 +288,8 @@ const Edit = ({ details }: EditForm) => {
                 <div className="row justify-content-center mt-4">
                     <div className="col-8">
                         <div className="form-group">
-                            <CancelButton url={RoutePUMK.Verifikasi}/>
-                            {details.status !== "selesai" ?
+                            <CancelButton url={RoutePUMK.Verifikasi} />
+                            {details.status !== "selesai" ? (
                                 <DraftButton
                                     data={{
                                         form: formState,
@@ -325,11 +298,11 @@ const Edit = ({ details }: EditForm) => {
                                     }}
                                     url={EndPointRoutePumk.VerifikasiEdit}
                                     addClass="ml-2"
-                                    requiredFields={[
-                                        "nama_file_assessment",
-                                    ]}
-                                /> :''
-                             }
+                                    requiredFields={["nama_file_assessment"]}
+                                />
+                            ) : (
+                                ""
+                            )}
                             <SubmitButton
                                 data={{
                                     form: formState,

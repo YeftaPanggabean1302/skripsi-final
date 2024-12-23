@@ -58,5 +58,5 @@ export const TableAuditTrail = [
     {header : "Events", accessorKey : "event"},
     {header : "Urls", accessorKey : "url"},
     { header: "IP Address", accessorKey: "ip_address" },
-    { header : "Date", accessorKey : "created_at"}
+    { header : "Date", accessorKey : "formated_dates"}
 ];

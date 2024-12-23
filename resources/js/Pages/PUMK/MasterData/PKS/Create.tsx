@@ -10,6 +10,7 @@ import { EndPointRoutePumk, RoutePUMK } from "@/Enums/RoutePUMK";
 import MainPUMK from "@/Layouts/MainPUMK";
 import Axios from "axios";
 import React, { useState } from "react";
+import { getLembagaPenyalurDetailsByAssessment } from "../../Traits/LembagaPenyalur";
 
 interface DetailAsessment {
     detailAsessment?: {
@@ -26,6 +27,8 @@ interface FormState {
     nama_pks: string;
     tanggal_pks: string;
     nama_pihak_kedua: string;
+    nomor_pihak_kedua: string;
+    nama_lembaga_penyalur: string;
     upload_file_legal_review: File[] | null;
     upload_file_pks: File[] | null;
 }
@@ -39,6 +42,8 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
         nama_pks: "",
         tanggal_pks: "",
         nama_pihak_kedua: "",
+        nomor_pihak_kedua: "",
+        nama_lembaga_penyalur: "",
         upload_file_legal_review: null,
         upload_file_pks: null,
     });
@@ -51,6 +56,8 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
         nama_pks: null,
         tanggal_pks: null,
         nama_pihak_kedua: null,
+        nomor_pihak_kedua: null,
+        nama_lembaga_penyalur: null,
         upload_file_legal_review: null,
         upload_file_pks: null,
     });
@@ -75,9 +82,13 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
                         },
                     );
 
+                    const lembagaResponse =
+                        await getLembagaPenyalurDetailsByAssessment(value);
+
                     setFormState((prevState) => ({
                         ...prevState,
-                        tahun_penyaluran: response.data.tahun_penyaluran, // Update the upload_files in the state
+                        tahun_penyaluran: response.data.tahun_penyaluran,
+                        nama_pihak_kedua: lembagaResponse.nama_lembaga_penyalur, // Update the upload_files in the state
                     }));
                 } catch (error) {
                     // console.error("Error fetching data", error);
@@ -112,7 +123,7 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
     }));
 
     return (
-        <MainPUMK title="PKS" secondTitle="Tambah PKS">
+        <MainPUMK title="Perjanjian Kerjasama" secondTitle="Tambah PKS">
             <CardForm formTitle="Tambah PKS">
                 <div className="row justify-content-center">
                     <div className="col-8">
@@ -127,17 +138,30 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
                     </div>
                 </div>
                 <div className="row justify-content-center">
-                    <div className="col-8">
+                    <div className="col-4">
                         <InputForm
                             type="text"
-                            label="Nama File"
-                            placeholder="Masukan Nama File PKS"
+                            label="Nama File PKS"
+                            placeholder="Nama File PKS"
                             name="nama_file_pks"
                             onChange={handleChange("nama_file_pks")}
                             value={formState.nama_file_pks}
                             required={true}
                             errorMessage={errors.nama_file_pks}
-                            maxLength={40}
+                            maxLength={150}
+                        />
+                    </div>
+                    <div className="col-4">
+                        <InputForm
+                            type="text"
+                            label="Tahun Penyaluran"
+                            placeholder={"Tahun Penyaluran"}
+                            name="tahun_penyaluran"
+                            onChange={handleChange("tahun_penyaluran")}
+                            value={formState.tahun_penyaluran}
+                            readOnly={true}
+                            required={true}
+                            errorMessage={errors.tahun_penyaluran}
                         />
                     </div>
                 </div>
@@ -145,14 +169,14 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
                     <div className="col-4">
                         <InputForm
                             type="text"
-                            label="Tahun Penyaluran"
-                            placeholder="Tahun Penyaluran"
-                            name="tahun_penyaluran"
-                            onChange={handleChange("tahun_penyaluran")}
-                            value={formState.tahun_penyaluran}
-                            readOnly={true}
+                            label="Nama PKS"
+                            placeholder="Masukan Nama PKS"
+                            name="nama_pks"
+                            onChange={handleChange("nama_pks")}
+                            value={formState.nama_pks}
                             required={true}
-                            errorMessage={errors.tahun_penyaluran}
+                            errorMessage={errors.nama_pks}
+                            maxLength={150}
                         />
                     </div>
                     <div className="col-4">
@@ -169,17 +193,29 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
                     </div>
                 </div>
                 <div className="row justify-content-center">
-                    <div className="col-8">
+                    <div className="col-4">
                         <InputForm
                             type="text"
-                            label="Nama PKS"
-                            placeholder="Masukan Nama PKS"
-                            name="nama_pks"
-                            onChange={handleChange("nama_pks")}
-                            value={formState.nama_pks}
+                            label="Nama Pihak Kedua"
+                            placeholder="Masukkan nama pihak kedua ( Lembaga Penyalur )"
+                            name="nama_pihak_kedua"
+                            onChange={handleChange("nama_pihak_kedua")}
+                            value={formState.nama_pihak_kedua}
                             required={true}
-                            errorMessage={errors.nama_pks}
-                            maxLength={40}
+                            readOnly
+                            errorMessage={errors.nama_pihak_kedua}
+                        />
+                    </div>
+                    <div className="col-4">
+                        <InputForm
+                            type="text"
+                            label="Nomor Pihak Kedua"
+                            placeholder="Masukkan nomor pihak kedua"
+                            name="nomor_pihak_kedua"
+                            onChange={handleChange("nomor_pihak_kedua")}
+                            value={formState.nomor_pihak_kedua}
+                            required={true}
+                            errorMessage={errors.nomor_pihak_kedua}
                         />
                     </div>
                 </div>
@@ -196,34 +232,20 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
                             errorMessage={errors.tanggal_pks}
                         />
                     </div>
-                    <div className="col-4">
-                        <InputForm
-                            type="text"
-                            label="Nama Pihak Kedua"
-                            placeholder="Masukkan nama pihak kedua"
-                            name="nama_pihak_kedua"
-                            onChange={handleChange("nama_pihak_kedua")}
-                            value={formState.nama_pihak_kedua}
-                            required={true}
-                            errorMessage={errors.nama_pihak_kedua}
-                        />
-                    </div>
-                </div>
-                <div className="row justify-content-center">
-                    <div className="col-4">
+                    <div className="col-2">
                         <FileInputForms
                             label="Upload File Legal Review"
-                            placeholder={"Please upload PDF file"}
+                            placeholder={"Please upload .pdf file"}
                             onChange={handleFileChangeLegalReview}
                             acceptTypes={"pdf"}
                             required={true}
                             errorMessage={errors.upload_file_legal_review}
                         />
                     </div>
-                    <div className="col-4">
+                    <div className="col-2">
                         <FileInputForms
                             label="Upload File File PKS"
-                            placeholder={"Please upload a PDF file"}
+                            placeholder={"Please upload a .pdf file"}
                             onChange={handleFileChangeFilePks}
                             acceptTypes={"pdf"}
                             required={true}
@@ -254,6 +276,7 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
                                     "nama_pks",
                                     "tanggal_pks",
                                     "nama_pihak_kedua",
+                                    "nomor_pihak_kedua",
                                     "upload_file_legal_review",
                                     "upload_file_pks",
                                 ]}

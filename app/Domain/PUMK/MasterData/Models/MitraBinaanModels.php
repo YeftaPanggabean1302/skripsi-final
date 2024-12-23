@@ -17,41 +17,28 @@ class MitraBinaanModels extends Model implements Auditable
     use HasFactory;
     use AuditingAuditable;
 
+    protected $table = 'mitra_binaan_pumk'; // Table name
+
     protected $guarded = ['id'];
 
-    // public function assessment()  {
-    //     return $this->hasOne(Assessment::class, 'id', 'assessment_pumk_id');
-    // }
+    protected static function boot()
+    {
+        parent::boot();
+        static::deleting(function ($post) {
 
-    use HasFactory;
+            $post->mitraBinaanDetails->each(function($details) {
+                $details->delete();
+            });
 
-    protected $table = 'mitra_binaan_pumk'; // Table name
-    protected $primaryKey = 'id_mitra_binaan'; // Primary key column
-
-    protected $fillable = [
-        'id_lembaga_penyalur_details',
-        'id_mitra_binaan_details',
-        'status',
-        'created_at',
-        'updated_at',
-        'deleted_at',
-    ];
+        });
+    }
 
     // Relationship with MitraBinaanDetailsPumk
     public function mitraBinaanDetails()
     {
-        // return $this->belongsTo(MitraBinaanDetailModels::class, 'id_mitra_binaan', 'id_mitra_binaan_details');
-        return $this->hasMany(MitraBinaanDetailModels::class, 'id_mitra_binaan_details', 'id_mitra_binaan');
+        return $this->hasMany(MitraBinaanDetailModels::class, 'id_mitra_binaan', 'id');
     }
 
-    // public function lembagaPenyalurDetails()
-    // {
-    //     return $this->belongsTo(
-    //         LembagaPenyalurDetailsModels::class, // Related model
-    //         'id_lembaga_penyalur_details', // Foreign key in this table
-    //         'id' // Primary key in the related table
-    //     );
-    // }
     public function lembagaPenyalurDetails()
     {
         return $this->belongsTo(LembagaPenyalurDetailsModels::class, 'id_lembaga_penyalur_details', 'id');
@@ -70,6 +57,5 @@ class MitraBinaanModels extends Model implements Auditable
             'id_location' // Foreign key on pivot table for `LembagaPenyalurLocationModels`
         )->as('location')->withPivot('wilayah_penyaluran'); // Optionally, add any fields from the pivot table that you need
     }
-
 
 }

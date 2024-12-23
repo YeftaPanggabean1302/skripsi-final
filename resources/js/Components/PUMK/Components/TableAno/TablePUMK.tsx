@@ -7,6 +7,7 @@ import { YearList } from "@/Enums/YearList";
 import ModalTable from "../ModalAno/Modal";
 import { EndPointRoutePumk } from "@/Enums/RoutePUMK";
 import { DataPerPage } from "@/Enums/DataPerPage";
+import { StatusList } from "@/Enums/StatusList";
 
 interface DataRow {
     id: number;
@@ -29,6 +30,7 @@ interface TableProps {
     linkMitra?: string;
     toCurrencyColumn?: string[];
     showYearFilter?: boolean;
+    showStatusFilter?: boolean;
     showButtonAdd?: boolean;
     showSearch?: boolean;
     // data: DataRow[];
@@ -52,6 +54,7 @@ const TablePUMK = ({
     toCurrencyColumn = [],
     showSearch = true,
     showYearFilter = true,
+    showStatusFilter = true,
     showButtonAdd = true,
     dateFormatColumn = [],
     yearFormatColumn = [],
@@ -61,6 +64,7 @@ const TablePUMK = ({
     const [searchTerm, setSearchTerm] = useState("");
     const [perpage, setPerPage] = useState("");
     const [yearFilter, setYearFilter] = useState<string | number>("");
+    const [statusFilter, setStatusFilter] = useState<string | number>("");
     const [paginationLinks, setPaginationLinks] = useState([]);
     const [dataPerPage, setDataPerPage] = useState<string | number>("10");
     const [page, setPage] = useState(1);
@@ -73,7 +77,7 @@ const TablePUMK = ({
 
     useEffect(() => {
         fetchData();
-    }, [searchTerm, yearFilter, page, dataPerPage]);
+    }, [searchTerm, yearFilter, page, dataPerPage, statusFilter]);
 
     useEffect(() => {
         setPage(1);
@@ -86,6 +90,7 @@ const TablePUMK = ({
                 params: {
                     search: searchTerm,
                     year: showYearFilter ? yearFilter : undefined,
+                    status: showStatusFilter ? statusFilter : undefined,
                     per_page: dataPerPage ?? 10,
                     page,
                     // per_page:perpage
@@ -211,7 +216,18 @@ const TablePUMK = ({
                                 items={YearList}
                                 onChange={setYearFilter}
                                 defaultValue={yearFilter}
-                                placeholderOptions={"Filter"}
+                                placeholderOptions={"Tahun"}
+                            />
+                        </div>
+                    )}
+
+                    {showStatusFilter && (
+                        <div className="mr-3" style={{ width: "8em" }}>
+                            <SelectBox
+                                items={StatusList}
+                                onChange={setStatusFilter}
+                                defaultValue={statusFilter}
+                                placeholderOptions={"Status"}
                             />
                         </div>
                     )}
@@ -296,12 +312,12 @@ const TablePUMK = ({
                                                                 "list_mitra_binaan" ||
                                                             yearFormatColumn.includes(
                                                                 col.key,
+                                                            ) ||
+                                                            dateFormatColumn.includes(
+                                                                col.key,
                                                             )
                                                                 ? "text-center align-middle"
                                                                 : toCurrencyColumn.includes(
-                                                                      col.key,
-                                                                  ) ||
-                                                                  dateFormatColumn.includes(
                                                                       col.key,
                                                                   )
                                                                 ? "text-right align-middle"

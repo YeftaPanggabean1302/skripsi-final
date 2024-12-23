@@ -12,6 +12,7 @@ interface InputFormProperty {
     acceptTypes?: "pdf" | "image" | "both";
     maxSize?: number;
     errorMessage?: string;
+    multiple?: boolean;
 }
 
 const FileInputForms = ({
@@ -25,15 +26,13 @@ const FileInputForms = ({
     acceptTypes = "both",
     maxSize = 200,
     errorMessage,
+    multiple = true,
 }: InputFormProperty) => {
     const [fileError, setFileError] = useState<string | null>(null);
     const [files, setFiles] = useState<File[]>([]);
     const [fileNames, setFileNames] = useState<string[]>([]);
 
-    console.log(value);
-
     useEffect(() => {
-        console.log(Array.isArray(value));
         if (Array.isArray(value)) {
             if (typeof value[0] === "string") {
                 setFileNames(value as string[]);
@@ -46,7 +45,10 @@ const FileInputForms = ({
             // Attempt to parse JSON string to an array
             try {
                 const parsedValue = JSON.parse(value) as string[];
-                if (Array.isArray(parsedValue) && typeof parsedValue[0] === "string") {
+                if (
+                    Array.isArray(parsedValue) &&
+                    typeof parsedValue[0] === "string"
+                ) {
                     setFileNames(parsedValue);
                     setFiles([]);
                 }
@@ -56,7 +58,6 @@ const FileInputForms = ({
         }
     }, [value]);
 
-    console.log(fileNames);
     const acceptedFormats =
         acceptTypes === "pdf"
             ? ".pdf"
@@ -71,7 +72,10 @@ const FileInputForms = ({
 
             let error: string | null = null;
             for (const file of selectedFiles) {
-                if (acceptTypes === "image" && !file.type.startsWith("image/")) {
+                if (
+                    acceptTypes === "image" &&
+                    !file.type.startsWith("image/")
+                ) {
                     error = `Only image files are accepted!`;
                     break;
                 }
@@ -118,9 +122,11 @@ const FileInputForms = ({
                 readOnly={readOnly}
                 disabled={readOnly}
                 required={required}
-                multiple
+                multiple={multiple}
             />
-            {placeholder && <small className="form-text text-muted">{placeholder}</small>}
+            {placeholder && (
+                <small className="form-text text-muted">{placeholder}</small>
+            )}
 
             {/* Display file names from the server with labels */}
             {fileNames.length > 0 && (
@@ -128,9 +134,7 @@ const FileInputForms = ({
                     <strong>Existing Files:</strong>
                     <div>
                         {fileNames.map((fileName, index) => (
-                            <p key={index}>
-                                {fileName}
-                            </p>
+                            <p key={index}>{fileName}</p>
                         ))}
                     </div>
                 </div>

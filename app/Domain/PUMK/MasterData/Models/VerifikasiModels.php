@@ -27,4 +27,9 @@ class VerifikasiModels extends Model implements Auditable
         'updated_by',
         'created_at',
     ];
+
+    public function assessment()
+    {
+        return $this->hasOne(Assessment::class, 'id', 'assessment_pumk_id');
+    }
 }
