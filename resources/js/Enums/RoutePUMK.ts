@@ -73,6 +73,9 @@ export const RoutePUMK = {
 };
 
 export const EndPointRoutePumk = {
+
+    DasboardData : "/pumk/dashboard/datas",
+
     AuditTrailList: "/pumk/audit-trail/list",
 
     AssessmentList: "/pumk/assessment/list",
@@ -198,6 +201,8 @@ export const EndPointRoutePumk = {
     DownloadRekap : "/pumk/rekap/download",
 
     SektorPenyalurList : "/pumk/sektor-penyalur/list",
+
+    MapsIndonesia : "/pumk/topoindonesia.json",
     SektorPenyalurList2 : "/pumk/sektor-penyalur/list2",
     SektorPenyalurMitra : "/pumk/sektor-penyaluran/mitra-data",
     SektorPenyalurPembiayan : "/pumk/sektor-penyaluran/pembiayaan-data",
