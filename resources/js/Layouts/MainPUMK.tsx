@@ -127,6 +127,13 @@ const MainPUMK: React.FC<MainProps> = ({ children, title, secondTitle }) => {
                                     Sektor Penyaluran{" "}
                                 </Link>
                             </li>
+                            {/* <li>
+                                <Link href="/pumk/rekap">
+                                    {" "}
+                                    <i className="menu-icon ti-layout-grid3"></i>
+                                    Rekap Penyaluran{" "}
+                                </Link>
+                            </li> */}
                             <h3 className="menu-title">Master Data</h3>
                             <li>
                                 <Link href="/pumk/lembaga-penyalur/masterdata">

@@ -1,5 +1,5 @@
 export const TableColumnVerifikasi = [
-    { header: "Nama File", accessorKey: "nama_file_verifikasi" },
+    { header: "Nama File Verifikasi", accessorKey: "nama_file_verifikasi" },
     { header: "Tahun Penyaluran", accessorKey: "tahun_penyaluran" },
     { header: "Nama Lembaga Penyalur", accessorKey: "nama_lembaga" },
     { header: "Tanggal Verifikasi ", accessorKey: "tanggal_verifikasi" },
@@ -8,7 +8,8 @@ export const TableColumnVerifikasi = [
 ];
 
 export const TableColumnFPKK = [
-    { header: "Nama File", accessorKey: "nama_file_fpkk" },
+    { header: "Nama File FPKK", accessorKey: "nama_file_fpkk" },
+    { header: "Nama Lembaga Penyalur", accessorKey: "nama_lembaga_penyalur" },
     { header: "Tahun Penyaluran", accessorKey: "tahun_penyaluran" },
     { header: "Nomor FPKK", accessorKey: "nomor_fpkk" },
     { header: "Tanggal FPKK ", accessorKey: "tanggal_fpkk" },
@@ -34,7 +35,7 @@ export const TableColumnMitraBinaan = [
     { header: "Jumlah Mitra Binaan", accessorKey: "jumlah_mitra_binaan" },
     { header: "Wilayah ", accessorKey: "wilayah" },
     { header: "List Mitra Binaan ", accessorKey: "list_mitra_binaan" },
-    // { header: "Status ", accessorKey: "status" },
+    { header: "Status ", accessorKey: "status" },
     { header: "Action", accessorKey: "id" }
 ];
 export const TableColumnMitraBinaanDetail = [
@@ -48,7 +49,7 @@ export const TableColumnMitraBinaanDetail = [
     // { header: "Action", accessorKey: "id" }
 ];
 export const TableColumnKartuAngsuran = [
-    
+
     { header: "Nama Lembaga Penyalur", accessorKey: "nama_lembaga_penyalur" },
     { header: "Tahun Penyaluran", accessorKey: "tahun_penyaluran" },
     { header: "Jumlah Pinjaman", accessorKey: "jumlah_anggaran_pumk" },
@@ -83,5 +84,14 @@ export const TableColumnJadwalAngsuran = [
     { header: "Sisa Pokok ", accessorKey: "sisa_pokok" },
     { header: "Jatuh Tempo ", accessorKey: "jatuh_tempo" },
     { header: "Status ", accessorKey: "status" },
+    { header: "Action", accessorKey: "id" }
+];
+export const TableColumnRekap = [
+    { header: "No", accessorKey: "no" },
+    { header: "Nama Lembaga Penyalur", accessorKey: "nama_lembaga_penyalur" },
+    { header: "Tahun Penyaluran", accessorKey: "tahun_penyaluran" },
+    { header: "Jumlah Pinjaman", accessorKey: "jumlah_anggaran_pumk" },
+    { header: "Jangka Waktu Pinjaman ", accessorKey: "jangka_waktu" },
+    // { header: "Status ", accessorKey: "status" },
     { header: "Action", accessorKey: "id" }
 ];

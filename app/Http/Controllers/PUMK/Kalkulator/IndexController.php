@@ -2,10 +2,14 @@
 
 namespace App\Http\Controllers\PUMK\Kalkulator;
 
+use App\Domain\IAM\Models\User;
 use App\Domain\PUMK\KalkulatorEkonomi\KalkulatorModel;
 use App\Domain\PUMK\LembagaPenyalur\Models\LembagaPenyalurDetailsModels;
+use App\Domain\PUMK\LembagaPenyalur\Models\LembagaPenyalurModels;
 use App\Domain\PUMK\MasterData\Models\HistoryLogModels;
+use App\Domain\PUMK\MasterData\Models\KartuAngsuran;
 use App\Domain\PUMK\MasterData\Traits\LogHistoryTraits;
+use App\Exports\KalkulatorSimulasiExport;
 use App\Http\Controllers\Controller;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -13,6 +17,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
+use Maatwebsite\Excel\Facades\Excel;
 
 class IndexController extends Controller
 {
@@ -36,6 +41,9 @@ class IndexController extends Controller
         if (empty($details)):
             return redirect()->route("pumk.kalkulator.index")->with('error', "Cannot find kalkulator detail!");
         endif;
+
+        // Create logs
+        $this->auditCustomLog(KalkulatorModel::class, "Open Edit Tab", $id);
 
         return Inertia::render("PUMK/Kalkulator/Edit", [
             "details" => [
@@ -64,12 +72,16 @@ class IndexController extends Controller
         // Serialize data
         $forms = [
             "nama_lembaga_penyalur" => $details->lembaga_penyaluran->nama_lembaga_penyalur,
+            "id_lembaga_penyalur" => $details->lembaga_penyaluran_pumk_id,
             "tanggal"               => Carbon::parse($details->kalkulator_date)->format("d/m/Y"),
             "status"                => $details->status,
             "id"                    => $details->id
         ];
 
         $kalkulator = json_decode($details->kalkulator);
+
+        // Create logs
+        $this->auditCustomLog(KalkulatorModel::class, "Open Detail Tab", $id);
 
         return Inertia::render("PUMK/Kalkulator/Detail", [
             "forms"         => $forms,
@@ -101,6 +113,11 @@ class IndexController extends Controller
                     ->orWhereYear("kalkulator_ekonomi_pumk.kalkulator_date", 'like', '%' . $search . '%')
                     ->orWhere("kalkulator_ekonomi_pumk.status", 'like', '%' . $search . '%');
             });
+        }
+
+        // Filter by status if provided
+        if ($request->has('status') && !empty($request->input('status'))) {
+            $query->where('kalkulator_ekonomi_pumk.status', $request->input('status'));
         }
 
         $data = $query->orderBy('kalkulator_ekonomi_pumk.updated_at', "DESC")->paginate($request->get('per_page', 10));
@@ -171,7 +188,8 @@ class IndexController extends Controller
         };
     }
 
-    public function update(Request $request) {
+    public function update(Request $request)
+    {
 
         $status     = $request->input("status");
         $form       = $request->input("form");
@@ -188,7 +206,7 @@ class IndexController extends Controller
             "status"                        => $status
         ];
 
-        if($status == "draft"):
+        if ($status == "draft"):
             $saveData = [
                 "lembaga_penyaluran_pumk_id"    => $form["nama_lembaga"][0]["value"],
                 "kalkulator_date"               => Carbon::parse($form["tanggal"])->format("Y-m-d"),
@@ -227,7 +245,6 @@ class IndexController extends Controller
 
             return redirect()->route("pumk.kalkulator.index")->with('error', 'Something went wrong!');
         };
-
     }
 
     public function lembaga_penyalur_list(Request $request)
@@ -286,5 +303,82 @@ class IndexController extends Controller
             Log::error('Error update Kalkulator Ekonomi: ' . $th->getMessage());
             return false;
         }
+    }
+
+    public function simulasi($id)
+    {
+        $lembagaPenyalur = LembagaPenyalurModels::find($id);
+        return Inertia::render('PUMK/Kalkulator/Simulasi', ['lembaga_penyalur' => $lembagaPenyalur]);
+    }
+
+    public function getSimulasiData(Request $request)
+    {
+        $institution = $request->get('institution');
+        $currentColIndex = $request->get('currentColIndex');
+        $currentYear = $request->get('currentYear');
+        $previousYear = $request->get('previousYear');
+
+        $kalkulator = new KalkulatorModel();
+        $kalkulatorData = $kalkulator->getKalkulatorData($institution, $currentYear);
+        $ikhtisarData = $kalkulator->calculateIkhtisarTable($institution, $currentColIndex, $currentYear, $previousYear);
+        $data = array_merge(['current_data' => (empty($kalkulatorData) ? false : true)],$kalkulatorData, $ikhtisarData);
+
+        return response()->json($data);
+    }
+
+    public function checkExportData(Request $request)
+    {
+        $institution = $request->get('institution');
+        $yearTypes = $request->get('yearTypes');
+
+        foreach($yearTypes as $yearType):
+            $_yearType = json_decode($yearType, true);
+            $kalkulator = new KalkulatorModel();
+            $kalkulatorData = $kalkulator->getKalkulatorData($institution, $_yearType["year"]);
+
+            if(empty($kalkulatorData))
+            {
+                return ['status' => false, "tahun" => $_yearType["year"]];
+            }
+        endforeach;
+
+        return ['status' => true, "tahun" => ""];
+    }
+
+    public function exportSimulasiData(Request $request)
+    {
+        $institution = $request->get('institution');
+        $yearTypes = $request->get('yearTypes');
+
+        $lembagaPenyalur = LembagaPenyalurModels::find($institution);
+        $kalkulatorLabels = KalkulatorModel::getKalkulatorLabels();
+
+        $columns = [];
+        foreach($yearTypes as $colIndex => $yearType):
+            $previousYear = 0;
+            if($colIndex > 0):
+                $previousYear = $yearTypes[$colIndex - 1]["year"] ?? 0;
+            endif;
+            $kalkulator = new KalkulatorModel();
+            $kalkulatorData = $kalkulator->getKalkulatorData($institution, $yearType["year"]);
+            $ikhtisarData = $kalkulator->calculateIkhtisarTable($institution, $colIndex, $yearType["year"] ?? 0, $previousYear ?? 0);
+            $data = array_merge($kalkulatorData, $ikhtisarData);
+            $column = [
+                'colIndex' => $colIndex,
+                'type' => $yearType["type"],
+                'year' => $yearType["year"],
+                'data' => $data
+            ];
+
+            array_push($columns, $column);
+        endforeach;
+
+        $data = [
+            "lembaga_penyalur" => $lembagaPenyalur->nama_lembaga_penyalur,
+            "labels" => $kalkulatorLabels,
+            "columns" => $columns
+        ];
+
+        return Excel::download(new KalkulatorSimulasiExport($data), 'filename.xlsx');
     }
 }

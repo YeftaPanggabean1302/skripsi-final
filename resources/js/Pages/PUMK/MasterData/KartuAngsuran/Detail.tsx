@@ -10,18 +10,14 @@ import MainPUMK from "@/Layouts/MainPUMK";
 import {
     TableColumnDetailAngsuran,
     TableColumnJadwalAngsuran,
-    TableColumnMitraBinaan,
-    TableColumnMitraBinaanDetail,
-    TableLembagaPenyalurDetail,
 } from "@/Modules/PUMK";
 import { toCurrency } from "@/Utils/utils";
-import { log } from "logrocket";
 import React from "react";
 
 interface DetailProps {
     details: {
         status: string;
-        id_kartu_angsuran: number;
+        id: number;
         tahun_penyaluran: string;
         nama_lembaga_penyalur: string;
         suku_bunga: string;
@@ -62,17 +58,17 @@ const Detail = ({ details }: DetailProps) => {
                 </div>
                 <div className="col-6 d-flex justify-content-end">
                     {/* <DownloadButton
-                        url={`${EndPointRoutePumk.DownloadKartuAngsuran}/${details.id_kartu_angsuran}`}
+                        url={`${EndPointRoutePumk.DownloadKartuAngsuran}/${details.id}`}
                     /> */}
                     <EditButton
                         label={"Kartu Angsuran"}
                         addClass="ml-2"
-                        url={`${RoutePUMK.EditKartuAngsuran}/${details.id_kartu_angsuran}`}
+                        url={`${RoutePUMK.EditKartuAngsuran}/${details.id}`}
                     />
 
                     <DeleteButton
                         addClass="ml-2"
-                        apiUrl={`${EndPointRoutePumk.KartuAngsuranDelete}/${details.id_kartu_angsuran}`}
+                        apiUrl={`${EndPointRoutePumk.KartuAngsuranDelete}/${details.id}`}
                         redirectUrl={`${RoutePUMK.KartuAngsuran}`}
                     />
                 </div>
@@ -213,11 +209,11 @@ const Detail = ({ details }: DetailProps) => {
                                     aria-labelledby="home-tab"
                                 >
                                     <Table
-                                        id={`${details.id_kartu_angsuran}`}
+                                        id={`${details.id}`}
                                         linkAdd={``}
                                         linkDetail={``}
                                         columns={TableColumnDetailAngsuran}
-                                        apiEndpoint={`${EndPointRoutePumk.KartuAngsuranDetailAngsuran}/${details.id_kartu_angsuran}`}
+                                        apiEndpoint={`${EndPointRoutePumk.KartuAngsuranDetailAngsuran}/${details.id}`}
                                         showYearFilter={false}
                                         showButtonAdd={false}
                                         showSearch={false}
@@ -235,7 +231,7 @@ const Detail = ({ details }: DetailProps) => {
                                         linkAdd={``}
                                         linkDetail={``}
                                         columns={TableColumnJadwalAngsuran}
-                                        apiEndpoint={`${EndPointRoutePumk.KartuAngsuranDetailJadwal}/${details.id_kartu_angsuran}`}
+                                        apiEndpoint={`${EndPointRoutePumk.KartuAngsuranDetailJadwal}/${details.id}`}
                                         showYearFilter={false}
                                         showButtonAdd={false}
                                         showSearch={false}
@@ -252,7 +248,7 @@ const Detail = ({ details }: DetailProps) => {
                 <WorkLogHistory
                     header={"kartu Angsuran"}
                     message={"log history"}
-                    apiEndpoint={`${EndPointRoutePumk.KartuAngsuranGetHistory}/${details.id_kartu_angsuran}`}
+                    apiEndpoint={`${EndPointRoutePumk.KartuAngsuranGetHistory}/${details.id}`}
                 />
             </div>
         </MainPUMK>

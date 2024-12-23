@@ -57,6 +57,9 @@ class IndexController extends Controller
             ["id" => $details->assessment_id, "nama_file_assessment" => $details->nama_file_assessment]
         ];
 
+        // Create logs
+        $this->auditCustomLog(MemoProposal::class, "Open Edit Tab", $id);
+
         return Inertia::render('PUMK/MasterData/MemoProposal/Edit', [
             "detailAsessment" => $availAssesment,
             "details"         => $details
@@ -73,6 +76,9 @@ class IndexController extends Controller
 
         $details->tanggal_memo      = Carbon::parse($details->tanggal_memo)->format("d-m-Y");
         $details->upload_file       = implode(",", json_decode($details->upload_file));
+
+        // Create logs
+        $this->auditCustomLog(MemoProposal::class, "Open Detail Tab", $id);
 
         return Inertia::render('PUMK/MasterData/MemoProposal/Detail', [
             'details' => $details
@@ -98,6 +104,11 @@ class IndexController extends Controller
             $query->where('tahun_penyaluran', $request->input('year'));
         }
 
+        // Filter by status if provided
+        if ($request->has('status') && !empty($request->input('status'))) {
+            $query->where('memo_penyaluran_pumk.status', $request->input('status'));
+        }
+
         $data = $query->orderBy("memo_penyaluran_pumk.updated_at", "DESC")->paginate($request->get('per_page', 10));
 
         return [
@@ -119,7 +130,7 @@ class IndexController extends Controller
 
             foreach ($fileData["upload_file"] as $key => $value) :
                 $fileNames[] = $value->getClientOriginalName();
-                $path = $value->storeAs('uploads', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
+                $path = $value->storeAs('uploads/memo_penyaluran_pumk', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
             endforeach;
 
         endif;
@@ -184,7 +195,7 @@ class IndexController extends Controller
 
             foreach ($fileData["upload_file"] as $key => $value) :
                 $fileNames[] = $value->getClientOriginalName();
-                $path = $value->storeAs('uploads', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
+                $path = $value->storeAs('uploads/memo_penyaluran_pumk', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
             endforeach;
 
             $save_data["upload_file"] = json_encode($fileNames);
@@ -253,7 +264,7 @@ class IndexController extends Controller
         foreach ($files as $key => $file) :
 
             // Check if exist files
-            $fullPath = public_path('storage/uploads/' . $file);
+            $fullPath = public_path('storage/uploads/memo_penyaluran_pumk/' . $file);
 
             if (!File::exists($fullPath)) :
                 $fileNotExist[] = $file;
@@ -275,7 +286,7 @@ class IndexController extends Controller
         // Add files to the zip archive
         foreach ($files as $file) {
             // Get the full path to the file in public/storage/uploads
-            $fullPath = public_path('storage/uploads/' . $file);
+            $fullPath = public_path('storage/uploads/memo_penyaluran_pumk/' . $file);
 
             // Add file to the zip with its base name (without the full path)
             $zip->addFile($fullPath, basename($fullPath));
@@ -286,6 +297,9 @@ class IndexController extends Controller
 
         // Save Log
         $saveLog = $this->saveLog('memo_penyaluran_pumk', $id, "Download file memo penyaluran", $curUser->id);
+
+        // Create logs
+        $this->auditCustomLog(MemoProposal::class, "Download", $id);
 
         // Return the zip file as a download response
         return response()->download($zipFilePath)->deleteFileAfterSend(true);

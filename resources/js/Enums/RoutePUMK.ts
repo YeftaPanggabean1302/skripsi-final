@@ -48,6 +48,7 @@ export const RoutePUMK = {
     KalkulatorCreate: "/pumk/kalkulator/create",
     KalkulatorDetail: "/pumk/kalkulator/detail",
     KalkulatorEdit: "/pumk/kalkulator/edit",
+    KalkulatorSimulasi: "/pumk/kalkulator/simulasi/lembaga-penyalur",
 
     MitraBinaan : "/pumk/mitra-binaan",
     CreateMitraBinaan : "/pumk/mitra-binaan/create",
@@ -59,10 +60,16 @@ export const RoutePUMK = {
     DetailKartuAngsuran : "/pumk/kartu-angsuran/detail",
     EditKartuAngsuran : "/pumk/kartu-angsuran/edit",
 
+
     SektorPenyalur : "/pumk/sektor-penyaluran",
     // CreateSektorPenyalur : "/pumk/sektor-penyalur/create",
     // DetailSektorPenyalur : "/pumk/sektor-penyalur/detail",
     // EditSektorPenyalur : "/pumk/sektor-penyalur/edit"
+
+    Rekap : "/pumk/rekap",
+    CreateRekap : "/pumk/rekap/create",
+    DetailRekap : "/pumk/rekap/detail",
+    EditRekap : "/pumk/rekap/edit",
 };
 
 export const EndPointRoutePumk = {
@@ -93,6 +100,7 @@ export const EndPointRoutePumk = {
     LembagaPenyalurDetails: "/pumk/lembaga-penyalur/details-lembaga",
     ListLembagaPenyalurDetails: "/pumk/lembaga-penyalur/list-details-lembaga",
     ListLembagaPenyalurDetailsMitra:"/pumk/lembaga-penyalur/list-details-lembaga-mitra",
+    DetailLembagaPenyaluranByAsessment : "/pumk/assessment/details-lembaga-penyalur-as-assessment",
 
     PksList: "/pumk/pks/list",
     PksCreate: "/pumk/pks/create",
@@ -100,6 +108,7 @@ export const EndPointRoutePumk = {
     PksDelete: "/pumk/pks/delete",
     PksGetHistory: "/pumk/pks/historylog",
     DownloadPks: "/pumk/pks/download",
+    DetailsPksByAssessment : "/pumk/pks/details-pks-by-assessment-id",
 
     VerifikasiGetAssessment: "/pumk/verifikasi/getAssessment",
     VerifikasiCreate: "/pumk/verifikasi/create",
@@ -145,6 +154,9 @@ export const EndPointRoutePumk = {
     KalkulatorDetail: "/pumk/kalkulator/detail",
     KalkulatorGetHistory: "/pumk/kalkulator/historylog",
     KalkulatorLembagaPenyalur : "/pumk/kalkulator/lembaga-penyalur-list",
+    KalkulatorGetSimulasiData: "/pumk/kalkulator/simulasi/get-simulasi-data",
+    KalkulatorCheckExportData: "/pumk/kalkulator/simulasi/check-export-data",
+    KalkulatorExportSimulasiData: "/pumk/kalkulator/simulasi/export-simulasi-data",
 
     MitraBinaanList: "/pumk/mitra-binaan/list",
     MitraBinaanCreate: "/pumk/mitra-binaan/create",
@@ -172,7 +184,21 @@ export const EndPointRoutePumk = {
     DownloadKartuAngsuran : "/pumk/kartu-angsuran/download",
     UploadBuktiBayar : "/pumk/kartu-angsuran/upload-bayar",
 
+    RekapList : "/pumk/rekap/list",
+    RekapCreate : "/pumk/rekap/create",
+    // RekapGetAssessment : "/pumk/rekap/getAssessment",
+    RekapEdit : "/pumk/rekap/edit",
+    RekapDelete : "/pumk/rekap/delete",
+    RekapDetail : "/pumk/rekap/detail",
+    RekapDetailAngsuran : "/pumk/rekap/details-angsuran",
+    RekapDetailJadwal : "/pumk/rekap/jadwal-angsuran",
+    RekapListDetail : "/pumk/rekap/list-table",
+    RekapListMitra : "/pumk/rekap/list-mitra",
+    RekapGetHistory : "/pumk/rekap/historyLogs",
+    DownloadRekap : "/pumk/rekap/download",
+
     SektorPenyalurList : "/pumk/sektor-penyalur/list",
+    SektorPenyalurList2 : "/pumk/sektor-penyalur/list2",
     SektorPenyalurMitra : "/pumk/sektor-penyaluran/mitra-data",
     SektorPenyalurPembiayan : "/pumk/sektor-penyaluran/pembiayaan-data",
     LembagaPenyalurListData : "/pumk/sektor-penyaluran/lembaga-penyalur/list",

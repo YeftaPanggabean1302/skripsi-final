@@ -1,6 +1,7 @@
 <?php
 
 namespace App\Http\Controllers\PUMK\MasterData\BAST;
+
 use App\Domain\PUMK\MasterData\Models\Assessment;
 use App\Domain\PUMK\MasterData\Traits\LogHistoryTraits;
 use App\Domain\PUMK\MasterData\Traits\NumbersFormat;
@@ -24,17 +25,17 @@ class IndexController extends Controller
     {
         // $query = BastModels::query();
         $query = BastModels::query()
-        ->select('bast_pumk.*', 'assessment_pumk.tahun_penyaluran')
-        ->join('assessment_pumk', 'assessment_pumk.id', '=', 'bast_pumk.assessment_pumk_id');
+            ->select('bast_pumk.*', 'assessment_pumk.tahun_penyaluran')
+            ->join('assessment_pumk', 'assessment_pumk.id', '=', 'bast_pumk.assessment_pumk_id');
 
         // Filter by search term if provided
         if ($request->has('search')) {
             $search = $request->input('search');
             $query->where(function ($q) use ($search) {
                 $q->where('nama_file_bast', 'like', '%' . $search . '%')
-                  ->orWhere('tahun_penyaluran', 'like', '%' . $search . '%')
-                  ->orWhere('tanggal_bast', 'like', '%' . $search . '%')
-                  ->orWhere('bast_pumk.status', 'like', '%' . $search . '%');
+                    ->orWhere('tahun_penyaluran', 'like', '%' . $search . '%')
+                    ->orWhere('tanggal_bast', 'like', '%' . $search . '%')
+                    ->orWhere('bast_pumk.status', 'like', '%' . $search . '%');
             });
         }
 
@@ -51,7 +52,8 @@ class IndexController extends Controller
         ];
     }
 
-    public function store(Request $request) {
+    public function store(Request $request)
+    {
 
         // dd($request->input('form'), $request->file('form'));
         $formData   = $request->input('form');
@@ -75,13 +77,13 @@ class IndexController extends Controller
             // "updated_at"                => date("Y-m-d H:i:s")
         ];
 
-        
+
         if (!empty($fileData)):
 
             foreach ($fileData["upload_file"] as $key => $value) :
                 $fileNames[] = $value->getClientOriginalName();
-                $path = $value->storeAs('uploads', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
-                // dd( $path);
+                $path = $value->storeAs('uploads/bast_pumk', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
+            // dd( $path);
             endforeach;
 
             $save_data["upload_file"] = json_encode($fileNames);
@@ -107,10 +109,10 @@ class IndexController extends Controller
         }
 
         return redirect()->route("pumk.bast.index");
-
     }
 
-    public function index() {
+    public function index()
+    {
         return Inertia::render('PUMK/MasterData/BAST/Index');
     }
 
@@ -126,22 +128,23 @@ class IndexController extends Controller
         $canUsedId = array_diff($validAssessmentId, $alreadyUsed);
         // $canUsedId = array_values(array_unique(array_merge($alreadyUsed, $validAssessmentId)));
         $availAssesment = Assessment::whereIn("id", $canUsedId)->get(['id', 'nama_file_assessment']);
-        
+
         // dd($availAssesment);
         return Inertia::render("PUMK/MasterData/BAST/Create", [
             "detailAsessment" => $availAssesment
         ]);
     }
 
-    public function getAssessment() {
+    public function getAssessment()
+    {
         return DB::table('assessment_pumk')
-        ->select('assessment_pumk.id', 'assessment_pumk.nama_file_assessment', 'assessment_pumk.jumlah_anggaran')
-        ->where('assessment_pumk.status', '=', 'selesai')
-        ->whereNotIn('assessment_pumk.id', function($query) {
-            $query->select('assessment_pumk_id')
-                  ->from('bast_pumk');
-        })
-        ->get();    
+            ->select('assessment_pumk.id', 'assessment_pumk.nama_file_assessment', 'assessment_pumk.jumlah_anggaran')
+            ->where('assessment_pumk.status', '=', 'selesai')
+            ->whereNotIn('assessment_pumk.id', function ($query) {
+                $query->select('assessment_pumk_id')
+                    ->from('bast_pumk');
+            })
+            ->get();
     }
 
     public function detail($id)
@@ -153,14 +156,17 @@ class IndexController extends Controller
         // Get Detail PUMK
         // $details = BastModels::where("id", $id)->first();
         $details = BastModels::query()
-        ->select('bast_pumk.*', 'assessment_pumk.tahun_penyaluran', 'assessment_pumk.jumlah_anggaran')
-        ->join('assessment_pumk', 'assessment_pumk.id', '=', 'bast_pumk.assessment_pumk_id')
-        ->where('bast_pumk.id', $id)
-        ->first();
+            ->select('bast_pumk.*', 'assessment_pumk.tahun_penyaluran', 'assessment_pumk.jumlah_anggaran')
+            ->join('assessment_pumk', 'assessment_pumk.id', '=', 'bast_pumk.assessment_pumk_id')
+            ->where('bast_pumk.id', $id)
+            ->first();
 
         if (empty($details)) :
             return redirect()->route("pumk.bast.index");
         endif;
+
+        // Create logs
+        $this->auditCustomLog(BastModels::class, "Open Detail Tab", $id);
 
         return Inertia::render("PUMK/MasterData/BAST/Detail", [
             "details" => $details
@@ -168,23 +174,11 @@ class IndexController extends Controller
     }
     public function edit($id)
     {
-        // if (empty($id)) return;
-
-        // // Get Detail PUMK
-        // // $details = BASTModels::where("id", $id)->first();
-        // $details = BASTModels::query()
-        // ->select('bast_pumk.*', 'assessment_pumk.tahun_penyaluran', 'assessment_pumk.nama_file_assessment')
-        // ->join('assessment_pumk', 'assessment_pumk.id', '=', 'bast_pumk.assessment_pumk_id')
-        // ->where('bast_pumk.id', $id)
-        // ->first();
-
-        // if (empty($details)) return;
-
         // Details Memo Penyaluran
         $details = BastModels::where("bast_pumk.id", $id)
-        ->select(['bast_pumk.*', 'assessment_pumk.id as assessment_id', 'assessment_pumk.nama_file_assessment', 'assessment_pumk.tahun_penyaluran', 'assessment_pumk.nama_lembaga'])
-        ->join("assessment_pumk", "assessment_pumk.id", "=", "bast_pumk.assessment_pumk_id")
-        ->first();
+            ->select(['bast_pumk.*', 'assessment_pumk.id as assessment_id', 'assessment_pumk.nama_file_assessment', 'assessment_pumk.tahun_penyaluran', 'assessment_pumk.nama_lembaga'])
+            ->join("assessment_pumk", "assessment_pumk.id", "=", "bast_pumk.assessment_pumk_id")
+            ->first();
 
         // List Avail Assessment
         $listSelectedAssessmentId = BastModels::pluck('assessment_pumk_id')->toArray();
@@ -194,7 +188,11 @@ class IndexController extends Controller
         $availAssesment = [
             ["id" => $details->assessment_id, "nama_file_assessment" => $details->nama_file_assessment]
         ];
-        
+
+        // Create logs
+        $this->auditCustomLog(BastModels::class, "Open Edit Tab", $id);
+
+
         return Inertia::render("PUMK/MasterData/BAST/Edit", [
             "details" => $details,
             "detailAsessment"    => $availAssesment
@@ -210,15 +208,6 @@ class IndexController extends Controller
         $fileNames = [];
 
         if (empty($formData) && empty($fileData)) return;
-
-        // if (!empty($fileData)):
-
-        //     foreach ($fileData["upload_file"] as $key => $value) :
-        //         $fileNames[] = $value->getClientOriginalName();
-        //         $path = $value->storeAs('uploads', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
-        //     endforeach;
-
-        // endif;
 
         $save_data = [
             'assessment_pumk_id'        => $formData['nama_file_assessment'],
@@ -245,19 +234,19 @@ class IndexController extends Controller
         //     "waktu_pelaksanaan"         => Carbon::parse($formData['waktu_pelaksanaan'])->format("Y-m-d"),
         //     "upload_file"               => json_encode($fileNames),
         //     "status"                    => $status,
-        //     "updated_by"                => 1,            
+        //     "updated_by"                => 1,
         //     "updated_at"                => date("Y-m-d H:i:s")
         // ];
         if (!empty($fileData)):
 
             foreach ($fileData["upload_file"] as $key => $value) :
                 $fileNames[] = $value->getClientOriginalName();
-                $path = $value->storeAs('uploads', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
+                $path = $value->storeAs('uploads/bast_pumk', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
             endforeach;
 
             $save_data["upload_file"] = json_encode($fileNames);
         endif;
-        
+
         DB::beginTransaction();
 
         try {
@@ -300,22 +289,23 @@ class IndexController extends Controller
         }
     }
 
-    public function detailAssessment() {
+    public function detailAssessment()
+    {
         $query = Assessment::all();
 
         return [
             'data' => $query
-        ];  
+        ];
     }
 
     public function getHistoryLogs($id)
     {
         // $query = HistoryLogModels::where('modules', 'bast_pumk')->get();
         $query = HistoryLogModels::where('ids_primary_module', $id)->where("modules", "bast_pumk")->orderBy("created_at", "DESC")->get();
-        
+
         return [
             'data' => $query
-        ];  
+        ];
     }
 
     public function download($id)
@@ -335,7 +325,7 @@ class IndexController extends Controller
         foreach ($files as $key => $file) :
 
             // Check if exist files
-            $fullPath = public_path('storage/uploads/' . $file);
+            $fullPath = public_path('storage/uploads/bast_pumk' . $file);
 
             if (!File::exists($fullPath)) :
                 $fileNotExist[] = $file;
@@ -347,7 +337,7 @@ class IndexController extends Controller
 
         // Create a new zip file
         $zip = new ZipArchive();
-        $zipFileName = 'bast'.$search->nama_file_bast.'.zip';
+        $zipFileName = 'bast' . $search->nama_file_bast . '.zip';
         $zipFilePath = storage_path('app/public/' . $zipFileName);
 
         if ($zip->open($zipFilePath, ZipArchive::CREATE) !== TRUE) {
@@ -367,6 +357,11 @@ class IndexController extends Controller
         $zip->close();
 
         $saveLog = $this->saveLog('bast_pumk', $id, "downloaded file : " . $file, 1);
+
+        // Create logs
+        $this->auditCustomLog(BastModels::class, "Download", $id);
+
+
         // Return the zip file as a download response
         return response()->download($zipFilePath)->deleteFileAfterSend(true);
     }

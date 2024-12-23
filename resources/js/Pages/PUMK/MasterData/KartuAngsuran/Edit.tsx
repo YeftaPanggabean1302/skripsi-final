@@ -1,143 +1,95 @@
 import { CancelButton } from "@/Components/PUMK/Components/Buttons/CancelButton";
-import { DraftButton } from "@/Components/PUMK/Components/Buttons/LembagaPenyalur/DraftButton";
-// import { SubmitButton } from "@/Components/PUMK/Components/Buttons/LembagaPenyalur/SubmitButton";
+import { DraftButton } from "@/Components/PUMK/Components/Buttons/KartuAngsuran/DraftButton";
 import { SubmitButton } from "@/Components/PUMK/Components/Buttons/KartuAngsuran/SubmitButton";
 import { CardForm } from "@/Components/PUMK/Components/Cards/CardForm";
 import InputForm from "@/Components/PUMK/Components/Forms/InputForms";
-import SelectForm from "@/Components/PUMK/Components/FormsAno/SelectForms";
-// import SelectForm from "@/Components/PUMK/Components/Forms/SelectForms";
-import TextAreaForm from "@/Components/PUMK/Components/Forms/TextAreaForm";
-// import Table from "@/Components/PUMK/Components/Table/LembagaPenyalur/Table";
+import { YearList } from "@/Enums/YearList";
 import Table from "@/Components/PUMK/Components/TableAno/TableDetailAngsuran";
 import TableJadwal from "@/Components/PUMK/Components/TableAno/TableJadwalAngsuran";
+import { EndPointRoutePumk, RoutePUMK } from "@/Enums/RoutePUMK";
+import MainPUMK from "@/Layouts/MainPUMK";
+import React, { useCallback, useEffect, useState } from "react";
+import SelectForm from "@/Components/PUMK/Components/Forms/SelectForms";
+import Select from "react-dropdown-select";
+import Axios from "axios";
 import { GracePeriode } from "@/Enums/GracePeriode";
 import { PeriodePembayaran } from "@/Enums/PeriodePembayaran";
-import { EndPointRoutePumk, RoutePUMK } from "@/Enums/RoutePUMK";
-import { YearList } from "@/Enums/YearList";
-import MainPUMK from "@/Layouts/MainPUMK";
+import InputDecimalNumber from "@/Components/PUMK/Components/Forms/InputDecimalNumber";
 import { usePage } from "@inertiajs/inertia-react";
-import Axios from "axios";
-import React, { useEffect, useState } from "react";
-import Select from "react-dropdown-select";
-
-interface FormState {
-    id: number;
-    nama_lembaga: string;
-    tahun_penyaluran: string;
-    wilayah_penyaluran: string;
-    jumlah_anggaran_pumk: string;
-    suku_bunga: string;
-    jangka_waktu: string;
-    grace_periode: string;
-    periode_pembayaran: string;
-    total_bayar_ke_SMI:string;
-}
 
 interface FormsData {
-    id_kartu_angsuran: number;
-    id_lembaga_penyalur_details: string;
+    id: string;
+    id_lembaga_penyaluran_details_pumk: string;
+    tahun: string;
+    nama_lembaga: string;
+    jangka_waktu: string;
     suku_bunga: string;
-    jangka_waktu_pembayaran: string;
-    angsuran: string;
-    status: string;
+    periode_pembayaran: string;
     grace_periode: string;
+    jumlah_anggaran_pumk: string;
+    total_bayar_ke_SMI: string;
+    status: string;
 }
 
-interface FormsDetails {
-   id_kartu_angsuran_details: string,
-   id_kartu_angsuran: string,
-   angsuran_ke: string,
-   suku_bunga: string,
-   bulan: string,
-   pokok: string,
-   nilai_angsuran_per_bulan: string,
-   jasa_admin_porsi_BUMN: string,
-   jasa_admin_porsi_BAV_PMVD: string,
-   total_bayar_ke_SMI: string,
-   sisa_pokok: string,
-}
-interface FormsJadwal {
-   id_kartu_angsuran_details: string,
-   id_kartu_angsuran: string,
-   angsuran_ke: string,
-   suku_bunga: string,
-   bulan: string,
-   pokok: string,
-   nilai_angsuran_per_bulan: string,
-   jasa_admin_porsi_BUMN: string,
-   jasa_admin_porsi_BAV_PMVD: string,
-   total_bayar_ke_SMI: string,
-   sisa_pokok: string,
-   jatuh_tempo: string,
-   upload_bukti_bayar: string[]
-   status: string,
-   tanggal_bayar: string
+interface FormState {
+    nama_lembaga: string;
+    tahun_penyaluran: string;
+    jangka_waktu: string;
+    suku_bunga: string;
+    periode_pembayaran: string;
+    grace_periode: string;
+    jumlah_anggaran_pumk: string;
+    total_bayar_ke_SMI: string;
 }
 
-const Edit = ({ data }: any) => {
-    const props = usePage().props;
-    const detailAngsuran = props.details as any[];
-    const jadwalAngsuran = props.jadwal as any[];
-    const [activeTab, setActiveTab] = useState("detail"); 
-    // console.log(data);
+const Edit = () => {
+    const { props } = usePage();
+
     const [formState, setFormState] = useState<FormState>({
-        id: null,
-        nama_lembaga: '',
-        tahun_penyaluran: '',
-        wilayah_penyaluran: '',
-        jumlah_anggaran_pumk: '',
-        suku_bunga:'',
-        jangka_waktu:'',
-        // suku_bunga: '',
-        // jangka_waktu: '',
-        periode_pembayaran: '',
-        grace_periode: '',    
-        total_bayar_ke_SMI:''    
+        nama_lembaga: "",
+        tahun_penyaluran: "",
+        jangka_waktu: "",
+        suku_bunga: "",
+        periode_pembayaran: "",
+        grace_periode: "",
+        jumlah_anggaran_pumk: "",
+        total_bayar_ke_SMI: "",
     });
-    const [tableDetail, setTableDetail] = useState<FormsDetails[]>([]);
-    const [tableJadwal, setTableJadwal] = useState<FormsJadwal[]>([]);
-    // const [tableDetail, settableDetail] = useState([]);
+    const [tableDetail, settableDetail] = useState([]);
+    const [tableDetailJadwal, settableDetailJadwal] = useState([]);
     const [selectedNamaLembaga, setSelectedNamaLembaga] = useState([]);
     const [lembagaOptions, setLembagaOptions] = useState<any[]>([]);
     const [loading, setLoading] = useState<boolean>(false);
     const [errors, setErrors] = useState<{ [key: string]: string | null }>({
         nama_lembaga: null,
         tahun_penyaluran: null,
-        wilayah_penyaluran: null,
-        jumlah_anggaran_pumk: null,        
+        jangka_waktu: null,
+        suku_bunga: null,
+        periode_pembayaran: null,
+        grace_periode: null,
+        jumlah_anggaran_pumk: null,
+        total_bayar_ke_SMI: null,
     });
+    const [activeTab, setActiveTab] = useState("detail");
 
-    // const handleChange = (key: keyof FormState) => (value: any) => {
-    //     if (key === "tahun_penyaluran") {
-    //         setFormState((prevState) => ({
-    //             ...prevState,
-    //             alamat_lembaga_penyalur: "",
-    //             jumlah_anggaran_pumk: "",
-    //             nama_lembaga: "",
-    //             lembaga_penyaluran_details_id: "",
-    //             tahun_penyaluran: value,
-    //         }));
-    //     } else if (key === "nama_lembaga" && value.length > 0) {
-    //         const selected = value[0];
-    //         setSelectedNamaLembaga(value);
-    //         setFormState((prevState) => ({
-    //             ...prevState,
-    //             alamat_lembaga_penyalur: selected.address,
-    //             jumlah_anggaran_pumk: selected.anggaran,
-    //             nama_lembaga: selected.label,
-    //             lembaga_penyaluran_details_id: selected.value,
-    //         }));
+    const forms = props.data as FormsData;
+    const details = props.details;
+    const jadwal = props.jadwal;
 
-    //         setFieldError("nama_lembaga", null);
-    //         setFieldError("jumlah_anggaran_pumk", null);
-    //         setFieldError("alamat_lembaga_penyalur", null);
-    //     } else {
-    //         setFormState((prevState) => ({
-    //             ...prevState,
-    //             [key]: value,
-    //         }));
-    //     }
-    // };
+    const setFieldError = (field: string, message: string) => {
+        setErrors((prevErrors) => ({
+            ...prevErrors,
+            [field]: message,
+        }));
+    };
+
+    const handleTableData = useCallback((data: any[]) => {
+        settableDetail(data);
+    }, []);
+
+    const handleTableDataJadwal = (data: any[]) => {
+        settableDetailJadwal(data);
+    };
 
     const handleChange = (key: keyof FormState) => (value: any) => {
         if (key === "tahun_penyaluran") {
@@ -149,32 +101,20 @@ const Edit = ({ data }: any) => {
                 lembaga_penyaluran_details_id: "",
                 tahun_penyaluran: value,
             }));
-        } else if (key === "nama_lembaga") {
-            if (value && value.length > 0) {
-                // console.log(value);
-                const selected = value[0];
-                setSelectedNamaLembaga(value);
-                setFormState((prevState) => ({
-                    ...prevState,
-                    alamat_lembaga_penyalur: selected.address || "",
-                    jumlah_anggaran_pumk: selected.anggaran || "",
-                    nama_lembaga: selected.label || "",
-                    lembaga_penyaluran_details_id: selected.value || "",
-                }));
-    
-                setFieldError("nama_lembaga", null);
-                setFieldError("jumlah_anggaran_pumk", null);
-                setFieldError("alamat_lembaga_penyalur", null);
-            } else {
-                setSelectedNamaLembaga([]);
-                setFormState((prevState) => ({
-                    ...prevState,
-                    alamat_lembaga_penyalur: "",
-                    jumlah_anggaran_pumk: "",
-                    nama_lembaga: "",
-                    lembaga_penyaluran_details_id: "",
-                }));
-            }
+        } else if (key === "nama_lembaga" && value.length > 0) {
+            const selected = value[0];
+            setSelectedNamaLembaga(value);
+            setFormState((prevState) => ({
+                ...prevState,
+                alamat_lembaga_penyalur: selected.address,
+                jumlah_anggaran_pumk: selected.anggaran,
+                nama_lembaga: selected.label,
+                lembaga_penyaluran_details_id: selected.value,
+            }));
+
+            setFieldError("nama_lembaga", null);
+            setFieldError("jumlah_anggaran_pumk", null);
+            setFieldError("alamat_lembaga_penyalur", null);
         } else {
             setFormState((prevState) => ({
                 ...prevState,
@@ -183,157 +123,35 @@ const Edit = ({ data }: any) => {
         }
     };
 
-    const handleTableData = (data: any[]) => {
-        setTableDetail(data);
-    };
-    const handleTableDataJadwal = (data: any[]) => {
-        setTableJadwal(data);
-    };
-
-    const forms = usePage().props.forms as FormsDetails;
-    const table = usePage().props.table;
-
-    useEffect(() => {
-        if (formState.tahun_penyaluran) {
-            fetchLembagaOptions(formState.tahun_penyaluran);
-        }
-    }, [formState.tahun_penyaluran]);
-
-    useEffect(() => {
-        setFormState((prevState) => ({
-            ...prevState,
-            id: data.id_lembaga_penyalur_details || "",
-            nama_lembaga: data.nama_lembaga || "",
-            tahun_penyaluran: data.tahun_penyaluran || "",
-            wilayah_penyaluran: data.wilayah_penyaluran || "",
-            jumlah_anggaran_pumk: data.jumlah_anggaran_pumk || "",
-            suku_bunga: data.suku_bunga || "",
-            jangka_waktu: data.jangka_waktu_pembayaran || "",
-            grace_periode: data.grace_periode || "",
-            periode_pembayaran: data.angsuran || "",
-            total_bayar_ke_SMI: data.total_bayar_ke_SMI || "",
-        }));
-
-        if (detailAngsuran) {
-            setTableDetail(detailAngsuran);
-        }
-
-        if (jadwalAngsuran) {
-            setTableJadwal(jadwalAngsuran);
-        }
-    }, [data]);
-
-    useEffect(() => {
-        if (detailAngsuran) {
-            setTableDetail((prev) => {
-                // Update only if there's a difference
-                if (JSON.stringify(prev) !== JSON.stringify(detailAngsuran)) {
-                    return detailAngsuran;
-                }
-                return prev;
-            });
-        }
-    }, [detailAngsuran]);
-    // Effect to update table details
-    // useEffect(() => {
-    //     if (detailAngsuran) {
-    //         setTableDetail(detailAngsuran);
-    //     }
-
-    // }, [data]);
-
-    // Effect to update jadwal table
-    // useEffect(() => {
-    //     if (jadwalAngsuran) {
-    //         setTableJadwal(jadwalAngsuran);
-    //     }
-    // }, [data]);
-
-
-    // Fetch lembaga options based on tahun_penyaluran
-    const fetchLembagaOptions = async (tahun: string) => {
+    const fetchLembagaOptions = async (tahun: string | number) => {
         if (!tahun) return;
 
         setLoading(true);
-        setSelectedNamaLembaga([]);
         try {
             const response = await Axios.get(
-                `${EndPointRoutePumk.LembagaPenyalurDetails}?tahun=${tahun}`
+                `${EndPointRoutePumk.ListLembagaPenyalurDetails}?tahun=${tahun}`,
             );
-            // const options = response.data || [];
-            // setLembagaOptions(options);
+
             setLembagaOptions(response.data || []);
 
-            // Auto-select the matching lembaga if options exist
-            // const matchingLembaga = options.find(
-            //     (option) => option.nama_lembaga === formState.nama_lembaga
-            // );
-            if (data.tahun_penyaluran === tahun) {
+            if (tahun == forms.tahun) {
                 setSelectedNamaLembaga([
                     {
-                        value: data.lembaga_penyaluran_details_pumk_id,
-                        label: data.nama_lembaga,
-                        address: data.alamat_lembaga,
-                        anggaran: data.jumlah_anggaran,
+                        value: forms.id_lembaga_penyaluran_details_pumk,
+                        label: forms.nama_lembaga,
+                        anggaran: forms.jumlah_anggaran_pumk,
                     },
-                    
                 ]);
-                setFormState((prevState) => ({
-                    ...prevState,
-                    // alamat_lembaga_penyalur: "",
-                    jumlah_anggaran_pumk: data.jumlah_anggaran_pumk,
-                    // nama_lembaga: "",
-                    // lembaga_penyaluran_details_id: "",
-                }));
             } else {
-                setFormState((prevState) => ({
-                    ...prevState,
-                    alamat_lembaga_penyalur: "",
-                    jumlah_anggaran_pumk: "",
-                    nama_lembaga: "",
-                    lembaga_penyaluran_details_id: "",
-                }));
+                setSelectedNamaLembaga([]);
             }
-
-            // setSelectedNamaLembaga
-            // setSelectedNamaLembaga((prevState) => ({
-            //     ...prevState,
-            //     nama_lembaga: matchingLembaga ? matchingLembaga.nama_lembaga : options[0]?.nama_lembaga || '',
-            // }));
-            // setFormState((prevState) => ({
-            //     ...prevState,
-            //     nama_lembaga: matchingLembaga ? matchingLembaga.nama_lembaga : options[0]?.nama_lembaga || '',
-            // }));
         } catch (error) {
             setLembagaOptions([]);
-            setFormState((prevState) => ({
-                ...prevState,
-                nama_lembaga: "",
-            }));
         } finally {
             setLoading(false);
         }
     };
 
-    // const fetchLembagaOptions = async (tahun: string | number) => {
-    //     if (!tahun) return;
-
-    //     setLoading(true);
-    //     try {
-    //         const response = await Axios.get(
-    //             `${EndPointRoutePumk.ListLembagaPenyalurDetails}?tahun=${tahun}`,
-    //         );
-    //         console.log(response);
-    //         setLembagaOptions(response.data || []);
-    //         setSelectedNamaLembaga([]);
-    //     } catch (error) {
-    //         setLembagaOptions([]);
-    //     } finally {
-    //         setLoading(false);
-    //     }
-    // };
-
-    // Handle tahun_penyaluran change
     const handleLanjutClick = () => {
         if (tableDetail.length > 0) {
             setActiveTab("jadwal"); // Switch to the "Tabel Jadwal Angsuran" tab
@@ -347,103 +165,74 @@ const Edit = ({ data }: any) => {
             fetchLembagaOptions(formState.tahun_penyaluran);
         }
     }, [formState.tahun_penyaluran]);
-    
-    const setFieldError = (field: string, message: string) => {
-        setErrors((prevErrors) => ({
-            ...prevErrors,
-            [field]: message,
-        }));
-    };
 
-    console.log(tableDetail);
-    console.log(tableJadwal);
+    useEffect(() => {
+        setFormState((prevState) => ({
+            ...prevState,
+            tahun_penyaluran: forms.tahun || "",
+            nama_lembaga: forms.nama_lembaga || "",
+            jangka_waktu: forms.jangka_waktu || "",
+            suku_bunga: forms.suku_bunga || "",
+            periode_pembayaran: forms.periode_pembayaran || "",
+            grace_periode: forms.grace_periode || "",
+            jumlah_anggaran_pumk: forms.jumlah_anggaran_pumk || "",
+            total_bayar_ke_SMI: forms.total_bayar_ke_SMI || "",
+        }));
+    }, [forms]);
+
     return (
         <MainPUMK
-            title="Edit Kartu Angsuran"
-            secondTitle="Edit Kartu Angsuran"
+            title="Tambah Kartu Angsuran"
+            secondTitle="Tambah Baru Kartu Angsuran"
         >
-            <CardForm formTitle="Edit Kartu Angsuran">
+            <CardForm formTitle="Tambah Kartu Angsuran">
                 <div className="row justify-content-center">
                     <div className="col-6">
-                    {/* <div className="form-group">
-                            <label>
-                                <strong>Nama Lembaga Penyalur</strong>
-                                <span style={{ color: "red" }}> *</span>
-                            </label>
-                            <Select
-                                multi={false}
-                                placeholder="Pilih nama lembaga penyalur"
-                                values={selectedNamaLembaga}
-                                onChange={(selected) =>
-                                    handleChange("nama_lembaga")(selected)
-                                }
-                                options={lembagaOptions}
+                        {forms.status == "draft" ? (
+                            <SelectForm
+                                label="Tahun Penyaluran"
+                                items={YearList}
+                                onChange={handleChange("tahun_penyaluran")}
                                 required={true}
-                                loading={loading}
-                                clearOnBlur={true}
+                                value={formState.tahun_penyaluran}
+                                errorMessage={errors.tahun_penyaluran}
                             />
-                            {errors.nama_lembaga && (
-                                <div
-                                    style={{
-                                        width: "100%",
-                                        color: "#dc3545",
-                                        marginTop: ".25rem",
-                                        fontSize: "80%",
-                                    }}
-                                >
-                                    "Nama Lembaga" is required.
-                                </div>
-                            )}
-                        </div> */}
-                        {/* <InputForm
-                            type="text"
-                            label="Tahun Penyaluran"
-                            placeholder="Masukan tahun penyaluran"
-                            name="tahun_penyaluran"
-                            onChange={handleChange("tahun_penyaluran")}
-                            value={formState.tahun_penyaluran}
-                            errorMessage={errors.tahun_penyaluran}
-                            required
-                        /> */}
-                        <SelectForm
-                            label="Tahun Penyaluran"
-                            items={YearList}
-                            onChange={handleChange("tahun_penyaluran")}
-                            required={true}
-                            disabled={true}
-                            value={formState.tahun_penyaluran}
-                            errorMessage={errors.tahun_penyaluran}
-                        />  
+                        ) : (
+                            <InputForm
+                                label="Tahun Penyaluran"
+                                name="tahun_penyaluran"
+                                readOnly
+                                required
+                                value={formState.tahun_penyaluran}
+                            />
+                        )}
                     </div>
                     <div className="col-6">
-                        {/* <SelectForm
-                            label="Tahun Penyaluran"
-                            items={YearList}
-                            onChange={handleChange("tahun_penyaluran")}
-                            required={true}
-                            value={formState.tahun_penyaluran}
-                            errorMessage={errors.tahun_penyaluran}
-                        /> */}
                         <div className="form-group">
                             <label>
                                 <strong>Nama Lembaga Penyalur</strong>
                                 <span style={{ color: "red" }}> *</span>
                             </label>
-                            <Select
-                                multi={false}
-                                disabled={true}
-                                placeholder="Pilih nama lembaga penyalur"
-                                values={selectedNamaLembaga}
-                                onChange={
-                                    (selected) =>
-                                    handleChange("nama_lembaga")
-                                    (selected)
-                                }
-                                options={lembagaOptions}
-                                required={true}
-                                loading={loading}
-                                clearOnBlur={true}
-                            />
+                            {forms.status == "draft" ? (
+                                <Select
+                                    multi={false}
+                                    placeholder="Pilih nama lembaga penyalur"
+                                    values={selectedNamaLembaga}
+                                    onChange={(selected) =>
+                                        handleChange("nama_lembaga")(selected)
+                                    }
+                                    options={lembagaOptions}
+                                    required={true}
+                                    loading={loading}
+                                    clearOnBlur={true}
+                                />
+                            ) : (
+                                <InputForm
+                                    name="nama_lembaga"
+                                    readOnly
+                                    value={formState.nama_lembaga}
+                                />
+                            )}
                             {errors.nama_lembaga && (
                                 <div
                                     style={{
@@ -498,6 +287,7 @@ const Edit = ({ data }: any) => {
                             value={formState.jangka_waktu}
                             errorMessage={errors.jangka_waktu}
                             required
+                            readOnly
                         />
                     </div>
                     <div className="col-6">
@@ -523,10 +313,10 @@ const Edit = ({ data }: any) => {
                         />
                     </div>
                     <div className="col-6">
-                        <InputForm
+                        <InputDecimalNumber
                             type="text"
                             label="Nilai Pembayaran ke SMI"
-                            placeholder="Massukan nilai pembayaran ke SMI"
+                            placeholder="Masukkan Nilai Pembayaran ke SMI"
                             name="total_bayar_ke_SMI"
                             onChange={handleChange("total_bayar_ke_SMI")}
                             value={formState.total_bayar_ke_SMI}
@@ -535,43 +325,6 @@ const Edit = ({ data }: any) => {
                         />
                     </div>
                 </div>
-                {/*     <div className="col-3">
-                        <InputForm
-                            type="text"
-                            label="NPWP"
-                            placeholder="Masukan NPWP"
-                            name="npwp"
-                            onChange={handleChange("npwp")}
-                            value={formState.npwp}
-                            errorMessage={errors.npwp}
-                            required
-                        />
-                    </div> 
-                    <div className="col-3">
-                        <InputForm
-                            type="text"
-                            label="NIB"
-                            placeholder="Masukan NIB"
-                            name="nib"
-                            onChange={handleChange("nib")}
-                            value={formState.nib}
-                            errorMessage={errors.nib}
-                            required
-                        />
-                    </div>
-                </div> 
-                <div className="row">
-                    <div className="col-12">
-                        <TextAreaForm
-                            label="Perihal"
-                            placeholder="Masukkan Perihal"
-                            name="perihal"
-                            onChange={handleChange("perihal")}
-                            value={formState.perihal}
-                        />
-                    </div>
-                </div>*/}
-                {/* <hr /> */}
                 <div className="row">
                     <div className="col-12 text-right">
                         {/* <GenerateButton onClick={handleGenerate} /> */}
@@ -580,51 +333,95 @@ const Edit = ({ data }: any) => {
                 <div className="mt-4">
                     <ul className="nav nav-tabs" id="myTab" role="tablist">
                         <li className="nav-item">
-                            <a 
-                            className={`nav-link ${activeTab === "detail" ? "active show" : ""} font-weight-bold`}
-                            id="detail-tab" 
-                            data-toggle="tab" href="#detail" role="tab"             
-                            aria-controls="detail" aria-selected={activeTab === "detail"}
-                            onClick={() => setActiveTab("detail")} >
+                            <a
+                                className={`nav-link ${
+                                    activeTab === "detail" ? "active show" : ""
+                                } font-weight-bold`}
+                                id="detail-tab"
+                                data-toggle="tab"
+                                href="#detail"
+                                role="tab"
+                                aria-controls="detail"
+                                aria-selected={activeTab === "detail"}
+                                onClick={() => setActiveTab("detail")}
+                            >
                                 Tabel Detail Angsuran
                             </a>
                         </li>
                         <li className="nav-item ">
-                            <a 
-                            className={`nav-link ${activeTab === "jadwal" ? "active show" : ""} font-weight-bold`}
-                            id="jadwal-tab" 
-                            data-toggle="tab" href="#jadwal" 
-                            role="tab" aria-controls="jadwal" 
-                            aria-selected="false"  >
+                            <a
+                                className={`nav-link ${
+                                    activeTab === "jadwal" ? "active show" : ""
+                                } font-weight-bold`}
+                                id="jadwal-tab"
+                                data-toggle="tab"
+                                href="#jadwal"
+                                role="tab"
+                                aria-controls="jadwal"
+                                aria-selected="false"
+                                onClick={() => setActiveTab("jadwal")}
+                            >
                                 Tabel Jadwal Angsuran
                             </a>
                         </li>
                     </ul>
                     <div className="tab-content pl-3 p-1" id="myTabContent">
-                        <div className={`tab-pane fade ${activeTab === "detail" ? "active show" : ""}`} id="detail" role="tabpanel" aria-labelledby="detail-tab">
-                            <Table onDataChange={handleTableData}  data={tableDetail} header={formState.suku_bunga} />
+                        <div
+                            className={`tab-pane fade ${
+                                activeTab === "detail" ? "active show" : ""
+                            }`}
+                            id="detail"
+                            role="tabpanel"
+                            aria-labelledby="detail-tab"
+                        >
+                            <Table
+                                onDataChange={handleTableData}
+                                data={details}
+                                header={formState.suku_bunga}
+                                generate={false}
+                            />
                         </div>
-                        <div className={`tab-pane fade ${activeTab === "jadwal" ? "active show" : ""}`}  id="jadwal" role="tabpanel" aria-labelledby="jadwal-tab">
-                            <TableJadwal onDataChange={handleTableDataJadwal} data={tableJadwal} header={formState.suku_bunga} />
+                        <div
+                            className={`tab-pane fade ${
+                                activeTab === "jadwal" ? "active show" : ""
+                            }`}
+                            id="jadwal"
+                            role="tabpanel"
+                            aria-labelledby="jadwal-tab"
+                        >
+                            <TableJadwal
+                                onDataChange={handleTableDataJadwal}
+                                header={formState.suku_bunga}
+                                data={jadwal}
+                            />
                         </div>
                     </div>
                 </div>
-                
+
                 <div className="row mt-4 justify-content-end">
                     <div className="col-6 text-right">
                         <div className="form-group">
                             <CancelButton />
-                            <DraftButton 
-                               data={{
-                                form: formState,
-                                detail: tableDetail,
-                                detailJadwal: tableJadwal,
-                                status: "draft",
-                                }}
-                               url={EndPointRoutePumk.KartuAngsuranEdit}
-                               addClass="ml-2" 
-                            />
-                             {activeTab === "detail" ? 
+                            {forms.status == "draft" && (
+                                <DraftButton
+                                    data={{
+                                        form: formState,
+                                        detail: tableDetail,
+                                        detailJadwal: tableDetailJadwal,
+                                        status: "draft",
+                                        id: forms.id,
+                                    }}
+                                    url={EndPointRoutePumk.KartuAngsuranEdit}
+                                    addClass="ml-2"
+                                    requiredFields={[
+                                        "nama_lembaga",
+                                        "tahun_penyaluran",
+                                        "jangka_waktu",
+                                    ]}
+                                />
+                            )}
+
+                            {activeTab === "detail" ? (
                                 <button
                                     className="btn btn-primary mx-2 my-3"
                                     onClick={handleLanjutClick}
@@ -632,19 +429,20 @@ const Edit = ({ data }: any) => {
                                 >
                                     Lanjut
                                 </button>
-                            :
+                            ) : (
                                 <SubmitButton
                                     data={{
                                         form: formState,
                                         detail: tableDetail,
-                                        detailJadwal: tableJadwal,
+                                        detailJadwal: tableDetailJadwal,
                                         status: "selesai",
+                                        id: forms.id,
                                     }}
                                     url={EndPointRoutePumk.KartuAngsuranEdit}
                                     addClass="ml-2"
                                     redirectUrl={RoutePUMK.KartuAngsuran}
                                     setFieldError={setFieldError}
-                                    mode={"create"}
+                                    mode={"Edit"}
                                     requiredFields={[
                                         "nama_lembaga",
                                         "tahun_penyaluran",
@@ -653,9 +451,11 @@ const Edit = ({ data }: any) => {
                                         "grace_periode",
                                         "suku_bunga",
                                         "jangka_waktu",
+                                        "total_bayar_ke_SMI",
                                     ]}
+                                    disabled={false}
                                 />
-                            }
+                            )}
                         </div>
                     </div>
                 </div>

@@ -1,11 +1,9 @@
 import React, { useEffect, useState } from "react";
 import { Link, usePage } from "@inertiajs/inertia-react";
 import SelectBox from "../../Inputs/SelectBox";
-// import SelectBox from "../Inputs/SelectBox";
 import Axios from "axios";
 import { toCurrency } from "@/Utils/utils";
 import { YearList } from "@/Enums/YearList";
-// import ModalBuktiBayar from "../../ModalAno/UploadModal";
 import UploadModal from "../../ModalAno/UploadModal";
 
 interface DataRow {
@@ -35,7 +33,7 @@ const TablePUMK = ({
     showYearFilter = true,
     showButtonAdd = true,
     toCurrencyColumn = [],
-    header
+    header,
 }: TableProps) => {
     const [data, setData] = useState<DataRow[]>([]);
     const [loading, setLoading] = useState(false);
@@ -43,19 +41,16 @@ const TablePUMK = ({
     const [yearFilter, setYearFilter] = useState<string | number>("");
     const [page, setPage] = useState(1);
     const [totalPages, setTotalPages] = useState(1);
-    // const [modalVisible, setModalVisible] = useState(false);
     const [selectedRowId, setSelectedRowId] = useState(null);
     const [isModalOpen, setModalOpen] = useState(false);
     const [modalData, setModalData] = useState<DataRow[]>([]);
 
     const handleOpenModal = (id) => {
         setSelectedRowId(id);
-        // setModalVisible(true);
         setModalOpen(true);
     };
-    
+
     const handleCloseModal = () => {
-        // setModalVisible(false);
         setSelectedRowId(null);
     };
 
@@ -73,7 +68,6 @@ const TablePUMK = ({
                     page,
                 },
             });
-            console.log(response);
             setData(response.data.data.data); // Adjust based on API response structure
             setTotalPages(response.data.data.last_page); // Adjust based on API response structure
         } catch (error) {
@@ -83,30 +77,6 @@ const TablePUMK = ({
         }
     };
 
-    const fetchModalData = async (id: number) => {
-        setLoading(true);
-        // try {
-        //     const response = await Axios.get(`${EndPointRoutePumk.MitraBinaanListMitra}/${id}`);
-        //     const rawData = response.data.data; // Raw modal data
-    
-        //     // Map sektor_penyaluran to the correct name
-        //     console.log(sektorPenyalurList); // Debugging
-
-        //     const mappedData = rawData.map((item: DataRow) => ({
-        //         ...item,
-        //         sektor_penyaluran: sektorPenyalurList.find(
-        //             (sector) => parseInt(sector.id) === parseInt(item.id_sektor_penyaluran)
-        //         )?.nama_sektor_penyaluran || "Unknown", // Default to "Unknown" if no match
-        //     }));
-    
-        //     setModalData(mappedData); // Update state with mapped data
-        //     setModalOpen(true);
-        // } catch (error) {
-        //     console.error("Error fetching modal data", error);
-        // } finally {
-        //     setLoading(false);
-        // }
-    };
     return (
         <>
             {/* Filters */}
@@ -178,7 +148,9 @@ const TablePUMK = ({
                                                         : ""
                                                 }
                                             >
-                                                {col.header === "Bunga x% (Rp)" ? `Bunga ${header}% (Rp)` : col.header }
+                                                {col.header === "Bunga x% (Rp)"
+                                                    ? `Bunga ${header}% (Rp)`
+                                                    : col.header}
                                             </th>
                                         ))}
                                     </tr>
@@ -219,25 +191,54 @@ const TablePUMK = ({
                                                         {col.accessorKey ===
                                                         "id" ? (
                                                             <>
-                                                                <button
-                                                                    className="btn btn-light"
-                                                                    onClick={() => handleOpenModal(row[col.accessorKey])}
-                                                                >
-                                                                    <i className="fa fa-arrow-right"></i>
-                                                                    {/* <i className="fas fa-upload"></i>
-                                                                    <img
-                                                                        src="../../../Icons/uploadBuktiBayar"
-                                                                        alt="icon"
-                                                                        style={{ width: "16px", height: "16px" }}
-                                                                    /> */}
-
-                                                                </button>
-                                                                { selectedRowId === row[col.accessorKey] && (
+                                                                {row[
+                                                                    "status"
+                                                                ] == "draft" ? (
+                                                                    <button
+                                                                        type="button"
+                                                                        className="btn btn-secondary"
+                                                                    >
+                                                                        <i
+                                                                            className="fa fa-lock"
+                                                                            title="This row is active and cannot be removed"
+                                                                        ></i>
+                                                                    </button>
+                                                                ) : (
+                                                                    <button
+                                                                        className="btn btn-light"
+                                                                        onClick={() =>
+                                                                            handleOpenModal(
+                                                                                row[
+                                                                                    col
+                                                                                        .accessorKey
+                                                                                ],
+                                                                            )
+                                                                        }
+                                                                    >
+                                                                        <i className="fa fa-arrow-right"></i>
+                                                                    </button>
+                                                                )}
+                                                                {selectedRowId ===
+                                                                    row[
+                                                                        col
+                                                                            .accessorKey
+                                                                    ] && (
                                                                     <UploadModal
-                                                                    title="Upload Bukti Bayar"
-                                                                    isOpen={isModalOpen}
-                                                                    onClose={() => setModalOpen(false)}
-                                                                    data={data}  
+                                                                        title="Upload Bukti Bayar"
+                                                                        isOpen={
+                                                                            isModalOpen
+                                                                        }
+                                                                        onClose={() =>
+                                                                            setModalOpen(
+                                                                                false,
+                                                                            )
+                                                                        }
+                                                                        data={
+                                                                            data
+                                                                        }
+                                                                        id={
+                                                                            row.id
+                                                                        }
                                                                     />
                                                                 )}
                                                             </>
@@ -249,19 +250,20 @@ const TablePUMK = ({
                                                                         col
                                                                             .accessorKey
                                                                     ] ===
-                                                                    "selesai" || row[
+                                                                        "selesai" ||
+                                                                    row[
                                                                         col
                                                                             .accessorKey
                                                                     ] ===
-                                                                    "tepat waktu"
+                                                                        "tepat waktu"
                                                                         ? "btn btn-success"
                                                                         : row[
-                                                                            col
-                                                                                .accessorKey
-                                                                        ] ===
-                                                                        "terlambat" ? 
-                                                                        "btn btn-danger"
-                                                                        :"btn btn-secondary"
+                                                                              col
+                                                                                  .accessorKey
+                                                                          ] ===
+                                                                          "terlambat"
+                                                                        ? "btn btn-danger"
+                                                                        : "btn btn-secondary"
                                                                 }
                                                             >
                                                                 {row[

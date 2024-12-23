@@ -252,7 +252,7 @@ const Table = ({ data = [], onDataChange, header }: TableProps) => {
                                                     index,
                                                     "angsuran_ke",
                                                 )}
-                                                value={row.angsuran_ke}
+                                                value={row.angsuran_ke || ""}
                                             />
                                         </td>
                                         <td>
@@ -264,7 +264,7 @@ const Table = ({ data = [], onDataChange, header }: TableProps) => {
                                                     index,
                                                     "bulan",
                                                 )}
-                                                value={row.bulan}
+                                                value={row.bulan || ""}
                                                 // required={true}
                                                 // errorMessage={errors.bulan}
                                             />
@@ -278,7 +278,7 @@ const Table = ({ data = [], onDataChange, header }: TableProps) => {
                                                     index,
                                                     "pokok",
                                                 )}
-                                                value={row.pokok}
+                                                value={row.pokok || ""}
                                                 // required={true}
                                                 // errorMessage={errors.pokok"}
                                             />
@@ -292,7 +292,7 @@ const Table = ({ data = [], onDataChange, header }: TableProps) => {
                                                     index,
                                                     "bunga",
                                                 )}
-                                                value={row.bunga}
+                                                value={row.bunga || ""}
                                             />
                                         </td>
                                         <td>
@@ -305,7 +305,8 @@ const Table = ({ data = [], onDataChange, header }: TableProps) => {
                                                     "nilai_angsuran_per_bulan",
                                                 )}
                                                 value={
-                                                    row.nilai_angsuran_per_bulan
+                                                    row.nilai_angsuran_per_bulan ||
+                                                    ""
                                                 }
                                             />
                                         </td>

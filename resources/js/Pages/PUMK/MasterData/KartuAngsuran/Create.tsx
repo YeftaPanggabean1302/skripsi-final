@@ -1,9 +1,6 @@
 import { CancelButton } from "@/Components/PUMK/Components/Buttons/CancelButton";
-import { DraftButton } from "@/Components/PUMK/Components/Buttons/LembagaPenyalur/DraftButton";
-// import { SubmitButton } from "@/Components/PUMK/Components/TableAno/KartuAngsuran/SubmitButtonJadwal";
+import { DraftButton } from "@/Components/PUMK/Components/Buttons/KartuAngsuran/DraftButton";
 import { SubmitButton } from "@/Components/PUMK/Components/Buttons/KartuAngsuran/SubmitButton";
-// import { SubmitButton } from "@/Components/PUMK/Components/TableAno/MitraBinaan/SubmitButton";
-// import { SubmitButton } from "@/Components/PUMK/Components/Buttons/LembagaPenyalur/SubmitButton";
 import { CardForm } from "@/Components/PUMK/Components/Cards/CardForm";
 import InputForm from "@/Components/PUMK/Components/Forms/InputForms";
 import TextAreaForm from "@/Components/PUMK/Components/Forms/TextAreaForm";
@@ -20,6 +17,7 @@ import { GracePeriode } from "@/Enums/GracePeriode";
 import { PeriodePembayaran } from "@/Enums/PeriodePembayaran";
 import GenerateButton from "@/Components/PUMK/Components/ButtonsAno/GenerateButton";
 import InputDecimalNumber from "@/Components/PUMK/Components/Forms/InputDecimalNumber";
+import Swal from "sweetalert2";
 
 interface FormState {
     nama_lembaga: string;
@@ -91,9 +89,6 @@ const Create = () => {
             }));
         } else if (key === "nama_lembaga" && value.length > 0) {
             const selected = value[0];
-
-            console.log(selected);
-
             setSelectedNamaLembaga(value);
             setFormState((prevState) => ({
                 ...prevState,
@@ -134,14 +129,26 @@ const Create = () => {
     // Function to generate rows based on jangkaWaktu and periodePembayaran
     const handleGenerate = () => {
         const numRows = parseInt(formState.jangka_waktu);
+
+        if (numRows == 0) {
+            Swal.fire({
+                title: "Required field!",
+                text: "Jangka Waktu Cannot Be Empty!",
+                icon: "error",
+                confirmButtonText: "OK",
+            });
+            return;
+        }
+
         const newRows = [];
+        let angsuran = 1;
 
         if (numRows > 1) {
             for (let i = 0; i < numRows; i++) {
                 newRows.push({
                     id: i, // Unique row ID
                     active: false, // Additional info
-                    angsuran_ke: "",
+                    angsuran_ke: angsuran,
                     bulan: "",
                     pokok: "",
                     bunga: "",
@@ -149,14 +156,16 @@ const Create = () => {
                     jasa_admin_porsi_BUMN: "",
                     jasa_admin_porsi_BAV_PMVD: "",
                     total_bayar_ke_SMI: "",
-                    sisa_pokok: "",
+                    sisa_pokok: "0",
                 });
+
+                angsuran++;
             }
         } else {
             newRows.push({
                 id: 0, // Unique row ID
                 active: false, // Additional info
-                angsuran_ke: "",
+                angsuran_ke: angsuran,
                 bulan: "",
                 pokok: "",
                 bunga: "",
@@ -164,7 +173,7 @@ const Create = () => {
                 jasa_admin_porsi_BUMN: "",
                 jasa_admin_porsi_BAV_PMVD: "",
                 total_bayar_ke_SMI: "",
-                sisa_pokok: "",
+                sisa_pokok: "0",
             });
         }
 
@@ -271,7 +280,7 @@ const Create = () => {
                         <InputForm
                             type="text"
                             label="Jangka Waktu (Bulan)"
-                            placeholder="Masukan Nomor Rekening Lembaga"
+                            placeholder="Jangka Waktu (Bulan)"
                             name="jangka_waktu"
                             onChange={handleChange("jangka_waktu")}
                             value={formState.jangka_waktu}
@@ -396,13 +405,16 @@ const Create = () => {
                                     detail: tableDetail,
                                     detailJadwal: tableDetailJadwal,
                                     status: "draft",
+                                    generate: generate,
                                 }}
                                 url={EndPointRoutePumk.KartuAngsuranCreate}
                                 addClass="ml-2"
                                 requiredFields={[
                                     "nama_lembaga",
                                     "tahun_penyaluran",
+                                    "jangka_waktu",
                                 ]}
+                                setFieldError={setFieldError}
                             />
                             {activeTab === "detail" ? (
                                 <button
@@ -419,6 +431,7 @@ const Create = () => {
                                         detail: tableDetail,
                                         detailJadwal: tableDetailJadwal,
                                         status: "selesai",
+                                        generate: generate,
                                     }}
                                     url={EndPointRoutePumk.KartuAngsuranCreate}
                                     addClass="ml-2"

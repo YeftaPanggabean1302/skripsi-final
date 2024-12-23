@@ -9,6 +9,9 @@ interface DraftButtonProps {
     onSuccess?: (response: any) => void;
     requiredFields?: string[]; // New prop for required fields
     redirectUrl?: string;
+    setFieldError?: (field: string, message: string) => void; // Optional error handler
+    mode?: string;
+    disabled?: boolean;
 }
 
 export const DraftButton = ({
@@ -18,18 +21,50 @@ export const DraftButton = ({
     onSuccess,
     requiredFields = [], // Default to an empty array if not provided
     redirectUrl = "/",
+    setFieldError = () => {},
+    mode = "create",
+    disabled = false,
 }: DraftButtonProps) => {
     const [error, setError] = useState<string | null>(null);
     const [isSubmitting, setIsSubmitting] = useState(false);
+    const [uniq, setUniq] = useState(true);
 
     const validateData = () => {
-        for (const field of requiredFields) {
-            // Handle text fields (strings)
-            const trimmedField = data["form"][field].trim();
+        let errorFound = false;
 
-            // Check if the text input is empty or just whitespace
-            if (!trimmedField) {
-                return `Field "${field
+        // Clear previous errors if setFieldError is provided
+        if (setFieldError) {
+            requiredFields.forEach((field) => setFieldError(field, null)); // Clear previous errors
+        }
+
+        for (const field of requiredFields) {
+            const fieldValue = data["form"][field];
+            let errorMessage = null;
+
+            // Check for required field validation
+            if (fieldValue == null || fieldValue === "") {
+                errorMessage = `"${field
+                    .replace(
+                        /_./g,
+                        (match) => " " + match.charAt(1).toUpperCase(),
+                    )
+                    .replace(/^./, (match) =>
+                        match.toUpperCase(),
+                    )}" is required.`;
+            } else if (
+                fieldValue instanceof FileList &&
+                fieldValue.length === 0
+            ) {
+                errorMessage = `"${field
+                    .replace(
+                        /_./g,
+                        (match) => " " + match.charAt(1).toUpperCase(),
+                    )
+                    .replace(/^./, (match) =>
+                        match.toUpperCase(),
+                    )}" is required.`;
+            } else if (typeof fieldValue === "string" && !fieldValue.trim()) {
+                errorMessage = `"${field
                     .replace(
                         /_./g,
                         (match) => " " + match.charAt(1).toUpperCase(),
@@ -38,80 +73,62 @@ export const DraftButton = ({
                         match.toUpperCase(),
                     )}" is required.`;
             }
-        }
 
-        return null;
-    };
-
-    const validateTables = () => {
-        for (const [index, details] of Object.entries(data.detail)) {
-            // Check Tahun penyaluran
-            if (!details["tahunPenyaluran"]) {
-                return `Field Tahun Penyalur Row ${
-                    parseFloat(index) + 1
-                } is required.`;
+            if (
+                field == "total_bayar_ke_SMI" &&
+                (fieldValue == "" || fieldValue == "0")
+            ) {
+                errorMessage = `"${field
+                    .replace(
+                        /_./g,
+                        (match) => " " + match.charAt(1).toUpperCase(),
+                    )
+                    .replace(/^./, (match) =>
+                        match.toUpperCase(),
+                    )}" is required.`;
             }
 
-            // Check Tahun penyaluran
-            if (!details["jumlahAnggaran"] || details["jumlahAnggaran"] == 0) {
-                return `Field Jumlah Anggaran Row ${
-                    parseFloat(index) + 1
-                } is required.`;
-            }
-
-            if (details["provinsiPenyaluran"].length === 0) {
-                return `Field Provinsi Row ${
-                    parseFloat(index) + 1
-                } is required.`;
-            }
-
-            if (details["wilayahPenyaluran"].length === 0) {
-                return `Field Provinsi Row ${
-                    parseFloat(index) + 1
-                } is required.`;
+            // If there's an error, trigger setFieldError to display it in InputForm (if setFieldError is provided)
+            if (errorMessage) {
+                errorFound = true;
+                if (setFieldError) {
+                    setFieldError(field, errorMessage);
+                }
             }
         }
+
+        return !errorFound;
     };
 
     const handleSubmit = async (e: React.MouseEvent<HTMLButtonElement>) => {
         e.preventDefault();
 
         // Validate the form data
-        const validationError = validateData();
+        const isValid = validateData();
 
-        // const validationTables = validateTables();
-
-        setError(null); // Clear previous errors
-
-        if (validationError) {
-            // Show SweetAlert for validation error
+        if (!isValid) {
+            // If validation fails, show SweetAlert and stop submission
             Swal.fire({
                 title: "Required field!",
-                text: validationError,
+                text: "Please fill in all required fields.",
                 icon: "error",
-                showConfirmButton: false, // Remove the confirmation button
-                allowOutsideClick: false, // Disable closing by clicking outside
-                allowEscapeKey: false, // Disable closing with the ESC key
-                timer: 2000, // 2 second timer
-                timerProgressBar: true, // Show the progress bar
+                confirmButtonText: "OK",
             });
-            return; // Stop if validation fails
+            return; // Stop the form submission process
         }
 
-        // if (validationTables) {
-        //     // Show SweetAlert for validation error
-        //     Swal.fire({
-        //         title: "Required field!",
-        //         text: validationTables,
-        //         icon: "error",
-        //         showConfirmButton: false, // Remove the confirmation button
-        //         allowOutsideClick: false, // Disable closing by clicking outside
-        //         allowEscapeKey: false, // Disable closing with the ESC key
-        //         timer: 2000, // 2 second timer
-        //         timerProgressBar: true, // Show the progress bar
-        //     });
-        //     return; // Stop if validation fails
-        // }
+        // Check If Table Detail Angsuran Already Generated or not!
+        if (data.generate) {
+            Swal.fire({
+                title: "Generated Table!",
+                text: "Table Detail Angsuran need to generated first!",
+                icon: "error",
+                confirmButtonText: "OK",
+            });
+            return; // Stop the form submission process
+        }
+
+        setError(null); // Clear previous errors
 
         // Set loading state
         setIsSubmitting(true);
@@ -132,6 +149,7 @@ export const DraftButton = ({
                 type="button"
                 className={`btn btn-info ${addClass}`}
                 onClick={handleSubmit}
+                // disabled={disabled}
             >
                 <i className="fa fa-archive"></i> Draft
             </button>
