@@ -7,19 +7,19 @@
     width: 300px; /* Adjust width as needed */
 }
 
-h1 {
+.container > h1 {
     font-size: 24px;
     color: #4a90e2; /* Blue color */
     margin: 0;
 }
 
-h2 {
+.container > h2 {
     font-size: 20px;
     color: #4a90e2; /* Blue color */
     margin: 10px 0;
 }
 
-p {
+.container > p {
     font-size: 16px;
     color: #4a90e2; /* Blue color */
     margin: 5px 0;

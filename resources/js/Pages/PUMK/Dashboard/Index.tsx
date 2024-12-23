@@ -57,6 +57,7 @@ const Index = () => {
                             defaultValue={choice}
                             placeholderOptions={"Pilih"}
                             onChange={setChoice}
+                            selectAll={true}
                         />
                     </div>
                     <div className="col-9 d-flex">

@@ -73,6 +73,9 @@ export const RoutePUMK = {
 };
 
 export const EndPointRoutePumk = {
+
+    DasboardData : "/pumk/dashboard/datas",
+
     AuditTrailList: "/pumk/audit-trail/list",
 
     AssessmentList: "/pumk/assessment/list",

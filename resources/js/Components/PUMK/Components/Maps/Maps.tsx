@@ -8,6 +8,7 @@ import {
 } from "react-simple-maps";
 import { Tooltip } from "react-tooltip";
 import "../../../../../../public/pumk_resource/maps/tooltip.css";
+import Axios from "axios";
 
 // URL to a TopoJSON file for Indonesia
 const TOPO_JSON_URL = `${EndPointRoutePumk.MapsIndonesia}`;
@@ -20,6 +21,8 @@ const Maps = ({ mode }: MapsProps) => {
     // State to track the hovered geography
     const [hovered, setHovered] = useState(null);
     const [filteredMarkers, setFilteredMarkers] = useState([]);
+    const [tooltipData, setTooltipData] = useState(null);
+    const [activeProvince, setActiveProvince] = useState(null);
 
     // Define markers with coordinates, names, and statuses
     const markers = [
@@ -223,6 +226,27 @@ const Maps = ({ mode }: MapsProps) => {
         setFilteredMarkers(newFilteredMarkers);
     }, [mode]); // Run effect when mode changes
 
+    // Effect to fetch data when activeProvince changes
+    useEffect(() => {
+        if (activeProvince) {
+            // Restart data tooltip
+            setTooltipData(null);
+
+            const fetchTooltipData = async (name) => {
+                try {
+                    const response = await Axios.get(
+                        `${EndPointRoutePumk.DasboardData}/${name}`,
+                    ); // Adjust the URL as needed
+                    setTooltipData(response.data); // Set the fetched data to state
+                } catch (error) {
+                    setTooltipData(null); // Reset tooltip data on error
+                }
+            };
+
+            fetchTooltipData(activeProvince);
+        }
+    }, [activeProvince]);
+
     return (
         <>
             <div style={{ width: "100%" }}>
@@ -242,7 +266,9 @@ const Maps = ({ mode }: MapsProps) => {
                                     geography={geo}
                                     fill={getGeographyColor(geo)}
                                     stroke="#6083bd"
-                                    onMouseEnter={() => setHovered(geo.rsmKey)} // Set hovered geography
+                                    onMouseEnter={() => {
+                                        setHovered(geo.rsmKey);
+                                    }} // Set hovered geography
                                     onMouseLeave={() => setHovered(null)} // Reset hovered geography
                                 />
                             ))
@@ -254,6 +280,7 @@ const Maps = ({ mode }: MapsProps) => {
                             coordinates={coordinates}
                             data-tooltip-id="tooltip-maps"
                             data-name-province={name}
+                            onClick={() => setActiveProvince(name)}
                         >
                             <circle r={5} fill={getMarkerColor(status)} />
                         </Marker>
@@ -264,6 +291,7 @@ const Maps = ({ mode }: MapsProps) => {
                     opacity={1}
                     id="tooltip-maps"
                     place="right-start"
+                    openOnClick={true}
                     style={{
                         padding: "0px",
                         borderRadius: "10px",
@@ -271,18 +299,35 @@ const Maps = ({ mode }: MapsProps) => {
                     }}
                     render={({ activeAnchor }) => (
                         <div className="container">
-                            <h1>
+                            <h1 style={{ marginBottom: "0.7em" }}>
                                 Provinsi{" "}
                                 {activeAnchor?.getAttribute(
                                     "data-name-province",
                                 ) || ""}
                             </h1>
-                            <p>Total Kota / Kabupaten Tersalurkan</p>
-                            <h2>15 Kabupatan Kota</h2>
-                            <p>Total Mitra Binaan</p>
-                            <h2>150 Mitra Binaan</h2>
-                            <p>Jumlah Dana Tersalur</p>
-                            <h2>Rp 650,000,000,000</h2>
+                            {tooltipData ? (
+                                <>
+                                    <p>Total Kota / Kabupaten Tersalurkan</p>
+                                    <h2>
+                                        {tooltipData.totalKota || "0"} Kabupatan
+                                        Kota
+                                    </h2>
+                                    <p>Total Mitra Binaan</p>
+                                    <h2>
+                                        {tooltipData.totalMitra || "0"} Mitra
+                                        Binaan
+                                    </h2>
+                                    <p>Jumlah Dana Tersalur</p>
+                                    <h2>Rp {tooltipData.jumlahDana || "0"}</h2>
+                                </>
+                            ) : (
+                                <i
+                                    className="fa fa-spinner fa-pulse fa-5x fa-fw my-5"
+                                    style={{
+                                        color: "#4a90e2",
+                                    }}
+                                ></i>
+                            )}
                         </div>
                     )}
                 />
