@@ -48,6 +48,7 @@ export const RoutePUMK = {
     KalkulatorCreate: "/pumk/kalkulator/create",
     KalkulatorDetail: "/pumk/kalkulator/detail",
     KalkulatorEdit: "/pumk/kalkulator/edit",
+    KalkulatorSimulasi: "/pumk/kalkulator/simulasi/lembaga-penyalur",
 
     MitraBinaan : "/pumk/mitra-binaan",
     CreateMitraBinaan : "/pumk/mitra-binaan/create",
@@ -153,6 +154,9 @@ export const EndPointRoutePumk = {
     KalkulatorDetail: "/pumk/kalkulator/detail",
     KalkulatorGetHistory: "/pumk/kalkulator/historylog",
     KalkulatorLembagaPenyalur : "/pumk/kalkulator/lembaga-penyalur-list",
+    KalkulatorGetSimulasiData: "/pumk/kalkulator/simulasi/get-simulasi-data",
+    KalkulatorCheckExportData: "/pumk/kalkulator/simulasi/check-export-data",
+    KalkulatorExportSimulasiData: "/pumk/kalkulator/simulasi/export-simulasi-data",
 
     MitraBinaanList: "/pumk/mitra-binaan/list",
     MitraBinaanCreate: "/pumk/mitra-binaan/create",

@@ -14,6 +14,7 @@ interface DetailProps {
     status: string;
     id: number;
     nama_lembaga_penyalur: string;
+    id_lembaga_penyalur: number;
     tanggal: string;
 }
 
@@ -59,11 +60,11 @@ const Detail = () => {
                     )}
                 </div>
                 <div className="col-6 d-flex justify-content-end">
-                    {/* <SimulasiButton
+                    <SimulasiButton
                         label={" Perhitungan"}
                         addClass="ml-2"
-                        url={"#"}
-                    ></SimulasiButton> */}
+                        url={`${RoutePUMK.KalkulatorSimulasi}/${forms.id_lembaga_penyalur}`}
+                    ></SimulasiButton>
                     <EditButton
                         label={" Kalkulator Ekonomi"}
                         addClass="ml-2"

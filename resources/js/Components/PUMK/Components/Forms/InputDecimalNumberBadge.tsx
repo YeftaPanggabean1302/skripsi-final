@@ -14,6 +14,7 @@ interface InputFormProperty {
     errorMessage?: string; // Prop for error message
     badge?: string;
     badgePosition?: string;
+    formatText?: boolean;
 }
 
 const InputDecimalNumberBadge: React.FC<InputFormProperty> = ({
@@ -29,6 +30,7 @@ const InputDecimalNumberBadge: React.FC<InputFormProperty> = ({
     errorMessage,
     badge = "%",
     badgePosition = "front",
+    formatText = true,
 }) => {
     const [error, setError] = useState<string | null>(null);
 
@@ -101,7 +103,7 @@ const InputDecimalNumberBadge: React.FC<InputFormProperty> = ({
                 className={classNames("form-control", className, {
                     "is-invalid": error,
                 })}
-                value={formatValue(value)}
+                value={formatText ? formatValue(value) : value}
                 onChange={handleChange}
                 onBlur={handleBlur}
                 placeholder={placeholder}
