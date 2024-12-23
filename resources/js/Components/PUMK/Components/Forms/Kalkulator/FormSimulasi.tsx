@@ -6,6 +6,7 @@ import SelectBox from "../../Inputs/SelectBox";
 import Axios from "axios";
 import { EndPointRoutePumk } from "@/Enums/RoutePUMK";
 import InputForm from "../InputForms";
+import Swal from "sweetalert2";
 
 interface FormProps {
     selectedInstitution: string | number;
@@ -205,8 +206,15 @@ const FormSimulasi = ({ selectedInstitution }: FormProps) => {
                 },
             );
 
-            // console.log(response);
             const kalkulatorData = response.data;
+
+            if (!kalkulatorData.current_data) {
+                Swal.fire({
+                    title: "Data tahun " + currentYear + " tidak ditemukan!",
+                    icon: "warning",
+                });
+            }
+
             const fetchedRows = {
                 // Ikhtisar Table
                 pertumbuhan_laba_usaha: kalkulatorData.pertumbuhan_laba_usaha,
@@ -421,12 +429,16 @@ const FormSimulasi = ({ selectedInstitution }: FormProps) => {
             </ul>
             <div className="tab-content">
                 <div className="tab-pane active" id="tab_default_1">
-                    <div className="container">
+                    <div>
                         <div className="d-flex justify-content-between pt-4">
                             <h5>Ikhtisar Keuangan</h5>
                             <button
                                 onClick={addColumn}
-                                className="btn btn-primary mb-3"
+                                className={`btn mb-3 ${
+                                    columns.length >= 3
+                                        ? "btn-secondary"
+                                        : "btn-primary"
+                                }`}
                                 disabled={columns.length >= 3}
                             >
                                 Tambah Kolom
@@ -448,6 +460,13 @@ const FormSimulasi = ({ selectedInstitution }: FormProps) => {
                                             defaultValue={selectedType}
                                             placeholderOptions={"Pilih Tipe"}
                                             onChange={setSelectedType}
+                                            disabled={
+                                                col.colIndex > 0
+                                                    ? !columns[index - 1].year
+                                                        ? true
+                                                        : false
+                                                    : false
+                                            }
                                         />
                                     ) : (
                                         <label className="m-1 small">
@@ -464,6 +483,13 @@ const FormSimulasi = ({ selectedInstitution }: FormProps) => {
                                                 year.toString(),
                                                 col.colIndex,
                                             )
+                                        }
+                                        disabled={
+                                            col.colIndex > 0
+                                                ? !columns[index - 1].year
+                                                    ? true
+                                                    : false
+                                                : false
                                         }
                                     />
                                     {index == 2 ? (
@@ -521,7 +547,7 @@ const FormSimulasi = ({ selectedInstitution }: FormProps) => {
                         ))}
                     </div>
 
-                    <div className="container">
+                    <div>
                         <div className="d-flex justify-content-between py-4">
                             <h5>Aktiva</h5>
                         </div>
@@ -563,7 +589,7 @@ const FormSimulasi = ({ selectedInstitution }: FormProps) => {
                         ))}
                     </div>
 
-                    <div className="container">
+                    <div>
                         <div className="d-flex justify-content-between py-4">
                             <h5>Kewajiban & Modal</h5>
                         </div>
@@ -605,7 +631,7 @@ const FormSimulasi = ({ selectedInstitution }: FormProps) => {
                         ))}
                     </div>
 
-                    <div className="container">
+                    <div>
                         <div className="d-flex justify-content-between py-4">
                             <h5>Laporan Laba Rugi</h5>
                         </div>
@@ -648,7 +674,7 @@ const FormSimulasi = ({ selectedInstitution }: FormProps) => {
                     </div>
                 </div>
                 <div className="tab-pane" id="tab_default_2">
-                    <div className="container">
+                    <div>
                         <div className="d-flex justify-content-between py-4">
                             <h5>Ikhtisar Keuangan</h5>
                         </div>

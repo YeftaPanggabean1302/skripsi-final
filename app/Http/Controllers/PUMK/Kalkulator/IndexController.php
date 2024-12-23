@@ -321,40 +321,57 @@ class IndexController extends Controller
         $kalkulator = new KalkulatorModel();
         $kalkulatorData = $kalkulator->getKalkulatorData($institution, $currentYear);
         $ikhtisarData = $kalkulator->calculateIkhtisarTable($institution, $currentColIndex, $currentYear, $previousYear);
-        $data = array_merge($kalkulatorData, $ikhtisarData);
+        $data = array_merge(['current_data' => (empty($kalkulatorData) ? false : true)],$kalkulatorData, $ikhtisarData);
 
         return response()->json($data);
+    }
+
+    public function checkExportData(Request $request)
+    {
+        $institution = $request->get('institution');
+        $yearTypes = $request->get('yearTypes');
+
+        foreach($yearTypes as $yearType):
+            $_yearType = json_decode($yearType, true);
+            $kalkulator = new KalkulatorModel();
+            $kalkulatorData = $kalkulator->getKalkulatorData($institution, $_yearType["year"]);
+
+            if(empty($kalkulatorData))
+            {
+                return ['status' => false, "tahun" => $_yearType["year"]];
+            }
+        endforeach;
+
+        return ['status' => true, "tahun" => ""];
     }
 
     public function exportSimulasiData(Request $request)
     {
         $institution = $request->get('institution');
-        $startYear = $request->get('startYear');
-        $endYear = $request->get('endYear');
+        $yearTypes = $request->get('yearTypes');
 
         $lembagaPenyalur = LembagaPenyalurModels::find($institution);
         $kalkulatorLabels = KalkulatorModel::getKalkulatorLabels();
 
-        $years = range($startYear, $endYear);
         $columns = [];
-        foreach($years as $colIndex => $year):
+        foreach($yearTypes as $colIndex => $yearType):
             $previousYear = 0;
             if($colIndex > 0):
-                $previousYear = $years[$colIndex - 1];
+                $previousYear = $yearTypes[$colIndex - 1]["year"] ?? 0;
             endif;
             $kalkulator = new KalkulatorModel();
-            $kalkulatorData = $kalkulator->getKalkulatorData($institution, $year);
-            $ikhtisarData = $kalkulator->calculateIkhtisarTable($institution, $colIndex, $year, $previousYear);
+            $kalkulatorData = $kalkulator->getKalkulatorData($institution, $yearType["year"]);
+            $ikhtisarData = $kalkulator->calculateIkhtisarTable($institution, $colIndex, $yearType["year"] ?? 0, $previousYear ?? 0);
             $data = array_merge($kalkulatorData, $ikhtisarData);
             $column = [
                 'colIndex' => $colIndex,
-                'year' => $year,
+                'type' => $yearType["type"],
+                'year' => $yearType["year"],
                 'data' => $data
             ];
 
             array_push($columns, $column);
         endforeach;
-
 
         $data = [
             "lembaga_penyalur" => $lembagaPenyalur->nama_lembaga_penyalur,

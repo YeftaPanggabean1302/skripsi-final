@@ -138,30 +138,29 @@ class KalkulatorModel extends Model implements Auditable
         $currentData = KalkulatorModel::select('kalkulator')
                         ->where('lembaga_penyaluran_pumk_id', $institution)
                         ->whereRaw("JSON_VALUE(kalkulator, '$.rasio') = $currentYear")->first();
-        $currentData = json_decode($currentData ? $currentData->kalkulator : "{}");
+        $currentData = json_decode($currentData ? $currentData->kalkulator : "");
 
         $previousData = KalkulatorModel::select('kalkulator')
                         ->where('lembaga_penyaluran_pumk_id', $institution)
                         ->whereRaw("JSON_VALUE(kalkulator, '$.rasio') = $previousYear")->first();
-        $previousData = json_decode($previousData ? $previousData->kalkulator : "{}");
+        $previousData = json_decode($previousData ? $previousData->kalkulator : "");
 
         $data = [
             'pertumbuhan_laba_usaha' => 0,
             'pertumbuhan_laba_bersih' => 0,
         ];
-
-        $pertumbuhanLabaUsaha = $this->calculatePertumbuhanLabaUsaha($currentColIndex, $previousData ? ($previousData->net_operating_income ?? 0) : 0, $currentData ? ($currentData->net_operating_income ?? 0) : 0);
-        $pertumbuhanLabaBersih = $this->calculatePertumbuhanLabaBersih($currentColIndex, $previousData ? ($previousData->net_income_profit ?? 0) : 0, $currentData ? ($currentData->net_income_profit ?? 0) : 0);
-        $currentRatio = $this->calculateCurrentRatio($currentData ? ($currentData->total_aktiva_lancar ?? 0) : 0, $currentData ? ($currentData->total_kewajiban_jangka_pendek ?? 0) : 0);
-        $debtToEquityRatio = $this->calculateDebtToEquityRatio($currentData ? ($currentData->total_kewajiban ?? 0) : 0, $currentData ? ($currentData->modal_equity ?? 0) : 0);
-        $pertumbuhanAssets = $this->calculatePertumbuhanAssets($currentColIndex, $previousData ? ($previousData->total_aktiva ?? 0) : 0, $currentData ? ($currentData->total_aktiva ?? 0) : 0);
-        $pertumbuhanEquity = $this->calculatePertumbuhanEquity($currentColIndex, $previousData ? ($previousData->modal_equity ?? 0) : 0, $currentData ? ($currentData->modal_equity ?? 0) : 0);
-        $totalLendingOut = $this->calculateTotalLendingOut($currentData ? ($currentData->penanaman_netto_guna_usaha ?? 0) : 0, $currentData ? ($currentData->piutang_usaha ?? 0) : 0);
-        $porsiPembiayaanAnjakPiutang = $this->calculatePorsiPembiayaanAnjakPiutang($currentData ? ($currentData->penanaman_netto_guna_usaha ?? 0) : 0, ($totalLendingOut ?? 0));
-        $porsiPiutangUsaha = $this->calculatePorsiPiutangUsaha($currentData ? ($currentData->piutang_usaha ?? 0) : 0, ($totalLendingOut  ?? 0));
-        $pertumbuhanLendingOut = $this->calculatePertumbuhanLendingOut($currentColIndex, $this->calculateTotalLendingOut($previousData ? ($previousData->penanaman_netto_guna_usaha ?? 0) : 0, $previousData ? ($previousData->piutang_usaha ?? 0) : 0), ($totalLendingOut ?? 0));
-        $roe = $this->calculateROE($currentData ? ($currentData->net_income_profit ?? 0) : 0, $currentData ? ($currentData->modal_equity ?? 0) : 0);
-        $roa = $this->calculateROA($currentData ? ($currentData->net_income_profit ?? 0) : 0, $currentData ? ($currentData->total_aktiva ?? 0) : 0);
+        $pertumbuhanLabaUsaha = $currentData ? $this->calculatePertumbuhanLabaUsaha($currentColIndex, $previousData ? ($previousData->net_operating_income ?? 0) : 0, $currentData ? ($currentData->net_operating_income ?? 0) : 0) : 0;
+        $pertumbuhanLabaBersih = $currentData ? $this->calculatePertumbuhanLabaBersih($currentColIndex, $previousData ? ($previousData->net_income_profit ?? 0) : 0, $currentData ? ($currentData->net_income_profit ?? 0) : 0) : 0;
+        $currentRatio = $currentData ? $this->calculateCurrentRatio($currentData ? ($currentData->total_aktiva_lancar ?? 0) : 0, $currentData ? ($currentData->total_kewajiban_jangka_pendek ?? 0) : 0) : 0;
+        $debtToEquityRatio = $currentData ? $this->calculateDebtToEquityRatio($currentData ? ($currentData->total_kewajiban ?? 0) : 0, $currentData ? ($currentData->modal_equity ?? 0) : 0) : 0;
+        $pertumbuhanAssets = $currentData ? $this->calculatePertumbuhanAssets($currentColIndex, $previousData ? ($previousData->total_aktiva ?? 0) : 0, $currentData ? ($currentData->total_aktiva ?? 0) : 0) : 0;
+        $pertumbuhanEquity = $currentData ? $this->calculatePertumbuhanEquity($currentColIndex, $previousData ? ($previousData->modal_equity ?? 0) : 0, $currentData ? ($currentData->modal_equity ?? 0) : 0) : 0;
+        $totalLendingOut = $currentData ? $this->calculateTotalLendingOut($currentData ? ($currentData->penanaman_netto_guna_usaha ?? 0) : 0, $currentData ? ($currentData->piutang_usaha ?? 0) : 0) : 0;
+        $porsiPembiayaanAnjakPiutang = $currentData ? $this->calculatePorsiPembiayaanAnjakPiutang($currentData ? ($currentData->penanaman_netto_guna_usaha ?? 0) : 0, ($totalLendingOut ?? 0)) : 0;
+        $porsiPiutangUsaha = $currentData ? $this->calculatePorsiPiutangUsaha($currentData ? ($currentData->piutang_usaha ?? 0) : 0, ($totalLendingOut  ?? 0)) : 0;
+        $pertumbuhanLendingOut = $currentData ? $this->calculatePertumbuhanLendingOut($currentColIndex, $this->calculateTotalLendingOut($previousData ? ($previousData->penanaman_netto_guna_usaha ?? 0) : 0, $previousData ? ($previousData->piutang_usaha ?? 0) : 0), ($totalLendingOut ?? 0)) : 0;
+        $roe = $currentData ? $this->calculateROE($currentData ? ($currentData->net_income_profit ?? 0) : 0, $currentData ? ($currentData->modal_equity ?? 0) : 0) : 0;
+        $roa = $currentData ? $this->calculateROA($currentData ? ($currentData->net_income_profit ?? 0) : 0, $currentData ? ($currentData->total_aktiva ?? 0) : 0) : 0;
         $data = [
             'pertumbuhan_laba_usaha' => $pertumbuhanLabaUsaha,
             'pertumbuhan_laba_bersih' => $pertumbuhanLabaBersih,

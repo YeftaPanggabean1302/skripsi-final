@@ -8,6 +8,7 @@ import { EndPointRoutePumk } from "@/Enums/RoutePUMK";
 import InputForm from "@/Components/PUMK/Components/Forms/InputForms";
 import { usePage } from "@inertiajs/inertia-react";
 import { YearList } from "@/Enums/YearList";
+import ModalExport from "@/Components/PUMK/Components/Modal/ModalExport";
 
 interface DataItem {
     label: string;
@@ -25,22 +26,7 @@ const Simulasi = () => {
     const { props } = usePage();
     const lembaga_penyalur = props.lembaga_penyalur;
     const [validationYear, setValidationYear] = React.useState("");
-    // const exportSimulasi = async () => {
-    //     try {
-    //         const response = await Axios.post(
-    //             `${EndPointRoutePumk.KalkulatorExportSimulasiData}`,
-    //             {
-    //                 institution: selectedInstitution,
-    //                 startYear: selectedStartYear,
-    //                 endYear: selectedEndYear,
-    //             },
-
-    //         );
-    //     } catch (error) {
-    //         console.log(error);
-    //         alert("Failed to fetch data for the selected year.");
-    //     }
-    // };
+    const [isModalOpen, setModalOpen] = useState(false);
 
     const exportSimulasi = () => {
         Axios({
@@ -83,7 +69,7 @@ const Simulasi = () => {
             secondTitle="Simulasi Kalkulator Ekonomi"
         >
             <CardForm formTitle="Simulasi Kalkulator Ekonomi">
-                <div className="row">
+                <div className="row d-flex justify-content-between align-items-center p-3">
                     <div className="col-3 pl-3">
                         <div className="form-group">
                             <InputForm
@@ -97,70 +83,21 @@ const Simulasi = () => {
                             ></InputForm>
                         </div>
                     </div>
-                </div>
-                <div className="row">
-                    <div className="col-3">
-                        <SelectBox
-                            items={YearList}
-                            defaultValue={selectedStartYear}
-                            placeholderOptions={"Tahun Awal"}
-                            onChange={(value) => {
-                                setSelectedStartYear(value);
-                                if (value > selectedEndYear) {
-                                    setValidationYear(
-                                        "Tahun Awal tidak boleh lebih besar dari Tahun Akhir.",
-                                    );
-                                } else {
-                                    setValidationYear(""); // Clear message
-                                }
-                            }}
-                            // onChange={setSelectedStartYear}
-                        />
-                        {setValidationYear && (
-                            <div
-                                className="text-danger"
-                                style={{ fontSize: "0.8rem" }}
+                    <div className="col-2">
+                        <div className="form-group text-right">
+                            <button
+                                className="btn btn-success"
+                                onClick={() => setModalOpen(true)}
                             >
-                                {validationYear}
-                            </div>
-                        )}
-                    </div>
-                    &nbsp; - &nbsp;
-                    <div className="col-3">
-                        <SelectBox
-                            items={YearList}
-                            defaultValue={selectedEndYear}
-                            placeholderOptions={"Tahun Akhir"}
-                            onChange={(value) => {
-                                setSelectedEndYear(value);
-                                if (selectedStartYear > value) {
-                                    setValidationYear(
-                                        "Tahun Awal tidak boleh lebih besar dari Tahun Akhir.",
-                                    );
-                                } else {
-                                    setValidationYear(""); // Clear message
-                                }
-                            }}
-                            // onChange={setSelectedEndYear}
+                                Export
+                            </button>
+                        </div>
+                        <ModalExport
+                            title="Export Data"
+                            isOpen={isModalOpen}
+                            selectedInstitution={selectedInstitution}
+                            onClose={() => setModalOpen(false)}
                         />
-                    </div>
-                    <div className="col-3">
-                        <button
-                            // onClick={exportSimulasi}
-                            onClick={() => {
-                                if (selectedStartYear > selectedEndYear) {
-                                    setValidationYear(
-                                        "Tahun Awal tidak boleh lebih besar dari Tahun Akhir.",
-                                    );
-                                    return;
-                                }
-                                exportSimulasi();
-                            }}
-                            className="btn btn-success mb-3"
-                            // disabled={columns.length >= 3}
-                        >
-                            Export
-                        </button>
                     </div>
                 </div>
                 <div className="row">

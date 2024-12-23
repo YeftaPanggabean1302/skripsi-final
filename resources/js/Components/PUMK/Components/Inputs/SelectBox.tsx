@@ -14,6 +14,7 @@ interface SelectBoxProps {
     placeholderOptions?: string;
     showPlaceHolder?: boolean;
     showError?: string;
+    disabled?: boolean;
 }
 
 const SelectBox: React.FC<SelectBoxProps> = ({
@@ -25,6 +26,7 @@ const SelectBox: React.FC<SelectBoxProps> = ({
     placeholderOptions = "Select Options",
     showPlaceHolder = true,
     showError = "",
+    disabled = false,
 }) => {
     return (
         <>
@@ -34,6 +36,7 @@ const SelectBox: React.FC<SelectBoxProps> = ({
                 value={defaultValue}
                 onChange={(e) => onChange && onChange(e.target.value)}
                 aria-label={label}
+                disabled={disabled}
             >
                 {showPlaceHolder && (
                     <option value="" disabled>

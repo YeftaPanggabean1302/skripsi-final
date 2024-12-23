@@ -168,6 +168,7 @@ Route::middleware(['auth'])->group(function () {
         Route::post("/delete/{id}", [KalkulatorController::class, 'delete']);
         Route::get("/simulasi/get-simulasi-data", [KalkulatorController::class, 'getSimulasiData']);
         Route::get("/simulasi/lembaga-penyalur/{id}", [KalkulatorController::class, 'simulasi']);
+        Route::get("/simulasi/check-export-data", [KalkulatorController::class, 'checkExportData']);
         Route::post("/simulasi/export-simulasi-data", [KalkulatorController::class, 'exportSimulasiData']);
     });
 

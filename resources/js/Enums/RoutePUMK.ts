@@ -155,6 +155,7 @@ export const EndPointRoutePumk = {
     KalkulatorGetHistory: "/pumk/kalkulator/historylog",
     KalkulatorLembagaPenyalur : "/pumk/kalkulator/lembaga-penyalur-list",
     KalkulatorGetSimulasiData: "/pumk/kalkulator/simulasi/get-simulasi-data",
+    KalkulatorCheckExportData: "/pumk/kalkulator/simulasi/check-export-data",
     KalkulatorExportSimulasiData: "/pumk/kalkulator/simulasi/export-simulasi-data",
 
     MitraBinaanList: "/pumk/mitra-binaan/list",
