@@ -15,6 +15,7 @@ interface SelectBoxProps {
     showPlaceHolder?: boolean;
     showError?: string;
     disabled?: boolean;
+    selectAll?: boolean;
 }
 
 const SelectBox: React.FC<SelectBoxProps> = ({
@@ -27,6 +28,7 @@ const SelectBox: React.FC<SelectBoxProps> = ({
     showPlaceHolder = true,
     showError = "",
     disabled = false,
+    selectAll = false,
 }) => {
     return (
         <>
@@ -39,7 +41,7 @@ const SelectBox: React.FC<SelectBoxProps> = ({
                 disabled={disabled}
             >
                 {showPlaceHolder && (
-                    <option value="" disabled>
+                    <option value="" disabled={selectAll ? false : true}>
                         {placeholderOptions}
                     </option>
                 )}

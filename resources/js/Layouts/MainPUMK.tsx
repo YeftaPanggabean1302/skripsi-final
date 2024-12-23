@@ -106,7 +106,7 @@ const MainPUMK: React.FC<MainProps> = ({ children, title, secondTitle }) => {
                     >
                         <ul className="nav navbar-nav">
                             <li className="active">
-                                <Link href="/">
+                                <Link href="/pumk">
                                     {" "}
                                     <i className="menu-icon fa fa-dashboard"></i>
                                     Dashboard{" "}
