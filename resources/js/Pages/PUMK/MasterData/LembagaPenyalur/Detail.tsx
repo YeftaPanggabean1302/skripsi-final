@@ -4,9 +4,11 @@ import EditButton from "@/Components/PUMK/Components/Buttons/EditButton";
 import CardNoHeader from "@/Components/PUMK/Components/Cards/CardNoHeader";
 import WorkLogHistory from "@/Components/PUMK/Components/LogHistoryAno/WorkLogHistory";
 import TablePUMK from "@/Components/PUMK/Components/Table/TablePUMK";
+import { PermissionPUMK } from "@/Enums/PermissionPUMK";
 import { EndPointRoutePumk, RoutePUMK } from "@/Enums/RoutePUMK";
 import MainPUMK from "@/Layouts/MainPUMK";
 import { TableLembagaPenyalurDetail } from "@/Modules/PUMK";
+import { PermissionCheck } from "@/Utils/PermissionCheck";
 import { log } from "logrocket";
 import React from "react";
 
@@ -35,19 +37,26 @@ const Detail = ({ details }: DetailProps) => {
             <div className="col-10">
                 <div className="col-6"></div>
                 <div className="col-6 d-flex justify-content-end">
-                    <EditButton
-                        label={"Lembaga Penyaluran"}
-                        addClass="ml-2"
-                        url={`${RoutePUMK.EditLembagaPenyalur}/${details.id}`}
-                    />
-
-                    {details.deleteable && (
-                        <DeleteButton
+                    {PermissionCheck([
+                        PermissionPUMK.pumkLembagaPenyaluranEdit.toString(),
+                    ]) && (
+                        <EditButton
+                            label={"Lembaga Penyaluran"}
                             addClass="ml-2"
-                            apiUrl={`${EndPointRoutePumk.LembagaPenyalurDelete}/${details.id}`}
-                            redirectUrl={`${RoutePUMK.ListLembagaPenyalurMasterData}`}
+                            url={`${RoutePUMK.EditLembagaPenyalur}/${details.id}`}
                         />
                     )}
+
+                    {PermissionCheck([
+                        PermissionPUMK.pumkLembagaPenyaluranDelete.toString(),
+                    ]) &&
+                        details.deleteable && (
+                            <DeleteButton
+                                addClass="ml-2"
+                                apiUrl={`${EndPointRoutePumk.LembagaPenyalurDelete}/${details.id}`}
+                                redirectUrl={`${RoutePUMK.ListLembagaPenyalurMasterData}`}
+                            />
+                        )}
                 </div>
                 <div className="col-12 mt-3">
                     <CardNoHeader addClass="mt-3">

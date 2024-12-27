@@ -3,6 +3,8 @@ import MainPUMK from "@/Layouts/MainPUMK";
 import React from "react";
 import { EndPointRoutePumk, RoutePUMK } from "@/Enums/RoutePUMK";
 import { TableKalkulator } from "@/Modules/PUMK";
+import { PermissionCheck } from "@/Utils/PermissionCheck";
+import { PermissionPUMK } from "@/Enums/PermissionPUMK";
 
 const Index = () => {
     return (
@@ -14,6 +16,9 @@ const Index = () => {
                 apiEndpoint={`${EndPointRoutePumk.KalkulatorList}`}
                 showYearFilter={false}
                 yearFormatColumn={["rasio_ekonomi", "roa", "roe"]}
+                showButtonAdd={PermissionCheck([
+                    PermissionPUMK.pumkKalkulatorEkonomiCreate.toString(),
+                ])}
             />
         </MainPUMK>
     );

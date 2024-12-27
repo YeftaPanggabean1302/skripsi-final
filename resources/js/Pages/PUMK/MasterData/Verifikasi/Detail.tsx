@@ -3,8 +3,10 @@ import DownloadButton from "@/Components/PUMK/Components/Buttons/DownloadButton"
 import EditButton from "@/Components/PUMK/Components/Buttons/EditButton";
 import CardNoHeader from "@/Components/PUMK/Components/Cards/CardNoHeader";
 import WorkLogHistory from "@/Components/PUMK/Components/LogHistoryAno/WorkLogHistory";
+import { PermissionPUMK } from "@/Enums/PermissionPUMK";
 import { EndPointRoutePumk, RoutePUMK } from "@/Enums/RoutePUMK";
 import MainPUMK from "@/Layouts/MainPUMK";
+import { PermissionCheck } from "@/Utils/PermissionCheck";
 import React from "react";
 
 interface DetailProps {
@@ -48,16 +50,26 @@ const Detail = ({ details }: DetailProps) => {
                     <DownloadButton
                         url={`${EndPointRoutePumk.DownloadVerifikasi}/${details.id}`}
                     />
-                    <EditButton
-                        label={"Verifikasi"}
-                        addClass="ml-2"
-                        url={`${RoutePUMK.EditVerifikasi}/${details.id}`}
-                    />
-                    <DeleteButton
-                        addClass="ml-2"
-                        apiUrl={`${EndPointRoutePumk.VerifikasiDelete}/${details.id}`}
-                        redirectUrl={`${RoutePUMK.Verifikasi}`}
-                    />
+
+                    {PermissionCheck([
+                        PermissionPUMK.pumkVerifikasiEdit.toString(),
+                    ]) && (
+                        <EditButton
+                            label={"Verifikasi"}
+                            addClass="ml-2"
+                            url={`${RoutePUMK.EditVerifikasi}/${details.id}`}
+                        />
+                    )}
+
+                    {PermissionCheck([
+                        PermissionPUMK.pumkVerifikasiDelete.toString(),
+                    ]) && (
+                        <DeleteButton
+                            addClass="ml-2"
+                            apiUrl={`${EndPointRoutePumk.VerifikasiDelete}/${details.id}`}
+                            redirectUrl={`${RoutePUMK.Verifikasi}`}
+                        />
+                    )}
                 </div>
                 <div className="col-12 mt-3">
                     <CardNoHeader addClass="mt-3">

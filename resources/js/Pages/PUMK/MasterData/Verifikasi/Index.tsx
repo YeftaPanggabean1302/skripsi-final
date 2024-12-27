@@ -1,9 +1,10 @@
 import TablePUMK from "@/Components/PUMK/Components/TableAno/TablePUMK";
 import MainPUMK from "@/Layouts/MainPUMK";
-import React, { useEffect, useState } from "react";
+import React from "react";
 import { RoutePUMK, EndPointRoutePumk } from "@/Enums/RoutePUMK";
 import { TableColumnVerifikasi } from "@/Modules/PUMK";
-import { format } from "maplibre-gl";
+import { PermissionCheck } from "@/Utils/PermissionCheck";
+import { PermissionPUMK } from "@/Enums/PermissionPUMK";
 
 const Index = () => {
     const formattedColumns = TableColumnVerifikasi.map((col) => ({
@@ -20,6 +21,9 @@ const Index = () => {
                 apiEndpoint={`${EndPointRoutePumk.VerifikasiList}`}
                 yearFormatColumn={["tahun_penyaluran"]}
                 dateFormatColumn={["tanggal_verifikasi"]}
+                showButtonAdd={PermissionCheck([
+                    PermissionPUMK.pumkVerifikasiCreate.toString(),
+                ])}
             />
         </MainPUMK>
     );
