@@ -204,4 +204,83 @@ return [
     'LAPORAN - BERDASARKAN STAKEHOLDER' => [
         PermissionConstant::DAFTAR_LAPORAN_ANGGARAN_BERDASARKAN_STAKEHOLDER,
     ],
+    'PUMK - LEMBAGA PENYALURAN' => [
+        PermissionConstant::PUMK_LEMBAGA_PENYALURAN_VIEW_ONLY,
+        PermissionConstant::PUMK_LEMBAGA_PENYALURAN_VIEW,
+        PermissionConstant::PUMK_LEMBAGA_PENYALURAN_CREATE,
+        PermissionConstant::PUMK_LEMBAGA_PENYALURAN_EDIT,
+        PermissionConstant::PUMK_LEMBAGA_PENYALURAN_DELETE
+    ],
+    'PUMK - LEMBAGA PENYALURAN' => [
+        PermissionConstant::PUMK_LEMBAGA_PENYALURAN_VIEW_ONLY,
+        PermissionConstant::PUMK_LEMBAGA_PENYALURAN_VIEW,
+        PermissionConstant::PUMK_LEMBAGA_PENYALURAN_CREATE,
+        PermissionConstant::PUMK_LEMBAGA_PENYALURAN_EDIT,
+        PermissionConstant::PUMK_LEMBAGA_PENYALURAN_DELETE
+    ],
+    'PUMK - SEKTOR PENYALURAN' => [
+        PermissionConstant::PUMK_SEKTOR_PENYALURAN_VIEW_ONLY
+    ],
+    'PUMK - KALKULATOR EKONOMI' => [
+        PermissionConstant::PUMK_KALKULATOR_EKONOMI_CREATE,
+        PermissionConstant::PUMK_KALKULATOR_EKONOMI_EDIT,
+        PermissionConstant::PUMK_KALKULATOR_EKONOMI_VIEW,
+        PermissionConstant::PUMK_KALKULATOR_EKONOMI_DELETE,
+    ],
+    'PUMK - ASSESSMENT' => [
+        PermissionConstant::PUMK_ASSESSMENT_CREATE,
+        PermissionConstant::PUMK_ASSESSMENT_VIEW,
+        PermissionConstant::PUMK_ASSESSMENT_EDIT,
+        PermissionConstant::PUMK_ASSESSMENT_DELETE,
+    ],
+    'PUMK - MEMO PENYALUR' => [
+        PermissionConstant::PUMK_MEMO_PENYALUR_VIEW,
+        PermissionConstant::PUMK_MEMO_PENYALUR_EDIT,
+        PermissionConstant::PUMK_MEMO_PENYALUR_CREATE,
+        PermissionConstant::PUMK_MEMO_PENYALUR_DELETE,
+    ],
+    'PUMK - PERJANJIAN KERJASAMA' => [
+        PermissionConstant::PUMK_PERJANJIAN_KERJASAMA_VIEW,
+        PermissionConstant::PUMK_PERJANJIAN_KERJASAMA_CREATE,
+        PermissionConstant::PUMK_PERJANJIAN_KERJASAMA_EDIT,
+        PermissionConstant::PUMK_PERJANJIAN_KERJASAMA_DELETE,
+    ],
+    'PUMK - VERIFIKASI' => [
+        PermissionConstant::PUMK_VERIFIKASI_VIEW,
+        PermissionConstant::PUMK_VERIFIKASI_CREATE,
+        PermissionConstant::PUMK_VERIFIKASI_EDIT,
+        PermissionConstant::PUMK_VERIFIKASI_DELETE,
+    ],
+    'PUMK - FPKK' => [
+        PermissionConstant::PUMK_FPKK_VIEW,
+        PermissionConstant::PUMK_FPKK_CREATE,
+        PermissionConstant::PUMK_FPKK_EDIT,
+        PermissionConstant::PUMK_FPKK_DELETE,
+    ],
+    'PUMK - SPM PUM' => [
+        PermissionConstant::PUMK_SPM_PUM_VIEW,
+        PermissionConstant::PUMK_SPM_PUM_CREATE,
+        PermissionConstant::PUMK_SPM_PUM_EDIT,
+        PermissionConstant::PUMK_SPM_PUM_DELETE,
+    ],
+    'PUMK - MITRA BINAAN' => [
+        PermissionConstant::PUMK_MITRA_BINAAN_VIEW,
+        PermissionConstant::PUMK_MITRA_BINAAN_CREATE,
+        PermissionConstant::PUMK_MITRA_BINAAN_EDIT,
+        PermissionConstant::PUMK_MITRA_BINAAN_DELETE,
+    ],
+    'PUMK - KARTU ANGSURAN' => [
+        PermissionConstant::PUMK_KARTU_ANGSURAN_VIEW_ONLY,
+        PermissionConstant::PUMK_KARTU_ANGSURAN_VIEW,
+        PermissionConstant::PUMK_KARTU_ANGSURAN_CREATE,
+        PermissionConstant::PUMK_KARTU_ANGSURAN_EDIT,
+        PermissionConstant::PUMK_KARTU_ANGSURAN_DELETE,
+    ],
+    'PUMK - AUDIT TRAIL' => [
+        PermissionConstant::PUMK_AUDIT_TRAIL_VIEW,
+        PermissionConstant::PUMK_AUDIT_TRAIL_EXPORT,
+    ],
+    'PUMK - REKAP PENYALURAN' => [
+        PermissionConstant::PUMK_REKAP_PENYALURAN_VIEW_ONLY,
+    ],
 ];

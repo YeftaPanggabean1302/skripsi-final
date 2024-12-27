@@ -23,8 +23,7 @@ class RolePermissionController extends Controller
         public RolePermissionCrudApplication $rolePermissionCrudApplication,
         public PermissionService $permissionService,
         public RoleService $roleService,
-    ) {
-    }
+    ) {}
 
     /**
      * Menampilkan halaman semua data

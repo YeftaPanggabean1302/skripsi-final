@@ -5,15 +5,13 @@ import { EndpointRoute } from "@/Enums/Route";
 import Swal from "sweetalert2";
 import "../../css/toast.css";
 import "../../css/dropdown-header.css";
+import { PermissionCheck } from "@/Utils/PermissionCheck";
+import { PermissionPUMK } from "@/Enums/PermissionPUMK";
 
 type MainProps = {
     children: React.ReactNode;
     title: string;
     secondTitle: string;
-};
-
-const style: React.CSSProperties = {
-    padding: "0px",
 };
 
 const MainPUMK: React.FC<MainProps> = ({ children, title, secondTitle }) => {
@@ -113,116 +111,214 @@ const MainPUMK: React.FC<MainProps> = ({ children, title, secondTitle }) => {
                                 </Link>
                             </li>
 
-                            <li>
-                                <Link href="/pumk/lembaga-penyalur">
-                                    {" "}
-                                    <i className="menu-icon ti-briefcase"></i>
-                                    Lembaga Penyalur{" "}
-                                </Link>
-                            </li>
-                            <li>
-                                <Link href="/pumk/sektor-penyaluran">
-                                    {" "}
-                                    <i className="menu-icon ti-briefcase"></i>
-                                    Sektor Penyaluran{" "}
-                                </Link>
-                            </li>
-                            {/* <li>
-                                <Link href="/pumk/rekap">
-                                    {" "}
-                                    <i className="menu-icon ti-layout-grid3"></i>
-                                    Rekap Penyaluran{" "}
-                                </Link>
-                            </li> */}
-                            <h3 className="menu-title">Master Data</h3>
-                            <li>
-                                <Link href="/pumk/lembaga-penyalur/masterdata">
-                                    {" "}
-                                    <i className="menu-icon ti-id-badge"></i>
-                                    Lembaga Penyalur{" "}
-                                </Link>
-                            </li>
+                            {PermissionCheck([
+                                PermissionPUMK.pumkLembagaPenyaluranViewOnly.toString(),
+                            ]) && (
+                                <li>
+                                    <Link href="/pumk/lembaga-penyalur">
+                                        {" "}
+                                        <i className="menu-icon ti-briefcase"></i>
+                                        Lembaga Penyalur{" "}
+                                    </Link>
+                                </li>
+                            )}
 
-                            <li>
-                                <Link href="/pumk/kalkulator">
-                                    {" "}
-                                    <i className="menu-icon ti-layout-grid3"></i>
-                                    Kalkulator Ekonomi{" "}
-                                </Link>
-                            </li>
+                            {PermissionCheck([
+                                PermissionPUMK.pumkSektorPenyaluranViewOnly.toString(),
+                            ]) && (
+                                <li>
+                                    <Link href="/pumk/sektor-penyaluran">
+                                        {" "}
+                                        <i className="menu-icon ti-briefcase"></i>
+                                        Sektor Penyaluran{" "}
+                                    </Link>
+                                </li>
+                            )}
 
-                            <li className="menu-item-has-children dropdown">
-                                <a
-                                    href="#"
-                                    className="dropdown-toggle"
-                                    data-toggle="dropdown"
-                                    aria-haspopup="true"
-                                    aria-expanded="false"
-                                >
-                                    {" "}
-                                    <i className="menu-icon fa fa-laptop"></i>
-                                    Dokumen Penyalur
-                                </a>
-                                <ul className="sub-menu children dropdown-menu">
-                                    <li>
-                                        <i className="fa fa-puzzle-piece"></i>
-                                        <Link href="/pumk/assessment">
-                                            Assessment
-                                        </Link>
-                                    </li>
-                                    <li>
-                                        <i className="fa fa-id-badge"></i>
-                                        <Link href="/pumk/memo-penyalur">
-                                            Memo Penyalur
-                                        </Link>
-                                    </li>
-                                    <li>
-                                        <i className="fa fa-bars"></i>
-                                        <Link href="/pumk/pks">PKS</Link>
-                                    </li>
-                                    <li>
-                                        <i className="fa fa-share-square-o"></i>
-                                        <Link href="/pumk/verifikasi">
-                                            Verifikasi
-                                        </Link>
-                                    </li>
-                                    <li>
-                                        <i className="fa fa-id-card-o"></i>
-                                        <Link href="/pumk/fpkk">FPKK</Link>
-                                    </li>
-                                    <li>
-                                        <i className="fa fa-exclamation-triangle"></i>
-                                        <Link href="/pumk/spm-pum">
-                                            SPM/PUM
-                                        </Link>
-                                    </li>
-                                    {/* <li>
+                            {PermissionCheck([
+                                PermissionPUMK.pumkRekapPenyaluranViewOnly.toString(),
+                            ]) && (
+                                <li>
+                                    <Link href="/pumk/rekap">
+                                        {" "}
+                                        <i className="menu-icon ti-layout-grid3"></i>
+                                        Rekap Penyaluran{" "}
+                                    </Link>
+                                </li>
+                            )}
+
+                            {PermissionCheck(
+                                [
+                                    PermissionPUMK.pumkAssessmentView.toString(),
+                                    PermissionPUMK.pumkMemoPenyalurView.toString(),
+                                    PermissionPUMK.pumkFpkkView.toString(),
+                                    PermissionPUMK.pumkPerjanjianKerjasamaView.toString(),
+                                    PermissionPUMK.pumkVerifikasiView.toString(),
+                                    PermissionPUMK.pumkSpmPumView.toString(),
+                                    PermissionPUMK.pumkLembagaPenyaluranView.toString(),
+                                    PermissionPUMK.pumkMitraBinaanView.toString(),
+                                    PermissionPUMK.pumkKartuAngsuranView.toString(),
+                                ],
+                                false,
+                            ) && <h3 className="menu-title">Master Data</h3>}
+
+                            {PermissionCheck([
+                                PermissionPUMK.pumkLembagaPenyaluranView.toString(),
+                            ]) && (
+                                <li>
+                                    <Link href="/pumk/lembaga-penyalur/masterdata">
+                                        {" "}
+                                        <i className="menu-icon ti-id-badge"></i>
+                                        Lembaga Penyalur{" "}
+                                    </Link>
+                                </li>
+                            )}
+
+                            {PermissionCheck([
+                                PermissionPUMK.pumkKalkulatorEkonomiView.toString(),
+                            ]) && (
+                                <li>
+                                    <Link href="/pumk/kalkulator">
+                                        {" "}
+                                        <i className="menu-icon ti-layout-grid3"></i>
+                                        Kalkulator Ekonomi{" "}
+                                    </Link>
+                                </li>
+                            )}
+
+                            {PermissionCheck(
+                                [
+                                    PermissionPUMK.pumkAssessmentView.toString(),
+                                    PermissionPUMK.pumkMemoPenyalurView.toString(),
+                                    PermissionPUMK.pumkFpkkView.toString(),
+                                    PermissionPUMK.pumkPerjanjianKerjasamaView.toString(),
+                                    PermissionPUMK.pumkVerifikasiView.toString(),
+                                    PermissionPUMK.pumkSpmPumView.toString(),
+                                ],
+                                false,
+                            ) && (
+                                <li className="menu-item-has-children dropdown">
+                                    <a
+                                        href="#"
+                                        className="dropdown-toggle"
+                                        data-toggle="dropdown"
+                                        aria-haspopup="true"
+                                        aria-expanded="false"
+                                    >
+                                        {" "}
+                                        <i className="menu-icon fa fa-laptop"></i>
+                                        Dokumen Penyalur
+                                    </a>
+                                    <ul className="sub-menu children dropdown-menu">
+                                        {PermissionCheck([
+                                            PermissionPUMK.pumkAssessmentView.toString(),
+                                        ]) && (
+                                            <li>
+                                                <i className="fa fa-puzzle-piece"></i>
+                                                <Link href="/pumk/assessment">
+                                                    Assessment
+                                                </Link>
+                                            </li>
+                                        )}
+
+                                        {PermissionCheck([
+                                            PermissionPUMK.pumkMemoPenyalurView.toString(),
+                                        ]) && (
+                                            <li>
+                                                <i className="fa fa-id-badge"></i>
+                                                <Link href="/pumk/memo-penyalur">
+                                                    Memo Penyalur
+                                                </Link>
+                                            </li>
+                                        )}
+
+                                        {PermissionCheck([
+                                            PermissionPUMK.pumkPerjanjianKerjasamaView.toString(),
+                                        ]) && (
+                                            <li>
+                                                <i className="fa fa-bars"></i>
+                                                <Link href="/pumk/pks">
+                                                    PKS
+                                                </Link>
+                                            </li>
+                                        )}
+
+                                        {PermissionCheck([
+                                            PermissionPUMK.pumkVerifikasiView.toString(),
+                                        ]) && (
+                                            <li>
+                                                <i className="fa fa-share-square-o"></i>
+                                                <Link href="/pumk/verifikasi">
+                                                    Verifikasi
+                                                </Link>
+                                            </li>
+                                        )}
+
+                                        {PermissionCheck([
+                                            PermissionPUMK.pumkFpkkView.toString(),
+                                        ]) && (
+                                            <li>
+                                                <i className="fa fa-id-card-o"></i>
+                                                <Link href="/pumk/fpkk">
+                                                    FPKK
+                                                </Link>
+                                            </li>
+                                        )}
+
+                                        {PermissionCheck([
+                                            PermissionPUMK.pumkSpmPumView.toString(),
+                                        ]) && (
+                                            <li>
+                                                <i className="fa fa-exclamation-triangle"></i>
+                                                <Link href="/pumk/spm-pum">
+                                                    SPM/PUM
+                                                </Link>
+                                            </li>
+                                        )}
+
+                                        {/* <li>
                                         <i className="fa fa-spinner"></i>
                                         <Link href="/pumk/bast">BAST</Link>
                                     </li> */}
-                                </ul>
-                            </li>
-                            <li>
-                                <Link href="/pumk/mitra-binaan/">
-                                    {" "}
-                                    <i className="menu-icon ti-id-badge"></i>
-                                    Mitra Binaan{" "}
-                                </Link>
-                            </li>
-                            <li>
-                                <Link href="/pumk/kartu-angsuran/">
-                                    {" "}
-                                    <i className="menu-icon ti-id-badge"></i>
-                                    Kartu Angsuran{" "}
-                                </Link>
-                            </li>
-                            <li>
-                                <Link href="/pumk/audit-trail/">
-                                    {" "}
-                                    <i className="menu-icon ti-timer"></i>
-                                    Audit Trail{" "}
-                                </Link>
-                            </li>
+                                    </ul>
+                                </li>
+                            )}
+
+                            {PermissionCheck([
+                                PermissionPUMK.pumkMitraBinaanView.toString(),
+                            ]) && (
+                                <li>
+                                    <Link href="/pumk/mitra-binaan/">
+                                        {" "}
+                                        <i className="menu-icon ti-id-badge"></i>
+                                        Mitra Binaan{" "}
+                                    </Link>
+                                </li>
+                            )}
+
+                            {PermissionCheck([
+                                PermissionPUMK.pumkKartuAngsuranView.toString(),
+                            ]) && (
+                                <li>
+                                    <Link href="/pumk/kartu-angsuran/">
+                                        {" "}
+                                        <i className="menu-icon ti-id-badge"></i>
+                                        Kartu Angsuran{" "}
+                                    </Link>
+                                </li>
+                            )}
+
+                            {PermissionCheck([
+                                PermissionPUMK.pumkAuditTrailView.toString(),
+                            ]) && (
+                                <li>
+                                    <Link href="/pumk/audit-trail/">
+                                        {" "}
+                                        <i className="menu-icon ti-timer"></i>
+                                        Audit Trail{" "}
+                                    </Link>
+                                </li>
+                            )}
                         </ul>
                     </div>
                 </nav>
@@ -347,23 +443,6 @@ const MainPUMK: React.FC<MainProps> = ({ children, title, secondTitle }) => {
                                 >
                                     <i className="flag-icon flag-icon-id"></i>
                                 </a>
-                                {/* <div
-                                    className="dropdown-menu"
-                                    aria-labelledby="language"
-                                >
-                                    <div className="dropdown-item">
-                                        <span className="flag-icon flag-icon-fr"></span>
-                                    </div>
-                                    <div className="dropdown-item">
-                                        <i className="flag-icon flag-icon-es"></i>
-                                    </div>
-                                    <div className="dropdown-item">
-                                        <i className="flag-icon flag-icon-us"></i>
-                                    </div>
-                                    <div className="dropdown-item">
-                                        <i className="flag-icon flag-icon-it"></i>
-                                    </div>
-                                </div> */}
                             </div>
                         </div>
                     </div>

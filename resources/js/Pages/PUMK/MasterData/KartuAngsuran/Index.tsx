@@ -4,6 +4,8 @@ import MainPUMK from "@/Layouts/MainPUMK";
 import React from "react";
 import { EndPointRoutePumk, RoutePUMK } from "@/Enums/RoutePUMK";
 import { TableColumnKartuAngsuran } from "@/Modules/PUMK";
+import { PermissionCheck } from "@/Utils/PermissionCheck";
+import { PermissionPUMK } from "@/Enums/PermissionPUMK";
 // import { TableLembagaPenyalur } from "@/Modules/PUMK";
 
 const Index = () => {
@@ -23,6 +25,9 @@ const Index = () => {
                     "jangka_waktu_pembayaran",
                     "angsuran",
                 ]}
+                showButtonAdd={PermissionCheck([
+                    PermissionPUMK.pumkKartuAngsuranCreate.toString(),
+                ])}
             />
         </MainPUMK>
     );
