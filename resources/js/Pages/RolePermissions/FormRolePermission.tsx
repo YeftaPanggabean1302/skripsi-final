@@ -48,13 +48,13 @@ const FormRolePermission = (props: TPropsRolePermissions): JSX.Element => {
             resolver: yupResolver(schema),
             defaultValues: isUpdate
                 ? {
-                    roleName: data.name,
-                    groupPermissions: data.permissions,
-                }
+                      roleName: data.name,
+                      groupPermissions: data.permissions,
+                  }
                 : {
-                    roleName: "",
-                    groupPermissions: [],
-                },
+                      roleName: "",
+                      groupPermissions: [],
+                  },
         });
 
     const onSubmit = handleSubmit((fData) => {
@@ -164,8 +164,9 @@ const FormRolePermission = (props: TPropsRolePermissions): JSX.Element => {
 
     return (
         <Main
-            title={`${isUpdate ? "Edit Peran & Akses" : "Tambah Peran & Akses"
-                }`}
+            title={`${
+                isUpdate ? "Edit Peran & Akses" : "Tambah Peran & Akses"
+            }`}
         >
             <MainContent
                 breadcrumbs={[
@@ -176,10 +177,11 @@ const FormRolePermission = (props: TPropsRolePermissions): JSX.Element => {
                     },
                     {
                         label: `${isUpdate ? "Edit" : "Tambah"} Peran & Akses`,
-                        href: `${isUpdate
+                        href: `${
+                            isUpdate
                                 ? `${Route.UpdateRolePermission}/${data.id}`
                                 : Route.CreateRolePermission
-                            }`,
+                        }`,
                     },
                 ]}
             >

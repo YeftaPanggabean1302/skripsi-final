@@ -3,6 +3,8 @@ import MainPUMK from "@/Layouts/MainPUMK";
 import React from "react";
 import { EndPointRoutePumk, RoutePUMK } from "@/Enums/RoutePUMK";
 import { TableLembagaPenyalur } from "@/Modules/PUMK";
+import { PermissionCheck } from "@/Utils/PermissionCheck";
+import { PermissionPUMK } from "@/Enums/PermissionPUMK";
 
 const Index = () => {
     return (
@@ -15,6 +17,9 @@ const Index = () => {
                 showYearFilter={false}
                 showStatusFilter={false}
                 toCurrencyColumn={["jumlah_penyaluran_pumk"]}
+                showButtonAdd={PermissionCheck([
+                    PermissionPUMK.pumkLembagaPenyaluranCreate.toString(),
+                ])}
             />
         </MainPUMK>
     );

@@ -1,5 +1,6 @@
 <?php
 
+use App\Domain\IAM\Constants\PermissionConstant;
 use App\Http\Controllers\PUMK\DashboardController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\PUMK\MasterData\MemoPenyaluran\IndexController as MemoPenyaluranController;
@@ -26,35 +27,38 @@ Route::middleware(['auth'])->group(function () {
     Route::post("/locations", [MainController::class, 'getLocation']);
     Route::get("/topoindonesia.json", [DashboardController::class, 'getTopoJsonIndonesia']);
 
-    Route::prefix('dashboard')->group(function() {
+    Route::prefix('dashboard')->group(function () {
         Route::get("/datas/{names}", [DashboardController::class, 'getDatasTooltip']);
     });
 
     Route::prefix('memo-penyalur')->group(function () {
 
-        Route::get("/", [MemoPenyaluranController::class, 'index'])->name("memo-penyalur.index");
-        Route::get("/create", [MemoPenyaluranController::class, 'create'])->name("memo-penyalur.create");
-        Route::get("/detail/{id}", [MemoPenyaluranController::class, 'detail'])->name("memo-penyalur.detail");
-        Route::get("/edit/{id}", [MemoPenyaluranController::class, 'edit'])->name("memo-penyalur.edit");
+        Route::middleware('permissionpumk:' . PermissionConstant::PUMK_MEMO_PENYALUR_VIEW)->get("/", [MemoPenyaluranController::class, 'index'])->name("memo-penyalur.index");
+        Route::middleware('permissionpumk:' . PermissionConstant::PUMK_MEMO_PENYALUR_CREATE)->get("/create", [MemoPenyaluranController::class, 'create'])->name("memo-penyalur.create");
+        Route::middleware('permissionpumk:' . PermissionConstant::PUMK_MEMO_PENYALUR_VIEW)->get("/detail/{id}", [MemoPenyaluranController::class, 'detail'])->name("memo-penyalur.detail");
+        Route::middleware('permissionpumk:' . PermissionConstant::PUMK_MEMO_PENYALUR_EDIT)->get("/edit/{id}", [MemoPenyaluranController::class, 'edit'])->name("memo-penyalur.edit");
+        Route::middleware('permissionpumk:' . PermissionConstant::PUMK_MEMO_PENYALUR_DELETE)->post("/delete/{id}", [MemoPenyaluranController::class, 'delete']);
+
         Route::get("/list", [MemoPenyaluranController::class, 'list'])->name("memo-penyalur.list");
 
         Route::post("/create", [MemoPenyaluranController::class, 'store']);
         Route::post("/edit", [MemoPenyaluranController::class, 'update']);
-        Route::post("/delete/{id}", [MemoPenyaluranController::class, 'delete']);
         Route::get("/download/{id}", [MemoPenyaluranController::class, 'download']);
         Route::get("/historylog/{id}", [MemoPenyaluranController::class, 'getHistoryLogs']);
     });
 
     Route::prefix("assessment")->group(function () {
-        Route::get("/", [AssessmentController::class, 'index'])->name("assessment.index");
-        Route::get("/create", [AssessmentController::class, 'create'])->name("assessment.create");
-        Route::get("/detail/{id}", [AssessmentController::class, 'detail'])->name("assessment.detail");
-        Route::get("/edit/{id}", [AssessmentController::class, 'edit'])->name("assessment.edit");
+
+        Route::middleware('permissionpumk:' . PermissionConstant::PUMK_ASSESSMENT_VIEW)->get("/", [AssessmentController::class, 'index'])->name("assessment.index");
+        Route::middleware('permissionpumk:' . PermissionConstant::PUMK_ASSESSMENT_CREATE)->get("/create", [AssessmentController::class, 'create'])->name("assessment.create");
+        Route::middleware('permissionpumk:' . PermissionConstant::PUMK_ASSESSMENT_VIEW)->get("/detail/{id}", [AssessmentController::class, 'detail'])->name("assessment.detail");
+        Route::middleware('permissionpumk:' . PermissionConstant::PUMK_ASSESSMENT_EDIT)->get("/edit/{id}", [AssessmentController::class, 'edit'])->name("assessment.edit");
+        Route::middleware('permissionpumk:' . PermissionConstant::PUMK_ASSESSMENT_DELETE)->post("/delete/{id}", [AssessmentController::class, 'delete']);
+
         Route::get("/list", [AssessmentController::class, 'list'])->name("assessment.list");
 
         Route::post("/create", [AssessmentController::class, 'store']);
         Route::post("/edit", [AssessmentController::class, 'update']);
-        Route::post("/delete/{id}", [AssessmentController::class, 'delete']);
         Route::get("/detail-assessment", [AssessmentController::class, 'detailAssessment']);
         Route::get("/download/{id}", [AssessmentController::class, 'download']);
         Route::get("/historylog/{id}", [AssessmentController::class, 'getHistoryLogs']);
@@ -62,47 +66,50 @@ Route::middleware(['auth'])->group(function () {
     });
 
     Route::prefix("verifikasi")->group(function () {
-        Route::get("/", [VerifikasiController::class, 'index'])->name("verifikasi.index");
-        Route::get("/create", [VerifikasiController::class, 'create'])->name("verifikasi.create");
-        Route::get("/detail/{id}", [VerifikasiController::class, 'detail'])->name("verifikasi.detail");
-        Route::get("/edit/{id}", [VerifikasiController::class, 'edit'])->name("verifikasi.edit");
+        Route::middleware('permissionpumk:'. PermissionConstant::PUMK_VERIFIKASI_VIEW)->get("/", [VerifikasiController::class, 'index'])->name("verifikasi.index");
+        Route::middleware('permissionpumk:'. PermissionConstant::PUMK_VERIFIKASI_CREATE)->get("/create", [VerifikasiController::class, 'create'])->name("verifikasi.create");
+        Route::middleware('permissionpumk:'. PermissionConstant::PUMK_VERIFIKASI_VIEW)->get("/detail/{id}", [VerifikasiController::class, 'detail'])->name("verifikasi.detail");
+        Route::middleware('permissionpumk:'. PermissionConstant::PUMK_VERIFIKASI_EDIT)->get("/edit/{id}", [VerifikasiController::class, 'edit'])->name("verifikasi.edit");
+        Route::middleware('permissionpumk:'. PermissionConstant::PUMK_VERIFIKASI_DELETE)->post("/delete/{id}", [VerifikasiController::class, 'delete']);
+
         Route::get("/list", [VerifikasiController::class, 'list'])->name("verifikasi.list");
 
         Route::get("/getAssessment", [VerifikasiController::class, 'getAssessment']);
         Route::post("/create", [VerifikasiController::class, 'store']);
         Route::post("/edit", [VerifikasiController::class, 'update']);
-        Route::post("/delete/{id}", [VerifikasiController::class, 'delete']);
         Route::get('/historyLogs/{id}', [VerifikasiController::class, 'getHistoryLogs']);
         Route::get("/download/{id}", [VerifikasiController::class, 'download']);
     });
 
     Route::prefix("fpkk")->group(function () {
-        Route::get("/", [FPKKController::class, 'index'])->name("fpkk.index");
-        Route::get("/create", [FPKKController::class, 'create'])->name("fpkk.create");
-        Route::get("/detail/{id}", [FPKKController::class, 'detail'])->name("fpkk.detail");
-        Route::get("/edit/{id}", [FPKKController::class, 'edit'])->name("fpkk.edit");
+        Route::middleware('permissionpumk:' . PermissionConstant::PUMK_FPKK_VIEW)->get("/", [FPKKController::class, 'index'])->name("fpkk.index");
+        Route::middleware('permissionpumk:' . PermissionConstant::PUMK_FPKK_CREATE)->get("/create", [FPKKController::class, 'create'])->name("fpkk.create");
+        Route::middleware('permissionpumk:' . PermissionConstant::PUMK_FPKK_VIEW)->get("/detail/{id}", [FPKKController::class, 'detail'])->name("fpkk.detail");
+        Route::middleware('permissionpumk:' . PermissionConstant::PUMK_FPKK_EDIT)->get("/edit/{id}", [FPKKController::class, 'edit'])->name("fpkk.edit");
+        Route::middleware('permissionpumk:' . PermissionConstant::PUMK_FPKK_DELETE)->post("/delete/{id}", [FPKKController::class, 'delete']);
+
         Route::get("/list", [FPKKController::class, 'list'])->name("fpkk.list");
 
         Route::get("/getAssessment", [FPKKController::class, 'getAssessment']);
         Route::post("/create", [FPKKController::class, 'store']);
         Route::post("/edit", [FPKKController::class, 'update']);
-        Route::post("/delete/{id}", [FPKKController::class, 'delete']);
         Route::get("/detailAssessment", [FPKKController::class, 'detailAssessment']);
         Route::get('/historyLogs/{id}', [FPKKController::class, 'getHistoryLogs']);
         Route::get("/download/{id}", [FPKKController::class, 'download']);
     });
 
     Route::prefix("spm-pum")->group(function () {
-        Route::get("/", [SPM_PUMController::class, 'index'])->name("spm-pum.index");
-        Route::get("/create", [SPM_PUMController::class, 'create'])->name("spm-pum.create");
-        Route::get("/detail/{id}", [SPM_PUMController::class, 'detail'])->name("spm-pum.detail");
-        Route::get("/edit/{id}", [SPM_PUMController::class, 'edit'])->name("spm-pum.edit");
+        Route::middleware('permissionpumk:' . PermissionConstant::PUMK_SPM_PUM_VIEW)->get("/", [SPM_PUMController::class, 'index'])->name("spm-pum.index");
+        Route::middleware('permissionpumk:' . PermissionConstant::PUMK_SPM_PUM_CREATE)->get("/create", [SPM_PUMController::class, 'create'])->name("spm-pum.create");
+        Route::middleware('permissionpumk:' . PermissionConstant::PUMK_SPM_PUM_VIEW)->get("/detail/{id}", [SPM_PUMController::class, 'detail'])->name("spm-pum.detail");
+        Route::middleware('permissionpumk:' . PermissionConstant::PUMK_SPM_PUM_EDIT)->get("/edit/{id}", [SPM_PUMController::class, 'edit'])->name("spm-pum.edit");
+        Route::middleware('permissionpumk:' . PermissionConstant::PUMK_SPM_PUM_DELETE)->post("/delete/{id}", [SPM_PUMController::class, 'delete']);
+
         Route::get("/list", [SPM_PUMController::class, 'list'])->name("spm-pum.list");
 
         Route::get("/getAssessment", [SPM_PUMController::class, 'getAssessment']);
         Route::post("/create", [SPM_PUMController::class, 'store']);
         Route::post("/edit", [SPM_PUMController::class, 'update']);
-        Route::post("/delete/{id}", [SPM_PUMController::class, 'delete']);
         Route::get('/historyLogs/{id}', [SPM_PUMController::class, 'getHistoryLogs']);
         Route::get("/download/{id}", [SPM_PUMController::class, 'download']);
     });
@@ -112,27 +119,29 @@ Route::middleware(['auth'])->group(function () {
         Route::get("/create", [BASTController::class, 'create'])->name("bast.create");
         Route::get("/detail/{id}", [BASTController::class, 'detail'])->name("bast.detail");
         Route::get("/edit/{id}", [BASTController::class, 'edit'])->name("bast.edit");
+        Route::post("/delete/{id}", [BASTController::class, 'delete']);
+
         Route::get("/list", [BASTController::class, 'list'])->name("bast.list");
 
         Route::get("/getAssessment", [BASTController::class, 'getAssessment']);
         Route::post("/create", [BASTController::class, 'store']);
         Route::post("/edit", [BASTController::class, 'update']);
-        Route::post("/delete/{id}", [BASTController::class, 'delete']);
         Route::get('/historyLogs/{id}', [BASTController::class, 'getHistoryLogs']);
         Route::get("/download/{id}", [BASTController::class, 'download']);
     });
 
     Route::prefix('pks')->group(function () {
 
-        Route::get("/", [PKSController::class, 'index'])->name("pks.index");
-        Route::get("/create", [PKSController::class, 'create'])->name("pks.create");
-        Route::get("/detail/{id}", [PKSController::class, 'detail'])->name("pks.detail");
-        Route::get("/edit/{id}", [PKSController::class, 'edit'])->name("pks.edit");
+        Route::middleware('permissionpumk:'. PermissionConstant::PUMK_PERJANJIAN_KERJASAMA_VIEW)->get("/", [PKSController::class, 'index'])->name("pks.index");
+        Route::middleware('permissionpumk:'. PermissionConstant::PUMK_PERJANJIAN_KERJASAMA_CREATE)->get("/create", [PKSController::class, 'create'])->name("pks.create");
+        Route::middleware('permissionpumk:'. PermissionConstant::PUMK_PERJANJIAN_KERJASAMA_VIEW)->get("/detail/{id}", [PKSController::class, 'detail'])->name("pks.detail");
+        Route::middleware('permissionpumk:'. PermissionConstant::PUMK_PERJANJIAN_KERJASAMA_EDIT)->get("/edit/{id}", [PKSController::class, 'edit'])->name("pks.edit");
+        Route::middleware('permissionpumk:'. PermissionConstant::PUMK_PERJANJIAN_KERJASAMA_DELETE)->post("/delete/{id}", [PKSController::class, 'delete']);
+
         Route::get("/list", [PKSController::class, 'list'])->name("pks.list");
 
         Route::post("/create", [PKSController::class, 'store']);
         Route::post("/edit", [PKSController::class, 'update']);
-        Route::post("/delete/{id}", [PKSController::class, 'delete']);
         Route::get("/historylog/{id}", [PKSController::class, 'getHistoryLogs']);
         Route::get("/download/{id}", [PKSController::class, 'download']);
         Route::get("/details-pks-by-assessment-id/{id}", [PKSController::class, 'getPksDetailsByAssessmentId']);
@@ -140,18 +149,19 @@ Route::middleware(['auth'])->group(function () {
 
     Route::prefix("lembaga-penyalur")->group(function () {
 
-        Route::get("/", [LembagaPenyalurController::class, 'index'])->name("lembaga-penyalur.index");
-        Route::get("/masterdata", [LembagaPenyalurController::class, 'masterdata'])->name("lembaga-penyalur.masterdata");
-        Route::get("/create", [LembagaPenyalurController::class, 'create'])->name("lembaga-penyalur.create");
-        Route::get("/detail/{id}", [LembagaPenyalurController::class, 'detail'])->name("lembaga-penyalur.detail");
-        Route::get("/masterdata/detail/{id}", [LembagaPenyalurController::class, 'masterdata_detail'])->name("lembaga-penyalur.masterdata.detail");
-        Route::get("/edit/{id}", [LembagaPenyalurController::class, 'edit'])->name("lembaga-penyalur.edit");
+        Route::middleware('permissionpumk:' . PermissionConstant::PUMK_LEMBAGA_PENYALURAN_VIEW_ONLY)->get("/", [LembagaPenyalurController::class, 'index'])->name("lembaga-penyalur.index");
+        Route::middleware('permissionpumk:' . PermissionConstant::PUMK_LEMBAGA_PENYALURAN_EDIT)->get("/edit/{id}", [LembagaPenyalurController::class, 'edit'])->name("lembaga-penyalur.edit");
+        Route::middleware('permissionpumk:' . PermissionConstant::PUMK_LEMBAGA_PENYALURAN_CREATE)->get("/create", [LembagaPenyalurController::class, 'create'])->name("lembaga-penyalur.create");
+        Route::middleware('permissionpumk:' . PermissionConstant::PUMK_LEMBAGA_PENYALURAN_DELETE)->post("/delete/{id}", [LembagaPenyalurController::class, 'delete']);
+        Route::middleware('permissionpumk:' . PermissionConstant::PUMK_LEMBAGA_PENYALURAN_VIEW_ONLY)->get("/detail/{id}", [LembagaPenyalurController::class, 'detail'])->name("lembaga-penyalur.detail");
+        Route::middleware('permissionpumk:' . PermissionConstant::PUMK_LEMBAGA_PENYALURAN_VIEW)->get("/masterdata", [LembagaPenyalurController::class, 'masterdata'])->name("lembaga-penyalur.masterdata");
+        Route::middleware('permissionpumk:' . PermissionConstant::PUMK_LEMBAGA_PENYALURAN_VIEW)->get("/masterdata/detail/{id}", [LembagaPenyalurController::class, 'masterdata_detail'])->name("lembaga-penyalur.masterdata.detail");
+
         Route::get("/list", [LembagaPenyalurController::class, 'list'])->name("lembaga-penyalur.list");
 
         Route::get("/list-table/{id}", [LembagaPenyalurController::class, 'list_detail']);
         Route::post("/create", [LembagaPenyalurController::class, 'store']);
         Route::post("/edit", [LembagaPenyalurController::class, 'update']);
-        Route::post("/delete/{id}", [LembagaPenyalurController::class, 'delete']);
         Route::get("/historylog/{id}", [LembagaPenyalurController::class, 'getHistoryLogs']);
         Route::post("/unique", [LembagaPenyalurController::class, 'checkunique']);
         Route::get("/details-lembaga", [LembagaPenyalurController::class, 'getListDetails']);
@@ -159,18 +169,18 @@ Route::middleware(['auth'])->group(function () {
         Route::get("/list-details-lembaga-mitra", [LembagaPenyalurController::class, 'getListDetailsLembagaMitra']);
     });
 
-    Route::prefix("kalkulator")->group(function() {
-        Route::get("/", [KalkulatorController::class, 'index'])->name("kalkulator.index");
-        Route::get("/create", [KalkulatorController::class, 'create'])->name("kalkulator.create");
-        Route::get("/edit/{id}", [KalkulatorController::class, 'edit'])->name("kalkulator.edit");
-        Route::get("/detail/{id}", [KalkulatorController::class, 'detail'])->name("kalkulator.detail");
+    Route::prefix("kalkulator")->group(function () {
+        Route::middleware('permissionpumk:' . PermissionConstant::PUMK_KALKULATOR_EKONOMI_VIEW)->get("/", [KalkulatorController::class, 'index'])->name("kalkulator.index");
+        Route::middleware('permissionpumk:' . PermissionConstant::PUMK_KALKULATOR_EKONOMI_CREATE)->get("/create", [KalkulatorController::class, 'create'])->name("kalkulator.create");
+        Route::middleware('permissionpumk:' . PermissionConstant::PUMK_KALKULATOR_EKONOMI_EDIT)->get("/edit/{id}", [KalkulatorController::class, 'edit'])->name("kalkulator.edit");
+        Route::middleware('permissionpumk:' . PermissionConstant::PUMK_KALKULATOR_EKONOMI_VIEW)->get("/detail/{id}", [KalkulatorController::class, 'detail'])->name("kalkulator.detail");
+        Route::middleware('permissionpumk:' . PermissionConstant::PUMK_KALKULATOR_EKONOMI_DELETE)->post("/delete/{id}", [KalkulatorController::class, 'delete']);
 
         Route::get("/list", [KalkulatorController::class, 'list']);
         Route::post("/create", [KalkulatorController::class, 'store']);
         Route::post("/edit", [KalkulatorController::class, 'update']);
         Route::get("/lembaga-penyalur-list", [KalkulatorController::class, 'lembaga_penyalur_list']);
         Route::get("/historylog/{id}", [KalkulatorController::class, 'getHistoryLogs']);
-        Route::post("/delete/{id}", [KalkulatorController::class, 'delete']);
         Route::get("/simulasi/get-simulasi-data", [KalkulatorController::class, 'getSimulasiData']);
         Route::get("/simulasi/lembaga-penyalur/{id}", [KalkulatorController::class, 'simulasi']);
         Route::get("/simulasi/check-export-data", [KalkulatorController::class, 'checkExportData']);
@@ -179,19 +189,20 @@ Route::middleware(['auth'])->group(function () {
 
     Route::prefix("mitra-binaan")->group(function () {
 
-        Route::get("/", [MitraBinaanController::class, 'index'])->name("mitra-binaan.index");
-        Route::get("/masterdata", [MitraBinaanController::class, 'masterdata'])->name("mitra-binaan.masterdata");
-        Route::get("/create", [MitraBinaanController::class, 'create'])->name("mitra-binaan.create");
-        Route::get("/detail/{id}", [MitraBinaanController::class, 'detail'])->name("mitra-binaan.detail");
-        Route::get("/masterdata/detail/{id}", [MitraBinaanController::class, 'masterdata_detail'])->name("mitra-binaan.masterdata.detail");
-        Route::get("/edit/{id}", [MitraBinaanController::class, 'edit'])->name("mitra-binaan.edit");
+        Route::middleware('permissionpumk:' . PermissionConstant::PUMK_MITRA_BINAAN_VIEW)->get("/", [MitraBinaanController::class, 'index'])->name("mitra-binaan.index");
+        Route::middleware('permissionpumk:' . PermissionConstant::PUMK_MITRA_BINAAN_CREATE)->get("/create", [MitraBinaanController::class, 'create'])->name("mitra-binaan.create");
+        Route::middleware('permissionpumk:' . PermissionConstant::PUMK_MITRA_BINAAN_VIEW)->get("/detail/{id}", [MitraBinaanController::class, 'detail'])->name("mitra-binaan.detail");
+        Route::middleware('permissionpumk:' . PermissionConstant::PUMK_MITRA_BINAAN_EDIT)->get("/edit/{id}", [MitraBinaanController::class, 'edit'])->name("mitra-binaan.edit");
+        Route::middleware('permissionpumk:' . PermissionConstant::PUMK_MITRA_BINAAN_VIEW)->get("/masterdata", [MitraBinaanController::class, 'masterdata'])->name("mitra-binaan.masterdata");
+        Route::middleware('permissionpumk:' . PermissionConstant::PUMK_MITRA_BINAAN_VIEW)->get("/masterdata/detail/{id}", [MitraBinaanController::class, 'masterdata_detail'])->name("mitra-binaan.masterdata.detail");
+        Route::middleware('permissionpumk:' . PermissionConstant::PUMK_MITRA_BINAAN_DELETE)->post("/delete/{id}", [MitraBinaanController::class, 'delete']);
+
         Route::get("/list", [MitraBinaanController::class, 'list'])->name("mitra-binaan.list");
 
         Route::get("/list-table/{id}", [MitraBinaanController::class, 'list_detail']);
         Route::get("/list-mitra/{id}", [MitraBinaanController::class, 'list_mitra']);
         Route::post("/create", [MitraBinaanController::class, 'store']);
         Route::post("/edit", [MitraBinaanController::class, 'update']);
-        Route::post("/delete/{id}", [MitraBinaanController::class, 'delete']);
         Route::get("/historyLogs/{id}", [MitraBinaanController::class, 'getHistoryLogs']);
         Route::post("/unique", [MitraBinaanController::class, 'checkunique']);
         Route::get("/details-lembaga", [MitraBinaanController::class, 'getListDetails']);
@@ -199,19 +210,20 @@ Route::middleware(['auth'])->group(function () {
 
     Route::prefix("kartu-angsuran")->group(function () {
 
-        Route::get("/", [KartuAngsuranController::class, 'index'])->name("kartu-angsuran.index");
-        Route::get("/masterdata", [KartuAngsuranController::class, 'masterdata'])->name("kartu-angsuran.masterdata");
-        Route::get("/create", [KartuAngsuranController::class, 'create'])->name("kartu-angsuran.create");
-        Route::get("/detail/{id}", [KartuAngsuranController::class, 'detail'])->name("kartu-angsuran.detail");
-        Route::get("/masterdata/detail/{id}", [KartuAngsuranController::class, 'masterdata_detail'])->name("kartu-angsuran.masterdata.detail");
-        Route::get("/edit/{id}", [KartuAngsuranController::class, 'edit'])->name("kartu-angsuran.edit");
+        Route::middleware('permissionpumk:' . PermissionConstant::PUMK_KARTU_ANGSURAN_VIEW)->get("/", [KartuAngsuranController::class, 'index'])->name("kartu-angsuran.index");
+        Route::middleware('permissionpumk:' . PermissionConstant::PUMK_KARTU_ANGSURAN_CREATE)->get("/create", [KartuAngsuranController::class, 'create'])->name("kartu-angsuran.create");
+        Route::middleware('permissionpumk:' . PermissionConstant::PUMK_KARTU_ANGSURAN_EDIT)->get("/edit/{id}", [KartuAngsuranController::class, 'edit'])->name("kartu-angsuran.edit");
+        Route::middleware('permissionpumk:' . PermissionConstant::PUMK_KARTU_ANGSURAN_VIEW)->get("/detail/{id}", [KartuAngsuranController::class, 'detail'])->name("kartu-angsuran.detail");
+        Route::middleware('permissionpumk:' . PermissionConstant::PUMK_KARTU_ANGSURAN_VIEW)->get("/masterdata/detail/{id}", [KartuAngsuranController::class, 'masterdata_detail'])->name("kartu-angsuran.masterdata.detail");
+        Route::middleware('permissionpumk:' . PermissionConstant::PUMK_KARTU_ANGSURAN_VIEW)->get("/masterdata", [KartuAngsuranController::class, 'masterdata'])->name("kartu-angsuran.masterdata");
+        Route::middleware('permissionpumk:' . PermissionConstant::PUMK_KARTU_ANGSURAN_DELETE)->post("/delete/{id}", [KartuAngsuranController::class, 'delete']);
+
         Route::get("/list", [KartuAngsuranController::class, 'list'])->name("kartu-angsuran.list");
 
         Route::get("/list-table/{id}", [KartuAngsuranController::class, 'list_detail']);
         Route::get("/list-mitra/{id}", [KartuAngsuranController::class, 'list_mitra']);
         Route::post("/create", [KartuAngsuranController::class, 'store']);
         Route::post("/edit", [KartuAngsuranController::class, 'update']);
-        Route::post("/delete/{id}", [KartuAngsuranController::class, 'delete']);
         Route::get("/historyLogs/{id}", [KartuAngsuranController::class, 'getHistoryLogs']);
         Route::post("/unique", [KartuAngsuranController::class, 'checkunique']);
         Route::get("/details-lembaga", [KartuAngsuranController::class, 'getListDetails']);
@@ -220,8 +232,8 @@ Route::middleware(['auth'])->group(function () {
         Route::post("/upload-bayar", [KartuAngsuranController::class, 'uploadPayment']);
     });
 
-    Route::prefix("audit-trail")->group(function() {
-        Route::get("/", [AuditTrailController::class, 'index']);
+    Route::prefix("audit-trail")->group(function () {
+        Route::middleware('permissionpumk:'.PermissionConstant::PUMK_AUDIT_TRAIL_VIEW)->get("/", [AuditTrailController::class, 'index']);
         Route::get("/list", [AuditTrailController::class, 'list']);
     });
 
@@ -230,16 +242,14 @@ Route::middleware(['auth'])->group(function () {
         Route::get("/", [SektorPenyalurController::class, 'index'])->name("sektor-penyalur.index");
         Route::get("/list", [SektoRPenyalurController::class, 'list'])->name("sektor-penyalur.list");
         Route::get("/list2", [SektoRPenyalurController::class, 'listNew']);
-
     });
 
     Route::prefix("sektor-penyaluran")->group(function () {
 
-        Route::get("/", [SektorPenyaluranController::class, 'index'])->name("sektor-penyaluran.index");
+        Route::middleware('permissionpumk:'.PermissionConstant::PUMK_SEKTOR_PENYALURAN_VIEW_ONLY)->get("/", [SektorPenyaluranController::class, 'index'])->name("sektor-penyaluran.index");
         Route::get('/mitra-data', [SektorPenyaluranController::class, 'getMitraData']);
         Route::get('/pembiayaan-data', [SektorPenyaluranController::class, 'getPembiayaanData']);
         Route::get('/lembaga-penyalur/list', [SektorPenyaluranController::class, 'getLembagaPenyalurList']);
-
     });
 
     Route::prefix("excel")->group(function () {
@@ -247,7 +257,6 @@ Route::middleware(['auth'])->group(function () {
         Route::get("/", [ExcelController::class, 'index'])->name("excel.index");
         Route::get('export', [ExcelController::class, 'export'])->name('excel.export');
         Route::post('import', [ExcelController::class, 'import'])->name('excel.import');
-
     });
 
     Route::prefix("rekap")->group(function () {
@@ -267,5 +276,4 @@ Route::middleware(['auth'])->group(function () {
         Route::post("/delete/{id}", [RekapController::class, 'delete']);
         Route::get("/historyLogs/{id}", [RekapController::class, 'getHistoryLogs']);
     });
-
 });

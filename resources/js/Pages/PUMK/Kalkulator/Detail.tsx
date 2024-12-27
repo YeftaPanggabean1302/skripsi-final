@@ -5,8 +5,10 @@ import SimulasiButton from "@/Components/PUMK/Components/Buttons/KalkulatorEkono
 import CardNoHeader from "@/Components/PUMK/Components/Cards/CardNoHeader";
 import FormKalkulatorDetail from "@/Components/PUMK/Components/Forms/Kalkulator/FormKalkulatorDetail";
 import WorkLogHistory from "@/Components/PUMK/Components/LogHistoryAno/WorkLogHistory";
+import { PermissionPUMK } from "@/Enums/PermissionPUMK";
 import { EndPointRoutePumk, RoutePUMK } from "@/Enums/RoutePUMK";
 import MainPUMK from "@/Layouts/MainPUMK";
+import { PermissionCheck } from "@/Utils/PermissionCheck";
 import { usePage } from "@inertiajs/inertia-react";
 import React, { useEffect, useState } from "react";
 
@@ -65,16 +67,26 @@ const Detail = () => {
                         addClass="ml-2"
                         url={`${RoutePUMK.KalkulatorSimulasi}/${forms.id_lembaga_penyalur}`}
                     ></SimulasiButton>
-                    <EditButton
-                        label={" Kalkulator Ekonomi"}
-                        addClass="ml-2"
-                        url={`${RoutePUMK.KalkulatorEdit}/${forms.id}`}
-                    />
-                    <DeleteButton
-                        addClass="ml-2"
-                        apiUrl={`${EndPointRoutePumk.KalkulatorDelete}/${forms.id}`}
-                        redirectUrl={`${RoutePUMK.Kalkulator}`}
-                    />
+
+                    {PermissionCheck([
+                        PermissionPUMK.pumkKalkulatorEkonomiEdit.toString(),
+                    ]) && (
+                        <EditButton
+                            label={" Kalkulator Ekonomi"}
+                            addClass="ml-2"
+                            url={`${RoutePUMK.KalkulatorEdit}/${forms.id}`}
+                        />
+                    )}
+
+                    {PermissionCheck([
+                        PermissionPUMK.pumkKalkulatorEkonomiDelete.toString(),
+                    ]) && (
+                        <DeleteButton
+                            addClass="ml-2"
+                            apiUrl={`${EndPointRoutePumk.KalkulatorDelete}/${forms.id}`}
+                            redirectUrl={`${RoutePUMK.Kalkulator}`}
+                        />
+                    )}
                 </div>
                 <div className="col-12 mt-3">
                     <CardNoHeader addClass="mt-3">
