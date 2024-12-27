@@ -24,23 +24,11 @@ class PumkTestUsers extends Seeder
                 'username' => 'admin',
                 'password' => 'admin123',
             ],
-            'Staff TJSL' => [
-                'email' => 'staff.tjs@gmail.com',
-                'name' => 'Staff TJSL',
-                'username' => 'staff_tjsl',
-                'password' => 'staff123',
-            ],
-            'Koordinator TJSL' => [
-                'email' => 'koordinator.tjs@gmail.com',
-                'name' => 'Koordinator TJSL',
-                'username' => 'koordinator_tjsl',
-                'password' => 'koordinator123',
-            ],
-            'Kepala Fungsi TJSL' => [
-                'email' => 'kepala.fungsi.tjs@gmail.com',
-                'name' => 'Kepala Fungsi TJSL',
-                'username' => 'kepala_fungsi_tjsl',
-                'password' => 'kepala123',
+            'Staff PUMK' => [
+                'email' => 'staffPUMK@ptsmi.co.id',
+                'name' => 'Staff PUMK',
+                'username' => 'staffPumk',
+                'password' => 'admin123',
             ],
         ];
 

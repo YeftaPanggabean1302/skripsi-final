@@ -15,6 +15,7 @@ class PumkSeedersUsersAndPermission extends Seeder
     {
         $this->call([
             PermissionSeeder::class,
+            RoleSeeder::class,
             PumkTestUsers::class
         ]);
     }
