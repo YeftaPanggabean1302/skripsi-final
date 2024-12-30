@@ -1,5 +1,37 @@
+/* Jiggling effect for the bell icon */
+@keyframes jiggle {
+    0% {
+        transform: rotate(0deg);
+    }
+    25% {
+        transform: rotate(5deg);
+    }
+    50% {
+        transform: rotate(-5deg);
+    }
+    75% {
+        transform: rotate(2deg);
+    }
+    100% {
+        transform: rotate(0deg);
+    }
+}
+
+/* Pulsing effect for the count reminder */
+@keyframes pulse {
+    0% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.2);
+    }
+    100% {
+        transform: scale(1);
+    }
+}
+
 .Menu_NOtification_Wrap {
-    background: #FFFFFF !important;
+    background: #ffffff !important;
     width: 350px;
     box-shadow: 0px 10px 15px rgba(6, 0, 8, 0.22) !important;
     border-radius: 10px !important;
@@ -9,7 +41,7 @@
     padding: 15px 20px;
     border-radius: 10px 10px 0px 0px;
     background: #4ca5d9;
-    color: #FFFFFF;
+    color: #ffffff;
 }
 
 .Menu_NOtification_Wrap .Notification_body {
@@ -30,4 +62,115 @@
     margin-bottom: 0;
     font-size: 16px;
     font-weight: 500;
+}
+
+.notification-container {
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    max-width: 400px;
+    width: 400px;
+    margin: auto;
+    max-height: 400px;
+    height: 400px;
+    overflow-y: auto;
+}
+
+/* Custom scrollbar styles */
+.notification-container::-webkit-scrollbar {
+    width: 2px; /* Width of the scrollbar */
+    opacity: 0; /* Hide scrollbar */
+    transition: opacity 0.2s; /* Smooth transition */
+}
+
+/* Show scrollbar when hovering over the tooltip */
+.notification-container:hover::-webkit-scrollbar {
+    opacity: 1; /* Show scrollbar on hover */
+}
+
+.notification-container::-webkit-scrollbar-thumb {
+    border-radius: 4px; /* Rounded corners for the thumb */
+    background-color: #afb3c7;
+}
+
+.notification-container::-webkit-scrollbar-track {
+    border-radius: 4px; /* Rounded corners for the track */
+}
+
+.notification {
+    padding: 10px 0;
+    display: flex;
+    position: relative;
+}
+.notification:last-child {
+    border-bottom: none;
+}
+
+.notification .message {
+    margin: 5px 0;
+}
+
+.mark-all-read {
+    margin-bottom: 3px;
+    color: #1a1f36;
+    padding: 15px 20px 15px 20px;
+}
+
+.notification .message {
+    color: #1a1f36;
+    flex: 1;
+}
+
+.unread {
+    background-color: #f1f6fc;
+}
+
+.new-reminder {
+    border-bottom: 1px solid #e0e0e0;
+    border-top: 1px solid #e0e0e0;
+    padding: 0px 20px 0px 20px;
+}
+
+.new-reminder .time {
+    padding: 0px 0px 15px 50px;
+    color: #a5acb8;
+}
+
+.no-reminder {
+    display: flex; /* Use flexbox to center the text */
+    justify-content: center; /* Center horizontally */
+    align-items: center; /* Center vertically */
+    height: calc(100% - 60px); /* Adjust height based on header size */
+    font-size: 18px; /* Font size for the message */
+    color: #888; /* Optional: Change text color */
+}
+
+.count-reminder {
+    border-radius: 50%;
+    color: #fff;
+    font-size: 11px;
+    height: 12px;
+    width: 12px;
+    line-height: 12px;
+    left: 1.5em;
+    bottom: 1.5em;
+    position: absolute;
+    animation: pulse 1s infinite;
+}
+
+.images-accounts .bubble-unread {
+    border-radius: 50%;
+    background-color: #90cdf4;
+    border: 2px solid #4299e1;
+    font-size: 11px;
+    height: 12px;
+    width: 12px;
+    line-height: 12px;
+    left: -13px;
+    top: 7px;
+    position: absolute;
+}
+
+.jiggle-bell {
+    animation: jiggle 0.5s infinite;
 }

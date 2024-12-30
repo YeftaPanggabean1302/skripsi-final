@@ -7,6 +7,7 @@ import "../../css/toast.css";
 import "../../css/dropdown-header.css";
 import { PermissionCheck } from "@/Utils/PermissionCheck";
 import { PermissionPUMK } from "@/Enums/PermissionPUMK";
+import { Tooltip } from "react-tooltip";
 
 type MainProps = {
     children: React.ReactNode;
@@ -15,8 +16,10 @@ type MainProps = {
 };
 
 const MainPUMK: React.FC<MainProps> = ({ children, title, secondTitle }) => {
-    const [isOpen, setIsOpen] = useState(false);
     const { props } = usePage(); // Destructure the props object
+    const [isOpen, setIsOpen] = useState(false);
+    const [newNotification, setnewNotification] = useState(false);
+    const [reminderList, setReminderList] = useState([]);
 
     const handleToggle = () => {
         setIsOpen(!isOpen);
@@ -39,6 +42,55 @@ const MainPUMK: React.FC<MainProps> = ({ children, title, secondTitle }) => {
         timerProgressBar: true,
     });
 
+    const ReadAllReminder = () => {
+        // Get the current reminders from the state
+        const updatedReminderList = reminderList.map((reminder) => ({
+            ...reminder,
+            is_read: true, // Mark all reminders as read
+        }));
+
+        // Update the state with the new reminder list
+        setReminderList(updatedReminderList);
+
+        // Update local storage to reflect that all reminders have been read
+        const readNotifications = updatedReminderList.map(
+            (reminder) => reminder.id,
+        );
+        localStorage.setItem(
+            "readNotifications",
+            JSON.stringify(readNotifications),
+        );
+
+        // Update the newNotification state to false since all are read
+        setnewNotification(false);
+    };
+
+    const checkAllReadedReminder = (reminderListParams: any) => {
+        // Check if reminder is already read on localstorage
+        const readNotifications =
+            JSON.parse(localStorage.getItem("readNotifications")) || [];
+
+        // Combine the logic into a single state update
+        const updatedReminderList = reminderListParams.map((list) => ({
+            ...list,
+            is_read: readNotifications.includes(list.id),
+        }));
+
+        // Determine if any reminder is unread
+        const anyUnread = updatedReminderList.some(
+            (reminder) => !reminder.is_read,
+        );
+
+        setnewNotification(anyUnread);
+
+        // Only update the reminder list if it has changed
+        if (
+            JSON.stringify(reminderList) !== JSON.stringify(updatedReminderList)
+        ) {
+            setReminderList(updatedReminderList);
+        }
+    };
+
     useEffect(() => {
         // If there's a success message, show a success toast
         if (props?.success) {
@@ -55,7 +107,12 @@ const MainPUMK: React.FC<MainProps> = ({ children, title, secondTitle }) => {
                 title: props?.error,
             });
         }
-    }); //
+
+        // If There's any reminder
+        if (props?.reminder) {
+            checkAllReadedReminder(props?.reminder);
+        }
+    }, [props]); //
 
     return (
         <div className={`${isOpen ? "open" : ""}`}>
@@ -276,7 +333,9 @@ const MainPUMK: React.FC<MainProps> = ({ children, title, secondTitle }) => {
                                             </li>
                                         )}
 
-                                        {/* <li>
+                                        {/*
+                                            Commented by client asked
+                                        <li>
                                         <i className="fa fa-spinner"></i>
                                         <Link href="/pumk/bast">BAST</Link>
                                     </li> */}
@@ -335,59 +394,7 @@ const MainPUMK: React.FC<MainProps> = ({ children, title, secondTitle }) => {
                             >
                                 <i className="fa fa fa-tasks"></i>
                             </a>
-                            <div className="header-left">
-                                {/* <div className="dropdown for-notification">
-                                    <button
-                                        className="btn btn-secondary dropdown-toggle"
-                                        type="button"
-                                        id="notification"
-                                        data-toggle="dropdown"
-                                        aria-haspopup="true"
-                                        aria-expanded="true"
-                                    >
-                                        <i className="fa fa-bell"></i>
-                                        <span className="count bg-danger">
-                                            5
-                                        </span>
-                                    </button>
-                                    <div
-                                        className="dropdown-menu Menu_NOtification_Wrap"
-                                        x-placement="bottom-start"
-                                        style={style}
-                                    >
-                                        <div className="notification_Header">
-                                            <h6>Notifications</h6>
-                                        </div>
-                                        <div className="Notification_body">
-                                            <div className="single_notify d-flex align-items-center">
-                                                <div className="notify_thumb">
-                                                    <a href="#">
-                                                        <img
-                                                            className="sider__logo hidden-lg"
-                                                            alt="logo"
-                                                            src="/images/smi-logo.svg"
-                                                            width="28px"
-                                                            height="28px"
-                                                            style={{
-                                                                margin: "0 18px 0 18px",
-                                                            }}
-                                                        />
-                                                    </a>
-                                                </div>
-                                                <div className="notify_content">
-                                                    <a href="#">
-                                                        <h5>Cool Directory </h5>
-                                                    </a>
-                                                    <p>
-                                                        Lorem ipsum dolor sit
-                                                        amet
-                                                    </p>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div> */}
-                            </div>
+                            <div className="header-left"></div>
                         </div>
 
                         <div className="col-sm-5">
@@ -422,17 +429,6 @@ const MainPUMK: React.FC<MainProps> = ({ children, title, secondTitle }) => {
                                 className="language-select dropdown"
                                 id="language-select"
                             >
-                                {/* <a
-                                    className="dropdown-toggle mr-2"
-                                    href="#"
-                                    data-toggle="dropdown"
-                                    id="language"
-                                    aria-haspopup="true"
-                                    aria-expanded="true"
-                                >
-                                    <i className="flag-icon flag-icon-ps"></i>
-                                </a> */}
-
                                 <a
                                     className="dropdown-toggle"
                                     href="#"
@@ -443,6 +439,22 @@ const MainPUMK: React.FC<MainProps> = ({ children, title, secondTitle }) => {
                                 >
                                     <i className="flag-icon flag-icon-id"></i>
                                 </a>
+                            </div>
+
+                            <div
+                                className="dropdown float-right"
+                                data-tooltip-id="tooltip-reminder"
+                                style={{ margin: "5px 29px 0 0" }}
+                            >
+                                <i
+                                    className={`fa fa-bell ${
+                                        newNotification ? "jiggle-bell" : ""
+                                    }`}
+                                ></i>
+
+                                {newNotification && (
+                                    <span className="count-reminder bg-danger"></span>
+                                )}
                             </div>
                         </div>
                     </div>
@@ -474,6 +486,82 @@ const MainPUMK: React.FC<MainProps> = ({ children, title, secondTitle }) => {
 
                 <div className="content mt-3">{children}</div>
             </div>
+
+            <Tooltip
+                arrowColor="transparent"
+                opacity={1}
+                id="tooltip-reminder"
+                place="bottom-start"
+                openOnClick={true}
+                clickable={true}
+                style={{
+                    padding: "0px",
+                    borderRadius: "10px",
+                    backgroundColor: "#fffff !important",
+                }}
+                render={({ activeAnchor }) => (
+                    <div className="notification-container">
+                        <div className="mark-all-read d-flex justify-content-between">
+                            <span>Notification</span>
+                            <span
+                                onClick={ReadAllReminder}
+                                style={{ cursor: "pointer" }}
+                            >
+                                Tandai semua telah di baca{" "}
+                                <i
+                                    className="fa fa-check-circle-o fa-lg"
+                                    aria-hidden="true"
+                                ></i>
+                            </span>
+                        </div>
+
+                        {reminderList.length === 0 ? (
+                            <div className="no-reminder align-self-center">
+                                <span>No reminder</span>
+                            </div>
+                        ) : (
+                            reminderList.map((row, index) => (
+                                <div
+                                    className={`new-reminder ${
+                                        !row.is_read ? "unread" : ""
+                                    } `}
+                                    key={index}
+                                >
+                                    <div className="notification">
+                                        <div className="images-accounts">
+                                            <img
+                                                className="user-avatar rounded-circle"
+                                                src="/images/smi-logo.svg"
+                                                alt="User Avatar"
+                                                style={{
+                                                    width: "75%",
+                                                    boxShadow:
+                                                        "0 8px 10px rgba(0, 0, 0, 0.1)",
+                                                }}
+                                            />{" "}
+                                            {!row.is_read && (
+                                                <span className="bubble-unread"></span>
+                                            )}
+                                        </div>
+                                        <div
+                                            className="message"
+                                            dangerouslySetInnerHTML={{
+                                                __html: row.messages,
+                                            }}
+                                        ></div>
+                                    </div>
+                                    <div
+                                        className="time"
+                                        dangerouslySetInnerHTML={{
+                                            __html: row.time,
+                                        }}
+                                    ></div>
+                                </div>
+                            ))
+                        )}
+                    </div>
+                )}
+            />
         </div>
     );
 };
