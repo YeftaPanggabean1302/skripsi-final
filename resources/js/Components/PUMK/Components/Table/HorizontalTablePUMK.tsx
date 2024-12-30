@@ -13,10 +13,6 @@ const HorizontalTablePUMK = ({
 }) => {
     const [loading, setLoading] = useState(false);
 
-    if (!data || data.length === 0) {
-        return <p>No data available.</p>;
-    }
-
     return (
         <table
             className={`table table-hover table-fixed shadow ${addClassTable}`}
