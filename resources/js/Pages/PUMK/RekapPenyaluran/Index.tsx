@@ -13,17 +13,20 @@ const Index = () => {
     }));
 
     return (
-        <MainPUMK title="Rekap Penyaluran" secondTitle="Dashboard">
+        <MainPUMK title="Daftar Rekap Penyaluran" secondTitle="">
             <TablePUMK
                 linkAdd={`${RoutePUMK.CreateRekap}`}
                 linkDetail={`${RoutePUMK.DetailRekap}`}
                 // linkMitra={`${EndPointRoutePumk.RekapListMitra}/2`}
-                // linkDetail={`${RoutePUMK.DetailRekapMasterData}`}
                 columns={formattedColumns}
                 apiEndpoint={`${EndPointRoutePumk.RekapList}`}
                 showYearFilter={true}
-                // toCurrencyColumn={["jumlah_anggaran_pumk"]}
-                yearFormatColumn={["tahun_penyaluran"]}
+                showStatusFilter={false}
+                toCurrencyColumn={["jumlah_anggaran_pumk"]}
+                yearFormatColumn={[
+                    "tahun_penyaluran",
+                    "jangka_waktu_pembayaran",
+                ]}
             />
         </MainPUMK>
     );

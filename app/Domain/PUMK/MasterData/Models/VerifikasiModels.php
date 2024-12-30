@@ -32,4 +32,18 @@ class VerifikasiModels extends Model implements Auditable
     {
         return $this->hasOne(Assessment::class, 'id', 'assessment_pumk_id');
     }
+
+    public function detailLabels()
+    {
+        $labels = [
+            ["label" => "Nama File Assessment", "key" => "nama_file_assessment"],
+            ["label" => "Nama File Verifikasi", "key" => "nama_file_verifikasi"],
+            ["label" => "Tahun Penyaluran", "key" => "tahun_penyaluran"],
+            ["label" => "Nomor Perjanjian", "key" => "nomor_perjanjian"],
+            ["label" => "Tanggal Verifikasi", "key" => "tanggal_verifikasi"],
+            ["label" => "File Verifikasi", "key" => "upload_file"],
+        ];
+
+        return $labels;
+    }
 }

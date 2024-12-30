@@ -332,7 +332,12 @@ class IndexController extends Controller
             );
 
         // Paginate the results
-        $data = $query->paginate($request->get('per_page', 10));
+        if($request->get('isPagination') == "true"):
+            // Paginate the results
+            $data = $query->paginate($request->get('per_page', 10));
+        else:
+            $data = $query->paginate($query->get()->count());
+        endif;
 
         // Reinitialize
         foreach ($data as $key => $value) :

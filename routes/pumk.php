@@ -261,19 +261,9 @@ Route::middleware(['auth', 'reminderpumk'])->group(function () {
 
     Route::prefix("rekap")->group(function () {
 
-        Route::get("/", [RekapController::class, 'index'])->name("rekap.index");
-        // Route::get("/masterdata", [RekapController::class, 'masterdata'])->name("rekap.masterdata");
-        Route::get("/create", [RekapController::class, 'create'])->name("rekap.create");
+        Route::middleware('permissionpumk:'.PermissionConstant::PUMK_REKAP_PENYALURAN_VIEW_ONLY)->get("/", [RekapController::class, 'index'])->name("rekap.index");
         Route::get("/detail/{id}", [RekapController::class, 'detail'])->name("rekap.detail");
-        // Route::get("/masterdata/detail/{id}", [RekapController::class, 'masterdata_detail'])->name("rekap.masterdata.detail");
-        Route::get("/edit/{id}", [RekapController::class, 'edit'])->name("rekap.edit");
         Route::get("/list", [RekapController::class, 'list'])->name("rekap.list");
-
-        // Route::get("/list-table/{id}", [RekapController::class, 'list_detail']);
-        // Route::get("/list-mitra/{id}", [RekapController::class, 'list_mitra']);
-        Route::post("/create", [RekapController::class, 'store']);
-        Route::post("/edit", [RekapController::class, 'update']);
-        Route::post("/delete/{id}", [RekapController::class, 'delete']);
-        Route::get("/historyLogs/{id}", [RekapController::class, 'getHistoryLogs']);
+        Route::post("/getDetailDokumenPenyaluran", [RekapController::class, 'getDetailDokumenPenyaluran'])->name("rekap.getDetailDokumenPenyaluran");
     });
 });

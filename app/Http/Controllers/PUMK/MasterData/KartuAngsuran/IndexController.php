@@ -239,17 +239,27 @@ class IndexController extends Controller
         ];
     }
 
-    public function jadwalAngsuran($id)
+    public function jadwalAngsuran($id, Request $request)
     {
 
         if (empty($id)) :
             return redirect()->route("pumk.kartu-angsuran.index");
         endif;
 
-        $angsuranDetails = KartuAngsuranJadwal::where('id_kartu_angsuran', $id)
-            ->leftJoin("kartu_angsuran_pumk", "kartu_angsuran_pumk.id", "=", "jadwal_angsuran_pumk.id_kartu_angsuran")
-            ->select(["jadwal_angsuran_pumk.*", "kartu_angsuran_pumk.status"])
-            ->paginate(10);
+        // $angsuranDetails = KartuAngsuranJadwal::where('id_kartu_angsuran', $id)
+        //     ->leftJoin("kartu_angsuran_pumk", "kartu_angsuran_pumk.id", "=", "jadwal_angsuran_pumk.id_kartu_angsuran")
+        //     ->select(["jadwal_angsuran_pumk.*", "kartu_angsuran_pumk.status"])
+        //     ->paginate(10);
+
+        $query = KartuAngsuranJadwal::where('id_kartu_angsuran', $id)
+            ->select(["jadwal_angsuran_pumk.*"]);
+
+        if($request->get('isPagination') == "true"):
+            // Paginate the results
+            $angsuranDetails = $query->paginate($request->get('per_page', 10));
+        else:
+            $angsuranDetails = $query->paginate($query->get()->count());
+        endif;
 
         if (empty($angsuranDetails)) :
             return redirect()->route("pumk.kartu-angsuran.index");

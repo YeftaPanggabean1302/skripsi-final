@@ -193,12 +193,7 @@ export const EndPointRoutePumk = {
     RekapEdit : "/pumk/rekap/edit",
     RekapDelete : "/pumk/rekap/delete",
     RekapDetail : "/pumk/rekap/detail",
-    RekapDetailAngsuran : "/pumk/rekap/details-angsuran",
-    RekapDetailJadwal : "/pumk/rekap/jadwal-angsuran",
-    RekapListDetail : "/pumk/rekap/list-table",
-    RekapListMitra : "/pumk/rekap/list-mitra",
-    RekapGetHistory : "/pumk/rekap/historyLogs",
-    DownloadRekap : "/pumk/rekap/download",
+    RekapGetDetailDokumenPenyaluran : "/pumk/rekap/getDetailDokumenPenyaluran",
 
     SektorPenyalurList : "/pumk/sektor-penyalur/list",
 

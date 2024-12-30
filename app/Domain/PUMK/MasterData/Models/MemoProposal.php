@@ -17,4 +17,19 @@ class MemoProposal extends Model implements Auditable
     protected $table = "memo_penyaluran_pumk";
 
     protected $guarded = ['id'];
+
+    public function detailLabels()
+    {
+        $labels = [
+            ["label" => "Nama File Assessment", "key" => "nama_file_assessment"],
+            ["label" => "Nama File Memo", "key" => "nama_file_memo"],
+            ["label" => "Tahun Penyaluran", "key" => "tahun_penyaluran"],
+            ["label" => "Nomor Memo", "key" => "nomor_memo"],
+            ["label" => "Perihal", "key" => "perihal"],
+            ["label" => "Tanggal Memo", "key" => "tanggal_memo"],
+            ["label" => "File Memo", "key" => "upload_file"],
+        ];
+
+        return $labels;
+    }
 }
