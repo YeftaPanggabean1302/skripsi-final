@@ -21,7 +21,7 @@ use App\Http\Controllers\PUMK\MasterData\KartuAngsuran\IndexController as KartuA
 use App\Http\Controllers\PUMK\RekapPenyaluran\IndexController as RekapController;
 use App\Http\Controllers\PUMK\MainController;
 
-Route::middleware(['auth'])->group(function () {
+Route::middleware(['auth', 'reminderpumk'])->group(function () {
 
     Route::get("/", [DashboardController::class, 'index'])->name("index");
     Route::post("/locations", [MainController::class, 'getLocation']);
