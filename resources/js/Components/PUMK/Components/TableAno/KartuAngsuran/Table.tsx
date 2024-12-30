@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Link, usePage } from "@inertiajs/inertia-react";
 import SelectBox from "../../Inputs/SelectBox";
 import Axios from "axios";
-import { toCurrency } from "@/Utils/utils";
+import { dateFormat, toCurrency } from "@/Utils/utils";
 import { YearList } from "@/Enums/YearList";
 import UploadModal from "../../ModalAno/UploadModal";
 
@@ -21,6 +21,10 @@ interface TableProps {
     showButtonAdd?: boolean;
     showSearch?: boolean;
     toCurrencyColumn?: string[];
+    dateFormatColumn?: string[];
+    yearFormatColumn?: string[];
+    addClassCard?: string;
+    addClassTable?: string;
 }
 
 const TablePUMK = ({
@@ -33,7 +37,11 @@ const TablePUMK = ({
     showYearFilter = true,
     showButtonAdd = true,
     toCurrencyColumn = [],
+    dateFormatColumn = [],
+    yearFormatColumn = [],
     header,
+    addClassCard = "",
+    addClassTable = "",
 }: TableProps) => {
     const [data, setData] = useState<DataRow[]>([]);
     const [loading, setLoading] = useState(false);
@@ -131,22 +139,23 @@ const TablePUMK = ({
             {/* Table */}
             <div className="row mt-3">
                 <div className="col-12">
-                    <div className="card">
+                    <div className={`card p-3 ${addClassCard}`}>
                         <div className="card-body">
                             <table
-                                className="table table-bordered"
+                                className={`table table-hover table-fixed shadow ${addClassTable}`}
                                 style={{ tableLayout: "auto" }}
                             >
-                                <thead>
+                                <thead
+                                    style={{
+                                        fontSize: "0.9rem",
+                                    }}
+                                    className="table-secondary"
+                                >
                                     <tr>
                                         {columns.map((col) => (
                                             <th
                                                 key={col.header}
-                                                className={
-                                                    col.header == "Action"
-                                                        ? "text-center"
-                                                        : ""
-                                                }
+                                                className={"text-center"}
                                             >
                                                 {col.header === "Bunga x% (Rp)"
                                                     ? `Bunga ${header}% (Rp)`
@@ -155,7 +164,13 @@ const TablePUMK = ({
                                         ))}
                                     </tr>
                                 </thead>
-                                <tbody>
+                                <tbody
+                                    style={{
+                                        fontSize: "0.8rem",
+                                        width: "auto",
+                                        whiteSpace: "nowrap",
+                                    }}
+                                >
                                     {loading && (
                                         <tr>
                                             <td
@@ -183,9 +198,21 @@ const TablePUMK = ({
                                                         key={col.accessorKey}
                                                         className={
                                                             col.accessorKey ===
-                                                            "id"
-                                                                ? "text-center"
-                                                                : ""
+                                                                "id" ||
+                                                            col.accessorKey ===
+                                                                "status" ||
+                                                            yearFormatColumn.includes(
+                                                                col.accessorKey,
+                                                            ) ||
+                                                            dateFormatColumn.includes(
+                                                                col.accessorKey,
+                                                            )
+                                                                ? "text-center align-middle"
+                                                                : toCurrencyColumn.includes(
+                                                                      col.accessorKey,
+                                                                  )
+                                                                ? "text-right align-middle"
+                                                                : "align-middle"
                                                         }
                                                     >
                                                         {col.accessorKey ===
@@ -244,26 +271,28 @@ const TablePUMK = ({
                                                             </>
                                                         ) : col.accessorKey ===
                                                           "status" ? (
-                                                            <button
+                                                            <div
                                                                 className={
-                                                                    row[
-                                                                        col
-                                                                            .accessorKey
-                                                                    ] ===
-                                                                        "selesai" ||
-                                                                    row[
-                                                                        col
-                                                                            .accessorKey
-                                                                    ] ===
-                                                                        "tepat waktu"
-                                                                        ? "btn btn-success"
-                                                                        : row[
-                                                                              col
-                                                                                  .accessorKey
-                                                                          ] ===
-                                                                          "terlambat"
-                                                                        ? "btn btn-danger"
-                                                                        : "btn btn-secondary"
+                                                                    [
+                                                                        "selesai",
+                                                                        "tepat waktu",
+                                                                    ].includes(
+                                                                        row[
+                                                                            col
+                                                                                .accessorKey
+                                                                        ],
+                                                                    )
+                                                                        ? "badge badge-success p-2"
+                                                                        : [
+                                                                              "terlambat",
+                                                                          ].includes(
+                                                                              row[
+                                                                                  col
+                                                                                      .accessorKey
+                                                                              ],
+                                                                          )
+                                                                        ? "badge badge-danger p-2"
+                                                                        : "badge badge-secondary p-2"
                                                                 }
                                                             >
                                                                 {row[
@@ -276,7 +305,7 @@ const TablePUMK = ({
                                                                         col
                                                                             .accessorKey
                                                                     ].slice(1)}
-                                                            </button>
+                                                            </div>
                                                         ) : toCurrencyColumn.includes(
                                                               col.accessorKey,
                                                           ) ? (
@@ -286,6 +315,21 @@ const TablePUMK = ({
                                                                     col
                                                                         .accessorKey
                                                                 ],
+                                                            )
+                                                        ) : dateFormatColumn.includes(
+                                                              col.accessorKey,
+                                                          ) ? (
+                                                            row[
+                                                                col.accessorKey
+                                                            ] ? (
+                                                                dateFormat(
+                                                                    row[
+                                                                        col
+                                                                            .accessorKey
+                                                                    ],
+                                                                )
+                                                            ) : (
+                                                                ""
                                                             )
                                                         ) : (
                                                             // Default case for any other column values
@@ -301,8 +345,10 @@ const TablePUMK = ({
 
                             {/* Pagination */}
                             <div className="d-flex justify-content-between">
-                                <span>{`Showing page ${page} of ${totalPages}`}</span>
-                                <nav>
+                                <span
+                                    style={{ fontSize: "0.8rem" }}
+                                >{`Showing page ${page} of ${totalPages}`}</span>
+                                <nav style={{ fontSize: "0.8rem" }}>
                                     <ul className="pagination">
                                         <li
                                             className={`page-item ${

@@ -103,73 +103,85 @@ const UploadModal: React.FC<ModalTableProps> = ({
 
     return (
         <>
-            <div
-                className={`modal fade ${isOpen ? "show d-block" : ""}`}
-                tabIndex={-1}
-            >
-                <div className="modal-dialog modal-lg">
-                    <div className="modal-content">
-                        <div className="modal-header">
-                            <h5 className="modal-title" id="uploadModalLabel">
-                                Upload Bukti Bayar
-                            </h5>
-                        </div>
-                        <div className="modal-body">
-                            <form>
-                                {/* File Upload Field */}
-                                <div className="mb-3 col-12 text-left">
-                                    <FileInputForms
-                                        label="File Bukti Pembayaran "
-                                        placeholder={"Masukkan bukti bayar"}
-                                        onChange={handleFileChange}
-                                        required={true}
-                                        acceptTypes="pdf"
-                                        errorMessage={errors.upload_bukti_bayar}
-                                    />
-                                </div>
+            {isOpen && (
+                <div className={`modal fade show d-block`} tabIndex={-1}>
+                    <div className="modal-dialog modal-lg">
+                        <div className="modal-content">
+                            <div className="modal-header">
+                                <h5
+                                    className="modal-title"
+                                    id="uploadModalLabel"
+                                >
+                                    Upload Bukti Bayar
+                                </h5>
+                            </div>
+                            <div className="modal-body">
+                                <form>
+                                    {/* File Upload Field */}
+                                    <div className="mb-3 col-12 text-left">
+                                        <FileInputForms
+                                            label="File Bukti Pembayaran "
+                                            placeholder={"Masukkan bukti bayar"}
+                                            onChange={handleFileChange}
+                                            required={true}
+                                            acceptTypes="pdf"
+                                            errorMessage={
+                                                errors.upload_bukti_bayar
+                                            }
+                                        />
+                                    </div>
 
-                                {/* Tanggal Upload Field */}
-                                <div className="mb-3  col-6 text-left">
-                                    <InputForm
-                                        type="date"
-                                        label="Tanggal Pembayaran"
-                                        placeholder="Masukkan tanggal pembayaran"
-                                        name="tanggal_bayar"
-                                        onChange={handleChange("tanggal_bayar")}
-                                        value={formState.tanggal_bayar}
-                                        required={true}
-                                        errorMessage={errors.tanggal_bayar}
-                                    />
-                                </div>
-                            </form>
-                        </div>
-                        <div className="modal-footer">
-                            <button
-                                type="button"
-                                className="btn btn-secondary"
-                                data-bs-dismiss="modal"
-                                onClick={onClose}
-                            >
-                                Batal
-                            </button>
-                            <SubmitButton
-                                data={{
-                                    form: formState,
-                                    status: "selesai",
-                                    id: id,
-                                }}
-                                url={EndPointRoutePumk.UploadBuktiBayar}
-                                addClass="ml-2"
-                                setFieldError={setFieldError}
-                                requiredFields={[
-                                    "tanggal_bayar",
-                                    "upload_bukti_bayar",
-                                ]}
-                            />
+                                    {/* Tanggal Upload Field */}
+                                    <div className="mb-3  col-6 text-left">
+                                        <InputForm
+                                            type="date"
+                                            label="Tanggal Pembayaran"
+                                            placeholder="Masukkan tanggal pembayaran"
+                                            name="tanggal_bayar"
+                                            onChange={handleChange(
+                                                "tanggal_bayar",
+                                            )}
+                                            value={formState.tanggal_bayar}
+                                            required={true}
+                                            errorMessage={errors.tanggal_bayar}
+                                        />
+                                    </div>
+                                </form>
+                            </div>
+                            <div className="modal-footer">
+                                <button
+                                    type="button"
+                                    className="btn btn-secondary"
+                                    data-bs-dismiss="modal"
+                                    onClick={onClose}
+                                >
+                                    Batal
+                                </button>
+                                <SubmitButton
+                                    data={{
+                                        form: formState,
+                                        status: "selesai",
+                                        id: id,
+                                    }}
+                                    url={EndPointRoutePumk.UploadBuktiBayar}
+                                    addClass="ml-2"
+                                    setFieldError={setFieldError}
+                                    requiredFields={[
+                                        "tanggal_bayar",
+                                        "upload_bukti_bayar",
+                                    ]}
+                                />
+                            </div>
                         </div>
                     </div>
                 </div>
-            </div>
+            )}
+            {isOpen && (
+                <div
+                    className="modal-backdrop fade show"
+                    onClick={onClose}
+                ></div>
+            )}
         </>
     );
 };
