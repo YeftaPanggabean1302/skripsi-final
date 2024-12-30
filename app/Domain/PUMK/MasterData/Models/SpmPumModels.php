@@ -25,4 +25,16 @@ class SpmPumModels extends Model implements Auditable
         'updated_by',
         'created_at',
     ];
+
+    public function detailLabels()
+    {
+        $labels = [
+            ["label" => "Nama File Assessment", "key" => "nama_file_assessment"],
+            ["label" => "Tahun Penyaluran", "key" => "tahun_penyaluran"],
+            ["label" => "File Invoice", "key" => "upload_file_invoice"],
+            ["label" => "File Kwitansi", "key" => "upload_file_kwitansi"],
+        ];
+
+        return $labels;
+    }
 }

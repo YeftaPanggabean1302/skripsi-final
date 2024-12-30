@@ -36,4 +36,19 @@ class FpkkModels extends Model implements Auditable
         return $this->hasOne(Assessment::class, 'id', 'assessment_pumk_id');
     }
 
+    public function detailLabels()
+    {
+        $labels = [
+            ["label" => "Nama File Assessment", "key" => "nama_file_assessment"],
+            ["label" => "Nama File FPKK", "key" => "nama_file_fpkk"],
+            ["label" => "Tahun Penyaluran", "key" => "tahun_penyaluran"],
+            ["label" => "Nomor FPKK", "key" => "nomor_fpkk"],
+            ["label" => "Nama Kegiatan", "key" => "nama_kegiatan"],
+            ["label" => "Tanggal FPKK", "key" => "tanggal_fpkk"],
+            ["label" => "Estimasi Biaya", "key" => "estimasi_biaya"],
+            ["label" => "File FPKK", "key" => "upload_file"],
+        ];
+
+        return $labels;
+    }
 }

@@ -166,7 +166,7 @@ const Detail = () => {
                             <div className="form-group row">
                                 <div className="col-6">
                                     <label>
-                                        <strong>Nama PKS Pihak Kedua</strong>
+                                        <strong>Nomor Pihak Kedua</strong>
                                     </label>
                                 </div>
                                 <div className="col-6">

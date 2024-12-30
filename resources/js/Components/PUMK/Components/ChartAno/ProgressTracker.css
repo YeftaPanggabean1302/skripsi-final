@@ -1,0 +1,68 @@
+.progress-tracker {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    /* background: #f9f9f9; */
+    padding: 16px 24px;
+    border-radius: 12px;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+    max-width: 100%;
+  }
+
+  .step-container {
+    display: flex;
+    flex-direction: column; /* Stack circle and label vertically */
+    align-items: center; /* Center-align circle and label */
+    flex: 1; /* Allow even spacing between steps */
+    position: relative;
+  }
+
+  .circle {
+    cursor: pointer;
+    width: 24px;
+    height: 24px;
+    border: 2px solid #ddd;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    color: #ddd;
+    background: #fff;
+    transition: all 0.3s ease;
+    z-index: 1;
+  }
+
+  .circle.completed {
+    border-color: #0043ce;
+    background: #0043ce;
+    color: #fff !important;;
+  }
+
+  .circle.active {
+    border-color: #0043ce;
+    padding-bottom: 3px;
+    color: #0043ce; /* Blue text or symbol */
+    /* background: #fff; */
+  }
+
+  .label {
+    margin-top: 8px;
+    font-size: 12px;
+    text-align: center;
+    color: #666;
+  }
+
+  .line {
+    position: absolute;
+    height: 2px;
+    background: #ddd;
+    top: 12px;
+    right: -50%;
+    left: 50%;
+    transition: background 0.3s ease;
+  }
+
+  .line.active-line {
+    background: #0043ce;
+  }
