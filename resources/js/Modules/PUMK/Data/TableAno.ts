@@ -87,11 +87,10 @@ export const TableColumnJadwalAngsuran = [
     { header: "Action", accessorKey: "id" }
 ];
 export const TableColumnRekap = [
-    { header: "No", accessorKey: "no" },
     { header: "Nama Lembaga Penyalur", accessorKey: "nama_lembaga_penyalur" },
     { header: "Tahun Penyaluran", accessorKey: "tahun_penyaluran" },
     { header: "Jumlah Pinjaman", accessorKey: "jumlah_anggaran_pumk" },
-    { header: "Jangka Waktu Pinjaman ", accessorKey: "jangka_waktu" },
+    { header: "Jangka Waktu Pembiayaan (bulan) ", accessorKey: "jangka_waktu_pembayaran" },
     // { header: "Status ", accessorKey: "status" },
     { header: "Action", accessorKey: "id" }
 ];

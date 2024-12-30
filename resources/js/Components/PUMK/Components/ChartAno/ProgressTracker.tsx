@@ -1,45 +1,70 @@
-import React from "react";
+import React, { useState } from "react";
 import "./ProgressTracker.css"; // Import custom styles
 
 interface Step {
-  label: string; // Name of the step
-  completed: boolean; // Whether the step is completed
-  active: boolean; // Whether the step is currently active
+    label: string; // Name of the step
+    completed: boolean; // Whether the step is completed
+    active: boolean; // Whether the step is currently active
 }
 
 interface ProgressTrackerProps {
-  steps: Step[]; // Array of steps
+    steps: Step[]; // Array of steps
+    handleCollapseButton: (type, title, download_url) => void;
 }
 
-const ProgressTracker: React.FC<ProgressTrackerProps> = ({ steps }) => {
-  return (
-    <div className="progress-tracker">
-      {steps.map((step, index) => (
-        <div className="step-container" key={index}>
-          {/* Circle */}
-          <div
-            className={`circle ${
-              step.completed ? "completed" : step.active ? "active" : ""
-            }`}
-          >
-            {step.completed ? "✓" : step.active ? "●" : ""}
-          </div>
-          {/* Label */}
-          <span className="label">{step.label}</span>
-          {/* Line connecting steps */}
-          {index < steps.length - 1 && (
-            <div
-              className={`line ${
-                steps[index + 1].completed || steps[index + 1].active
-                  ? "active-line"
-                  : ""
-              }`}
-            ></div>
-          )}
+const ProgressTracker: React.FC<ProgressTrackerProps> = ({
+    steps,
+    handleCollapseButton,
+}) => {
+    var result = Object.keys(steps).map((key) => [key, steps[key]]);
+    const [dokumenType, setDokumenType] = useState<string>("");
+
+    return (
+        <div className="p-3" style={{ width: "80%" }}>
+            <div className="progress-tracker">
+                {result.map((step, index) => (
+                    <div className="step-container" key={index}>
+                        {/* Circle */}
+                        <button
+                            onClick={() =>
+                                handleCollapseButton(
+                                    step[0],
+                                    step[1]["label"],
+                                    step[1].download_url,
+                                )
+                            }
+                            className={`circle ${
+                                step[1].completed
+                                    ? "completed"
+                                    : step[1].active
+                                    ? "active"
+                                    : ""
+                            }`}
+                        >
+                            {step[1].completed
+                                ? "✓"
+                                : step[1].active
+                                ? "●"
+                                : ""}
+                        </button>
+                        {/* Label */}
+                        <span className="label">{step[1]["label"]}</span>
+                        {/* Line connecting steps */}
+                        {index < result.length - 1 && (
+                            <div
+                                className={`line ${
+                                    result[index + 1][1].completed ||
+                                    result[index + 1][1].active
+                                        ? "active-line"
+                                        : ""
+                                }`}
+                            ></div>
+                        )}
+                    </div>
+                ))}
+            </div>
         </div>
-      ))}
-    </div>
-  );
+    );
 };
 
 export default ProgressTracker;

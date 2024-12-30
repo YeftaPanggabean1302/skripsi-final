@@ -60,4 +60,18 @@ class Assessment extends Model implements Auditable
         });
     }
 
+    public function detailLabels()
+    {
+        $labels = [
+            ["label" => "Nama File Assesment", "key" => "nama_file_assessment"],
+            ["label" => "Tanggal Assesment", "key" => "tanggal_assessment"],
+            ["label" => "Tahun Penyaluran", "key" => "tahun_penyaluran"],
+            ["label" => "Sektor Bantuan", "key" => "sektor_bantuan"],
+            ["label" => "Jumlah Anggaran PUMK", "key" => "jumlah_anggaran"],
+            ["label" => "Jumlah Mitra Binaan", "key" => "jumlah_mitra_binaan"],
+            ["label" => "File Assessment", "key" => "upload_file"],
+        ];
+
+        return $labels;
+    }
 }

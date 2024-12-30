@@ -45,4 +45,22 @@ class LembagaPenyalurModels extends Model implements Auditable
             });
         });
     }
+
+    public function detailLabels()
+    {
+        $labels = [
+            ["label" => "Nama Lembaga Penyalur", "key" => "nama_lembaga_penyalur"],
+            ["label" => "NPWP", "key" => "npwp"],
+            ["label" => "NIB", "key" => "nib"],
+            ["label" => "Alamat Lembaga Penyalur", "key" => "alamat_lembaga_penyalur"],
+            ["label" => "Nama PIC", "key" => "nama_pic"],
+            ["label" => "Nama Kontak PIC", "key" => "nomor_telepone"],
+            ["label" => "Nama Akun Rekening", "key" => "nama_akun_rekening"],
+            ["label" => "Nomor Rekening Lembaga", "key" => "nomor_rekening_bank"],
+            ["label" => "Nama Bank", "key" => "nama_bank"],
+            ["label" => "Deskripsi Singkat Lembaga Penyalur", "key" => "prihal"],
+        ];
+
+        return $labels;
+    }
 }

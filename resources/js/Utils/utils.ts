@@ -16,6 +16,21 @@ export const dateFormat = (dateString) => {
     return `${day}/${month}/${year}`;
   }
 
+  export const dateFormatMonth = (dateString) => {
+    const [year, month, day] = dateString.split('-');
+    const dateObj = new Date(`${year}-${month}-${day}`);
+
+    // Format the date to "24 Desember 2024" in Indonesian
+    const formatter = new Intl.DateTimeFormat("id-ID", {
+        day: "2-digit",
+        month: "long",
+        year: "numeric",
+    });
+
+    const formattedDate = formatter.format(dateObj);
+    return formattedDate;
+  }
+
 export const getParams = (url: string, paramsName: string): string => {
     const currentUrl = new URL(url);
     const params = new URLSearchParams(currentUrl.search);
