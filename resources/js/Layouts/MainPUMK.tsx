@@ -16,9 +16,9 @@ type MainProps = {
 };
 
 const MainPUMK: React.FC<MainProps> = ({ children, title, secondTitle }) => {
-    const [isOpen, setIsOpen] = useState(false);
     const { props } = usePage(); // Destructure the props object
-    const [isReadAll, setIsReadAll] = useState(false);
+    const [isOpen, setIsOpen] = useState(false);
+    const [newNotification, setnewNotification] = useState(false);
     const [reminderList, setReminderList] = useState([]);
 
     const handleToggle = () => {
@@ -42,6 +42,55 @@ const MainPUMK: React.FC<MainProps> = ({ children, title, secondTitle }) => {
         timerProgressBar: true,
     });
 
+    const ReadAllReminder = () => {
+        // Get the current reminders from the state
+        const updatedReminderList = reminderList.map((reminder) => ({
+            ...reminder,
+            is_read: true, // Mark all reminders as read
+        }));
+
+        // Update the state with the new reminder list
+        setReminderList(updatedReminderList);
+
+        // Update local storage to reflect that all reminders have been read
+        const readNotifications = updatedReminderList.map(
+            (reminder) => reminder.id,
+        );
+        localStorage.setItem(
+            "readNotifications",
+            JSON.stringify(readNotifications),
+        );
+
+        // Update the newNotification state to false since all are read
+        setnewNotification(false);
+    };
+
+    const checkAllReadedReminder = (reminderListParams: any) => {
+        // Check if reminder is already read on localstorage
+        const readNotifications =
+            JSON.parse(localStorage.getItem("readNotifications")) || [];
+
+        // Combine the logic into a single state update
+        const updatedReminderList = reminderListParams.map((list) => ({
+            ...list,
+            is_read: readNotifications.includes(list.id),
+        }));
+
+        // Determine if any reminder is unread
+        const anyUnread = updatedReminderList.some(
+            (reminder) => !reminder.is_read,
+        );
+
+        setnewNotification(anyUnread);
+
+        // Only update the reminder list if it has changed
+        if (
+            JSON.stringify(reminderList) !== JSON.stringify(updatedReminderList)
+        ) {
+            setReminderList(updatedReminderList);
+        }
+    };
+
     useEffect(() => {
         // If there's a success message, show a success toast
         if (props?.success) {
@@ -58,7 +107,12 @@ const MainPUMK: React.FC<MainProps> = ({ children, title, secondTitle }) => {
                 title: props?.error,
             });
         }
-    }); //
+
+        // If There's any reminder
+        if (props?.reminder) {
+            checkAllReadedReminder(props?.reminder);
+        }
+    }, [props]); //
 
     return (
         <div className={`${isOpen ? "open" : ""}`}>
@@ -392,8 +446,15 @@ const MainPUMK: React.FC<MainProps> = ({ children, title, secondTitle }) => {
                                 data-tooltip-id="tooltip-reminder"
                                 style={{ margin: "5px 29px 0 0" }}
                             >
-                                <i className="fa fa-bell jiggle-bell"></i>
-                                <span className="count-reminder bg-danger"></span>
+                                <i
+                                    className={`fa fa-bell ${
+                                        newNotification ? "jiggle-bell" : ""
+                                    }`}
+                                ></i>
+
+                                {newNotification && (
+                                    <span className="count-reminder bg-danger"></span>
+                                )}
                             </div>
                         </div>
                     </div>
@@ -443,7 +504,7 @@ const MainPUMK: React.FC<MainProps> = ({ children, title, secondTitle }) => {
                         <div className="mark-all-read d-flex justify-content-between">
                             <span>Notification</span>
                             <span
-                                onClick={() => setIsReadAll(true)}
+                                onClick={ReadAllReminder}
                                 style={{ cursor: "pointer" }}
                             >
                                 Tandai semua telah di baca{" "}
@@ -459,31 +520,44 @@ const MainPUMK: React.FC<MainProps> = ({ children, title, secondTitle }) => {
                                 <span>No reminder</span>
                             </div>
                         ) : (
-                            <div
-                                className={`new-reminder ${
-                                    isReadAll ? "" : "unread"
-                                } `}
-                            >
-                                <div className="notification">
-                                    <div className="images-accounts">
-                                        <img
-                                            className="user-avatar rounded-circle"
-                                            src="/images/smi-logo.svg"
-                                            alt="User Avatar"
-                                            style={{ width: "75%" }}
-                                        />{" "}
+                            reminderList.map((row, index) => (
+                                <div
+                                    className={`new-reminder ${
+                                        !row.is_read ? "unread" : ""
+                                    } `}
+                                    key={index}
+                                >
+                                    <div className="notification">
+                                        <div className="images-accounts">
+                                            <img
+                                                className="user-avatar rounded-circle"
+                                                src="/images/smi-logo.svg"
+                                                alt="User Avatar"
+                                                style={{
+                                                    width: "75%",
+                                                    boxShadow:
+                                                        "0 8px 10px rgba(0, 0, 0, 0.1)",
+                                                }}
+                                            />{" "}
+                                            {!row.is_read && (
+                                                <span className="bubble-unread"></span>
+                                            )}
+                                        </div>
+                                        <div
+                                            className="message"
+                                            dangerouslySetInnerHTML={{
+                                                __html: row.messages,
+                                            }}
+                                        ></div>
                                     </div>
-                                    <div className="message">
-                                        <strong>Tina Lailasari M.Pd</strong>{" "}
-                                        meminta persetujuan{" "}
-                                        <strong>
-                                            ASSESSMENT
-                                            [Proposal/21/11/2022/Arslan]
-                                        </strong>
-                                    </div>
+                                    <div
+                                        className="time"
+                                        dangerouslySetInnerHTML={{
+                                            __html: row.time,
+                                        }}
+                                    ></div>
                                 </div>
-                                <div className="time">35 menit yang lalu</div>
-                            </div>
+                            ))
                         )}
                     </div>
                 )}

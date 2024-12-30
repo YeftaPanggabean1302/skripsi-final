@@ -47,6 +47,9 @@ class Kernel extends ConsoleKernel
                 }
             }
         }
+
+        // PUMK Reminder Start Here
+        $schedule->command("reminderdraftpumk:check")->dailyAt('01:00');
     }
 
     /**
