@@ -83,6 +83,21 @@ const MainPUMK: React.FC<MainProps> = ({ children, title, secondTitle }) => {
 
         setnewNotification(anyUnread);
 
+        // Show Alert if Any New Notification Appear
+        if (anyUnread) {
+            // Handle the session expired case here (e.g., redirect to login)
+            Swal.fire({
+                title: "Warning!",
+                text: "New Notification, Silahkan Cek Icon Bell!",
+                icon: "warning",
+                showConfirmButton: false,
+                allowEscapeKey: false,
+                allowOutsideClick: false,
+                timer: 3000, // Show alert for 1,5 seconds
+                timerProgressBar: true,
+            });
+        }
+
         // Only update the reminder list if it has changed
         if (
             JSON.stringify(reminderList) !== JSON.stringify(updatedReminderList)
