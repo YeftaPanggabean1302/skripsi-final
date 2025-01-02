@@ -58,6 +58,7 @@ export const RoutePUMK = {
     KartuAngsuran : "/pumk/kartu-angsuran",
     CreateKartuAngsuran : "/pumk/kartu-angsuran/create",
     DetailKartuAngsuran : "/pumk/kartu-angsuran/detail",
+    DetailKartuAngsuranView : "/pumk/kartu-angsuran/kartu-angsuran-view/detail",
     EditKartuAngsuran : "/pumk/kartu-angsuran/edit",
 
 

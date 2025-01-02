@@ -1,10 +1,7 @@
 import DeleteButton from "@/Components/PUMK/Components/Buttons/DeleteButton";
-import DownloadButton from "@/Components/PUMK/Components/Buttons/DownloadButton";
 import EditButton from "@/Components/PUMK/Components/Buttons/EditButton";
 import CardNoHeader from "@/Components/PUMK/Components/Cards/CardNoHeader";
 import WorkLogHistory from "@/Components/PUMK/Components/LogHistoryAno/WorkLogHistory";
-import HorizontalTablePUMK from "@/Components/PUMK/Components/Table/HorizontalTablePUMK";
-import TablePUMK from "@/Components/PUMK/Components/Table/TablePUMK";
 import Table from "@/Components/PUMK/Components/TableAno/KartuAngsuran/Table";
 import { PermissionPUMK } from "@/Enums/PermissionPUMK";
 import { EndPointRoutePumk, RoutePUMK } from "@/Enums/RoutePUMK";

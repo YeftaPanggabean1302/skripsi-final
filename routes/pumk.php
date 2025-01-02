@@ -217,6 +217,8 @@ Route::middleware(['auth', 'reminderpumk'])->group(function () {
         Route::middleware('permissionpumk:' . PermissionConstant::PUMK_KARTU_ANGSURAN_VIEW)->get("/masterdata/detail/{id}", [KartuAngsuranController::class, 'masterdata_detail'])->name("kartu-angsuran.masterdata.detail");
         Route::middleware('permissionpumk:' . PermissionConstant::PUMK_KARTU_ANGSURAN_VIEW)->get("/masterdata", [KartuAngsuranController::class, 'masterdata'])->name("kartu-angsuran.masterdata");
         Route::middleware('permissionpumk:' . PermissionConstant::PUMK_KARTU_ANGSURAN_DELETE)->post("/delete/{id}", [KartuAngsuranController::class, 'delete']);
+        Route::middleware('permissionpumk:' . PermissionConstant::PUMK_KARTU_ANGSURAN_VIEW_ONLY)->get("/kartu-angsuran-view", [KartuAngsuranController::class, 'view_only'])->name('kartu-angsuran-view.index');
+        Route::middleware('permissionpumk:' . PermissionConstant::PUMK_KARTU_ANGSURAN_VIEW_ONLY)->get("/kartu-angsuran-view/detail/{id}", [KartuAngsuranController::class, 'detail_only'])->name('kartu-angsuran-view.detail');
 
         Route::get("/list", [KartuAngsuranController::class, 'list'])->name("kartu-angsuran.list");
 
