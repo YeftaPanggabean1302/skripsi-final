@@ -219,6 +219,18 @@ const MainPUMK: React.FC<MainProps> = ({ children, title, secondTitle }) => {
                                 </li>
                             )}
 
+                            {PermissionCheck([
+                                PermissionPUMK.pumkKartuAngsuranViewOnly.toString(),
+                            ]) && (
+                                <li>
+                                    <Link href="/pumk/kartu-angsuran/kartu-angsuran-view">
+                                        {" "}
+                                        <i className="menu-icon ti-layout-grid3"></i>
+                                        Kartu Angsuran{" "}
+                                    </Link>
+                                </li>
+                            )}
+
                             {PermissionCheck(
                                 [
                                     PermissionPUMK.pumkAssessmentView.toString(),
