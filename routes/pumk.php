@@ -265,5 +265,7 @@ Route::middleware(['auth', 'reminderpumk'])->group(function () {
         Route::get("/detail/{id}", [RekapController::class, 'detail'])->name("rekap.detail");
         Route::get("/list", [RekapController::class, 'list'])->name("rekap.list");
         Route::post("/getDetailDokumenPenyaluran", [RekapController::class, 'getDetailDokumenPenyaluran'])->name("rekap.getDetailDokumenPenyaluran");
+        Route::post("/downloadPDF", [RekapController::class, 'downloadPDF'])->name("rekap.downloadPDF");
+        Route::get("/tes/{id}", [RekapController::class, 'tes'])->name("rekap.tes");
     });
 });

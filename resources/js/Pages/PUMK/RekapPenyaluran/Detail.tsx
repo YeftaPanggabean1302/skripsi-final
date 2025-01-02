@@ -17,6 +17,7 @@ import {
 import InfoBox from "@/Components/PUMK/Components/ChartAno/InfoBox";
 import { dateFormatMonth, toCurrency } from "@/Utils/utils";
 import HorizontalTablePUMK from "@/Components/PUMK/Components/Table/HorizontalTablePUMK";
+import Swal from "sweetalert2";
 
 const Detail = (data) => {
     const [isCollapseOpen, setCollapseOpen] = useState(false);
@@ -34,6 +35,7 @@ const Detail = (data) => {
     const [dataDetailJadwalAngsuran, setDataDetailJadwalAngsuran] = useState<
         []
     >([]);
+    const [loading, setLoading] = useState(false);
 
     useEffect(() => {
         getDataHistoryPenyaluran();
@@ -103,11 +105,48 @@ const Detail = (data) => {
         }
     };
 
-    const style = `
-    .important-bg {
-      background-color: red !important;
-    }
-  `;
+    const downloadPDF = () => {
+        setLoading(true); // Start loading
+
+        Axios({
+            url: `${EndPointRoutePumk.RekapDownloadPDF}`,
+            method: "POST",
+            data: {
+                id: data.idLembagaPenyalurDetail,
+            },
+            responseType: "blob", // Important for handling binary data
+        })
+            .then((response) => {
+                // Create a link element, use it to download the file
+                const url = window.URL.createObjectURL(
+                    new Blob([response.data]),
+                );
+                const link = document.createElement("a");
+                link.href = url;
+                link.setAttribute("download", "data.pdf"); // File name
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+
+                setLoading(false); // Stop loading
+                Swal.fire({
+                    title: "Success!",
+                    text: "Export Successfully!",
+                    icon: "success",
+                    showConfirmButton: false,
+                    allowEscapeKey: false,
+                    allowOutsideClick: false,
+                    timer: 3000, // Show alert for 1,5 seconds
+                    timerProgressBar: true,
+                });
+            })
+            .catch((error) => {
+                console.error(
+                    "There was an error downloading the file!",
+                    error,
+                );
+            });
+    };
 
     return (
         <MainPUMK
@@ -115,6 +154,15 @@ const Detail = (data) => {
             secondTitle="Lihat Detail Rekap Penyaluran"
         >
             <div className="col-12 mt-3">
+                <div className="form-group text-right">
+                    <button
+                        className="btn btn-primary"
+                        disabled={loading}
+                        onClick={() => downloadPDF()}
+                    >
+                        Download PDF
+                    </button>
+                </div>
                 <CardNoHeader addClass="m-4">
                     <div className="row">
                         <div className="col-12 text-center">

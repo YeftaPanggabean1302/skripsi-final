@@ -15,8 +15,14 @@ use App\Domain\PUMK\MasterData\Traits\NumbersFormat;
 use App\Domain\PUMK\MasterData\Models\KartuAngsuran;
 use App\Domain\PUMK\MasterData\Models\KartuAngsuranDetail;
 use App\Domain\PUMK\MasterData\Models\KartuAngsuranJadwal;
+use Barryvdh\DomPDF\Facade\Pdf;
+use Barryvdh\Snappy\Facades\SnappyPdf;
 use Carbon\Carbon;
+use Dompdf\Options;
 use Inertia\Inertia;
+use Spatie\Browsershot\Browsershot;
+use Knp\Snappy\Pdf as KnpPdf;
+use Mpdf\Mpdf;
 
 class IndexController extends Controller
 {
@@ -105,5 +111,53 @@ class IndexController extends Controller
         $detailDokumenPenyaluran = $lembagaPenyalurDetail->getDetailDokumenPenyaluran($type);
 
         return response()->json($detailDokumenPenyaluran);
+    }
+
+    public function downloadPDF(Request $request)
+    {
+        // dd(base_path('vendor\h4cc\wkhtmltopdf-amd64\bin\wkhtmltopdf-amd64'));
+        $id = $request->get('id');
+        $lembagaPenyalurDetail = LembagaPenyalurDetailsModels::with('lembaga_penyaluran')->where("lembaga_penyaluran_details_pumk.id", $id)->first();
+        $progressDokumentasiPenyaluran = $lembagaPenyalurDetail->getProgressDokumentasiPenyaluran();
+        $detailLembagaPenyalur = $lembagaPenyalurDetail->getDetailLembagaPenyalur();
+        $perhitunganAngsuran = $lembagaPenyalurDetail->getPerhitunganAngsuran();
+
+        // $snappy = new KnpPdf(base_path('vendor\h4cc\wkhtmltopdf-amd64\bin\wkhtmltopdf-amd64'));
+        // $snappy->generateFromHtml('<p>Some content</p>', 'test.pdf');
+        $html = view('pdf.download-rekap-penyaluran', compact('lembagaPenyalurDetail', 'progressDokumentasiPenyaluran','detailLembagaPenyalur', 'perhitunganAngsuran'))->render();
+        // $pdf = SnappyPdf::loadView('pdf.download-rekap-penyaluran', compact('lembagaPenyalurDetail', 'progressDokumentasiPenyaluran','detailLembagaPenyalur', 'perhitunganAngsuran'));
+        // $pdf = SnappyPdf::loadView('pdf.tes');
+        // // dd($pdf);
+        // return $pdf->download('export.pdf');
+
+        $pdf = Pdf::loadView('pdf.download-rekap-penyaluran', compact('lembagaPenyalurDetail', 'progressDokumentasiPenyaluran','detailLembagaPenyalur', 'perhitunganAngsuran'))
+        ->setOption([
+            'isHtml5ParserEnabled' => true,
+            'isRemoteEnabled' => true,
+            'page-size' => 'A4',
+            'lowquality' => true,
+            'zoom' => '1.3',
+            'enable-local-file-access' => true,
+        ])
+        ->setPaper('A4', 'portrait');
+
+        return $pdf->stream('export.pdf');
+
+        // $mpdf = new Mpdf();
+        // $mpdf->WriteHTML($html);
+
+        // // Output the PDF to the browser
+        // return $mpdf->Output();
+    }
+
+    public function tes($id)
+    {
+        $lembagaPenyalurDetail = LembagaPenyalurDetailsModels::with('lembaga_penyaluran')->where("lembaga_penyaluran_details_pumk.id", $id)->first();
+        $progressDokumentasiPenyaluran = $lembagaPenyalurDetail->getProgressDokumentasiPenyaluran();
+        $detailLembagaPenyalur = $lembagaPenyalurDetail->getDetailLembagaPenyalur();
+        $perhitunganAngsuran = $lembagaPenyalurDetail->getPerhitunganAngsuran();
+        // dd($progressDokumentasiPenyaluran['steps']);
+
+        return view('pdf.download-rekap-penyaluran', compact('lembagaPenyalurDetail', 'progressDokumentasiPenyaluran', 'detailLembagaPenyalur', 'perhitunganAngsuran'));
     }
 }

@@ -232,9 +232,11 @@ class LembagaPenyalurDetailsModels extends Model implements Auditable
     {
         $lembagaPenyalurLabels = $this->lembaga_penyaluran->detailLabels();
         $lembagaPenyalurData = $this->lembaga_penyaluran;
+        $historyPenyaluran = $this->lembaga_penyaluran->getHistoryPenyaluran();
         $data = [
             'lembagaPenyalurLabels' => $lembagaPenyalurLabels,
-            'lembagaPenyalurData' => $lembagaPenyalurData
+            'lembagaPenyalurData' => $lembagaPenyalurData,
+            'historyPenyaluran' => $historyPenyaluran,
         ];
         return $data;
     }

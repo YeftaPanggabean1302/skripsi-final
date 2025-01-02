@@ -194,6 +194,7 @@ export const EndPointRoutePumk = {
     RekapDelete : "/pumk/rekap/delete",
     RekapDetail : "/pumk/rekap/detail",
     RekapGetDetailDokumenPenyaluran : "/pumk/rekap/getDetailDokumenPenyaluran",
+    RekapDownloadPDF : "/pumk/rekap/downloadPDF",
 
     SektorPenyalurList : "/pumk/sektor-penyalur/list",
 

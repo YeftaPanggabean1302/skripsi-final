@@ -7,6 +7,7 @@ use App\Domain\PUMK\MasterData\Models\MitraBinaanModels;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\DB;
 use OwenIt\Auditing\Auditable as AuditingAuditable;
 use OwenIt\Auditing\Contracts\Auditable;
 
@@ -62,5 +63,29 @@ class LembagaPenyalurModels extends Model implements Auditable
         ];
 
         return $labels;
+    }
+
+    public function getHistoryPenyaluran()
+    {
+        $query = $this->lembaga_penyaluran_details()->select(
+            'lembaga_penyaluran_details_pumk.tahun_penyaluran',
+            DB::raw('STRING_AGG(locations.province, \',\') as province'),
+            DB::raw('STRING_AGG(locations.city, \',\') as city'),
+            'lembaga_penyaluran_details_pumk.jumlah_anggaran_pumk as jumlah_anggaran'
+        )
+        // ->where("lembaga_penyaluran_pumk_id", $id)
+        ->join('lembaga_penyaluran_details_pumk_locations', function ($join) {
+            $join->on('lembaga_penyaluran_details_pumk.id', '=', 'lembaga_penyaluran_details_pumk_locations.lembaga_penyaluran_details_pumk_id')
+                ->whereNull('lembaga_penyaluran_details_pumk_locations.deleted_at');
+        })
+        ->join('locations', 'lembaga_penyaluran_details_pumk_locations.locations_id', '=', 'locations.id')
+
+        // Group by the tahun_penyaluran to aggregate the provinces and cities
+        ->groupBy(
+            'lembaga_penyaluran_details_pumk.tahun_penyaluran',
+            'lembaga_penyaluran_details_pumk.jumlah_anggaran_pumk',
+        );
+
+        return $query->get();
     }
 }
