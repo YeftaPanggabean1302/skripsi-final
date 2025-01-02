@@ -115,4 +115,8 @@ trait CheckPermission
             Log::error('Error create new reminder data : ' . $th->getMessage());
         }
     }
+
+    public function getReminderStuckAssessment() {
+
+    }
 }
