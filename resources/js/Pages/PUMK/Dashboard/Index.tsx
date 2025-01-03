@@ -61,11 +61,19 @@ const Index = () => {
                         />
                     </div>
                     <div className="col-9 d-flex">
-                        <a href="#" className="d-flex align-items-center mr-4">
+                        <a
+                            href="#"
+                            className="d-flex align-items-center mr-4"
+                            style={{ pointerEvents: "none" }}
+                        >
                             <i style={circleComplete} />
                             Tampilkan Mayoritas Sudah Selesai
                         </a>
-                        <a href="#" className="d-flex align-items-center">
+                        <a
+                            href="#"
+                            className="d-flex align-items-center"
+                            style={{ pointerEvents: "none" }}
+                        >
                             <i style={circleProgress} />
                             Tampilkan Mayoritas Dalam Pembangunan
                         </a>
