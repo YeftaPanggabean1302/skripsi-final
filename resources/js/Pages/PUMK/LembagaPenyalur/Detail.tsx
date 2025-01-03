@@ -21,6 +21,7 @@ interface DetailProps {
         nama_bank: string;
         npwp: string;
         nib: string;
+        prihal: string;
     };
 }
 
@@ -100,16 +101,16 @@ const Detail = ({ details }: DetailProps) => {
                                     <label>{details.nama_bank}</label>
                                 </div>
                             </div>
-                            {/* <div className="form-group row">
+                            <div className="form-group row">
                                 <div className="col-6">
                                     <label>
-                                        <strong>Perihal</strong>
+                                        <strong>Deskripsi</strong>
                                     </label>
                                 </div>
                                 <div className="col-6">
-                                    <label>{details.sektor_bantuan}</label>
+                                    <label>{details.prihal}</label>
                                 </div>
-                            </div> */}
+                            </div>
                         </div>
                         <div className="col-6">
                             <div className="form-group row">
