@@ -13,9 +13,15 @@ type MainProps = {
     children: React.ReactNode;
     title: string;
     secondTitle: string;
+    hasSecondTitle?: boolean;
 };
 
-const MainPUMK: React.FC<MainProps> = ({ children, title, secondTitle }) => {
+const MainPUMK: React.FC<MainProps> = ({
+    children,
+    title,
+    secondTitle,
+    hasSecondTitle = true,
+}) => {
     const { props } = usePage(); // Destructure the props object
     const [isOpen, setIsOpen] = useState(false);
     const [newNotification, setnewNotification] = useState(false);
@@ -502,9 +508,11 @@ const MainPUMK: React.FC<MainProps> = ({ children, title, secondTitle }) => {
                                     <li>
                                         <a href="#">{title}</a>
                                     </li>
-                                    <li className="active">
-                                        <a href="#">{secondTitle}</a>
-                                    </li>
+                                    {hasSecondTitle && (
+                                        <li className="active">
+                                            <a href="#">{secondTitle}</a>
+                                        </li>
+                                    )}
                                 </ol>
                             </div>
                         </div>

@@ -167,6 +167,7 @@ Route::middleware(['auth', 'reminderpumk'])->group(function () {
         Route::get("/details-lembaga", [LembagaPenyalurController::class, 'getListDetails']);
         Route::get("/list-details-lembaga", [LembagaPenyalurController::class, 'getListDetailsLembaga']);
         Route::get("/list-details-lembaga-mitra", [LembagaPenyalurController::class, 'getListDetailsLembagaMitra']);
+        Route::get("/list-lembaga-penyalur", [LembagaPenyalurController::class, 'getListLembagaPenyalur']);
     });
 
     Route::prefix("kalkulator")->group(function () {
@@ -264,8 +265,10 @@ Route::middleware(['auth', 'reminderpumk'])->group(function () {
     Route::prefix("rekap")->group(function () {
 
         Route::middleware('permissionpumk:'.PermissionConstant::PUMK_REKAP_PENYALURAN_VIEW_ONLY)->get("/", [RekapController::class, 'index'])->name("rekap.index");
-        Route::get("/detail/{id}", [RekapController::class, 'detail'])->name("rekap.detail");
-        Route::get("/list", [RekapController::class, 'list'])->name("rekap.list");
-        Route::post("/getDetailDokumenPenyaluran", [RekapController::class, 'getDetailDokumenPenyaluran'])->name("rekap.getDetailDokumenPenyaluran");
+        Route::middleware('permissionpumk:'.PermissionConstant::PUMK_REKAP_PENYALURAN_VIEW_ONLY)->get("/detail/{id}", [RekapController::class, 'detail'])->name("rekap.detail");
+        Route::middleware('permissionpumk:'.PermissionConstant::PUMK_REKAP_PENYALURAN_VIEW_ONLY)->get("/list", [RekapController::class, 'list'])->name("rekap.list");
+        Route::middleware('permissionpumk:'.PermissionConstant::PUMK_REKAP_PENYALURAN_VIEW_ONLY)->post("/getDetailDokumenPenyaluran", [RekapController::class, 'getDetailDokumenPenyaluran'])->name("rekap.getDetailDokumenPenyaluran");
+        Route::middleware('permissionpumk:'.PermissionConstant::PUMK_REKAP_PENYALURAN_VIEW_ONLY)->post("/downloadPDF", [RekapController::class, 'downloadPDF'])->name("rekap.downloadPDF");
+        Route::middleware('permissionpumk:'.PermissionConstant::PUMK_REKAP_PENYALURAN_VIEW_ONLY)->get("/pdf-preview/{id}", [RekapController::class, 'pdf_preview'])->name("rekap.pdf_preview");
     });
 });

@@ -31,6 +31,8 @@ interface TableProps {
     toCurrencyColumn?: string[];
     showYearFilter?: boolean;
     showStatusFilter?: boolean;
+    showLembagaFilter?: boolean;
+    lembagaList?: [];
     showButtonAdd?: boolean;
     showSearch?: boolean;
     // data: DataRow[];
@@ -55,6 +57,8 @@ const TablePUMK = ({
     showSearch = true,
     showYearFilter = true,
     showStatusFilter = true,
+    showLembagaFilter = false,
+    lembagaList = [],
     showButtonAdd = true,
     dateFormatColumn = [],
     yearFormatColumn = [],
@@ -65,6 +69,7 @@ const TablePUMK = ({
     const [perpage, setPerPage] = useState("");
     const [yearFilter, setYearFilter] = useState<string | number>("");
     const [statusFilter, setStatusFilter] = useState<string | number>("");
+    const [lembagaFilter, setLembagaFilter] = useState<string | number>("");
     const [paginationLinks, setPaginationLinks] = useState([]);
     const [dataPerPage, setDataPerPage] = useState<string | number>("10");
     const [page, setPage] = useState(1);
@@ -77,11 +82,18 @@ const TablePUMK = ({
 
     useEffect(() => {
         fetchData();
-    }, [searchTerm, yearFilter, page, dataPerPage, statusFilter]);
+    }, [
+        searchTerm,
+        yearFilter,
+        page,
+        dataPerPage,
+        statusFilter,
+        lembagaFilter,
+    ]);
 
     useEffect(() => {
         setPage(1);
-    }, [dataPerPage]);
+    }, [searchTerm, yearFilter, statusFilter, lembagaFilter, dataPerPage]);
 
     const fetchData = async (url = apiEndpoint) => {
         setLoading(true);
@@ -91,6 +103,7 @@ const TablePUMK = ({
                     search: searchTerm,
                     year: showYearFilter ? yearFilter : undefined,
                     status: showStatusFilter ? statusFilter : undefined,
+                    lembaga: showLembagaFilter ? lembagaFilter : undefined,
                     per_page: dataPerPage ?? 10,
                     page,
                     // per_page:perpage
@@ -231,6 +244,17 @@ const TablePUMK = ({
                             />
                         </div>
                     )}
+
+                    {showLembagaFilter && (
+                        <div className="mr-3">
+                            <SelectBox
+                                items={lembagaList}
+                                onChange={setLembagaFilter}
+                                defaultValue={lembagaFilter}
+                                placeholderOptions={"Lembaga Penyaluran"}
+                            />
+                        </div>
+                    )}
                 </div>
             </div>
 
@@ -308,6 +332,7 @@ const TablePUMK = ({
                                                             col.key === "id" ||
                                                             col.key ===
                                                                 "status" ||
+                                                            col.key === "no" ||
                                                             col.key ===
                                                                 "list_mitra_binaan" ||
                                                             yearFormatColumn.includes(

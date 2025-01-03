@@ -17,7 +17,7 @@ const InfoBoxes: React.FC<InfoBoxProps> = ({
     statusTerkini,
 }) => {
     return (
-        <div className="container my-4">
+        <div className="m-4">
             <div className="row d-flex flex-nowrap overflow-auto">
                 <div className="col-3">
                     <InfoBox

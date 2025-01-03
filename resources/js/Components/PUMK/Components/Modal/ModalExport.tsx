@@ -11,6 +11,8 @@ interface ModalExportProps {
     title: string;
     isOpen: boolean;
     selectedInstitution;
+    startYear?;
+    endYear?;
     onClose: () => void;
 }
 
@@ -18,6 +20,8 @@ const ModalExport: React.FC<ModalExportProps> = ({
     title,
     isOpen,
     selectedInstitution,
+    startYear,
+    endYear,
     onClose,
 }) => {
     const [selectedStartYear, setSelectedStartYear] = useState<string | number>(
@@ -28,23 +32,33 @@ const ModalExport: React.FC<ModalExportProps> = ({
     const [yearTypes, setYearTypes] = useState([]);
     const [loading, setLoading] = useState(false);
 
+    useEffect(() => {
+        setSelectedStartYear(startYear ?? "");
+        setSelectedEndYear(endYear ?? "");
+    }, [isOpen]);
+
     const handleGenerateTable = () => {
         const start = parseInt(String(selectedStartYear), 10);
         const end = parseInt(String(selectedEndYear), 10);
 
-        if (start && end && start <= end) {
-            const years = Array.from({ length: end - start + 1 }, (_, i) => ({
-                year: start + i,
-                type: "Audit",
-            }));
-            setYearTypes(years);
-        } else {
-            Swal.fire({
-                title: "Required field!",
-                text: 'Please select valid "Tahun Awal" and "Tahun Akhir".',
-                icon: "error",
-                confirmButtonText: "OK",
-            });
+        if (isOpen) {
+            if (start && end && start <= end) {
+                const years = Array.from(
+                    { length: end - start + 1 },
+                    (_, i) => ({
+                        year: start + i,
+                        type: "Audit",
+                    }),
+                );
+                setYearTypes(years);
+            } else {
+                Swal.fire({
+                    title: "Required field!",
+                    text: 'Please select valid "Tahun Awal" and "Tahun Akhir".',
+                    icon: "error",
+                    confirmButtonText: "OK",
+                });
+            }
         }
     };
 
