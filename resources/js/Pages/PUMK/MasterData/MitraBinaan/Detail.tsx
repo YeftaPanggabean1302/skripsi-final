@@ -34,6 +34,7 @@ const Detail = ({ details }: DetailProps) => {
                         <button
                             type="button"
                             className="btn btn-secondary btn-sm ml-2"
+                            style={{ pointerEvents: "none" }}
                         >
                             Draft Mitra Binaan
                         </button>
@@ -41,6 +42,7 @@ const Detail = ({ details }: DetailProps) => {
                         <button
                             type="button"
                             className="btn btn-success btn-sm ml-2"
+                            style={{ pointerEvents: "none" }}
                         >
                             Mitra Binaan Selesai
                         </button>
