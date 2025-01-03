@@ -110,10 +110,14 @@ const HorizontalTablePUMK = ({
                                                     : "badge badge-secondary p-2"
                                             }
                                         >
-                                            {row[col.accessorKey]
-                                                .charAt(0)
-                                                .toUpperCase() +
-                                                row[col.accessorKey].slice(1)}
+                                            {row[col.accessorKey] !=
+                                                "pending" &&
+                                                row[col.accessorKey]
+                                                    .charAt(0)
+                                                    .toUpperCase() +
+                                                    row[col.accessorKey].slice(
+                                                        1,
+                                                    )}
                                         </div>
                                     ) : toCurrencyColumn.includes(
                                           col.accessorKey,

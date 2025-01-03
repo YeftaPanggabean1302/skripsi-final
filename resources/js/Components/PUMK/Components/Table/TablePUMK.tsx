@@ -73,7 +73,7 @@ const TablePUMK = ({
 
     useEffect(() => {
         setPage(1);
-    }, [dataPerPage]);
+    }, [searchTerm, yearFilter, statusFilter, startDate, endDate, dataPerPage]);
 
     const fetchData = async () => {
         setLoading(true);

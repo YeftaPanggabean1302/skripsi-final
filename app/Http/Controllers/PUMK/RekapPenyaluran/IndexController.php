@@ -15,8 +15,14 @@ use App\Domain\PUMK\MasterData\Traits\NumbersFormat;
 use App\Domain\PUMK\MasterData\Models\KartuAngsuran;
 use App\Domain\PUMK\MasterData\Models\KartuAngsuranDetail;
 use App\Domain\PUMK\MasterData\Models\KartuAngsuranJadwal;
+use Barryvdh\DomPDF\Facade\Pdf;
+use Barryvdh\Snappy\Facades\SnappyPdf;
 use Carbon\Carbon;
+use Dompdf\Options;
 use Inertia\Inertia;
+use Spatie\Browsershot\Browsershot;
+use Knp\Snappy\Pdf as KnpPdf;
+use Mpdf\Mpdf;
 
 class IndexController extends Controller
 {
@@ -64,9 +70,20 @@ class IndexController extends Controller
         if ($request->has('year') && !empty($request->input('year'))) {
             $query->where('lembaga_penyaluran_details_pumk.tahun_penyaluran', $request->input('year'));
         }
+
+        if ($request->has('lembaga') && !empty($request->input('lembaga'))) {
+            $query->where('lembaga_penyaluran_details_pumk.lembaga_penyaluran_pumk_id', $request->input('lembaga'));
+        }
+
+        $perPage = $request->get('per_page', 10);
+        $page = $request->get('page', 1);
         $data = $query->orderBy("lembaga_penyaluran_pumk.id", "DESC")
             ->orderBy("lembaga_penyaluran_details_pumk.id", "DESC")
-            ->paginate($request->get('per_page', 10));
+            ->paginate($perPage)
+            ->through(function ($item, $key) use ($perPage, $page) {
+                $item->no = ($page - 1) * $perPage + $key + 1; // Calculate the incrementing number
+                return $item;
+            });
 
         return [
             'data' => $data
@@ -105,5 +122,38 @@ class IndexController extends Controller
         $detailDokumenPenyaluran = $lembagaPenyalurDetail->getDetailDokumenPenyaluran($type);
 
         return response()->json($detailDokumenPenyaluran);
+    }
+
+    public function downloadPDF(Request $request)
+    {
+        $id = $request->get('id');
+        $lembagaPenyalurDetail = LembagaPenyalurDetailsModels::with('lembaga_penyaluran')->where("lembaga_penyaluran_details_pumk.id", $id)->first();
+        $progressDokumentasiPenyaluran = $lembagaPenyalurDetail->getProgressDokumentasiPenyaluran();
+        $detailLembagaPenyalur = $lembagaPenyalurDetail->getDetailLembagaPenyalur();
+        $perhitunganAngsuran = $lembagaPenyalurDetail->getPerhitunganAngsuran();
+
+        $pdf = Pdf::loadView('pdf.download-rekap-penyaluran', compact('lembagaPenyalurDetail', 'progressDokumentasiPenyaluran','detailLembagaPenyalur', 'perhitunganAngsuran'))
+        ->setOption([
+            'isHtml5ParserEnabled' => true,
+            'isRemoteEnabled' => true,
+            'page-size' => 'A4',
+            'lowquality' => true,
+            'zoom' => '1.3',
+            'enable-local-file-access' => true,
+        ])
+        ->setPaper('A4', 'portrait');
+
+        return $pdf->stream('export.pdf');
+    }
+
+    public function pdf_preview($id)
+    {
+        $lembagaPenyalurDetail = LembagaPenyalurDetailsModels::with('lembaga_penyaluran')->where("lembaga_penyaluran_details_pumk.id", $id)->first();
+        $progressDokumentasiPenyaluran = $lembagaPenyalurDetail->getProgressDokumentasiPenyaluran();
+        $detailLembagaPenyalur = $lembagaPenyalurDetail->getDetailLembagaPenyalur();
+        $perhitunganAngsuran = $lembagaPenyalurDetail->getPerhitunganAngsuran();
+        // dd($progressDokumentasiPenyaluran['steps']);
+
+        return view('pdf.download-rekap-penyaluran', compact('lembagaPenyalurDetail', 'progressDokumentasiPenyaluran', 'detailLembagaPenyalur', 'perhitunganAngsuran'));
     }
 }

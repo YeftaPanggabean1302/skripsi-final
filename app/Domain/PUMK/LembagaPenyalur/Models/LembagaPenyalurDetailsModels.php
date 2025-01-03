@@ -141,7 +141,7 @@ class LembagaPenyalurDetailsModels extends Model implements Auditable
                     $isActive = true;
                     $tahapanTerkini = $step['label'];
                     if($step['drafted']):
-                        $statusTerkini = "draft ".$step['label'];
+                        $statusTerkini = "Draft ".$step['label'];
                     endif;
                 endif;
             endif;
@@ -232,9 +232,11 @@ class LembagaPenyalurDetailsModels extends Model implements Auditable
     {
         $lembagaPenyalurLabels = $this->lembaga_penyaluran->detailLabels();
         $lembagaPenyalurData = $this->lembaga_penyaluran;
+        $historyPenyaluran = $this->lembaga_penyaluran->getHistoryPenyaluran();
         $data = [
             'lembagaPenyalurLabels' => $lembagaPenyalurLabels,
-            'lembagaPenyalurData' => $lembagaPenyalurData
+            'lembagaPenyalurData' => $lembagaPenyalurData,
+            'historyPenyaluran' => $historyPenyaluran,
         ];
         return $data;
     }
