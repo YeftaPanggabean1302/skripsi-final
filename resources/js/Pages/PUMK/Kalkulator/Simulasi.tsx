@@ -96,6 +96,8 @@ const Simulasi = () => {
                             title="Export Data"
                             isOpen={isModalOpen}
                             selectedInstitution={selectedInstitution}
+                            startYear={selectedStartYear}
+                            endYear={selectedEndYear}
                             onClose={() => setModalOpen(false)}
                         />
                     </div>
@@ -104,6 +106,8 @@ const Simulasi = () => {
                     <div className="col-12">
                         <FormSimulasi
                             selectedInstitution={selectedInstitution}
+                            setSelectedStartYear={setSelectedStartYear}
+                            setSelectedEndYear={setSelectedEndYear}
                         ></FormSimulasi>
                     </div>
                 </div>

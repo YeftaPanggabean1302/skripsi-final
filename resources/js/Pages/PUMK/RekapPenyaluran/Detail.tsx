@@ -192,8 +192,8 @@ const Detail = (data) => {
                                 handleCollapseButton={handleCollapeButton}
                             />
                         </div>
-                        <div className="d-flex justify-content-end">
-                            <div style={{ width: "80%" }}>
+                        <div className="d-flex justify-content-center">
+                            <div style={{ width: "100%" }}>
                                 <CollapseContent
                                     isOpen={isCollapseOpen}
                                     addClass="m-4"
@@ -224,6 +224,7 @@ const Detail = (data) => {
                                 </CollapseContent>
                             </div>
                         </div>
+                        {/* <div className="d-flex justify-content-center"> */}
                         <InfoBoxes
                             updateTerakhir={
                                 data.progressDokumentasiPenyaluran
@@ -240,6 +241,7 @@ const Detail = (data) => {
                                 data.progressDokumentasiPenyaluran.statusTerkini
                             }
                         />
+                        {/* </div> */}
                     </div>
                     <div className="mt-3 border rounded">
                         <h4 style={{ fontSize: "1.5rem" }} className="m-3">

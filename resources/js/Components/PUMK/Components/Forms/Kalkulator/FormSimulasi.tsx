@@ -8,11 +8,17 @@ import { EndPointRoutePumk } from "@/Enums/RoutePUMK";
 import InputForm from "../InputForms";
 import Swal from "sweetalert2";
 
-interface FormProps {
-    selectedInstitution: string | number;
-}
+// interface FormProps {
+//     selectedInstitution: string | number;
+//     setSelectedStartYear?: (year) => {};
+//     setSelectedEndYear?: (year) => {};
+// }
 
-const FormSimulasi = ({ selectedInstitution }: FormProps) => {
+const FormSimulasi = ({
+    selectedInstitution,
+    setSelectedStartYear,
+    setSelectedEndYear,
+}) => {
     const [activeTab, setActiveTab] = useState("kalkulator_ekonomi");
     const [selectedYear, setSelectedYear] = useState<string>("");
     const [data, setData] = useState({});
@@ -361,6 +367,8 @@ const FormSimulasi = ({ selectedInstitution }: FormProps) => {
                     }
                 });
             });
+            setSelectedStartYear(columns[0]?.year);
+            setSelectedEndYear(colIndex == columns.length - 1 ? year : null);
         } catch (error) {
             console.log(error);
             alert("Failed to fetch data for the selected year.");

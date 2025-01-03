@@ -781,4 +781,23 @@ class IndexController extends Controller
 
         return $return;
     }
+
+    public function getListLembagaPenyalur(){
+        $dataReturn = [];
+
+        // Get data Lembaga Penyalur base on
+        $lembagaPenyalur = LembagaPenyalurModels::all();
+
+        // Loops through data
+        foreach ($lembagaPenyalur as $key => $value) :
+
+            $dataReturn[] = [
+                "value" => $value->id,
+                "label" => $value->nama_lembaga_penyalur
+            ];
+
+        endforeach;
+
+        return $dataReturn;
+    }
 }

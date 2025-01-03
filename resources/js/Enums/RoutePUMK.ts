@@ -105,6 +105,7 @@ export const EndPointRoutePumk = {
     ListLembagaPenyalurDetails: "/pumk/lembaga-penyalur/list-details-lembaga",
     ListLembagaPenyalurDetailsMitra:"/pumk/lembaga-penyalur/list-details-lembaga-mitra",
     DetailLembagaPenyaluranByAsessment : "/pumk/assessment/details-lembaga-penyalur-as-assessment",
+    GetListLembagaPenyalur: "/pumk/lembaga-penyalur/list-lembaga-penyalur",
 
     PksList: "/pumk/pks/list",
     PksCreate: "/pumk/pks/create",

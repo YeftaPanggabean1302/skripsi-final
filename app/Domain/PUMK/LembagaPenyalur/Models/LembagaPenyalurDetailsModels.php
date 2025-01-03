@@ -141,7 +141,7 @@ class LembagaPenyalurDetailsModels extends Model implements Auditable
                     $isActive = true;
                     $tahapanTerkini = $step['label'];
                     if($step['drafted']):
-                        $statusTerkini = "draft ".$step['label'];
+                        $statusTerkini = "Draft ".$step['label'];
                     endif;
                 endif;
             endif;
