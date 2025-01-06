@@ -156,4 +156,22 @@ class IndexController extends Controller
 
         return view('pdf.download-rekap-penyaluran', compact('lembagaPenyalurDetail', 'progressDokumentasiPenyaluran', 'detailLembagaPenyalur', 'perhitunganAngsuran'));
     }
+
+    public function generateChartImage(Request $request)
+{
+        $imageData = $request->input('image');
+
+        // Decode the base64 image data
+        $image = base64_decode($imageData);
+
+        // Save the image temporarily
+        $imagePath = public_path('images/pdf/chart.png');
+        file_put_contents($imagePath, $image);
+
+        return response()->json('sukses');
+
+        // Generate PDF
+        // $pdf = PDF::loadView('pdf.chart', ['imagePath' => $imagePath]);
+        // return $pdf->download('chart.pdf');
+    }
 }

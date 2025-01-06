@@ -8,9 +8,6 @@
     <link rel="stylesheet" href="{{ asset('pumk_resource/vendors/themify-icons/css/themify-icons.css') }}">
     <script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.slim.min.js" integrity="sha384-DfXdz2htPH0lsSSs5nCTpuj/zy4C+OGpamoFVy38MVBnE+IbbVYUew+OrCXaRkfj" crossorigin="anonymous"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-Fy6S3B9q64WdZWQUiU+q4/2Lc9npb8tCaSX9FK7E8HnRr0Jz8D6OP9dO5Vg3Q9ct" crossorigin="anonymous"></script> --}}
-    <script src="//cdn.amcharts.com/lib/5/index.js"></script>
-    <script src="//cdn.amcharts.com/lib/5/percent.js"></script>
-    <script src="//cdn.amcharts.com/lib/5/themes/Animated.js"></script>
 
     <title>Export PDF</title>
     {{-- bootstrap style --}}
@@ -79,6 +76,18 @@
 
         .m-3 {
         margin: 1rem;
+        }
+
+        .m-4 {
+        margin: 1.5rem;
+        }
+
+        .mt-6 {
+            margin-top: 2.5rem;
+        }
+
+        .mt-header {
+            margin-top: 5rem;
         }
 
         /* Font Weight */
@@ -211,6 +220,7 @@
         }
         .page-break {
             page-break-before: always;
+            break-after: always;
         }
         #chartdiv {
             width: 200px;
@@ -289,7 +299,10 @@
     </style>
   </head>
   <body>
-    <div class="">
+    <div class="m-4 mt-header">
+        <br>
+        <br>
+        <br>
         <div class="row">
             <div class="col-12 text-center">
                 <h5>
@@ -306,86 +319,8 @@
             </h5>
             <div class="d-flex justify-content-center align-items-center">
                 {{-- chart --}}
-                <div id="chartdiv"></div>
-                <script>
-                    // Create root and chart
-                    var root = am5.Root.new("chartdiv");
+                <img src="{{asset('images/pdf/chart.png')}}" id="exportedImage" style="display: blok; width: 300px; height: 300px; margin-top: 20px;" />
 
-                    root.setThemes([
-                    am5themes_Animated.new(root)
-                    ]);
-
-                    root._logo.dispose();
-
-                    // Create a chart
-                    const chart = root.container.children.push(
-                        am5percent.PieChart.new(root, {
-                            innerRadius: am5.percent(70), // Make it a donut chart
-                        }),
-                    );
-
-                    // Create series
-                    const series = chart.series.push(
-                        am5percent.PieSeries.new(root, {
-                            valueField: "value",
-                            categoryField: "category",
-                        }),
-                    );
-
-                    series.slices.template.setAll({
-                        templateField: "color",
-                    });
-
-                    // Set data
-                    series.data.setAll([
-                        {
-                            category: "Progress",
-                            value: {{$progressDokumentasiPenyaluran['percentage']}},
-                            color: {
-                                fill: am5.color("#0052CC"),
-                                stroke: am5.color("#0052CC"),
-                                pulled: true,
-                            },
-                        },
-                        {
-                            category: "Remaining",
-                            value: 100 - {{$progressDokumentasiPenyaluran['percentage']}},
-                            color: {
-                                fill: am5.color("#D6E4FF"),
-                                stroke: am5.color("#D6E4FF"),
-                                pulled: true,
-                            },
-                        },
-                    ]);
-
-                    // Disable labels and ticks
-                    series.labels.template.set("forceHidden", true);
-                    series.ticks.template.set("forceHidden", true);
-
-                    // Add a label in the center
-                    const centerLabel = chart.seriesContainer.children.push(
-                        am5.Label.new(root, {
-                            text: {{$progressDokumentasiPenyaluran['percentage']}} + "%", // Adjust dynamically if needed
-                            fontSize: 20,
-                            fontWeight: "bold",
-                            centerX: am5.percent(50),
-                            centerY: am5.percent(50),
-                            populateText: true,
-                        }),
-                    );
-
-                    // Add animations
-                    series.appear(1000, 100);
-
-                    // Export as image
-                    chart.exporting.getImage("png").then((data) => {
-                    const img = document.createElement("img");
-                    img.src = data;
-                    img.alt = "Chart Image";
-                    document.getElementById("chartDiv").innerHTML = ""; // Clear chart div
-                    document.getElementById("chartDiv").appendChild(img);
-                    });
-                </script>
                 {{-- progress tracker --}}
                 <div class="p-3" style="width: 80%">
                     <div class="progress-tracker">
@@ -501,7 +436,6 @@
                     </tbody>
                 </table>
             </div>
-            <div class="page-break"></div>
             <h5 class="m-3">History Penyaluran</h5>
             <div class="m-3">
                 {{-- horizontal table --}}
@@ -527,6 +461,7 @@
                 </table>
             </div>
         </div>
+        <div class="page-break"></div>
         <div class="mt-3 border rounded">
             <h5 class="m-3">
                 Perhitungan Angsuran
@@ -538,7 +473,7 @@
                         @foreach ($perhitunganAngsuran['perhitunganLabels'] as $label)
                             <tr>
                                 <th class="table-secondary table-bordered text-left" style="width: 40vw; font-size: 0.9rem;">{{$label['label']}}</th>
-                                <td class="table-bordered" style="font-size: 0.8rem;">{{$perhitunganAngsuran["perhitunganData"][$label['key']]}}</td>
+                                <td class="table-bordered" style="font-size: 0.8rem;">{{($label['key'] == 'jumlah_anggaran_pumk') ? "Rp. ". number_format($perhitunganAngsuran["perhitunganData"][$label['key']],0,",",".") :$perhitunganAngsuran["perhitunganData"][$label['key']]}}</td>
                             </tr>
                         @endforeach
                     </tbody>
@@ -654,24 +589,34 @@
                         </tr>
                     </thead>
                     <tbody style="font-size: 0.8rem">
-                        @foreach ($lembagaPenyalurDetail->kartu_angsuran->jadwal_kartu_angsuran_details_pumk as $data)
+                        @if ($lembagaPenyalurDetail?->kartu_angsuran?->jadwal_kartu_angsuran_details_pumk)
+                            @foreach ($lembagaPenyalurDetail?->kartu_angsuran?->jadwal_kartu_angsuran_details_pumk ?? [] as $data)
+                                <tr>
+                                    <td class="text-center table-bordered">{{$data->angsuran_ke}}</td>
+                                    <td class="text-center table-bordered">{{$data->bulan}}</td>
+                                    <td class="text-right table-bordered">Rp. {{number_format($data->bunga,0,",",".")}}</td>
+                                    <td class="text-right table-bordered">Rp. {{number_format($data->pokok,0,",",".")}}</td>
+                                    <td class="text-right table-bordered">Rp. {{number_format($data->nilai_angsuran_per_bulan,0,",",".")}}</td>
+                                    <td class="text-center table-bordered">
+                                        @if ($data->status != "pending")
+                                            <div class="p-2 badge {{($data->status == "tepat waktu") ? "badge-success" : (($data->status == "terlambat") ? "badge-danger" : "badge-secondary")}}">
+                                                {{$data->status}}
+                                            </div>
+                                        @endif
+                                    </td>
+                                    <td class="text-right table-bordered">Rp. {{number_format($data->jasa_admin_porsi_BUMN,0,",",".")}}</td>
+                                    <td class="text-right table-bordered">Rp. {{number_format($data->jasa_admin_porsi_BAV_PMVD,0,",",".")}}</td>
+                                    <td class="text-right table-bordered">Rp. {{number_format($data->total_bayar_ke_SMI,0,",",".")}}</td>
+                                    <td class="text-right table-bordered">Rp. {{number_format($data->sisa_pokok,0,",",".")}}</td>
+                                </tr>
+                            @endforeach
+                        @else
                             <tr>
-                                <td class="text-center table-bordered">{{$data->angsuran_ke}}</td>
-                                <td class="text-center table-bordered">{{$data->bulan}}</td>
-                                <td class="text-right table-bordered">Rp. {{number_format($data->bunga,0,",",".")}}</td>
-                                <td class="text-right table-bordered">Rp. {{number_format($data->pokok,0,",",".")}}</td>
-                                <td class="text-right table-bordered">Rp. {{number_format($data->nilai_angsuran_per_bulan,0,",",".")}}</td>
-                                <td class="text-center table-bordered">
-                                    <div class="p-2 badge {{($data->status == "tepat waktu") ? "badge-success" : (($data->status == "terlambat") ? "badge-danger" : "badge-secondary")}}">
-                                        {{$data->status}}
-                                    </div>
+                                <td colSpan="{{count($perhitunganAngsuran['detailAngsuranLabels'])}}" class="text-center my-4">
+                                    No data available
                                 </td>
-                                <td class="text-right table-bordered">Rp. {{number_format($data->jasa_admin_porsi_BUMN,0,",",".")}}</td>
-                                <td class="text-right table-bordered">Rp. {{number_format($data->jasa_admin_porsi_BAV_PMVD,0,",",".")}}</td>
-                                <td class="text-right table-bordered">Rp. {{number_format($data->total_bayar_ke_SMI,0,",",".")}}</td>
-                                <td class="text-right table-bordered">Rp. {{number_format($data->sisa_pokok,0,",",".")}}</td>
                             </tr>
-                        @endforeach
+                        @endif
                     </tbody>
                 </table>
             </div>

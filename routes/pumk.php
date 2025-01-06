@@ -270,5 +270,6 @@ Route::middleware(['auth', 'reminderpumk'])->group(function () {
         Route::middleware('permissionpumk:'.PermissionConstant::PUMK_REKAP_PENYALURAN_VIEW_ONLY)->post("/getDetailDokumenPenyaluran", [RekapController::class, 'getDetailDokumenPenyaluran'])->name("rekap.getDetailDokumenPenyaluran");
         Route::middleware('permissionpumk:'.PermissionConstant::PUMK_REKAP_PENYALURAN_VIEW_ONLY)->post("/downloadPDF", [RekapController::class, 'downloadPDF'])->name("rekap.downloadPDF");
         Route::middleware('permissionpumk:'.PermissionConstant::PUMK_REKAP_PENYALURAN_VIEW_ONLY)->get("/pdf-preview/{id}", [RekapController::class, 'pdf_preview'])->name("rekap.pdf_preview");
+        Route::middleware('permissionpumk:'.PermissionConstant::PUMK_REKAP_PENYALURAN_VIEW_ONLY)->post("/generate-chart-image", [RekapController::class, 'generateChartImage'])->name("rekap.generateChartImage");
     });
 });
