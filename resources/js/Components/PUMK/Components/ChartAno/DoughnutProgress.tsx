@@ -9,6 +9,8 @@ import {
 import * as am5 from "@amcharts/amcharts5";
 import * as am5percent from "@amcharts/amcharts5/percent";
 import am5themes_Animated from "@amcharts/amcharts5/themes/Animated";
+import { Exporting } from "@amcharts/amcharts5/plugins/exporting";
+import { EndPointRoutePumk } from "@/Enums/RoutePUMK";
 
 ChartJS.register(DoughnutController, ArcElement, Tooltip, Legend);
 
@@ -93,7 +95,48 @@ const DoughnutProgress: React.FC<DoughnutProgressProps> = ({
         );
 
         // Add animations
-        series.appear(1000, 100);
+        // series.appear(1000, 100);
+        // Set up exporting
+        const exporting = Exporting.new(root, {
+            pngOptions: {
+                quality: 0.8,
+                maintainPixelRatio: true,
+            },
+        });
+
+        // Automatically export the chart as an image after a short delay
+        setTimeout(() => {
+            exporting.export("png").then((imageData) => {
+                // Send the image data to the server
+                sendImageToServer(imageData);
+            });
+        }, 1000); // Adjust the delay as needed
+
+        function sendImageToServer(imageData: string) {
+            // Remove the prefix "data:image/png;base64," from the image data
+            const base64Data = imageData.split(",")[1];
+
+            // Send the image data to the server using fetch
+            fetch(`${EndPointRoutePumk.RekapGenerateChartImage}`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "X-CSRF-TOKEN": (
+                        document.querySelector(
+                            'meta[name="csrf-token"]',
+                        ) as HTMLMetaElement
+                    ).content,
+                },
+                body: JSON.stringify({ image: base64Data }),
+            })
+                .then((response) => response.json())
+                .then((data) => {
+                    console.log("Success:", data);
+                })
+                .catch((error) => {
+                    console.error("Error:", error);
+                });
+        }
 
         return () => {
             root.dispose();

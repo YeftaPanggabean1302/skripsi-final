@@ -7,7 +7,7 @@ import ProgressTracker from "@/Components/PUMK/Components/ChartAno/ProgressTrack
 import CollapseContent from "@/Components/PUMK/Components/Collapse/CollapseContent";
 import VerticalTablePUMK from "@/Components/PUMK/Components/Table/VerticalTablePUMK";
 import Axios from "axios";
-import { EndPointRoutePumk } from "@/Enums/RoutePUMK";
+import { EndPointRoutePumk, RoutePUMK } from "@/Enums/RoutePUMK";
 import DownloadButton from "@/Components/PUMK/Components/Buttons/DownloadButton";
 import TablePUMK from "@/Components/PUMK/Components/Table/TablePUMK";
 import {
@@ -18,6 +18,8 @@ import InfoBox from "@/Components/PUMK/Components/ChartAno/InfoBox";
 import { dateFormatMonth, toCurrency } from "@/Utils/utils";
 import HorizontalTablePUMK from "@/Components/PUMK/Components/Table/HorizontalTablePUMK";
 import Swal from "sweetalert2";
+import jsPDF from "jspdf";
+import html2canvas from "html2canvas";
 
 const Detail = (data) => {
     const [isCollapseOpen, setCollapseOpen] = useState(false);
@@ -36,6 +38,7 @@ const Detail = (data) => {
         []
     >([]);
     const [loading, setLoading] = useState(false);
+    const [pdfScale, setPdfScale] = useState<number>(1);
 
     useEffect(() => {
         getDataHistoryPenyaluran();
@@ -51,7 +54,7 @@ const Detail = (data) => {
                 },
             });
 
-            setDataHistoryPenyaluran(response.data.data.data); // Adjust based on API response structure
+            setDataHistoryPenyaluran(response.data?.data?.data ?? []); // Adjust based on API response structure
         } catch (error) {
             console.error("Error fetching data history penyaluran", error);
         }
@@ -66,7 +69,7 @@ const Detail = (data) => {
                 },
             });
 
-            setDataDetailJadwalAngsuran(response.data.data.data); // Adjust based on API response structure
+            setDataDetailJadwalAngsuran(response.data?.data?.data ?? []); // Adjust based on API response structure
         } catch (error) {
             console.error("Error fetching data detail jadwal angsuran", error);
         }
@@ -147,6 +150,75 @@ const Detail = (data) => {
                 );
             });
     };
+    // const response = await fetch(
+    //     `${EndPointRoutePumk.RekapPreviewPDF}/${data.idLembagaPenyalurDetail}`,
+    // );
+
+    const exportPDF = async () => {
+        setLoading(true); // Start loading
+
+        // Fetch the HTML content from the Laravel view
+        const response = await fetch(
+            `${EndPointRoutePumk.RekapPreviewPDF}/${data.idLembagaPenyalurDetail}`,
+        ); // Adjust the route as necessary
+        if (!response.ok) {
+            console.error("Failed to fetch the PDF view:", response.statusText);
+            return;
+        }
+        const htmlContent = await response.text();
+
+        // Create a temporary div to hold the fetched HTML
+        const tempDiv = document.createElement("div");
+        tempDiv.innerHTML = htmlContent;
+        document.body.appendChild(tempDiv);
+
+        // Use html2canvas to capture the content
+        const pdf = new jsPDF("p", "mm", "a4");
+        const imgWidth = 210; // A4 width in mm scaled
+        const pageHeight = 295; // A4 height in mm scaled
+        const contentHeight = tempDiv.scrollHeight; // Total height of the content
+
+        // Calculate the height of the image based on the scaled width
+        const imgHeight = (contentHeight * imgWidth) / tempDiv.clientWidth; // Original height based on width
+        const scaledImgHeight = imgHeight * pdfScale; // Apply height scaling
+
+        let heightLeft = scaledImgHeight;
+
+        // Capture the first page
+        await html2canvas(tempDiv, { scale: 2 }).then((canvas) => {
+            const imgData = canvas.toDataURL("image/png");
+            pdf.addImage(imgData, "PNG", 0, 0, imgWidth, scaledImgHeight); // Use scaled height
+            heightLeft -= pageHeight;
+            let page = 1;
+            // Add additional pages if necessary
+            while (heightLeft >= 0) {
+                pdf.addPage();
+                pdf.addImage(
+                    imgData,
+                    "PNG",
+                    0,
+                    -(pageHeight * page),
+                    imgWidth,
+                    scaledImgHeight,
+                ); // Use scaled height
+                heightLeft -= pageHeight;
+                page++;
+            }
+        });
+
+        pdf.save("exported.pdf"); // This triggers the download
+
+        // Create a Blob URL for the PDF
+        // const pdfBlob = pdf.output("blob");
+        // const pdfUrl = URL.createObjectURL(pdfBlob);
+        // setPdfUrl(pdfUrl); // Set the PDF URL for preview
+
+        // Clean up the temporary div
+        document.body.removeChild(tempDiv);
+        setLoading(false); // End  loading
+
+        // onClose();
+    };
 
     return (
         <MainPUMK
@@ -156,11 +228,22 @@ const Detail = (data) => {
             <div className="col-12 mt-3">
                 <div className="form-group text-right">
                     <button
-                        className="btn btn-primary"
+                        className={`btn btn-primary mx-1`}
                         disabled={loading}
-                        onClick={() => downloadPDF()}
+                        onClick={() => exportPDF()}
                     >
-                        Download PDF
+                        {loading ? (
+                            <>
+                                <span
+                                    className="spinner-border spinner-border-sm"
+                                    role="status"
+                                    aria-hidden="true"
+                                ></span>{" "}
+                                Downloading...
+                            </>
+                        ) : (
+                            "Download PDF"
+                        )}
                     </button>
                 </div>
                 <CardNoHeader addClass="m-4">
