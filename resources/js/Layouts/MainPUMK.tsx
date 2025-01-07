@@ -24,6 +24,7 @@ const MainPUMK: React.FC<MainProps> = ({
 }) => {
     const segment = window.location.pathname.split("/");
     const currentRoutes = segment[2];
+
     const currentRoutesTwo = segment[3];
     const showDokument = [
         "assessment",
@@ -195,7 +196,7 @@ const MainPUMK: React.FC<MainProps> = ({
                         <ul className="nav navbar-nav">
                             <li
                                 className={
-                                    currentRoutes == "dashboard" ? `active` : ""
+                                    currentRoutes == undefined ? `active` : ""
                                 }
                             >
                                 <Link href="/pumk">
