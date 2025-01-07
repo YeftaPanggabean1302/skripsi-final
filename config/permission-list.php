@@ -222,6 +222,7 @@ return [
         PermissionConstant::PUMK_SEKTOR_PENYALURAN_VIEW_ONLY
     ],
     'PUMK - KALKULATOR EKONOMI' => [
+        PermissionConstant::PUMK_KALKULATOR_EKONOMI_VIEW_ONLY,
         PermissionConstant::PUMK_KALKULATOR_EKONOMI_CREATE,
         PermissionConstant::PUMK_KALKULATOR_EKONOMI_EDIT,
         PermissionConstant::PUMK_KALKULATOR_EKONOMI_VIEW,

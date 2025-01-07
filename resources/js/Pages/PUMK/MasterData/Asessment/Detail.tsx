@@ -146,7 +146,7 @@ const Detail = ({ details }: DetailProps) => {
                                 </div>
 
                                 <div className="col-6">
-                                    <label>Rp. {details.jumlah_anggaran}</label>
+                                    <label>{details.jumlah_anggaran}</label>
                                 </div>
                             </div>
 

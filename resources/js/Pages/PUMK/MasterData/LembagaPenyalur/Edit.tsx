@@ -110,7 +110,7 @@ const Edit = () => {
                             onChange={handleChange("alamat_lembaga_penyalur")}
                             value={formState.alamat_lembaga_penyalur}
                             required
-                            maxLength={40}
+                            maxLength={250}
                         />
                     </div>
                 </div>
@@ -124,6 +124,8 @@ const Edit = () => {
                             onChange={handleChange("npwp")}
                             value={formState.npwp}
                             readOnly={true}
+                            minLength={15}
+                            maxLength={16}
                         />
                     </div>
                     <div className="col-3">
@@ -135,6 +137,8 @@ const Edit = () => {
                             onChange={handleChange("nib")}
                             value={formState.nib}
                             readOnly={true}
+                            minLength={12}
+                            maxLength={13}
                         />
                     </div>
                     <div className="col-6">
@@ -170,6 +174,7 @@ const Edit = () => {
                             onChange={handleChange("nama_akun_rekening")}
                             value={formState.nama_akun_rekening}
                             required
+                            maxLength={150}
                         />
                     </div>
                 </div>

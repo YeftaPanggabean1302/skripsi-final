@@ -18,12 +18,6 @@ class PumkTestUsers extends Seeder
     {
         // Define the roles and their corresponding user data
         $roles = [
-            'Super Admin' => [
-                'email' => 'superadmin@gmail.com',
-                'name' => 'Super Admin',
-                'username' => 'admin',
-                'password' => 'admin123',
-            ],
             'Staff PUMK' => [
                 'email' => 'staffPUMK@ptsmi.co.id',
                 'name' => 'Staff PUMK',
