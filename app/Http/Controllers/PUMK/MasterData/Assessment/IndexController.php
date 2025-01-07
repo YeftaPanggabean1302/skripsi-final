@@ -134,7 +134,7 @@ class IndexController extends Controller
 
         $details->tanggal_assessment    = Carbon::parse($details->tanggal_assessment)->format("d-m-Y");
         $details->jumlah_anggaran       = $this->formatRupiah($details->jumlah_anggaran);
-        $details->upload_file           = implode(",", json_decode($details->upload_file));
+        $details->upload_file           = implode(", ", json_decode($details->upload_file));
         $details->nama_lembaga          = $details->lembaga_penyaluran_details_pumk->lembaga_penyaluran->nama_lembaga_penyalur;
         $details->alamat_lembaga        = $details->lembaga_penyaluran_details_pumk->lembaga_penyaluran->alamat_lembaga_penyalur;
 

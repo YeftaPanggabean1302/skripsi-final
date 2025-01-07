@@ -174,6 +174,9 @@ class IndexController extends Controller
             return redirect()->route("pumk.spm-pum.index");
         endif;
 
+        $details->upload_file_invoice   = implode(", ", json_decode($details->upload_file_invoice));
+        $details->upload_file_kwitansi  = implode(", ", json_decode($details->upload_file_kwitansi));
+
         return Inertia::render("PUMK/MasterData/SPM_PUM/Detail", [
             "details" => $details
         ]);
