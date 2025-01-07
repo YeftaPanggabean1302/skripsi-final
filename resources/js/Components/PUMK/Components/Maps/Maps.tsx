@@ -14,13 +14,12 @@ import Axios from "axios";
 const TOPO_JSON_URL = `${EndPointRoutePumk.MapsIndonesia}`;
 
 interface MapsProps {
-    mode?: string | number;
+    existData?: any;
 }
 
-const Maps = ({ mode }: MapsProps) => {
+const Maps = ({ existData }: MapsProps) => {
     // State to track the hovered geography
     const [hovered, setHovered] = useState(null);
-    const [filteredMarkers, setFilteredMarkers] = useState([]);
     const [tooltipData, setTooltipData] = useState(null);
     const [activeProvince, setActiveProvince] = useState(null);
 
@@ -29,169 +28,180 @@ const Maps = ({ mode }: MapsProps) => {
         {
             name: "Maluku Utara",
             coordinates: [127.5, 1.5],
-            status: "completed",
+            status: "-",
         },
         {
             name: "Nusa Tenggara Timur",
             coordinates: [123.0, -10.0],
-            status: "in-progress",
+            status: "-",
         },
         {
             name: "Sulawesi Utara",
             coordinates: [124.842, 1.5],
-            status: "completed",
+            status: "-",
         },
         {
             name: "Jawa Tengah",
             coordinates: [110.5, -7.0],
-            status: "in-progress",
+            status: "-",
         },
         {
             name: "Sumatera Utara",
             coordinates: [99.0, 2.0],
-            status: "completed",
+            status: "-",
         },
         {
             name: "Banten",
             coordinates: [106.0, -6.0],
-            status: "in-progress",
+            status: "-",
         },
         {
             name: "Maluku",
             coordinates: [128.0, -3.0],
-            status: "completed",
+            status: "-",
         },
         {
             name: "Kalimantan Selatan",
             coordinates: [115.5, -3.5],
-            status: "in-progress",
+            status: "-",
         },
         {
             name: "Jawa Barat",
             coordinates: [107.5, -7.0],
-            status: "completed",
+            status: "-",
         },
         {
             name: "Kepulauan Riau",
             coordinates: [104.5, 0.5],
-            status: "in-progress",
+            status: "-",
         },
         {
             name: "Kalimantan Tengah",
             coordinates: [113.5, -2.5],
-            status: "completed",
+            status: "-",
         },
         {
             name: "Nanggroe Aceh Darussalam",
             coordinates: [96.5, 4.5],
-            status: "in-progress",
+            status: "-",
         },
         {
             name: "DKI Jakarta",
             coordinates: [106.84513, -6.20876],
-            status: "completed",
+            status: "-",
         },
         {
             name: "Riau",
             coordinates: [102.5, 0.5],
-            status: "in-progress",
+            status: "-",
         },
         {
             name: "Sumatera Selatan",
             coordinates: [104.0, -3.0],
-            status: "completed",
+            status: "-",
         },
         {
             name: "Jawa Timur",
             coordinates: [112.5, -7.5],
-            status: "in-progress",
+            status: "-",
         },
         {
             name: "Kepulauan Bangka Belitung",
             coordinates: [106.0, -2.5],
-            status: "completed",
+            status: "-",
         },
         {
             name: "Kalimantan Timur",
             coordinates: [116.5, -1.5],
-            status: "in-progress",
+            status: "-",
         },
         {
             name: "Sulawesi Tengah",
             coordinates: [120.5, -1.0],
-            status: "completed",
+            status: "-",
         },
         {
             name: "DI Yogyakarta",
             coordinates: [110.3626, -7.7956],
-            status: "in-progress",
+            status: "-",
         },
         {
             name: "Sumatera Barat",
             coordinates: [100.5, -0.5],
-            status: "completed",
+            status: "-",
         },
         {
             name: "Bengkulu",
             coordinates: [102.3, -3.8],
-            status: "in-progress",
+            status: "-",
         },
         {
             name: "Kalimantan Barat",
             coordinates: [109.5, -0.5],
-            status: "completed",
+            status: "-",
         },
         {
             name: "Bali",
             coordinates: [115.1889, -8.4095],
-            status: "in-progress",
+            status: "-",
         },
         {
             name: "Sulawesi Tenggara",
             coordinates: [121.5, -4.0],
-            status: "completed",
+            status: "-",
         },
         {
             name: "Papua",
             coordinates: [140.0, -4.0],
-            status: "in-progress",
+            status: "-",
         },
         {
             name: "Gorontalo",
             coordinates: [123.1, 0.6],
-            status: "completed",
+            status: "-",
         },
         {
             name: "Lampung",
             coordinates: [105.5, -5.5],
-            status: "in-progress",
+            status: "-",
         },
         {
             name: "Sulawesi Selatan",
             coordinates: [119.5, -4.0],
-            status: "completed",
+            status: "-",
         },
         {
             name: "Papua Barat",
             coordinates: [132.0, -2.0],
-            status: "in-progress",
+            status: "-",
         },
         {
             name: "Jambi",
             coordinates: [103.6, -1.6],
-            status: "completed",
+            status: "-",
         },
         {
             name: "Nusa Tenggara Barat",
             coordinates: [116.0, -8.5],
-            status: "in-progress",
+            status: "-",
         },
         {
             name: "Sulawesi Barat",
             coordinates: [119.0, -2.5],
-            status: "completed",
+            status: "-",
         },
     ];
+
+    // Extract the names from the update array
+    const namesToUpdate = existData.map((item) => item.name);
+
+    // Update the markers array
+    const updatedMarkers = markers.map((marker) => {
+        if (namesToUpdate.includes(marker.name)) {
+            return { ...marker, status: "completed" }; // Update status to "completed"
+        }
+        return marker; // Return the marker unchanged
+    });
 
     // Function to determine geography color based on hover state
     const getGeographyColor = (geo) => {
@@ -212,19 +222,6 @@ const Maps = ({ mode }: MapsProps) => {
                 return "#9E9E9E"; // Gray
         }
     };
-
-    // Effect to filter markers based on mode
-    useEffect(() => {
-        const newFilteredMarkers = markers.filter(({ status }) => {
-            if (mode === "mayoritas_sudah_selesai") {
-                return status === "completed";
-            } else if (mode === "mayoritas_dalam_pembangunan") {
-                return status === "in-progress";
-            }
-            return true; // Default case, show all markers
-        });
-        setFilteredMarkers(newFilteredMarkers);
-    }, [mode]); // Run effect when mode changes
 
     // Effect to fetch data when activeProvince changes
     useEffect(() => {
@@ -256,7 +253,7 @@ const Maps = ({ mode }: MapsProps) => {
                         scale: 1000,
                         center: [106.84513, -6.20876],
                     }}
-                    viewBox="190 40 800 360"
+                    viewBox="190 80 800 360"
                 >
                     <Geographies geography={TOPO_JSON_URL}>
                         {({ geographies }) =>
@@ -274,17 +271,21 @@ const Maps = ({ mode }: MapsProps) => {
                             ))
                         }
                     </Geographies>
-                    {filteredMarkers.map(({ name, coordinates, status }) => (
-                        <Marker
-                            key={name}
-                            coordinates={coordinates}
-                            data-tooltip-id="tooltip-maps"
-                            data-name-province={name}
-                            onClick={() => setActiveProvince(name)}
-                        >
-                            <circle r={5} fill={getMarkerColor(status)} />
-                        </Marker>
-                    ))}
+                    {updatedMarkers
+                        .filter(({ status }) => status === "completed")
+                        .map(({ name, coordinates, status }) => (
+                            // Only status completed is printed!
+
+                            <Marker
+                                key={name}
+                                coordinates={coordinates}
+                                data-tooltip-id="tooltip-maps"
+                                data-name-province={name}
+                                onClick={() => setActiveProvince(name)}
+                            >
+                                <circle r={5} fill={getMarkerColor(status)} />
+                            </Marker>
+                        ))}
                 </ComposableMap>
                 <Tooltip
                     arrowColor="transparent"
@@ -309,7 +310,7 @@ const Maps = ({ mode }: MapsProps) => {
                                 <>
                                     <p>Total Kota / Kabupaten Tersalurkan</p>
                                     <h2>
-                                        {tooltipData.totalKota || "0"} Kabupatan
+                                        {tooltipData.totalKota || "0"} Kabupaten
                                         Kota
                                     </h2>
                                     <p>Total Mitra Binaan</p>

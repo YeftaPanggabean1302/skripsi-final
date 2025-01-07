@@ -19,7 +19,17 @@ class DashboardController extends Controller
 
     public function index()
     {
-        return Inertia::render('PUMK/Dashboard/Index', []);
+        // Get List all Region base on status 'selesai' mitra binaan
+        $listRegion = MitraBinaanModels::where("mitra_binaan_pumk.status", "selesai")
+            ->leftJoin("lembaga_penyaluran_details_pumk", "mitra_binaan_pumk.id_lembaga_penyalur_details", "=", "lembaga_penyaluran_details_pumk.id")
+            ->leftJoin("lembaga_penyaluran_pumk", "lembaga_penyaluran_pumk.id", "=", "lembaga_penyaluran_details_pumk.lembaga_penyaluran_pumk_id")
+            ->leftJoin("lembaga_penyaluran_details_pumk_locations", "lembaga_penyaluran_details_pumk_locations.lembaga_penyaluran_details_pumk_id", "=", "lembaga_penyaluran_details_pumk.id")
+            ->leftJoin("locations", 'lembaga_penyaluran_details_pumk_locations.locations_id', '=', 'locations.id')
+            ->select([
+                DB::raw('DISTINCT province as name')
+            ])->get()->toArray();
+
+        return Inertia::render('PUMK/Dashboard/Index', ["active" => $listRegion]);
     }
 
 
@@ -60,7 +70,7 @@ class DashboardController extends Controller
                 "mitra_binaan_pumk.id",
             ])->where("locations.province", $names)->first();
 
-        if(empty($datas)) return [];
+        if (empty($datas)) return [];
 
         // Insert datas!
         return [
