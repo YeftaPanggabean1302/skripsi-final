@@ -28,13 +28,17 @@ interface MitraPieChartProps {
 }
 
 const SectorDistribution: React.FC = () => {
-    const [selectedYear, setSelectedYear] = useState<string | number>("");
+    const [selectedStartYear, setSelectedStartYear] = useState<string | number>(
+        "",
+    );
+    const [selectedEndYear, setSelectedEndYear] = useState<string | number>("");
     const [selectedInstitution, setSelectedInstitution] = useState<
         string | number
     >("");
     const [mitraData, setMitraData] = useState<DataItem[]>([]);
     const [pembiayaanData, setPembiayaanData] = useState<DataItem[]>([]);
     const [institutionList, setInstitutionList] = useState<DataItem[]>([]);
+    const [validationYear, setValidationYear] = React.useState("");
 
     useEffect(() => {
         const fetchData = async () => {
@@ -45,7 +49,8 @@ const SectorDistribution: React.FC = () => {
                     `${EndPointRoutePumk.SektorPenyalurMitra}`,
                     {
                         params: {
-                            year: selectedYear,
+                            start_year: selectedStartYear,
+                            end_year: selectedEndYear,
                             institution: selectedInstitution,
                         },
                     },
@@ -54,7 +59,8 @@ const SectorDistribution: React.FC = () => {
                     `${EndPointRoutePumk.SektorPenyalurPembiayan}`,
                     {
                         params: {
-                            year: selectedYear,
+                            start_year: selectedStartYear,
+                            end_year: selectedEndYear,
                             institution: selectedInstitution,
                         },
                     },
@@ -121,7 +127,7 @@ const SectorDistribution: React.FC = () => {
             }
         };
         fetchData();
-    }, [selectedYear, selectedInstitution]);
+    }, [selectedStartYear, selectedEndYear, selectedInstitution]);
     const chartRef1 = React.useRef<HTMLDivElement>(null);
     const chartRef2 = React.useRef<HTMLDivElement>(null);
     const root1Ref = React.useRef<am5.Root | null>(null);
@@ -201,27 +207,57 @@ const SectorDistribution: React.FC = () => {
         <div className="container bg-white rounded shadow p-4">
             <h2 className="text-center mb-4">Data Sektor Penyaluran</h2>
 
-            <div className="row mb-4 d-flex align-items-end">
-                <div className="col-2">
-                    <label htmlFor="year-select" className="form-label my-1">
-                        Tahun Penyaluran
-                    </label>
-                    <SelectBox
-                        items={YearList}
-                        onChange={setSelectedYear}
-                        defaultValue={selectedYear}
-                        placeholderOptions={"Filter"}
-                    />
-                </div>
-
+            <div className="row mb-4 d-flex align-items-start">
                 <div className="col-3">
                     <label htmlFor="institution-select" className="form-label">
-                        Lembaga Penyalur
+                        <small>Lembaga Penyalur</small>
                     </label>
                     <SelectBox
                         items={institutionList}
                         onChange={setSelectedInstitution}
                         defaultValue={selectedInstitution}
+                        placeholderOptions={"Filter"}
+                    />
+                </div>
+                <div className="col-2">
+                    <label htmlFor="year-select" className="form-label my-1">
+                        <small>Tahun Awal</small>
+                    </label>
+                    <SelectBox
+                        items={YearList}
+                        onChange={(value) => {
+                            setSelectedStartYear(value);
+                            if (value > selectedEndYear) {
+                                setValidationYear(
+                                    "Tahun Awal tidak boleh lebih besar dari Tahun Akhir!",
+                                );
+                            } else {
+                                setValidationYear(""); // Clear message
+                            }
+                        }}
+                        defaultValue={selectedStartYear}
+                        placeholderOptions={"Filter"}
+                        showError={validationYear}
+                    />
+                </div>
+                <div className="mt-4 pt-2">&nbsp;-&nbsp;</div>
+                <div className="col-2">
+                    <label htmlFor="year-select" className="form-label my-1">
+                        <small>Tahun Akhir</small>
+                    </label>
+                    <SelectBox
+                        items={YearList}
+                        onChange={(value) => {
+                            setSelectedEndYear(value);
+                            if (selectedStartYear > value) {
+                                setValidationYear(
+                                    "Tahun Awal tidak boleh lebih besar dari Tahun Akhir!",
+                                );
+                            } else {
+                                setValidationYear(""); // Clear message
+                            }
+                        }}
+                        defaultValue={selectedEndYear}
                         placeholderOptions={"Filter"}
                     />
                 </div>
@@ -242,7 +278,7 @@ const SectorDistribution: React.FC = () => {
                         </div>
                     </div>
                     <div className="card">
-                        <div className="card-body text-center">
+                        <div className="card-body text-center pb-5">
                             <h5>Persentase Mitra Binaan Per Sektor</h5>
                             {!mitraData.length ? (
                                 <div
@@ -260,7 +296,7 @@ const SectorDistribution: React.FC = () => {
                             <h5 className="my-3">
                                 Rincian Jumlah Mitra Binaan Per Sektor
                             </h5>
-                            <div className="container">
+                            <div className="container mt-4">
                                 <div className="row">
                                     {/* DON'T REMOVE THIS!! This code for future implementation of dynamic "Sektor Penyalur" */}
                                     {/* {mitraData.map((item, index) => (
@@ -505,7 +541,7 @@ const SectorDistribution: React.FC = () => {
                         </div>
                     </div>
                     <div className="card">
-                        <div className="card-body">
+                        <div className="card-body text-center pb-4">
                             <h5>Persentase Pembiayaan Per Sektor</h5>
                             {!pembiayaanData.length ? (
                                 <div
@@ -520,10 +556,10 @@ const SectorDistribution: React.FC = () => {
                                     style={{ width: "100%", height: "300px" }}
                                 />
                             )}
-                            <h5 className="my-3">
+                            <h5 className="mt-3">
                                 Rincian Jumlah Pembiayaan Per Sektor
                             </h5>
-                            <div className="container">
+                            <div className="container mt-4">
                                 <div className="row">
                                     {/* DON'T REMOVE THIS!! This code for future implementation of dynamic "Sektor Penyalur" */}
                                     {/* {pembiayaanData.map((item, index) => (
@@ -755,6 +791,11 @@ const SectorDistribution: React.FC = () => {
                                         </div>
                                     </div>
                                 </div>
+                                <small className="my-3 text-danger">
+                                    <strong>
+                                        (*Notes: Disajikan dalam jutaan rupiah)
+                                    </strong>
+                                </small>
                             </div>
                         </div>
                     </div>

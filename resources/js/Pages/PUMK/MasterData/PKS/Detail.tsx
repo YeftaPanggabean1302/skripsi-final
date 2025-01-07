@@ -203,7 +203,7 @@ const Detail = () => {
                     </CardNoHeader>
                 </div>
             </div>
-            <div className="col-2">
+            <div className="col-2 px-0">
                 <WorkLogHistory
                     header={"PKS"}
                     message={"log history"}

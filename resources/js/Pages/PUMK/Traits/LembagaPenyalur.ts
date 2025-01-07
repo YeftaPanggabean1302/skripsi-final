@@ -5,6 +5,7 @@ import Axios, { AxiosResponse } from "axios";
 interface LembagaPenyalurDetail {
     id: number;
     nama_lembaga_penyalur: string;
+    jumlah_anggaran_pumk: number;
 }
 
 interface PksDetails {
