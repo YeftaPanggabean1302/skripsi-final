@@ -21,6 +21,9 @@ $segment = explode('/', $currentUrl['path']);
 
     @if ($segment[1] == 'pumk')
         <meta name="last_activity" content="{{ session()->has('lastActivityTime') ? session('lastActivityTime') : 1 }}">
+
+        {{-- Commented and move the configuration on app.js for fix sometimes the css not reload properly --}}
+
         <link rel="stylesheet" href="{{ asset('pumk_resource/vendors/bootstrap/dist/css/bootstrap.min.css') }}">
         <link rel="stylesheet" href="{{ asset('pumk_resource/vendors/font-awesome/css/font-awesome.min.css') }}">
         <link rel="stylesheet" href="{{ asset('pumk_resource/vendors/themify-icons/css/themify-icons.css') }}">
@@ -31,7 +34,7 @@ $segment = explode('/', $currentUrl['path']);
         <link rel="stylesheet" href="{{ asset('pumk_resource/assets/css/style.css') }}">
 
         <link href='https://fonts.googleapis.com/css?family=Open+Sans:400,600,700,800' rel='stylesheet' type='text/css'>
-        {{-- <link href='https://fonts.googleapis.com/css?family=Poppins' type="text/css"> --}}
+        <link href='https://fonts.googleapis.com/css?family=Poppins' type="text/css">
 
         <script src="{{ asset('pumk_resource/vendors/jquery/dist/jquery.min.js') }}"></script>
         <script src="{{ asset('pumk_resource/vendors/popper.js/dist/umd/popper.min.js') }}"></script>

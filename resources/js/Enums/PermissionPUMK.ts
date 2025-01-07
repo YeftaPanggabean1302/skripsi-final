@@ -13,6 +13,7 @@ export enum PermissionPUMK {
     pumkSektorPenyaluranViewOnly = "pumk-sektor-penyaluran-view-only",
 
     // Kalkulator Ekonomi
+    pumkKalkulatorEkonomiViewOnly = "pumk-kalkulator-ekonomi-view-only",
     pumkKalkulatorEkonomiView = "pumk-kalkulator-ekonomi-view",
     pumkKalkulatorEkonomiCreate = "pumk-kalkulator-ekonomi-create",
     pumkKalkulatorEkonomiEdit = "pumk-kalkulator-ekonomi-edit",

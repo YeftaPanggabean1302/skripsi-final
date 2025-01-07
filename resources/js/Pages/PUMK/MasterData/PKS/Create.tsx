@@ -189,6 +189,7 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
                             value={formState.nomor_pks}
                             required={true}
                             errorMessage={errors.nomor_pks}
+                            maxLength={50}
                         />
                     </div>
                 </div>
@@ -216,6 +217,7 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
                             value={formState.nomor_pihak_kedua}
                             required={true}
                             errorMessage={errors.nomor_pihak_kedua}
+                            maxLength={50}
                         />
                     </div>
                 </div>

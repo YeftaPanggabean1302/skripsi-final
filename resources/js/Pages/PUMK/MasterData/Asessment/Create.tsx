@@ -221,7 +221,7 @@ const Create = () => {
                             required={true}
                             errorMessage={errors.alamat_lembaga_penyalur}
                             readOnly={true}
-                            maxLength={40}
+                            maxLength={250}
                         />
                     </div>
                 </div>

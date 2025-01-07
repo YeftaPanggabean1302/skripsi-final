@@ -1,13 +1,11 @@
 import { CancelButton } from "@/Components/PUMK/Components/Buttons/CancelButton";
-// import { DraftButton } from "@/Components/PUMK/Components/Buttons/DraftButtons";
 import { DraftButton } from "@/Components/PUMK/Components/ButtonsAno/DraftButtons";
 import { SubmitButton } from "@/Components/PUMK/Components/Buttons/SubmitButton";
 import { CardForm } from "@/Components/PUMK/Components/Cards/CardForm";
 import FileInputForms from "@/Components/PUMK/Components/Forms/FileInputForms";
 import InputForm from "@/Components/PUMK/Components/Forms/InputForms";
 import SelectForm from "@/Components/PUMK/Components/Forms/SelectForms";
-import SelectBox from "@/Components/PUMK/Components/Inputs/SelectBox";
-import { EndPointRoutePumk, RoutePUMK } from "@/Enums/RoutePUMK";
+import { EndPointRoutePumk } from "@/Enums/RoutePUMK";
 import MainPUMK from "@/Layouts/MainPUMK";
 import Axios from "axios";
 import React, { useEffect, useState } from "react";
@@ -96,13 +94,6 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
             }));
         };
 
-    // const handleChange = (key: keyof FormState) => (value: string | number) => {
-    //     setFormState((prevState) => ({
-    //         ...prevState,
-    //         [key]: value,
-    //     }));
-    // };
-
     const handleFileChangeInvoice = (selectedFiles: File[] | null) => {
         setFormState((prevState) => ({
             ...prevState,
@@ -132,15 +123,12 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
                     // per_page:perpage
                 },
             });
-            console.log(response);
+
             const assessmentData = response.data.map((item) => ({
                 value: item.id,
                 label: item.nama_file_assessment,
             }));
             setAssessment(assessmentData);
-            // setData(response.data.data.data);
-            // setPaginationLinks(response.data.data.links);
-            // setTotalPages(response.data.data.last_page);
         } catch (error) {
             console.error("Error fetching data", error);
         } finally {
@@ -197,7 +185,9 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
                     <div className="col-4">
                         <FileInputForms
                             label="Upload File Invoice"
-                            placeholder={"Please upload a .pdf / images file"}
+                            placeholder={
+                                "Please upload a .pdf / .jpg / .png / .jpg / .gif file"
+                            }
                             onChange={handleFileChangeInvoice}
                             required={true}
                             acceptTypes={"both"}
@@ -207,7 +197,9 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
                     <div className="col-4">
                         <FileInputForms
                             label="Upload File Kwitansi"
-                            placeholder={"Please upload a .pdf / images file"}
+                            placeholder={
+                                "Please upload a .pdf / .jpg / .png / .jpg / .gif images file"
+                            }
                             onChange={handleFileChangeKwitansi}
                             required={true}
                             acceptTypes={"both"}

@@ -22,6 +22,18 @@ const MainPUMK: React.FC<MainProps> = ({
     secondTitle,
     hasSecondTitle = true,
 }) => {
+    const segment = window.location.pathname.split("/");
+    const currentRoutes = segment[2];
+    const currentRoutesTwo = segment[3];
+    const showDokument = [
+        "assessment",
+        "memo-penyalur",
+        "pks",
+        "verifikasi",
+        "fpkk",
+        "spm-pum",
+    ];
+
     const { props } = usePage(); // Destructure the props object
     const [isOpen, setIsOpen] = useState(false);
     const [newNotification, setnewNotification] = useState(false);
@@ -181,7 +193,11 @@ const MainPUMK: React.FC<MainProps> = ({
                         className="main-menu collapse navbar-collapse"
                     >
                         <ul className="nav navbar-nav">
-                            <li className="active">
+                            <li
+                                className={
+                                    currentRoutes == "dashboard" ? `active` : ""
+                                }
+                            >
                                 <Link href="/pumk">
                                     {" "}
                                     <i className="menu-icon fa fa-dashboard"></i>
@@ -192,7 +208,13 @@ const MainPUMK: React.FC<MainProps> = ({
                             {PermissionCheck([
                                 PermissionPUMK.pumkLembagaPenyaluranViewOnly.toString(),
                             ]) && (
-                                <li>
+                                <li
+                                    className={
+                                        currentRoutes == "lembaga-penyalur"
+                                            ? `active`
+                                            : ""
+                                    }
+                                >
                                     <Link href="/pumk/lembaga-penyalur">
                                         {" "}
                                         <i className="menu-icon ti-briefcase"></i>
@@ -204,7 +226,13 @@ const MainPUMK: React.FC<MainProps> = ({
                             {PermissionCheck([
                                 PermissionPUMK.pumkSektorPenyaluranViewOnly.toString(),
                             ]) && (
-                                <li>
+                                <li
+                                    className={
+                                        currentRoutes == "sektor-penyaluran"
+                                            ? `active`
+                                            : ""
+                                    }
+                                >
                                     <Link href="/pumk/sektor-penyaluran">
                                         {" "}
                                         <i className="menu-icon ti-briefcase"></i>
@@ -216,7 +244,11 @@ const MainPUMK: React.FC<MainProps> = ({
                             {PermissionCheck([
                                 PermissionPUMK.pumkRekapPenyaluranViewOnly.toString(),
                             ]) && (
-                                <li>
+                                <li
+                                    className={
+                                        currentRoutes == "rekap" ? `active` : ""
+                                    }
+                                >
                                     <Link href="/pumk/rekap">
                                         {" "}
                                         <i className="menu-icon ti-layout-grid3"></i>
@@ -228,11 +260,38 @@ const MainPUMK: React.FC<MainProps> = ({
                             {PermissionCheck([
                                 PermissionPUMK.pumkKartuAngsuranViewOnly.toString(),
                             ]) && (
-                                <li>
+                                <li
+                                    className={
+                                        currentRoutes == "kartu-angsuran" &&
+                                        currentRoutesTwo ==
+                                            "kartu-angsuran-view"
+                                            ? `active`
+                                            : ""
+                                    }
+                                >
                                     <Link href="/pumk/kartu-angsuran/kartu-angsuran-view">
                                         {" "}
                                         <i className="menu-icon ti-layout-grid3"></i>
                                         Kartu Angsuran{" "}
+                                    </Link>
+                                </li>
+                            )}
+
+                            {PermissionCheck([
+                                PermissionPUMK.pumkKalkulatorEkonomiViewOnly.toString(),
+                            ]) && (
+                                <li
+                                    className={
+                                        currentRoutes == "kalkulator" &&
+                                        currentRoutesTwo == "kalkulator-view"
+                                            ? `active`
+                                            : ""
+                                    }
+                                >
+                                    <Link href="#">
+                                        {" "}
+                                        <i className="menu-icon ti-layout-grid3"></i>
+                                        Kalkulator Ekonomi{" "}
                                     </Link>
                                 </li>
                             )}
@@ -255,7 +314,13 @@ const MainPUMK: React.FC<MainProps> = ({
                             {PermissionCheck([
                                 PermissionPUMK.pumkLembagaPenyaluranView.toString(),
                             ]) && (
-                                <li>
+                                <li
+                                    className={
+                                        currentRoutes == "lembaga-penyalur"
+                                            ? `active`
+                                            : ""
+                                    }
+                                >
                                     <Link href="/pumk/lembaga-penyalur/masterdata">
                                         {" "}
                                         <i className="menu-icon ti-id-badge"></i>
@@ -267,7 +332,13 @@ const MainPUMK: React.FC<MainProps> = ({
                             {PermissionCheck([
                                 PermissionPUMK.pumkKalkulatorEkonomiView.toString(),
                             ]) && (
-                                <li>
+                                <li
+                                    className={
+                                        currentRoutes == "kalkulator"
+                                            ? `active`
+                                            : ""
+                                    }
+                                >
                                     <Link href="/pumk/kalkulator">
                                         {" "}
                                         <i className="menu-icon ti-layout-grid3"></i>
@@ -287,23 +358,67 @@ const MainPUMK: React.FC<MainProps> = ({
                                 ],
                                 false,
                             ) && (
-                                <li className="menu-item-has-children dropdown">
+                                <li
+                                    className={
+                                        showDokument.some(
+                                            (item) => item === currentRoutes,
+                                        )
+                                            ? `menu-item-has-children dropdown active show`
+                                            : `menu-item-has-children dropdown`
+                                    }
+                                >
                                     <a
                                         href="#"
                                         className="dropdown-toggle"
                                         data-toggle="dropdown"
                                         aria-haspopup="true"
-                                        aria-expanded="false"
+                                        aria-expanded={showDokument.some(
+                                            (item) => item === currentRoutes,
+                                        )}
+                                        style={{
+                                            color: showDokument.some(
+                                                (item) =>
+                                                    item === currentRoutes,
+                                            )
+                                                ? "#fff !important"
+                                                : undefined,
+                                        }}
                                     >
                                         {" "}
-                                        <i className="menu-icon fa fa-laptop"></i>
-                                        Dokumen Penyalur
+                                        <i
+                                            className={
+                                                showDokument.some(
+                                                    (item) =>
+                                                        item === currentRoutes,
+                                                )
+                                                    ? "menu-icon fa fa-laptop"
+                                                    : "menu-icon fa fa-laptop active"
+                                            }
+                                        ></i>
+                                        Dokumen Penyaluran
                                     </a>
-                                    <ul className="sub-menu children dropdown-menu">
+                                    <ul
+                                        className={
+                                            showDokument.some(
+                                                (item) =>
+                                                    item === currentRoutes,
+                                            )
+                                                ? `sub-menu children dropdown-menu show`
+                                                : `sub-menu children dropdown-menu`
+                                        }
+                                    >
                                         {PermissionCheck([
                                             PermissionPUMK.pumkAssessmentView.toString(),
                                         ]) && (
-                                            <li>
+                                            <li
+                                                style={{
+                                                    color:
+                                                        currentRoutes ==
+                                                        "assessment"
+                                                            ? "#fff !important"
+                                                            : undefined,
+                                                }}
+                                            >
                                                 <i className="fa fa-puzzle-piece"></i>
                                                 <Link href="/pumk/assessment">
                                                     Assessment
@@ -317,7 +432,7 @@ const MainPUMK: React.FC<MainProps> = ({
                                             <li>
                                                 <i className="fa fa-id-badge"></i>
                                                 <Link href="/pumk/memo-penyalur">
-                                                    Memo Penyalur
+                                                    Memo Penyaluran
                                                 </Link>
                                             </li>
                                         )}
@@ -360,7 +475,17 @@ const MainPUMK: React.FC<MainProps> = ({
                                         ]) && (
                                             <li>
                                                 <i className="fa fa-exclamation-triangle"></i>
-                                                <Link href="/pumk/spm-pum">
+                                                <Link
+                                                    href="/pumk/spm-pum"
+                                                    style={
+                                                        currentRoutes ==
+                                                        "spm-pum"
+                                                            ? {
+                                                                  color: "#d7d9e3",
+                                                              }
+                                                            : {}
+                                                    }
+                                                >
                                                     SPM/PUM
                                                 </Link>
                                             </li>
@@ -379,7 +504,13 @@ const MainPUMK: React.FC<MainProps> = ({
                             {PermissionCheck([
                                 PermissionPUMK.pumkMitraBinaanView.toString(),
                             ]) && (
-                                <li>
+                                <li
+                                    className={
+                                        currentRoutes == "mitra-binaan"
+                                            ? `active`
+                                            : ""
+                                    }
+                                >
                                     <Link href="/pumk/mitra-binaan/">
                                         {" "}
                                         <i className="menu-icon ti-id-badge"></i>
@@ -391,7 +522,13 @@ const MainPUMK: React.FC<MainProps> = ({
                             {PermissionCheck([
                                 PermissionPUMK.pumkKartuAngsuranView.toString(),
                             ]) && (
-                                <li>
+                                <li
+                                    className={
+                                        currentRoutes == "kartu-angsuran"
+                                            ? `active`
+                                            : ""
+                                    }
+                                >
                                     <Link href="/pumk/kartu-angsuran/">
                                         {" "}
                                         <i className="menu-icon ti-id-badge"></i>
@@ -403,7 +540,13 @@ const MainPUMK: React.FC<MainProps> = ({
                             {PermissionCheck([
                                 PermissionPUMK.pumkAuditTrailView.toString(),
                             ]) && (
-                                <li>
+                                <li
+                                    className={
+                                        currentRoutes == "audit-trail"
+                                            ? `active`
+                                            : ""
+                                    }
+                                >
                                     <Link href="/pumk/audit-trail/">
                                         {" "}
                                         <i className="menu-icon ti-timer"></i>

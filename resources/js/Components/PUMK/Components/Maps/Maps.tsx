@@ -298,7 +298,7 @@ const Maps = ({ mode }: MapsProps) => {
                         backgroundColor: "#FFFFF",
                     }}
                     render={({ activeAnchor }) => (
-                        <div className="container">
+                        <div className="container maps-tooltip">
                             <h1 style={{ marginBottom: "0.7em" }}>
                                 Provinsi{" "}
                                 {activeAnchor?.getAttribute(

@@ -214,6 +214,7 @@ class PermissionConstant
 
     const PUMK_SEKTOR_PENYALURAN_VIEW_ONLY = "pumk-sektor-penyaluran-view-only";
 
+    const PUMK_KALKULATOR_EKONOMI_VIEW_ONLY = "pumk-kalkulator-ekonomi-view-only";
     const PUMK_KALKULATOR_EKONOMI_VIEW = "pumk-kalkulator-ekonomi-view";
     const PUMK_KALKULATOR_EKONOMI_CREATE = "pumk-kalkulator-ekonomi-create";
     const PUMK_KALKULATOR_EKONOMI_EDIT = "pumk-kalkulator-ekonomi-edit";
