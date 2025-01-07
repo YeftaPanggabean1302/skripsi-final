@@ -75,7 +75,7 @@ class IndexController extends Controller
             ->first();
 
         $details->tanggal_memo      = Carbon::parse($details->tanggal_memo)->format("d-m-Y");
-        $details->upload_file       = implode(",", json_decode($details->upload_file));
+        $details->upload_file       = implode(", ", json_decode($details->upload_file));
 
         // Create logs
         $this->auditCustomLog(MemoProposal::class, "Open Detail Tab", $id);
