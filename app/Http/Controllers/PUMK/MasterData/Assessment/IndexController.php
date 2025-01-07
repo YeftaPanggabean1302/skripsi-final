@@ -342,7 +342,8 @@ class IndexController extends Controller
 
         return [
             "id_lembaga_penyalur"   => $details->lembaga_penyaluran_details_pumk->lembaga_penyaluran->id,
-            "nama_lembaga_penyalur" => $details->lembaga_penyaluran_details_pumk->lembaga_penyaluran->nama_lembaga_penyalur
+            "nama_lembaga_penyalur" => $details->lembaga_penyaluran_details_pumk->lembaga_penyaluran->nama_lembaga_penyalur,
+            "jumlah_anggaran_pumk" => $details->lembaga_penyaluran_details_pumk->jumlah_anggaran_pumk
         ];
 
     }
