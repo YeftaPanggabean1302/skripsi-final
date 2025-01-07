@@ -87,12 +87,14 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
 
                     const lembagaResponse =
                         await getLembagaPenyalurDetailsByAssessment(value);
+                    console.log(lembagaResponse);
 
                     setFormState((prevState) => ({
                         ...prevState,
                         tahun_penyaluran: response.data.tahun_penyaluran,
                         nama_lembaga_penyalur:
                             lembagaResponse.nama_lembaga_penyalur, // Update the upload_files in the state
+                        estimasi_biaya: lembagaResponse.jumlah_anggaran_pumk,
                     }));
                 } catch (error) {
                     console.error("Error fetching data", error);
@@ -250,6 +252,7 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
                             onChange={handleChange("estimasi_biaya")}
                             value={formState.estimasi_biaya}
                             required={true}
+                            readOnly
                             errorMessage={errors.estimasi_biaya}
                         />
                     </div>
