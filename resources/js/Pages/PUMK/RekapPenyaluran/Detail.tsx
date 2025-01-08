@@ -15,7 +15,7 @@ import {
     TableLembagaPenyalurDetail,
 } from "@/Modules/PUMK";
 import InfoBox from "@/Components/PUMK/Components/ChartAno/InfoBox";
-import { dateFormatMonth, toCurrency } from "@/Utils/utils";
+import { dateFormat, dateFormatMonth, toCurrency } from "@/Utils/utils";
 import HorizontalTablePUMK from "@/Components/PUMK/Components/Table/HorizontalTablePUMK";
 import Swal from "sweetalert2";
 import jsPDF from "jspdf";
@@ -51,6 +51,7 @@ const Detail = (data) => {
             const response = await Axios.get(apiEndpoint, {
                 params: {
                     isPagination: false,
+                    tahunPenyaluran: data.tahunPenyaluran,
                 },
             });
 
@@ -313,8 +314,16 @@ const Detail = (data) => {
                                 data.progressDokumentasiPenyaluran
                                     .updateTerakhir
                             }
+                            updateTerakhirBy={
+                                data.progressDokumentasiPenyaluran
+                                    .updateTerakhirBy
+                            }
                             tanggalMulai={
                                 data.progressDokumentasiPenyaluran.tanggalMulai
+                            }
+                            tanggalMulaiBy={
+                                data.progressDokumentasiPenyaluran
+                                    .tanggalMulaiBy
                             }
                             tahapanTerkini={
                                 data.progressDokumentasiPenyaluran
@@ -382,18 +391,64 @@ const Detail = (data) => {
                                                 .konklusiAngsuran
                                                 .loanPerformance
                                         }
-                                        addClassValue="font-weight-bold h4"
+                                        addClassValue="font-weight-bold h4 py-2"
+                                        addClassBox="p-2"
+                                        addStyleBox={{ height: "17vh" }}
                                     />
                                 </div>
                                 <div className="col-4">
                                     <InfoBox
-                                        title="Total Pembayaran Saat Ini"
+                                        title="Total Telah Dibayarkan"
                                         value={toCurrency(
                                             data.perhitunganAngsuran
                                                 .konklusiAngsuran
                                                 .totalPembayaranSaatIni,
                                         )}
-                                        addClassValue="font-weight-bold h4"
+                                        addClassValue="font-weight-bold h4 py-2"
+                                        addClassBox="p-2"
+                                        footer={
+                                            data?.perhitunganAngsuran
+                                                ?.konklusiAngsuran
+                                                ?.tglBayarTerakhir
+                                                ? `Per ${dateFormat(
+                                                      data?.perhitunganAngsuran
+                                                          ?.konklusiAngsuran
+                                                          ?.tglBayarTerakhir,
+                                                  )}`
+                                                : ``
+                                        }
+                                        addStyleBox={{ height: "17vh" }}
+                                    />
+                                </div>
+                                <div className="col-4">
+                                    <InfoBox
+                                        title="Persentase Pembayaran"
+                                        value={
+                                            data.perhitunganAngsuran
+                                                .konklusiAngsuran
+                                                .persentasePembayaran + `%`
+                                        }
+                                        addClassValue="font-weight-bold h4 py-2"
+                                        addClassBox="p-2"
+                                        addStyleBox={{ height: "17vh" }}
+                                    />
+                                </div>
+                            </div>
+                            <div
+                                className="row pt-4 px-3 mx-3 my-3"
+                                style={{ backgroundColor: "#f0f2f4" }}
+                            >
+                                <div className="col-4">
+                                    <InfoBox
+                                        title="Periode Angsuran (Terbayar)"
+                                        value={
+                                            data.perhitunganAngsuran
+                                                .konklusiAngsuran
+                                                .periodeAngsuranTerbayar
+                                        }
+                                        addClassValue="font-weight-bold h4 py-2"
+                                        addClassBox="p-2"
+                                        addStyleBox={{ height: "17vh" }}
                                     />
                                 </div>
                                 <div className="col-4">
@@ -410,34 +465,9 @@ const Detail = (data) => {
                                                   )
                                                 : "-"
                                         }
-                                        addClassValue="font-weight-bold h4"
-                                    />
-                                </div>
-                            </div>
-                            <div
-                                className="row pt-4 px-3 mx-3 my-3"
-                                style={{ backgroundColor: "#f0f2f4" }}
-                            >
-                                <div className="col-4">
-                                    <InfoBox
-                                        title="Persentase Pembayaran"
-                                        value={
-                                            data.perhitunganAngsuran
-                                                .konklusiAngsuran
-                                                .persentasePembayaran + `%`
-                                        }
-                                        addClassValue="font-weight-bold h4"
-                                    />
-                                </div>
-                                <div className="col-4">
-                                    <InfoBox
-                                        title="Periode Angsuran (Terbayar)"
-                                        value={
-                                            data.perhitunganAngsuran
-                                                .konklusiAngsuran
-                                                .periodeAngsuranTerbayar
-                                        }
-                                        addClassValue="font-weight-bold h4"
+                                        addClassValue="font-weight-bold h4 py-2"
+                                        addClassBox="p-2"
+                                        addStyleBox={{ height: "17vh" }}
                                     />
                                 </div>
                                 <div className="col-4">
@@ -448,7 +478,9 @@ const Detail = (data) => {
                                                 .konklusiAngsuran
                                                 .nilaiPembayaranBerikutnya,
                                         )}
-                                        addClassValue="font-weight-bold h4"
+                                        addClassValue="font-weight-bold h4 py-2"
+                                        addClassBox="p-2"
+                                        addStyleBox={{ height: "17vh" }}
                                     />
                                 </div>
                             </div>

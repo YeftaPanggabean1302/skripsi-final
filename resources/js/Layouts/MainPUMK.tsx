@@ -236,7 +236,7 @@ const MainPUMK: React.FC<MainProps> = ({
                                 >
                                     <Link href="/pumk/sektor-penyaluran">
                                         {" "}
-                                        <i className="menu-icon ti-briefcase"></i>
+                                        <i className="menu-icon ti-pie-chart"></i>
                                         Sektor Penyaluran{" "}
                                     </Link>
                                 </li>
@@ -252,7 +252,7 @@ const MainPUMK: React.FC<MainProps> = ({
                                 >
                                     <Link href="/pumk/rekap">
                                         {" "}
-                                        <i className="menu-icon ti-layout-grid3"></i>
+                                        <i className="menu-icon ti-receipt"></i>
                                         Rekap Penyaluran{" "}
                                     </Link>
                                 </li>
@@ -272,7 +272,7 @@ const MainPUMK: React.FC<MainProps> = ({
                                 >
                                     <Link href="/pumk/kartu-angsuran/kartu-angsuran-view">
                                         {" "}
-                                        <i className="menu-icon ti-layout-grid3"></i>
+                                        <i className="menu-icon ti-id-badge"></i>
                                         Kartu Angsuran{" "}
                                     </Link>
                                 </li>
@@ -284,15 +284,15 @@ const MainPUMK: React.FC<MainProps> = ({
                                 <li
                                     className={
                                         currentRoutes == "kalkulator" &&
-                                        currentRoutesTwo == "kalkulator-view"
+                                        currentRoutesTwo == "simulasi"
                                             ? `active`
                                             : ""
                                     }
                                 >
-                                    <Link href="#">
+                                    <Link href="/pumk/kalkulator/simulasi">
                                         {" "}
                                         <i className="menu-icon ti-layout-grid3"></i>
-                                        Kalkulator Ekonomi{" "}
+                                        Simulasi Kalkulator
                                     </Link>
                                 </li>
                             )}
@@ -335,7 +335,8 @@ const MainPUMK: React.FC<MainProps> = ({
                             ]) && (
                                 <li
                                     className={
-                                        currentRoutes == "kalkulator"
+                                        currentRoutes == "kalkulator" &&
+                                        currentRoutesTwo == undefined
                                             ? `active`
                                             : ""
                                     }

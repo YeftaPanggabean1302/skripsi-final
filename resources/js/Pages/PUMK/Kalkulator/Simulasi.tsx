@@ -19,14 +19,45 @@ const Simulasi = () => {
     const [selectedInstitution, setSelectedInstitution] = useState<
         string | number
     >("");
+    const [errorMessageInstitution, setErrorMessageInstitution] =
+        useState<string>("");
     const [selectedStartYear, setSelectedStartYear] = useState<string | number>(
         "",
     );
     const [selectedEndYear, setSelectedEndYear] = useState<string | number>("");
     const { props } = usePage();
     const lembaga_penyalur = props.lembaga_penyalur;
+    const is_view = props.is_view;
+    const [lembagaPenyalurList, setLembagaPenyalurList] = useState<DataItem[]>(
+        [],
+    );
     const [validationYear, setValidationYear] = React.useState("");
     const [isModalOpen, setModalOpen] = useState(false);
+
+    useEffect(() => {
+        const fetchData = async () => {
+            try {
+                const institutionListResponse = await Axios.get(
+                    `${EndPointRoutePumk.LembagaPenyalurListData}`,
+                );
+
+                const institutionListData = institutionListResponse.data.map(
+                    (item) => ({
+                        label: item.nama_lembaga_penyalur, // Convert value to a number
+                        value: item.id, // Convert value to a number
+                    }),
+                );
+
+                setLembagaPenyalurList(institutionListData);
+            } catch (error) {
+                console.error("Error fetching data:", error);
+            }
+        };
+        fetchData();
+        if (lembaga_penyalur) {
+            setSelectedInstitution(lembaga_penyalur["id"]);
+        }
+    }, []);
 
     const exportSimulasi = () => {
         Axios({
@@ -59,10 +90,6 @@ const Simulasi = () => {
             });
     };
 
-    useEffect(() => {
-        setSelectedInstitution(lembaga_penyalur["id"]);
-    });
-
     return (
         <MainPUMK
             title="Kalkulator Ekonomi"
@@ -71,35 +98,64 @@ const Simulasi = () => {
             <CardForm formTitle="Simulasi Kalkulator Ekonomi">
                 <div className="row d-flex justify-content-between align-items-center p-3">
                     <div className="col-3 pl-3">
-                        <div className="form-group">
-                            <InputForm
-                                name="lembaga_penyalur"
-                                label="Nama Lembaga Penyalur"
-                                value={
-                                    lembaga_penyalur["nama_lembaga_penyalur"]
-                                }
-                                errorMessage=""
-                                readOnly={true}
-                            ></InputForm>
-                        </div>
+                        {is_view ? (
+                            <div>
+                                <label
+                                    htmlFor="institution-select"
+                                    className="form-label"
+                                >
+                                    <strong>Nama Lembaga Penyalur</strong>
+                                </label>
+                                <SelectBox
+                                    items={lembagaPenyalurList}
+                                    onChange={(value) => {
+                                        setSelectedInstitution(value);
+                                        setErrorMessageInstitution("");
+                                    }}
+                                    defaultValue={selectedInstitution}
+                                    placeholderOptions={
+                                        "Pilih Lembaga Penyalur"
+                                    }
+                                    showError={errorMessageInstitution}
+                                />
+                            </div>
+                        ) : (
+                            <div className="form-group">
+                                <InputForm
+                                    name="lembaga_penyalur"
+                                    label="Nama Lembaga Penyalur"
+                                    value={
+                                        lembaga_penyalur[
+                                            "nama_lembaga_penyalur"
+                                        ]
+                                    }
+                                    errorMessage=""
+                                    readOnly={true}
+                                ></InputForm>
+                            </div>
+                        )}
                     </div>
                     <div className="col-2">
-                        <div className="form-group text-right">
-                            <button
-                                className="btn btn-success"
-                                onClick={() => setModalOpen(true)}
-                            >
-                                Export
-                            </button>
-                        </div>
-                        <ModalExport
-                            title="Export Data"
-                            isOpen={isModalOpen}
-                            selectedInstitution={selectedInstitution}
-                            startYear={selectedStartYear}
-                            endYear={selectedEndYear}
-                            onClose={() => setModalOpen(false)}
-                        />
+                        {!is_view && (
+                            <div>
+                                <div className="form-group text-right">
+                                    <button
+                                        className="btn btn-success"
+                                        onClick={() => setModalOpen(true)}
+                                    >
+                                        Export
+                                    </button>
+                                </div>
+                                <ModalExport
+                                    title="Export Data"
+                                    isOpen={isModalOpen}
+                                    selectedInstitution={selectedInstitution}
+                                    startYear={selectedStartYear}
+                                    endYear={selectedEndYear}
+                                    onClose={() => setModalOpen(false)}
+                                />
+                            </div>
+                        )}
                     </div>
                 </div>
                 <div className="row">
@@ -108,6 +164,7 @@ const Simulasi = () => {
                             selectedInstitution={selectedInstitution}
                             setSelectedStartYear={setSelectedStartYear}
                             setSelectedEndYear={setSelectedEndYear}
+                            setErrorMessage={setErrorMessageInstitution}
                         ></FormSimulasi>
                     </div>
                 </div>

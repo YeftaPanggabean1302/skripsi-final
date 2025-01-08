@@ -148,6 +148,9 @@ class LembagaPenyalurDetailsModels extends Model implements Auditable
 
             if($step['completed']):
                 $statusTerkini = $step['label'];
+                if($step['label'] == 'SPM/PUM'){
+                    $statusTerkini = "Selesai";
+                }
             endif;
         endforeach;
         unset($step);
@@ -160,14 +163,21 @@ class LembagaPenyalurDetailsModels extends Model implements Auditable
         $percentage = round(($completedDokumen / 6) * 100);
 
         // set when the last update date
-        $updateTerakhir = collect([$assessment, $memoPenyaluran, $pks, $verifikasi, $fpkk, $spmPum])->max("updated_at");
-        $tanggalMulai = collect([$assessment, $memoPenyaluran, $pks, $verifikasi, $fpkk, $spmPum])->min("created_at");
+        $dokumenPenyaluranData = collect([$assessment, $memoPenyaluran, $pks, $verifikasi, $fpkk, $spmPum]);
+        $updateTerakhir = $dokumenPenyaluranData->max("updated_at");
+        $updateTerakhirByRecord = $dokumenPenyaluranData->firstWhere('updated_at', $updateTerakhir);
+        $updateTerakhirBy = $updateTerakhirByRecord?->updated_by_user?->name;
+        $tanggalMulai = $dokumenPenyaluranData->min("created_at");
+        $tanggalMulaiByRecord = $dokumenPenyaluranData->firstWhere('created_at', $tanggalMulai);
+        $tanggalMulaiBy = $tanggalMulaiByRecord?->created_by_user?->name;
 
         $data = [
             'percentage' => $percentage,
             'steps' => $steps,
             'updateTerakhir' => $updateTerakhir ? Carbon::parse($updateTerakhir)->toDateString() : null,
+            'updateTerakhirBy' => $updateTerakhirBy ?? "",
             'tanggalMulai' => $tanggalMulai ? Carbon::parse($tanggalMulai)->toDateString() : null,
+            'tanggalMulaiBy' => $tanggalMulaiBy ?? "",
             'tahapanTerkini' => $tahapanTerkini,
             'statusTerkini' => $statusTerkini,
         ];
@@ -232,7 +242,7 @@ class LembagaPenyalurDetailsModels extends Model implements Auditable
     {
         $lembagaPenyalurLabels = $this->lembaga_penyaluran->detailLabels();
         $lembagaPenyalurData = $this->lembaga_penyaluran;
-        $historyPenyaluran = $this->lembaga_penyaluran->getHistoryPenyaluran();
+        $historyPenyaluran = $this->lembaga_penyaluran->getHistoryPenyaluran($this->tahun_penyaluran);
         $data = [
             'lembagaPenyalurLabels' => $lembagaPenyalurLabels,
             'lembagaPenyalurData' => $lembagaPenyalurData,
@@ -267,12 +277,16 @@ class LembagaPenyalurDetailsModels extends Model implements Auditable
                                     return $item->tanggal_bayar < now() && $item->upload_bukti_bayar;
                                 })->sum('total_bayar_ke_SMI')) : 0;
 
+        $tglBayarTerakhir = $konklusiAngsuranData ? $konklusiAngsuranData->filter(function ($item) {
+                                return $item->upload_bukti_bayar;
+                            })->pluck('tanggal_bayar')->last() : null;
+
         $jadwalPembayaranBerikutnya = $konklusiAngsuranData ? ($konklusiAngsuranData->filter(function ($item) {
                                     return $item->jatuh_tempo > now() && !$item->upload_bukti_bayar;
                                 })->pluck('jatuh_tempo')->first()) : null;
 
         $paidAngsuran = $konklusiAngsuranData ? ($konklusiAngsuranData->filter(function ($item) {
-                        return $item->tanggal_bayar < now() && $item->upload_bukti_bayar;
+                        return $item->upload_bukti_bayar;
                     })->count()) : 0;
         $totalAngsuran = $konklusiAngsuranData ? $konklusiAngsuranData->count() : 0;
 
@@ -289,6 +303,7 @@ class LembagaPenyalurDetailsModels extends Model implements Auditable
         $konklusiAngsuran = [
             "loanPerformance" => $loanPerformance,
             "totalPembayaranSaatIni" => $totalPembayaranSaatIni,
+            "tglBayarTerakhir" => $tglBayarTerakhir,
             "jadwalPembayaranBerikutnya" => $jadwalPembayaranBerikutnya,
             "persentasePembayaran" => $persentasePembayaran,
             "periodeAngsuranTerbayar" => $periodeAngsuranTerbayar,

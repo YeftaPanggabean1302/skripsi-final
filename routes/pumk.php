@@ -182,6 +182,7 @@ Route::middleware(['auth', 'reminderpumk'])->group(function () {
         Route::post("/edit", [KalkulatorController::class, 'update']);
         Route::get("/lembaga-penyalur-list", [KalkulatorController::class, 'lembaga_penyalur_list']);
         Route::get("/historylog/{id}", [KalkulatorController::class, 'getHistoryLogs']);
+        Route::get("/simulasi", [KalkulatorController::class, 'simulasi']);
         Route::get("/simulasi/get-simulasi-data", [KalkulatorController::class, 'getSimulasiData']);
         Route::get("/simulasi/lembaga-penyalur/{id}", [KalkulatorController::class, 'simulasi']);
         Route::get("/simulasi/check-export-data", [KalkulatorController::class, 'checkExportData']);

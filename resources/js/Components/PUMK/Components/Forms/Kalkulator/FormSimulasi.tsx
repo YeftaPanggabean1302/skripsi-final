@@ -18,6 +18,7 @@ const FormSimulasi = ({
     selectedInstitution,
     setSelectedStartYear,
     setSelectedEndYear,
+    setErrorMessage,
 }) => {
     const [activeTab, setActiveTab] = useState("kalkulator_ekonomi");
     const [selectedYear, setSelectedYear] = useState<string>("");
@@ -196,6 +197,11 @@ const FormSimulasi = ({
     // Handle year change
     const handleYearChange = async (year: string, colIndex: number) => {
         setSelectedYear(year);
+        // Check if the institution is selected
+        if (!selectedInstitution) {
+            setErrorMessage("Belum memilih lembaga penyalur");
+            return; // Exit the function if no institution is selected
+        }
         try {
             const currentYear = year;
             const previousYear = colIndex > 0 ? columns[colIndex - 1].year : 0;
@@ -684,7 +690,7 @@ const FormSimulasi = ({
                 <div className="tab-pane" id="tab_default_2">
                     <div>
                         <div className="d-flex justify-content-between py-4">
-                            <h5>Ikhtisar Keuangan</h5>
+                            <h5>Tabel Output</h5>
                         </div>
                         {/* Header Row */}
                         <div className="row p-2 table-secondary">
