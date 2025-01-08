@@ -22,7 +22,7 @@ class ReminderAssessmentStuck extends Command
      *
      * @var string
      */
-    protected $description = 'To CHeck Assessment not move until SPM/PUM more than 5 days!';
+    protected $description = 'To Check Assessment not move until SPM/PUM more than 5 days!';
 
     /**
      * Create a new command instance.
