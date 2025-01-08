@@ -4,7 +4,8 @@ import React from "react";
 
 interface InfoBoxProps {
     title: string;
-    value: string;
+    value: any;
+    footer?: any;
     icon?: string;
     addClassBox?: string;
     addStyleBox?: any;
@@ -14,11 +15,14 @@ interface InfoBoxProps {
     addStyleValue?: any;
     addClassIcon?: string;
     addStyleIcon?: any;
+    addClassFooter?: string;
+    addStyleFooter?: any;
 }
 
 const InfoBox = ({
     title,
     value,
+    footer = "",
     icon = "",
     addClassBox = "",
     addStyleBox = {},
@@ -28,13 +32,15 @@ const InfoBox = ({
     addStyleValue = {},
     addClassIcon = "",
     addStyleIcon = {},
+    addClassFooter = "",
+    addStyleFooter = {},
 }: InfoBoxProps) => {
     return (
         <div
-            className={`card border-light shadow-sm text-center p-3 bg-light rounded ${addClassBox}`}
+            className={`card border-light shadow-sm text-center bg-light rounded ${addClassBox}`}
             style={addStyleBox}
         >
-            <div className="card-body">
+            <div className="card-body d-flex flex-column justify-content-center align-items-center">
                 <div className="d-flex justify-content-center align-items-center">
                     <i
                         className={`${icon} ${addClassIcon}`}
@@ -53,6 +59,12 @@ const InfoBox = ({
                 >
                     {value}
                 </p>
+                <div
+                    className={`mb-0 text-dark ${addClassFooter}`}
+                    style={addStyleFooter}
+                >
+                    {footer}
+                </div>
             </div>
         </div>
     );

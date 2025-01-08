@@ -2,6 +2,7 @@
 
 namespace App\Domain\PUMK\MasterData\Models;
 
+use App\Domain\IAM\Models\User;
 use App\Domain\PUMK\LembagaPenyalur\Models\LembagaPenyalurDetailsModels;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -45,6 +46,14 @@ class Assessment extends Model implements Auditable
 
     public function bast() {
         return $this->hasOne(BastModels::class, 'assessment_pumk_id', 'id');
+    }
+
+    public function created_by_user() {
+        return $this->belongsTo(User::class, 'created_by', 'id');
+    }
+
+    public function updated_by_user() {
+        return $this->belongsTo(User::class, 'updated_by', 'id');
     }
 
     protected static function boot()

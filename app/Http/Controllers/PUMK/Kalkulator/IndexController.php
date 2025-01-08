@@ -305,10 +305,14 @@ class IndexController extends Controller
         }
     }
 
-    public function simulasi($id)
+    public function simulasi($id = null)
     {
+        $isView = false;
         $lembagaPenyalur = LembagaPenyalurModels::find($id);
-        return Inertia::render('PUMK/Kalkulator/Simulasi', ['lembaga_penyalur' => $lembagaPenyalur]);
+        if(!$id) {
+            $isView = true;
+        }
+        return Inertia::render('PUMK/Kalkulator/Simulasi', ['lembaga_penyalur' => $lembagaPenyalur, 'is_view' => $isView]);
     }
 
     public function getSimulasiData(Request $request)
