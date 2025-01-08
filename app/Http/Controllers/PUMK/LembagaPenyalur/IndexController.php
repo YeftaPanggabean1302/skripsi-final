@@ -329,7 +329,11 @@ class IndexController extends Controller
             ->groupBy(
                 'lembaga_penyaluran_details_pumk.tahun_penyaluran',
                 'lembaga_penyaluran_details_pumk.jumlah_anggaran_pumk',
-            );
+            )->orderBy('lembaga_penyaluran_details_pumk.tahun_penyaluran', 'DESC');
+
+        if($request->get('tahunPenyaluran')):
+            $query->whereRaw('CAST([tahun_penyaluran] AS INT) <= ?', [$request->input('tahunPenyaluran')]);
+        endif;
 
         // Paginate the results
         if($request->get('isPagination') == "true"):

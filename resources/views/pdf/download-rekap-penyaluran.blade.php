@@ -59,6 +59,10 @@
         align-items: center;
         }
 
+        .flex-column{
+            flex-direction: column !important;
+        }
+
         /* Margin and Padding */
         .mt-3 {
         margin-top: 1rem;
@@ -186,6 +190,11 @@
         /* Padding */
         .p-3 {
         padding: 1rem;
+        }
+
+        .py-2 {
+        padding-top: 0.75rem;
+        padding-bottom: 0.75rem;
         }
 
         /* Margin Left */
@@ -351,71 +360,78 @@
             <div class="my-4">
                 <div class="row m-3 d-flex flex-nowrap overflow-auto">
                     <div class="col-3">
-                        <div class="card border-light shadow-sm text-center p-3 bg-light rounded">
-                            <div class="card-body">
-                                <div class="d-flex justify-content-center align-items-center">
-                                    <i class="ti-bookmark-alt"></i>
-                                    <h6 class="font-weight-normal text-dark ml-2">
-                                        Update Terakhir
-                                    </h6>
-                                </div>
-                                <p class="font-weight-bold mb-0 text-dark font-weight-bold">
-                                    @php
-                                        $date=$progressDokumentasiPenyaluran['updateTerakhir'] ? date_create($progressDokumentasiPenyaluran['updateTerakhir']) : null;
-                                    @endphp
-                                    {{$date ? date_format($date,"d F Y") : '-'}}
-                                </p>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-3">
-                        <div class="card border-light shadow-sm text-center p-3 bg-light rounded">
-                            <div class="card-body">
+                        <div class="card border-light shadow-sm text-center bg-light rounded" style="height: 20vh">
+                            <div class="card-body d-flex flex-column justify-content-center align-items-center">
                                 <div class="d-flex justify-content-center align-items-center">
                                     <i class="ti-bookmark-alt"></i>
                                     <h6 class="font-weight-normal text-dark ml-2">
                                         Tanggal Mulai
                                     </h6>
                                 </div>
-                                <p class="font-weight-bold mb-0 text-dark font-weight-bold">
+                                <div class="font-weight-bold mb-0 text-dark font-weight-bold py-2" style="font-size: 1.25rem">
                                     @php
                                         $date=$progressDokumentasiPenyaluran['tanggalMulai'] ? date_create($progressDokumentasiPenyaluran['tanggalMulai']) : null;
                                     @endphp
                                     {{$date ? date_format($date,"d F Y") : '-'}}
-                                </p>
+                                </div>
+                                <div class="mb-0 text-dark" style="font-size: 0.8 rem">
+                                    {{$date=$progressDokumentasiPenyaluran['tanggalMulaiBy'] ? "By ".$date=$progressDokumentasiPenyaluran['tanggalMulaiBy'] : ""}}
+                                </div>
                             </div>
                         </div>
                     </div>
                     <div class="col-3">
-                        <div class="card border-light shadow-sm text-center p-3 bg-light rounded">
-                            <div class="card-body">
+                        <div class="card border-light shadow-sm text-center p-3 bg-light rounded" style="height: 20vh">
+                            <div class="card-body d-flex flex-column justify-content-center align-items-center">
                                 <div class="d-flex justify-content-center align-items-center">
                                     <i class="ti-bookmark-alt"></i>
                                     <h6 class="font-weight-normal text-dark ml-2">
-                                        Tahapan Terkini
+                                        Update Terakhir
                                     </h6>
                                 </div>
-                                <p class="font-weight-bold mb-0 text-dark font-weight-bold">
-                                    {{$progressDokumentasiPenyaluran['tahapanTerkini'] ? $progressDokumentasiPenyaluran['tahapanTerkini'] : '-'}}
-                                </p>
+                                <div class="font-weight-bold mb-0 text-dark font-weight-bold py-2" style="font-size: 1.25rem">
+                                    @php
+                                        $date=$progressDokumentasiPenyaluran['updateTerakhir'] ? date_create($progressDokumentasiPenyaluran['updateTerakhir']) : null;
+                                    @endphp
+                                    {{$date ? date_format($date,"d F Y") : '-'}}
+                                </div>
+                                <div class="mb-0 text-dark" style="font-size: 0.8 rem">
+                                    {{$date=$progressDokumentasiPenyaluran['updateTerakhirBy'] ? "By ".$date=$progressDokumentasiPenyaluran['updateTerakhirBy'] : ""}}
+                                </div>
                             </div>
                         </div>
                     </div>
                     <div class="col-3">
-                        <div class="card border-light shadow-sm text-center p-3 bg-light rounded">
-                            <div class="card-body">
+                        <div class="card border-light shadow-sm text-center p-3 bg-light rounded" style="height: 20vh">
+                            <div class="card-body d-flex flex-column justify-content-center align-items-center">
                                 <div class="d-flex justify-content-center align-items-center">
                                     <i class="ti-bookmark-alt"></i>
                                     <h6 class="font-weight-normal text-dark ml-2">
                                         Status Terkini
                                     </h6>
                                 </div>
-                                <p class="font-weight-bold mb-0 text-dark font-weight-bold">
+                                <div class="font-weight-bold mb-0 text-dark font-weight-bold" style="font-size: 1.25rem">
                                     {{$progressDokumentasiPenyaluran['statusTerkini'] ? $progressDokumentasiPenyaluran['statusTerkini'] : '-'}}
-                                </p>
+                                </div>
                             </div>
                         </div>
                     </div>
+                    <div class="col-3" >
+                        <div class="card border-light shadow-sm text-center p-3 bg-light rounded" style="height: 20vh">
+                            <div class="card-body d-flex flex-column justify-content-center align-items-center">
+                                <div class="d-flex justify-content-center align-items-center">
+                                    <i class="ti-bookmark-alt"></i>
+                                    <h6 class="font-weight-normal text-dark ml-2">
+                                        Tahapan Selanjutnya
+                                    </h6>
+                                </div>
+                                <div class="font-weight-bold mb-0 text-dark font-weight-bold" style="font-size: 1.25rem">
+                                    {{$progressDokumentasiPenyaluran['tahapanTerkini'] ? $progressDokumentasiPenyaluran['tahapanTerkini'] : '-'}}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
                 </div>
             </div>
         </div>
@@ -482,45 +498,52 @@
             <div class="my-3">
                 <div class="row p-3 mx-3" style="background-color: #f0f2f4">
                     <div class="col-4">
-                        <div class="card border-light shadow-sm text-center p-3 bg-light rounded">
-                            <div class="card-body">
+                        <div class="card border-light shadow-sm text-center p-3 bg-light rounded" style="height: 20vh">
+                            <div class="card-body d-flex flex-column justify-content-center align-items-center">
                                 <div class="d-flex justify-content-center align-items-center">
                                     <i class=""></i>
                                     <h6 class="font-weight-normal text-dark ml-2">
                                         Loan Performance Saat Ini
                                     </h6>
                                 </div>
-                                <p class="font-weight-bold mb-0 text-dark font-weight-bold h4">
+                                <p class="font-weight-bold mb-0 text-dark font-weight-bold h4 py-2">
                                     {{$perhitunganAngsuran['konklusiAngsuran']['loanPerformance']}}
                                 </p>
                             </div>
                         </div>
                     </div>
                     <div class="col-4">
-                        <div class="card border-light shadow-sm text-center p-3 bg-light rounded">
-                            <div class="card-body">
+                        <div class="card border-light shadow-sm text-center p-3 bg-light rounded" style="height: 20vh">
+                            <div class="card-body d-flex flex-column justify-content-center align-items-center">
                                 <div class="d-flex justify-content-center align-items-center">
                                     <i class=""></i>
                                     <h6 class="font-weight-normal text-dark ml-2">
-                                        Total Pembayaran Saat Ini
+                                        Total Telah Dibayarkan
                                     </h6>
                                 </div>
-                                <p class="font-weight-bold mb-0 text-dark font-weight-bold h4">
+                                <p class="font-weight-bold mb-0 text-dark font-weight-bold h4 py-2">
                                     Rp. {{number_format($perhitunganAngsuran['konklusiAngsuran']['totalPembayaranSaatIni'],0,",",".")}}
                                 </p>
+                                <div class="mb-0 text-dark">
+                                    @php
+                                        $date=$perhitunganAngsuran['konklusiAngsuran']['tglBayarTerakhir'] ? date_create($perhitunganAngsuran['konklusiAngsuran']['tglBayarTerakhir']) : null;
+                                    @endphp
+
+                                    {{$date ? "Per ".date_format($date,"d/m/Y") : ""}}
+                                </div>
                             </div>
                         </div>
                     </div>
                     <div class="col-4">
-                        <div class="card border-light shadow-sm text-center p-3 bg-light rounded">
-                            <div class="card-body">
+                        <div class="card border-light shadow-sm text-center p-3 bg-light rounded" style="height: 20vh">
+                            <div class="card-body d-flex flex-column justify-content-center align-items-center">
                                 <div class="d-flex justify-content-center align-items-center">
                                     <i class=""></i>
                                     <h6 class="font-weight-normal text-dark ml-2">
                                         Jadwal Pembayaran Berikutnya
                                     </h6>
                                 </div>
-                                <p class="font-weight-bold mb-0 text-dark font-weight-bold h4">
+                                <p class="font-weight-bold mb-0 text-dark font-weight-bold h4 py-2">
                                     @php
                                         $date=date_create($perhitunganAngsuran['konklusiAngsuran']['jadwalPembayaranBerikutnya'])
                                     @endphp
@@ -532,45 +555,45 @@
                 </div>
                 <div class="row p-3 mx-3 my-3" style="background-color: #f0f2f4">
                     <div class="col-4">
-                        <div class="card border-light shadow-sm text-center p-3 bg-light rounded">
-                            <div class="card-body">
+                        <div class="card border-light shadow-sm text-center p-3 bg-light rounded" style="height: 20vh">
+                            <div class="card-body d-flex flex-column justify-content-center align-items-center">
                                 <div class="d-flex justify-content-center align-items-center">
                                     <i class=""></i>
                                     <h6 class="font-weight-normal text-dark ml-2">
                                         Persentase Pembayaran
                                     </h6>
                                 </div>
-                                <p class="font-weight-bold mb-0 text-dark font-weight-bold h4">
+                                <p class="font-weight-bold mb-0 text-dark font-weight-bold h4 py-2">
                                     {{$perhitunganAngsuran['konklusiAngsuran']['persentasePembayaran']}}%
                                 </p>
                             </div>
                         </div>
                     </div>
                     <div class="col-4">
-                        <div class="card border-light shadow-sm text-center p-3 bg-light rounded">
-                            <div class="card-body">
+                        <div class="card border-light shadow-sm text-center p-3 bg-light rounded" style="height: 20vh">
+                            <div class="card-body d-flex flex-column justify-content-center align-items-center">
                                 <div class="d-flex justify-content-center align-items-center">
                                     <i class=""></i>
                                     <h6 class="font-weight-normal text-dark ml-2">
                                         Periode Angsuran (Terbayar)
                                     </h6>
                                 </div>
-                                <p class="font-weight-bold mb-0 text-dark font-weight-bold h4">
+                                <p class="font-weight-bold mb-0 text-dark font-weight-bold h4 py-2">
                                     {{$perhitunganAngsuran['konklusiAngsuran']['periodeAngsuranTerbayar']}}
                                 </p>
                             </div>
                         </div>
                     </div>
                     <div class="col-4">
-                        <div class="card border-light shadow-sm text-center p-3 bg-light rounded">
-                            <div class="card-body">
+                        <div class="card border-light shadow-sm text-center p-3 bg-light rounded" style="height: 20vh">
+                            <div class="card-body d-flex flex-column justify-content-center align-items-center">
                                 <div class="d-flex justify-content-center align-items-center">
                                     <i class=""></i>
                                     <h6 class="font-weight-normal text-dark ml-2">
                                         Nilai Pembayaran Berikutnya
                                     </h6>
                                 </div>
-                                <p class="font-weight-bold mb-0 text-dark font-weight-bold h4">
+                                <p class="font-weight-bold mb-0 text-dark font-weight-bold h4 py-2">
                                     Rp. {{number_format($perhitunganAngsuran['konklusiAngsuran']['nilaiPembayaranBerikutnya'],0,",",".")}}
                                 </p>
                             </div>

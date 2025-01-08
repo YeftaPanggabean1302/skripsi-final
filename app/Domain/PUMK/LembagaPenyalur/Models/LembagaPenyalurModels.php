@@ -65,7 +65,7 @@ class LembagaPenyalurModels extends Model implements Auditable
         return $labels;
     }
 
-    public function getHistoryPenyaluran()
+    public function getHistoryPenyaluran($tahunPenyaluran = null)
     {
         $query = $this->lembaga_penyaluran_details()->select(
             'lembaga_penyaluran_details_pumk.tahun_penyaluran',
@@ -84,7 +84,11 @@ class LembagaPenyalurModels extends Model implements Auditable
         ->groupBy(
             'lembaga_penyaluran_details_pumk.tahun_penyaluran',
             'lembaga_penyaluran_details_pumk.jumlah_anggaran_pumk',
-        );
+        )->orderBy('lembaga_penyaluran_details_pumk.tahun_penyaluran', 'DESC');
+
+        if($tahunPenyaluran):
+            $query->whereRaw('CAST([tahun_penyaluran] AS INT) <= ?', [$tahunPenyaluran]);
+        endif;
 
         return $query->get();
     }

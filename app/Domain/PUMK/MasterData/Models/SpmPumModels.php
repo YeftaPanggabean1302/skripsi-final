@@ -2,6 +2,7 @@
 
 namespace App\Domain\PUMK\MasterData\Models;
 
+use App\Domain\IAM\Models\User;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -25,6 +26,14 @@ class SpmPumModels extends Model implements Auditable
         'updated_by',
         'created_at',
     ];
+
+    public function created_by_user() {
+        return $this->belongsTo(User::class, 'created_by', 'id');
+    }
+
+    public function updated_by_user() {
+        return $this->belongsTo(User::class, 'updated_by', 'id');
+    }
 
     public function detailLabels()
     {
