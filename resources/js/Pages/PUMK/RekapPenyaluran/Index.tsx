@@ -1,7 +1,7 @@
 // import TablePUMK from "@/Components/PUMK/Components/Table/TablePUMK";
 import TablePUMK from "@/Components/PUMK/Components/TableAno/TablePUMK";
 import MainPUMK from "@/Layouts/MainPUMK";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { EndPointRoutePumk, RoutePUMK } from "@/Enums/RoutePUMK";
 import { TableColumnRekap } from "@/Modules/PUMK";
 import Axios from "axios";
@@ -14,17 +14,20 @@ const Index = () => {
     }));
     const [lembagaList, setLembagaList] = useState<any>([]);
 
-    const fetchLembagaOptions = async () => {
-        try {
-            const response = await Axios.get(
-                `${EndPointRoutePumk.GetListLembagaPenyalur}`,
-            );
-            setLembagaList(response.data || []);
-        } catch (error) {
-            console.error("Error fetching lembaga options:", error);
-        }
-    };
-    fetchLembagaOptions();
+    useEffect(() => {
+        const fetchLembagaOptions = async () => {
+            try {
+                const response = await Axios.get(
+                    `${EndPointRoutePumk.GetListLembagaPenyalur}`,
+                );
+                setLembagaList(response.data || []);
+            } catch (error) {
+                console.error("Error fetching lembaga options:", error);
+            }
+        };
+        fetchLembagaOptions();
+    }, []);
+
     return (
         <MainPUMK
             title="Daftar Rekap Penyaluran"
