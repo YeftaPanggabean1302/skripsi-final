@@ -19,6 +19,7 @@ use Barryvdh\DomPDF\Facade\Pdf;
 use Barryvdh\Snappy\Facades\SnappyPdf;
 use Carbon\Carbon;
 use Dompdf\Options;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Spatie\Browsershot\Browsershot;
 use Knp\Snappy\Pdf as KnpPdf;
@@ -27,7 +28,8 @@ use Mpdf\Mpdf;
 class IndexController extends Controller
 {
 
-    public function index() {
+    public function index()
+    {
 
         return Inertia::render('PUMK/RekapPenyaluran/Index');
     }
@@ -132,16 +134,16 @@ class IndexController extends Controller
         $detailLembagaPenyalur = $lembagaPenyalurDetail->getDetailLembagaPenyalur();
         $perhitunganAngsuran = $lembagaPenyalurDetail->getPerhitunganAngsuran();
 
-        $pdf = Pdf::loadView('pdf.download-rekap-penyaluran', compact('lembagaPenyalurDetail', 'progressDokumentasiPenyaluran','detailLembagaPenyalur', 'perhitunganAngsuran'))
-        ->setOption([
-            'isHtml5ParserEnabled' => true,
-            'isRemoteEnabled' => true,
-            'page-size' => 'A4',
-            'lowquality' => true,
-            'zoom' => '1.3',
-            'enable-local-file-access' => true,
-        ])
-        ->setPaper('A4', 'portrait');
+        $pdf = Pdf::loadView('pdf.download-rekap-penyaluran', compact('lembagaPenyalurDetail', 'progressDokumentasiPenyaluran', 'detailLembagaPenyalur', 'perhitunganAngsuran'))
+            ->setOption([
+                'isHtml5ParserEnabled' => true,
+                'isRemoteEnabled' => true,
+                'page-size' => 'A4',
+                'lowquality' => true,
+                'zoom' => '1.3',
+                'enable-local-file-access' => true,
+            ])
+            ->setPaper('A4', 'portrait');
 
         return $pdf->stream('export.pdf');
     }
@@ -158,15 +160,19 @@ class IndexController extends Controller
     }
 
     public function generateChartImage(Request $request)
-{
+    {
         $imageData = $request->input('image');
 
         // Decode the base64 image data
         $image = base64_decode($imageData);
 
         // Save the image temporarily
-        $imagePath = public_path('images/pdf/chart.png');
-        file_put_contents($imagePath, $image);
+        // $imagePath = public_path('images/pdf/chart.png');
+        // file_put_contents($imagePath, $image);
+        $imagePath = 'images/pdf/chart.png';
+
+        // Store the image using Storage facade
+        Storage::disk('public')->put($imagePath, $image);
 
         return response()->json('sukses');
 

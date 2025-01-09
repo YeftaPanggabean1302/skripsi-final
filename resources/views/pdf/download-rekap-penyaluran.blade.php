@@ -328,7 +328,7 @@
             </h5>
             <div class="d-flex justify-content-center align-items-center">
                 {{-- chart --}}
-                <img src="{{asset('images/pdf/chart.png')}}" id="exportedImage" style="display: blok; width: 300px; height: 300px; margin-top: 20px;" />
+                <img src="{{asset('storage/images/pdf/chart.png')}}" id="exportedImage" style="display: blok; width: 300px; height: 300px; margin-top: 20px;" />
 
                 {{-- progress tracker --}}
                 <div class="p-3" style="width: 80%">
