@@ -258,6 +258,7 @@ const Create = () => {
                             value={formState.suku_bunga}
                             // readOnly={true}
                             errorMessage={errors.suku_bunga}
+                            minLength={1}
                             required
                         />
                     </div>
@@ -285,6 +286,7 @@ const Create = () => {
                             onChange={handleChange("jangka_waktu")}
                             value={formState.jangka_waktu}
                             errorMessage={errors.jangka_waktu}
+                            minLength={1}
                             required
                         />
                     </div>
