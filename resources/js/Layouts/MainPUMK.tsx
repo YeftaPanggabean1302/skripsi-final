@@ -5,6 +5,7 @@ import { EndpointRoute } from "@/Enums/Route";
 import Swal from "sweetalert2";
 import "../../css/toast.css";
 import "../../css/dropdown-header.css";
+import "../../css/pumk-style.css";
 import { PermissionCheck } from "@/Utils/PermissionCheck";
 import { PermissionPUMK } from "@/Enums/PermissionPUMK";
 import { Tooltip } from "react-tooltip";
@@ -152,8 +153,8 @@ const MainPUMK: React.FC<MainProps> = ({
         <div className={`${isOpen ? "open" : ""}`}>
             <InertiaHead title={`${title} - PUMK`} />
 
-            <aside id="left-panel" className="left-panel">
-                <nav className="navbar navbar-expand-sm navbar-default">
+            <aside id="left-panel" className="left-panel pumk-aside">
+                <nav className="navbar navbar-expand-sm navbar-default pumk-navbar">
                     <div className="navbar-header">
                         <button
                             className="navbar-toggler"
@@ -166,14 +167,14 @@ const MainPUMK: React.FC<MainProps> = ({
                         >
                             <i className="fa fa-bars"></i>
                         </button>
-                        <a className="navbar-brand" href="./">
+                        <a className="navbar-brand pumk-navbar-brand" href="./">
                             <img
                                 className="sider__logo hidden-lg"
                                 alt="logo"
-                                src="/images/smi-logo.svg"
-                                width="28px"
-                                height="28px"
-                                style={{ margin: "0 18px 0 18px" }}
+                                src="/images/smi-2.png"
+                                width="48px"
+                                height="48px"
+                                style={{ margin: "0px 18px 16px 0px" }}
                             />{" "}
                             <h3>PUMK</h3>
                         </a>
@@ -565,13 +566,13 @@ const MainPUMK: React.FC<MainProps> = ({
                 <header id="header" className="header">
                     <div className="header-menu">
                         <div className="col-sm-7">
-                            <a
+                            {/* <a
                                 id="menuToggle"
                                 className="menutoggle pull-left"
                                 onClick={handleToggle}
                             >
                                 <i className="fa fa fa-tasks"></i>
-                            </a>
+                            </a> */}
                             <div className="header-left"></div>
                         </div>
 
