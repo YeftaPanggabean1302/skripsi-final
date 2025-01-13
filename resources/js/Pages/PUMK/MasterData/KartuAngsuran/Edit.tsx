@@ -259,6 +259,7 @@ const Edit = () => {
                             value={formState.suku_bunga}
                             // readOnly={true}
                             errorMessage={errors.suku_bunga}
+                            minLength={1}
                             required
                         />
                     </div>
@@ -287,6 +288,7 @@ const Edit = () => {
                             value={formState.jangka_waktu}
                             errorMessage={errors.jangka_waktu}
                             required
+                            minLength={1}
                             readOnly
                         />
                     </div>
