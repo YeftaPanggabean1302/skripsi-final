@@ -123,7 +123,10 @@ export const SubmitButton = ({
                     parseFloat(index) + 1
                 } is required.`;
             }
-            if (!details["jumlah_pembiayaan"]) {
+            if (
+                !details["jumlah_pembiayaan"] ||
+                details["jumlah_pembiayaan"] == 0
+            ) {
                 return `Field Jumlah Pembiayaan Row ${
                     parseFloat(index) + 1
                 } is required.`;

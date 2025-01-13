@@ -105,6 +105,8 @@ class IndexController extends Controller
         $status = $request->input("status");
         $curUser = Auth::user();
 
+        dd("asdas");
+
         // Prepare data Parents
         $saveData = [
             "id_lembaga_penyalur_details"   => $formData["lembaga_penyaluran_details_id"],
