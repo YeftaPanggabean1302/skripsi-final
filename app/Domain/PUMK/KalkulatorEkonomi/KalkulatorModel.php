@@ -206,7 +206,7 @@ class KalkulatorModel extends Model implements Auditable
             return 0;
         } else {
             return round(
-                (abs($net_operating_income_2_int - $net_operating_income_1_int) /
+                (($net_operating_income_2_int - $net_operating_income_1_int) /
                     $this->isDenominator($net_operating_income_1_int)) *
                     100
             );
@@ -225,7 +225,7 @@ class KalkulatorModel extends Model implements Auditable
             return 0;
         } else {
             return round(
-                (abs($net_income_profit_2_int - $net_income_profit_1_int) /
+                (($net_income_profit_2_int - $net_income_profit_1_int) /
                     $this->isDenominator($net_income_profit_1_int)) *
                     100
             );
@@ -272,7 +272,7 @@ class KalkulatorModel extends Model implements Auditable
             return 0;
         } else {
             return round(
-                (abs($total_aktiva_2_int - $total_aktiva_1_int) /
+                (($total_aktiva_2_int - $total_aktiva_1_int) /
                     $this->isDenominator($total_aktiva_1_int)) *
                     100
             );
@@ -291,7 +291,7 @@ class KalkulatorModel extends Model implements Auditable
             return 0;
         } else {
             return round(
-                (abs($modal_equity_2_int - $modal_equity_1_int) /
+                (($modal_equity_2_int - $modal_equity_1_int) /
                     $this->isDenominator($modal_equity_1_int)) *
                     100
             );
@@ -350,7 +350,7 @@ class KalkulatorModel extends Model implements Auditable
             return 0;
         } else {
             return round(
-                (abs($lending_out_2_int - $lending_out_1_int) /
+                (($lending_out_2_int - $lending_out_1_int) /
                     $this->isDenominator($lending_out_1_int)) *
                     100
             );

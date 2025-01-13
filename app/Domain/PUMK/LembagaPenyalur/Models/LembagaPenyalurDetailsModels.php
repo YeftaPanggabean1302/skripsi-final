@@ -73,6 +73,7 @@ class LembagaPenyalurDetailsModels extends Model implements Auditable
             'active' => $assessment ? (($assessment->status == 'selesai') ? false : true) : true,
             'id' => $assessment->id ?? 0,
             'download_url' => "/pumk/assessment/download/".($assessment->id ?? 0),
+            'percentage' => 16
         ];
 
         $memoPenyaluranData =  [
@@ -82,6 +83,7 @@ class LembagaPenyalurDetailsModels extends Model implements Auditable
             'active' => $memoPenyaluran ? (($memoPenyaluran->status == 'selesai') ? false : true) : true,
             'id' => $memoPenyaluran->id ?? 0,
             'download_url' => "/pumk/memo-penyalur/download/".($memoPenyaluran->id ?? 0),
+            'percentage' => 20
         ];
 
         $pksData =  [
@@ -91,6 +93,7 @@ class LembagaPenyalurDetailsModels extends Model implements Auditable
             'active' => $pks ? (($pks->status == 'selesai') ? false : true) : true,
             'id' => $pks->id ?? 0,
             'download_url' => "/pumk/pks/download/".($pks->id ?? 0),
+            'percentage' => 13
         ];
 
         $verifikasiData =  [
@@ -100,6 +103,7 @@ class LembagaPenyalurDetailsModels extends Model implements Auditable
             'active' => $verifikasi ? (($verifikasi->status == 'selesai') ? false : true) : true,
             'id' => $verifikasi->id ?? 0,
             'download_url' => "/pumk/verifikasi/download/".($verifikasi->id ?? 0),
+            'percentage' => 25
         ];
 
         $fpkkData =  [
@@ -109,6 +113,7 @@ class LembagaPenyalurDetailsModels extends Model implements Auditable
             'active' => $fpkk ? (($fpkk->status == 'selesai') ? false : true) : true,
             'id' => $fpkk->id ?? 0,
             'download_url' => "/pumk/fpkk/download/".($fpkk->id ?? 0),
+            'percentage' => 13
         ];
 
         $spmPumData =  [
@@ -118,6 +123,7 @@ class LembagaPenyalurDetailsModels extends Model implements Auditable
             'active' => $spmPum ? (($spmPum->status == 'selesai') ? false : true) : true,
             'id' => $spmPum->id ?? 0,
             'download_url' => "/pumk/spm-pum/download".($spmPum->id ?? 0),
+            'percentage' => 13
         ];
 
         $steps = [
@@ -156,11 +162,12 @@ class LembagaPenyalurDetailsModels extends Model implements Auditable
         unset($step);
 
         // set percentage data
-        $completedDokumen = count(array_filter($steps, function ($item) {
+        $completedDokumen = collect(array_filter($steps, function ($item) {
             return $item['completed'];
         }));
+        $completedDokumen = $completedDokumen->sum('percentage');
 
-        $percentage = round(($completedDokumen / 6) * 100);
+        $percentage = round(($completedDokumen / 100) * 100);
 
         // set when the last update date
         $dokumenPenyaluranData = collect([$assessment, $memoPenyaluran, $pks, $verifikasi, $fpkk, $spmPum]);
@@ -269,12 +276,16 @@ class LembagaPenyalurDetailsModels extends Model implements Auditable
 
         $konklusiAngsuranData = $this->kartu_angsuran?->jadwal_kartu_angsuran_details_pumk()->orderBy('jatuh_tempo', 'asc')->get();
 
+        // $item->jatuh_tempo < now()
         $loanPerformance = $konklusiAngsuranData ? ($konklusiAngsuranData->filter(function ($item) {
-                            return $item->jatuh_tempo < now() && $item->status !== 'tepat waktu';
-                        })->isNotEmpty() ? 'Tidak Lancar' : 'Lancar') : '-';
+                            return $item->upload_bukti_bayar;
+                        })->isNotEmpty() ? ($konklusiAngsuranData->filter(function ($item) {
+                                            return $item->status !== 'tepat waktu';
+                        })->isNotEmpty() ? 'Tidak Lancar' : 'Lancar') : "-") : '-';
 
+        // $item->tanggal_bayar < now()
         $totalPembayaranSaatIni = $konklusiAngsuranData ? ($konklusiAngsuranData->filter(function ($item) {
-                                    return $item->tanggal_bayar < now() && $item->upload_bukti_bayar;
+                                    return $item->upload_bukti_bayar;
                                 })->sum('total_bayar_ke_SMI')) : 0;
 
         $tglBayarTerakhir = $konklusiAngsuranData ? $konklusiAngsuranData->filter(function ($item) {
