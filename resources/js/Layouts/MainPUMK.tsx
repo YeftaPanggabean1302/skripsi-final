@@ -46,7 +46,7 @@ const MainPUMK: React.FC<MainProps> = ({
 
     const logoutHandler = () => {
         const isOk = confirm("Are you sure to logout?");
-        if (isOk) Inertia.post(EndpointRoute.Logout);
+        if (isOk) Inertia.post(EndpointRoute.Logout, {}, { replace: true });
     };
 
     const Toast = Swal.mixin({
@@ -365,7 +365,9 @@ const MainPUMK: React.FC<MainProps> = ({
                                         showDokument.some(
                                             (item) => item === currentRoutes,
                                         )
-                                            ? `menu-item-has-children dropdown active show`
+                                            ? `menu-item-has-children dropdown active ${
+                                                  !isOpen ? "show" : ""
+                                              }`
                                             : `menu-item-has-children dropdown`
                                     }
                                 >
@@ -405,7 +407,9 @@ const MainPUMK: React.FC<MainProps> = ({
                                                 (item) =>
                                                     item === currentRoutes,
                                             )
-                                                ? `sub-menu children dropdown-menu show`
+                                                ? `sub-menu children dropdown-menu ${
+                                                      !isOpen ? "show" : ""
+                                                  }`
                                                 : `sub-menu children dropdown-menu`
                                         }
                                     >
