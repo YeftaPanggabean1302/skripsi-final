@@ -49,7 +49,8 @@ class Kernel extends ConsoleKernel
         }
 
         // PUMK Reminder Start Here
-        $schedule->command("reminderdraftpumk:check")->dailyAt('01:00');
+        $schedule->command("reminderdraftpumk:check")->everyFiveMinutes();
+        $schedule->command("reminderassessmentstuckpumk:check")->everyFiveMinutes();
     }
 
     /**
