@@ -182,10 +182,10 @@ const Edit = () => {
 
     return (
         <MainPUMK
-            title="Tambah Kartu Angsuran"
-            secondTitle="Tambah Baru Kartu Angsuran"
+            title="Edit Kartu Angsuran"
+            secondTitle="Edit Baru Kartu Angsuran"
         >
-            <CardForm formTitle="Tambah Kartu Angsuran">
+            <CardForm formTitle="Edit Kartu Angsuran">
                 <div className="row justify-content-center">
                     <div className="col-6">
                         {forms.status == "draft" ? (
