@@ -52,6 +52,12 @@ class DashboardController extends Controller
 
     public function getDatasTooltip($names)
     {
+        // Declare Variable
+        $show = [
+            "totalKota"     => 0,
+            "totalMitra"    => 0,
+            "jumlahDana"    => 0
+        ];
 
         // Get Details
         $datas = MitraBinaanModels::query()
@@ -59,7 +65,6 @@ class DashboardController extends Controller
                 "mitra_binaan_pumk.id",
                 DB::raw("COUNT(DISTINCT mitra_binaan_details_pumk.id) as jumlah_mitra_binaan"), // Use DISTINCT to avoid counting duplicates
                 DB::raw('COUNT(DISTINCT locations.city) as totalKota'),
-                DB::raw("SUM(lembaga_penyaluran_details_pumk.jumlah_anggaran_pumk) as jumlahDana")
             ])
             ->leftJoin("mitra_binaan_details_pumk", "mitra_binaan_pumk.id", "=", "mitra_binaan_details_pumk.id_mitra_binaan")
             ->leftJoin("lembaga_penyaluran_details_pumk", "mitra_binaan_pumk.id_lembaga_penyalur_details", "=", "lembaga_penyaluran_details_pumk.id")
@@ -68,15 +73,24 @@ class DashboardController extends Controller
             ->leftJoin("locations", 'lembaga_penyaluran_details_pumk_locations.locations_id', '=', 'locations.id')
             ->groupBy([
                 "mitra_binaan_pumk.id",
-            ])->where("locations.province", $names)->first();
+            ])->where("mitra_binaan_pumk.status", "selesai")->where("locations.province", $names)->get();
 
         if (empty($datas)) return [];
 
+        // Serialize data
+        foreach ($datas as $keyData => $valueData) :
+
+            $show["totalKota"]  += (int)$valueData->totalKota;
+            $show["totalMitra"] += (int)$valueData->jumlah_mitra_binaan;
+            $show["jumlahDana"] += $valueData->mitraBinaanDetails->sum("jumlah_pembiayaan");
+
+        endforeach;
+
         // Insert datas!
         return [
-            "totalKota" => $datas->totalKota,
-            "totalMitra" => $datas->jumlah_mitra_binaan,
-            "jumlahDana" => $this->formatThousand($datas->jumlahDana)
+            "totalKota" => $show["totalKota"],
+            "totalMitra" => $show["totalMitra"],
+            "jumlahDana" => $this->formatThousand($show["jumlahDana"])
         ];
     }
 }
