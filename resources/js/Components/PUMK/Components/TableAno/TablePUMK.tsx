@@ -230,6 +230,7 @@ const TablePUMK = ({
                                 onChange={setYearFilter}
                                 defaultValue={yearFilter}
                                 placeholderOptions={"Tahun"}
+                                selectAll={true}
                             />
                         </div>
                     )}
@@ -241,6 +242,7 @@ const TablePUMK = ({
                                 onChange={setStatusFilter}
                                 defaultValue={statusFilter}
                                 placeholderOptions={"Status"}
+                                selectAll={true}
                             />
                         </div>
                     )}
@@ -252,6 +254,7 @@ const TablePUMK = ({
                                 onChange={setLembagaFilter}
                                 defaultValue={lembagaFilter}
                                 placeholderOptions={"Lembaga Penyaluran"}
+                                selectAll={true}
                             />
                         </div>
                     )}
