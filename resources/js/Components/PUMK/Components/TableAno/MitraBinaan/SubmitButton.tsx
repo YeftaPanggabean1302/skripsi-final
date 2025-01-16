@@ -1,4 +1,5 @@
 import { EndPointRoutePumk } from "@/Enums/RoutePUMK";
+import { toCurrency } from "@/Utils/utils";
 import { stringToFloat } from "@/Utils/utilsPumk";
 import { Inertia } from "@inertiajs/inertia";
 import Axios from "axios";
@@ -90,6 +91,9 @@ export const SubmitButton = ({
 
     const validateTables = () => {
         let totalAnggaranSum = 0;
+        const currentJumlahAnggaran = stringToFloat(
+            data.form.jumlah_anggaran_pumk,
+        );
 
         for (const [index, details] of Object.entries(data.detail)) {
             // Check Tahun penyaluran
@@ -119,7 +123,10 @@ export const SubmitButton = ({
                     parseFloat(index) + 1
                 } is required.`;
             }
-            if (!details["jumlah_pembiayaan"]) {
+            if (
+                !details["jumlah_pembiayaan"] ||
+                details["jumlah_pembiayaan"] == 0
+            ) {
                 return `Field Jumlah Pembiayaan Row ${
                     parseFloat(index) + 1
                 } is required.`;
@@ -129,7 +136,23 @@ export const SubmitButton = ({
             totalAnggaranSum += stringToFloat(details["jumlah_pembiayaan"]);
         }
 
-        console.log(totalAnggaranSum);
+        const isSameAmount = currentJumlahAnggaran - totalAnggaranSum;
+
+        if (isSameAmount !== 0) {
+            // If negatif number
+            if (isSameAmount < 0) {
+                return `Total Pembiayaan Melebihi Jumlah Anggaran PUMK, Lebih : ${toCurrency(
+                    isSameAmount.toString().replace(/[-]/g, ""),
+                )}`;
+            }
+
+            // if positive number
+            if (isSameAmount > 0) {
+                return `Total Pembiayaan Kurang dari Jumlah Anggaran PUMK, Kurang : ${toCurrency(
+                    isSameAmount,
+                )}`;
+            }
+        }
     };
 
     const handleSubmit = async (e: React.MouseEvent<HTMLButtonElement>) => {
@@ -157,11 +180,10 @@ export const SubmitButton = ({
                 title: "Required field!",
                 text: validationTables,
                 icon: "error",
-                showConfirmButton: false, // Remove the confirmation button
+                showConfirmButton: true, // Remove the confirmation button
                 allowOutsideClick: false, // Disable closing by clicking outside
                 allowEscapeKey: false, // Disable closing with the ESC key
-                timer: 2000, // 2 second timer
-                timerProgressBar: true, // Show the progress bar
+                confirmButtonText: "OK",
             });
             return; // Stop if validation fails
         }

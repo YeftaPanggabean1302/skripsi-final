@@ -15,9 +15,7 @@ class RolePermissionCrudApplication
     public function __construct(
         private RoleService $roleService,
         private RolePermissionService $rolePermissionService,
-    )
-    {
-    }
+    ) {}
 
     /**
      * Fungsi ini untuk menyimpan data role permissions
@@ -60,6 +58,7 @@ class RolePermissionCrudApplication
                 'name' => $request->roleName,
                 'key' => Str::slug($request->roleName),
             ]);
+
             $this->roleService->update($role);
 
             // sync role permissions

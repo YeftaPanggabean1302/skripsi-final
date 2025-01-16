@@ -98,7 +98,7 @@ const Create = () => {
                             value={formState.alamat_lembaga_penyalur}
                             errorMessage={errors.alamat_lembaga_penyalur}
                             required
-                            maxLength={150}
+                            maxLength={250}
                         />
                     </div>
                 </div>
@@ -112,6 +112,8 @@ const Create = () => {
                             onChange={handleChange("npwp")}
                             value={formState.npwp}
                             errorMessage={errors.npwp}
+                            minLength={15}
+                            maxLength={16}
                             required
                         />
                     </div>
@@ -124,6 +126,8 @@ const Create = () => {
                             onChange={handleChange("nib")}
                             value={formState.nib}
                             errorMessage={errors.nib}
+                            minLength={12}
+                            maxLength={13}
                             required
                         />
                     </div>
@@ -163,6 +167,7 @@ const Create = () => {
                             value={formState.nama_akun_rekening}
                             errorMessage={errors.nama_akun_rekening}
                             required
+                            maxLength={150}
                         />
                     </div>
                 </div>

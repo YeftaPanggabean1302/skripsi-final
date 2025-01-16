@@ -2,6 +2,9 @@
 
 namespace App\Http\Controllers\PUMK\RekapPenyaluran;
 
+use App\Domain\PUMK\KalkulatorEkonomi\KalkulatorModel;
+use App\Domain\PUMK\LembagaPenyalur\Models\LembagaPenyalurDetailsModels;
+use App\Domain\PUMK\LembagaPenyalur\Models\LembagaPenyalurModels;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -12,68 +15,169 @@ use App\Domain\PUMK\MasterData\Traits\NumbersFormat;
 use App\Domain\PUMK\MasterData\Models\KartuAngsuran;
 use App\Domain\PUMK\MasterData\Models\KartuAngsuranDetail;
 use App\Domain\PUMK\MasterData\Models\KartuAngsuranJadwal;
+use Barryvdh\DomPDF\Facade\Pdf;
+use Barryvdh\Snappy\Facades\SnappyPdf;
+use Carbon\Carbon;
+use Dompdf\Options;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
+use Spatie\Browsershot\Browsershot;
+use Knp\Snappy\Pdf as KnpPdf;
+use Mpdf\Mpdf;
 
 class IndexController extends Controller
 {
-    
-    public function index() {
+
+    public function index()
+    {
 
         return Inertia::render('PUMK/RekapPenyaluran/Index');
     }
 
     public function list(Request $request)
     {
-        $query = KartuAngsuran::query()
+        $query = LembagaPenyalurDetailsModels::query()
+            ->leftJoin('lembaga_penyaluran_pumk', function ($join) {
+                $join->on('lembaga_penyaluran_pumk.id', '=', 'lembaga_penyaluran_details_pumk.lembaga_penyaluran_pumk_id')
+                    ->whereNull('lembaga_penyaluran_details_pumk.deleted_at'); // Ensure soft-deleted rows in details are excluded
+            })
+            ->leftJoin('kartu_angsuran_pumk', function ($join) {
+                $join->on('kartu_angsuran_pumk.id_lembaga_penyaluran_details_pumk', '=', 'lembaga_penyaluran_details_pumk.id')
+                    ->whereNull('lembaga_penyaluran_details_pumk.deleted_at')
+                    ->whereNull('kartu_angsuran_pumk.deleted_at');
+            })
+            ->whereNull('lembaga_penyaluran_pumk.deleted_at') // Ensure soft-deleted rows in lembaga_penyaluran_pumk are excluded
             ->select(
-                'kartu_angsuran_pumk.*',
-                'details.tahun_penyaluran',
-                'details.jumlah_anggaran_pumk',
-                'lembaga.nama_lembaga_penyalur'
-            )
-            ->leftJoin('lembaga_penyaluran_details_pumk as details', 'kartu_angsuran_pumk.id_lembaga_penyalur_details', '=', 'details.id')
-            ->leftJoin('lembaga_penyaluran_pumk as lembaga', 'details.lembaga_penyaluran_pumk_id', '=', 'lembaga.id');
+                'lembaga_penyaluran_details_pumk.id',
+                'lembaga_penyaluran_pumk.nama_lembaga_penyalur',
+                'lembaga_penyaluran_details_pumk.tahun_penyaluran',
+                'lembaga_penyaluran_details_pumk.jumlah_anggaran_pumk',
+                'kartu_angsuran_pumk.jangka_waktu_pembayaran',
+            );
+
 
         // Filter by search term if provided
         if ($request->has('search')) {
-            $search = $request->input('search');
-            $query->where(function ($q) use ($search) {
-                $q->where('kartu_angsuran_pumk.suku_bunga', 'like', '%' . $search . '%')
-                    ->orWhere('kartu_angsuran_pumk.jangka_waktu_pembayaran', 'like', '%' . $search . '%')
-                    ->orWhere('kartu_angsuran_pumk.angsuran', 'like', '%' . $search . '%')
-                    ->orWhere('kartu_angsuran_pumk.status', 'like', '%' . $search . '%')
-                    ->orWhere('details.tahun_penyaluran', 'like', '%' . $search . '%')
-                    ->orWhere('details.jumlah_anggaran_pumk', 'like', '%' . $search . '%')
-                    ->orWhere('lembaga.nama_lembaga_penyalur', 'like', '%' . $search . '%')
-                    ->orWhere('kartu_angsuran_pumk.created_at', 'like', '%' . $search . '%')
-                    ->orWhere('kartu_angsuran_pumk.updated_at', 'like', '%' . $search . '%');
+            $searchTerm = $request->input('search');
+
+            // Filter by text fields directly
+            $query->where(function ($q) use ($searchTerm) {
+                $q->where('lembaga_penyaluran_pumk.nama_lembaga_penyalur', 'like', '%' . $searchTerm . '%')
+                    ->orWhere('lembaga_penyaluran_details_pumk.tahun_penyaluran', 'like', '%' . $searchTerm . '%')
+                    ->orWhere('lembaga_penyaluran_details_pumk.jumlah_anggaran_pumk', 'like', '%' . $searchTerm . '%')
+                    ->orWhere('kartu_angsuran_pumk.jangka_waktu_pembayaran', 'like', '%' . $searchTerm . '%');
             });
         }
 
-        // Filter by year (using `tahun_penyaluran` or `created_at`/`updated_at`) if provided
         if ($request->has('year') && !empty($request->input('year'))) {
-            $year = $request->input('year');
-            $query->where(function ($q) use ($year) {
-                $q->where('details.tahun_penyaluran', $year)
-                    ->orWhereYear('kartu_angsuran_pumk.created_at', $year)
-                    ->orWhereYear('kartu_angsuran_pumk.updated_at', $year);
-            });
+            $query->where('lembaga_penyaluran_details_pumk.tahun_penyaluran', $request->input('year'));
         }
 
-        $data = $query->orderBy('kartu_angsuran_pumk.id_kartu_angsuran', "DESC")->paginate($request->get('per_page', 10));
+        if ($request->has('lembaga') && !empty($request->input('lembaga'))) {
+            $query->where('lembaga_penyaluran_details_pumk.lembaga_penyaluran_pumk_id', $request->input('lembaga'));
+        }
 
-        // Rename `id_kartu_angsuran` to `id` in the response
-        $modifiedData = $data->getCollection()->map(function ($item) {
-            $item->id = $item->id_kartu_angsuran; // Add `id` key
-            unset($item->id_kartu_angsuran);      // Remove `id_kartu_angsuran`
-            return $item;
-        });
+        $perPage = $request->get('per_page', 10);
+        $page = $request->get('page', 1);
+        $data = $query->orderBy("lembaga_penyaluran_pumk.id", "DESC")
+            ->orderBy("lembaga_penyaluran_details_pumk.id", "DESC")
+            ->paginate($perPage)
+            ->through(function ($item, $key) use ($perPage, $page) {
+                $item->no = ($page - 1) * $perPage + $key + 1; // Calculate the incrementing number
+                return $item;
+            });
 
-        // Replace the collection in the paginator with the modified collection
-        $data->setCollection($modifiedData);
-dd($data);
-        return response()->json([
+        return [
             'data' => $data
+        ];
+    }
+
+    public function detail($id)
+    {
+        $lembagaPenyalurDetail = LembagaPenyalurDetailsModels::with('lembaga_penyaluran')->where("lembaga_penyaluran_details_pumk.id", $id)->first();
+
+        if (empty($lembagaPenyalurDetail)):
+            return redirect()->route("rekap.index")->with('error', "Rekap Lembaga Penyalur Detail Not Exist!");
+        endif;
+
+        $progressDokumentasiPenyaluran = $lembagaPenyalurDetail->getProgressDokumentasiPenyaluran();
+        $detailLembagaPenyalur = $lembagaPenyalurDetail->getDetailLembagaPenyalur();
+        $perhitunganAngsuran = $lembagaPenyalurDetail->getPerhitunganAngsuran();
+
+        return Inertia::render("PUMK/RekapPenyaluran/Detail", [
+            'idLembagaPenyalurDetail' => $id,
+            'idLembagaPenyalur' => $lembagaPenyalurDetail->lembaga_penyaluran?->id ?? 0,
+            'idKartuAngsuran' => $lembagaPenyalurDetail->kartu_angsuran?->id ?? 0,
+            'namaLembagaPenyalur' => $lembagaPenyalurDetail->lembaga_penyaluran->nama_lembaga_penyalur,
+            'tahunPenyaluran' => $lembagaPenyalurDetail->tahun_penyaluran,
+            'progressDokumentasiPenyaluran' => $progressDokumentasiPenyaluran,
+            'detailLembagaPenyalur' => $detailLembagaPenyalur,
+            'perhitunganAngsuran' => $perhitunganAngsuran,
         ]);
+    }
+
+    public function getDetailDokumenPenyaluran(Request $request)
+    {
+        $id = $request->get('id');
+        $type = $request->get('type');
+        $lembagaPenyalurDetail = LembagaPenyalurDetailsModels::find($id);
+        $detailDokumenPenyaluran = $lembagaPenyalurDetail->getDetailDokumenPenyaluran($type);
+
+        return response()->json($detailDokumenPenyaluran);
+    }
+
+    public function downloadPDF(Request $request)
+    {
+        $id = $request->get('id');
+        $lembagaPenyalurDetail = LembagaPenyalurDetailsModels::with('lembaga_penyaluran')->where("lembaga_penyaluran_details_pumk.id", $id)->first();
+        $progressDokumentasiPenyaluran = $lembagaPenyalurDetail->getProgressDokumentasiPenyaluran();
+        $detailLembagaPenyalur = $lembagaPenyalurDetail->getDetailLembagaPenyalur();
+        $perhitunganAngsuran = $lembagaPenyalurDetail->getPerhitunganAngsuran();
+
+        $pdf = Pdf::loadView('pdf.download-rekap-penyaluran', compact('lembagaPenyalurDetail', 'progressDokumentasiPenyaluran', 'detailLembagaPenyalur', 'perhitunganAngsuran'))
+            ->setOption([
+                'isHtml5ParserEnabled' => true,
+                'isRemoteEnabled' => true,
+                'page-size' => 'A4',
+                'lowquality' => true,
+                'zoom' => '1.3',
+                'enable-local-file-access' => true,
+            ])
+            ->setPaper('A4', 'portrait');
+
+        return $pdf->stream('export.pdf');
+    }
+
+    public function pdf_preview($id)
+    {
+        $lembagaPenyalurDetail = LembagaPenyalurDetailsModels::with('lembaga_penyaluran')->where("lembaga_penyaluran_details_pumk.id", $id)->first();
+        $progressDokumentasiPenyaluran = $lembagaPenyalurDetail->getProgressDokumentasiPenyaluran();
+        $detailLembagaPenyalur = $lembagaPenyalurDetail->getDetailLembagaPenyalur();
+        $perhitunganAngsuran = $lembagaPenyalurDetail->getPerhitunganAngsuran();
+        // dd($progressDokumentasiPenyaluran['steps']);
+
+        return view('pdf.download-rekap-penyaluran', compact('lembagaPenyalurDetail', 'progressDokumentasiPenyaluran', 'detailLembagaPenyalur', 'perhitunganAngsuran'));
+    }
+
+    public function generateChartImage(Request $request)
+    {
+        $imageData = $request->input('image');
+
+        // Decode the base64 image data
+        $image = base64_decode($imageData);
+
+        // Save the image temporarily
+        // $imagePath = public_path('images/pdf/chart.png');
+        // file_put_contents($imagePath, $image);
+        $imagePath = 'images/pdf/chart.png';
+
+        // Store the image using Storage facade
+        Storage::disk('public')->put($imagePath, $image);
+
+        return response()->json('sukses');
+
+        // Generate PDF
+        // $pdf = PDF::loadView('pdf.chart', ['imagePath' => $imagePath]);
+        // return $pdf->download('chart.pdf');
     }
 }

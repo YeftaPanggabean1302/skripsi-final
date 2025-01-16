@@ -129,9 +129,9 @@ const Edit = () => {
     return (
         <MainPUMK
             title="Kalkulator Ekonomi"
-            secondTitle="Tambah Baru Kalkulator Ekonomi"
+            secondTitle="Edit Kalkulator Ekonomi"
         >
-            <CardForm formTitle="Tambah Baru Kalkulator Ekonomi">
+            <CardForm formTitle="Edit Kalkulator Ekonomi">
                 <div className="row">
                     <div className="col-5 pl-3">
                         <div className="form-group">

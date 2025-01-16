@@ -3,6 +3,8 @@ import MainPUMK from "@/Layouts/MainPUMK";
 import React from "react";
 import { RoutePUMK, EndPointRoutePumk } from "@/Enums/RoutePUMK";
 import { TableColumnSPM_PUM } from "@/Modules/PUMK";
+import { PermissionCheck } from "@/Utils/PermissionCheck";
+import { PermissionPUMK } from "@/Enums/PermissionPUMK";
 
 const Index = () => {
     const formattedColumns = TableColumnSPM_PUM.map((col) => ({
@@ -17,6 +19,9 @@ const Index = () => {
                 columns={formattedColumns}
                 apiEndpoint={`${EndPointRoutePumk.SPM_PUMList}`}
                 yearFormatColumn={["tahun_penyaluran"]}
+                showButtonAdd={PermissionCheck([
+                    PermissionPUMK.pumkSpmPumCreate.toString(),
+                ])}
             />
         </MainPUMK>
     );

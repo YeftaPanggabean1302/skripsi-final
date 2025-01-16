@@ -2,6 +2,7 @@
 
 namespace App\Domain\PUMK\MasterData\Models;
 
+use App\Domain\IAM\Models\User;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -20,5 +21,31 @@ class PKSModels extends Model implements Auditable
 
     public function assessment()  {
         return $this->hasOne(Assessment::class, 'id', 'assessment_pumk_id');
+    }
+
+    public function created_by_user() {
+        return $this->belongsTo(User::class, 'created_by', 'id');
+    }
+
+    public function updated_by_user() {
+        return $this->belongsTo(User::class, 'updated_by', 'id');
+    }
+
+    public function detailLabels()
+    {
+        $labels = [
+            ["label" => "Nama File Assessment", "key" => "nama_file_assessment"],
+            ["label" => "Nama File PKS", "key" => "nama_file_pks"],
+            ["label" => "Tahun Penyaluran", "key" => "tahun_penyaluran"],
+            ["label" => "Nomor PKS", "key" => "nomor_pks"],
+            ["label" => "Nama PKS", "key" => "nama_pks"],
+            ["label" => "Tanggal PKS", "key" => "tanggal_pks"],
+            ["label" => "Nama Pihak Kedua", "key" => "nama_lembaga_penyalur"],
+            ["label" => "Nama PKS Pihak Kedua", "key" => "nama_pihak_kedua"],
+            ["label" => "File Legal Review", "key" => "upload_file_legal_review"],
+            ["label" => "File PKS", "key" => "upload_file_pks"],
+        ];
+
+        return $labels;
     }
 }

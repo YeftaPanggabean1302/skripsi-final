@@ -3,6 +3,8 @@ import MainPUMK from "@/Layouts/MainPUMK";
 import React from "react";
 import { EndPointRoutePumk, RoutePUMK } from "@/Enums/RoutePUMK";
 import { TableColumnMitraBinaan } from "@/Modules/PUMK";
+import { PermissionCheck } from "@/Utils/PermissionCheck";
+import { PermissionPUMK } from "@/Enums/PermissionPUMK";
 
 const Index = () => {
     const formattedColumns = TableColumnMitraBinaan.map((col) => ({
@@ -21,6 +23,9 @@ const Index = () => {
                 showStatusFilter={true}
                 toCurrencyColumn={["jumlah_penyaluran_pumk"]}
                 yearFormatColumn={["tahun_penyaluran"]}
+                showButtonAdd={PermissionCheck([
+                    PermissionPUMK.pumkMitraBinaanCreate.toString(),
+                ])}
             />
         </MainPUMK>
     );

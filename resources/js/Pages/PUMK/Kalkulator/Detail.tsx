@@ -5,8 +5,10 @@ import SimulasiButton from "@/Components/PUMK/Components/Buttons/KalkulatorEkono
 import CardNoHeader from "@/Components/PUMK/Components/Cards/CardNoHeader";
 import FormKalkulatorDetail from "@/Components/PUMK/Components/Forms/Kalkulator/FormKalkulatorDetail";
 import WorkLogHistory from "@/Components/PUMK/Components/LogHistoryAno/WorkLogHistory";
+import { PermissionPUMK } from "@/Enums/PermissionPUMK";
 import { EndPointRoutePumk, RoutePUMK } from "@/Enums/RoutePUMK";
 import MainPUMK from "@/Layouts/MainPUMK";
+import { PermissionCheck } from "@/Utils/PermissionCheck";
 import { usePage } from "@inertiajs/inertia-react";
 import React, { useEffect, useState } from "react";
 
@@ -14,6 +16,7 @@ interface DetailProps {
     status: string;
     id: number;
     nama_lembaga_penyalur: string;
+    id_lembaga_penyalur: number;
     tanggal: string;
 }
 
@@ -46,6 +49,7 @@ const Detail = () => {
                         <button
                             type="button"
                             className="btn btn-secondary btn-sm ml-2"
+                            style={{ pointerEvents: "none" }}
                         >
                             Draft Kalkulator
                         </button>
@@ -53,27 +57,38 @@ const Detail = () => {
                         <button
                             type="button"
                             className="btn btn-success btn-sm ml-2"
+                            style={{ pointerEvents: "none" }}
                         >
                             Kalkulator Selesai
                         </button>
                     )}
                 </div>
                 <div className="col-6 d-flex justify-content-end">
-                    {/* <SimulasiButton
+                    <SimulasiButton
                         label={" Perhitungan"}
                         addClass="ml-2"
-                        url={"#"}
-                    ></SimulasiButton> */}
-                    <EditButton
-                        label={" Kalkulator Ekonomi"}
-                        addClass="ml-2"
-                        url={`${RoutePUMK.KalkulatorEdit}/${forms.id}`}
-                    />
-                    <DeleteButton
-                        addClass="ml-2"
-                        apiUrl={`${EndPointRoutePumk.KalkulatorDelete}/${forms.id}`}
-                        redirectUrl={`${RoutePUMK.Kalkulator}`}
-                    />
+                        url={`${RoutePUMK.KalkulatorSimulasi}/${forms.id_lembaga_penyalur}`}
+                    ></SimulasiButton>
+
+                    {PermissionCheck([
+                        PermissionPUMK.pumkKalkulatorEkonomiEdit.toString(),
+                    ]) && (
+                        <EditButton
+                            label={" Kalkulator Ekonomi"}
+                            addClass="ml-2"
+                            url={`${RoutePUMK.KalkulatorEdit}/${forms.id}`}
+                        />
+                    )}
+
+                    {PermissionCheck([
+                        PermissionPUMK.pumkKalkulatorEkonomiDelete.toString(),
+                    ]) && (
+                        <DeleteButton
+                            addClass="ml-2"
+                            apiUrl={`${EndPointRoutePumk.KalkulatorDelete}/${forms.id}`}
+                            redirectUrl={`${RoutePUMK.Kalkulator}`}
+                        />
+                    )}
                 </div>
                 <div className="col-12 mt-3">
                     <CardNoHeader addClass="mt-3">

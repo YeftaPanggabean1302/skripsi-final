@@ -4,8 +4,10 @@ import EditButton from "@/Components/PUMK/Components/Buttons/EditButton";
 import CardNoHeader from "@/Components/PUMK/Components/Cards/CardNoHeader";
 // import LogCollapse from "@/Components/PUMK/Components/LogHistoryAno/LogCollapse";
 import WorkLogHistory from "@/Components/PUMK/Components/LogHistoryAno/WorkLogHistory";
+import { PermissionPUMK } from "@/Enums/PermissionPUMK";
 import { EndPointRoutePumk, RoutePUMK } from "@/Enums/RoutePUMK";
 import MainPUMK from "@/Layouts/MainPUMK";
+import { PermissionCheck } from "@/Utils/PermissionCheck";
 import React from "react";
 
 interface DetailProps {
@@ -36,6 +38,7 @@ const Detail = ({ details }: DetailProps) => {
                         <button
                             type="button"
                             className="btn btn-secondary btn-sm ml-2"
+                            style={{ pointerEvents: "none" }}
                         >
                             Draft FPKK
                         </button>
@@ -43,6 +46,7 @@ const Detail = ({ details }: DetailProps) => {
                         <button
                             type="button"
                             className="btn btn-success btn-sm ml-2"
+                            style={{ pointerEvents: "none" }}
                         >
                             FPKK Selesai
                         </button>
@@ -52,16 +56,26 @@ const Detail = ({ details }: DetailProps) => {
                     <DownloadButton
                         url={`${EndPointRoutePumk.DownloadFPKK}/${details.id}`}
                     />
-                    <EditButton
-                        label={"FPKK"}
-                        addClass="ml-2"
-                        url={`${RoutePUMK.EditFPKK}/${details.id}`}
-                    />
-                    <DeleteButton
-                        addClass="ml-2"
-                        apiUrl={`${EndPointRoutePumk.FPKKDelete}/${details.id}`}
-                        redirectUrl={`${RoutePUMK.FPKK}`}
-                    />
+
+                    {PermissionCheck([
+                        PermissionPUMK.pumkFpkkEdit.toString(),
+                    ]) && (
+                        <EditButton
+                            label={"FPKK"}
+                            addClass="ml-2"
+                            url={`${RoutePUMK.EditFPKK}/${details.id}`}
+                        />
+                    )}
+
+                    {PermissionCheck([
+                        PermissionPUMK.pumkFpkkDelete.toString(),
+                    ]) && (
+                        <DeleteButton
+                            addClass="ml-2"
+                            apiUrl={`${EndPointRoutePumk.FPKKDelete}/${details.id}`}
+                            redirectUrl={`${RoutePUMK.FPKK}`}
+                        />
+                    )}
                 </div>
                 <div className="col-12 mt-3">
                     <CardNoHeader addClass="mt-3">

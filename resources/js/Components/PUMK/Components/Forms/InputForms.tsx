@@ -11,6 +11,7 @@ interface InputFormProperty {
     onChange?: (value: string | number) => void;
     readOnly?: boolean;
     required?: boolean; // New prop to indicate if the field is required
+    minLength?: number;
     maxLength?: number;
     errorMessage?: string; // Prop for error message
 }
@@ -26,6 +27,7 @@ const InputForm: React.FC<InputFormProperty> = ({
     readOnly = false,
     required = false, // Default to false
     maxLength = 20,
+    minLength = 3,
     errorMessage,
 }) => {
     const [error, setError] = useState<string | null>(null);
@@ -53,6 +55,12 @@ const InputForm: React.FC<InputFormProperty> = ({
         // Validate for required fields
         if (required && !newValue) {
             setError(`${label} is required.`);
+        } else if (
+            minLength &&
+            typeof newValue === "string" &&
+            newValue.length < minLength
+        ) {
+            setError(`${label} must be at least ${minLength} characters long.`);
         } else {
             setError(null);
         }

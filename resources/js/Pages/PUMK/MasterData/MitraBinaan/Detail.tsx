@@ -3,9 +3,11 @@ import EditButton from "@/Components/PUMK/Components/Buttons/EditButton";
 import CardNoHeader from "@/Components/PUMK/Components/Cards/CardNoHeader";
 import WorkLogHistory from "@/Components/PUMK/Components/LogHistoryAno/WorkLogHistory";
 import TablePUMK from "@/Components/PUMK/Components/Table/TablePUMK";
+import { PermissionPUMK } from "@/Enums/PermissionPUMK";
 import { EndPointRoutePumk, RoutePUMK } from "@/Enums/RoutePUMK";
 import MainPUMK from "@/Layouts/MainPUMK";
 import { TableColumnMitraBinaanDetail } from "@/Modules/PUMK";
+import { PermissionCheck } from "@/Utils/PermissionCheck";
 import { toCurrency } from "@/Utils/utils";
 import React from "react";
 
@@ -32,6 +34,7 @@ const Detail = ({ details }: DetailProps) => {
                         <button
                             type="button"
                             className="btn btn-secondary btn-sm ml-2"
+                            style={{ pointerEvents: "none" }}
                         >
                             Draft Mitra Binaan
                         </button>
@@ -39,22 +42,32 @@ const Detail = ({ details }: DetailProps) => {
                         <button
                             type="button"
                             className="btn btn-success btn-sm ml-2"
+                            style={{ pointerEvents: "none" }}
                         >
                             Mitra Binaan Selesai
                         </button>
                     )}
                 </div>
                 <div className="col-6 d-flex justify-content-end">
-                    <EditButton
-                        label={"Mitra Binaan"}
-                        addClass="ml-2"
-                        url={`${RoutePUMK.EditMitraBinaan}/${details.id}`}
-                    />
-                    <DeleteButton
-                        addClass="ml-2"
-                        apiUrl={`${EndPointRoutePumk.MitraBinaanDelete}/${details.id}`}
-                        redirectUrl={`${RoutePUMK.MitraBinaan}`}
-                    />
+                    {PermissionCheck([
+                        PermissionPUMK.pumkMitraBinaanCreate.toString(),
+                    ]) && (
+                        <EditButton
+                            label={"Mitra Binaan"}
+                            addClass="ml-2"
+                            url={`${RoutePUMK.EditMitraBinaan}/${details.id}`}
+                        />
+                    )}
+
+                    {PermissionCheck([
+                        PermissionPUMK.pumkMitraBinaanDelete.toString(),
+                    ]) && (
+                        <DeleteButton
+                            addClass="ml-2"
+                            apiUrl={`${EndPointRoutePumk.MitraBinaanDelete}/${details.id}`}
+                            redirectUrl={`${RoutePUMK.MitraBinaan}`}
+                        />
+                    )}
                 </div>
                 <div className="col-12 mt-3">
                     <CardNoHeader addClass="mt-3">

@@ -3,6 +3,8 @@ import MainPUMK from "@/Layouts/MainPUMK";
 import React, { useEffect, useState } from "react";
 import { RoutePUMK, EndPointRoutePumk } from "@/Enums/RoutePUMK";
 import { TableColumnFPKK } from "@/Modules/PUMK";
+import { PermissionCheck } from "@/Utils/PermissionCheck";
+import { PermissionPUMK } from "@/Enums/PermissionPUMK";
 
 const Index = () => {
     return (
@@ -14,6 +16,9 @@ const Index = () => {
                 apiEndpoint={`${EndPointRoutePumk.FPKKList}`}
                 yearFormatColumn={["tahun_penyaluran"]}
                 dateFormatColumn={["tanggal_fpkk"]}
+                showButtonAdd={PermissionCheck([
+                    PermissionPUMK.pumkFpkkCreate.toString(),
+                ])}
             />
         </MainPUMK>
     );

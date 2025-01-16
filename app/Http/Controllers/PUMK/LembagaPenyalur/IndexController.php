@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\PUMK\LembagaPenyalur;
 
+use App\Domain\IAM\Constants\PermissionConstant;
 use App\Domain\MasterData\Models\Location;
 use App\Domain\PUMK\LembagaPenyalur\Models\LembagaPenyalurDetailsLocationsModels;
 use App\Domain\PUMK\LembagaPenyalur\Models\LembagaPenyalurDetailsModels;
@@ -13,6 +14,7 @@ use App\Domain\PUMK\MasterData\Models\MitraBinaanModels;
 use App\Domain\PUMK\MasterData\Models\SpmPumModels;
 use App\Domain\PUMK\MasterData\Traits\LogHistoryTraits;
 use App\Domain\PUMK\MasterData\Traits\NumbersFormat;
+use App\Domain\PUMK\MasterData\Traits\PermissionTraits;
 use App\Http\Controllers\Controller;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -327,10 +329,19 @@ class IndexController extends Controller
             ->groupBy(
                 'lembaga_penyaluran_details_pumk.tahun_penyaluran',
                 'lembaga_penyaluran_details_pumk.jumlah_anggaran_pumk',
-            );
+            )->orderBy('lembaga_penyaluran_details_pumk.tahun_penyaluran', 'DESC');
+
+        if($request->get('tahunPenyaluran')):
+            $query->whereRaw('CAST([tahun_penyaluran] AS INT) <= ?', [$request->input('tahunPenyaluran')]);
+        endif;
 
         // Paginate the results
-        $data = $query->paginate($request->get('per_page', 10));
+        if($request->get('isPagination') == "true"):
+            // Paginate the results
+            $data = $query->paginate($request->get('per_page', 10));
+        else:
+            $data = $query->paginate($query->get()->count());
+        endif;
 
         // Reinitialize
         foreach ($data as $key => $value) :
@@ -773,5 +784,24 @@ class IndexController extends Controller
         endif;
 
         return $return;
+    }
+
+    public function getListLembagaPenyalur(){
+        $dataReturn = [];
+
+        // Get data Lembaga Penyalur base on
+        $lembagaPenyalur = LembagaPenyalurModels::all();
+
+        // Loops through data
+        foreach ($lembagaPenyalur as $key => $value) :
+
+            $dataReturn[] = [
+                "value" => $value->id,
+                "label" => $value->nama_lembaga_penyalur
+            ];
+
+        endforeach;
+
+        return $dataReturn;
     }
 }

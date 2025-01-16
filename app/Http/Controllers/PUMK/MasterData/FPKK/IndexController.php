@@ -195,6 +195,7 @@ class IndexController extends Controller
         $this->auditCustomLog(FpkkModels::class, "Open Detail Tab", $id);
 
         $details->nama_lembaga_penyalur = $details->assessment->lembaga_penyaluran_details_pumk->lembaga_penyaluran->nama_lembaga_penyalur;
+        $details->upload_file = implode(", ", json_decode($details->upload_file));
 
         return Inertia::render("PUMK/MasterData/FPKK/Detail", [
             "details" => $details

@@ -1,12 +1,8 @@
 import { CancelButton } from "@/Components/PUMK/Components/ButtonsAno/CancelButton";
-// import { CancelButton } from "@/Components/PUMK/Components/Buttons/CancelButton";
 import { DraftButton } from "@/Components/PUMK/Components/ButtonsAno/DraftButtons";
-// import { DraftButton } from "@/Components/PUMK/Components/Buttons/DraftButtons";
 import { SubmitButton } from "@/Components/PUMK/Components/Buttons/SubmitButton";
 import { CardForm } from "@/Components/PUMK/Components/Cards/CardForm";
 import FileInputForms from "@/Components/PUMK/Components/FormsAno/FileInputForms";
-// import FileInputForms from "@/Components/PUMK/Components/Forms/FileInputForms";
-import InputDecimalNumber from "@/Components/PUMK/Components/Forms/InputDecimalNumber";
 import InputForm from "@/Components/PUMK/Components/Forms/InputForms";
 import SelectForm from "@/Components/PUMK/Components/Forms/SelectForms";
 import { EndPointRoutePumk, RoutePUMK } from "@/Enums/RoutePUMK";
@@ -113,8 +109,7 @@ const Edit = ({ details }: EditForm) => {
                     // per_page:perpage
                 },
             });
-            // console.log(response);
-            // console.log(details);
+
             const assessmentData = response.data.data.map((item) => ({
                 value: item.id,
                 label: item.nama_file_assessment,
@@ -184,35 +179,18 @@ const Edit = ({ details }: EditForm) => {
             }));
         };
 
-    // const handleChange = (key: keyof FormState) => (value: string | number) => {
-    //     setFormState((prevState) => ({
-    //         ...prevState,
-    //         [key]: value,
-    //     }));
-    // };
-
-    // const handleFileChange = (selectedFiles: File[] | null) => {
-    //     setFormState((prevState) => ({
-    //         ...prevState,
-    //         upload_file: selectedFiles, // Update the upload_files in the state
-    //     }));
-    // };
-
     const handleFileChangeInvoice = (selectedFiles: File[] | null) => {
         setFormState((prevState) => ({
             ...prevState,
             upload_file_invoice: selectedFiles, // Update the upload_files in the state
         }));
-        console.log(selectedFiles);
     };
     const handleFileChangeKwitansi = (selectedFiles: File[] | null) => {
         setFormState((prevState) => ({
             ...prevState,
             upload_file_kwitansi: selectedFiles, // Update the upload_files in the state
         }));
-        console.log(selectedFiles);
     };
-    console.log(formState);
 
     return (
         <MainPUMK title="Edit SPM/PUM" secondTitle="Edit Baru SPM/PUM">
@@ -257,7 +235,9 @@ const Edit = ({ details }: EditForm) => {
                     <div className="col-4">
                         <FileInputForms
                             label="Upload File Invoice"
-                            placeholder={"Please upload a .pdf / images file"}
+                            placeholder={
+                                "Please upload a .pdf / .jpg / .png / .jpg / .gif images file"
+                            }
                             onChange={handleFileChangeInvoice}
                             required={true}
                             acceptTypes="both"
@@ -268,7 +248,9 @@ const Edit = ({ details }: EditForm) => {
                     <div className="col-4">
                         <FileInputForms
                             label="Upload File Kwitansi"
-                            placeholder={"Please upload a .pdf / images file"}
+                            placeholder={
+                                "Please upload a .pdf / .jpg / .png / .jpg / .gif images file"
+                            }
                             onChange={handleFileChangeKwitansi}
                             required={true}
                             acceptTypes="both"

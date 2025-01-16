@@ -264,7 +264,7 @@ const Edit = ({ details }: EditForm) => {
                             readOnly={true}
                             required={true}
                             errorMessage={errors.alamat_lembaga_penyalur}
-                            maxLength={40}
+                            maxLength={250}
                         />
                     </div>
                 </div>

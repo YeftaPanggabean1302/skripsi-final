@@ -48,6 +48,7 @@ export const RoutePUMK = {
     KalkulatorCreate: "/pumk/kalkulator/create",
     KalkulatorDetail: "/pumk/kalkulator/detail",
     KalkulatorEdit: "/pumk/kalkulator/edit",
+    KalkulatorSimulasi: "/pumk/kalkulator/simulasi/lembaga-penyalur",
 
     MitraBinaan : "/pumk/mitra-binaan",
     CreateMitraBinaan : "/pumk/mitra-binaan/create",
@@ -57,6 +58,7 @@ export const RoutePUMK = {
     KartuAngsuran : "/pumk/kartu-angsuran",
     CreateKartuAngsuran : "/pumk/kartu-angsuran/create",
     DetailKartuAngsuran : "/pumk/kartu-angsuran/detail",
+    DetailKartuAngsuranView : "/pumk/kartu-angsuran/kartu-angsuran-view/detail",
     EditKartuAngsuran : "/pumk/kartu-angsuran/edit",
 
 
@@ -72,6 +74,9 @@ export const RoutePUMK = {
 };
 
 export const EndPointRoutePumk = {
+
+    DasboardData : "/pumk/dashboard/datas",
+
     AuditTrailList: "/pumk/audit-trail/list",
 
     AssessmentList: "/pumk/assessment/list",
@@ -100,6 +105,7 @@ export const EndPointRoutePumk = {
     ListLembagaPenyalurDetails: "/pumk/lembaga-penyalur/list-details-lembaga",
     ListLembagaPenyalurDetailsMitra:"/pumk/lembaga-penyalur/list-details-lembaga-mitra",
     DetailLembagaPenyaluranByAsessment : "/pumk/assessment/details-lembaga-penyalur-as-assessment",
+    GetListLembagaPenyalur: "/pumk/lembaga-penyalur/list-lembaga-penyalur",
 
     PksList: "/pumk/pks/list",
     PksCreate: "/pumk/pks/create",
@@ -153,6 +159,9 @@ export const EndPointRoutePumk = {
     KalkulatorDetail: "/pumk/kalkulator/detail",
     KalkulatorGetHistory: "/pumk/kalkulator/historylog",
     KalkulatorLembagaPenyalur : "/pumk/kalkulator/lembaga-penyalur-list",
+    KalkulatorGetSimulasiData: "/pumk/kalkulator/simulasi/get-simulasi-data",
+    KalkulatorCheckExportData: "/pumk/kalkulator/simulasi/check-export-data",
+    KalkulatorExportSimulasiData: "/pumk/kalkulator/simulasi/export-simulasi-data",
 
     MitraBinaanList: "/pumk/mitra-binaan/list",
     MitraBinaanCreate: "/pumk/mitra-binaan/create",
@@ -186,14 +195,14 @@ export const EndPointRoutePumk = {
     RekapEdit : "/pumk/rekap/edit",
     RekapDelete : "/pumk/rekap/delete",
     RekapDetail : "/pumk/rekap/detail",
-    RekapDetailAngsuran : "/pumk/rekap/details-angsuran",
-    RekapDetailJadwal : "/pumk/rekap/jadwal-angsuran",
-    RekapListDetail : "/pumk/rekap/list-table",
-    RekapListMitra : "/pumk/rekap/list-mitra",
-    RekapGetHistory : "/pumk/rekap/historyLogs",
-    DownloadRekap : "/pumk/rekap/download",
+    RekapGetDetailDokumenPenyaluran : "/pumk/rekap/getDetailDokumenPenyaluran",
+    RekapDownloadPDF : "/pumk/rekap/downloadPDF",
+    RekapPreviewPDF : "/pumk/rekap/pdf-preview",
+    RekapGenerateChartImage : "/pumk/rekap/generate-chart-image",
 
     SektorPenyalurList : "/pumk/sektor-penyalur/list",
+
+    MapsIndonesia : "/pumk/topoindonesia.json",
     SektorPenyalurList2 : "/pumk/sektor-penyalur/list2",
     SektorPenyalurMitra : "/pumk/sektor-penyaluran/mitra-data",
     SektorPenyalurPembiayan : "/pumk/sektor-penyaluran/pembiayaan-data",

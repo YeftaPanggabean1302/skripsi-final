@@ -8,26 +8,16 @@ import SectorDistribution from "@/Components/PUMK/Components/ChartAno/SectorDist
 // import { TableLembagaPenyalur } from "@/Modules/PUMK";
 
 const Index = () => {
-    const formattedColumns = TableColumnMitraBinaan.map(col => ({
+    const formattedColumns = TableColumnMitraBinaan.map((col) => ({
         key: col.accessorKey,
         label: col.header,
     }));
 
     return (
-        <MainPUMK title="Master Mitra Binaan" secondTitle="Dashboard">  
-            {/* <TablePUMK
-                linkAdd={`${RoutePUMK.CreateMitraBinaan}`}
-                linkDetail={`${RoutePUMK.DetailMitraBinaan}`}
-                // linkMitra={`${EndPointRoutePumk.MitraBinaanListMitra}/2`}
-                // linkDetail={`${RoutePUMK.DetailMitraBinaanMasterData}`}
-                columns={formattedColumns}
-                apiEndpoint={`${EndPointRoutePumk.MitraBinaanList}`}
-                showYearFilter={false}
-                toCurrencyColumn={["jumlah_penyaluran_pumk"]}
-            /> */}
-                <div>
-                    <SectorDistribution />
-                </div>
+        <MainPUMK title="Master Mitra Binaan" secondTitle="Dashboard">
+            <div>
+                <SectorDistribution />
+            </div>
         </MainPUMK>
     );
 };
