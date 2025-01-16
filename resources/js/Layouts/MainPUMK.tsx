@@ -5,7 +5,6 @@ import { EndpointRoute } from "@/Enums/Route";
 import Swal from "sweetalert2";
 import "../../css/toast.css";
 import "../../css/dropdown-header.css";
-import "../../css/pumk-style.css";
 import { PermissionCheck } from "@/Utils/PermissionCheck";
 import { PermissionPUMK } from "@/Enums/PermissionPUMK";
 import { Tooltip } from "react-tooltip";
