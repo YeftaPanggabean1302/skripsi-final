@@ -46,6 +46,11 @@ class IndexController extends Controller
                     ->whereNull('lembaga_penyaluran_details_pumk.deleted_at')
                     ->whereNull('kartu_angsuran_pumk.deleted_at');
             })
+            ->leftJoin('rekap_penyaluran_pumk', function ($join) {
+                $join->on('rekap_penyaluran_pumk.id_lembaga_penyaluran_details_pumk', '=', 'lembaga_penyaluran_details_pumk.id')
+                    ->whereNull('lembaga_penyaluran_details_pumk.deleted_at')
+                    ->whereNull('rekap_penyaluran_pumk.deleted_at');
+            })
             ->whereNull('lembaga_penyaluran_pumk.deleted_at') // Ensure soft-deleted rows in lembaga_penyaluran_pumk are excluded
             ->select(
                 'lembaga_penyaluran_details_pumk.id',
@@ -53,8 +58,8 @@ class IndexController extends Controller
                 'lembaga_penyaluran_details_pumk.tahun_penyaluran',
                 'lembaga_penyaluran_details_pumk.jumlah_anggaran_pumk',
                 'kartu_angsuran_pumk.jangka_waktu_pembayaran',
+                'rekap_penyaluran_pumk.status_terkini',
             );
-
 
         // Filter by search term if provided
         if ($request->has('search')) {
@@ -65,7 +70,8 @@ class IndexController extends Controller
                 $q->where('lembaga_penyaluran_pumk.nama_lembaga_penyalur', 'like', '%' . $searchTerm . '%')
                     ->orWhere('lembaga_penyaluran_details_pumk.tahun_penyaluran', 'like', '%' . $searchTerm . '%')
                     ->orWhere('lembaga_penyaluran_details_pumk.jumlah_anggaran_pumk', 'like', '%' . $searchTerm . '%')
-                    ->orWhere('kartu_angsuran_pumk.jangka_waktu_pembayaran', 'like', '%' . $searchTerm . '%');
+                    ->orWhere('kartu_angsuran_pumk.jangka_waktu_pembayaran', 'like', '%' . $searchTerm . '%')
+                    ->orWhere('rekap_penyaluran_pumk.status_terkini', 'like', '%' . $searchTerm . '%');
             });
         }
 
@@ -77,10 +83,15 @@ class IndexController extends Controller
             $query->where('lembaga_penyaluran_details_pumk.lembaga_penyaluran_pumk_id', $request->input('lembaga'));
         }
 
+        if ($request->has('status_terkini') && !empty($request->input('status_terkini'))) {
+            $query->where('rekap_penyaluran_pumk.status_terkini', 'like', '%' . $request->input('status_terkini') . '%');
+        }
+
         $perPage = $request->get('per_page', 10);
         $page = $request->get('page', 1);
-        $data = $query->orderBy("lembaga_penyaluran_pumk.id", "DESC")
-            ->orderBy("lembaga_penyaluran_details_pumk.id", "DESC")
+        $data = $query
+        ->orderBy("lembaga_penyaluran_details_pumk.tahun_penyaluran", "DESC")
+            ->orderBy("lembaga_penyaluran_pumk.id", "DESC")
             ->paginate($perPage)
             ->through(function ($item, $key) use ($perPage, $page) {
                 $item->no = ($page - 1) * $perPage + $key + 1; // Calculate the incrementing number
@@ -154,7 +165,6 @@ class IndexController extends Controller
         $progressDokumentasiPenyaluran = $lembagaPenyalurDetail->getProgressDokumentasiPenyaluran();
         $detailLembagaPenyalur = $lembagaPenyalurDetail->getDetailLembagaPenyalur();
         $perhitunganAngsuran = $lembagaPenyalurDetail->getPerhitunganAngsuran();
-        // dd($progressDokumentasiPenyaluran['steps']);
 
         return view('pdf.download-rekap-penyaluran', compact('lembagaPenyalurDetail', 'progressDokumentasiPenyaluran', 'detailLembagaPenyalur', 'perhitunganAngsuran'));
     }

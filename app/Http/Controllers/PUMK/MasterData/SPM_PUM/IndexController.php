@@ -9,12 +9,14 @@ use App\Domain\PUMK\MasterData\Models\FpkkModels;
 use App\Domain\PUMK\MasterData\Traits\LogHistoryTraits;
 use App\Domain\PUMK\MasterData\Traits\NumbersFormat;
 use App\Domain\PUMK\MasterData\Models\HistoryLogModels;
+use App\Domain\PUMK\RekapPenyaluran\Traits\RekapPenyaluranTraits;
 use App\Http\Controllers\Controller;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
 use ZipArchive;
 
@@ -22,6 +24,8 @@ class IndexController extends Controller
 {
     use LogHistoryTraits;
     use NumbersFormat;
+    use RekapPenyaluranTraits;
+
     public function list(Request $request)
     {
         // $query = SpmPumModels::query();
@@ -65,6 +69,7 @@ class IndexController extends Controller
         $formData   = $request->input('form');
         $fileData   = $request->file('form');
         $status     = $request->input("status");
+        $curUser    = Auth::user();
         $fileNamesInvoice = [];
         $fileNamesKwitansi = [];
 
@@ -104,6 +109,12 @@ class IndexController extends Controller
         try {
             // Save data
             $create = SpmPumModels::create($save_data);
+
+            // Update Rekap Penyaluran
+            $idLembagaPenyalurDetail = $create->assessment->lembaga_penyaluran_details_pumk->id;
+            $this->setUpdateTerakhir($idLembagaPenyalurDetail, date("Y-m-d"), $curUser->name, $curUser->id);
+            $this->setStatusTerkini($idLembagaPenyalurDetail, ($status == 'draft' ? "Draft SPM/PUM" : "Selesai"), $curUser->id);
+            $this->setTahapanSelanjutnya($idLembagaPenyalurDetail, ($status == 'draft' ? "SPM/PUM" : "-"), $curUser->id);
 
             // Save Log
             $saveLog = $this->saveLog('spm_pum_pumk', $create->id, "create new record status : " . $status, 1);
@@ -214,6 +225,7 @@ class IndexController extends Controller
         $fileData   = $request->file('form');
         $status     = $request->input("status");
         $id         = $request->input("id");
+        $curUser    = Auth::user();
         $fileNamesInvoice = [];
         $fileNamesKwitansi = [];
 
@@ -251,6 +263,16 @@ class IndexController extends Controller
         try {
             // update data
             $update = SPMPUMModels::where('id', $id)->update($save_data);
+
+            // Update Rekap Penyaluran
+            $spmpum = SpmPumModels::find($id);
+            $idLembagaPenyalurDetail = $spmpum->assessment->lembaga_penyaluran_details_pumk->id;
+            $status_terkini = $this->getStatusTerkini($idLembagaPenyalurDetail);
+            if(str_contains($status_terkini, 'SPM/PUM') || str_contains($status_terkini, 'Selesai')):
+                $this->setStatusTerkini($idLembagaPenyalurDetail, ($status == 'draft' ? "Draft SPM/PUM" : "Selesai"), $curUser->id);
+                $this->setTahapanSelanjutnya($idLembagaPenyalurDetail, ($status == 'draft' ? "SPM/PUM" : "-"), $curUser->id);
+                $this->setUpdateTerakhir($idLembagaPenyalurDetail, date("Y-m-d"), $curUser->name, $curUser->id);
+            endif;
 
             $saveLog = $this->saveLog('spm_pum_pumk', $id, "update record status : " . $status, 1);
 

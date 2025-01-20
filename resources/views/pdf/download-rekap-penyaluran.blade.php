@@ -503,12 +503,15 @@
                                 <div class="d-flex justify-content-center align-items-center">
                                     <i class=""></i>
                                     <h6 class="font-weight-normal text-dark ml-2">
-                                        Loan Performance Saat Ini
+                                        Status Keterlambatan
                                     </h6>
                                 </div>
                                 <p class="font-weight-bold mb-0 text-dark font-weight-bold h4 py-2">
-                                    {{$perhitunganAngsuran['konklusiAngsuran']['loanPerformance']}}
+                                    {{$perhitunganAngsuran['konklusiAngsuran']['statusKeterlambatan']}}
                                 </p>
+                                <div class="mb-0 text-dark">
+                                    Rata-rata terlambat {{$perhitunganAngsuran['konklusiAngsuran']['rataRataKeterlambatan']}} hari
+                                </div>
                             </div>
                         </div>
                     </div>

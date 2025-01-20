@@ -108,6 +108,7 @@ export const TableColumnRekap = [
     { header: "Tahun Penyaluran", accessorKey: "tahun_penyaluran" },
     { header: "Jumlah Pinjaman", accessorKey: "jumlah_anggaran_pumk" },
     { header: "Jangka Waktu Pembiayaan (bulan) ", accessorKey: "jangka_waktu_pembayaran" },
+    { header: "Status Terkini ", accessorKey: "status_terkini" },
     // { header: "Status ", accessorKey: "status" },
     { header: "Action", accessorKey: "id" }
 ];

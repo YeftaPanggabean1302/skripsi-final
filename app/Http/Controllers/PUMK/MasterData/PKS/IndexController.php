@@ -8,6 +8,7 @@ use App\Domain\PUMK\MasterData\Models\MemoProposal;
 use App\Domain\PUMK\MasterData\Models\PKSModels;
 use App\Domain\PUMK\MasterData\Models\VerifikasiModels;
 use App\Domain\PUMK\MasterData\Traits\LogHistoryTraits;
+use App\Domain\PUMK\RekapPenyaluran\Traits\RekapPenyaluranTraits;
 use App\Domain\Transaction\Models\Pks;
 use App\Http\Controllers\Controller;
 use Carbon\Carbon;
@@ -22,6 +23,7 @@ use Illuminate\Support\Facades\File;
 class IndexController extends Controller
 {
     use LogHistoryTraits;
+    use RekapPenyaluranTraits;
 
     public function Index()
     {
@@ -97,6 +99,12 @@ class IndexController extends Controller
         try {
             // Save data
             $create = PKSModels::create($save_data);
+
+            // Update Rekap Penyaluran
+            $idLembagaPenyalurDetail = $create->assessment->lembaga_penyaluran_details_pumk->id;
+            $this->setUpdateTerakhir($idLembagaPenyalurDetail, date("Y-m-d"), $curUser->name, $curUser->id);
+            $this->setStatusTerkini($idLembagaPenyalurDetail, ($status == 'draft' ? "Draft PKS" : "PKS"), $curUser->id);
+            $this->setTahapanSelanjutnya($idLembagaPenyalurDetail, ($status == 'draft' ? "PKS" : "Verifikasi"), $curUser->id);
 
             // Save Log
             $saveLog = $this->saveLog('perjanjian_kerjasama_pumk', $create->id, "create new record status : " . $status, $curUser->id);
@@ -266,6 +274,16 @@ class IndexController extends Controller
         try {
             // Save data
             $create = PKSModels::where("id", $id)->update($save_data);
+
+            // Update Rekap Penyaluran
+            $pks = PKSModels::find($id);
+            $idLembagaPenyalurDetail = $pks->assessment->lembaga_penyaluran_details_pumk->id;
+            $status_terkini = $this->getStatusTerkini($idLembagaPenyalurDetail);
+            if(str_contains($status_terkini, 'PKS')):
+                $this->setStatusTerkini($idLembagaPenyalurDetail, ($status == 'draft' ? "Draft PKS" : "PKS"), $curUser->id);
+                $this->setTahapanSelanjutnya($idLembagaPenyalurDetail, ($status == 'draft' ? "PKS" : "Verifikasi"), $curUser->id);
+                $this->setUpdateTerakhir($idLembagaPenyalurDetail, date("Y-m-d"), $curUser->name, $curUser->id);
+            endif;
 
             // Save Log
             $saveLog = $this->saveLog('perjanjian_kerjasama_pumk', $id, "update record status : " . $status, $curUser->id);

@@ -8,6 +8,7 @@ use App\Domain\PUMK\MasterData\Models\PKSModels;
 use App\Domain\PUMK\MasterData\Traits\LogHistoryTraits;
 use App\Domain\PUMK\MasterData\Traits\NumbersFormat;
 use App\Domain\PUMK\MasterData\Models\VerifikasiModels;
+use App\Domain\PUMK\RekapPenyaluran\Traits\RekapPenyaluranTraits;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
@@ -23,6 +24,7 @@ class IndexController extends Controller
 {
     use LogHistoryTraits;
     use NumbersFormat;
+    use RekapPenyaluranTraits;
 
     public function list(Request $request)
     {
@@ -96,6 +98,12 @@ class IndexController extends Controller
         try {
             // Save data
             $create = VerifikasiModels::create($save_data);
+
+            // Update Rekap Penyaluran
+            $idLembagaPenyalurDetail = $create->assessment->lembaga_penyaluran_details_pumk->id;
+            $this->setUpdateTerakhir($idLembagaPenyalurDetail, date("Y-m-d"), $curUser->name, $curUser->id);
+            $this->setStatusTerkini($idLembagaPenyalurDetail, ($status == 'draft' ? "Draft Verifikasi" : "Verifikasi"), $curUser->id);
+            $this->setTahapanSelanjutnya($idLembagaPenyalurDetail, ($status == 'draft' ? "Verifikasi" : "FPKK"), $curUser->id);
 
             // Save Log
             $saveLog = $this->saveLog('verifikasi_pumk', $create->id, "create new record status : " . $status, $curUser->id);
@@ -207,6 +215,7 @@ class IndexController extends Controller
         $fileData   = $request->file('form');
         $status     = $request->input("status");
         $id         = $request->input("id");
+        $curUser    = Auth::user();
         $fileNames = [];
 
         if (empty($formData) && empty($fileData)) return;
@@ -235,6 +244,17 @@ class IndexController extends Controller
         try {
             // update data
             $update = VerifikasiModels::where('id', $id)->update($save_data);
+
+            // Update Rekap Penyaluran
+            $verifikasi = VerifikasiModels::find($id);
+            $idLembagaPenyalurDetail = $verifikasi->assessment->lembaga_penyaluran_details_pumk->id;
+            $status_terkini = $this->getStatusTerkini($idLembagaPenyalurDetail);
+            if(str_contains($status_terkini, 'Verifikasi')):
+                $this->setStatusTerkini($idLembagaPenyalurDetail, ($status == 'draft' ? "Draft Verifikasi" : "Verifikasi"), $curUser->id);
+                $this->setTahapanSelanjutnya($idLembagaPenyalurDetail, ($status == 'draft' ? "Verifikasi" : "FPKK"), $curUser->id);
+                $this->setUpdateTerakhir($idLembagaPenyalurDetail, date("Y-m-d"), $curUser->name, $curUser->id);
+            endif;
+
 
             $saveLog = $this->saveLog('verifikasi_pumk', $id, "update record status : " . $status, 1);
 

@@ -8,6 +8,8 @@ import ModalTable from "../ModalAno/Modal";
 import { EndPointRoutePumk } from "@/Enums/RoutePUMK";
 import { DataPerPage } from "@/Enums/DataPerPage";
 import { StatusList } from "@/Enums/StatusList";
+import Select from "react-dropdown-select";
+import { DokumenPenyalurList } from "@/Enums/DokumenPenyalurList";
 
 interface DataRow {
     id: number;
@@ -32,6 +34,10 @@ interface TableProps {
     showYearFilter?: boolean;
     showStatusFilter?: boolean;
     showLembagaFilter?: boolean;
+    showStatusTerkiniFilter?: boolean;
+    showAllYearFilter?: boolean;
+    showAllStatusFilter?: boolean;
+    showAllLembagaFilter?: boolean;
     lembagaList?: [];
     showButtonAdd?: boolean;
     showSearch?: boolean;
@@ -58,6 +64,10 @@ const TablePUMK = ({
     showYearFilter = true,
     showStatusFilter = true,
     showLembagaFilter = false,
+    showStatusTerkiniFilter = false,
+    showAllYearFilter = false,
+    showAllStatusFilter = false,
+    showAllLembagaFilter = false,
     lembagaList = [],
     showButtonAdd = true,
     dateFormatColumn = [],
@@ -69,7 +79,10 @@ const TablePUMK = ({
     const [perpage, setPerPage] = useState("");
     const [yearFilter, setYearFilter] = useState<string | number>("");
     const [statusFilter, setStatusFilter] = useState<string | number>("");
-    const [lembagaFilter, setLembagaFilter] = useState<string | number>("");
+    const [lembagaFilter, setLembagaFilter] = useState<any>([]);
+    const [statusTerkiniFilter, setStatusTerkiniFilter] = useState<
+        string | number
+    >("");
     const [paginationLinks, setPaginationLinks] = useState([]);
     const [dataPerPage, setDataPerPage] = useState<string | number>("10");
     const [page, setPage] = useState(1);
@@ -79,6 +92,9 @@ const TablePUMK = ({
     const [sektorPenyalurList, setSektorPenyalurList] = useState<
         { id: string; nama_sektor_penyaluran: string }[]
     >([]);
+    const allYear = [{ value: "", label: "Semua Tahun" }];
+    const allStatus = [{ value: "", label: "Semua Status" }];
+    const allLembaga = [{ value: "", label: "Semua Lembaga Penyalur" }];
 
     useEffect(() => {
         fetchData();
@@ -88,12 +104,20 @@ const TablePUMK = ({
         page,
         dataPerPage,
         statusFilter,
+        statusTerkiniFilter,
         lembagaFilter,
     ]);
 
     useEffect(() => {
         setPage(1);
-    }, [searchTerm, yearFilter, statusFilter, lembagaFilter, dataPerPage]);
+    }, [
+        searchTerm,
+        yearFilter,
+        statusFilter,
+        statusTerkiniFilter,
+        lembagaFilter,
+        dataPerPage,
+    ]);
 
     const fetchData = async (url = apiEndpoint) => {
         setLoading(true);
@@ -103,13 +127,18 @@ const TablePUMK = ({
                     search: searchTerm,
                     year: showYearFilter ? yearFilter : undefined,
                     status: showStatusFilter ? statusFilter : undefined,
-                    lembaga: showLembagaFilter ? lembagaFilter : undefined,
+                    status_terkini: showStatusTerkiniFilter
+                        ? statusTerkiniFilter
+                        : undefined,
+                    lembaga: showLembagaFilter
+                        ? lembagaFilter[0]?.value ?? undefined
+                        : undefined,
                     per_page: dataPerPage ?? 10,
                     page,
                     // per_page:perpage
                 },
             });
-            // console.log(response);
+            console.log(response.data.data.data, response);
             setData(response.data.data.data);
             setPaginationLinks(response.data.data.links);
             setTotalPages(response.data.data.last_page);
@@ -229,7 +258,7 @@ const TablePUMK = ({
                                 items={YearList}
                                 onChange={setYearFilter}
                                 defaultValue={yearFilter}
-                                placeholderOptions={"Tahun"}
+                                placeholderOptions={"Semua Tahun"}
                                 selectAll={true}
                             />
                         </div>
@@ -241,7 +270,19 @@ const TablePUMK = ({
                                 items={StatusList}
                                 onChange={setStatusFilter}
                                 defaultValue={statusFilter}
-                                placeholderOptions={"Status"}
+                                placeholderOptions={"Semua Status"}
+                                selectAll={true}
+                            />
+                        </div>
+                    )}
+
+                    {showStatusTerkiniFilter && (
+                        <div className="mr-3" style={{ width: "12em" }}>
+                            <SelectBox
+                                items={DokumenPenyalurList}
+                                onChange={setStatusTerkiniFilter}
+                                defaultValue={statusTerkiniFilter}
+                                placeholderOptions={"Semua Status Terkini"}
                                 selectAll={true}
                             />
                         </div>
@@ -249,12 +290,22 @@ const TablePUMK = ({
 
                     {showLembagaFilter && (
                         <div className="mr-3">
-                            <SelectBox
-                                items={lembagaList}
+                            <Select
+                                multi={false}
+                                placeholder="Semua Lembaga Penyalur"
+                                values={lembagaFilter}
                                 onChange={setLembagaFilter}
-                                defaultValue={lembagaFilter}
-                                placeholderOptions={"Lembaga Penyaluran"}
-                                selectAll={true}
+                                options={
+                                    showAllLembagaFilter
+                                        ? allLembaga.concat(lembagaList)
+                                        : lembagaList
+                                }
+                                loading={loading}
+                                clearOnBlur={true}
+                                style={{
+                                    minWidth: "17vw",
+                                    backgroundColor: "#FFFFFF",
+                                }}
                             />
                         </div>
                     )}

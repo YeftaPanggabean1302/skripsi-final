@@ -144,7 +144,7 @@ const TablePUMK = ({
                                 items={YearList}
                                 onChange={setYearFilter}
                                 defaultValue={yearFilter}
-                                placeholderOptions={"Tahun"}
+                                placeholderOptions={"Semua Tahun"}
                                 selectAll={true}
                             />
                         </div>
@@ -155,7 +155,7 @@ const TablePUMK = ({
                                 items={StatusList}
                                 onChange={setStatusFilter}
                                 defaultValue={statusFilter}
-                                placeholderOptions={"Status"}
+                                placeholderOptions={"Semua Status"}
                                 selectAll={true}
                             />
                         </div>
