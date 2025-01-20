@@ -347,4 +347,15 @@ class IndexController extends Controller
         ];
 
     }
+
+    public function getListAssessmentByYear($year) {
+
+        // Get List
+        $listAssessment = Assessment::where("tahun_penyaluran", $year)->get(['id', 'nama_file_assessment', 'tanggal_assessment'])->toArray();
+
+        if(empty($listAssessment)) return [];
+
+        return $listAssessment;
+
+    }
 }

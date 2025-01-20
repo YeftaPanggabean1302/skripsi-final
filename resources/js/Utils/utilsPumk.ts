@@ -1,3 +1,6 @@
+import { EndPointRoutePumk } from "@/Enums/RoutePUMK";
+import Axios from "axios";
+
 export const stringToFloat = (string: string) => {
     return parseFloat(string.replace(/[,.\s]/g, ''));
 };
@@ -16,4 +19,19 @@ export const formatDateTimeID = (string: string) => {
 
     // Construct the formatted date string
     return `${day}/${month}/${year} ${hours}:${minutes}`;
+};
+
+
+export const getAssessmentList = async (year : string) => {
+    if (!year) return;
+
+    try {
+        const response = await Axios.get(
+            `${EndPointRoutePumk.AssessmentListYear}/${year}`,
+        );
+
+        return response.data;
+    } catch (error) {
+        return error;
+    }
 };
