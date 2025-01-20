@@ -15,6 +15,7 @@ use App\Domain\PUMK\MasterData\Models\SpmPumModels;
 use App\Domain\PUMK\MasterData\Traits\LogHistoryTraits;
 use App\Domain\PUMK\MasterData\Traits\NumbersFormat;
 use App\Domain\PUMK\MasterData\Traits\PermissionTraits;
+use App\Domain\PUMK\RekapPenyaluran\Traits\RekapPenyaluranTraits;
 use App\Http\Controllers\Controller;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -27,6 +28,7 @@ class IndexController extends Controller
 {
     use NumbersFormat;
     use LogHistoryTraits;
+    use RekapPenyaluranTraits;
 
     public $parentsData;
 
@@ -203,6 +205,8 @@ class IndexController extends Controller
                     "updated_by"                    => $curUser->id,
                     "created_at"                    => date("Y-m-d H:i:s"),
                 ]);
+
+                $this->createRekapPenyaluran($detailsSave->id, $curUser->id, $curUser->id);
 
                 $saveLocations = [];
 

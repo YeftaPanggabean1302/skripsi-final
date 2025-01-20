@@ -7,6 +7,7 @@ use App\Domain\PUMK\MasterData\Models\Assessment;
 use App\Domain\PUMK\MasterData\Models\HistoryLogModels;
 use App\Domain\PUMK\MasterData\Traits\LogHistoryTraits;
 use App\Domain\PUMK\MasterData\Traits\NumbersFormat;
+use App\Domain\PUMK\RekapPenyaluran\Traits\RekapPenyaluranTraits;
 use Illuminate\Support\Facades\File;
 use App\Http\Controllers\Controller;
 use Carbon\Carbon;
@@ -21,6 +22,7 @@ class IndexController extends Controller
 {
     use LogHistoryTraits;
     use NumbersFormat;
+    use RekapPenyaluranTraits;
 
     public function index()
     {
@@ -103,6 +105,12 @@ class IndexController extends Controller
         try {
             // Save data
             $create = Assessment::create($save_data);
+
+            // Update Rekap Penyaluran
+            $this->setTanggalMulai($formData["lembaga_penyaluran_details_id"], date("Y-m-d"), $curUser->name, $curUser->id);
+            $this->setUpdateTerakhir($formData["lembaga_penyaluran_details_id"], date("Y-m-d"), $curUser->name, $curUser->id);
+            $this->setStatusTerkini($formData["lembaga_penyaluran_details_id"], ($status == 'draft' ? "Draft Assessment" : "Assessment"), $curUser->id);
+            $this->setTahapanSelanjutnya($formData["lembaga_penyaluran_details_id"], ($status == 'draft' ? "Assessment" : "Memo Penyaluran"), $curUser->id);
 
             // Save Log
             $saveLog = $this->saveLog('assessment_pumk', $create->id, "create new record status : " . $status, 1);
@@ -214,6 +222,14 @@ class IndexController extends Controller
         try {
             // update data
             $update = Assessment::where('id', $id)->update($save_data);
+
+            // Update Rekap Penyaluran
+            $status_terkini = $this->getStatusTerkini($formData["lembaga_penyaluran_details_id"]);
+            if(str_contains($status_terkini, 'Assessment')):
+                $this->setTahapanSelanjutnya($formData["lembaga_penyaluran_details_id"], ($status == 'draft' ? "Assessment" : "Memo Penyaluran"), $curUser->id);
+                $this->setStatusTerkini($formData["lembaga_penyaluran_details_id"], ($status == 'draft' ? "Draft Assessment" : "Assessment"), $curUser->id);
+                $this->setUpdateTerakhir($formData["lembaga_penyaluran_details_id"], date("Y-m-d"), $curUser->name, $curUser->id);
+            endif;
 
             $saveLog = $this->saveLog('assessment_pumk', $id, "update record status : " . $status, $curUser->id);
 
