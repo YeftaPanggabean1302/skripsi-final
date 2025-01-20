@@ -11,14 +11,18 @@ import { SubmitButton } from "@/Components/PUMK/Components/Buttons/KalkulatorEko
 import Axios from "axios";
 import { extractDateComponents } from "@/Utils/Date";
 import { usePage } from "@inertiajs/inertia-react";
+import SelectForm from "@/Components/PUMK/Components/Forms/SelectForms";
+import { YearList } from "@/Enums/YearList";
 
 interface FormKalkulator {
     tanggal: string;
     nama_lembaga: any[] | null; // Adjusted to allow null
     kalkulator: any;
+    tahun_penyaluran: string;
 }
 
 interface PropsForms {
+    tahun_penyaluran: string;
     tanggal: string;
     nama_lembaga: any[] | null; // Adjusted to allow null
     kalkulator: any;
@@ -36,6 +40,7 @@ const Edit = () => {
         tanggal: "",
         nama_lembaga: null,
         kalkulator: {}, // Changed to an object instead of an array
+        tahun_penyaluran: "",
     });
 
     const { props } = usePage();
@@ -50,16 +55,15 @@ const Edit = () => {
 
     const handleChange = useCallback(
         (key: keyof FormKalkulator) => (value: any) => {
-            if (key === "tanggal") {
-                const selectedDate = extractDateComponents(value);
-                fetchLembagaOptions(selectedDate.year);
+            if (key === "tahun_penyaluran") {
+                fetchLembagaOptions(value);
                 setFormState((prevState) => ({
                     ...prevState,
                     nama_lembaga: null,
-                    tanggal: value,
+                    tahun_penyaluran: value,
                     kalkulator: {
                         ...prevState.kalkulator,
-                        rasio: selectedDate.year,
+                        rasio: value,
                     },
                 }));
             } else if (key === "nama_lembaga" && value.length > 0) {
@@ -121,6 +125,7 @@ const Edit = () => {
             tanggal: details.tanggal || "", // Set tanggal from props
             nama_lembaga: details.nama_lembaga || null, // Set nama_lembaga from props
             kalkulator: details.kalkulator || {}, // Set kalkulator from props
+            tahun_penyaluran: details.tahun_penyaluran,
         }));
 
         fetchLembagaOptions(date.year);
@@ -133,6 +138,16 @@ const Edit = () => {
         >
             <CardForm formTitle="Edit Kalkulator Ekonomi">
                 <div className="row">
+                    <div className="col-3 pl-3">
+                        <SelectForm
+                            label="Tahun Penyaluran PUMK"
+                            items={YearList}
+                            onChange={handleChange("tahun_penyaluran")}
+                            required={true}
+                            value={formState.tahun_penyaluran}
+                            errorMessage={errors.tahun_penyaluran}
+                        />
+                    </div>
                     <div className="col-5 pl-3">
                         <div className="form-group">
                             <label>
@@ -175,13 +190,15 @@ const Edit = () => {
                             )}
                         </div>
                     </div>
+                </div>
+                <div className="row">
                     <div className="col-3">
                         <InputForm
                             name="tanggal"
                             type="date"
                             placeholder="Pilih tanggal"
                             required
-                            label="Tanggal"
+                            label="Tanggal Laporan Keuangan"
                             onChange={handleChange("tanggal")}
                             value={formState.tanggal}
                             errorMessage={errors.tanggal}

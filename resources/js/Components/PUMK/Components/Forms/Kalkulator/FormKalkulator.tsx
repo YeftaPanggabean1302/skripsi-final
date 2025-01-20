@@ -75,6 +75,8 @@ const FormKalkulator = ({
         "others_income",
     ];
 
+    const currentYear = new Date().getFullYear();
+
     const handleInputChange = (name, value) => {
         // Update the form state with the new value
         setFormState((prevState) => {
@@ -459,6 +461,7 @@ const FormKalkulator = ({
                                             value,
                                         )
                                     }
+                                    className={"text-right"}
                                 />
                             </div>
                             <div className="col-2">
@@ -476,6 +479,7 @@ const FormKalkulator = ({
                                     onChange={(value) =>
                                         handleInputChange("penyertaan", value)
                                     }
+                                    className={"text-right"}
                                 />
                             </div>
                         </div>
@@ -499,6 +503,7 @@ const FormKalkulator = ({
                                             value,
                                         )
                                     }
+                                    className={"text-right"}
                                 />
                             </div>
                             <div className="col-2">
@@ -521,6 +526,7 @@ const FormKalkulator = ({
                                             value,
                                         )
                                     }
+                                    className={"text-right"}
                                 />
                             </div>
                         </div>
@@ -544,6 +550,7 @@ const FormKalkulator = ({
                                             value,
                                         )
                                     }
+                                    className={"text-right"}
                                 />
                             </div>
                             <div className="col-2">
@@ -565,6 +572,7 @@ const FormKalkulator = ({
                                             value,
                                         )
                                     }
+                                    className={"text-right"}
                                 />
                             </div>
                         </div>
@@ -588,6 +596,7 @@ const FormKalkulator = ({
                                             value,
                                         )
                                     }
+                                    className={"text-right"}
                                 />
                             </div>
                             <div className="col-2">
@@ -610,6 +619,7 @@ const FormKalkulator = ({
                                             value,
                                         )
                                     }
+                                    className={"text-right"}
                                 />
                             </div>
                         </div>
@@ -629,6 +639,7 @@ const FormKalkulator = ({
                                     onChange={(value) =>
                                         handleInputChange("uang_muka", value)
                                     }
+                                    className={"text-right"}
                                 />
                             </div>
                             <div className="col-2">
@@ -648,6 +659,7 @@ const FormKalkulator = ({
                                         formState.kalkulator
                                             .total_aktiva_lancar || "0"
                                     }
+                                    className={"text-right"}
                                 />
                             </div>
                         </div>
@@ -671,6 +683,7 @@ const FormKalkulator = ({
                                             value,
                                         )
                                     }
+                                    className={"text-right"}
                                 />
                             </div>
                             <div className="col-2">
@@ -690,6 +703,7 @@ const FormKalkulator = ({
                                         formState.kalkulator
                                             .total_aktiva_tetap || "0"
                                     }
+                                    className={"text-right"}
                                 />
                             </div>
                         </div>
@@ -713,6 +727,7 @@ const FormKalkulator = ({
                                             value,
                                         )
                                     }
+                                    className={"text-right"}
                                 />
                             </div>
                             <div className="col-2">
@@ -731,6 +746,7 @@ const FormKalkulator = ({
                                     value={
                                         formState.kalkulator.total_aktiva || "0"
                                     }
+                                    className={"text-right"}
                                 />
                             </div>
                         </div>
@@ -776,6 +792,7 @@ const FormKalkulator = ({
                                             value,
                                         )
                                     }
+                                    className={"text-right"}
                                 />
                             </div>
                             <div className="col-2">
@@ -795,6 +812,7 @@ const FormKalkulator = ({
                                         formState.kalkulator.total_kewajiban ||
                                         "0"
                                     }
+                                    className={"text-right"}
                                 />
                             </div>
                         </div>
@@ -814,6 +832,7 @@ const FormKalkulator = ({
                                     onChange={(value) =>
                                         handleInputChange("hutang_usaha", value)
                                     }
+                                    className={"text-right"}
                                 />
                             </div>
                             <div className="col-2">
@@ -835,6 +854,7 @@ const FormKalkulator = ({
                                             value,
                                         )
                                     }
+                                    className={"text-right"}
                                 />
                             </div>
                         </div>
@@ -864,6 +884,7 @@ const FormKalkulator = ({
                                             value,
                                         )
                                     }
+                                    className={"text-right"}
                                 />
                             </div>
                             <div className="col-2">
@@ -881,6 +902,7 @@ const FormKalkulator = ({
                                     onChange={(value) =>
                                         handleInputChange("laba_ditahan", value)
                                     }
+                                    className={"text-right"}
                                 />
                             </div>
                         </div>
@@ -900,6 +922,7 @@ const FormKalkulator = ({
                                     onChange={(value) =>
                                         handleInputChange("hutang_pajak", value)
                                     }
+                                    className={"text-right"}
                                 />
                             </div>
                             <div className="col-2">
@@ -921,6 +944,7 @@ const FormKalkulator = ({
                                             value,
                                         )
                                     }
+                                    className={"text-right"}
                                 />
                             </div>
                         </div>
@@ -943,6 +967,7 @@ const FormKalkulator = ({
                                             .total_kewajiban_jangka_pendek ||
                                         "0"
                                     }
+                                    className={"text-right"}
                                 />
                             </div>
                             <div className="col-2">
@@ -964,6 +989,7 @@ const FormKalkulator = ({
                                             value,
                                         )
                                     }
+                                    className={"text-right"}
                                 />
                             </div>
                         </div>
@@ -987,6 +1013,7 @@ const FormKalkulator = ({
                                             value,
                                         )
                                     }
+                                    className={"text-right"}
                                 />
                             </div>
                             <div className="col-2">
@@ -1005,6 +1032,7 @@ const FormKalkulator = ({
                                     value={
                                         formState.kalkulator.modal_equity || "0"
                                     }
+                                    className={"text-right"}
                                 />
                             </div>
                         </div>
@@ -1028,6 +1056,7 @@ const FormKalkulator = ({
                                             value,
                                         )
                                     }
+                                    className={"text-right"}
                                 />
                             </div>
                             <div className="col-2">
@@ -1047,6 +1076,7 @@ const FormKalkulator = ({
                                         formState.kalkulator
                                             .total_kewajiban_modal || "0"
                                     }
+                                    className={"text-right"}
                                 />
                             </div>
                         </div>
@@ -1069,6 +1099,7 @@ const FormKalkulator = ({
                                             .total_kewajiban_jangka_panjang ||
                                         "0"
                                     }
+                                    className={"text-right"}
                                 />
                             </div>
                             <div className="col-2">
@@ -1081,10 +1112,12 @@ const FormKalkulator = ({
                             <div className="col-4">
                                 <InputForm
                                     name={"check_balance"}
+                                    placeholder="OK/NOK"
                                     readOnly
                                     value={
                                         formState.kalkulator.check_balance || ""
                                     }
+                                    className={"text-right"}
                                 />
                             </div>
                         </div>
@@ -1130,6 +1163,7 @@ const FormKalkulator = ({
                                             value,
                                         )
                                     }
+                                    className={"text-right"}
                                 />
                             </div>
                             <div className="col-2">
@@ -1151,6 +1185,7 @@ const FormKalkulator = ({
                                             value,
                                         )
                                     }
+                                    className={"text-right"}
                                 />
                             </div>
                         </div>
@@ -1174,6 +1209,7 @@ const FormKalkulator = ({
                                             value,
                                         )
                                     }
+                                    className={"text-right"}
                                 />
                             </div>
                             <div className="col-2">
@@ -1195,6 +1231,7 @@ const FormKalkulator = ({
                                             value,
                                         )
                                     }
+                                    className={"text-right"}
                                 />
                             </div>
                         </div>
@@ -1215,6 +1252,7 @@ const FormKalkulator = ({
                                         formState.kalkulator
                                             .total_operating_income || "0"
                                     }
+                                    className={"text-right"}
                                     readOnly
                                 />
                             </div>
@@ -1234,6 +1272,7 @@ const FormKalkulator = ({
                                         formState.kalkulator
                                             .non_operating_income || "0"
                                     }
+                                    className={"text-right"}
                                     readOnly
                                 />
                             </div>
@@ -1258,6 +1297,7 @@ const FormKalkulator = ({
                                             value,
                                         )
                                     }
+                                    className={"text-right"}
                                 />
                             </div>
                             <div className="col-2">
@@ -1274,6 +1314,7 @@ const FormKalkulator = ({
                                     badgePosition={"front"}
                                     value={formState.kalkulator.ebt || "0"}
                                     readOnly
+                                    className={"text-right"}
                                 />
                             </div>
                         </div>
@@ -1297,6 +1338,7 @@ const FormKalkulator = ({
                                             value,
                                         )
                                     }
+                                    className={"text-right"}
                                 />
                             </div>
                             <div className="col-2">
@@ -1318,6 +1360,7 @@ const FormKalkulator = ({
                                             value,
                                         )
                                     }
+                                    className={"text-right"}
                                 />
                             </div>
                         </div>
@@ -1341,6 +1384,7 @@ const FormKalkulator = ({
                                             value,
                                         )
                                     }
+                                    className={"text-right"}
                                 />
                             </div>
                             <div className="col-2">
@@ -1362,6 +1406,7 @@ const FormKalkulator = ({
                                             value,
                                         )
                                     }
+                                    className={"text-right"}
                                 />
                             </div>
                         </div>
@@ -1383,6 +1428,7 @@ const FormKalkulator = ({
                                         formState.kalkulator
                                             .total_operating_expenses || "0"
                                     }
+                                    className={"text-right"}
                                 />
                             </div>
                             <div className="col-2">
@@ -1402,6 +1448,7 @@ const FormKalkulator = ({
                                         formState.kalkulator
                                             .net_income_profit || "0"
                                     }
+                                    className={"text-right"}
                                 />
                             </div>
                         </div>
@@ -1424,6 +1471,7 @@ const FormKalkulator = ({
                                         formState.kalkulator
                                             .net_operating_income || "0"
                                     }
+                                    className={"text-right"}
                                 />
                             </div>
                             <div className="col-2">
@@ -1447,6 +1495,7 @@ const FormKalkulator = ({
                                             value,
                                         )
                                     }
+                                    className={"text-right"}
                                 />
                             </div>
                         </div>
@@ -1466,6 +1515,7 @@ const FormKalkulator = ({
                                     onChange={(value) =>
                                         handleInputChange("less_deviden", value)
                                     }
+                                    className={"text-right"}
                                 />
                             </div>
                             <div className="col-2">
@@ -1485,6 +1535,7 @@ const FormKalkulator = ({
                                         formState.kalkulator
                                             .retained_earning_year || "0"
                                     }
+                                    className={"text-right"}
                                 />
                             </div>
                         </div>
@@ -1533,6 +1584,7 @@ const FormKalkulator = ({
                                             value,
                                         )
                                     }
+                                    className={"text-right"}
                                 />
                             </div>
                             <div className="col-2">
@@ -1546,6 +1598,7 @@ const FormKalkulator = ({
                                         formState.kalkulator
                                             .debt_to_ebitda_show || "0"
                                     }
+                                    className={"text-right"}
                                 />
                             </div>
                         </div>
@@ -1564,6 +1617,7 @@ const FormKalkulator = ({
                                     value={
                                         formState.kalkulator.ebitda_gi || "0"
                                     }
+                                    className={"text-right"}
                                 />
                             </div>
                             <div className="col-2">
@@ -1577,6 +1631,7 @@ const FormKalkulator = ({
                                         formState.kalkulator
                                             .ebitda_margin_show || "0"
                                     }
+                                    className={"text-right"}
                                 />
                             </div>
                         </div>
@@ -1590,6 +1645,7 @@ const FormKalkulator = ({
                                     name={"rasio"}
                                     value={formState.kalkulator.rasio || "0"}
                                     readOnly
+                                    className={"text-right"}
                                 />
                             </div>
                             <div className="col-2">
@@ -1603,6 +1659,7 @@ const FormKalkulator = ({
                                         formState.kalkulator
                                             .gross_margin_show || "0"
                                     }
+                                    className={"text-right"}
                                 />
                             </div>
                         </div>
@@ -1619,6 +1676,7 @@ const FormKalkulator = ({
                                         "0"
                                     }
                                     readOnly
+                                    className={"text-right"}
                                 />
                             </div>
                             <div className="col-2">
@@ -1632,6 +1690,7 @@ const FormKalkulator = ({
                                         formState.kalkulator
                                             .operating_margin_show || "0"
                                     }
+                                    className={"text-right"}
                                 />
                             </div>
                         </div>
@@ -1646,6 +1705,7 @@ const FormKalkulator = ({
                                         formState.kalkulator.dscr_show || "0"
                                     }
                                     readOnly
+                                    className={"text-right"}
                                 />
                             </div>
                             <div className="col-2">
@@ -1659,6 +1719,7 @@ const FormKalkulator = ({
                                         formState.kalkulator.net_margin_show ||
                                         "0"
                                     }
+                                    className={"text-right"}
                                 />
                             </div>
                         </div>
@@ -1674,6 +1735,7 @@ const FormKalkulator = ({
                                             .current_ratio_show || "0"
                                     }
                                     readOnly
+                                    className={"text-right"}
                                 />
                             </div>
                             <div className="col-2">
@@ -1684,6 +1746,7 @@ const FormKalkulator = ({
                                     name={"roe"}
                                     readOnly
                                     value={formState.kalkulator.roe_show || "0"}
+                                    className={"text-right"}
                                 />
                             </div>
                         </div>
@@ -1701,6 +1764,7 @@ const FormKalkulator = ({
                                             .debt_to_equality_ratio_show || "0"
                                     }
                                     readOnly
+                                    className={"text-right"}
                                 />
                             </div>
                             <div className="col-2">
@@ -1711,6 +1775,7 @@ const FormKalkulator = ({
                                     name={"roa"}
                                     readOnly
                                     value={formState.kalkulator.roa_show || "0"}
+                                    className={"text-right"}
                                 />
                             </div>
                         </div>

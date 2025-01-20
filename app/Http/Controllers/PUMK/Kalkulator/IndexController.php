@@ -52,7 +52,8 @@ class IndexController extends Controller
                 "nama_lembaga"      => ["value" => $details->lembaga_penyaluran->id, "label" => $details->lembaga_penyaluran->nama_lembaga_penyalur],
                 "status"            => $details->status,
                 "initial_lembaga"   =>  $details->lembaga_penyaluran->nama_lembaga_penyalur,
-                "id"                => $id
+                "id"                => $id,
+                "tahun_penyaluran"  => $details->tahun_penyaluran
             ]
         ]);
     }
@@ -72,9 +73,10 @@ class IndexController extends Controller
         // Serialize data
         $forms = [
             "nama_lembaga_penyalur" => $details->lembaga_penyaluran->nama_lembaga_penyalur,
-            "id_lembaga_penyalur" => $details->lembaga_penyaluran_pumk_id,
+            "id_lembaga_penyalur"   => $details->lembaga_penyaluran_pumk_id,
             "tanggal"               => Carbon::parse($details->kalkulator_date)->format("d/m/Y"),
             "status"                => $details->status,
+            "tahun_penyaluran"      => $details->tahun_penyaluran,
             "id"                    => $details->id
         ];
 
@@ -151,7 +153,8 @@ class IndexController extends Controller
             "updated_by"                    => $curUser->id,
             "created_at"                    => date("Y-m-d H:i:s"),
             "updated_at"                    => date("Y-m-d H:i:s"),
-            "status"                        => $status
+            "status"                        => $status,
+            "tahun_penyaluran"              => $year
         ];
 
         // Check if roa & roe exist
@@ -203,13 +206,15 @@ class IndexController extends Controller
             "updated_by"                    => $curUser->id,
             "created_at"                    => date("Y-m-d H:i:s"),
             "updated_at"                    => date("Y-m-d H:i:s"),
-            "status"                        => $status
+            "status"                        => $status,
+            "tahun_penyaluran"              => $form["tahun_penyaluran"],
         ];
 
         if ($status == "draft"):
             $saveData = [
                 "lembaga_penyaluran_pumk_id"    => $form["nama_lembaga"][0]["value"],
                 "kalkulator_date"               => Carbon::parse($form["tanggal"])->format("Y-m-d"),
+                "tahun_penyaluran"              => $form["tahun_penyaluran"],
             ];
         endif;
 

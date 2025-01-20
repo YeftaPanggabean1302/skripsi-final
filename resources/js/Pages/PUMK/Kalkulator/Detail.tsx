@@ -18,12 +18,14 @@ interface DetailProps {
     nama_lembaga_penyalur: string;
     id_lembaga_penyalur: number;
     tanggal: string;
+    tahun_penyaluran: string;
 }
 
 const Detail = () => {
     const { props } = usePage();
 
     const forms = props.forms as DetailProps;
+
     const kalkulator = props.kalkulator;
 
     const [formState, setFormState] = useState({
@@ -106,7 +108,19 @@ const Detail = () => {
                             <div className="form-group row">
                                 <div className="col-6">
                                     <label>
-                                        <strong>Tanggal</strong>
+                                        <strong>Tahun Penyaluran PUMK</strong>
+                                    </label>
+                                </div>
+                                <div className="col-6">
+                                    <label>{forms.tahun_penyaluran}</label>
+                                </div>
+                            </div>
+                            <div className="form-group row">
+                                <div className="col-6">
+                                    <label>
+                                        <strong>
+                                            Tanggal Laporan Keuangan
+                                        </strong>
                                     </label>
                                 </div>
                                 <div className="col-6">
