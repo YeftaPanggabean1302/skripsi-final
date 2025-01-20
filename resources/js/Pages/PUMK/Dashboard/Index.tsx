@@ -17,7 +17,7 @@ const Index = () => {
                     />{" "}
                 </div>
                 <h5 style={{ textAlign: "center" }}>
-                    Peta Penyebaran Dana PUMK
+                    Peta Penyebaran Program PUMK
                 </h5>
                 {/* Send Active Regional Only */}
                 <Maps existData={props.active} />
