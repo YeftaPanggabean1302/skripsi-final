@@ -27,6 +27,10 @@ class SpmPumModels extends Model implements Auditable
         'created_at',
     ];
 
+    public function assessment()  {
+        return $this->hasOne(Assessment::class, 'id', 'assessment_pumk_id');
+    }
+
     public function created_by_user() {
         return $this->belongsTo(User::class, 'created_by', 'id');
     }

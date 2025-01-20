@@ -19,6 +19,11 @@ class MemoProposal extends Model implements Auditable
 
     protected $guarded = ['id'];
 
+    public function assessment()
+    {
+        return $this->belongsTo(Assessment::class, 'assessment_pumk_id', 'id');
+    }
+
     public function created_by_user() {
         return $this->belongsTo(User::class, 'created_by', 'id');
     }

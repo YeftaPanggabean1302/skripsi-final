@@ -7,6 +7,7 @@ use App\Domain\PUMK\MasterData\Models\BastModels;
 use App\Domain\PUMK\MasterData\Models\KartuAngsuran;
 use App\Domain\PUMK\MasterData\Models\MitraBinaanModels;
 use App\Domain\PUMK\MasterData\Models\SpmPumModels;
+use App\Domain\PUMK\RekapPenyaluran\Models\RekapPenyaluranModels;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -55,8 +56,12 @@ class LembagaPenyalurDetailsModels extends Model implements Auditable
         return $this->hasMany(MitraBinaanModels::class, 'id_lembaga_penyalur_details', 'id');
     }
 
-    //Functions Rekap Penyaluran
-    public function getProgressDokumentasiPenyaluran()
+    public function rekap_penyaluran()
+    {
+        return $this->hasOne(RekapPenyaluranModels::class, 'id_lembaga_penyaluran_details_pumk', 'id');
+    }
+
+    public function getStepProgressDokumentasiPenyaluran()
     {
         $assessment = $this->assessment_pumk;
         $memoPenyaluran = $this->assessment_pumk?->memo_penyaluran;
@@ -135,9 +140,77 @@ class LembagaPenyalurDetailsModels extends Model implements Auditable
             'spm_pum' => $spmPumData,
         ];
 
-        $tahapanTerkini = "-";
+        return $steps;
+    }
+
+    public function getUpdateTerakhir()
+    {
+        $dokumenPenyaluranData = collect([$this->assessment_pumk, $this->assessment_pumk?->memo_penyaluran, $this->assessment_pumk?->pks, $this->assessment_pumk?->verifikasi, $this->assessment_pumk?->fpkk, $this->assessment_pumk?->spm_pum]);
+        $updateTerakhir = $dokumenPenyaluranData->max("updated_at");
+        return $updateTerakhir;
+    }
+
+    public function getUpdateTerakhirBy()
+    {
+        $dokumenPenyaluranData = collect([$this->assessment_pumk, $this->assessment_pumk?->memo_penyaluran, $this->assessment_pumk?->pks, $this->assessment_pumk?->verifikasi, $this->assessment_pumk?->fpkk, $this->assessment_pumk?->spm_pum]);
+        $updateTerakhir = $dokumenPenyaluranData->max("updated_at");
+        $updateTerakhirByRecord = $dokumenPenyaluranData->firstWhere('updated_at', $updateTerakhir);
+        $updateTerakhirBy = $updateTerakhirByRecord?->updated_by_user?->name;
+        return $updateTerakhirBy;
+    }
+
+    public function getTanggalMulai()
+    {
+        $dokumenPenyaluranData = collect([$this->assessment_pumk, $this->assessment_pumk?->memo_penyaluran, $this->assessment_pumk?->pks, $this->assessment_pumk?->verifikasi, $this->assessment_pumk?->fpkk, $this->assessment_pumk?->spm_pum]);
+        $tanggalMulai = $dokumenPenyaluranData->min("created_at");
+        return $tanggalMulai;
+    }
+
+    public function getTanggalMulaiBy()
+    {
+        $dokumenPenyaluranData = collect([$this->assessment_pumk, $this->assessment_pumk?->memo_penyaluran, $this->assessment_pumk?->pks, $this->assessment_pumk?->verifikasi, $this->assessment_pumk?->fpkk, $this->assessment_pumk?->spm_pum]);
+        $tanggalMulai = $dokumenPenyaluranData->min("created_at");
+        $tanggalMulaiByRecord = $dokumenPenyaluranData->firstWhere('created_at', $tanggalMulai);
+        $tanggalMulaiBy = $tanggalMulaiByRecord?->created_by_user?->name;
+        return $tanggalMulaiBy;
+    }
+
+    public function getStatusTerkini($steps = null)
+    {
+        if(!$steps){
+            $steps = $this->getStepProgressDokumentasiPenyaluran();
+        }
+
         $statusTerkini = "-";
-        $previous = "-";
+        $isActive = false;
+        foreach ($steps as &$step) {
+            if ($step['active'] && !$isActive) {
+                $isActive = true;
+                if ($step['drafted']) {
+                    $statusTerkini = "Draft " . $step['label'];
+                }
+            }
+
+            if ($step['completed']) {
+                $statusTerkini = $step['label'];
+
+                if ($step['label'] === 'SPM/PUM') {
+                    $statusTerkini = "Selesai";
+                }
+            }
+        }
+        unset($step);
+
+        return $statusTerkini;
+    }
+
+    public function getTahapanSelanjutnya($steps = null)
+    {
+        if(!$steps){
+            $steps = $this->getStepProgressDokumentasiPenyaluran();
+        }
+
+        $tahapanSelanjutnya = "-";
         $isActive = false;
         foreach($steps as $key => &$step):
             if ($step['active']):
@@ -145,18 +218,31 @@ class LembagaPenyalurDetailsModels extends Model implements Auditable
                     $step['active'] = false;
                 else:
                     $isActive = true;
-                    $tahapanTerkini = $step['label'];
-                    if($step['drafted']):
-                        $statusTerkini = "Draft ".$step['label'];
-                    endif;
+                    $tahapanSelanjutnya = $step['label'];
                 endif;
             endif;
+        endforeach;
+        unset($step);
 
-            if($step['completed']):
-                $statusTerkini = $step['label'];
-                if($step['label'] == 'SPM/PUM'){
-                    $statusTerkini = "Selesai";
-                }
+        return $tahapanSelanjutnya;
+    }
+
+    //Functions Rekap Penyaluran
+    public function getProgressDokumentasiPenyaluran()
+    {
+        $steps = $this->getStepProgressDokumentasiPenyaluran();
+
+        // $tahapanTerkini = $this->getTahapanSelanjutnya($steps);
+        // $statusTerkini = $this->getStatusTerkini($steps);
+
+        $isActive = false;
+        foreach($steps as $key => &$step):
+            if ($step['active']):
+                if ($isActive):
+                    $step['active'] = false;
+                else:
+                    $isActive = true;
+                endif;
             endif;
         endforeach;
         unset($step);
@@ -169,14 +255,12 @@ class LembagaPenyalurDetailsModels extends Model implements Auditable
 
         $percentage = round(($completedDokumen / 100) * 100);
 
-        // set when the last update date
-        $dokumenPenyaluranData = collect([$assessment, $memoPenyaluran, $pks, $verifikasi, $fpkk, $spmPum]);
-        $updateTerakhir = $dokumenPenyaluranData->max("updated_at");
-        $updateTerakhirByRecord = $dokumenPenyaluranData->firstWhere('updated_at', $updateTerakhir);
-        $updateTerakhirBy = $updateTerakhirByRecord?->updated_by_user?->name;
-        $tanggalMulai = $dokumenPenyaluranData->min("created_at");
-        $tanggalMulaiByRecord = $dokumenPenyaluranData->firstWhere('created_at', $tanggalMulai);
-        $tanggalMulaiBy = $tanggalMulaiByRecord?->created_by_user?->name;
+        $tanggalMulai = $this->rekap_penyaluran->tanggal_mulai;
+        $tanggalMulaiBy = $this->rekap_penyaluran->tanggal_mulai_by;
+        $updateTerakhir = $this->rekap_penyaluran->update_terakhir;
+        $updateTerakhirBy = $this->rekap_penyaluran->update_terakhir_by;
+        $statusTerkini = $this->rekap_penyaluran?->status_terkini ?? '-';
+        $tahapanSelanjutnya = $this->rekap_penyaluran?->tahapan_selanjutnya ?? '-';
 
         $data = [
             'percentage' => $percentage,
@@ -185,7 +269,7 @@ class LembagaPenyalurDetailsModels extends Model implements Auditable
             'updateTerakhirBy' => $updateTerakhirBy ?? "",
             'tanggalMulai' => $tanggalMulai ? Carbon::parse($tanggalMulai)->toDateString() : null,
             'tanggalMulaiBy' => $tanggalMulaiBy ?? "",
-            'tahapanTerkini' => $tahapanTerkini,
+            'tahapanTerkini' => $tahapanSelanjutnya,
             'statusTerkini' => $statusTerkini,
         ];
         return $data;
@@ -276,12 +360,22 @@ class LembagaPenyalurDetailsModels extends Model implements Auditable
 
         $konklusiAngsuranData = $this->kartu_angsuran?->jadwal_kartu_angsuran_details_pumk()->orderBy('jatuh_tempo', 'asc')->get();
 
-        // $item->jatuh_tempo < now()
-        $loanPerformance = $konklusiAngsuranData ? ($konklusiAngsuranData->filter(function ($item) {
-                            return $item->upload_bukti_bayar;
-                        })->isNotEmpty() ? ($konklusiAngsuranData->filter(function ($item) {
-                                            return $item->status !== 'tepat waktu';
-                        })->isNotEmpty() ? 'Tidak Lancar' : 'Lancar') : "-") : '-';
+        $totalAngsuran = $konklusiAngsuranData ? $konklusiAngsuranData->count() : 0;
+
+        $angsuranTerlambat = $konklusiAngsuranData ? ($konklusiAngsuranData->filter(function ($item) {
+                        return $item->status == "terlambat";
+                    })->count()) : 0;
+
+        $rataRataKeterlambatan = $konklusiAngsuranData ? ($konklusiAngsuranData->filter(function ($item) {
+            return $item->status == "terlambat";
+        })->map(function ($item) {
+            if ($item->tanggal_bayar && $item->jatuh_tempo) {
+                return $item->tanggal_bayar->diffInDays($item->jatuh_tempo);
+            }
+            return 0;
+        })->avg()) : 0;
+
+        $statusKeterlambatan = $angsuranTerlambat." dari ".$totalAngsuran;
 
         // $item->tanggal_bayar < now()
         $totalPembayaranSaatIni = $konklusiAngsuranData ? ($konklusiAngsuranData->filter(function ($item) {
@@ -291,6 +385,7 @@ class LembagaPenyalurDetailsModels extends Model implements Auditable
         $tglBayarTerakhir = $konklusiAngsuranData ? $konklusiAngsuranData->filter(function ($item) {
                                 return $item->upload_bukti_bayar;
                             })->pluck('tanggal_bayar')->last() : null;
+        $tglBayarTerakhir = Carbon::parse($tglBayarTerakhir)->format('Y-m-d');
 
         $jadwalPembayaranBerikutnya = $konklusiAngsuranData ? ($konklusiAngsuranData->filter(function ($item) {
                                     return $item->jatuh_tempo > now() && !$item->upload_bukti_bayar;
@@ -299,7 +394,6 @@ class LembagaPenyalurDetailsModels extends Model implements Auditable
         $paidAngsuran = $konklusiAngsuranData ? ($konklusiAngsuranData->filter(function ($item) {
                         return $item->upload_bukti_bayar;
                     })->count()) : 0;
-        $totalAngsuran = $konklusiAngsuranData ? $konklusiAngsuranData->count() : 0;
 
         $persentasePembayaran = round($paidAngsuran / (($totalAngsuran == 0) ? 1 : $totalAngsuran) * 100);
 
@@ -312,7 +406,8 @@ class LembagaPenyalurDetailsModels extends Model implements Auditable
         // dd($paidAngsuran, $loanPerformance, $totalPembayaranSaatIni, $jadwalPembayaranBerikutnya, $persentasePembayaran, $periodeAngsuranTerbayar, $nilaiPembayaranBerikutnya);
 
         $konklusiAngsuran = [
-            "loanPerformance" => $loanPerformance,
+            "statusKeterlambatan" => $statusKeterlambatan,
+            "rataRataKeterlambatan" => floor($rataRataKeterlambatan),
             "totalPembayaranSaatIni" => $totalPembayaranSaatIni,
             "tglBayarTerakhir" => $tglBayarTerakhir,
             "jadwalPembayaranBerikutnya" => $jadwalPembayaranBerikutnya,
