@@ -139,24 +139,32 @@ const TablePUMK = ({
                         </Link>
                     )}
                     {showYearFilter && (
-                        <div className="mr-3" style={{ width: "8em" }}>
+                        <div className="mr-3" style={{ width: "auto" }}>
                             <SelectBox
                                 items={YearList}
                                 onChange={setYearFilter}
                                 defaultValue={yearFilter}
                                 placeholderOptions={"Semua Tahun"}
                                 selectAll={true}
+                                addStyle={{
+                                    fontSize: "0.9rem",
+                                    minWidth: "fit-content",
+                                }}
                             />
                         </div>
                     )}
                     {showStatusFilter && (
-                        <div className="mr-3" style={{ width: "8em" }}>
+                        <div className="mr-3" style={{ width: "auto" }}>
                             <SelectBox
                                 items={StatusList}
                                 onChange={setStatusFilter}
                                 defaultValue={statusFilter}
                                 placeholderOptions={"Semua Status"}
                                 selectAll={true}
+                                addStyle={{
+                                    fontSize: "0.9rem",
+                                    minWidth: "fit-content",
+                                }}
                             />
                         </div>
                     )}
