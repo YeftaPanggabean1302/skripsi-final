@@ -298,6 +298,16 @@ class IndexController extends Controller
             $angsuranDetails = $query->paginate($query->get()->count());
         endif;
 
+        $formattedJatuhTempo = $angsuranDetails->map(function ($item) {
+            // Replace 'your_date_column' with the actual date column name
+            if (!empty($item->jatuh_tempo)) {
+                $item->format_jatuh_tempo = Carbon::parse($item->jatuh_tempo)->format('d/m/Y');
+            } else {
+                $item->format_jatuh_tempo = null; // Handle null date columns
+            }
+            return $item;
+        });
+
         if (empty($angsuranDetails)) :
             return redirect()->route("pumk.kartu-angsuran.index");
         endif;
