@@ -1,5 +1,5 @@
 export const TableColumnAssessment = [
-    { header: "Nama File", accessorKey: "nama_file_assessment" },
+    { header: "Nama File Assessment", accessorKey: "nama_file_assessment" },
     { header: "Tanggal Assessment", accessorKey: "tanggal_assessment" },
     { header: "Tahun Penyaluran", accessorKey: "tahun_penyaluran" },
     { header: "Nama Lembaga Penyalur", accessorKey: "nama_lembaga" },
@@ -10,7 +10,7 @@ export const TableColumnAssessment = [
 ];
 
 export const TableColumnMemoProposal = [
-    { header: "Nama File", accessorKey: "nama_file_memo" },
+    { header: "Nama File Memo Penyaluran", accessorKey: "nama_file_memo" },
     { header: "Tahun Penyaluran", accessorKey: "tahun_penyaluran" },
     { header: "Nomor memo", accessorKey: "nomor_memo" },
     { header: "Perihal", accessorKey: "perihal" },
@@ -20,7 +20,7 @@ export const TableColumnMemoProposal = [
 ];
 
 export const TableColumnPks = [
-    { header: "Nama File", accessorKey: "nama_file_pks" },
+    { header: "Nama File PKS", accessorKey: "nama_file_pks" },
     { header: "Tahun Penyaluran", accessorKey: "tahun_penyaluran" },
     { header: "Nomor PKS", accessorKey: "nomor_pks" },
     { header: "Tanggal PKS", accessorKey: "tanggal_pks" },

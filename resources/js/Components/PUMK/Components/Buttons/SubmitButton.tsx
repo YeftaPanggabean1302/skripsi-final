@@ -91,6 +91,8 @@ export const SubmitButton = ({
                     )}" is required.`;
             }
 
+            console.log(errorMessage);
+
             // If there's an error, trigger setFieldError to display it in InputForm (if setFieldError is provided)
             if (errorMessage) {
                 errorFound = true;

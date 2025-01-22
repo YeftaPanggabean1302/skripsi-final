@@ -12,7 +12,6 @@ import MainPUMK from "@/Layouts/MainPUMK";
 import Axios from "axios";
 import React, { useState } from "react";
 import { YearList } from "@/Enums/YearList";
-import { getAssessmentList } from "@/Utils/utilsPumk";
 
 interface DetailAsessment {
     detailAsessment?: {
@@ -69,14 +68,32 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
     const [loadingAssessment, setLoadingAssessment] = useState<boolean>(false);
 
     const handleChange = (key: keyof FormState) => async (value: any) => {
-        if (key == "tahun_penyaluran") {
+        if (key === "tahun_penyaluran") {
             fetchAssessment(value);
+            setFormState((prevState) => ({
+                ...prevState,
+                nama_assessment: null,
+                nama_file_assessment: null,
+                tahun_penyaluran: value,
+            }));
+        } else if (key === "nama_assessment" && value.length > 0) {
+            setSelectedAssessment(value);
+            setFormState((prevState) => ({
+                ...prevState,
+                nama_file_assessment: value[0].id,
+                nama_assessment: value,
+            }));
+            setErrors((prevState) => ({
+                ...prevState,
+                nama_file_assessment: null,
+                nama_assessment: null,
+            }));
+        } else {
+            setFormState((prevState) => ({
+                ...prevState,
+                [key]: value,
+            }));
         }
-
-        setFormState((prevState) => ({
-            ...prevState,
-            [key]: value,
-        }));
     };
 
     const fetchAssessment = async (tahun: string | number) => {
@@ -138,7 +155,7 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
                                 loading={loadingAssessment}
                                 clearOnBlur={true}
                             />
-                            {errors.nama_assessment && (
+                            {errors.nama_file_assessment && (
                                 <div
                                     style={{
                                         width: "100%",
@@ -147,7 +164,7 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
                                         fontSize: "80%",
                                     }}
                                 >
-                                    "Nama Lembaga" is required.
+                                    "Nama File Assessment" is required.
                                 </div>
                             )}
                         </div>

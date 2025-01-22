@@ -5,6 +5,8 @@ namespace App\Http\Controllers\PUMK\MasterData\Assessment;
 use App\Domain\PUMK\LembagaPenyalur\Models\LembagaPenyalurModels;
 use App\Domain\PUMK\MasterData\Models\Assessment;
 use App\Domain\PUMK\MasterData\Models\HistoryLogModels;
+use App\Domain\PUMK\MasterData\Models\MemoProposal;
+use App\Domain\PUMK\MasterData\Models\PKSModels;
 use App\Domain\PUMK\MasterData\Traits\LogHistoryTraits;
 use App\Domain\PUMK\MasterData\Traits\NumbersFormat;
 use App\Domain\PUMK\RekapPenyaluran\Traits\RekapPenyaluranTraits;
@@ -225,7 +227,7 @@ class IndexController extends Controller
 
             // Update Rekap Penyaluran
             $status_terkini = $this->getStatusTerkini($formData["lembaga_penyaluran_details_id"]);
-            if(str_contains($status_terkini, 'Assessment')):
+            if (str_contains($status_terkini, 'Assessment')):
                 $this->setTahapanSelanjutnya($formData["lembaga_penyaluran_details_id"], ($status == 'draft' ? "Assessment" : "Memo Penyaluran"), $curUser->id);
                 $this->setStatusTerkini($formData["lembaga_penyaluran_details_id"], ($status == 'draft' ? "Draft Assessment" : "Assessment"), $curUser->id);
                 $this->setUpdateTerakhir($formData["lembaga_penyaluran_details_id"], date("Y-m-d"), $curUser->name, $curUser->id);
@@ -347,31 +349,54 @@ class IndexController extends Controller
         ];
     }
 
-    public function getDetailsJsonByAssessment($id) {
+    public function getDetailsJsonByAssessment($id)
+    {
 
-        if(empty($id)) return;
+        if (empty($id)) return;
 
         // Get Details
         $details = Assessment::find($id);
 
-        if(empty($details));
+        if (empty($details));
 
         return [
             "id_lembaga_penyalur"   => $details->lembaga_penyaluran_details_pumk->lembaga_penyaluran->id,
             "nama_lembaga_penyalur" => $details->lembaga_penyaluran_details_pumk->lembaga_penyaluran->nama_lembaga_penyalur,
             "jumlah_anggaran_pumk" => $details->lembaga_penyaluran_details_pumk->jumlah_anggaran_pumk
         ];
-
     }
 
-    public function getListAssessmentByYear($year) {
+    public function getListAssessmentByYear($year)
+    {
 
         // Get List
-        $listAssessment = Assessment::where("tahun_penyaluran", $year)->get(['id', 'nama_file_assessment', 'tanggal_assessment'])->toArray();
+        $listAssessment = Assessment::where("tahun_penyaluran", $year)->where("status", "selesai")->get(['id', 'nama_file_assessment', 'tanggal_assessment'])->toArray();
 
-        if(empty($listAssessment)) return [];
+        if (empty($listAssessment)) return [];
 
         return $listAssessment;
+    }
 
+    public function getListAssessmentByYearPks($year)
+    {
+        // Get List Memo Penyaluran With Status Selesai
+        $memoSelesai = MemoProposal::where("status", "selesai")->pluck('assessment_pumk_id')->toArray();
+
+        // Get Already Selected and `selesai` status for PKS
+        $pksSelesai = PKSModels::where("status", "selesai")->pluck("assessment_pumk_id")->toArray();
+
+        // Get diffrent
+        $availableAssessmentID = array_diff($memoSelesai, $pksSelesai);
+
+        // Get List
+        $listAssessment = Assessment::where("tahun_penyaluran", $year)
+            ->whereIn("assessment_pumk.id", $availableAssessmentID)
+            ->get(['id', 'nama_file_assessment', 'tanggal_assessment'])
+            ->leftJoin('lembaga_penyaluran_details_pumk')
+        ->toArray();
+
+        if (empty($listAssessment)) return [];
+
+        return $listAssessment;
     }
 }
