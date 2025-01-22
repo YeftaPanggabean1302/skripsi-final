@@ -3,10 +3,12 @@ import MainPUMK from "@/Layouts/MainPUMK";
 import React, { useMemo } from "react";
 import { RoutePUMK, EndPointRoutePumk } from "@/Enums/RoutePUMK";
 import { TableColumnAssessment } from "@/Modules/PUMK";
+import { PermissionCheck } from "@/Utils/PermissionCheck";
+import { PermissionPUMK } from "@/Enums/PermissionPUMK";
 
 const Index = () => {
     return (
-        <MainPUMK title="Asssessment" secondTitle="Dashboard">
+        <MainPUMK title="Assessment" secondTitle="Dashboard">
             {/* <></> */}
             <TablePUMK
                 linkAdd={`${RoutePUMK.CreateAsessment}`}
@@ -16,6 +18,9 @@ const Index = () => {
                 toCurrencyColumn={["jumlah_anggaran"]}
                 yearFormatColumn={["tahun_penyaluran"]}
                 dateFormatColumn={["tanggal_assessment"]}
+                showButtonAdd={PermissionCheck([
+                    PermissionPUMK.pumkAssessmentCreate.toString(),
+                ])}
             />
         </MainPUMK>
     );

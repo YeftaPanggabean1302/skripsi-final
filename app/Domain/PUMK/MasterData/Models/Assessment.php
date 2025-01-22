@@ -2,6 +2,7 @@
 
 namespace App\Domain\PUMK\MasterData\Models;
 
+use App\Domain\IAM\Models\User;
 use App\Domain\PUMK\LembagaPenyalur\Models\LembagaPenyalurDetailsModels;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -47,6 +48,14 @@ class Assessment extends Model implements Auditable
         return $this->hasOne(BastModels::class, 'assessment_pumk_id', 'id');
     }
 
+    public function created_by_user() {
+        return $this->belongsTo(User::class, 'created_by', 'id');
+    }
+
+    public function updated_by_user() {
+        return $this->belongsTo(User::class, 'updated_by', 'id');
+    }
+
     protected static function boot()
     {
         parent::boot();
@@ -60,4 +69,18 @@ class Assessment extends Model implements Auditable
         });
     }
 
+    public function detailLabels()
+    {
+        $labels = [
+            ["label" => "Nama File Assesment", "key" => "nama_file_assessment"],
+            ["label" => "Tanggal Assesment", "key" => "tanggal_assessment"],
+            ["label" => "Tahun Penyaluran", "key" => "tahun_penyaluran"],
+            ["label" => "Sektor Bantuan", "key" => "sektor_bantuan"],
+            ["label" => "Jumlah Anggaran PUMK", "key" => "jumlah_anggaran"],
+            ["label" => "Jumlah Mitra Binaan", "key" => "jumlah_mitra_binaan"],
+            ["label" => "File Assessment", "key" => "upload_file"],
+        ];
+
+        return $labels;
+    }
 }

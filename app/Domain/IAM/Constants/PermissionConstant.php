@@ -204,4 +204,65 @@ class PermissionConstant
 
     // LAPORAN -BERDASARKAN STAKEHOLDER
     const DAFTAR_LAPORAN_ANGGARAN_BERDASARKAN_STAKEHOLDER = 'daftar-laporan-anggaran-berdasarkan-stakeholder';
+
+    // ===== PUMK MODULES =====
+    const PUMK_LEMBAGA_PENYALURAN_VIEW_ONLY = 'pumk-lembaga-penyaluran-view-only';
+    const PUMK_LEMBAGA_PENYALURAN_VIEW = 'pumk-lembaga-penyaluran-view';
+    const PUMK_LEMBAGA_PENYALURAN_CREATE = 'pumk-lembaga-penyaluran-create';
+    const PUMK_LEMBAGA_PENYALURAN_EDIT = 'pumk-lembaga-penyaluran-edit';
+    const PUMK_LEMBAGA_PENYALURAN_DELETE = 'pumk-lembaga-penyaluran-delete';
+
+    const PUMK_SEKTOR_PENYALURAN_VIEW_ONLY = "pumk-sektor-penyaluran-view-only";
+
+    const PUMK_KALKULATOR_EKONOMI_VIEW_ONLY = "pumk-kalkulator-ekonomi-view-only";
+    const PUMK_KALKULATOR_EKONOMI_VIEW = "pumk-kalkulator-ekonomi-view";
+    const PUMK_KALKULATOR_EKONOMI_CREATE = "pumk-kalkulator-ekonomi-create";
+    const PUMK_KALKULATOR_EKONOMI_EDIT = "pumk-kalkulator-ekonomi-edit";
+    const PUMK_KALKULATOR_EKONOMI_DELETE = "pumk-kalkulator-ekonomi-delete";
+
+    const PUMK_ASSESSMENT_VIEW = "pumk-assessment-view";
+    const PUMK_ASSESSMENT_CREATE = "pumk-assessment-create";
+    const PUMK_ASSESSMENT_EDIT = "pumk-assessment-edit";
+    const PUMK_ASSESSMENT_DELETE = "pumk-assessment-delete";
+
+    const PUMK_MEMO_PENYALUR_VIEW = "pumk-memo-penyalur-view";
+    const PUMK_MEMO_PENYALUR_CREATE = "pumk-memo-penyalur-create";
+    const PUMK_MEMO_PENYALUR_EDIT = "pumk-memo-penyalur-edit";
+    const PUMK_MEMO_PENYALUR_DELETE = "pumk-memo-penyalur-delete";
+
+    const PUMK_PERJANJIAN_KERJASAMA_VIEW = "pumk-perjanjian-kerjasama-view";
+    const PUMK_PERJANJIAN_KERJASAMA_CREATE = "pumk-perjanjian-kerjasama-create";
+    const PUMK_PERJANJIAN_KERJASAMA_EDIT = "pumk-perjanjian-kerjasama-edit";
+    const PUMK_PERJANJIAN_KERJASAMA_DELETE = "pumk-perjanjian-kerjasama-delete";
+
+    const PUMK_VERIFIKASI_VIEW = "pumk-verifikasi-view";
+    const PUMK_VERIFIKASI_CREATE = "pumk-verifikasi-create";
+    const PUMK_VERIFIKASI_EDIT = "pumk-verifikasi-edit";
+    const PUMK_VERIFIKASI_DELETE = "pumk-verifikasi-delete";
+
+    const PUMK_FPKK_VIEW = "pumk-fpkk-view";
+    const PUMK_FPKK_CREATE = "pumk-fpkk-create";
+    const PUMK_FPKK_EDIT = "pumk-fpkk-edit";
+    const PUMK_FPKK_DELETE = "pumk-fpkk-delete";
+
+    const PUMK_SPM_PUM_VIEW = "pumk-spmpum-view";
+    const PUMK_SPM_PUM_CREATE = "pumk-spmpum-create";
+    const PUMK_SPM_PUM_EDIT = "pumk-spmpum-edit";
+    const PUMK_SPM_PUM_DELETE = "pumk-spmpum-delete";
+
+    const PUMK_MITRA_BINAAN_VIEW = "pumk-mitra-binaan-view";
+    const PUMK_MITRA_BINAAN_CREATE = "pumk-mitra-binaan-create";
+    const PUMK_MITRA_BINAAN_EDIT = "pumk-mitra-binaan-edit";
+    const PUMK_MITRA_BINAAN_DELETE = "pumk-mitra-binaan-delete";
+
+    const PUMK_KARTU_ANGSURAN_VIEW_ONLY = "pumk-kartu-angsuran-view-only";
+    const PUMK_KARTU_ANGSURAN_VIEW = "pumk-kartu-angsuran-view";
+    const PUMK_KARTU_ANGSURAN_CREATE = "pumk-kartu-angsuran-create";
+    const PUMK_KARTU_ANGSURAN_EDIT = "pumk-kartu-angsuran-edit";
+    const PUMK_KARTU_ANGSURAN_DELETE = "pumk-kartu-angsuran-delete";
+
+    const PUMK_AUDIT_TRAIL_VIEW = "pumk-audit-trail-view";
+    const PUMK_AUDIT_TRAIL_EXPORT = "pumk-audit-trail-export";
+
+    const PUMK_REKAP_PENYALURAN_VIEW_ONLY = "pumk-rekap-penyaluran-view-only";
 }

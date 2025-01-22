@@ -1,18 +1,19 @@
 import DeleteButton from "@/Components/PUMK/Components/Buttons/DeleteButton";
-import DownloadButton from "@/Components/PUMK/Components/Buttons/DownloadButton";
 import EditButton from "@/Components/PUMK/Components/Buttons/EditButton";
 import CardNoHeader from "@/Components/PUMK/Components/Cards/CardNoHeader";
 import WorkLogHistory from "@/Components/PUMK/Components/LogHistoryAno/WorkLogHistory";
-import TablePUMK from "@/Components/PUMK/Components/Table/TablePUMK";
 import Table from "@/Components/PUMK/Components/TableAno/KartuAngsuran/Table";
+import { PermissionPUMK } from "@/Enums/PermissionPUMK";
 import { EndPointRoutePumk, RoutePUMK } from "@/Enums/RoutePUMK";
 import MainPUMK from "@/Layouts/MainPUMK";
 import {
     TableColumnDetailAngsuran,
     TableColumnJadwalAngsuran,
 } from "@/Modules/PUMK";
+import { PermissionCheck } from "@/Utils/PermissionCheck";
 import { toCurrency } from "@/Utils/utils";
-import React from "react";
+import Axios from "axios";
+import React, { useEffect, useState } from "react";
 
 interface DetailProps {
     details: {
@@ -44,6 +45,7 @@ const Detail = ({ details }: DetailProps) => {
                         <button
                             type="button"
                             className="btn btn-secondary btn-sm ml-2"
+                            style={{ pointerEvents: "none" }}
                         >
                             Draft Kartu Angsuran
                         </button>
@@ -51,6 +53,7 @@ const Detail = ({ details }: DetailProps) => {
                         <button
                             type="button"
                             className="btn btn-success btn-sm ml-2"
+                            style={{ pointerEvents: "none" }}
                         >
                             Kartu Angsuran Selesai
                         </button>
@@ -60,17 +63,26 @@ const Detail = ({ details }: DetailProps) => {
                     {/* <DownloadButton
                         url={`${EndPointRoutePumk.DownloadKartuAngsuran}/${details.id}`}
                     /> */}
-                    <EditButton
-                        label={"Kartu Angsuran"}
-                        addClass="ml-2"
-                        url={`${RoutePUMK.EditKartuAngsuran}/${details.id}`}
-                    />
 
-                    <DeleteButton
-                        addClass="ml-2"
-                        apiUrl={`${EndPointRoutePumk.KartuAngsuranDelete}/${details.id}`}
-                        redirectUrl={`${RoutePUMK.KartuAngsuran}`}
-                    />
+                    {PermissionCheck([
+                        PermissionPUMK.pumkKartuAngsuranEdit.toString(),
+                    ]) && (
+                        <EditButton
+                            label={"Kartu Angsuran"}
+                            addClass="ml-2"
+                            url={`${RoutePUMK.EditKartuAngsuran}/${details.id}`}
+                        />
+                    )}
+
+                    {PermissionCheck([
+                        PermissionPUMK.pumkKartuAngsuranDelete.toString(),
+                    ]) && (
+                        <DeleteButton
+                            addClass="ml-2"
+                            apiUrl={`${EndPointRoutePumk.KartuAngsuranDelete}/${details.id}`}
+                            redirectUrl={`${RoutePUMK.KartuAngsuran}`}
+                        />
+                    )}
                 </div>
                 <div className="col-12 mt-3">
                     <CardNoHeader addClass="mt-3">
@@ -217,8 +229,17 @@ const Detail = ({ details }: DetailProps) => {
                                         showYearFilter={false}
                                         showButtonAdd={false}
                                         showSearch={false}
+                                        addClassTable="table-bordered shadow-none table-responsive"
                                         header={details.suku_bunga}
-                                        // toCurrencyColumn={["jumlah_pembiayaan"]}
+                                        toCurrencyColumn={[
+                                            "pokok",
+                                            "bunga",
+                                            "nilai_angsuran_per_bulan",
+                                            "jasa_admin_porsi_BUMN",
+                                            "jasa_admin_porsi_BAV_PMVD",
+                                            "total_bayar_ke_SMI",
+                                            "sisa_pokok",
+                                        ]}
                                     />
                                 </div>
                                 <div
@@ -235,8 +256,18 @@ const Detail = ({ details }: DetailProps) => {
                                         showYearFilter={false}
                                         showButtonAdd={false}
                                         showSearch={false}
-                                        toCurrencyColumn={["jumlah_pembiayaan"]}
+                                        addClassTable="table-bordered shadow-none table-responsive"
                                         header={details.suku_bunga}
+                                        toCurrencyColumn={[
+                                            "pokok",
+                                            "bunga",
+                                            "nilai_angsuran_per_bulan",
+                                            "jasa_admin_porsi_BUMN",
+                                            "jasa_admin_porsi_BAV_PMVD",
+                                            "total_bayar_ke_SMI",
+                                            "sisa_pokok",
+                                        ]}
+                                        dateFormatColumn={["jatuh_tempo"]}
                                     />
                                 </div>
                             </div>

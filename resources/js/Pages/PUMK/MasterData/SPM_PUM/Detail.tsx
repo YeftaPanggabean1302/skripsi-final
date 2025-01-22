@@ -3,8 +3,10 @@ import DownloadButton from "@/Components/PUMK/Components/Buttons/DownloadButton"
 import EditButton from "@/Components/PUMK/Components/Buttons/EditButton";
 import CardNoHeader from "@/Components/PUMK/Components/Cards/CardNoHeader";
 import WorkLogHistory from "@/Components/PUMK/Components/LogHistoryAno/WorkLogHistory";
+import { PermissionPUMK } from "@/Enums/PermissionPUMK";
 import { EndPointRoutePumk, RoutePUMK } from "@/Enums/RoutePUMK";
 import MainPUMK from "@/Layouts/MainPUMK";
+import { PermissionCheck } from "@/Utils/PermissionCheck";
 import React from "react";
 
 interface DetailProps {
@@ -15,8 +17,8 @@ interface DetailProps {
         tahun_penyaluran: string;
         nama_lembaga: string;
         jumlah_anggaran: number;
-        upload_file_invoice:string;
-        upload_file_kwitansi:string;
+        upload_file_invoice: string;
+        upload_file_kwitansi: string;
     };
 }
 
@@ -30,6 +32,7 @@ const Detail = ({ details }: DetailProps) => {
                         <button
                             type="button"
                             className="btn btn-secondary btn-sm ml-2"
+                            style={{ pointerEvents: "none" }}
                         >
                             Draft SPM/PUM
                         </button>
@@ -37,25 +40,36 @@ const Detail = ({ details }: DetailProps) => {
                         <button
                             type="button"
                             className="btn btn-success btn-sm ml-2"
+                            style={{ pointerEvents: "none" }}
                         >
                             SPM/PUM Selesai
                         </button>
                     )}
                 </div>
                 <div className="col-6 d-flex justify-content-end">
-                <DownloadButton
+                    <DownloadButton
                         url={`${EndPointRoutePumk.DownloadSPM_PUM}/${details.id}`}
                     />
-                    <EditButton
-                        label={"SPM/PUM"}
-                        addClass="ml-2"
-                        url={`${RoutePUMK.EditSPM_PUM}/${details.id}`}
-                    />
-                    <DeleteButton
-                        addClass="ml-2"
-                        apiUrl={`${EndPointRoutePumk.SPM_PUMDelete}/${details.id}`}
-                        redirectUrl={`${RoutePUMK.SPM_PUM}`}
-                    />
+
+                    {PermissionCheck([
+                        PermissionPUMK.pumkSpmPumEdit.toString(),
+                    ]) && (
+                        <EditButton
+                            label={"SPM/PUM"}
+                            addClass="ml-2"
+                            url={`${RoutePUMK.EditSPM_PUM}/${details.id}`}
+                        />
+                    )}
+
+                    {PermissionCheck([
+                        PermissionPUMK.pumkSpmPumDelete.toString(),
+                    ]) && (
+                        <DeleteButton
+                            addClass="ml-2"
+                            apiUrl={`${EndPointRoutePumk.SPM_PUMDelete}/${details.id}`}
+                            redirectUrl={`${RoutePUMK.SPM_PUM}`}
+                        />
+                    )}
                 </div>
                 <div className="col-12 mt-3">
                     <CardNoHeader addClass="mt-3">
@@ -92,7 +106,7 @@ const Detail = ({ details }: DetailProps) => {
                                     <label>{details.nama_lembaga}</label>
                                 </div>
                             </div>
-                        {/* </div>
+                            {/* </div>
                         <div className="col-6"> */}
                             <div className="form-group row">
                                 <div className="col-6">
@@ -113,7 +127,9 @@ const Detail = ({ details }: DetailProps) => {
                                 </div>
 
                                 <div className="col-6">
-                                    <label>{details.upload_file_kwitansi}</label>
+                                    <label>
+                                        {details.upload_file_kwitansi}
+                                    </label>
                                 </div>
                             </div>
                         </div>
@@ -121,7 +137,7 @@ const Detail = ({ details }: DetailProps) => {
                 </div>
             </div>
             <div className="col-2 px-0">
-                <WorkLogHistory 
+                <WorkLogHistory
                     header={"SPM_PUM"}
                     message={"log history"}
                     apiEndpoint={`${EndPointRoutePumk.SPM_PUMGetHistory}/${details.id}`}

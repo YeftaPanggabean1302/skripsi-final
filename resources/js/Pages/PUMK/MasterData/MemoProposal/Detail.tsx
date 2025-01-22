@@ -3,8 +3,10 @@ import DownloadButton from "@/Components/PUMK/Components/Buttons/DownloadButton"
 import EditButton from "@/Components/PUMK/Components/Buttons/EditButton";
 import CardNoHeader from "@/Components/PUMK/Components/Cards/CardNoHeader";
 import WorkLogHistory from "@/Components/PUMK/Components/LogHistoryAno/WorkLogHistory";
+import { PermissionPUMK } from "@/Enums/PermissionPUMK";
 import { EndPointRoutePumk, RoutePUMK } from "@/Enums/RoutePUMK";
 import MainPUMK from "@/Layouts/MainPUMK";
+import { PermissionCheck } from "@/Utils/PermissionCheck";
 import React from "react";
 
 interface DetailProps {
@@ -34,6 +36,7 @@ const Detail = ({ details }: DetailProps) => {
                         <button
                             type="button"
                             className="btn btn-secondary btn-sm ml-2"
+                            style={{ pointerEvents: "none" }}
                         >
                             Draft Proposal
                         </button>
@@ -41,6 +44,7 @@ const Detail = ({ details }: DetailProps) => {
                         <button
                             type="button"
                             className="btn btn-success btn-sm ml-2"
+                            style={{ pointerEvents: "none" }}
                         >
                             Proposal Selesai
                         </button>
@@ -50,16 +54,25 @@ const Detail = ({ details }: DetailProps) => {
                     <DownloadButton
                         url={`${EndPointRoutePumk.DownloadMemoProposal}/${details.id}`}
                     />
-                    <EditButton
-                        label={"Memo Penyalur"}
-                        addClass="ml-2"
-                        url={`${EndPointRoutePumk.MemoProposalEdit}/${details.id}`}
-                    />
-                    <DeleteButton
-                        addClass="ml-2"
-                        apiUrl={`${EndPointRoutePumk.MemoProposalDelete}/${details.id}`}
-                        redirectUrl={`${RoutePUMK.MemoPenyaluran}`}
-                    />
+                    {PermissionCheck([
+                        PermissionPUMK.pumkMemoPenyalurEdit.toString(),
+                    ]) && (
+                        <EditButton
+                            label={"Memo Penyalur"}
+                            addClass="ml-2"
+                            url={`${EndPointRoutePumk.MemoProposalEdit}/${details.id}`}
+                        />
+                    )}
+
+                    {PermissionCheck([
+                        PermissionPUMK.pumkMemoPenyalurDelete.toString(),
+                    ]) && (
+                        <DeleteButton
+                            addClass="ml-2"
+                            apiUrl={`${EndPointRoutePumk.MemoProposalDelete}/${details.id}`}
+                            redirectUrl={`${RoutePUMK.MemoPenyaluran}`}
+                        />
+                    )}
                 </div>
                 <div className="col-12 mt-3">
                     <CardNoHeader>

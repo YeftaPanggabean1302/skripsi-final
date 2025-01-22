@@ -22,9 +22,15 @@ class IndexController extends Controller
 {
     use LogHistoryTraits;
     use NumbersFormat;
+
     public function index()
     {
         return Inertia::render('PUMK/MasterData/KartuAngsuran/Index');
+    }
+
+    public function view_only()
+    {
+        return Inertia::render('PUMK/KartuAngsuran/Index');
     }
 
     public function list(Request $request)
@@ -220,6 +226,37 @@ class IndexController extends Controller
         ]);
     }
 
+    public function detail_only($id)
+    {
+        if (empty($id)) :
+            return redirect()->route("pumk.kartu-angsuran-view.index");
+        endif;
+
+        $details = KartuAngsuran::query()
+            ->select(
+                'kartu_angsuran_pumk.*',
+                'details.tahun_penyaluran',
+                'details.jumlah_anggaran_pumk',
+                'lembaga.nama_lembaga_penyalur',
+                'lembaga.alamat_lembaga_penyalur',
+            )
+            ->leftJoin('lembaga_penyaluran_details_pumk as details', 'kartu_angsuran_pumk.id_lembaga_penyaluran_details_pumk', '=', 'details.id')
+            ->leftJoin('lembaga_penyaluran_pumk as lembaga', 'details.lembaga_penyaluran_pumk_id', '=', 'lembaga.id')
+            ->where('kartu_angsuran_pumk.id', $id)
+            ->first();
+
+        if (empty($details)) :
+            return redirect()->route("pumk.kartu-angsuran-view.index");
+        endif;
+
+        // Create logs
+        $this->auditCustomLog(KartuAngsuran::class, "Open ViewD etail Tab", $id);
+
+        return Inertia::render("PUMK/KartuAngsuran/Detail", [
+            "details" => $details
+        ]);
+    }
+
     public function detailAngsuran($id)
     {
         if (empty($id)) :
@@ -239,17 +276,27 @@ class IndexController extends Controller
         ];
     }
 
-    public function jadwalAngsuran($id)
+    public function jadwalAngsuran($id, Request $request)
     {
 
         if (empty($id)) :
             return redirect()->route("pumk.kartu-angsuran.index");
         endif;
 
-        $angsuranDetails = KartuAngsuranJadwal::where('id_kartu_angsuran', $id)
-            ->leftJoin("kartu_angsuran_pumk", "kartu_angsuran_pumk.id", "=", "jadwal_angsuran_pumk.id_kartu_angsuran")
-            ->select(["jadwal_angsuran_pumk.*", "kartu_angsuran_pumk.status"])
-            ->paginate(10);
+        // $angsuranDetails = KartuAngsuranJadwal::where('id_kartu_angsuran', $id)
+        //     ->leftJoin("kartu_angsuran_pumk", "kartu_angsuran_pumk.id", "=", "jadwal_angsuran_pumk.id_kartu_angsuran")
+        //     ->select(["jadwal_angsuran_pumk.*", "kartu_angsuran_pumk.status"])
+        //     ->paginate(10);
+
+        $query = KartuAngsuranJadwal::where('id_kartu_angsuran', $id)
+            ->select(["jadwal_angsuran_pumk.*"]);
+
+        if ($request->get('isPagination') == "true"):
+            // Paginate the results
+            $angsuranDetails = $query->paginate($request->get('per_page', 10));
+        else:
+            $angsuranDetails = $query->paginate($query->get()->count());
+        endif;
 
         if (empty($angsuranDetails)) :
             return redirect()->route("pumk.kartu-angsuran.index");

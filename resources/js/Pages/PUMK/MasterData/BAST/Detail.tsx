@@ -16,7 +16,7 @@ interface DetailProps {
         pihak_pertama: string;
         pihak_kedua: string;
         jumlah_anggaran: number;
-        upload_file:string;
+        upload_file: string;
     };
 }
 
@@ -30,6 +30,7 @@ const Detail = ({ details }: DetailProps) => {
                         <button
                             type="button"
                             className="btn btn-secondary btn-sm ml-2"
+                            style={{ pointerEvents: "none" }}
                         >
                             Draft BAST
                         </button>
@@ -37,13 +38,14 @@ const Detail = ({ details }: DetailProps) => {
                         <button
                             type="button"
                             className="btn btn-success btn-sm ml-2"
+                            style={{ pointerEvents: "none" }}
                         >
                             BAST Selesai
                         </button>
                     )}
                 </div>
                 <div className="col-6 d-flex justify-content-end">
-                <DownloadButton
+                    <DownloadButton
                         url={`${EndPointRoutePumk.DownloadBAST}/${details.id}`}
                     />
                     <EditButton
@@ -67,9 +69,7 @@ const Detail = ({ details }: DetailProps) => {
                                     </label>
                                 </div>
                                 <div className="col-6">
-                                    <label>
-                                        {details.nama_file_bast}
-                                    </label>
+                                    <label>{details.nama_file_bast}</label>
                                 </div>
                             </div>
                             <div className="form-group row">
@@ -102,7 +102,7 @@ const Detail = ({ details }: DetailProps) => {
                                     <label>{details.pihak_kedua}</label>
                                 </div>
                             </div>
-                        {/* </div>
+                            {/* </div>
                         <div className="col-6"> */}
                             <div className="form-group row">
                                 <div className="col-6">
@@ -111,7 +111,12 @@ const Detail = ({ details }: DetailProps) => {
                                     </label>
                                 </div>
                                 <div className="col-6">
-                                    <label>Rp. {new Intl.NumberFormat('id-ID').format(details.jumlah_anggaran)}</label>
+                                    <label>
+                                        Rp.{" "}
+                                        {new Intl.NumberFormat("id-ID").format(
+                                            details.jumlah_anggaran,
+                                        )}
+                                    </label>
                                 </div>
                             </div>
                             <div className="form-group row">
@@ -130,7 +135,7 @@ const Detail = ({ details }: DetailProps) => {
                 </div>
             </div>
             <div className="col-2 px-0">
-                <WorkLogHistory 
+                <WorkLogHistory
                     header={"BAST"}
                     message={"log history"}
                     apiEndpoint={`${EndPointRoutePumk.BASTGetHistory}/${details.id}`}

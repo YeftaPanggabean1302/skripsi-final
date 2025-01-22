@@ -3,8 +3,10 @@ import DownloadButton from "@/Components/PUMK/Components/Buttons/DownloadButton"
 import EditButton from "@/Components/PUMK/Components/Buttons/EditButton";
 import CardNoHeader from "@/Components/PUMK/Components/Cards/CardNoHeader";
 import WorkLogHistory from "@/Components/PUMK/Components/LogHistoryAno/WorkLogHistory";
+import { PermissionPUMK } from "@/Enums/PermissionPUMK";
 import { EndPointRoutePumk, RoutePUMK } from "@/Enums/RoutePUMK";
 import MainPUMK from "@/Layouts/MainPUMK";
+import { PermissionCheck } from "@/Utils/PermissionCheck";
 import { usePage } from "@inertiajs/inertia-react";
 import React from "react";
 
@@ -43,6 +45,7 @@ const Detail = () => {
                         <button
                             type="button"
                             className="btn btn-secondary btn-sm ml-2"
+                            style={{ pointerEvents: "none" }}
                         >
                             Draft Proposal
                         </button>
@@ -50,6 +53,7 @@ const Detail = () => {
                         <button
                             type="button"
                             className="btn btn-success btn-sm ml-2"
+                            style={{ pointerEvents: "none" }}
                         >
                             Proposal Selesai
                         </button>
@@ -59,16 +63,25 @@ const Detail = () => {
                     <DownloadButton
                         url={`${EndPointRoutePumk.DownloadPks}/${details.id}`}
                     />
-                    <EditButton
-                        label={"PKS"}
-                        addClass="ml-2"
-                        url={`${EndPointRoutePumk.PksEdit}/${details.id}`}
-                    />
-                    <DeleteButton
-                        addClass="ml-2"
-                        apiUrl={`${EndPointRoutePumk.PksDelete}/${details.id}`}
-                        redirectUrl={`${RoutePUMK.Pks}`}
-                    />
+                    {PermissionCheck([
+                        PermissionPUMK.pumkPerjanjianKerjasamaEdit.toString(),
+                    ]) && (
+                        <EditButton
+                            label={"PKS"}
+                            addClass="ml-2"
+                            url={`${EndPointRoutePumk.PksEdit}/${details.id}`}
+                        />
+                    )}
+
+                    {PermissionCheck([
+                        PermissionPUMK.pumkPerjanjianKerjasamaDelete.toString(),
+                    ]) && (
+                        <DeleteButton
+                            addClass="ml-2"
+                            apiUrl={`${EndPointRoutePumk.PksDelete}/${details.id}`}
+                            redirectUrl={`${RoutePUMK.Pks}`}
+                        />
+                    )}
                 </div>
                 <div className="col-12 mt-3">
                     <CardNoHeader>
@@ -155,7 +168,7 @@ const Detail = () => {
                             <div className="form-group row">
                                 <div className="col-6">
                                     <label>
-                                        <strong>Nama PKS Pihak Kedua</strong>
+                                        <strong>Nomor Pihak Kedua</strong>
                                     </label>
                                 </div>
                                 <div className="col-6">
@@ -190,7 +203,7 @@ const Detail = () => {
                     </CardNoHeader>
                 </div>
             </div>
-            <div className="col-2">
+            <div className="col-2 px-0">
                 <WorkLogHistory
                     header={"PKS"}
                     message={"log history"}

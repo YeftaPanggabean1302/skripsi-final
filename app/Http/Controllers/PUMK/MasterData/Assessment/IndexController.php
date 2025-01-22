@@ -145,7 +145,7 @@ class IndexController extends Controller
 
         $details->tanggal_assessment    = Carbon::parse($details->tanggal_assessment)->format("d-m-Y");
         $details->jumlah_anggaran       = $this->formatRupiah($details->jumlah_anggaran);
-        $details->upload_file           = implode(",", json_decode($details->upload_file));
+        $details->upload_file           = implode(", ", json_decode($details->upload_file));
         $details->nama_lembaga          = $details->lembaga_penyaluran_details_pumk->lembaga_penyaluran->nama_lembaga_penyalur;
         $details->alamat_lembaga        = $details->lembaga_penyaluran_details_pumk->lembaga_penyaluran->alamat_lembaga_penyalur;
 
@@ -360,7 +360,8 @@ class IndexController extends Controller
 
         return [
             "id_lembaga_penyalur"   => $details->lembaga_penyaluran_details_pumk->lembaga_penyaluran->id,
-            "nama_lembaga_penyalur" => $details->lembaga_penyaluran_details_pumk->lembaga_penyaluran->nama_lembaga_penyalur
+            "nama_lembaga_penyalur" => $details->lembaga_penyaluran_details_pumk->lembaga_penyaluran->nama_lembaga_penyalur,
+            "jumlah_anggaran_pumk" => $details->lembaga_penyaluran_details_pumk->jumlah_anggaran_pumk
         ];
 
     }

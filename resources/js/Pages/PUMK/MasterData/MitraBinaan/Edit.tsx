@@ -143,10 +143,10 @@ const Edit = () => {
 
     return (
         <MainPUMK
-            title="Tambah Mitra Binaan"
-            secondTitle="Tambah Baru Mitra Binaan"
+            title="Edit Mitra Binaan"
+            secondTitle="Edit Baru Mitra Binaan"
         >
-            <CardForm formTitle="Tambah Mitra Binaan">
+            <CardForm formTitle="Edit Mitra Binaan">
                 <div className="row justify-content-center">
                     <div className="col-6">
                         {forms.status == "selesai" ? (

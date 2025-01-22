@@ -14,7 +14,7 @@ interface LogEntry {
 
 const WorkLogHistory = ({ header, message, apiEndpoint }: LogEntry) => {
     const [logs, setLogs] = useState<any[]>([]);
-    const [isCollapsed, setIsCollapsed] = useState(true);
+    // const [isCollapsed, setIsCollapsed] = useState(false);
 
     useEffect(() => {
         const fetchLogs = async () => {
@@ -29,9 +29,9 @@ const WorkLogHistory = ({ header, message, apiEndpoint }: LogEntry) => {
         fetchLogs();
     }, []);
 
-    const toggleCollapse = () => {
-        setIsCollapsed(!isCollapsed);
-    };
+    // const toggleCollapse = () => {
+    //     setIsCollapsed(!isCollapsed);
+    // };
 
     return (
         <div
@@ -42,42 +42,43 @@ const WorkLogHistory = ({ header, message, apiEndpoint }: LogEntry) => {
                 <div id="accordion" className="accordion-container flex-grow-1">
                     <div className="border-bottom">
                         <div className="border-bottom" id="headingOne">
-                            <button
+                            {/* <button
                                 className="btn bg-white d-flex align-items-center justify-content-between align-items-center"
                                 data-toggle="collapse"
                                 data-target="#collapseOne"
                                 onClick={toggleCollapse}
                                 aria-expanded={!isCollapsed}
                                 aria-controls="collapseOne"
-                            >
-                                <div className="text-left">
-                                    <p className="mb-0">
-                                        <strong>Workflow / Log Masukan</strong>
-                                    </p>
-                                    <p>
-                                        <strong>{header}</strong>
-                                    </p>
-                                </div>
-                                <div className="ml-4 text-right font-weight-800">
-                                    <strong>
-                                        {isCollapsed ? (
-                                            <ChevronRightIcon />
-                                        ) : (
+                            > */}
+                            <div className="text-left m-3">
+                                <p className="mb-0">
+                                    <strong>Workflow / Log Masukan</strong>
+                                </p>
+                                <p>
+                                    <strong>{header}</strong>
+                                </p>
+                            </div>
+                            <div className="ml-4 text-right font-weight-800">
+                                <strong>
+                                    {/* {isCollapsed ? (
+                                    <ChevronRightIcon />
+                                    ) : (
                                             <ChevronDownIcon />
-                                        )}
-                                    </strong>
-                                </div>
-                            </button>
+                                        )} */}
+                                </strong>
+                            </div>
+                            {/* </button> */}
                         </div>
                         <div
                             id="collapseOne"
-                            className={`collapse ${!isCollapsed ? "show" : ""}`}
+                            // className={`collapse ${!isCollapsed ? "show" : ""}`}
+                            className="collapse show"
                             aria-labelledby="headingOne"
                             data-parent="#accordion"
                         >
                             <div
                                 className="card-body"
-                                style={{ maxHeight: "70vh", overflowY: "auto" }}
+                                style={{ maxHeight: "67vh", overflowY: "auto" }}
                             >
                                 {logs?.length > 0 ? (
                                     logs?.map((log, index) => {

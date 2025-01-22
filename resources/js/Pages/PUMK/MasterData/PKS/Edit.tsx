@@ -222,6 +222,7 @@ const Edit = () => {
                             value={formState.nomor_pks}
                             required={true}
                             errorMessage={errors.nomor_pks}
+                            maxLength={50}
                         />
                     </div>
                 </div>
@@ -249,6 +250,7 @@ const Edit = () => {
                             value={formState.nomor_pks_pihak_kedua}
                             required={true}
                             errorMessage={errors.nomor_pks_pihak_kedua}
+                            maxLength={50}
                         />
                     </div>
                 </div>
