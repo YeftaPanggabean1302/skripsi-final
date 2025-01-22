@@ -16,7 +16,7 @@ import Select from "react-dropdown-select";
 interface EditForm {
     details: {
         id: number;
-        assessment_pumk_id: number;
+        assessment_pumk_id: number | string;
         nama_file_assessment: string;
         nama_file_verifikasi: string;
         tanggal_verifikasi: string;
@@ -30,7 +30,7 @@ interface EditForm {
 }
 
 interface FormState {
-    nama_file_assessment: string;
+    nama_file_assessment: string | number;
     nama_file_verifikasi: string;
     tanggal_verifikasi: string;
     tahun_penyaluran: string;
@@ -148,7 +148,7 @@ const Edit = ({ details }: EditForm) => {
     useEffect(() => {
         setFormState((prevState) => ({
             ...prevState,
-            nama_file_assessment: details.nama_file_assessment || "",
+            nama_file_assessment: details.assessment_pumk_id || "",
             nama_file_verifikasi: details.nama_file_verifikasi || "",
             tanggal_verifikasi: details.tanggal_verifikasi || "",
             tahun_penyaluran: details.tahun_penyaluran || "",
@@ -165,48 +165,72 @@ const Edit = ({ details }: EditForm) => {
             <CardForm formTitle="Edit Verifikasi">
                 <div className="row justify-content-center">
                     <div className="col-4">
-                        <SelectForm
-                            label="Tahun Penyaluran PUMK"
-                            items={YearList}
-                            onChange={handleChange("tahun_penyaluran")}
-                            required={true}
-                            value={formState.tahun_penyaluran}
-                            errorMessage={errors.tahun_penyaluran}
-                        />
+                        {details.status == "draft" ? (
+                            <SelectForm
+                                label="Tahun Penyaluran PUMK"
+                                items={YearList}
+                                onChange={handleChange("tahun_penyaluran")}
+                                required={true}
+                                value={formState.tahun_penyaluran}
+                                errorMessage={errors.tahun_penyaluran}
+                            />
+                        ) : (
+                            <InputForm
+                                type="text"
+                                label="Tahun Penyaluran"
+                                name="tahun_penyaluran"
+                                onChange={handleChange("tahun_penyaluran")}
+                                value={formState.tahun_penyaluran}
+                                readOnly
+                            />
+                        )}
                     </div>
                     <div className="col-4">
-                        <div className="form-group">
-                            <label>
-                                <strong>Nama File Assessment</strong>
-                                <span style={{ color: "red" }}> *</span>
-                            </label>
-                            <Select
-                                multi={false}
-                                placeholder="Pilih nama file assessment"
-                                values={selectedAssessment}
-                                onChange={(selected) => {
-                                    handleChange("nama_assessment")(selected);
-                                }}
-                                valueField="id"
-                                labelField="nama_file_assessment"
-                                options={assessmentOptions}
-                                required={true}
-                                loading={loadingAssessment}
-                                clearOnBlur={true}
-                            />
-                            {errors.nama_file_assessment && (
-                                <div
-                                    style={{
-                                        width: "100%",
-                                        color: "#dc3545",
-                                        marginTop: ".25rem",
-                                        fontSize: "80%",
+                        {details.status == "draft" ? (
+                            <div className="form-group">
+                                <label>
+                                    <strong>Nama File Assessment</strong>
+                                    <span style={{ color: "red" }}> *</span>
+                                </label>
+                                <Select
+                                    multi={false}
+                                    placeholder="Pilih nama file assessment"
+                                    values={selectedAssessment}
+                                    onChange={(selected) => {
+                                        handleChange("nama_assessment")(
+                                            selected,
+                                        );
                                     }}
-                                >
-                                    "Nama File Assessment" is required.
-                                </div>
-                            )}
-                        </div>
+                                    valueField="id"
+                                    labelField="nama_file_assessment"
+                                    options={assessmentOptions}
+                                    required={true}
+                                    loading={loadingAssessment}
+                                    clearOnBlur={true}
+                                />
+                                {errors.nama_file_assessment && (
+                                    <div
+                                        style={{
+                                            width: "100%",
+                                            color: "#dc3545",
+                                            marginTop: ".25rem",
+                                            fontSize: "80%",
+                                        }}
+                                    >
+                                        "Nama File Assessment" is required.
+                                    </div>
+                                )}
+                            </div>
+                        ) : (
+                            <InputForm
+                                type="text"
+                                label="Nama File Assessment"
+                                name="nama_file_assessment"
+                                onChange={handleChange("nama_file_assessment")}
+                                value={detailAsessment[0].nama_file_assessment}
+                                readOnly
+                            />
+                        )}
                     </div>
                 </div>
                 <div className="row justify-content-center">
@@ -269,7 +293,7 @@ const Edit = ({ details }: EditForm) => {
                     <div className="col-8">
                         <div className="form-group">
                             <CancelButton url={RoutePUMK.Verifikasi} />
-                            {details.status !== "selesai" ? (
+                            {details.status == "draft" && (
                                 <DraftButton
                                     data={{
                                         form: formState,
@@ -280,8 +304,6 @@ const Edit = ({ details }: EditForm) => {
                                     addClass="ml-2"
                                     requiredFields={["nama_file_assessment"]}
                                 />
-                            ) : (
-                                ""
                             )}
                             <SubmitButton
                                 data={{
