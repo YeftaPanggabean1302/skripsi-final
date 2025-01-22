@@ -10,12 +10,8 @@ import MainPUMK from "@/Layouts/MainPUMK";
 import { usePage } from "@inertiajs/inertia-react";
 import Axios from "axios";
 import React, { useEffect, useState } from "react";
-import { getLembagaPenyalurDetailsByAssessment } from "../../Traits/LembagaPenyalur";
-
-interface DetailAssessment {
-    id: string | number;
-    nama_file_assessment: string;
-}
+import { YearList } from "@/Enums/YearList";
+import Select from "react-dropdown-select";
 
 interface FormEditDetails {
     id: number;
@@ -45,6 +41,7 @@ interface FormState {
     nomor_pks_pihak_kedua: string;
     upload_file_legal_review: File[] | null;
     upload_file_pks: File[] | null;
+    nama_assessment: string;
 }
 
 const Edit = () => {
@@ -60,6 +57,7 @@ const Edit = () => {
         nomor_pks_pihak_kedua: "",
         upload_file_legal_review: null,
         upload_file_pks: null,
+        nama_assessment: "",
     });
 
     const [errors, setErrors] = useState<{ [key: string]: string | null }>({
@@ -74,43 +72,49 @@ const Edit = () => {
         nomor_pks_pihak_kedua: null,
         upload_file_legal_review: null,
         upload_file_pks: null,
+        nama_assessment: null,
     });
 
+    const [selectedAssessment, setSelectedAssessment] = useState<any[]>([]);
+
+    const [assessmentOptions, setAssessmentOptions] = useState<any[]>([]);
+
+    const [loadingAssessment, setLoadingAssessment] = useState<boolean>(false);
+
     const props = usePage().props;
+    const detailAssessment = props.detailAsessment;
 
-    const handleChange =
-        (key: keyof FormState) => async (value: string | number) => {
-            if (key == "nama_file_assessment") {
-                try {
-                    const response = await Axios.get(
-                        EndPointRoutePumk.AssessmentDetail,
-                        {
-                            params: {
-                                id_assessment: value,
-                            },
-                        },
-                    );
-
-                    const lembagaResponse =
-                        await getLembagaPenyalurDetailsByAssessment(value);
-
-                    setFormState((prevState) => ({
-                        ...prevState,
-                        tahun_penyaluran: response.data.tahun_penyaluran,
-                        nama_pihak_kedua: lembagaResponse.nama_lembaga_penyalur, // Update the upload_files in the state
-                    }));
-                } catch (error) {
-                    // console.error("Error fetching data", error);
-                } finally {
-                    // setLoading(false);
-                }
-            }
-
+    const handleChange = (key: keyof FormState) => async (value: any) => {
+        if (key === "tahun_penyaluran") {
+            fetchAssessment(value);
+            setFormState((prevState) => ({
+                ...prevState,
+                nama_assessment: null,
+                nama_file_assessment: null,
+                nama_pihak_kedua: "",
+                tahun_penyaluran: value,
+            }));
+        } else if (key === "nama_assessment" && value.length > 0) {
+            setSelectedAssessment(value);
+            setFormState((prevState) => ({
+                ...prevState,
+                nama_file_assessment: value[0].id,
+                nama_pihak_kedua: value[0].nama_lembaga_penyalur,
+                nama_assessment: value,
+            }));
+            setErrors((prevState) => ({
+                ...prevState,
+                nama_file_assessment: null,
+                nama_pihak_kedua: null,
+                nama_assessment: null,
+            }));
+        } else {
             setFormState((prevState) => ({
                 ...prevState,
                 [key]: value,
             }));
-        };
+        }
+    };
 
     const handleFileChangeLegalReview = (selectedFiles: File[] | null) => {
         setFormState((prevState) => ({
@@ -133,12 +137,30 @@ const Edit = () => {
         }));
     };
 
-    const detailAsessment = props.detailAsessment as DetailAssessment[];
+    const fetchAssessment = async (tahun: string | number) => {
+        if (!tahun) return;
+
+        setLoadingAssessment(true);
+        try {
+            const response = await Axios.get(
+                `${EndPointRoutePumk.AssessmentListYearPks}/${tahun}`,
+            );
+            setAssessmentOptions(response.data || []);
+
+            if (formDetails.tahun_penyaluran == tahun) {
+                setSelectedAssessment([detailAssessment[0]]);
+            } else {
+                setSelectedAssessment([]);
+            }
+        } catch (error) {
+            console.error("Error fetching assessment:", error);
+            setAssessmentOptions([]);
+        } finally {
+            setLoadingAssessment(false);
+        }
+    };
+
     const formDetails = props.details as FormEditDetails;
-    const items = detailAsessment.map((item: any) => ({
-        value: item.id,
-        label: item.nama_file_assessment,
-    }));
 
     useEffect(() => {
         setFormState((prevState) => ({
@@ -149,30 +171,65 @@ const Edit = () => {
             nomor_pks: formDetails.nomor_pks,
             nama_pks: formDetails.nama_pks,
             tanggal_pks: formDetails.tanggal_pks,
-            nama_pihak_kedua: formDetails.nama_lembaga_penyalur,
             nomor_pks_pihak_kedua: formDetails.nomor_pks_pihak_kedua,
             upload_file_legal_review: formDetails.upload_file_legal_review,
             upload_file_pks: formDetails.upload_file_pks,
         }));
+
+        fetchAssessment(formDetails.tahun_penyaluran);
     }, [formDetails]);
 
     return (
-        <MainPUMK title="Perjanjian Kerjasama" secondTitle="Tambah PKS">
-            <CardForm formTitle="Tambah PKS">
+        <MainPUMK title="Perjanjian Kerjasama" secondTitle="Edit PKS">
+            <CardForm formTitle="Edit PKS">
                 <div className="row justify-content-center">
-                    <div className="col-8">
+                    <div className="col-4">
                         <SelectForm
-                            label="File Assessment"
-                            items={items}
-                            onChange={handleChange("nama_file_assessment")}
+                            label="Tahun Penyaluran PUMK"
+                            items={YearList}
+                            onChange={handleChange("tahun_penyaluran")}
                             required={true}
-                            value={formState.nama_file_assessment}
-                            errorMessage={errors.nama_file_assessment}
+                            value={formState.tahun_penyaluran}
+                            errorMessage={errors.tahun_penyaluran}
                         />
+                    </div>
+                    <div className="col-4">
+                        <div className="form-group">
+                            <label>
+                                <strong>Nama File Assessment</strong>
+                                <span style={{ color: "red" }}> *</span>
+                            </label>
+                            <Select
+                                multi={false}
+                                placeholder="Pilih nama file assessment"
+                                values={selectedAssessment}
+                                onChange={(selected) => {
+                                    handleChange("nama_assessment")(selected);
+                                }}
+                                valueField="id"
+                                labelField="nama_file_assessment"
+                                options={assessmentOptions}
+                                required={true}
+                                loading={loadingAssessment}
+                                clearOnBlur={true}
+                            />
+                            {errors.nama_file_assessment && (
+                                <div
+                                    style={{
+                                        width: "100%",
+                                        color: "#dc3545",
+                                        marginTop: ".25rem",
+                                        fontSize: "80%",
+                                    }}
+                                >
+                                    "Nama File Assessment" is required.
+                                </div>
+                            )}
+                        </div>
                     </div>
                 </div>
                 <div className="row justify-content-center">
-                    <div className="col-4">
+                    <div className="col-8">
                         <InputForm
                             type="text"
                             label="Nama File PKS"
@@ -182,19 +239,6 @@ const Edit = () => {
                             required={true}
                             errorMessage={errors.nama_file_pks}
                             maxLength={150}
-                        />
-                    </div>
-                    <div className="col-4">
-                        <InputForm
-                            type="text"
-                            label="Tahun Penyaluran"
-                            placeholder={"Tahun Penyaluran"}
-                            name="tahun_penyaluran"
-                            onChange={handleChange("tahun_penyaluran")}
-                            value={formState.tahun_penyaluran}
-                            readOnly={true}
-                            required={true}
-                            errorMessage={errors.tahun_penyaluran}
                         />
                     </div>
                 </div>

@@ -88,6 +88,7 @@ export const EndPointRoutePumk = {
     AssessmentGetHistory: "/pumk/assessment/historylog",
     AssessmentListYear : "/pumk/assessment/list-assessment-by-year",
     AssessmentListYearPks : "/pumk/assessment/list-assessment-by-year-pks",
+    AssessmentListYearVerif : "/pumk/assessment/list-assessment-by-year-verifikasi",
 
     MemoProposalList: "/pumk/memo-penyalur/list",
     MemoProposalCreate: "/pumk/memo-penyalur/create",

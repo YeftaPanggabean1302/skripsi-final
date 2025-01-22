@@ -5,12 +5,10 @@ import { CardForm } from "@/Components/PUMK/Components/Cards/CardForm";
 import FileInputForms from "@/Components/PUMK/Components/Forms/FileInputForms";
 import InputForm from "@/Components/PUMK/Components/Forms/InputForms";
 import SelectForm from "@/Components/PUMK/Components/Forms/SelectForms";
-import TextAreaForm from "@/Components/PUMK/Components/Forms/TextAreaForm";
 import { EndPointRoutePumk, RoutePUMK } from "@/Enums/RoutePUMK";
 import MainPUMK from "@/Layouts/MainPUMK";
 import Axios from "axios";
 import React, { useState } from "react";
-import { getLembagaPenyalurDetailsByAssessment } from "../../Traits/LembagaPenyalur";
 import { YearList } from "@/Enums/YearList";
 import Select from "react-dropdown-select";
 
@@ -86,6 +84,7 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
                 ...prevState,
                 nama_assessment: null,
                 nama_file_assessment: null,
+                nama_pihak_kedua: "",
                 tahun_penyaluran: value,
             }));
         } else if (key === "nama_assessment" && value.length > 0) {
@@ -93,11 +92,13 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
             setFormState((prevState) => ({
                 ...prevState,
                 nama_file_assessment: value[0].id,
+                nama_pihak_kedua: value[0].nama_lembaga_penyalur,
                 nama_assessment: value,
             }));
             setErrors((prevState) => ({
                 ...prevState,
                 nama_file_assessment: null,
+                nama_pihak_kedua: null,
                 nama_assessment: null,
             }));
         } else {
