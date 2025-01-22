@@ -44,7 +44,7 @@ const TablePUMK = ({
     toCurrencyColumn = [],
     dateFormatColumn = [],
     yearFormatColumn = [],
-    addClassCard = "",
+    addClassCard = "p-3",
     addClassTable = "",
     isPagination = true,
 }: TableProps) => {
@@ -194,7 +194,7 @@ const TablePUMK = ({
             {/* Table */}
             <div className="row mt-3">
                 <div className="col-12">
-                    <div className={`card p-3 ${addClassCard}`}>
+                    <div className={`card ${addClassCard}`}>
                         <div className="card-body">
                             {isPagination && (
                                 <div className="d-flex align-items-center align-self-center py-2">
