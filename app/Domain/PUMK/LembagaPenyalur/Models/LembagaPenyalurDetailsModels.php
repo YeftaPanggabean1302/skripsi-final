@@ -407,7 +407,7 @@ class LembagaPenyalurDetailsModels extends Model implements Auditable
 
         $konklusiAngsuran = [
             "statusKeterlambatan" => $statusKeterlambatan,
-            "rataRataKeterlambatan" => floor($rataRataKeterlambatan),
+            "rataRataKeterlambatan" => round($rataRataKeterlambatan),
             "totalPembayaranSaatIni" => $totalPembayaranSaatIni,
             "tglBayarTerakhir" => $tglBayarTerakhir,
             "jadwalPembayaranBerikutnya" => $jadwalPembayaranBerikutnya,

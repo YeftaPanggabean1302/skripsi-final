@@ -9,6 +9,8 @@ import { EndPointRoutePumk } from "@/Enums/RoutePUMK";
 import MainPUMK from "@/Layouts/MainPUMK";
 import Axios from "axios";
 import React, { useEffect, useState } from "react";
+import { YearList } from "@/Enums/YearList";
+import Select from "react-dropdown-select";
 
 interface DetailAsessment {
     detailAsessment?: {
@@ -19,7 +21,7 @@ interface DetailAsessment {
 
 interface FormState {
     file_assessment: string;
-    tahun_penyaluran: string;
+    tahun_penyaluran: string | number;
     lembaga_penyalur: string;
     upload_file_invoice: File[] | null;
     upload_file_kwitansi: File[] | null;
@@ -56,6 +58,12 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
         upload_file_kwitansi: null,
     });
 
+    const [selectedAssessment, setSelectedAssessment] = useState<any[]>([]);
+
+    const [assessmentOptions, setAssessmentOptions] = useState<any[]>([]);
+
+    const [loadingAssessment, setLoadingAssessment] = useState<boolean>(false);
+
     const setFieldError = (field: string, message: string) => {
         setErrors((prevErrors) => ({
             ...prevErrors,
@@ -63,36 +71,34 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
         }));
     };
 
-    const handleChange =
-        (key: keyof FormState) => async (value: string | number) => {
-            if (key == "file_assessment") {
-                try {
-                    const response = await Axios.get(
-                        EndPointRoutePumk.AssessmentDetail,
-                        {
-                            params: {
-                                id_assessment: value,
-                            },
-                        },
-                    );
-
-                    setFormState((prevState) => ({
-                        ...prevState,
-                        tahun_penyaluran: response.data.tahun_penyaluran, // Update the upload_files in the state
-                        lembaga_penyalur: response.data.nama_lembaga, // Update the upload_files in the state
-                    }));
-                } catch (error) {
-                    // console.error("Error fetching data", error);
-                } finally {
-                    // setLoading(false);
-                }
+    const handleChange = (key: keyof FormState) => async (value: any) => {
+        if (key === "tahun_penyaluran") {
+            fetchAssessment(value);
+            setFormState((prevState) => ({
+                ...prevState,
+                tahun_penyaluran: value,
+                nama_assessment: null,
+                nama_file_assessment: null,
+            }));
+        } else if (key === "file_assessment" && value.length > 0) {
+            try {
+                setFormState((prevState) => ({
+                    ...prevState,
+                    file_assessment: value[0].id,
+                    lembaga_penyalur: value[0].nama_lembaga_penyalur, // Update the upload_files in the state
+                }));
+            } catch (error) {
+                // console.error("Error fetching data", error);
+            } finally {
+                // setLoading(false);
             }
-
+        } else {
             setFormState((prevState) => ({
                 ...prevState,
                 [key]: value,
             }));
-        };
+        }
+    };
 
     const handleFileChangeInvoice = (selectedFiles: File[] | null) => {
         setFormState((prevState) => ({
@@ -105,6 +111,24 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
             ...prevState,
             upload_file_kwitansi: selectedFiles, // Update the upload_files in the state
         }));
+    };
+
+    const fetchAssessment = async (tahun: string | number) => {
+        if (!tahun) return;
+
+        setLoadingAssessment(true);
+        try {
+            const response = await Axios.get(
+                `${EndPointRoutePumk.AssessmentListYearSpmPum}/${tahun}`,
+            );
+            setAssessmentOptions(response.data || []);
+            setSelectedAssessment([]);
+        } catch (error) {
+            console.error("Error fetching assessment:", error);
+            setAssessmentOptions([]);
+        } finally {
+            setLoadingAssessment(false);
+        }
     };
 
     useEffect(() => {
@@ -145,30 +169,53 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
         <MainPUMK title="Tambah SPM/PUM" secondTitle="Tambah Baru SPM/PUM">
             <CardForm formTitle="Tambah SPM/PUM">
                 <div className="row justify-content-center">
-                    <div className="col-8">
+                    <div className="col-4">
                         <SelectForm
-                            label="File Assessment"
-                            items={itemsAssessment}
-                            onChange={handleChange("file_assessment")}
+                            label="Tahun Penyaluran PUMK"
+                            items={YearList}
+                            onChange={handleChange("tahun_penyaluran")}
                             required={true}
-                            value={formState.file_assessment}
-                            errorMessage={errors.file_assessment}
+                            value={formState.tahun_penyaluran}
+                            errorMessage={errors.tahun_penyaluran}
                         />
+                    </div>
+                    <div className="col-4">
+                        <div className="form-group">
+                            <label>
+                                <strong>Nama File Assessment</strong>
+                                <span style={{ color: "red" }}> *</span>
+                            </label>
+                            <Select
+                                multi={false}
+                                placeholder="Pilih nama file assessment"
+                                values={selectedAssessment}
+                                onChange={(selected) => {
+                                    handleChange("file_assessment")(selected);
+                                }}
+                                valueField="id"
+                                labelField="nama_file_assessment"
+                                options={assessmentOptions}
+                                required={true}
+                                loading={loadingAssessment}
+                                clearOnBlur={true}
+                            />
+                            {errors.nama_file_assessment && (
+                                <div
+                                    style={{
+                                        width: "100%",
+                                        color: "#dc3545",
+                                        marginTop: ".25rem",
+                                        fontSize: "80%",
+                                    }}
+                                >
+                                    "Nama File Assessment" is required.
+                                </div>
+                            )}
+                        </div>
                     </div>
                 </div>
                 <div className="row justify-content-center">
-                    <div className="col-4">
-                        <InputForm
-                            type="text"
-                            label="Tahun Penyaluran"
-                            placeholder="Tahun Penyaluran"
-                            name="tahun_penyaluran"
-                            onChange={handleChange("tahun_penyaluran")}
-                            value={formState.tahun_penyaluran}
-                            readOnly={true}
-                        />
-                    </div>
-                    <div className="col-4">
+                    <div className="col-8">
                         <InputForm
                             type="text"
                             label="Nama Lembaga Penyalur"

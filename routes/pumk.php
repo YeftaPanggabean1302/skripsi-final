@@ -63,6 +63,11 @@ Route::middleware(['auth', 'reminderpumk'])->group(function () {
         Route::get("/download/{id}", [AssessmentController::class, 'download']);
         Route::get("/historylog/{id}", [AssessmentController::class, 'getHistoryLogs']);
         Route::get("/details-lembaga-penyalur-as-assessment/{id}", [AssessmentController::class, 'getDetailsJsonByAssessment']);
+        Route::get("/list-assessment-by-year/{year}", [AssessmentController::class, 'getListAssessmentByYear']);
+        Route::get("/list-assessment-by-year-pks/{year}", [AssessmentController::class, 'getListAssessmentByYearPks']);
+        Route::get("/list-assessment-by-year-verifikasi/{year}", [AssessmentController::class, 'getListAssessmentByYearVerifikasi']);
+        Route::get("/list-assessment-by-year-fpkk/{year}", [AssessmentController::class, 'getListAssessmentByYearFpkk']);
+        Route::get("/list-assessment-by-year-spmpum/{year}", [AssessmentController::class, 'getListAssessmentByYearSpmPum']);
     });
 
     Route::prefix("verifikasi")->group(function () {
