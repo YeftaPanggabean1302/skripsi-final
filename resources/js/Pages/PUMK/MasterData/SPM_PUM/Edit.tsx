@@ -196,7 +196,17 @@ const Edit = ({ details }: EditForm) => {
         <MainPUMK title="Edit SPM/PUM" secondTitle="Edit Baru SPM/PUM">
             <CardForm formTitle="Edit SPM/PUM">
                 <div className="row justify-content-center">
-                    <div className="col-8">
+                    <div className="col-4">
+                        <InputForm
+                            label="Tahun Penyaluran"
+                            name="tahun_penyaluran"
+                            onChange={handleChange("tahun_penyaluran")}
+                            value={formState.tahun_penyaluran}
+                            required={true}
+                            readOnly={true}
+                        />
+                    </div>
+                    <div className="col-4">
                         <SelectForm
                             label="File Assessment"
                             items={items}
@@ -208,18 +218,7 @@ const Edit = ({ details }: EditForm) => {
                     </div>
                 </div>
                 <div className="row justify-content-center">
-                    <div className="col-4">
-                        <InputForm
-                            label="Tahun Penyaluran"
-                            name="tahun_penyaluran"
-                            // items={tahunPenyaluranList}
-                            onChange={handleChange("tahun_penyaluran")}
-                            value={formState.tahun_penyaluran}
-                            required={true}
-                            readOnly={true}
-                        />
-                    </div>
-                    <div className="col-4">
+                    <div className="col-8">
                         <InputForm
                             type="text"
                             label="Nama Lembaga"
