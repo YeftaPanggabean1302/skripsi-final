@@ -552,7 +552,7 @@ const SectorDistribution: React.FC = () => {
                             showYearFilter={false}
                             addClassCard="p-0 border-0"
                             columns={TableColumnListMitraDetail}
-                            apiEndpoint={`${EndPointRoutePumk.MitraBinaanListDetailMitra}`}
+                            apiEndpoint={`${EndPointRoutePumk.MitraBinaanListDetailMitra}?start_year=${selectedStartYear}&end_year=${selectedEndYear}&institution=${selectedInstitution}`}
                             toCurrencyColumn={["jumlah_pembiayaan"]}
                         />
                     </div>

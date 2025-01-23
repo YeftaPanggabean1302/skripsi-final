@@ -234,7 +234,28 @@ class IndexController extends Controller
     public function list_detail_mitra(Request $request)
     {
         $details = MitraBinaanDetailModels::leftJoin("sektor_penyaluran_pumk", "sektor_penyaluran_pumk.id", "=", "mitra_binaan_details_pumk.id_sektor_penyaluran")
+            ->leftJoin('mitra_binaan_pumk', 'mitra_binaan_pumk.id', '=', 'mitra_binaan_details_pumk.id_mitra_binaan')
+            ->leftJoin('lembaga_penyaluran_details_pumk', 'mitra_binaan_pumk.id_lembaga_penyalur_details', '=', 'lembaga_penyaluran_details_pumk.id')
             ->select(["mitra_binaan_details_pumk.*", "sektor_penyaluran_pumk.nama_sektor_penyaluran as sektor_penyaluran"]);
+
+        // Filter by start and end year if provided
+        if ($request->has('end_year') && $request->has('start_year') && !empty($request->input('start_year')) && !empty($request->input('end_year'))) {
+            // $query->whereBetween('lembaga_penyaluran_details_pumk.tahun_penyaluran', $request->input('end_year'));
+            $details->whereRaw('CAST([tahun_penyaluran] AS INT) BETWEEN ? AND ?', [$request->input('start_year'), $request->input('end_year')]);
+        }
+        // Filter by start year if provided
+        elseif ($request->has('start_year') && !empty($request->input('start_year'))) {
+            $details->where('lembaga_penyaluran_details_pumk.tahun_penyaluran', $request->input('start_year'));
+        }
+
+        // Filter by end year if provided
+        elseif ($request->has('end_year') && !empty($request->input('end_year'))) {
+            $details->where('lembaga_penyaluran_details_pumk.tahun_penyaluran', $request->input('end_year'));
+        }
+
+        if ($request->has('institution') && !empty($request->input('institution'))) {
+            $details->where('lembaga_penyaluran_details_pumk.lembaga_penyaluran_pumk_id', $request->input('institution'));
+        }
 
         // Check if the record exists
         if (empty($details)) return [];
