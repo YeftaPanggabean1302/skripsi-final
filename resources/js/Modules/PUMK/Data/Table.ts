@@ -60,3 +60,13 @@ export const TableAuditTrail = [
     { header: "IP Address", accessorKey: "ip_address" },
     { header : "Date", accessorKey : "formated_dates"}
 ];
+
+export const TableColumnListMitraDetail = [
+    { header: "Nama Mitra Binaan", accessorKey: "nama_mitra_binaan" },
+    { header: "NIK", accessorKey: "nik" },
+    { header: "Alamat", accessorKey: "alamat_mitra_binaan" },
+    { header: "No Telepon", accessorKey: "nomor_telepon" },
+    { header: "Jenis Usaha", accessorKey: "jenis_usaha" },
+    { header: "Sektor Penyalur", accessorKey : "sektor_penyaluran" },
+    { header: "Jumlah Pembiayaan", accessorKey: "jumlah_pembiayaan" },
+];

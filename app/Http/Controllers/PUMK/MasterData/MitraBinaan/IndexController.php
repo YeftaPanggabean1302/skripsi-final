@@ -231,6 +231,20 @@ class IndexController extends Controller
         return $details;
     }
 
+    public function list_detail_mitra(Request $request)
+    {
+        $details = MitraBinaanDetailModels::leftJoin("sektor_penyaluran_pumk", "sektor_penyaluran_pumk.id", "=", "mitra_binaan_details_pumk.id_sektor_penyaluran")
+            ->select(["mitra_binaan_details_pumk.*", "sektor_penyaluran_pumk.nama_sektor_penyaluran as sektor_penyaluran"]);
+
+        // Check if the record exists
+        if (empty($details)) return [];
+        // dd($details->get());
+        // Render the Inertia view with the fetched data
+        return [
+            'data' => $details->paginate($request->get('per_page', 10))
+        ];
+    }
+
     public function edit($id)
     {
         $parentsData = MitraBinaanModels::find($id);

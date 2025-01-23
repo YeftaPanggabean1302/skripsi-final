@@ -206,6 +206,7 @@ Route::middleware(['auth', 'reminderpumk'])->group(function () {
 
         Route::get("/list", [MitraBinaanController::class, 'list'])->name("mitra-binaan.list");
 
+        Route::get("/list-detail-mitra", [MitraBinaanController::class, 'list_detail_mitra']);
         Route::get("/list-table/{id}", [MitraBinaanController::class, 'list_detail']);
         Route::get("/list-mitra/{id}", [MitraBinaanController::class, 'list_mitra']);
         Route::post("/create", [MitraBinaanController::class, 'store']);

@@ -177,6 +177,7 @@ export const EndPointRoutePumk = {
     MitraBinaanGetHistory: "/pumk/mitra-binaan/historyLogs",
     DownloadMitraBinaan: "/pumk/mitra-binaan/download",
     MitraBinaanDetail : "/pumk/mitra-binaan/detail",
+    MitraBinaanListDetailMitra : "/pumk/mitra-binaan/list-detail-mitra",
     MitraBinaanListDetail : "/pumk/mitra-binaan/list-table",
     MitraBinaanListMitra : "/pumk/mitra-binaan/list-mitra",
 
