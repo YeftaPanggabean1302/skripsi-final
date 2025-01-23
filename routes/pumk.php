@@ -66,6 +66,8 @@ Route::middleware(['auth', 'reminderpumk'])->group(function () {
         Route::get("/list-assessment-by-year/{year}", [AssessmentController::class, 'getListAssessmentByYear']);
         Route::get("/list-assessment-by-year-pks/{year}", [AssessmentController::class, 'getListAssessmentByYearPks']);
         Route::get("/list-assessment-by-year-verifikasi/{year}", [AssessmentController::class, 'getListAssessmentByYearVerifikasi']);
+        Route::get("/list-assessment-by-year-fpkk/{year}", [AssessmentController::class, 'getListAssessmentByYearFpkk']);
+        Route::get("/list-assessment-by-year-spmpum/{year}", [AssessmentController::class, 'getListAssessmentByYearSpmPum']);
     });
 
     Route::prefix("verifikasi")->group(function () {

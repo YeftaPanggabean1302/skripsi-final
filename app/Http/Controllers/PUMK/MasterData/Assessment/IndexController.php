@@ -4,9 +4,11 @@ namespace App\Http\Controllers\PUMK\MasterData\Assessment;
 
 use App\Domain\PUMK\LembagaPenyalur\Models\LembagaPenyalurModels;
 use App\Domain\PUMK\MasterData\Models\Assessment;
+use App\Domain\PUMK\MasterData\Models\FpkkModels;
 use App\Domain\PUMK\MasterData\Models\HistoryLogModels;
 use App\Domain\PUMK\MasterData\Models\MemoProposal;
 use App\Domain\PUMK\MasterData\Models\PKSModels;
+use App\Domain\PUMK\MasterData\Models\SpmPumModels;
 use App\Domain\PUMK\MasterData\Models\VerifikasiModels;
 use App\Domain\PUMK\MasterData\Traits\LogHistoryTraits;
 use App\Domain\PUMK\MasterData\Traits\NumbersFormat;
@@ -439,6 +441,75 @@ class IndexController extends Controller
                 "nama_file_assessment"      => $valueAssessment->nama_file_assessment,
                 "nama_lembaga_penyalur"     => $valueAssessment->lembaga_penyaluran_details_pumk->lembaga_penyaluran->nama_lembaga_penyalur,
                 "nomor_pks"                 => $valueAssessment->pks->nomor_pks
+            ];
+
+        endforeach;
+
+        if (empty($returnList)) return [];
+
+        return $returnList;
+    }
+
+    public function getListAssessmentByYearFpkk($year)  {
+        // List to return
+        $returnList = [];
+
+        // Get List Memo Penyaluran With Status Selesai
+        $verifikasiSelesai = VerifikasiModels::where("status", "selesai")->pluck("assessment_pumk_id")->toArray();
+
+        // Get Already Selected and `selesai` status for PKS
+        $fpkkSelesai = FpkkModels::where("status", "selesai")->pluck("assessment_pumk_id")->toArray();
+
+        // Get diffrent
+        $availableAssessmentID = array_diff($verifikasiSelesai, $fpkkSelesai);
+
+        // Get List
+        $listAssessment = Assessment::where("tahun_penyaluran", $year)
+            ->whereIn("assessment_pumk.id", $availableAssessmentID)
+        ->get();
+
+        // Serialize list Assessment
+        foreach ($listAssessment as $keyAssessment => $valueAssessment) :
+
+            $returnList[] = [
+                "id"                        => $valueAssessment->id,
+                "nama_file_assessment"      => $valueAssessment->nama_file_assessment,
+                "nama_lembaga_penyalur"     => $valueAssessment->lembaga_penyaluran_details_pumk->lembaga_penyaluran->nama_lembaga_penyalur,
+                "jumlah_anggaran_pumk"      => $valueAssessment->lembaga_penyaluran_details_pumk->jumlah_anggaran_pumk,
+            ];
+
+        endforeach;
+
+        if (empty($returnList)) return [];
+
+        return $returnList;
+    }
+
+    public function getListAssessmentByYearSpmPum($year)  {
+        // List to return
+        $returnList = [];
+
+        // Get List Memo Penyaluran With Status Selesai
+        $fpkkSelesai = FpkkModels::where("status", "selesai")->pluck("assessment_pumk_id")->toArray();
+
+        // Get Already Selected and `selesai` status for PKS
+        $spmPumSelesai = SpmPumModels::where("status", "selesai")->pluck("assessment_pumk_id")->toArray();
+
+        // Get diffrent
+        $availableAssessmentID = array_diff($fpkkSelesai, $spmPumSelesai);
+
+        // Get List
+        $listAssessment = Assessment::where("tahun_penyaluran", $year)
+            ->whereIn("assessment_pumk.id", $availableAssessmentID)
+        ->get();
+
+        // Serialize list Assessment
+        foreach ($listAssessment as $keyAssessment => $valueAssessment) :
+
+            $returnList[] = [
+                "id"                        => $valueAssessment->id,
+                "nama_file_assessment"      => $valueAssessment->nama_file_assessment,
+                "nama_lembaga_penyalur"     => $valueAssessment->lembaga_penyaluran_details_pumk->lembaga_penyaluran->nama_lembaga_penyalur,
             ];
 
         endforeach;
