@@ -215,7 +215,19 @@ const Edit = ({ details }: EditForm) => {
         <MainPUMK title="Edit FPKK" secondTitle="Edit Baru FPKK">
             <CardForm formTitle="Edit FPKK">
                 <div className="row justify-content-center">
-                    <div className="col-8">
+                    <div className="col-4">
+                        <InputForm
+                            type="text"
+                            label="Tahun Penyaluran"
+                            placeholder="Tahun Penyaluran"
+                            name="tahun_penyaluran"
+                            onChange={handleChange("tahun_penyaluran")}
+                            value={formState.tahun_penyaluran}
+                            readOnly={true}
+                            errorMessage={errors.tahun_penyaluran}
+                        />
+                    </div>
+                    <div className="col-4">
                         <SelectForm
                             label="File Assessment"
                             items={items}
@@ -252,19 +264,7 @@ const Edit = ({ details }: EditForm) => {
                     </div>
                 </div>
                 <div className="row justify-content-center">
-                    <div className="col-4">
-                        <InputForm
-                            type="text"
-                            label="Tahun Penyaluran"
-                            placeholder="Tahun Penyaluran"
-                            name="tahun_penyaluran"
-                            onChange={handleChange("tahun_penyaluran")}
-                            value={formState.tahun_penyaluran}
-                            readOnly={true}
-                            errorMessage={errors.tahun_penyaluran}
-                        />
-                    </div>
-                    <div className="col-4">
+                    <div className="col-8">
                         <InputForm
                             type="text"
                             label="Nomor FPKK"

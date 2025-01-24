@@ -1,6 +1,8 @@
 <?php
 
 namespace App\Http\Controllers\PUMK\MasterData\Verifikasi;
+
+use Adldap\Models\Events\Saved;
 use App\Domain\PUMK\MasterData\Models\Assessment;
 use App\Domain\PUMK\MasterData\Models\FpkkModels;
 use App\Domain\PUMK\MasterData\Models\HistoryLogModels;
@@ -8,6 +10,7 @@ use App\Domain\PUMK\MasterData\Models\PKSModels;
 use App\Domain\PUMK\MasterData\Traits\LogHistoryTraits;
 use App\Domain\PUMK\MasterData\Traits\NumbersFormat;
 use App\Domain\PUMK\MasterData\Models\VerifikasiModels;
+use App\Domain\PUMK\RekapPenyaluran\Traits\RekapPenyaluranTraits;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
@@ -23,23 +26,24 @@ class IndexController extends Controller
 {
     use LogHistoryTraits;
     use NumbersFormat;
+    use RekapPenyaluranTraits;
 
     public function list(Request $request)
     {
         $query = VerifikasiModels::query()
-        ->select('verifikasi_pumk.*', 'assessment_pumk.tahun_penyaluran', 'assessment_pumk.nama_lembaga')
-        ->join('assessment_pumk', 'assessment_pumk.id', '=', 'verifikasi_pumk.assessment_pumk_id');
+            ->select('verifikasi_pumk.*', 'assessment_pumk.tahun_penyaluran', 'assessment_pumk.nama_lembaga')
+            ->join('assessment_pumk', 'assessment_pumk.id', '=', 'verifikasi_pumk.assessment_pumk_id');
 
         // Filter by search term if provided
         if ($request->has('search')) {
             $search = $request->input('search');
             $query->where(function ($q) use ($search) {
                 $q->where('nama_file_verifikasi', 'like', '%' . $search . '%')
-                  ->orWhere('tahun_penyaluran', 'like', '%' . $search . '%')
-                  ->orWhere('nama_lembaga', 'like', '%' . $search . '%')
-                  ->orWhere('verifikasi_pumk.nomor_perjanjian', 'like', '%' . $search . '%')
-                  ->orWhere('verifikasi_pumk.tanggal_verifikasi', 'like', '%' . $search . '%')
-                  ->orWhere('verifikasi_pumk.status', 'like', '%' . $search . '%');
+                    ->orWhere('tahun_penyaluran', 'like', '%' . $search . '%')
+                    ->orWhere('nama_lembaga', 'like', '%' . $search . '%')
+                    ->orWhere('verifikasi_pumk.nomor_perjanjian', 'like', '%' . $search . '%')
+                    ->orWhere('verifikasi_pumk.tanggal_verifikasi', 'like', '%' . $search . '%')
+                    ->orWhere('verifikasi_pumk.status', 'like', '%' . $search . '%');
             });
         }
 
@@ -61,7 +65,8 @@ class IndexController extends Controller
         ];
     }
 
-    public function store(Request $request) {
+    public function store(Request $request)
+    {
 
         $formData   = $request->input('form');
         $fileData   = $request->file('form');
@@ -72,7 +77,7 @@ class IndexController extends Controller
         if (empty($formData) && empty($fileData)) return;
 
         $save_data = [
-            'assessment_pumk_id'        => $formData['file_assessment'],
+            'assessment_pumk_id'        => $formData['nama_file_assessment'],
             'nama_file_verifikasi'      => $formData['nama_file'],
             "tanggal_verifikasi"        => Carbon::parse($formData['tanggal_verifikasi'])->format("Y-m-d"),
             "status"                    => $status,
@@ -97,6 +102,12 @@ class IndexController extends Controller
             // Save data
             $create = VerifikasiModels::create($save_data);
 
+            // Update Rekap Penyaluran
+            $idLembagaPenyalurDetail = $create->assessment->lembaga_penyaluran_details_pumk->id;
+            $this->setUpdateTerakhir($idLembagaPenyalurDetail, date("Y-m-d"), $curUser->name, $curUser->id);
+            $this->setStatusTerkini($idLembagaPenyalurDetail, ($status == 'draft' ? "Draft Verifikasi" : "Verifikasi"), $curUser->id);
+            $this->setTahapanSelanjutnya($idLembagaPenyalurDetail, ($status == 'draft' ? "Verifikasi" : "FPKK"), $curUser->id);
+
             // Save Log
             $saveLog = $this->saveLog('verifikasi_pumk', $create->id, "create new record status : " . $status, $curUser->id);
 
@@ -111,10 +122,10 @@ class IndexController extends Controller
         }
 
         return redirect()->route("pumk.verifikasi.index");
-
     }
 
-    public function index() {
+    public function index()
+    {
 
         return Inertia::render('PUMK/MasterData/Verifikasi/Index');
     }
@@ -140,15 +151,16 @@ class IndexController extends Controller
         ]);
     }
 
-    public function getAssessment() {
+    public function getAssessment()
+    {
         return DB::table('assessment_pumk')
-        ->select('assessment_pumk.id', 'assessment_pumk.nama_file_assessment')
-        ->where('assessment_pumk.status', '=', 'selesai')
-        ->whereNotIn('assessment_pumk.id', function($query) {
-            $query->select('assessment_pumk_id')
-                  ->from('verifikasi_pumk');
-        })
-        ->get();
+            ->select('assessment_pumk.id', 'assessment_pumk.nama_file_assessment')
+            ->where('assessment_pumk.status', '=', 'selesai')
+            ->whereNotIn('assessment_pumk.id', function ($query) {
+                $query->select('assessment_pumk_id')
+                    ->from('verifikasi_pumk');
+            })
+            ->get();
     }
 
     public function detail($id)
@@ -160,10 +172,10 @@ class IndexController extends Controller
         // Get Detail PUMK
         // $details = VerifikasiModels::where("id", $id)->first();
         $details = VerifikasiModels::query()
-        ->select('verifikasi_pumk.*', 'assessment_pumk.tahun_penyaluran', 'assessment_pumk.nama_file_assessment', 'assessment_pumk.nama_lembaga')
-        ->join('assessment_pumk', 'assessment_pumk.id', '=', 'verifikasi_pumk.assessment_pumk_id')
-        ->where('verifikasi_pumk.id', $id)
-        ->first();
+            ->select('verifikasi_pumk.*', 'assessment_pumk.tahun_penyaluran', 'assessment_pumk.nama_file_assessment', 'assessment_pumk.nama_lembaga')
+            ->join('assessment_pumk', 'assessment_pumk.id', '=', 'verifikasi_pumk.assessment_pumk_id')
+            ->where('verifikasi_pumk.id', $id)
+            ->first();
 
         if (empty($details)) :
             return redirect()->route("pumk.verifikasi.index");
@@ -180,20 +192,20 @@ class IndexController extends Controller
     {
         // Details Memo Penyaluran
         $details = VerifikasiModels::where("verifikasi_pumk.id", $id)
-        ->select(['verifikasi_pumk.*', 'assessment_pumk.id as assessment_id', 'assessment_pumk.nama_file_assessment', 'assessment_pumk.tahun_penyaluran', 'assessment_pumk.nama_lembaga'])
-        ->join("assessment_pumk", "assessment_pumk.id", "=", "verifikasi_pumk.assessment_pumk_id")
-        ->first();
+            ->select(['verifikasi_pumk.*', 'assessment_pumk.id as assessment_id', 'assessment_pumk.nama_file_assessment', 'assessment_pumk.tahun_penyaluran', 'assessment_pumk.nama_lembaga'])
+            ->join("assessment_pumk", "assessment_pumk.id", "=", "verifikasi_pumk.assessment_pumk_id")
+            ->first();
 
         // List Avail Assessment
         $listSelectedAssessmentId = VerifikasiModels::pluck('assessment_pumk_id')->toArray();
-        // $availAssesment = Assessment::whereNotIn("id", $listSelectedAssessmentId)->get(['id', 'nama_file_assessment']);
+
+        $details->nomor_pks = $details->assessment->pks->nomor_pks;
+        $details->nama_lembaga_penyalur = $details->assessment->lembaga_penyaluran_details_pumk->lembaga_penyaluran->nama_lembaga_penyalur;
 
         // Push selected details
         $availAssesment = [
-            ["id" => $details->assessment_id, "nama_file_assessment" => $details->nama_file_assessment]
+            ["id" => $details->assessment_id, "nama_file_assessment" => $details->nama_file_assessment, "nomor_pks" => $details->nomor_pks, "nama_lembaga_penyalur" => $details->nama_lembaga_penyalur]
         ];
-
-        $details->nomor_pks = $details->assessment->pks->nomor_pks;
 
         return Inertia::render("PUMK/MasterData/Verifikasi/Edit", [
             "details" => $details,
@@ -207,6 +219,7 @@ class IndexController extends Controller
         $fileData   = $request->file('form');
         $status     = $request->input("status");
         $id         = $request->input("id");
+        $curUser    = Auth::user();
         $fileNames = [];
 
         if (empty($formData) && empty($fileData)) return;
@@ -219,6 +232,8 @@ class IndexController extends Controller
             "updated_by"                => 1,
             "updated_at"                => date("Y-m-d H:i:s")
         ];
+
+        // dd($save_data);
 
         if (!empty($fileData)):
 
@@ -235,6 +250,17 @@ class IndexController extends Controller
         try {
             // update data
             $update = VerifikasiModels::where('id', $id)->update($save_data);
+
+            // Update Rekap Penyaluran
+            $verifikasi = VerifikasiModels::find($id);
+            $idLembagaPenyalurDetail = $verifikasi->assessment->lembaga_penyaluran_details_pumk->id;
+            $status_terkini = $this->getStatusTerkini($idLembagaPenyalurDetail);
+            if (str_contains($status_terkini, 'Verifikasi')):
+                $this->setStatusTerkini($idLembagaPenyalurDetail, ($status == 'draft' ? "Draft Verifikasi" : "Verifikasi"), $curUser->id);
+                $this->setTahapanSelanjutnya($idLembagaPenyalurDetail, ($status == 'draft' ? "Verifikasi" : "FPKK"), $curUser->id);
+                $this->setUpdateTerakhir($idLembagaPenyalurDetail, date("Y-m-d"), $curUser->name, $curUser->id);
+            endif;
+
 
             $saveLog = $this->saveLog('verifikasi_pumk', $id, "update record status : " . $status, 1);
 
@@ -262,7 +288,7 @@ class IndexController extends Controller
 
         $checkFPKK = FpkkModels::where("assessment_pumk_id", $checkExist->assessment_pumk_id)->first();
 
-        if(!empty($checkFPKK)) return response()->json(["messages" => "Must delete from FPKK : " . $checkFPKK->nama_file_fpkk . " first!"], 400);
+        if (!empty($checkFPKK)) return response()->json(["messages" => "Must delete from FPKK : " . $checkFPKK->nama_file_fpkk . " first!"], 400);
 
         try {
             VerifikasiModels::where("id", $id)->delete();
@@ -276,7 +302,8 @@ class IndexController extends Controller
             return false;
         }
     }
-    public function detailAssessment() {
+    public function detailAssessment()
+    {
         $query = Assessment::all();
 
         return [
@@ -320,7 +347,7 @@ class IndexController extends Controller
 
         // Create a new zip file
         $zip = new ZipArchive();
-        $zipFileName = 'verifikasi'.$search->nama_file_verifikasi.'.zip';
+        $zipFileName = 'verifikasi' . $search->nama_file_verifikasi . '.zip';
         $zipFilePath = storage_path('app/public/' . $zipFileName);
 
         if ($zip->open($zipFilePath, ZipArchive::CREATE) !== TRUE) {

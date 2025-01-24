@@ -8,6 +8,7 @@ use App\Domain\PUMK\MasterData\Models\MemoProposal;
 use App\Domain\PUMK\MasterData\Models\PKSModels;
 use App\Domain\PUMK\MasterData\Models\VerifikasiModels;
 use App\Domain\PUMK\MasterData\Traits\LogHistoryTraits;
+use App\Domain\PUMK\RekapPenyaluran\Traits\RekapPenyaluranTraits;
 use App\Domain\Transaction\Models\Pks;
 use App\Http\Controllers\Controller;
 use Carbon\Carbon;
@@ -22,6 +23,7 @@ use Illuminate\Support\Facades\File;
 class IndexController extends Controller
 {
     use LogHistoryTraits;
+    use RekapPenyaluranTraits;
 
     public function Index()
     {
@@ -97,6 +99,12 @@ class IndexController extends Controller
         try {
             // Save data
             $create = PKSModels::create($save_data);
+
+            // Update Rekap Penyaluran
+            $idLembagaPenyalurDetail = $create->assessment->lembaga_penyaluran_details_pumk->id;
+            $this->setUpdateTerakhir($idLembagaPenyalurDetail, date("Y-m-d"), $curUser->name, $curUser->id);
+            $this->setStatusTerkini($idLembagaPenyalurDetail, ($status == 'draft' ? "Draft PKS" : "PKS"), $curUser->id);
+            $this->setTahapanSelanjutnya($idLembagaPenyalurDetail, ($status == 'draft' ? "PKS" : "Verifikasi"), $curUser->id);
 
             // Save Log
             $saveLog = $this->saveLog('perjanjian_kerjasama_pumk', $create->id, "create new record status : " . $status, $curUser->id);
@@ -197,13 +205,12 @@ class IndexController extends Controller
 
         // List Avail Assessment
         $listSelectedAssessmentId = PKSModels::pluck('assessment_pumk_id')->toArray();
-        $availAssesment = Assessment::whereNotIn("id", $listSelectedAssessmentId)->get(['id', 'nama_file_assessment']);
-
-        // Push selected details
-        $availAssesment[] = ["id" => $details->assessment_id, "nama_file_assessment" => $details->nama_file_assessment];
 
         // Details refactored
         $details->nama_lembaga_penyalur = $details->assessment->lembaga_penyaluran_details_pumk->lembaga_penyaluran->nama_lembaga_penyalur;
+
+        // Push selected details
+        $availAssesment[] = ["id" => $details->assessment_id, "nama_file_assessment" => $details->nama_file_assessment, "nama_lembaga_penyalur" =>  $details->nama_lembaga_penyalur];
 
         // Create logs
         $this->auditCustomLog(PKSModels::class, "Open Edit Tab", $id);
@@ -266,6 +273,16 @@ class IndexController extends Controller
         try {
             // Save data
             $create = PKSModels::where("id", $id)->update($save_data);
+
+            // Update Rekap Penyaluran
+            $pks = PKSModels::find($id);
+            $idLembagaPenyalurDetail = $pks->assessment->lembaga_penyaluran_details_pumk->id;
+            $status_terkini = $this->getStatusTerkini($idLembagaPenyalurDetail);
+            if (str_contains($status_terkini, 'PKS')):
+                $this->setStatusTerkini($idLembagaPenyalurDetail, ($status == 'draft' ? "Draft PKS" : "PKS"), $curUser->id);
+                $this->setTahapanSelanjutnya($idLembagaPenyalurDetail, ($status == 'draft' ? "PKS" : "Verifikasi"), $curUser->id);
+                $this->setUpdateTerakhir($idLembagaPenyalurDetail, date("Y-m-d"), $curUser->name, $curUser->id);
+            endif;
 
             // Save Log
             $saveLog = $this->saveLog('perjanjian_kerjasama_pumk', $id, "update record status : " . $status, $curUser->id);
@@ -350,13 +367,13 @@ class IndexController extends Controller
         ];
     }
 
-    public function getPksDetailsByAssessmentId($id) {
+    public function getPksDetailsByAssessmentId($id)
+    {
 
-        if(empty($id)) return;
+        if (empty($id)) return;
 
         $result = PKSModels::where("assessment_pumk_id", $id)->first();
 
         return $result;
-
     }
 }

@@ -17,4 +17,9 @@ class KartuAngsuranJadwal extends Model implements Auditable
     protected $guarded = ['id'];
 
     protected $table = "jadwal_angsuran_pumk"; // Table name
+
+    protected $casts = [
+        'tanggal_bayar' => 'date', // Cast to Carbon instance
+        'jatuh_tempo' => 'date',      // Cast to Carbon instance
+    ];
 }

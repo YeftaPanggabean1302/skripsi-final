@@ -8,6 +8,7 @@ interface SelectBoxItem {
 interface SelectBoxProps {
     label?: string;
     addClass?: string;
+    addStyle?: {};
     items: SelectBoxItem[];
     defaultValue?: string | number;
     onChange?: (value: string | number) => void;
@@ -21,6 +22,7 @@ interface SelectBoxProps {
 const SelectBox: React.FC<SelectBoxProps> = ({
     label,
     addClass = "",
+    addStyle = {},
     items,
     defaultValue,
     onChange,
@@ -39,6 +41,7 @@ const SelectBox: React.FC<SelectBoxProps> = ({
                 onChange={(e) => onChange && onChange(e.target.value)}
                 aria-label={label}
                 disabled={disabled}
+                style={addStyle}
             >
                 {showPlaceHolder && (
                     <option value="" disabled={selectAll ? false : true}>

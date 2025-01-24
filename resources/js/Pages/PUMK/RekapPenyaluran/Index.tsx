@@ -20,6 +20,7 @@ const Index = () => {
                 const response = await Axios.get(
                     `${EndPointRoutePumk.GetListLembagaPenyalur}`,
                 );
+
                 setLembagaList(response.data || []);
             } catch (error) {
                 console.error("Error fetching lembaga options:", error);
@@ -41,14 +42,18 @@ const Index = () => {
                 columns={formattedColumns}
                 apiEndpoint={`${EndPointRoutePumk.RekapList}`}
                 showYearFilter={true}
+                showAllYearFilter={true}
                 showStatusFilter={false}
+                showStatusTerkiniFilter={true}
                 showButtonAdd={false}
                 toCurrencyColumn={["jumlah_anggaran_pumk"]}
                 yearFormatColumn={[
                     "tahun_penyaluran",
                     "jangka_waktu_pembayaran",
+                    "status_terkini",
                 ]}
                 showLembagaFilter={true}
+                showAllLembagaFilter={true}
                 lembagaList={lembagaList}
             />
         </MainPUMK>

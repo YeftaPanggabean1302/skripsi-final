@@ -207,7 +207,13 @@ const Detail = (data) => {
             }
         });
 
-        pdf.save("exported.pdf"); // This triggers the download
+        pdf.save(
+            "Rekap Penyaluran_" +
+                data.namaLembagaPenyalur +
+                "_" +
+                data.tahunPenyaluran +
+                ".pdf",
+        ); // This triggers the download
 
         // Create a Blob URL for the PDF
         // const pdfBlob = pdf.output("blob");
@@ -385,14 +391,15 @@ const Detail = (data) => {
                             >
                                 <div className="col-4">
                                     <InfoBox
-                                        title="Loan Performance Saat Ini"
+                                        title="Status Keterlambatan"
                                         value={
                                             data.perhitunganAngsuran
                                                 .konklusiAngsuran
-                                                .loanPerformance
+                                                .statusKeterlambatan
                                         }
                                         addClassValue="font-weight-bold h4 py-2"
                                         addClassBox="p-2"
+                                        footer={`Rata-rata terlambat ${data?.perhitunganAngsuran?.konklusiAngsuran?.rataRataKeterlambatan} hari`}
                                         addStyleBox={{ height: "17vh" }}
                                     />
                                 </div>

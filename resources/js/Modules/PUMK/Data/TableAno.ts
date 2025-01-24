@@ -83,7 +83,7 @@ export const TableColumnJadwalAngsuran = [
     { header: "Jasa Admin Porsi BAV-PMVD 95% (Rp) ", accessorKey: "jasa_admin_porsi_BAV_PMVD" },
     { header: "Nilai Pembayaran ke SMI ", accessorKey: "total_bayar_ke_SMI" },
     { header: "Sisa Pokok ", accessorKey: "sisa_pokok" },
-    { header: "Jatuh Tempo ", accessorKey: "jatuh_tempo" },
+    { header: "Jatuh Tempo ", accessorKey: "format_jatuh_tempo" },
     { header: "Status ", accessorKey: "status" },
     { header: "Action", accessorKey: "id" }
 ];
@@ -108,6 +108,7 @@ export const TableColumnRekap = [
     { header: "Tahun Penyaluran", accessorKey: "tahun_penyaluran" },
     { header: "Jumlah Pinjaman", accessorKey: "jumlah_anggaran_pumk" },
     { header: "Jangka Waktu Pembiayaan (bulan) ", accessorKey: "jangka_waktu_pembayaran" },
+    { header: "Status Terkini ", accessorKey: "status_terkini" },
     // { header: "Status ", accessorKey: "status" },
     { header: "Action", accessorKey: "id" }
 ];

@@ -626,7 +626,10 @@ const MainPUMK: React.FC<MainProps> = ({
                             <div
                                 className="dropdown float-right"
                                 data-tooltip-id="tooltip-reminder"
-                                style={{ margin: "5px 29px 0 0" }}
+                                style={{
+                                    margin: "5px 29px 0 0",
+                                    cursor: "pointer",
+                                }}
                             >
                                 <i
                                     className={`fa fa-bell ${
