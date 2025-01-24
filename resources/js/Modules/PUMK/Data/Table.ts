@@ -1,5 +1,5 @@
 export const TableColumnAssessment = [
-    { header: "Nama File", accessorKey: "nama_file_assessment" },
+    { header: "Nama File Assessment", accessorKey: "nama_file_assessment" },
     { header: "Tanggal Assessment", accessorKey: "tanggal_assessment" },
     { header: "Tahun Penyaluran", accessorKey: "tahun_penyaluran" },
     { header: "Nama Lembaga Penyalur", accessorKey: "nama_lembaga" },
@@ -10,7 +10,7 @@ export const TableColumnAssessment = [
 ];
 
 export const TableColumnMemoProposal = [
-    { header: "Nama File", accessorKey: "nama_file_memo" },
+    { header: "Nama File Memo Penyaluran", accessorKey: "nama_file_memo" },
     { header: "Tahun Penyaluran", accessorKey: "tahun_penyaluran" },
     { header: "Nomor memo", accessorKey: "nomor_memo" },
     { header: "Perihal", accessorKey: "perihal" },
@@ -20,7 +20,7 @@ export const TableColumnMemoProposal = [
 ];
 
 export const TableColumnPks = [
-    { header: "Nama File", accessorKey: "nama_file_pks" },
+    { header: "Nama File PKS", accessorKey: "nama_file_pks" },
     { header: "Tahun Penyaluran", accessorKey: "tahun_penyaluran" },
     { header: "Nomor PKS", accessorKey: "nomor_pks" },
     { header: "Tanggal PKS", accessorKey: "tanggal_pks" },
@@ -46,8 +46,8 @@ export const TableLembagaPenyalurDetail = [
 
 export const TableKalkulator = [
     {header : "Nama Lembaga Penyalur", accessorKey : "nama_lembaga_penyalur"},
-    {header : "ROA", accessorKey : "roa"},
-    {header : "ROE", accessorKey : "roe"},
+    // {header : "ROA", accessorKey : "roa"},
+    // {header : "ROE", accessorKey : "roe"},
     {header : "Rasio Ekonomi", accessorKey : "rasio_ekonomi"},
     {header : "Status", accessorKey : "status"},
     { header: "Action", accessorKey: "id" },
@@ -59,4 +59,14 @@ export const TableAuditTrail = [
     {header : "Urls", accessorKey : "url"},
     { header: "IP Address", accessorKey: "ip_address" },
     { header : "Date", accessorKey : "formated_dates"}
+];
+
+export const TableColumnListMitraDetail = [
+    { header: "Nama Mitra Binaan", accessorKey: "nama_mitra_binaan" },
+    { header: "NIK", accessorKey: "nik" },
+    { header: "Alamat", accessorKey: "alamat_mitra_binaan" },
+    { header: "No Telepon", accessorKey: "nomor_telepon" },
+    { header: "Jenis Usaha", accessorKey: "jenis_usaha" },
+    { header: "Sektor Penyalur", accessorKey : "sektor_penyaluran" },
+    { header: "Jumlah Pembiayaan", accessorKey: "jumlah_pembiayaan" },
 ];

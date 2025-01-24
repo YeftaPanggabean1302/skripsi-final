@@ -86,6 +86,11 @@ export const EndPointRoutePumk = {
     AssessmentDetail: "/pumk/assessment/detail-assessment",
     DownloadAssessment: "/pumk/assessment/download",
     AssessmentGetHistory: "/pumk/assessment/historylog",
+    AssessmentListYear : "/pumk/assessment/list-assessment-by-year",
+    AssessmentListYearPks : "/pumk/assessment/list-assessment-by-year-pks",
+    AssessmentListYearVerif : "/pumk/assessment/list-assessment-by-year-verifikasi",
+    AssessmentListYearFpkk : "/pumk/assessment/list-assessment-by-year-fpkk",
+    AssessmentListYearSpmPum : "/pumk/assessment/list-assessment-by-year-spmpum",
 
     MemoProposalList: "/pumk/memo-penyalur/list",
     MemoProposalCreate: "/pumk/memo-penyalur/create",
@@ -172,6 +177,7 @@ export const EndPointRoutePumk = {
     MitraBinaanGetHistory: "/pumk/mitra-binaan/historyLogs",
     DownloadMitraBinaan: "/pumk/mitra-binaan/download",
     MitraBinaanDetail : "/pumk/mitra-binaan/detail",
+    MitraBinaanListDetailMitra : "/pumk/mitra-binaan/list-detail-mitra",
     MitraBinaanListDetail : "/pumk/mitra-binaan/list-table",
     MitraBinaanListMitra : "/pumk/mitra-binaan/list-mitra",
 

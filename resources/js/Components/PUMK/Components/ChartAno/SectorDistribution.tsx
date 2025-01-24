@@ -7,6 +7,9 @@ import { convertToJT } from "@/Utils/convertToJT";
 import * as am5 from "@amcharts/amcharts5";
 import * as am5percent from "@amcharts/amcharts5/percent";
 import am5themes_Animated from "@amcharts/amcharts5/themes/Animated";
+import Modal from "../Modal/Modal";
+import { TableColumnListMitraDetail } from "@/Modules/PUMK";
+import TablePUMK from "../Table/TablePUMK";
 
 // Register the datalabels plugin
 // ChartJS.register(ChartDataLabels);
@@ -39,6 +42,7 @@ const SectorDistribution: React.FC = () => {
     const [pembiayaanData, setPembiayaanData] = useState<DataItem[]>([]);
     const [institutionList, setInstitutionList] = useState<DataItem[]>([]);
     const [validationYear, setValidationYear] = React.useState("");
+    const [isModalOpen, setModalOpen] = useState(false);
 
     useEffect(() => {
         const fetchData = async () => {
@@ -266,7 +270,7 @@ const SectorDistribution: React.FC = () => {
             <div className="row">
                 <div className="col-md-6 text-center">
                     <div className="card">
-                        <div className="card-body table-secondary">
+                        <div className="card-body table-secondary d-flex align-items-center justify-content-center">
                             <h5>
                                 Total Mitra Binaan:{" "}
                                 {mitraData.reduce(
@@ -275,6 +279,12 @@ const SectorDistribution: React.FC = () => {
                                 )}{" "}
                                 Mitra
                             </h5>
+                            <i
+                                className="ti-eye mx-3"
+                                title="List Mitra Binaan"
+                                onClick={() => setModalOpen(true)}
+                                style={{ cursor: "pointer" }}
+                            ></i>
                         </div>
                     </div>
                     <div className="card">
@@ -520,7 +530,33 @@ const SectorDistribution: React.FC = () => {
                         </div>
                     </div>
                 </div>
-
+                <Modal
+                    title="List Mitra Binaan"
+                    isOpen={isModalOpen}
+                    addClass="modal-lg"
+                    addStyle={{ maxWidth: "80%" }}
+                    onClose={() => setModalOpen(false)}
+                >
+                    <div
+                        style={{
+                            height: "650px",
+                            overflowY: "auto",
+                        }}
+                    >
+                        <TablePUMK
+                            linkAdd={``}
+                            linkDetail={``}
+                            showButtonAdd={false}
+                            showSearch={false}
+                            showStatusFilter={false}
+                            showYearFilter={false}
+                            addClassCard="p-0 border-0"
+                            columns={TableColumnListMitraDetail}
+                            apiEndpoint={`${EndPointRoutePumk.MitraBinaanListDetailMitra}?start_year=${selectedStartYear}&end_year=${selectedEndYear}&institution=${selectedInstitution}`}
+                            toCurrencyColumn={["jumlah_pembiayaan"]}
+                        />
+                    </div>
+                </Modal>
                 <div className="col-md-6 text-center">
                     <div className="card">
                         <div className="card-body table-secondary">

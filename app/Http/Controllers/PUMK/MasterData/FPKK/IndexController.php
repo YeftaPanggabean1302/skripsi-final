@@ -10,6 +10,7 @@ use App\Domain\PUMK\MasterData\Models\SpmPumModels;
 use App\Domain\PUMK\MasterData\Models\HistoryLogModels;
 use App\Domain\PUMK\MasterData\Models\PKSModels;
 use App\Domain\PUMK\MasterData\Models\VerifikasiModels;
+use App\Domain\PUMK\RekapPenyaluran\Traits\RekapPenyaluranTraits;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -25,6 +26,7 @@ class IndexController extends Controller
 {
     use LogHistoryTraits;
     use NumbersFormat;
+    use RekapPenyaluranTraits;
 
     public function index()
     {
@@ -125,6 +127,12 @@ class IndexController extends Controller
         try {
             // Save data
             $create = FpkkModels::create($save_data);
+
+            // Update Rekap Penyaluran
+            $idLembagaPenyalurDetail = $create->assessment->lembaga_penyaluran_details_pumk->id;
+            $this->setUpdateTerakhir($idLembagaPenyalurDetail, date("Y-m-d"), $curUser->name, $curUser->id);
+            $this->setStatusTerkini($idLembagaPenyalurDetail, ($status == 'draft' ? "Draft FPKK" : "FPKK"), $curUser->id);
+            $this->setTahapanSelanjutnya($idLembagaPenyalurDetail, ($status == 'draft' ? "FPKK" : "SPM/PUM"), $curUser->id);
 
             // Save Log
             $saveLog = $this->saveLog('fpkk_pumk', $create->id, "create new record status : " . $status, $curUser->id);
@@ -239,6 +247,7 @@ class IndexController extends Controller
         $fileData   = $request->file('form');
         $status     = $request->input("status");
         $id         = $request->input("id");
+        $curUser    = Auth::user();
         $fileNames = [];
 
         if (empty($formData) && empty($fileData)) return;
@@ -281,6 +290,16 @@ class IndexController extends Controller
         try {
             // update data
             $update = FPKKModels::where('id', $id)->update($save_data);
+
+            // Update Rekap Penyaluran
+            $fpkk = FpkkModels::find($id);
+            $idLembagaPenyalurDetail = $fpkk->assessment->lembaga_penyaluran_details_pumk->id;
+            $status_terkini = $this->getStatusTerkini($idLembagaPenyalurDetail);
+            if(str_contains($status_terkini, 'FPKK')):
+                $this->setStatusTerkini($idLembagaPenyalurDetail, ($status == 'draft' ? "Draft FPKK" : "FPKK"), $curUser->id);
+                $this->setTahapanSelanjutnya($idLembagaPenyalurDetail, ($status == 'draft' ? "FPKK" : "SPM/PUM"), $curUser->id);
+                $this->setUpdateTerakhir($idLembagaPenyalurDetail, date("Y-m-d"), $curUser->name, $curUser->id);
+            endif;
 
             $saveLog = $this->saveLog('fpkk_pumk', $id, "update record status : " . $status, 1);
 

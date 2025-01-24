@@ -44,7 +44,7 @@ const TablePUMK = ({
     toCurrencyColumn = [],
     dateFormatColumn = [],
     yearFormatColumn = [],
-    addClassCard = "",
+    addClassCard = "p-3",
     addClassTable = "",
     isPagination = true,
 }: TableProps) => {
@@ -139,24 +139,32 @@ const TablePUMK = ({
                         </Link>
                     )}
                     {showYearFilter && (
-                        <div className="mr-3" style={{ width: "8em" }}>
+                        <div className="mr-3" style={{ width: "auto" }}>
                             <SelectBox
                                 items={YearList}
                                 onChange={setYearFilter}
                                 defaultValue={yearFilter}
-                                placeholderOptions={"Tahun"}
+                                placeholderOptions={"Semua Tahun"}
                                 selectAll={true}
+                                addStyle={{
+                                    fontSize: "0.9rem",
+                                    minWidth: "fit-content",
+                                }}
                             />
                         </div>
                     )}
                     {showStatusFilter && (
-                        <div className="mr-3" style={{ width: "8em" }}>
+                        <div className="mr-3" style={{ width: "auto" }}>
                             <SelectBox
                                 items={StatusList}
                                 onChange={setStatusFilter}
                                 defaultValue={statusFilter}
-                                placeholderOptions={"Status"}
+                                placeholderOptions={"Semua Status"}
                                 selectAll={true}
+                                addStyle={{
+                                    fontSize: "0.9rem",
+                                    minWidth: "fit-content",
+                                }}
                             />
                         </div>
                     )}
@@ -186,7 +194,7 @@ const TablePUMK = ({
             {/* Table */}
             <div className="row mt-3">
                 <div className="col-12">
-                    <div className={`card p-3 ${addClassCard}`}>
+                    <div className={`card ${addClassCard}`}>
                         <div className="card-body">
                             {isPagination && (
                                 <div className="d-flex align-items-center align-self-center py-2">

@@ -7,6 +7,7 @@ use App\Domain\PUMK\MasterData\Models\MemoProposal;
 use App\Domain\PUMK\MasterData\Traits\LogHistoryTraits;
 use App\Domain\PUMK\MasterData\Models\HistoryLogModels;
 use App\Domain\PUMK\MasterData\Models\PKSModels;
+use App\Domain\PUMK\RekapPenyaluran\Traits\RekapPenyaluranTraits;
 use App\Http\Controllers\Controller;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -20,6 +21,7 @@ use Illuminate\Support\Facades\File;
 class IndexController extends Controller
 {
     use LogHistoryTraits;
+    use RekapPenyaluranTraits;
 
     public function Index()
     {
@@ -165,6 +167,12 @@ class IndexController extends Controller
             // Save data
             $create = MemoProposal::create($save_data);
 
+            // Update Rekap Penyaluran
+            $idLembagaPenyalurDetail = $create->assessment->lembaga_penyaluran_details_pumk->id;
+            $this->setUpdateTerakhir($idLembagaPenyalurDetail, date("Y-m-d"), $curUser->name, $curUser->id);
+            $this->setStatusTerkini($idLembagaPenyalurDetail, ($status == 'draft' ? "Draft Memo Penyaluran" : "Memo Penyaluran"), $curUser->id);
+            $this->setTahapanSelanjutnya($idLembagaPenyalurDetail, ($status == 'draft' ? "Memo Penyaluran" : "PKS"), $curUser->id);
+
             // Save Log
             $saveLog = $this->saveLog('memo_penyaluran_pumk', $create->id, "create new record", $curUser->id);
 
@@ -228,6 +236,16 @@ class IndexController extends Controller
         try {
             // Save data
             $update = MemoProposal::where("id", $idForm)->update($save_data);
+
+            // Update Rekap Penyaluran
+            $memoPenyaluran = MemoProposal::find($idForm);
+            $idLembagaPenyalurDetail = $memoPenyaluran->assessment->lembaga_penyaluran_details_pumk->id;
+            $status_terkini = $this->getStatusTerkini($idLembagaPenyalurDetail);
+            if(str_contains($status_terkini, 'Memo Penyaluran')):
+                $this->setStatusTerkini($idLembagaPenyalurDetail, ($status == 'draft' ? "Draft Memo Penyaluran" : "Memo Penyaluran"), $curUser->id);
+                $this->setTahapanSelanjutnya($idLembagaPenyalurDetail, ($status == 'draft' ? "Memo Penyaluran" : "PKS"), $curUser->id);
+                $this->setUpdateTerakhir($idLembagaPenyalurDetail, date("Y-m-d"), $curUser->name, $curUser->id);
+            endif;
 
             // Save Log
             $saveLog = $this->saveLog('memo_penyaluran_pumk', $idForm, "Update record", $curUser->id);

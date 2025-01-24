@@ -1,0 +1,62 @@
+import React, { useEffect, useState } from "react";
+
+interface ModalProps {
+    children: React.ReactNode;
+    title: string;
+    addClass?: string;
+    addStyle?: {};
+    isOpen: boolean;
+    onClose: () => void;
+}
+
+const Modal: React.FC<ModalProps> = ({
+    children,
+    title,
+    addClass = "",
+    addStyle = {},
+    isOpen,
+    onClose,
+}) => {
+    return (
+        <div>
+            {isOpen && (
+                <div
+                    className={`modal fade show d-block`}
+                    tabIndex={-1}
+                    role="dialog"
+                >
+                    <div
+                        className={`modal-dialog modal-dialog-scrollable ${addClass}`}
+                        style={addStyle}
+                        id="ExportModal"
+                        role="document"
+                    >
+                        <div className="modal-content">
+                            <div className="modal-header">
+                                <h5 className="modal-title">{title}</h5>
+                                <button
+                                    type="button"
+                                    className="close"
+                                    data-dismiss="modal"
+                                    aria-label="Close"
+                                    onClick={onClose}
+                                >
+                                    <span aria-hidden="true">&times;</span>
+                                </button>
+                            </div>
+                            <div className="modal-body">{children}</div>
+                        </div>
+                    </div>
+                </div>
+            )}
+            {isOpen && (
+                <div
+                    className="modal-backdrop fade show"
+                    onClick={onClose}
+                ></div>
+            )}
+        </div>
+    );
+};
+
+export default Modal;
