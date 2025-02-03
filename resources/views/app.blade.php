@@ -31,7 +31,7 @@ $segment = explode('/', $currentUrl['path']);
         <link rel="stylesheet" href="{{ asset('pumk_resource/vendors/selectFX/css/cs-skin-elastic.css') }}">
         <link rel="stylesheet" href="{{ asset('pumk_resource/vendors/jqvmap/dist/jqvmap.min.css') }}">
 
-        <link rel="stylesheet" href="{{ asset('pumk_resource/assets/css/style.css') }}">
+        <link rel="stylesheet" href="{{ asset('pumk_resource/assets/css/style-pumk.css') }}">
 
         {{-- <link href='https://fonts.googleapis.com/css?family=Open+Sans:400,600,700,800' rel='stylesheet' type='text/css'> --}}
         <link href='https://fonts.googleapis.com/css?family=Poppins' type="text/css">
