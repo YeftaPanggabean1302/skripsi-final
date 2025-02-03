@@ -25,6 +25,7 @@ Route::middleware(['auth', 'reminderpumk'])->group(function () {
 
     Route::get("/", [DashboardController::class, 'index'])->name("index");
     Route::post("/locations", [MainController::class, 'getLocation']);
+    Route::get("/getuser", [MainController::class, 'getUser']);
     Route::get("/topoindonesia.json", [DashboardController::class, 'getTopoJsonIndonesia']);
 
     Route::prefix('dashboard')->group(function () {

@@ -21,6 +21,18 @@
  * Copyright (c) 2018 Daniel Eden
  */
 
+:root{
+    --primary-pumk: #016A4B;
+    --primary-pumk-sidebar: #016A4B;
+    /* --primary-pumk-topnav: #00805A; */
+    --primary-pumk-topnav: rgb(0, 128, 90, 0.5);
+    --title-pumk: #FFBB62;
+    --warning: #EFC115;
+    --info: #00A1A5;
+    --danger: #E7242A;
+    --blue: #007BC8;
+}
+
 @-webkit-keyframes bounce {
     0%,
     20%,
@@ -4650,20 +4662,28 @@ textarea {
 }
 
 aside.left-panel {
-    background: #272c33;
+    background-color: var(--primary-pumk-sidebar);
     display: table-cell;
     height: 100vh;
-    min-height: 100%;
-    padding: 0 25px;
+    /* min-height: 100%; */
+    padding: auto;
+    padding-bottom: 3rem;
     vertical-align: top;
     width: 280px;
     -webkit-transition: width 0.3s ease;
     transition: width 0.3s ease;
-    width: 15%;
+    width: 17%;
+    position: fixed;
+    overflow-y: auto;
+    background-image: url('/images/sidebar/smi-berbagi.png'); /* Path to your image */
+    background-repeat: no-repeat;
+    background-position: center bottom;
+    background-size: contain;
+    z-index: -1;
 }
 
 .navbar {
-    background: #272c33;
+    background: var(--primary-pumk-sidebar);
     border-radius: 0;
     border: none;
     display: block;
@@ -4794,7 +4814,7 @@ aside.left-panel {
     color: #fff;
 }
 .navbar .navbar-nav li.menu-item-has-children .sub-menu {
-    background: #272c33;
+    background: var(--primary-pumk-sidebar);
     border: none;
     box-shadow: none;
     overflow-y: hidden;
@@ -4813,7 +4833,7 @@ aside.left-panel {
     top: 9px;
 }
 .navbar .navbar-nav li.menu-item-has-children .sub-menu a {
-    padding: 2px 0 2px 30px;
+    padding: 10px 0 2px 20px;
 }
 .navbar .navbar-nav li.menu-item-has-children .sub-menu a:before {
     content: "";
@@ -4994,8 +5014,11 @@ body.open .navbar .navbar-brand.hidden {
     padding-left: 0 !important;
     -webkit-transition: all 0.35s ease;
     transition: all 0.35s ease;
-    width: 100%;
+    width: 83%;
+    position: absolute;
+    left: 17%;
 }
+
 .right-panel .breadcrumbs {
     background-color: #fff;
     display: inline-block;
@@ -5030,12 +5053,15 @@ body.open .navbar .navbar-brand.hidden {
 }
 
 .right-panel header.header {
-    background: #fff;
+    /* background: #fff; */
+    background: var(--primary-pumk-topnav);
     box-shadow: 0 1px 1px rgba(0, 0, 0, 0.15);
     clear: both;
     display: inline-block;
     padding: 15px 20px 13px;
     width: 100%;
+    position: absolute;
+    z-index: 2;
 }
 
 .open .right-panel {
@@ -5049,6 +5075,39 @@ header.fixed-top {
 
 .header-menu .col-sm-7 {
     position: inherit;
+}
+
+.header-menu .title {
+    color: var(--title-pumk);
+    font-size: 1.5rem
+}
+
+.header-menu .breadcrumb-custom {
+    color: #AAABAE;
+}
+
+.header-menu .breadcrumb-custom .active {
+    color: #FFFFFF;
+}
+
+.header-menu .user-area .user-image {
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+}
+
+.header-menu .user-area .user-profile {
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+}
+
+.header-menu .user-area .user-profile .user-name{
+    color: var(--title-pumk);
+    font-size: 1rem;
+}
+
+.header-menu .user-area .user-profile .user-role{
+    color: #F3FFB8;
+    font-size: 0.75rem;
 }
 
 .menutoggle {
@@ -5146,7 +5205,7 @@ header .form-inline .search-form.close {
 .header-left .dropdown .dropdown-toggle {
     background: transparent;
     border: none;
-    color: #272c33;
+    color: var(--primary-pumk-sidebar);
     font-size: 16px;
 }
 .header-left .dropdown .dropdown-toggle:after {
@@ -5338,6 +5397,7 @@ header .form-inline .search-form.close {
     float: left;
     padding: 0 20px;
     width: 100%;
+    margin-top: 8rem !important;
 }
 
 .card {
@@ -6313,7 +6373,7 @@ header .form-inline .search-form.close {
         padding: 0 0 0 30px;
     }
     .navbar .navbar-nav li.menu-item-has-children .sub-menu a {
-        padding: 2px 0 2px 25px;
+        padding: 10px 0 2px 20px;
     }
     .card .card-header {
         position: relative;
@@ -6463,4 +6523,151 @@ header .form-inline .search-form.close {
     .right-panel .content #bootstrap-data-table_wrapper .table th {
         padding: 5px;
     }
+}
+
+.fs-1 { font-size: 3rem !important; } /* h1 equivalent */
+.fs-2 { font-size: 2.5rem !important; } /* h2 equivalent */
+.fs-3 { font-size: 2rem !important; }
+.fs-4 { font-size: 1.75rem !important; }
+.fs-5 { font-size: 1.5rem !important; }
+.fs-6 { font-size: 1.25rem !important; }
+.fs-7 { font-size: 1rem !important; }
+.fs-8 { font-size: 0.875rem !important; }
+.fs-9 { font-size: 0.75rem !important; }
+.fs-10 { font-size: 0.625rem !important; } /* Smallest size */
+
+/* Font weight classes */
+.fw-bolder { font-weight: 900 !important; } /* Extra bold */
+.fw-bold { font-weight: 700 !important; }   /* Bold */
+.fw-medium { font-weight: 500 !important; } /* Medium */
+.fw-regular { font-weight: 400 !important; } /* Regular/Normal */
+.fw-light { font-weight: 300 !important; }  /* Light */
+.fw-lighter { font-weight: 200 !important; } /* Extra light */
+.fw-thin { font-weight: 100 !important; }   /* Thin */
+
+
+.overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-image: url('/images/sidebar/smi-berbagi.png'); /* Path to your image */
+    background-repeat: no-repeat;
+    background-position: center bottom;
+    background-size: contain;
+    opacity: 0.5; /* Set the desired opacity */
+    z-index: -1;
+}
+
+.logo {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 25px;
+}
+
+.menu {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.menu-item, .submenu-item {
+    display: flex;
+    align-items: center;
+    padding: 15px;
+    text-decoration: none;
+    color: white;
+    font-weight: bold;
+    transition: background-color 0.3s;
+    margin-right: 10px;
+    margin-left: 10px;
+}
+
+.menu-item.active, .submenu-item.active {
+    background-color: #D5F4EB; /* Light background for active item */
+    color: var(--primary-pumk-sidebar);
+    border-radius: 0.5rem;
+    font-weight: bold; /* Bold text for active item */
+}
+
+.menu-item:hover, .submenu-item:hover {
+    background-color: #D5F4EB;
+    color: var(--primary-pumk-sidebar);
+    border-radius: 0.5rem;
+}
+
+.icon {
+    margin-right: 15px;
+    font-size: 18px;
+}
+
+.caret {
+    margin-left: auto;
+    transition: transform 0.3s;
+}
+
+.submenu {
+    list-style: none;
+    padding-left: 20px;
+    margin: 0;
+}
+
+.hidden {
+    display: none;
+}
+
+.main-content {
+    margin-left: 250px;
+    padding: 20px;
+    flex: 1;
+}
+
+.text {
+    font-size: 16px;
+}
+
+.text-2xl {
+    font-size: 24px;
+}
+
+.font-bold {
+    font-weight: bold;
+}
+
+.rotate-180 {
+    transform: rotate(180deg);
+}
+
+.background-container {
+    position: absolute;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-top: 0; /* Start from the top */
+}
+
+.colored-div {
+    width: 100%;
+    height: 350px;
+    background-color: var(--primary-pumk-sidebar);
+    border-bottom-left-radius: 3rem;
+    border-bottom-right-radius: 3rem;
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: -1; /* Ensure colored-div is behind topnav and container */
+}
+
+.image-container {
+    top: 0;
+    margin-bottom: 20px; /* Adjust the margin as needed */
+    z-index: -1; /* Ensure the image is above the colored div */
+}
+
+.image-container img {
+    max-width: 100%;
+    height: auto;
 }

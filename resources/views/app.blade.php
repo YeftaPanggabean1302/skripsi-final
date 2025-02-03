@@ -33,6 +33,9 @@ $segment = explode('/', $currentUrl['path']);
 
         <link rel="stylesheet" href="{{ asset('pumk_resource/assets/css/style-pumk.css') }}">
 
+        {{-- <link href='https://fonts.googleapis.com/css?family=Open+Sans:400,600,700,800' rel='stylesheet' type='text/css'> --}}
+        <link href='https://fonts.googleapis.com/css?family=Poppins' type="text/css">
+
         <script src="{{ asset('pumk_resource/vendors/jquery/dist/jquery.min.js') }}"></script>
         <script src="{{ asset('pumk_resource/vendors/popper.js/dist/umd/popper.min.js') }}"></script>
         <script src="{{ asset('pumk_resource/vendors/bootstrap/dist/js/bootstrap.min.js') }}"></script>
