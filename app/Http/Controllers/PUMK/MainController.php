@@ -5,6 +5,7 @@ namespace App\Http\Controllers\PUMK;
 use App\Domain\MasterData\Models\Location;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class MainController extends Controller
 {
@@ -30,5 +31,12 @@ class MainController extends Controller
 
             return $listDistrict;
         endif;
+    }
+
+    public function getUser()
+    {
+        $user = Auth::user()->load('role');
+
+        return response()->json($user);
     }
 }
