@@ -37,10 +37,6 @@ const TopNav = ({ title, secondTitle = "", hasSecondTitle = false }) => {
         setNotifications(0); // Reset notifications
     };
 
-    const handleToggle = () => {
-        setIsOpen(!isOpen);
-    };
-
     const logoutHandler = () => {
         const isOk = confirm("Are you sure to logout?");
         if (isOk) Inertia.post(EndpointRoute.Logout, {}, { replace: true });
@@ -277,7 +273,6 @@ const TopNav = ({ title, secondTitle = "", hasSecondTitle = false }) => {
                                 data-toggle="dropdown"
                                 aria-haspopup="true"
                                 aria-expanded="false"
-                                onClick={() => handleToggle()}
                             >
                                 <div className="d-flex align-items-center">
                                     <div className="user-image">
@@ -298,9 +293,7 @@ const TopNav = ({ title, secondTitle = "", hasSecondTitle = false }) => {
                                         </div>
                                     )}
                                     <i
-                                        className={`ti ti-angle-down icon caret align-right fs-9 fw-bold ${
-                                            isOpen ? "rotate-180" : ""
-                                        }`}
+                                        className={`ti ti-angle-down icon caret align-right fs-9 fw-bold`}
                                     ></i>
                                 </div>
                             </a>

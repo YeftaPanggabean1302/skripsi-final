@@ -209,7 +209,7 @@ const Edit = () => {
                             placeholder="Masukkan Deskripsi"
                             name="perihal"
                             onChange={handleChange("perihal")}
-                            value={formState.perihal}
+                            value={formState.perihal ?? ""}
                             maxLength={500}
                         />
                     </div>
