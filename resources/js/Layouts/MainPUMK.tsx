@@ -163,7 +163,7 @@ const MainPUMK: React.FC<MainProps> = ({
                     hasSecondTitle={hasSecondTitle}
                 />
 
-                <div className="content">{children}</div>
+                <div className="content m-3">{children}</div>
             </div>
         </div>
     );
