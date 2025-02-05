@@ -3019,7 +3019,6 @@
         transform-origin: center bottom;
     }
 }
-
 .zoomOutDown {
     -webkit-animation-name: zoomOutDown;
     animation-name: zoomOutDown;
