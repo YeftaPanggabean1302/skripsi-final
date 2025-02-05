@@ -8,8 +8,11 @@ import { PermissionPUMK } from "@/Enums/PermissionPUMK";
 
 const Index = () => {
     return (
-        <MainPUMK title="Assessment" secondTitle="Dashboard">
-            {/* <></> */}
+        <MainPUMK
+            title="Assessment"
+            secondTitle="Dashboard"
+            header="Assessment"
+        >
             <TablePUMK
                 linkAdd={`${RoutePUMK.CreateAsessment}`}
                 linkDetail={`${RoutePUMK.DetailAssessment}`}

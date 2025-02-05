@@ -28,10 +28,10 @@
     /* --primary-pumk-topnav: #00805A; */
     --primary-pumk-topnav: rgb(0, 128, 90, 0.5);
     --title-pumk: #FFBB62;
-    --warning: #EFC115;
-    --info: #00A1A5;
-    --danger: #E7242A;
-    --blue: #007BC8;
+    --warning-pumk: #EFC115;
+    --info-pumk: #00A1A5;
+    --danger-pumk: #E7242A;
+    --blue-pumk: #007BC8;
 }
 
 @-webkit-keyframes bounce {

@@ -12,12 +12,25 @@
 .filter-box {
     display: flex;
     position: relative;
-    border: 1px solid #016A4B;
+    border: 1px solid var(--primary-pumk);
     border-radius: 8px;
     cursor: pointer;
     padding: 7px 13px;
     background-color: #fff;
     transition: border-color 0.3s;
+}
+
+.filter-box:hover {
+    border: 1px solid var(--primary-pumk);
+    background-color: var(--primary-pumk);
+}
+
+.filter-box:hover .select-icon svg {
+    fill: #fff;
+}
+
+.filter-box:hover .filter-box-selected {
+    color: #fff;
 }
 
 .filter-box.disabled {
@@ -27,7 +40,7 @@
 
 .filter-box-selected {
     font-size: 14px;
-    color: #016A4B;
+    color: var(--primary-pumk);
 }
 
 .filter-box-dropdown {
@@ -36,13 +49,13 @@
     left: 0;
     right: 0;
     background-color: #fff;
-    border: 1px solid #016A4B;
+    border: 1px solid var(--primary-pumk);
     border-radius: 4px;
     z-index: 1000;
     max-height: 200px; /* Limit dropdown height */
     overflow-y: auto; /* Enable scrolling */
     text-align: center;
-    color:#016A4B;
+    color: var(--primary-pumk);
 }
 
 .filter-box-option {
@@ -50,7 +63,7 @@
     font-size: 14px;
     border-radius: 2px;
     cursor: pointer;
-    border: 0.1px solid #016A4B;
+    border: 0.1px solid var(--primary-pumk);
 }
 
 .filter-box-option:hover {
@@ -88,7 +101,7 @@
 
 .select-icon {
     margin-right: 8px; /* Space between icon and title */
-    color: #016A4B;
+    color: var(--primary-pumk);
 }
 
 .filter-box-title {
