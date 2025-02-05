@@ -6691,3 +6691,33 @@ header .form-inline .search-form.close {
     max-width: 100%;
     height: auto;
 }
+
+.workflow{
+    border-radius: 0.5rem;
+    border: 2px solid #C6C6C9;
+    color: #000000 !important;
+}
+
+.color-black{
+    color: #000000 !important;
+}
+
+/* Hide scrollbar when not hovered */
+.card-body::-webkit-scrollbar {
+    width: 6px; /* Thin scrollbar */
+    height: 6px; /* Thin scrollbar */
+}
+
+.card-body::-webkit-scrollbar-thumb {
+    background-color: #95a5a6;
+    border-radius: 3px;
+}
+
+.card-body::-webkit-scrollbar-track {
+    background-color: #FFFFFF;
+}
+
+.card-body:not(:hover)::-webkit-scrollbar {
+    width: 0; /* Hide scrollbar when not hovered */
+    height: 0;
+}

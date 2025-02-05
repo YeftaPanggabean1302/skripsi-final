@@ -35,8 +35,11 @@ const WorkLogHistory = ({ header, message, apiEndpoint }: LogEntry) => {
 
     return (
         <div
-            className="card h-100"
-            style={{ minHeight: "80vh", maxHeight: "80vh" }}
+            className="card h-100 workflow"
+            style={{
+                minHeight: "80vh",
+                maxHeight: "80vh",
+            }}
         >
             <div className="d-flex flex-column">
                 <div id="accordion" className="accordion-container flex-grow-1">
@@ -50,11 +53,11 @@ const WorkLogHistory = ({ header, message, apiEndpoint }: LogEntry) => {
                                 aria-expanded={!isCollapsed}
                                 aria-controls="collapseOne"
                             > */}
-                            <div className="text-left m-3">
-                                <p className="mb-0">
+                            <div className="text-center m-3">
+                                <p className="mb-0 fs-8 color-black">
                                     <strong>Workflow / Log Masukan</strong>
                                 </p>
-                                <p>
+                                <p className="fs-8 color-black">
                                     <strong>{header}</strong>
                                 </p>
                             </div>
@@ -112,7 +115,7 @@ const WorkLogHistory = ({ header, message, apiEndpoint }: LogEntry) => {
                                                         </strong>{" "}
                                                     </p>
                                                     <p
-                                                        className="mt-0"
+                                                        className="mt-0 color-black"
                                                         style={{
                                                             fontSize: "0.7rem",
                                                         }}
