@@ -8,7 +8,12 @@ import Axios from "axios";
 import { EndPointRoutePumk } from "@/Enums/RoutePUMK";
 import { Tooltip } from "react-tooltip";
 
-const TopNav = ({ title, secondTitle = "", hasSecondTitle = false }) => {
+const TopNav = ({
+    header = "",
+    title,
+    secondTitle = "",
+    hasSecondTitle = false,
+}) => {
     const { props } = usePage(); // Destructure the props object
     const [user, setUser] = useState(null);
     const [isOpen, setIsOpen] = useState(false);
@@ -148,7 +153,7 @@ const TopNav = ({ title, secondTitle = "", hasSecondTitle = false }) => {
                     <div className="col-sm-7">
                         <div className="row d-flex">
                             <div className="col-12 title fs-5 fw-bold">
-                                {title}
+                                {header}
                             </div>
                             <div className="col-12 fs-8 breadcrumb-custom">
                                 <span
