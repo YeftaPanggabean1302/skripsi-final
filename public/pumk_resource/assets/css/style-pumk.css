@@ -6701,6 +6701,10 @@ header .form-inline .search-form.close {
     color: #000000 !important;
 }
 
+.color-light-blue{
+    color: #6DA2FF !important;
+}
+
 /* Hide scrollbar when not hovered */
 .card-body::-webkit-scrollbar {
     width: 6px; /* Thin scrollbar */
@@ -6719,4 +6723,46 @@ header .form-inline .search-form.close {
 .card-body:not(:hover)::-webkit-scrollbar {
     width: 0; /* Hide scrollbar when not hovered */
     height: 0;
+}
+
+.card-rounded{
+    border-radius: 20px;
+}
+
+.btn-outline-primary-pumk {
+    color: var(--primary-pumk);
+    background-color: transparent;
+    background-image: none;
+    border-color: var(--primary-pumk);
+}
+
+.btn-outline-primary-pumk:hover {
+    color: #fff;
+    background-color: var(--primary-pumk);
+    border-color: var(--primary-pumk);
+}
+
+.btn-outline-primary-pumk:focus, .btn-outline-primary-pumk.focus {
+    box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.5);
+}
+
+.btn-outline-primary-pumk.disabled, .btn-outline-primary-pumk:disabled {
+    color: var(--primary-pumk);
+    background-color: transparent;
+}
+
+.btn-outline-primary-pumk:not(:disabled):not(.disabled):active, .btn-outline-primary-pumk:not(:disabled):not(.disabled).active,
+.show > .btn-outline-primary-pumk.dropdown-toggle {
+    color: #fff;
+    background-color: var(--primary-pumk);
+    border-color: var(--primary-pumk);
+}
+
+.btn-outline-primary-pumk:not(:disabled):not(.disabled):active:focus, .btn-outline-primary-pumk:not(:disabled):not(.disabled).active:focus,
+.show > .btn-outline-primary-pumk.dropdown-toggle:focus {
+    box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.5);
+}
+
+.border-primary-pumk{
+    border: 1px solid var(--primary-pumk);
 }
