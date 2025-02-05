@@ -14,6 +14,7 @@ import TopNav from "./Components/TopNav";
 
 type MainProps = {
     children: React.ReactNode;
+    header?: string;
     title: string;
     secondTitle: string;
     hasSecondTitle?: boolean;
@@ -21,6 +22,7 @@ type MainProps = {
 
 const MainPUMK: React.FC<MainProps> = ({
     children,
+    header = "",
     title,
     secondTitle,
     hasSecondTitle = true,
@@ -158,6 +160,7 @@ const MainPUMK: React.FC<MainProps> = ({
             <SidebarCustom />
             <div id="right-panel" className="right-panel">
                 <TopNav
+                    header={header}
                     title={title}
                     secondTitle={secondTitle}
                     hasSecondTitle={hasSecondTitle}
