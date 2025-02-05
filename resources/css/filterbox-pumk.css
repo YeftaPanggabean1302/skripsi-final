@@ -10,11 +10,12 @@
 }
 
 .filter-box {
+    display: flex;
     position: relative;
     border: 1px solid #016A4B;
     border-radius: 8px;
     cursor: pointer;
-    padding: 8px;
+    padding: 7px 13px;
     background-color: #fff;
     transition: border-color 0.3s;
 }
@@ -36,8 +37,7 @@
     right: 0;
     background-color: #fff;
     border: 1px solid #016A4B;
-    border-top: none;
-    border-radius: 0 0 4px 4px;
+    border-radius: 4px;
     z-index: 1000;
     max-height: 200px; /* Limit dropdown height */
     overflow-y: auto; /* Enable scrolling */
@@ -48,8 +48,9 @@
 .filter-box-option {
     padding: 8px;
     font-size: 14px;
+    border-radius: 2px;
     cursor: pointer;
-    border: 0.5px solid #016A4B;
+    border: 0.1px solid #016A4B;
 }
 
 .filter-box-option:hover {
@@ -85,18 +86,9 @@
     background: #555; /* Color of the thumb on hover */
 }
 
-.filter-box-header {
-    display: flex;
-    align-items: center;
-    margin-bottom: 8px; /* Space between header and dropdown */
-    border: 1px solid #ccc; /* Border around the header */
-    border-radius: 4px; /* Rounded corners */
-    padding: 8px; /* Padding around the header */
-    background-color: #fff; /* Background color */
-}
-
 .select-icon {
     margin-right: 8px; /* Space between icon and title */
+    color: #016A4B;
 }
 
 .filter-box-title {

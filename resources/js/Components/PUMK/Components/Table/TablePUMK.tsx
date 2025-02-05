@@ -1,14 +1,14 @@
 import React, { useEffect, useState } from "react";
-import { Link, usePage } from "@inertiajs/inertia-react";
-import SelectBox from "../Inputs/SelectBox";
+import { Link } from "@inertiajs/inertia-react";
 import Axios from "axios";
 import { dateFormat, toCurrency } from "@/Utils/utils";
 import { YearList } from "@/Enums/YearList";
 import { StatusList } from "@/Enums/StatusList";
-import { DataPerPage } from "@/Enums/DataPerPage";
 import InputForm from "../Forms/InputForms";
 import "../../../../../css/table-pumk.css";
 import FilterBox from "../Inputs/FilterBox";
+import SelectBox from "../Inputs/SelectBox";
+import { DataPerPage } from "@/Enums/DataPerPage";
 
 interface DataRow {
     [key: string]: any;
@@ -60,6 +60,9 @@ const TablePUMK = ({
     const [totalPages, setTotalPages] = useState(1);
     const [startDate, setStartDate] = useState<string | number>("");
     const [endDate, setEndDate] = useState<string | number>("");
+    const [totalData, setTotalData] = useState(0);
+    const [sortColumn, setSortColumn] = useState<string | null>(null);
+    const [sortOrder, setSortOrder] = useState<"asc" | "desc">(null);
 
     useEffect(() => {
         fetchData();
@@ -95,10 +98,27 @@ const TablePUMK = ({
 
             setData(response.data.data.data); // Adjust based on API response structure
             setTotalPages(response.data.data.last_page ?? "1"); // Adjust based on API response structure
+            setTotalData(response.data.data.total); // Show All data total
         } catch (error) {
             // console.error("Error fetching data", error);
         } finally {
             setLoading(false);
+        }
+    };
+
+    const handleSort = (accessorKey: string) => {
+        if (sortColumn === accessorKey) {
+            if (sortOrder === "desc") {
+                setSortOrder(null);
+                setSortColumn(null);
+            } else {
+                setSortOrder((prevOrder) =>
+                    prevOrder === "asc" ? "desc" : "asc",
+                );
+            }
+        } else {
+            setSortColumn(accessorKey);
+            setSortOrder("asc");
         }
     };
 
@@ -179,10 +199,10 @@ const TablePUMK = ({
             {/* Table */}
             <div className="row mt-3">
                 <div className="col-12">
-                    <div className={`card ${addClassCard}`}>
-                        <div className="card-body">
+                    <div className={`card card-border ${addClassCard}`}>
+                        <div className="card-body" style={{ padding: "0.8em" }}>
                             <table
-                                className={`table table-hover table-fixed shadow ${addClassTable}`}
+                                className={`table table-hover table-fixed ${addClassTable}`}
                                 style={{
                                     tableLayout: "auto",
                                 }}
@@ -190,8 +210,9 @@ const TablePUMK = ({
                                 <thead
                                     style={{
                                         fontSize: "0.9rem",
+                                        backgroundColor: "#F0F0F4",
+                                        border: "1px solid rgb(207 207 217)",
                                     }}
-                                    className="table-secondary"
                                 >
                                     <tr>
                                         {columns.map((col) => (
@@ -210,8 +231,49 @@ const TablePUMK = ({
                                                         ? "30%"
                                                         : "",
                                                 }}
+                                                onClick={() =>
+                                                    handleSort(col.accessorKey)
+                                                }
                                             >
-                                                {col.header}
+                                                {col.header == "Action"
+                                                    ? "Aksi"
+                                                    : col.header}{" "}
+                                                {col.header != "Action" &&
+                                                    (sortOrder === null ? (
+                                                        <svg
+                                                            width="21"
+                                                            height="21"
+                                                            viewBox="0 0 21 21"
+                                                            fill="none"
+                                                            xmlns="http://www.w3.org/2000/svg"
+                                                        >
+                                                            <path
+                                                                d="M7.17188 17.1673V8.83398M7.17188 17.1673L4.67188 14.6673M7.17188 17.1673L9.67188 14.6673M13.8385 3.83398V12.1673M13.8385 3.83398L16.3385 6.33398M13.8385 3.83398L11.3385 6.33398"
+                                                                stroke="black"
+                                                                stroke-width="2"
+                                                                stroke-linecap="round"
+                                                                stroke-linejoin="round"
+                                                            />
+                                                        </svg>
+                                                    ) : (
+                                                        sortColumn ===
+                                                            col.accessorKey && (
+                                                            <span>
+                                                                {sortOrder ===
+                                                                "asc" ? (
+                                                                    <i
+                                                                        className="fa fa-arrow-up"
+                                                                        aria-hidden="true"
+                                                                    />
+                                                                ) : (
+                                                                    <i
+                                                                        className="fa fa-arrow-down"
+                                                                        aria-hidden="true"
+                                                                    />
+                                                                )}
+                                                            </span>
+                                                        )
+                                                    ))}
                                             </th>
                                         ))}
                                     </tr>
@@ -290,7 +352,7 @@ const TablePUMK = ({
                                                                                 .accessorKey
                                                                         ],
                                                                     )
-                                                                        ? "badge badge-success p-2"
+                                                                        ? "badge badge-selesai"
                                                                         : [
                                                                               "terlambat",
                                                                           ].includes(
@@ -350,22 +412,19 @@ const TablePUMK = ({
                                     )}
                                 </tbody>
                             </table>
-
                             {/* Pagination */}
                             {isPagination && (
                                 <>
-                                    <div className="d-flex justify-content-between">
+                                    <div className="d-flex justify-content-between mt-4">
                                         <nav style={{ fontSize: "0.8rem" }}>
                                             <ul className="pagination">
                                                 <li
-                                                    className={`page-item ${
-                                                        page === 1
-                                                            ? "disabled"
-                                                            : ""
+                                                    className={`page-item mt-1 fs-9 ${
+                                                        page > 1 ? "active" : ""
                                                     }`}
                                                 >
-                                                    <button
-                                                        className="page-link"
+                                                    <span
+                                                        className="prev-page"
                                                         onClick={() =>
                                                             setPage((prev) =>
                                                                 Math.max(
@@ -375,8 +434,8 @@ const TablePUMK = ({
                                                             )
                                                         }
                                                     >
-                                                        Previous
-                                                    </button>
+                                                        Prev
+                                                    </span>
                                                 </li>
                                                 {(() => {
                                                     const paginationItems = [];
@@ -416,7 +475,7 @@ const TablePUMK = ({
                                                                 }`}
                                                             >
                                                                 <button
-                                                                    className="page-link"
+                                                                    className="page-link fs-9 "
                                                                     onClick={() =>
                                                                         setPage(
                                                                             i,
@@ -460,14 +519,17 @@ const TablePUMK = ({
                                                     return paginationItems;
                                                 })()}
                                                 <li
-                                                    className={`page-item ${
-                                                        page === totalPages
-                                                            ? "disabled"
+                                                    className={`page-item mt-1 ${
+                                                        (page > 1 &&
+                                                            page <
+                                                                totalPages) ||
+                                                        page === 1
+                                                            ? "active"
                                                             : ""
                                                     }`}
                                                 >
-                                                    <button
-                                                        className="page-link"
+                                                    <span
+                                                        className="next-page"
                                                         onClick={() =>
                                                             setPage((prev) =>
                                                                 Math.min(
@@ -478,14 +540,16 @@ const TablePUMK = ({
                                                         }
                                                     >
                                                         Next
-                                                    </button>
+                                                    </span>
                                                 </li>
                                             </ul>
                                         </nav>
                                         <div className="d-flex">
-                                            {/* <span
-                                                className="pr-2"
-                                                style={{ fontSize: "0.8rem" }}
+                                            <span
+                                                className="p-2"
+                                                style={{
+                                                    fontSize: "0.8rem",
+                                                }}
                                             >
                                                 Show
                                             </span>
@@ -495,16 +559,28 @@ const TablePUMK = ({
                                                 defaultValue={dataPerPage}
                                                 placeholderOptions={""}
                                                 showPlaceHolder={false}
+                                                addStyle={{
+                                                    width: "34%",
+                                                    borderRadius: "9px",
+                                                    borderColor: "#016A4B",
+                                                    paddingLeft: "14px",
+                                                }}
                                             />
                                             <span
-                                                className="pr-2"
-                                                style={{ fontSize: "0.8rem" }}
+                                                className="p-2"
+                                                style={{
+                                                    fontSize: "0.8rem",
+                                                }}
                                             >
                                                 Entries
-                                            </span> */}
+                                            </span>
                                             <span
-                                                style={{ fontSize: "0.8rem" }}
-                                            >{`Showing page ${page} of ${totalPages}`}</span>
+                                                style={{
+                                                    fontSize: "0.8rem",
+                                                    width: "100%",
+                                                    padding: ".5rem",
+                                                }}
+                                            >{`Menampilkan ${page} - ${totalPages} dari ${totalData}`}</span>
                                         </div>
                                     </div>
                                 </>
