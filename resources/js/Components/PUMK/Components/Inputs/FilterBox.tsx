@@ -4,7 +4,7 @@ import { ucfirst } from "@/Utils/utilsPumk";
 
 interface FilterBoxItem {
     value: string | number;
-    label: string | number;
+    label: any;
 }
 
 interface FilterBoxProps {
@@ -36,6 +36,7 @@ const FilterBox: React.FC<FilterBoxProps> = ({
     const [selectedOption, setSelectedOption] = useState<any>(
         defaultValue || (showPlaceHolder ? placeholderOptions : items[0].value),
     );
+    const [selectLabel, setSelectLabel] = useState("");
 
     const filterBoxRef = useRef<HTMLDivElement>(null);
 
@@ -53,6 +54,7 @@ const FilterBox: React.FC<FilterBoxProps> = ({
 
     const handleOptionClick = (option: FilterBoxItem) => {
         setSelectedOption(option.value);
+        setSelectLabel(option.label);
         if (onChange) {
             onChange(option.value);
         }
@@ -99,7 +101,7 @@ const FilterBox: React.FC<FilterBoxProps> = ({
                         ? `Filter ${placeholderOptions}`
                         : selectedOption == ""
                         ? `Semua ${placeholderOptions}`
-                        : ucfirst(selectedOption)}
+                        : selectLabel}
                 </div>
                 {isOpen && (
                     <div className="filter-box-dropdown">
