@@ -258,6 +258,7 @@ Route::middleware(['auth', 'reminderpumk'])->group(function () {
     Route::prefix("sektor-penyaluran")->group(function () {
 
         Route::middleware('permissionpumk:'.PermissionConstant::PUMK_SEKTOR_PENYALURAN_VIEW_ONLY)->get("/", [SektorPenyaluranController::class, 'index'])->name("sektor-penyaluran.index");
+        Route::get('/sektor-penyaluran', [SektorPenyaluranController::class, 'getSektorPenyaluran']);
         Route::get('/mitra-data', [SektorPenyaluranController::class, 'getMitraData']);
         Route::get('/pembiayaan-data', [SektorPenyaluranController::class, 'getPembiayaanData']);
         Route::get('/lembaga-penyalur/list', [SektorPenyaluranController::class, 'getLembagaPenyalurList']);

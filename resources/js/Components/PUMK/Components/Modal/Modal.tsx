@@ -26,14 +26,17 @@ const Modal: React.FC<ModalProps> = ({
                     role="dialog"
                 >
                     <div
-                        className={`modal-dialog modal-dialog-scrollable ${addClass}`}
+                        className={`modal-dialog modal-dialog-centered modal-dialog-scrollable ${addClass}`}
                         style={addStyle}
                         id="ExportModal"
                         role="document"
                     >
-                        <div className="modal-content">
+                        <div
+                            className="modal-content"
+                            style={{ borderRadius: "30px" }}
+                        >
                             <div className="modal-header">
-                                <h5 className="modal-title">{title}</h5>
+                                <h5 className="modal-title fw-bold">{title}</h5>
                                 <button
                                     type="button"
                                     className="close"

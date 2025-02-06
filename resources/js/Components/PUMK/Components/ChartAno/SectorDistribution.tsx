@@ -10,6 +10,8 @@ import am5themes_Animated from "@amcharts/amcharts5/themes/Animated";
 import Modal from "../Modal/Modal";
 import { TableColumnListMitraDetail } from "@/Modules/PUMK";
 import TablePUMK from "../Table/TablePUMK";
+import FilterBox from "../Inputs/FilterBox";
+import Table from "../Table/Main/Table";
 
 // Register the datalabels plugin
 // ChartJS.register(ChartDataLabels);
@@ -38,6 +40,9 @@ const SectorDistribution: React.FC = () => {
     const [selectedInstitution, setSelectedInstitution] = useState<
         string | number
     >("");
+    const [sektorPenyaluranData, setSektorPenyaluranData] = useState<
+        DataItem[]
+    >([]);
     const [mitraData, setMitraData] = useState<DataItem[]>([]);
     const [pembiayaanData, setPembiayaanData] = useState<DataItem[]>([]);
     const [institutionList, setInstitutionList] = useState<DataItem[]>([]);
@@ -49,6 +54,9 @@ const SectorDistribution: React.FC = () => {
             try {
                 // const mitraResponse = await axios.get(`${EndPointRoutePumk.SektorPenyalurMitra}`);
                 // const pembiayaanResponse = await axios.get(`${EndPointRoutePumk.SektorPenyalurPembiayan}`);
+                const sektorPenyaluranResponse = await axios.get(
+                    `${EndPointRoutePumk.GetSektorPenyaluran}`,
+                );
                 const mitraResponse = await axios.get(
                     `${EndPointRoutePumk.SektorPenyalurMitra}`,
                     {
@@ -78,6 +86,7 @@ const SectorDistribution: React.FC = () => {
                     // ...item,
                     value: Number(item.value), // Convert value to a number
                     label: item.label,
+                    color: item.color,
                     sliceSettings: {
                         fill: am5.color(item.color),
                         stroke: am5.color(item.color),
@@ -90,6 +99,7 @@ const SectorDistribution: React.FC = () => {
                         ...item,
                         value: Number(item.value), // Convert value to a number
                         label: item.label,
+                        color: item.color,
                         sliceSettings: {
                             fill: am5.color(item.color),
                             stroke: am5.color(item.color),
@@ -105,24 +115,7 @@ const SectorDistribution: React.FC = () => {
                     }),
                 );
 
-                // Add "Semua Lembaga" for default
-                institutionListData.unshift({
-                    label: "Semua Lembaga",
-                    value: "",
-                });
-
-                // Add "Semua Tahun" for default
-                const allYearExists = YearList.some(
-                    (item) => item.label === "Semua Tahun" && item.value === "",
-                );
-
-                if (!allYearExists) {
-                    YearList.unshift({
-                        label: "Semua Tahun",
-                        value: "",
-                    });
-                }
-
+                setSektorPenyaluranData(sektorPenyaluranResponse.data);
                 setMitraData(mitraDataWithNumbers);
                 setPembiayaanData(pembiayaanDataWithNumbers);
                 setInstitutionList(institutionListData);
@@ -152,14 +145,17 @@ const SectorDistribution: React.FC = () => {
             // code to remove the logo
             root._logo.dispose();
 
-            const chart = root.container.children.push(
-                am5percent.PieChart.new(root, {}),
+            var chart = root.container.children.push(
+                am5percent.PieChart.new(root, {
+                    innerRadius: 40,
+                    layout: root.verticalLayout,
+                }),
             );
-            const series = chart.series.push(
+
+            var series = chart.series.push(
                 am5percent.PieSeries.new(root, {
                     valueField: "value",
                     categoryField: "label",
-                    alignLabels: false,
                 }),
             );
 
@@ -170,9 +166,10 @@ const SectorDistribution: React.FC = () => {
 
             // set the label
             series.labels.template.setAll({
-                text: "{valuePercentTotal.formatNumber('#.0')}%",
-                fontSize: 12,
-                fontWeight: "bold",
+                // text: "{label}: {valuePercentTotal.formatNumber('#.0')}%",
+                fontSize: 10,
+                // fontWeight: "bold",
+                fontFamily: "Poppins",
                 fill: am5.color(0x000000), // Optional: Set text color
             });
 
@@ -207,27 +204,10 @@ const SectorDistribution: React.FC = () => {
     }, [mitraData, pembiayaanData]);
 
     return (
-        // <></>
-        <div className="container bg-white rounded shadow p-4">
-            <h2 className="text-center mb-4">Data Sektor Penyaluran</h2>
-
-            <div className="row mb-4 d-flex align-items-start">
-                <div className="col-3">
-                    <label htmlFor="institution-select" className="form-label">
-                        <small>Lembaga Penyalur</small>
-                    </label>
-                    <SelectBox
-                        items={institutionList}
-                        onChange={setSelectedInstitution}
-                        defaultValue={selectedInstitution}
-                        placeholderOptions={"Filter"}
-                    />
-                </div>
-                <div className="col-2">
-                    <label htmlFor="year-select" className="form-label my-1">
-                        <small>Tahun Awal</small>
-                    </label>
-                    <SelectBox
+        <>
+            <div className="card card-rounded p-2">
+                <div className="d-flex align-items-start justify-content-end">
+                    <FilterBox
                         items={YearList}
                         onChange={(value) => {
                             setSelectedStartYear(value);
@@ -240,16 +220,14 @@ const SectorDistribution: React.FC = () => {
                             }
                         }}
                         defaultValue={selectedStartYear}
-                        placeholderOptions={"Filter"}
+                        placeholderOptions={"Tahun Awal"}
                         showError={validationYear}
+                        addStyle={{
+                            minWidth: "fit-content",
+                        }}
                     />
-                </div>
-                <div className="mt-4 pt-2">&nbsp;-&nbsp;</div>
-                <div className="col-2">
-                    <label htmlFor="year-select" className="form-label my-1">
-                        <small>Tahun Akhir</small>
-                    </label>
-                    <SelectBox
+
+                    <FilterBox
                         items={YearList}
                         onChange={(value) => {
                             setSelectedEndYear(value);
@@ -262,582 +240,258 @@ const SectorDistribution: React.FC = () => {
                             }
                         }}
                         defaultValue={selectedEndYear}
-                        placeholderOptions={"Filter"}
+                        placeholderOptions={"Tahun Akhir"}
+                        addStyle={{
+                            minWidth: "fit-content",
+                        }}
+                    />
+
+                    <FilterBox
+                        items={institutionList}
+                        onChange={setSelectedInstitution}
+                        defaultValue={selectedInstitution}
+                        placeholderOptions={"Lembaga Penyalur"}
+                        selectAll={true}
+                        addStyle={{
+                            minWidth: "fit-content",
+                        }}
                     />
                 </div>
             </div>
-
-            <div className="row">
-                <div className="col-md-6 text-center">
-                    <div className="card">
-                        <div className="card-body table-secondary d-flex align-items-center justify-content-center">
-                            <h5>
-                                Total Mitra Binaan:{" "}
-                                {mitraData.reduce(
-                                    (acc, item) => acc + item.value,
-                                    0,
-                                )}{" "}
-                                Mitra
-                            </h5>
-                            <i
-                                className="ti-eye mx-3"
-                                title="List Mitra Binaan"
-                                onClick={() => setModalOpen(true)}
-                                style={{ cursor: "pointer" }}
-                            ></i>
-                        </div>
-                    </div>
-                    <div className="card">
-                        <div className="card-body text-center pb-5">
-                            <h5>Persentase Mitra Binaan Per Sektor</h5>
-                            {!mitraData.length ? (
-                                <div
-                                    className="mx-auto my-2 d-flex justify-content-center align-items-center bg-light text-dark rounded-circle shadow"
-                                    style={{ width: "300px", height: "300px" }}
+            <div className="card card-rounded p-4">
+                <div className="row">
+                    <div className="col-md-6 text-center">
+                        <div>
+                            <div className="fw-bold">Total Mitra Binaan</div>
+                            <div className="fs-4 fw-bold color-light-blue d-flex justify-content-center pt-2 pb-3">
+                                <button
+                                    className="btn btn-outline-primary-pumk rounded align-middle"
+                                    onClick={() => setModalOpen(true)}
+                                    style={{
+                                        left: "1rem",
+                                        position: "absolute",
+                                    }}
                                 >
-                                    Data Tidak Tersedia
+                                    <i
+                                        className="ti-eye"
+                                        title="List Mitra Binaan"
+                                    ></i>{" "}
+                                    <span className="fs-8">Lihat List</span>
+                                </button>
+                                <span>
+                                    {mitraData.reduce(
+                                        (acc, item) => acc + item.value,
+                                        0,
+                                    )}{" "}
+                                    Mitra
+                                </span>
+                            </div>
+                        </div>
+                        <div className="card card-rounded border-primary-pumk">
+                            <div className="card-body text-center pb-4">
+                                <div className="fs-5 fw-bold">
+                                    Persentase Mitra Binaan Per Sektor
                                 </div>
-                            ) : (
-                                <div
-                                    ref={chartRef1}
-                                    style={{ width: "100%", height: "300px" }}
-                                />
-                            )}
-                            <h5 className="my-3">
-                                Rincian Jumlah Mitra Binaan Per Sektor
-                            </h5>
-                            <div className="container mt-4">
-                                <div className="row">
-                                    {/* DON'T REMOVE THIS!! This code for future implementation of dynamic "Sektor Penyalur" */}
-                                    {/* {mitraData.map((item, index) => (
-                                        <div
-                                            key={index}
-                                            className="col-md-6 mb-3"
-                                        >
-                                            <div className="d-flex justify-content-between align-items-center m2-3">
+                                {!mitraData.length ? (
+                                    <div
+                                        className="mx-auto my-2 d-flex justify-content-center align-items-center bg-light text-dark rounded-circle shadow"
+                                        style={{
+                                            width: "300px",
+                                            height: "300px",
+                                        }}
+                                    >
+                                        Data Tidak Tersedia
+                                    </div>
+                                ) : (
+                                    <div
+                                        ref={chartRef1}
+                                        style={{
+                                            width: "100%",
+                                            height: "300px",
+                                        }}
+                                    />
+                                )}
+                                <div className="fs-6 mt-3">
+                                    Rincian Jumlah Mitra Binaan Per Sektor
+                                </div>
+                                <div className="container mt-4">
+                                    <div className="row fs-8">
+                                        {sektorPenyaluranData.map(
+                                            (sektor, index) => (
                                                 <div
-                                                    style={{
-                                                        display: "flex",
-                                                        alignItems: "center",
-                                                    }}
+                                                    key={index}
+                                                    className="col-md-6 mb-3"
                                                 >
-                                                    <span
-                                                        style={{
-                                                            width: "15px",
-                                                            height: "15px",
-                                                            backgroundColor:
-                                                                item.color,
-                                                            display:
-                                                                "inline-block",
-                                                            marginRight: "10px",
-                                                            borderRadius: "50%",
-                                                        }}
-                                                    ></span>
-                                                    {item.label}
+                                                    <div className="d-flex justify-content-between align-items-center m2-3">
+                                                        <div
+                                                            style={{
+                                                                display: "flex",
+                                                                alignItems:
+                                                                    "center",
+                                                            }}
+                                                        >
+                                                            <span
+                                                                style={{
+                                                                    width: "15px",
+                                                                    height: "15px",
+                                                                    backgroundColor:
+                                                                        sektor.color,
+                                                                    display:
+                                                                        "inline-block",
+                                                                    marginRight:
+                                                                        "10px",
+                                                                    borderRadius:
+                                                                        "50%",
+                                                                }}
+                                                            ></span>
+                                                            {sektor.label}
+                                                        </div>
+                                                        <span>
+                                                            {mitraData.find(
+                                                                (item) =>
+                                                                    item.label.toLowerCase() ===
+                                                                    sektor.label.toLowerCase(),
+                                                            )?.value || 0}{" "}
+                                                            Mitra
+                                                        </span>
+                                                    </div>
                                                 </div>
-                                                <span>{item.value} Mitra</span>
-                                            </div>
-                                        </div>
-                                    ))} */}
-                                    <div className="col-md-6 mb-3">
-                                        <div className="d-flex justify-content-between align-items-center m2-3">
-                                            <div
-                                                style={{
-                                                    display: "flex",
-                                                    alignItems: "center",
-                                                }}
-                                            >
-                                                <span
-                                                    style={{
-                                                        width: "15px",
-                                                        height: "15px",
-                                                        backgroundColor:
-                                                            "#2196f3",
-                                                        display: "inline-block",
-                                                        marginRight: "10px",
-                                                        borderRadius: "50%",
-                                                    }}
-                                                ></span>
-                                                Jasa
-                                            </div>
-                                            <span>
-                                                {mitraData.find(
-                                                    (item) =>
-                                                        item.label.toLowerCase() ===
-                                                        "Jasa".toLowerCase(),
-                                                )?.value || 0}{" "}
-                                                Mitra
-                                            </span>
-                                        </div>
+                                            ),
+                                        )}
                                     </div>
-                                    <div className="col-md-6 mb-3">
-                                        <div className="d-flex justify-content-between align-items-center m2-3">
-                                            <div
-                                                style={{
-                                                    display: "flex",
-                                                    alignItems: "center",
-                                                }}
-                                            >
-                                                <span
-                                                    style={{
-                                                        width: "15px",
-                                                        height: "15px",
-                                                        backgroundColor:
-                                                            "#ff5722",
-                                                        display: "inline-block",
-                                                        marginRight: "10px",
-                                                        borderRadius: "50%",
-                                                    }}
-                                                ></span>
-                                                Kerajinan/Kriya
-                                            </div>
-                                            <span>
-                                                {mitraData.find(
-                                                    (item) =>
-                                                        item.label.toLowerCase() ===
-                                                        "Kerajinan/Kriya".toLowerCase(),
-                                                )?.value || 0}{" "}
-                                                Mitra
-                                            </span>
-                                        </div>
-                                    </div>
-                                    <div className="col-md-6 mb-3">
-                                        <div className="d-flex justify-content-between align-items-center m2-3">
-                                            <div
-                                                style={{
-                                                    display: "flex",
-                                                    alignItems: "center",
-                                                }}
-                                            >
-                                                <span
-                                                    style={{
-                                                        width: "15px",
-                                                        height: "15px",
-                                                        backgroundColor:
-                                                            "#4caf50",
-                                                        display: "inline-block",
-                                                        marginRight: "10px",
-                                                        borderRadius: "50%",
-                                                    }}
-                                                ></span>
-                                                Perdagangan
-                                            </div>
-                                            <span>
-                                                {mitraData.find(
-                                                    (item) =>
-                                                        item.label.toLowerCase() ===
-                                                        "Perdagangan".toLowerCase(),
-                                                )?.value || 0}{" "}
-                                                Mitra
-                                            </span>
-                                        </div>
-                                    </div>
-                                    <div className="col-md-6 mb-3">
-                                        <div className="d-flex justify-content-between align-items-center m2-3">
-                                            <div
-                                                style={{
-                                                    display: "flex",
-                                                    alignItems: "center",
-                                                }}
-                                            >
-                                                <span
-                                                    style={{
-                                                        width: "15px",
-                                                        height: "15px",
-                                                        backgroundColor:
-                                                            "#9c27b0",
-                                                        display: "inline-block",
-                                                        marginRight: "10px",
-                                                        borderRadius: "50%",
-                                                    }}
-                                                ></span>
-                                                Perkebunan
-                                            </div>
-                                            <span>
-                                                {mitraData.find(
-                                                    (item) =>
-                                                        item.label.toLowerCase() ===
-                                                        "Perkebunan".toLowerCase(),
-                                                )?.value || 0}{" "}
-                                                Mitra
-                                            </span>
-                                        </div>
-                                    </div>
-                                    <div className="col-md-6 mb-3">
-                                        <div className="d-flex justify-content-between align-items-center m2-3">
-                                            <div
-                                                style={{
-                                                    display: "flex",
-                                                    alignItems: "center",
-                                                }}
-                                            >
-                                                <span
-                                                    style={{
-                                                        width: "15px",
-                                                        height: "15px",
-                                                        backgroundColor:
-                                                            "#ffeb3b",
-                                                        display: "inline-block",
-                                                        marginRight: "10px",
-                                                        borderRadius: "50%",
-                                                    }}
-                                                ></span>
-                                                Pertanian
-                                            </div>
-                                            <span>
-                                                {mitraData.find(
-                                                    (item) =>
-                                                        item.label.toLowerCase() ===
-                                                        "Pertanian".toLowerCase(),
-                                                )?.value || 0}{" "}
-                                                Mitra
-                                            </span>
-                                        </div>
-                                    </div>
-                                    <div className="col-md-6 mb-3">
-                                        <div className="d-flex justify-content-between align-items-center m2-3">
-                                            <div
-                                                style={{
-                                                    display: "flex",
-                                                    alignItems: "center",
-                                                }}
-                                            >
-                                                <span
-                                                    style={{
-                                                        width: "15px",
-                                                        height: "15px",
-                                                        backgroundColor:
-                                                            "#00bcd4",
-                                                        display: "inline-block",
-                                                        marginRight: "10px",
-                                                        borderRadius: "50%",
-                                                    }}
-                                                ></span>
-                                                Peternakan
-                                            </div>
-                                            <span>
-                                                {mitraData.find(
-                                                    (item) =>
-                                                        item.label.toLowerCase() ===
-                                                        "Peternakan".toLowerCase(),
-                                                )?.value || 0}{" "}
-                                                Mitra
-                                            </span>
-                                        </div>
-                                    </div>
+                                    <div style={{ height: "18px" }}></div>
                                 </div>
                             </div>
                         </div>
                     </div>
-                </div>
-                <Modal
-                    title="List Mitra Binaan"
-                    isOpen={isModalOpen}
-                    addClass="modal-lg"
-                    addStyle={{ maxWidth: "80%" }}
-                    onClose={() => setModalOpen(false)}
-                >
-                    <div
-                        style={{
-                            height: "650px",
-                            overflowY: "auto",
-                        }}
+                    <Modal
+                        title="List Mitra Binaan"
+                        isOpen={isModalOpen}
+                        addClass="modal-lg"
+                        addStyle={{ maxWidth: "80%" }}
+                        onClose={() => setModalOpen(false)}
                     >
-                        <TablePUMK
-                            linkAdd={``}
-                            linkDetail={``}
-                            showButtonAdd={false}
-                            showSearch={false}
-                            showStatusFilter={false}
-                            showYearFilter={false}
-                            addClassCard="p-0 border-0"
-                            columns={TableColumnListMitraDetail}
-                            apiEndpoint={`${EndPointRoutePumk.MitraBinaanListDetailMitra}?start_year=${selectedStartYear}&end_year=${selectedEndYear}&institution=${selectedInstitution}`}
-                            toCurrencyColumn={["jumlah_pembiayaan"]}
-                        />
-                    </div>
-                </Modal>
-                <div className="col-md-6 text-center">
-                    <div className="card">
-                        <div className="card-body table-secondary">
-                            <h5>
-                                Total Pembiayaan :{" "}
-                                {new Intl.NumberFormat("id-ID", {
-                                    style: "currency",
-                                    currency: "IDR",
-                                    minimumFractionDigits: 0,
-                                    maximumFractionDigits: 0,
-                                }).format(
-                                    pembiayaanData.reduce(
-                                        (acc, item) => acc + item.value,
-                                        0,
-                                    ),
-                                )}
-                            </h5>
+                        <div
+                            style={{
+                                height: "600px",
+                                overflowY: "auto",
+                            }}
+                        >
+                            <Table
+                                columns={TableColumnListMitraDetail}
+                                apiEndpoint={`${EndPointRoutePumk.MitraBinaanListDetailMitra}?start_year=${selectedStartYear}&end_year=${selectedEndYear}&institution=${selectedInstitution}`}
+                                linkDetail={``}
+                                toCurrencyColumn={["jumlah_pembiayaan"]}
+                                dateFormatColumn={[]}
+                                yearFormatColumn={[]}
+                                showStatusFilter={false}
+                                showYearFilter={false}
+                                addClassTable="p-0 border-0"
+                            />
                         </div>
-                    </div>
-                    <div className="card">
-                        <div className="card-body text-center pb-4">
-                            <h5>Persentase Pembiayaan Per Sektor</h5>
-                            {!pembiayaanData.length ? (
-                                <div
-                                    className="mx-auto my-2 d-flex justify-content-center align-items-center bg-light text-dark rounded-circle shadow"
-                                    style={{ width: "300px", height: "300px" }}
-                                >
-                                    Data Tidak Tersedia
+                    </Modal>
+                    <div className="col-md-6 text-center">
+                        <div>
+                            <div className="fw-bold">Total Pembiayaan</div>
+                            <div className="fs-4 fw-bold color-light-blue d-flex justify-content-center pt-2 pb-3">
+                                <span>
+                                    {new Intl.NumberFormat("id-ID", {
+                                        style: "currency",
+                                        currency: "IDR",
+                                        minimumFractionDigits: 0,
+                                        maximumFractionDigits: 0,
+                                    }).format(
+                                        pembiayaanData.reduce(
+                                            (acc, item) => acc + item.value,
+                                            0,
+                                        ),
+                                    )}
+                                </span>
+                            </div>
+                        </div>
+                        <div className="card card-rounded border-primary-pumk">
+                            <div className="card-body text-center pb-4">
+                                <div className="fs-5 fw-bold">
+                                    Persentase Pembiayaan Per Sektor
                                 </div>
-                            ) : (
-                                <div
-                                    ref={chartRef2}
-                                    style={{ width: "100%", height: "300px" }}
-                                />
-                            )}
-                            <h5 className="mt-3">
-                                Rincian Jumlah Pembiayaan Per Sektor
-                            </h5>
-                            <div className="container mt-4">
-                                <div className="row">
-                                    {/* DON'T REMOVE THIS!! This code for future implementation of dynamic "Sektor Penyalur" */}
-                                    {/* {pembiayaanData.map((item, index) => (
-                                        <div
-                                            key={index}
-                                            className="col-md-6 mb-3"
-                                        >
-                                            <div className="d-flex justify-content-between align-items-center m2-3">
+                                {!pembiayaanData.length ? (
+                                    <div
+                                        className="mx-auto my-2 d-flex justify-content-center align-items-center bg-light text-dark rounded-circle shadow"
+                                        style={{
+                                            width: "300px",
+                                            height: "300px",
+                                        }}
+                                    >
+                                        Data Tidak Tersedia
+                                    </div>
+                                ) : (
+                                    <div
+                                        ref={chartRef2}
+                                        style={{
+                                            width: "100%",
+                                            height: "300px",
+                                        }}
+                                    />
+                                )}
+                                <div className="fs-6 mt-3">
+                                    Rincian Jumlah Pembiayaan Per Sektor
+                                </div>
+                                <div className="container mt-4">
+                                    <div className="row fs-8">
+                                        {sektorPenyaluranData.map(
+                                            (sektor, index) => (
                                                 <div
-                                                    style={{
-                                                        display: "flex",
-                                                        alignItems: "center",
-                                                    }}
+                                                    key={index}
+                                                    className="col-md-6 mb-3"
                                                 >
-                                                    <span
-                                                        style={{
-                                                            width: "15px",
-                                                            height: "15px",
-                                                            backgroundColor:
-                                                                item.color,
-                                                            display:
-                                                                "inline-block",
-                                                            marginRight: "10px",
-                                                            borderRadius: "50%",
-                                                        }}
-                                                    ></span>
-                                                    {item.label}
+                                                    <div className="d-flex justify-content-between align-items-center m2-3">
+                                                        <div
+                                                            style={{
+                                                                display: "flex",
+                                                                alignItems:
+                                                                    "center",
+                                                            }}
+                                                        >
+                                                            <span
+                                                                style={{
+                                                                    width: "15px",
+                                                                    height: "15px",
+                                                                    backgroundColor:
+                                                                        sektor.color,
+                                                                    display:
+                                                                        "inline-block",
+                                                                    marginRight:
+                                                                        "10px",
+                                                                    borderRadius:
+                                                                        "50%",
+                                                                }}
+                                                            ></span>
+                                                            {sektor.label}
+                                                        </div>
+                                                        <span>
+                                                            {convertToJT(
+                                                                pembiayaanData.find(
+                                                                    (item) =>
+                                                                        item.label.toLowerCase() ===
+                                                                        sektor.label.toLowerCase(),
+                                                                )?.value || 0,
+                                                            )}{" "}
+                                                        </span>
+                                                    </div>
                                                 </div>
-                                                <span>
-                                                    {item.value >= 1000
-                                                        ? `${
-                                                              item.value / 1000
-                                                          } T`
-                                                        : `${item.value} JT`}
-                                                </span>
-                                            </div>
-                                        </div>
-                                    ))} */}
-                                    <div className="col-md-6 mb-3">
-                                        <div className="d-flex justify-content-between align-items-center m2-3">
-                                            <div
-                                                style={{
-                                                    display: "flex",
-                                                    alignItems: "center",
-                                                }}
-                                            >
-                                                <span
-                                                    style={{
-                                                        width: "15px",
-                                                        height: "15px",
-                                                        backgroundColor:
-                                                            "#2196f3",
-                                                        display: "inline-block",
-                                                        marginRight: "10px",
-                                                        borderRadius: "50%",
-                                                    }}
-                                                ></span>
-                                                Jasa
-                                            </div>
-                                            <span>
-                                                {convertToJT(
-                                                    pembiayaanData.find(
-                                                        (item) =>
-                                                            item.label.toLowerCase() ===
-                                                            "Jasa".toLowerCase(),
-                                                    )?.value || 0,
-                                                )}{" "}
-                                            </span>
-                                        </div>
+                                            ),
+                                        )}
                                     </div>
-                                    <div className="col-md-6 mb-3">
-                                        <div className="d-flex justify-content-between align-items-center m2-3">
-                                            <div
-                                                style={{
-                                                    display: "flex",
-                                                    alignItems: "center",
-                                                }}
-                                            >
-                                                <span
-                                                    style={{
-                                                        width: "15px",
-                                                        height: "15px",
-                                                        backgroundColor:
-                                                            "#ff5722",
-                                                        display: "inline-block",
-                                                        marginRight: "10px",
-                                                        borderRadius: "50%",
-                                                    }}
-                                                ></span>
-                                                Kerajinan/Kriya
-                                            </div>
-                                            <span>
-                                                {convertToJT(
-                                                    pembiayaanData.find(
-                                                        (item) =>
-                                                            item.label.toLowerCase() ===
-                                                            "Kerajinan/Kriya".toLowerCase(),
-                                                    )?.value || 0,
-                                                )}{" "}
-                                            </span>
-                                        </div>
-                                    </div>
-                                    <div className="col-md-6 mb-3">
-                                        <div className="d-flex justify-content-between align-items-center m2-3">
-                                            <div
-                                                style={{
-                                                    display: "flex",
-                                                    alignItems: "center",
-                                                }}
-                                            >
-                                                <span
-                                                    style={{
-                                                        width: "15px",
-                                                        height: "15px",
-                                                        backgroundColor:
-                                                            "#4caf50",
-                                                        display: "inline-block",
-                                                        marginRight: "10px",
-                                                        borderRadius: "50%",
-                                                    }}
-                                                ></span>
-                                                Perdagangan
-                                            </div>
-                                            <span>
-                                                {convertToJT(
-                                                    pembiayaanData.find(
-                                                        (item) =>
-                                                            item.label.toLowerCase() ===
-                                                            "Perdagangan".toLowerCase(),
-                                                    )?.value || 0,
-                                                )}{" "}
-                                            </span>
-                                        </div>
-                                    </div>
-                                    <div className="col-md-6 mb-3">
-                                        <div className="d-flex justify-content-between align-items-center m2-3">
-                                            <div
-                                                style={{
-                                                    display: "flex",
-                                                    alignItems: "center",
-                                                }}
-                                            >
-                                                <span
-                                                    style={{
-                                                        width: "15px",
-                                                        height: "15px",
-                                                        backgroundColor:
-                                                            "#9c27b0",
-                                                        display: "inline-block",
-                                                        marginRight: "10px",
-                                                        borderRadius: "50%",
-                                                    }}
-                                                ></span>
-                                                Perkebunan
-                                            </div>
-                                            <span>
-                                                {convertToJT(
-                                                    pembiayaanData.find(
-                                                        (item) =>
-                                                            item.label.toLowerCase() ===
-                                                            "Perkebunan".toLowerCase(),
-                                                    )?.value || 0,
-                                                )}{" "}
-                                            </span>
-                                        </div>
-                                    </div>
-                                    <div className="col-md-6 mb-3">
-                                        <div className="d-flex justify-content-between align-items-center m2-3">
-                                            <div
-                                                style={{
-                                                    display: "flex",
-                                                    alignItems: "center",
-                                                }}
-                                            >
-                                                <span
-                                                    style={{
-                                                        width: "15px",
-                                                        height: "15px",
-                                                        backgroundColor:
-                                                            "#ffeb3b",
-                                                        display: "inline-block",
-                                                        marginRight: "10px",
-                                                        borderRadius: "50%",
-                                                    }}
-                                                ></span>
-                                                Pertanian
-                                            </div>
-                                            <span>
-                                                {convertToJT(
-                                                    pembiayaanData.find(
-                                                        (item) =>
-                                                            item.label.toLowerCase() ===
-                                                            "Pertanian".toLowerCase(),
-                                                    )?.value || 0,
-                                                )}{" "}
-                                            </span>
-                                        </div>
-                                    </div>
-                                    <div className="col-md-6 mb-3">
-                                        <div className="d-flex justify-content-between align-items-center m2-3">
-                                            <div
-                                                style={{
-                                                    display: "flex",
-                                                    alignItems: "center",
-                                                }}
-                                            >
-                                                <span
-                                                    style={{
-                                                        width: "15px",
-                                                        height: "15px",
-                                                        backgroundColor:
-                                                            "#00bcd4",
-                                                        display: "inline-block",
-                                                        marginRight: "10px",
-                                                        borderRadius: "50%",
-                                                    }}
-                                                ></span>
-                                                Peternakan
-                                            </div>
-                                            <span>
-                                                {convertToJT(
-                                                    pembiayaanData.find(
-                                                        (item) =>
-                                                            item.label.toLowerCase() ===
-                                                            "Peternakan".toLowerCase(),
-                                                    )?.value || 0,
-                                                )}{" "}
-                                            </span>
-                                        </div>
+                                    <div className="text-right fs-9 fw-bold">
+                                        <i>Dalam hitungan Jt</i>
                                     </div>
                                 </div>
-                                <small className="my-3 text-danger">
-                                    <strong>
-                                        (*Notes: Disajikan dalam jutaan rupiah)
-                                    </strong>
-                                </small>
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
-        </div>
+        </>
     );
 };
 

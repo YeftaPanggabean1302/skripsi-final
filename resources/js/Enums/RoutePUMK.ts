@@ -211,6 +211,7 @@ export const EndPointRoutePumk = {
 
     MapsIndonesia : "/pumk/topoindonesia.json",
     SektorPenyalurList2 : "/pumk/sektor-penyalur/list2",
+    GetSektorPenyaluran : "/pumk/sektor-penyaluran/sektor-penyaluran",
     SektorPenyalurMitra : "/pumk/sektor-penyaluran/mitra-data",
     SektorPenyalurPembiayan : "/pumk/sektor-penyaluran/pembiayaan-data",
     LembagaPenyalurListData : "/pumk/sektor-penyaluran/lembaga-penyalur/list",
