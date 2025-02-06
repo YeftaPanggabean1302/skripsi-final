@@ -14,7 +14,12 @@ const Index = () => {
     }));
 
     return (
-        <MainPUMK title="Master Mitra Binaan" secondTitle="Dashboard">
+        <MainPUMK
+            header="Sektor Penyaluran"
+            title="Data Sektor Penyaluran"
+            secondTitle=""
+            hasSecondTitle={false}
+        >
             <div>
                 <SectorDistribution />
             </div>
