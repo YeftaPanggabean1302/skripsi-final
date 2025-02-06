@@ -33,23 +33,6 @@
     width: 100%;
 }
 
-
-/* BUTTON ADD */
-.add-button {
-    padding: 5px 15px;
-    border: none;
-    border-radius: 4px;
-    background-color: #28a745;
-    color: #fff;
-    font-size: 16px;
-    cursor: pointer;
-    transition: background-color 0.3s;
-}
-
-.add-button:hover {
-    background-color: #218838;
-}
-
 /* Pagination Styles */
 .pagination {
     display: flex;
@@ -119,15 +102,32 @@
     height: 670px;
 }
 
-.badge-selesai {
+.badge-success-pumk {
     padding: 1em;
     border: 1px solid #06A656;
     font-size: 12px;
     color: #06A656;
     background: #EAFFE9;
     border-radius: 8px;
+    font-weight: 400;
 }
 
-.badge-draft {
+.badge-warning-pumk {
+    padding: 1em;
+    border: 1px solid #EFC115;
+    font-size: 12px;
+    color: #EFC115;
+    background: #FFF8F0;
+    border-radius: 8px;
+    font-weight: 400;
+}
 
+.badge-danger-pumk {
+    padding: 1em;
+    border: 1px solid #E7242A;
+    font-size: 12px;
+    color: #E7242A;
+    background: #FFF8F7;
+    border-radius: 8px;
+    font-weight: 400;
 }

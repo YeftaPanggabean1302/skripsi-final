@@ -5,11 +5,15 @@ import { RoutePUMK, EndPointRoutePumk } from "@/Enums/RoutePUMK";
 import { TableColumnAssessment } from "@/Modules/PUMK";
 import { PermissionCheck } from "@/Utils/PermissionCheck";
 import { PermissionPUMK } from "@/Enums/PermissionPUMK";
+import Table from "@/Components/PUMK/Components/Table/Main/Table";
 
 const Index = () => {
     return (
-        <MainPUMK title="Assessment" secondTitle="Dashboard">
-            {/* <></> */}
+        <MainPUMK
+            title="Assessment"
+            secondTitle="Dashboard"
+            header="Assessment"
+        >
             <TablePUMK
                 linkAdd={`${RoutePUMK.CreateAsessment}`}
                 linkDetail={`${RoutePUMK.DetailAssessment}`}
