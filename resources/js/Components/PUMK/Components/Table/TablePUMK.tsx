@@ -5,6 +5,7 @@ import { StatusList } from "@/Enums/StatusList";
 import InputForm from "../Forms/InputForms";
 import FilterBox from "../Inputs/FilterBox";
 import Table from "./Main/Table";
+import Select from "react-dropdown-select";
 
 interface TableProps {
     linkAdd: string;
@@ -16,13 +17,16 @@ interface TableProps {
     showButtonAdd?: boolean;
     showSearch?: boolean;
     showRangedDateFilter?: boolean;
+    showAllLembagaFilter?: boolean;
     toCurrencyColumn?: string[];
     replaceBrower?: boolean;
     dateFormatColumn?: string[];
     yearFormatColumn?: string[];
+    lembagaList?: [];
     addClassCard?: string;
     addClassTable?: string;
     isPagination?: boolean;
+    showLembagaFilter?: boolean;
 }
 
 const TablePUMK = ({
@@ -35,8 +39,11 @@ const TablePUMK = ({
     showStatusFilter = true,
     showButtonAdd = true,
     showRangedDateFilter = false,
+    showLembagaFilter = false,
+    showAllLembagaFilter = false,
     toCurrencyColumn = [],
     dateFormatColumn = [],
+    lembagaList = [],
     yearFormatColumn = [],
     addClassCard = "p-3",
     addClassTable = "",
@@ -49,6 +56,9 @@ const TablePUMK = ({
     const [endDate, setEndDate] = useState<string | number>("");
     const [sortColumn, setSortColumn] = useState<string | null>(null);
     const [sortOrder, setSortOrder] = useState(null);
+    const [lembagaFilter, setLembagaFilter] = useState<any>([]);
+    const [loading, setLoading] = useState(false);
+    const allLembaga = [{ value: "", label: "Semua Lembaga Penyalur" }];
 
     return (
         <>
@@ -81,6 +91,8 @@ const TablePUMK = ({
                                 style={{
                                     margin: "0.3em",
                                     borderRadius: "8px",
+                                    fontSize: "14px",
+                                    padding: "0.56em",
                                 }}
                             >
                                 <svg
@@ -148,35 +160,55 @@ const TablePUMK = ({
                             </div>
                         </>
                     )}
+
+                    {showLembagaFilter && (
+                        <div className="mr-3">
+                            <Select
+                                multi={false}
+                                placeholder="Semua Lembaga Penyalur"
+                                values={lembagaFilter}
+                                onChange={setLembagaFilter}
+                                options={
+                                    showAllLembagaFilter
+                                        ? allLembaga.concat(lembagaList)
+                                        : lembagaList
+                                }
+                                loading={loading}
+                                clearOnBlur={true}
+                                style={{
+                                    minWidth: "17vw",
+                                    backgroundColor: "#FFFFFF",
+                                }}
+                            />
+                        </div>
+                    )}
                 </div>
             </div>
 
             {/* Table */}
-            <div className="card card-border mt-3">
-                <div className="card-body">
-                    <Table
-                        columns={columns}
-                        apiEndpoint={apiEndpoint}
-                        linkDetail={linkDetail}
-                        toCurrencyColumn={toCurrencyColumn}
-                        dateFormatColumn={dateFormatColumn}
-                        yearFormatColumn={yearFormatColumn}
-                        addClassTable={addClassTable}
-                        isPagination={isPagination}
-                        searchTerm={searchTerm}
-                        yearFilter={yearFilter}
-                        statusFilter={statusFilter}
-                        startDate={startDate}
-                        endDate={endDate}
-                        sorting={true}
-                        sortColumn={sortColumn}
-                        sortOrder={sortOrder}
-                        setSortColumn={setSortColumn}
-                        setSortOrder={setSortOrder}
-                        showYearFilter={showYearFilter}
-                        showStatusFilter={showStatusFilter}
-                    />
-                </div>
+            <div className="card card-border shadow mt-3">
+                <Table
+                    columns={columns}
+                    apiEndpoint={apiEndpoint}
+                    linkDetail={linkDetail}
+                    toCurrencyColumn={toCurrencyColumn}
+                    dateFormatColumn={dateFormatColumn}
+                    yearFormatColumn={yearFormatColumn}
+                    addClassTable={addClassTable}
+                    isPagination={isPagination}
+                    searchTerm={searchTerm}
+                    yearFilter={yearFilter}
+                    statusFilter={statusFilter}
+                    startDate={startDate}
+                    endDate={endDate}
+                    sorting={true}
+                    sortColumn={sortColumn}
+                    sortOrder={sortOrder}
+                    setSortColumn={setSortColumn}
+                    setSortOrder={setSortOrder}
+                    showYearFilter={showYearFilter}
+                    showStatusFilter={showStatusFilter}
+                />
             </div>
         </>
     );
