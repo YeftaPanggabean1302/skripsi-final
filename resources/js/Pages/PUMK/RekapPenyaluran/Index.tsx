@@ -1,17 +1,11 @@
-// import TablePUMK from "@/Components/PUMK/Components/Table/TablePUMK";
-import TablePUMK from "@/Components/PUMK/Components/TableAno/TablePUMK";
+import TablePUMK from "@/Components/PUMK/Components/Table/TablePUMK";
 import MainPUMK from "@/Layouts/MainPUMK";
 import React, { useEffect, useState } from "react";
 import { EndPointRoutePumk, RoutePUMK } from "@/Enums/RoutePUMK";
 import { TableColumnRekap } from "@/Modules/PUMK";
 import Axios from "axios";
-// import { TableLembagaPenyalur } from "@/Modules/PUMK";
 
 const Index = () => {
-    const formattedColumns = TableColumnRekap.map((col) => ({
-        key: col.accessorKey,
-        label: col.header,
-    }));
     const [lembagaList, setLembagaList] = useState<any>([]);
 
     useEffect(() => {
@@ -38,13 +32,10 @@ const Index = () => {
             <TablePUMK
                 linkAdd={``}
                 linkDetail={`${RoutePUMK.DetailRekap}`}
-                // linkMitra={`${EndPointRoutePumk.RekapListMitra}/2`}
-                columns={formattedColumns}
+                columns={TableColumnRekap}
                 apiEndpoint={`${EndPointRoutePumk.RekapList}`}
                 showYearFilter={true}
-                showAllYearFilter={true}
                 showStatusFilter={false}
-                showStatusTerkiniFilter={true}
                 showButtonAdd={false}
                 toCurrencyColumn={["jumlah_anggaran_pumk"]}
                 yearFormatColumn={[

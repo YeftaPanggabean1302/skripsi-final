@@ -374,7 +374,8 @@ const SectorDistribution: React.FC = () => {
                         <div
                             style={{
                                 height: "600px",
-                                overflowY: "auto",
+                                display: "flex",
+                                flexDirection: "column",
                             }}
                         >
                             <Table

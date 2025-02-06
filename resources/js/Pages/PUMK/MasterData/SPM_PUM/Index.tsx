@@ -1,4 +1,4 @@
-import TablePUMK from "@/Components/PUMK/Components/TableAno/TablePUMK";
+import TablePUMK from "@/Components/PUMK/Components/Table/TablePUMK";
 import MainPUMK from "@/Layouts/MainPUMK";
 import React from "react";
 import { RoutePUMK, EndPointRoutePumk } from "@/Enums/RoutePUMK";
@@ -7,16 +7,12 @@ import { PermissionCheck } from "@/Utils/PermissionCheck";
 import { PermissionPUMK } from "@/Enums/PermissionPUMK";
 
 const Index = () => {
-    const formattedColumns = TableColumnSPM_PUM.map((col) => ({
-        key: col.accessorKey,
-        label: col.header,
-    }));
     return (
         <MainPUMK title="SPM/PUM" secondTitle="Dashboard">
             <TablePUMK
                 linkAdd={`${RoutePUMK.CreateSPM_PUM}`}
                 linkDetail={`${RoutePUMK.DetailSPM_PUM}`}
-                columns={formattedColumns}
+                columns={TableColumnSPM_PUM}
                 apiEndpoint={`${EndPointRoutePumk.SPM_PUMList}`}
                 yearFormatColumn={["tahun_penyaluran"]}
                 showButtonAdd={PermissionCheck([
