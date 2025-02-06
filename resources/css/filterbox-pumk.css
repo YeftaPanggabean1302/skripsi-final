@@ -20,19 +20,6 @@
     transition: border-color 0.3s;
 }
 
-.filter-box:hover {
-    border: 1px solid var(--primary-pumk);
-    background-color: var(--primary-pumk);
-}
-
-.filter-box:hover .select-icon svg {
-    fill: #fff;
-}
-
-.filter-box:hover .filter-box-selected {
-    color: #fff;
-}
-
 .filter-box.disabled {
     background-color: #f9f9f9;
     cursor: not-allowed;

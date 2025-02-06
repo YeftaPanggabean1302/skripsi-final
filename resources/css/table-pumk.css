@@ -33,20 +33,6 @@
     width: 100%;
 }
 
-
-/* BUTTON ADD */
-.add-button {
-    padding: 9px 18px;
-    border: none;
-    border-radius: 8px;
-    background-color: var(--primary-pumk);
-    color: #fff;
-    cursor: pointer;
-    transition: background-color 0.3s;
-    margin: 0.3em;
-    font-size: 14px
-}
-
 /* Pagination Styles */
 .pagination {
     display: flex;
