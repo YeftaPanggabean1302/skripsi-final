@@ -20,10 +20,15 @@ export const DraftButton: React.FC<DraftButtonProps> = ({
     return (
         <button
             type="button"
-            className={`btn btn-info ${addClass}`}
+            className={`btn btn-secondary-pumk ${addClass}`}
             onClick={handleClick}
+            style={{
+                borderRadius: "8px",
+                minWidth: "120px",
+                minHeight: "40px",
+            }}
         >
-            <i className="fa fa-archive"></i> Draft
+            Draft
         </button>
     );
 };

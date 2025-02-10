@@ -136,11 +136,16 @@ export const SubmitButton = ({
     return (
         <button
             type="button"
-            className={`btn btn-success ${addClass}`}
+            className={`btn btn-primary-pumk ${addClass}`}
             onClick={handleSubmit}
             disabled={isSubmitting}
+            style={{
+                borderRadius: "8px",
+                minWidth: "120px",
+                minHeight: "40px",
+            }}
         >
-            <i className="fa fa-save"></i> Simpan
+            Simpan
         </button>
     );
 };
