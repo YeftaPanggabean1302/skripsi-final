@@ -14,6 +14,7 @@ interface InputFormProperty {
     minLength?: number;
     maxLength?: number;
     errorMessage?: string; // Prop for error message
+    addClassLabel?: string;
 }
 
 const InputForm: React.FC<InputFormProperty> = ({
@@ -29,6 +30,7 @@ const InputForm: React.FC<InputFormProperty> = ({
     maxLength = 20,
     minLength = 3,
     errorMessage,
+    addClassLabel = "",
 }) => {
     const [error, setError] = useState<string | null>(null);
 
@@ -73,8 +75,8 @@ const InputForm: React.FC<InputFormProperty> = ({
     return (
         <div className="form-group">
             {label && (
-                <label htmlFor={name}>
-                    <strong>{label}</strong>
+                <label className={addClassLabel} htmlFor={name}>
+                    <span>{label}</span>
                     {required && <span style={{ color: "red" }}> *</span>}{" "}
                     {/* Indicate required field */}
                 </label>
@@ -90,9 +92,13 @@ const InputForm: React.FC<InputFormProperty> = ({
                 readOnly={readOnly}
                 name={name}
                 id={name} // Added for better accessibility
+                style={{ borderRadius: "8px" }}
             />
             {error && (
-                <div className="invalid-feedback" style={{ color: "red" }}>
+                <div
+                    className="invalid-feedback fs-10"
+                    style={{ color: "red" }}
+                >
                     {error}
                 </div>
             )}{" "}

@@ -15,6 +15,8 @@ interface SelectFormProps {
     showErrorByDefault?: boolean;
     errorMessage?: string; // Prop for error message
     placeholderOptions?: string;
+    addClassLabel?: string;
+    addClassSelect?: string;
 }
 
 const SelectForm: React.FC<SelectFormProps> = ({
@@ -26,6 +28,8 @@ const SelectForm: React.FC<SelectFormProps> = ({
     required = false, // Default to false
     errorMessage,
     placeholderOptions = "Select Options",
+    addClassLabel = "",
+    addClassSelect = "",
 }) => {
     const [error, setError] = useState<string | null>(null);
 
@@ -48,15 +52,20 @@ const SelectForm: React.FC<SelectFormProps> = ({
 
     return (
         <div className={`form-group ${addClass}`}>
-            <label>
-                <strong>{label}</strong>
-                {required && <span style={{ color: "red" }}> *</span>}{" "}
-                {/* Indicate required field */}
-            </label>
+            {label && (
+                <label className={addClassLabel}>
+                    <span>{label}</span>
+                    {required && <span style={{ color: "red" }}> *</span>}{" "}
+                    {/* Indicate required field */}
+                </label>
+            )}
             <select
-                className={`form-control ${error ? "is-invalid" : ""}`} // Add invalid class if there's an error
+                className={`form-control ${addClassSelect} ${
+                    error ? "is-invalid" : ""
+                }`} // Add invalid class if there's an error
                 value={value} // Controlled component
                 onChange={handleChange} // Handle change event
+                style={{ borderRadius: "8px" }}
             >
                 <option value="" disabled>
                     {placeholderOptions}
@@ -69,7 +78,10 @@ const SelectForm: React.FC<SelectFormProps> = ({
                 ))}
             </select>
             {error && (
-                <div className="invalid-feedback" style={{ color: "red" }}>
+                <div
+                    className="invalid-feedback fs-10"
+                    style={{ color: "red" }}
+                >
                     {error}
                 </div>
             )}{" "}

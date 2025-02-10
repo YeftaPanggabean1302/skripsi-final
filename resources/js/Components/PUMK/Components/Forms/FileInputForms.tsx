@@ -3,7 +3,7 @@ import React, { useEffect, useState } from "react";
 
 interface InputFormProperty {
     label: string;
-    value?: string | number;
+    value?: File[] | string[];
     placeholder?: string;
     className?: string; // Optional additional class
     onChange?: (file: File[] | null) => void; // Changed type to allow null
@@ -13,6 +13,8 @@ interface InputFormProperty {
     maxSize?: number; // Optional maximum file size in bytes
     errorMessage?: string; // Prop for error message
     multiple?: boolean;
+    addClassLabel?: string;
+    addClassFile?: string;
 }
 
 const FileInputForms = ({
@@ -27,13 +29,43 @@ const FileInputForms = ({
     maxSize = 10.3, // Default max size: no limit
     errorMessage, // Prop for error message
     multiple = true,
+    addClassLabel = "",
+    addClassFile = "",
 }: InputFormProperty) => {
     const [fileError, setFileError] = useState<string | null>(null); // Track error messages
+    const [fileNames, setFileNames] = useState([]);
+    const [files, setFiles] = useState<File[]>([]);
 
     // Whenever errorMessage prop changes, update local state
     useEffect(() => {
         setFileError(errorMessage || null);
     }, [errorMessage]);
+
+    useEffect(() => {
+        if (Array.isArray(value)) {
+            if (typeof value[0] === "string") {
+                setFileNames(value as string[]);
+                setFiles([]);
+            } else {
+                setFiles(value as File[]);
+                setFileNames([]);
+            }
+        } else if (typeof value === "string") {
+            // Attempt to parse JSON string to an array
+            try {
+                const parsedValue = JSON.parse(value) as string[];
+                if (
+                    Array.isArray(parsedValue) &&
+                    typeof parsedValue[0] === "string"
+                ) {
+                    setFileNames(parsedValue);
+                    setFiles([]);
+                }
+            } catch (error) {
+                console.error("Failed to parse value as JSON:", error);
+            }
+        }
+    }, [value]);
 
     // Determine file types based on the accepted type prop
     const acceptedFormats =
@@ -93,34 +125,94 @@ const FileInputForms = ({
 
             // Call onChange if files are valid
             if (!error) {
+                if (files && files.length > 0) {
+                    // Explicitly type the files as File[]
+                    const fileNamesArray = Array.from(files).map(
+                        (file: File) => file.name,
+                    );
+                    setFileNames(fileNamesArray);
+                } else {
+                    setFileNames([]);
+                }
                 onChange(files.length > 0 ? files : null);
             }
         }
     };
 
+    const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+        const files = event.target.files;
+        if (files && files.length > 0) {
+            // Explicitly type the files as File[]
+            const fileNamesArray = Array.from(files).map(
+                (file: File) => file.name,
+            );
+            setFileNames(fileNamesArray);
+        } else {
+            setFileNames([]);
+        }
+    };
+
     return (
         <div className={classNames("form-group", className)}>
-            <label>
-                <strong>
-                    {label}
-                    {required && <span className="text-danger">*</span>}
-                </strong>
-            </label>
-            <input
-                type="file"
-                name="file-input"
-                className="form-control-file"
-                accept={acceptedFormats} // Dynamically set accepted file types
-                onChange={handleChange}
-                readOnly={readOnly}
-                disabled={readOnly}
-                required={required}
-                multiple={multiple}
-            />
-            {placeholder && (
-                <small className="form-text text-muted">{placeholder}</small>
+            {label && (
+                <label className={addClassLabel}>
+                    <span>{label}</span>
+                    {required && <span style={{ color: "red" }}> *</span>}{" "}
+                    {/* Indicate required field */}
+                </label>
             )}
-            {fileError && <small className="text-danger">{fileError}</small>}
+            <div
+                className={`form-control custom-file-upload ${addClassFile} ${
+                    fileError ? "is-invalid" : ""
+                }`}
+            >
+                <input
+                    type="file"
+                    id="file-input"
+                    className="file-input"
+                    onChange={handleChange}
+                    accept={acceptedFormats}
+                    readOnly={readOnly}
+                    disabled={readOnly}
+                    required={required}
+                    multiple={multiple}
+                />
+                <label htmlFor="file-input" className="file-label">
+                    Choose File
+                </label>
+                <span className="file-names">
+                    {fileNames.length > 0 ? (
+                        fileNames.map((name, index) => (
+                            <span key={index} className="file-name">
+                                {name};{" "}
+                            </span>
+                        ))
+                    ) : (
+                        <span className="file-name">
+                            {placeholder ?? "No files choosen"}
+                        </span>
+                    )}
+                </span>
+            </div>
+            {/* {placeholder && (
+                <small className="form-text text-muted">{placeholder}</small>
+            )} */}
+            {/* Display file names from the server with labels */}
+            {fileNames.length > 0 && (
+                <div className="mt-2 fs-9">
+                    <strong>Existing Files:</strong>
+                    <div>
+                        {fileNames.map((fileName, index) => (
+                            <p className="fs-9" key={index}>
+                                {fileName}
+                            </p>
+                        ))}
+                    </div>
+                </div>
+            )}
+            {fileError && (
+                <small className="text-danger fs-10">{fileError}</small>
+            )}
         </div>
     );
 };

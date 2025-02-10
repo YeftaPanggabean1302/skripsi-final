@@ -24,8 +24,13 @@ export const CancelButton: React.FC<CancelButtonProps> = ({
             type="button"
             className={`btn btn-danger ${addClass}`}
             onClick={handleClick}
+            style={{
+                borderRadius: "8px",
+                minWidth: "120px",
+                minHeight: "40px",
+            }}
         >
-            <i className="fa fa-ban"></i> Batal
+            Batal
         </button>
     );
 };
