@@ -111,7 +111,14 @@ class IndexController extends Controller
             $query->where('memo_penyaluran_pumk.status', $request->input('status'));
         }
 
-        $data = $query->orderBy("memo_penyaluran_pumk.updated_at", "DESC")->paginate($request->get('per_page', 10));
+        // Sort by request if exist
+        if($request->has('sortColumn') && !empty($request->input('sortColumn'))) :
+            $query->orderBy($request->input('sortColumn'), $request->input("sortOrder"));
+        else :
+            $query->orderBy('memo_penyaluran_pumk.updated_at', "DESC");
+        endif;
+
+        $data = $query->paginate($request->get('per_page', 10));
 
         return [
             'data' => $data

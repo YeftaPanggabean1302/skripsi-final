@@ -9,6 +9,7 @@ import Select from "react-dropdown-select";
 
 interface TableProps {
     linkAdd: string;
+    apiModalEndpoint?: string;
     linkDetail: string;
     columns: { header: string; accessorKey: string }[];
     apiEndpoint: string;
@@ -33,6 +34,7 @@ const TablePUMK = ({
     linkAdd,
     columns,
     apiEndpoint,
+    apiModalEndpoint,
     linkDetail,
     showSearch = true,
     showYearFilter = true,
@@ -45,7 +47,6 @@ const TablePUMK = ({
     dateFormatColumn = [],
     lembagaList = [],
     yearFormatColumn = [],
-    addClassCard = "p-3",
     addClassTable = "",
     isPagination = true,
 }: TableProps) => {
@@ -190,6 +191,7 @@ const TablePUMK = ({
                 <Table
                     columns={columns}
                     apiEndpoint={apiEndpoint}
+                    apiModalEndpoint={apiModalEndpoint}
                     linkDetail={linkDetail}
                     toCurrencyColumn={toCurrencyColumn}
                     dateFormatColumn={dateFormatColumn}

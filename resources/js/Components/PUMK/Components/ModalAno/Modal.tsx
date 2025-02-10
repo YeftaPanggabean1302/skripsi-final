@@ -29,6 +29,7 @@ const ModalTable: React.FC<ModalTableProps> = ({
         <div
             className={`modal fade ${isOpen ? "show d-block" : ""}`}
             tabIndex={-1}
+            role="dialog"
         >
             <div className="modal-dialog modal-lg modal-dialog-scrollable">
                 <div className="modal-content">

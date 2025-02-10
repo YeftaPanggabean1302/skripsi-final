@@ -4,6 +4,9 @@ import Axios from "axios";
 import { dateFormat, toCurrency } from "@/Utils/utils";
 import SelectBox from "../../Inputs/SelectBox";
 import { DataPerPage } from "@/Enums/DataPerPage";
+import Nodata from "../../images/Nodata";
+import Modal from "../../Modal/Modal";
+import { TableListMitraBinaan } from "@/Modules/PUMK";
 
 interface TableProps {
     columns: { header: string; accessorKey: string }[];
@@ -12,6 +15,7 @@ interface TableProps {
     toCurrencyColumn: string[];
     dateFormatColumn: string[];
     yearFormatColumn: string[];
+    apiModalEndpoint?: string;
     addClassTable?: string;
     addStyle?: {};
     isPagination?: boolean;
@@ -32,6 +36,7 @@ interface TableProps {
 const Table = ({
     columns,
     apiEndpoint,
+    apiModalEndpoint,
     linkDetail,
     toCurrencyColumn,
     dateFormatColumn,
@@ -58,6 +63,8 @@ const Table = ({
     const [totalPages, setTotalPages] = useState(1);
     const [totalData, setTotalData] = useState(0);
     const [dataPerPage, setDataPerPage] = useState<string | number>("10");
+    const [isModalOpen, setModalOpen] = useState(false);
+    const [modalid, setModalId] = useState("");
 
     useEffect(() => {
         fetchData();
@@ -130,8 +137,11 @@ const Table = ({
         }
     };
 
+    console.log(modalid);
+
     return (
         <>
+            {/* Table Section */}
             <div className="table-container">
                 <table className={`table ${addClassTable}`} style={addStyle}>
                     <thead>
@@ -209,14 +219,29 @@ const Table = ({
                             </tr>
                         )}
                         {!loading && data.length == 0 ? (
-                            <tr>
-                                <td
-                                    colSpan={columns.length}
-                                    className="text-center"
-                                >
-                                    No data available
-                                </td>
-                            </tr>
+                            <>
+                                <tr>
+                                    <td
+                                        colSpan={columns.length}
+                                        className="text-center"
+                                    >
+                                        <Nodata />
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td
+                                        className="text-center"
+                                        colSpan={columns.length}
+                                        style={{
+                                            borderStyle: "none",
+                                            fontSize: "1.3rem",
+                                            fontWeight: "bold",
+                                        }}
+                                    >
+                                        Data Tidak Ditemukan
+                                    </td>
+                                </tr>
+                            </>
                         ) : (
                             data.map((row, index) => (
                                 <tr key={index}>
@@ -240,7 +265,25 @@ const Table = ({
                                                     : "align-middle"
                                             }
                                         >
-                                            {col.accessorKey === "id" ? (
+                                            {col.accessorKey ===
+                                            "list_mitra_binaan" ? (
+                                                <>
+                                                    <button
+                                                        className="btn btn-outline-primary-pumk active"
+                                                        style={{
+                                                            borderRadius: "8px",
+                                                            fontSize: "14px",
+                                                            fontWeight: "100",
+                                                        }}
+                                                        onClick={() => {
+                                                            setModalOpen(true);
+                                                            setModalId(row.id);
+                                                        }}
+                                                    >
+                                                        Lihat List Mitra Binaan
+                                                    </button>
+                                                </>
+                                            ) : col.accessorKey === "id" ? (
                                                 <Link
                                                     href={`${linkDetail}/${
                                                         row[col.accessorKey]
@@ -454,6 +497,32 @@ const Table = ({
                     </div>
                 </>
             )}
+
+            {/* Modal Section */}
+            <Modal
+                isOpen={isModalOpen}
+                title="List Mitra Binaan"
+                addClass="modal-lg"
+                addStyle={{ maxWidth: "80%" }}
+                onClose={() => setModalOpen(false)}
+            >
+                <div
+                    style={{
+                        height: "600px",
+                        display: "flex",
+                        flexDirection: "column",
+                    }}
+                >
+                    <Table
+                        linkDetail={""}
+                        apiEndpoint={`${apiModalEndpoint}/${modalid}`}
+                        columns={TableListMitraBinaan}
+                        toCurrencyColumn={["jumlah_pembiayaan"]}
+                        dateFormatColumn={[""]}
+                        yearFormatColumn={[""]}
+                    />
+                </div>
+            </Modal>
         </>
     );
 };
