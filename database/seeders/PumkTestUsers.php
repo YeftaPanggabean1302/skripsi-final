@@ -24,6 +24,12 @@ class PumkTestUsers extends Seeder
                 'username' => 'staffPumk',
                 'password' => 'admin123',
             ],
+            'Team Leader DH' => [
+                'email' => 'teamleaderpumk@ptsmi.co.id',
+                'name' => 'Team Leader DH PUMK',
+                'username' => 'tlpumk',
+                'password' => 'tlpumk124',
+            ],
         ];
 
         // Loop through each role and create or update the user

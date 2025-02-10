@@ -284,4 +284,11 @@ return [
     'PUMK - REKAP PENYALURAN' => [
         PermissionConstant::PUMK_REKAP_PENYALURAN_VIEW_ONLY,
     ],
+    'PUMK - COVENANT' => [
+        PermissionConstant::PUMK_COVENANT_APPROVE,
+        PermissionConstant::PUMK_COVENANT_VIEW,
+        PermissionConstant::PUMK_COVENANT_CREATE,
+        PermissionConstant::PUMK_COVENANT_EDIT,
+        PermissionConstant::PUMK_COVENANT_DELETE,
+    ]
 ];
