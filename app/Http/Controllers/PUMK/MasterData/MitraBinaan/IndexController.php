@@ -217,18 +217,17 @@ class IndexController extends Controller
         ];
     }
 
-    public function list_mitra($id)
+    public function list_mitra($id, Request $request)
     {
         if (empty($id)) return;
 
-        // Fetch the details from mitra_binaan_pumk and join mitra_binaan_details_pumk
-        // Fetch the details using the provided lembaga_penyalur_details_id
-
         $details = MitraBinaanDetailModels::where('id_mitra_binaan', $id)->leftJoin("sektor_penyaluran_pumk", "sektor_penyaluran_pumk.id", "=", "mitra_binaan_details_pumk.id_sektor_penyaluran")
-            ->select(["mitra_binaan_details_pumk.*", "sektor_penyaluran_pumk.nama_sektor_penyaluran as sektor_penyaluran"])->get();
+            ->select(["mitra_binaan_details_pumk.*", "sektor_penyaluran_pumk.nama_sektor_penyaluran as sektor_penyaluran"])->paginate($request->get('per_page', 10));
 
         // Return the data in a JSON response
-        return $details;
+        return [
+            "data" => $details
+        ];
     }
 
     public function list_detail_mitra(Request $request)

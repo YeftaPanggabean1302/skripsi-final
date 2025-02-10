@@ -70,3 +70,13 @@ export const TableColumnListMitraDetail = [
     { header: "Sektor Penyalur", accessorKey : "sektor_penyaluran" },
     { header: "Jumlah Pembiayaan", accessorKey: "jumlah_pembiayaan" },
 ];
+
+export const TableListMitraBinaan = [
+    { header: "Nama  Binaan", accessorKey: "nama_mitra_binaan" },
+    { header: "NIK", accessorKey: "nik" },
+    { header: "Alamat Mitra Binaan", accessorKey: "alamat_mitra_binaan" },
+    { header: "Nomor Telepon", accessorKey: "nomor_telepon" },
+    { header: "Jenis Usaha", accessorKey: "jenis_usaha" },
+    { header: "Sektor Penyaluran", accessorKey: "sektor_penyaluran" },
+    { header: "Jumlah Pembiayaan", accessorKey: "jumlah_pembiayaan" },
+];
