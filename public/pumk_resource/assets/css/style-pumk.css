@@ -27,7 +27,7 @@
     --secondary-pumk-sidebar: #d5f4eb;
     /* --primary-pumk-topnav: #00805A; */
     --primary-pumk-topnav: rgb(0, 128, 90, 0.5);
-    --secondary-pumk: #EEEEEE;
+    --secondary-pumk: #eeeeee;
     --title-pumk: #ffbb62;
     --warning-pumk: #efc115;
     --info-pumk: #00a1a5;
@@ -6771,69 +6771,77 @@ header .form-inline .search-form.close {
     color: #fff;
     background-color: var(--primary-pumk);
     border-color: var(--primary-pumk);
-  }
+}
 
-  .btn-primary-pumk:hover {
+.btn-primary-pumk:hover {
     color: #fff;
     background-color: #00543b;
     border-color: #00543b;
-  }
+}
 
-  .btn-primary-pumk:focus, .btn-primary-pumk.focus {
+.btn-primary-pumk:focus,
+.btn-primary-pumk.focus {
     box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.5);
-  }
+}
 
-  .btn-primary-pumk.disabled, .btn-primary-pumk:disabled {
+.btn-primary-pumk.disabled,
+.btn-primary-pumk:disabled {
     color: #fff;
     background-color: var(--primary-pumk);
     border-color: var(--primary-pumk);
-  }
+}
 
-  .btn-primary-pumk:not(:disabled):not(.disabled):active, .btn-primary-pumk:not(:disabled):not(.disabled).active,
-  .show > .btn-primary-pumk.dropdown-toggle {
+.btn-primary-pumk:not(:disabled):not(.disabled):active,
+.btn-primary-pumk:not(:disabled):not(.disabled).active,
+.show > .btn-primary-pumk.dropdown-toggle {
     color: #fff;
     background-color: #00543b;
     border-color: #00543b;
-  }
+}
 
-  .btn-primary-pumk:not(:disabled):not(.disabled):active:focus, .btn-primary-pumk:not(:disabled):not(.disabled).active:focus,
-  .show > .btn-primary-pumk.dropdown-toggle:focus {
+.btn-primary-pumk:not(:disabled):not(.disabled):active:focus,
+.btn-primary-pumk:not(:disabled):not(.disabled).active:focus,
+.show > .btn-primary-pumk.dropdown-toggle:focus {
     box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.5);
-  }
+}
 
-  .btn-secondary-pumk {
+.btn-secondary-pumk {
     color: var(--primary-pumk);
     background-color: var(--secondary-pumk);
     border-color: var(--secondary-pumk);
-  }
+}
 
-  .btn-secondary-pumk:hover {
+.btn-secondary-pumk:hover {
     color: var(--primary-pumk);
     background-color: #cefaee;
     border-color: #cefaee;
-  }
+}
 
-  .btn-secondary-pumk:focus, .btn-secondary-pumk.focus {
+.btn-secondary-pumk:focus,
+.btn-secondary-pumk.focus {
     box-shadow: 0 0 0 0.2rem rgba(108, 117, 125, 0.5);
-  }
+}
 
-  .btn-secondary-pumk.disabled, .btn-secondary-pumk:disabled {
+.btn-secondary-pumk.disabled,
+.btn-secondary-pumk:disabled {
     color: var(--primary-pumk);
     background-color: var(--secondary-pumk);
     border-color: var(--secondary-pumk);
-  }
+}
 
-  .btn-secondary-pumk:not(:disabled):not(.disabled):active, .btn-secondary-pumk:not(:disabled):not(.disabled).active,
-  .show > .btn-secondary-pumk.dropdown-toggle {
-        color: var(--primary-pumk);
+.btn-secondary-pumk:not(:disabled):not(.disabled):active,
+.btn-secondary-pumk:not(:disabled):not(.disabled).active,
+.show > .btn-secondary-pumk.dropdown-toggle {
+    color: var(--primary-pumk);
     background-color: #545b62;
     border-color: #4e555b;
-  }
+}
 
-  .btn-secondary-pumk:not(:disabled):not(.disabled):active:focus, .btn-secondary-pumk:not(:disabled):not(.disabled).active:focus,
-  .show > .btn-secondary-pumk.dropdown-toggle:focus {
+.btn-secondary-pumk:not(:disabled):not(.disabled):active:focus,
+.btn-secondary-pumk:not(:disabled):not(.disabled).active:focus,
+.show > .btn-secondary-pumk.dropdown-toggle:focus {
     box-shadow: 0 0 0 0.2rem rgba(108, 117, 125, 0.5);
-  }
+}
 
 .btn-outline-primary-pumk {
     color: var(--primary-pumk);
@@ -7025,6 +7033,16 @@ header .form-inline .search-form.close {
     width: 0; /* Hide scrollbar when not hovered */
 }
 
+.badge-primary-pumk {
+    padding: 1em;
+    border: 1px solid #007bc8;
+    font-size: 12px;
+    color: #007bc8;
+    background: #eaffe9;
+    border-radius: 8px;
+    font-weight: 400;
+}
+
 .badge-success-pumk {
     padding: 1em;
     border: 1px solid #06a656;
@@ -7055,14 +7073,14 @@ header .form-inline .search-form.close {
     font-weight: 400;
 }
 
-.card-header-pumk{
+.card-header-pumk {
     margin: 1rem;
     padding-top: 1rem;
     padding-bottom: 1rem;
     border-bottom: 1px solid #cccccc;
 }
 
-.text-primary-pumk{
+.text-primary-pumk {
     color: var(--primary-pumk);
 }
 
@@ -7112,6 +7130,111 @@ header .form-inline .search-form.close {
 .file-name {
     color: #555;
     margin-bottom: 5px;
+}
+
+/***
+Bootstrap Line Tabs by @keenthemes
+A component of Metronic Theme - #1 Selling Bootstrap 3 Admin Theme in Themeforest: http://j.mp/metronictheme
+Licensed under MIT
+***/
+
+/* Tabs panel */
+.tabbable-panel {
+    border: 1px solid #eee;
+    padding: 10px;
+}
+
+/* Default mode */
+.tabbable-line > .nav-tabs {
+    border: none;
+    margin: 0px;
+}
+.tabbable-line > .nav-tabs > li {
+    margin-right: 1em;
+}
+.tabbable-line > .nav-tabs > li > a {
+    border: 0;
+    margin-right: 0;
+    color: #737373;
+}
+.tabbable-line > .nav-tabs > li > a > i {
+    color: #a6a6a6;
+}
+.tabbable-line > .nav-tabs > li.open,
+.tabbable-line > .nav-tabs > li:hover {
+    border-bottom: 4px solid var(--primary-pumk);
+}
+.tabbable-line > .nav-tabs > li.open > a,
+.tabbable-line > .nav-tabs > li:hover > a {
+    border: 0;
+    background: none !important;
+    color: var(--primary-pumk);
+}
+.tabbable-line > .nav-tabs > li.open > a > i,
+.tabbable-line > .nav-tabs > li:hover > a > i {
+    color: var(--primary-pumk);
+}
+.tabbable-line > .nav-tabs > li.open .dropdown-menu,
+.tabbable-line > .nav-tabs > li:hover .dropdown-menu {
+    margin-top: 0px;
+}
+.tabbable-line > .nav-tabs > li.active {
+    border-bottom: 4px solid var(--primary-pumk);
+    position: relative;
+}
+.tabbable-line > .nav-tabs > li.active > a {
+    border: 0;
+    color: var(--primary-pumk);
+}
+.tabbable-line > .nav-tabs > li.active > a > i {
+    color: #404040;
+}
+.tabbable-line > .tab-content {
+    margin-top: -3px;
+    background-color: #fff;
+    border: 0;
+    border-top: 1px solid #eee;
+    padding: 15px 0;
+}
+.portlet .tabbable-line > .tab-content {
+    padding-bottom: 0;
+}
+
+/* Below tabs mode */
+
+.tabbable-line.tabs-below > .nav-tabs > li {
+    border-top: 4px solid transparent;
+}
+.tabbable-line.tabs-below > .nav-tabs > li > a {
+    margin-top: 0;
+}
+.tabbable-line.tabs-below > .nav-tabs > li:hover {
+    border-bottom: 0;
+    border-top: 4px solid var(--primary-pumk);
+}
+.tabbable-line.tabs-below > .nav-tabs > li.active {
+    margin-bottom: -2px;
+    border-bottom: 0;
+    border-top: 4px solid var(--primary-pumk);
+}
+.tabbable-line.tabs-below > .tab-content {
+    margin-top: -10px;
+    border-top: 0;
+    border-bottom: 1px solid #eee;
+    padding-bottom: 15px;
+}
+
+.underline {
+    margin-top: 1rem;
+    margin-bottom: 1rem;
+    border: 0;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+.detail-label-title {
+    border: 1px solid #b9b9b9;
+    background: #f0f0f4;
+    padding-top: 0.5em;
 }
 
 .border-radius-pumk{

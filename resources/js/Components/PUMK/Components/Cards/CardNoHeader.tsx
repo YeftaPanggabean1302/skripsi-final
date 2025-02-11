@@ -7,7 +7,10 @@ type CardForm = {
 
 const CardNoHeader = ({ children, addClass = "" }: CardForm) => {
     return (
-        <div className="card">
+        <div
+            className="card"
+            style={{ borderRadius: "1em", border: "2px solid #c6c6c9" }}
+        >
             <div className={`card-body ${addClass}`}>{children}</div>
         </div>
     );
