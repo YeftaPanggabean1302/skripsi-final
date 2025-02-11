@@ -137,8 +137,6 @@ const Table = ({
         }
     };
 
-    console.log(modalid);
-
     return (
         <>
             {/* Table Section */}

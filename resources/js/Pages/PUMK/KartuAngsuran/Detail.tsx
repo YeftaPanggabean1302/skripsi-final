@@ -1,6 +1,7 @@
 import CardNoHeader from "@/Components/PUMK/Components/Cards/CardNoHeader";
 import WorkLogHistory from "@/Components/PUMK/Components/LogHistoryAno/WorkLogHistory";
-import Table from "@/Components/PUMK/Components/TableAno/KartuAngsuran/Table";
+// import Table from "@/Components/PUMK/Components/TableAno/KartuAngsuran/Table";
+import Table from "@/Components/PUMK/Components/Table/Main/Table";
 import { EndPointRoutePumk, RoutePUMK } from "@/Enums/RoutePUMK";
 import MainPUMK from "@/Layouts/MainPUMK";
 import {
@@ -28,6 +29,12 @@ interface DetailProps {
 }
 
 const Detail = ({ details }: DetailProps) => {
+    const [activeTab, setActiveTab] = React.useState("detail_angsuran");
+
+    const handleTabClick = (tabId) => {
+        setActiveTab(tabId);
+    };
+
     return (
         <MainPUMK
             title="Master Kartu Angsuran"
@@ -152,96 +159,88 @@ const Detail = ({ details }: DetailProps) => {
                             </div>
                         </div>
                         <div className="mt-4 col-12">
-                            <ul
-                                className="nav nav-tabs"
-                                id="myTab"
-                                role="tablist"
+                            <div
+                                className="tabbable-line"
+                                style={{ padding: "1em" }}
                             >
-                                <li className="nav-item">
-                                    <a
-                                        className="nav-link active show font-weight-bold"
-                                        id="home-tab"
-                                        data-toggle="tab"
-                                        href="#home"
-                                        role="tab"
-                                        aria-controls="home"
-                                        aria-selected="true"
-                                    >
-                                        Tabel Detail Angsuran
-                                    </a>
-                                </li>
-                                <li className="nav-item ">
-                                    <a
-                                        className="nav-link font-weight-bold"
-                                        id="profile-tab"
-                                        data-toggle="tab"
-                                        href="#profile"
-                                        role="tab"
-                                        aria-controls="profile"
-                                        aria-selected="false"
-                                    >
-                                        Tabel Jadwal Angsuran
-                                    </a>
-                                </li>
-                            </ul>
-                            <div className="tab-content p-1" id="myTabContent">
-                                <div
-                                    className="tab-pane fade active show"
-                                    id="home"
-                                    role="tabpanel"
-                                    aria-labelledby="home-tab"
-                                >
-                                    <Table
-                                        id={`${details.id}`}
-                                        linkAdd={``}
-                                        linkDetail={``}
-                                        columns={TableColumnDetailAngsuran}
-                                        apiEndpoint={`${EndPointRoutePumk.KartuAngsuranDetailAngsuran}/${details.id}`}
-                                        showYearFilter={false}
-                                        showButtonAdd={false}
-                                        showSearch={false}
-                                        addClassTable="table-bordered shadow-none table-responsive"
-                                        header={details.suku_bunga}
-                                        toCurrencyColumn={[
-                                            "pokok",
-                                            "bunga",
-                                            "nilai_angsuran_per_bulan",
-                                            "jasa_admin_porsi_BUMN",
-                                            "jasa_admin_porsi_BAV_PMVD",
-                                            "total_bayar_ke_SMI",
-                                            "sisa_pokok",
-                                        ]}
-                                    />
-                                </div>
-                                <div
-                                    className="tab-pane fade"
-                                    id="profile"
-                                    role="tabpanel"
-                                    aria-labelledby="profile-tab"
-                                >
-                                    <Table
-                                        linkAdd={``}
-                                        linkDetail={``}
-                                        columns={
-                                            TableColumnJadwalAngsuranViewOnly
+                                <ul className="nav nav-tabs ">
+                                    <li
+                                        onClick={() =>
+                                            handleTabClick("detail_angsuran")
                                         }
-                                        apiEndpoint={`${EndPointRoutePumk.KartuAngsuranDetailJadwal}/${details.id}`}
-                                        showYearFilter={false}
-                                        showButtonAdd={false}
-                                        showSearch={false}
-                                        addClassTable="table-bordered shadow-none table-responsive"
-                                        header={details.suku_bunga}
-                                        toCurrencyColumn={[
-                                            "pokok",
-                                            "bunga",
-                                            "nilai_angsuran_per_bulan",
-                                            "jasa_admin_porsi_BUMN",
-                                            "jasa_admin_porsi_BAV_PMVD",
-                                            "total_bayar_ke_SMI",
-                                            "sisa_pokok",
-                                        ]}
-                                        dateFormatColumn={["jatuh_tempo"]}
-                                    />
+                                        className={
+                                            activeTab === "detail_angsuran"
+                                                ? "active"
+                                                : ""
+                                        }
+                                    >
+                                        <a
+                                            href="#tab_default_1"
+                                            data-toggle="tab"
+                                        >
+                                            {activeTab === "detail_angsuran" ? (
+                                                <b>Tabel Detail Angsuran</b>
+                                            ) : (
+                                                "Tabel Detail Angsuran"
+                                            )}
+                                        </a>
+                                    </li>
+                                    <li
+                                        onClick={() =>
+                                            handleTabClick("jadwal_angsuran")
+                                        }
+                                        className={
+                                            activeTab === "jadwal_angsuran"
+                                                ? "active"
+                                                : ""
+                                        }
+                                    >
+                                        <a
+                                            href="#tab_default_2"
+                                            data-toggle="tab"
+                                        >
+                                            {activeTab === "jadwal_angsuran" ? (
+                                                <b>Tabel Jadwal Angsuran</b>
+                                            ) : (
+                                                "Tabel Jadwal Angsuran"
+                                            )}
+                                        </a>
+                                    </li>
+                                </ul>
+                                <div className="tab-content">
+                                    <div
+                                        className="tab-pane active"
+                                        id="tab_default_1"
+                                    >
+                                        <Table
+                                            // id={`${details.id}`}
+                                            // linkAdd={``}
+                                            linkDetail={``}
+                                            columns={TableColumnDetailAngsuran}
+                                            apiEndpoint={`${EndPointRoutePumk.KartuAngsuranDetailAngsuran}/${details.id}`}
+                                            showYearFilter={false}
+                                            // showButtonAdd={false}
+                                            // showSearch={false}
+                                            addClassTable="table-bordered shadow-none table-responsive"
+                                            // header={details.suku_bunga}
+                                            toCurrencyColumn={[
+                                                "pokok",
+                                                "bunga",
+                                                "nilai_angsuran_per_bulan",
+                                                "jasa_admin_porsi_BUMN",
+                                                "jasa_admin_porsi_BAV_PMVD",
+                                                "total_bayar_ke_SMI",
+                                                "sisa_pokok",
+                                            ]}
+                                            dateFormatColumn={[""]}
+                                            yearFormatColumn={[""]}
+                                        />
+                                    </div>
+
+                                    <div
+                                        className="tab-pane"
+                                        id="tab_default_2"
+                                    ></div>
                                 </div>
                             </div>
                         </div>
