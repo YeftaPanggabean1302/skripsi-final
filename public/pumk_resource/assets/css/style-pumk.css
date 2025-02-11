@@ -7237,6 +7237,11 @@ Licensed under MIT
     padding-top: 0.5em;
 }
 
+.detail-label-information {
+    border: 1px solid #b9b9b9;
+    padding-top: 0.5em;
+}
+
 .border-radius-pumk{
     border-radius: 8px;
 }
