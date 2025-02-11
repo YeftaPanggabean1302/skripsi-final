@@ -52,6 +52,15 @@ const SectorDistribution: React.FC = () => {
     useEffect(() => {
         const fetchData = async () => {
             try {
+                if (selectedStartYear != "" && selectedEndYear != "") {
+                    if (selectedStartYear > selectedEndYear) {
+                        setValidationYear(
+                            "Tahun Awal tidak boleh lebih besar dari Tahun Akhir!",
+                        );
+                    } else {
+                        setValidationYear(""); // Clear message
+                    }
+                }
                 // const mitraResponse = await axios.get(`${EndPointRoutePumk.SektorPenyalurMitra}`);
                 // const pembiayaanResponse = await axios.get(`${EndPointRoutePumk.SektorPenyalurPembiayan}`);
                 const sektorPenyaluranResponse = await axios.get(
@@ -211,13 +220,6 @@ const SectorDistribution: React.FC = () => {
                         items={YearList}
                         onChange={(value) => {
                             setSelectedStartYear(value);
-                            if (value > selectedEndYear) {
-                                setValidationYear(
-                                    "Tahun Awal tidak boleh lebih besar dari Tahun Akhir!",
-                                );
-                            } else {
-                                setValidationYear(""); // Clear message
-                            }
                         }}
                         defaultValue={selectedStartYear}
                         placeholderOptions={"Tahun Awal"}
@@ -231,13 +233,6 @@ const SectorDistribution: React.FC = () => {
                         items={YearList}
                         onChange={(value) => {
                             setSelectedEndYear(value);
-                            if (selectedStartYear > value) {
-                                setValidationYear(
-                                    "Tahun Awal tidak boleh lebih besar dari Tahun Akhir!",
-                                );
-                            } else {
-                                setValidationYear(""); // Clear message
-                            }
                         }}
                         defaultValue={selectedEndYear}
                         placeholderOptions={"Tahun Akhir"}
