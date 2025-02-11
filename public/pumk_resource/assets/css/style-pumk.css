@@ -7113,3 +7113,7 @@ header .form-inline .search-form.close {
     color: #555;
     margin-bottom: 5px;
 }
+
+.border-radius-pumk{
+    border-radius: 8px;
+}

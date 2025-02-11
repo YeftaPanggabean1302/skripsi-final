@@ -1,5 +1,6 @@
 import React from "react";
 import { Inertia } from "@inertiajs/inertia";
+import Swal from "sweetalert2";
 
 interface DraftButtonProps {
     addClass?: string;
@@ -13,8 +14,29 @@ export const DraftButton: React.FC<DraftButtonProps> = ({
     data,
 }) => {
     const handleClick = () => {
-        // Use Inertia to send data as a POST request
-        Inertia.post(url, data);
+        Swal.fire({
+            title: "Apakah Anda Yakin Untuk Masukkan ke Draft?",
+            imageUrl: "/images/alert/alert-draft.svg", // Replace with your image URL
+            imageWidth: 250,
+            imageHeight: 250,
+            imageAlt: "Custom Image",
+            showCancelButton: true,
+            confirmButtonColor: "#0096F2",
+            cancelButtonColor: "#E7242A",
+            confirmButtonText: "Ya, Simpan!",
+            cancelButtonText: "Cancel",
+            reverseButtons: true,
+            customClass: {
+                confirmButton: "border-radius-pumk fs-8",
+                cancelButton: "border-radius-pumk fs-8",
+                title: "fw-bolder fs-5",
+            },
+        }).then((result) => {
+            if (result.isConfirmed) {
+                // Use Inertia to send data as a POST request
+                Inertia.post(url, data);
+            }
+        });
     };
 
     return (
