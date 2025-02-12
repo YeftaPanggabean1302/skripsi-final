@@ -290,5 +290,6 @@ return [
         PermissionConstant::PUMK_COVENANT_CREATE,
         PermissionConstant::PUMK_COVENANT_EDIT,
         PermissionConstant::PUMK_COVENANT_DELETE,
+        PermissionConstant::PUMK_COVENANT_VIEW_ONLY
     ]
 ];
