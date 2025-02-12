@@ -7245,3 +7245,10 @@ Licensed under MIT
 .border-radius-pumk{
     border-radius: 8px;
 }
+
+.dotted-line {
+    border: none; /* Remove default border */
+    border-top: 2px dotted #000; /* Set dotted border */
+    width: 50%; /* Set the width of the line */
+    margin: 20px auto; /* Center the line and add some margin */
+}

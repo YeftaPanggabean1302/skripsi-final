@@ -87,7 +87,6 @@ const Detail = ({ details }: DetailProps) => {
                                     <b>Detail Assessment</b>
                                 </label>
                             </div>
-
                             <div className="col-4 detail-label-title">
                                 <label>
                                     <strong>Nama File Assessment</strong>
@@ -141,7 +140,6 @@ const Detail = ({ details }: DetailProps) => {
                                     <strong>Jumlah Anggaran PUMK</strong>
                                 </label>
                             </div>
-
                             <div className="col-8 detail-label-information">
                                 <label>{details.jumlah_anggaran}</label>
                             </div>
@@ -150,7 +148,6 @@ const Detail = ({ details }: DetailProps) => {
                                     <strong>Jumlah Mitra Binaan</strong>
                                 </label>
                             </div>
-
                             <div className="col-8 detail-label-information">
                                 <label>{details.jumlah_mitra_binaan}</label>
                             </div>
@@ -159,7 +156,6 @@ const Detail = ({ details }: DetailProps) => {
                                     <strong>File Assessment</strong>
                                 </label>
                             </div>
-
                             <div className="col-8 detail-label-information">
                                 <label>{details.upload_file}</label>
                             </div>

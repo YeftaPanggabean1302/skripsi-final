@@ -31,6 +31,7 @@ interface TableProps {
     setSortOrder?: (order: any) => void;
     showYearFilter?: boolean;
     showStatusFilter?: boolean;
+    showEntries?: boolean;
 }
 
 const Table = ({
@@ -55,6 +56,7 @@ const Table = ({
     setSortOrder,
     showYearFilter,
     showStatusFilter,
+    showEntries = true,
     addStyle = {},
 }: TableProps) => {
     const [data, setData] = useState<any[]>([]);
@@ -455,35 +457,41 @@ const Table = ({
                             </ul>
                         </nav>
                         <div className="d-flex">
-                            <span
-                                className="p-2"
-                                style={{
-                                    fontSize: "0.8rem",
-                                }}
-                            >
-                                Show
-                            </span>
-                            <SelectBox
-                                items={DataPerPage}
-                                onChange={(value) => setDataPerPage(value)}
-                                defaultValue={dataPerPage}
-                                placeholderOptions={""}
-                                showPlaceHolder={false}
-                                addStyle={{
-                                    width: "34%",
-                                    borderRadius: "9px",
-                                    borderColor: "var(--primary-pumk)",
-                                    paddingLeft: "14px",
-                                }}
-                            />
-                            <span
-                                className="p-2"
-                                style={{
-                                    fontSize: "0.8rem",
-                                }}
-                            >
-                                Entries
-                            </span>
+                            {showEntries && (
+                                <>
+                                    <span
+                                        className="p-2"
+                                        style={{
+                                            fontSize: "0.8rem",
+                                        }}
+                                    >
+                                        Show
+                                    </span>
+                                    <SelectBox
+                                        items={DataPerPage}
+                                        onChange={(value) =>
+                                            setDataPerPage(value)
+                                        }
+                                        defaultValue={dataPerPage}
+                                        placeholderOptions={""}
+                                        showPlaceHolder={false}
+                                        addStyle={{
+                                            width: "34%",
+                                            borderRadius: "9px",
+                                            borderColor: "var(--primary-pumk)",
+                                            paddingLeft: "14px",
+                                        }}
+                                    />
+                                    <span
+                                        className="p-2"
+                                        style={{
+                                            fontSize: "0.8rem",
+                                        }}
+                                    >
+                                        Entries
+                                    </span>
+                                </>
+                            )}
                             <span
                                 style={{
                                     fontSize: "0.8rem",
