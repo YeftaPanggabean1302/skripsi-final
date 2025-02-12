@@ -75,7 +75,10 @@ const InputForm: React.FC<InputFormProperty> = ({
     return (
         <div className="form-group">
             {label && (
-                <label className={addClassLabel} htmlFor={name}>
+                <label
+                    className={`text-primary-pumk fs-8 ${addClassLabel}`}
+                    htmlFor={name}
+                >
                     <span>{label}</span>
                     {required && <span style={{ color: "red" }}> *</span>}{" "}
                     {/* Indicate required field */}
@@ -83,7 +86,7 @@ const InputForm: React.FC<InputFormProperty> = ({
             )}
             <input
                 type={type}
-                className={classNames("form-control", className, {
+                className={classNames("form-control fs-9", className, {
                     "is-invalid": error,
                 })}
                 value={value}

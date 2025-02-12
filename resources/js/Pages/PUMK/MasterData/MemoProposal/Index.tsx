@@ -8,7 +8,12 @@ import { PermissionPUMK } from "@/Enums/PermissionPUMK";
 
 const Index = () => {
     return (
-        <MainPUMK title="Memo Penyaluran" secondTitle="Dashboard">
+        <MainPUMK
+            header="Memo Penyaluran"
+            title="Daftar Memo Penyaluran"
+            secondTitle=""
+            hasSecondTitle={false}
+        >
             <TablePUMK
                 linkAdd={`${RoutePUMK.CreateMemoPenyaluran}`}
                 linkDetail={`${RoutePUMK.DetailMemoPenyaluran}`}

@@ -13,6 +13,7 @@ const TopNav = ({
     title,
     secondTitle = "",
     hasSecondTitle = false,
+    titleLinks = [],
 }) => {
     const { props } = usePage(); // Destructure the props object
     const [user, setUser] = useState(null);
@@ -156,19 +157,47 @@ const TopNav = ({
                                 {header}
                             </div>
                             <div className="col-12 fs-8 breadcrumb-custom">
-                                <span
-                                    className={`${
-                                        hasSecondTitle ? "" : "active"
-                                    }`}
-                                >
-                                    {title}
-                                </span>
-                                {hasSecondTitle && (
-                                    <span
-                                        className={`${
-                                            hasSecondTitle ? "active" : ""
-                                        }`}
-                                    >{` / ${secondTitle}`}</span>
+                                {hasSecondTitle ? (
+                                    <>
+                                        <a href={titleLinks[0] ?? `#`}>
+                                            {title}
+                                        </a>
+                                        {Array.isArray(secondTitle) ? (
+                                            secondTitle.map((title, index) => (
+                                                <>
+                                                    {" / "}
+                                                    {index ==
+                                                    secondTitle.length - 1 ? (
+                                                        <span
+                                                            key={index}
+                                                            className="active"
+                                                        >
+                                                            {title}
+                                                        </span>
+                                                    ) : (
+                                                        <a
+                                                            href={
+                                                                titleLinks[
+                                                                    index + 1
+                                                                ] ?? `#`
+                                                            }
+                                                        >
+                                                            {title}
+                                                        </a>
+                                                    )}
+                                                </>
+                                            ))
+                                        ) : (
+                                            <>
+                                                {" / "}
+                                                <span className="active">
+                                                    {secondTitle}
+                                                </span>
+                                            </>
+                                        )}
+                                    </>
+                                ) : (
+                                    <span className="active">{title}</span>
                                 )}
                             </div>
                         </div>

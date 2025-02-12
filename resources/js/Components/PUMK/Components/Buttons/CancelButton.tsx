@@ -44,7 +44,7 @@ export const CancelButton: React.FC<CancelButtonProps> = ({
     return (
         <button
             type="button"
-            className={`btn btn-danger ${addClass}`}
+            className={`btn btn-danger fs-8 ${addClass}`}
             onClick={handleClick}
             style={{
                 borderRadius: "8px",
