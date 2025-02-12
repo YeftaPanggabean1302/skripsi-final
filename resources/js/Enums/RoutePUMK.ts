@@ -61,6 +61,11 @@ export const RoutePUMK = {
     DetailKartuAngsuranView : "/pumk/kartu-angsuran/kartu-angsuran-view/detail",
     EditKartuAngsuran : "/pumk/kartu-angsuran/edit",
 
+    Covenant: "/pumk/covenant",
+    CreateCovenant: "/pumk/covenant/create",
+    DetailCovenant: "/pumk/covenant/detail",
+    EditCovenant: "/pumk/covenant/edit",
+
 
     SektorPenyalur : "/pumk/sektor-penyaluran",
     // CreateSektorPenyalur : "/pumk/sektor-penyalur/create",
@@ -195,6 +200,12 @@ export const EndPointRoutePumk = {
     KartuAngsuranGetHistory : "/pumk/kartu-angsuran/historyLogs",
     DownloadKartuAngsuran : "/pumk/kartu-angsuran/download",
     UploadBuktiBayar : "/pumk/kartu-angsuran/upload-bayar",
+
+    CovenantList: "/pumk/covenant/list",
+    CovenantCreate: "/pumk/covenant/create",
+    CovenantEdit: "/pumk/covenant/edit",
+    CovenantDelete: "/pumk/covenant/delete",
+    CovenantDetail: "/pumk/covenant/detail-covenant",
 
     RekapList : "/pumk/rekap/list",
     RekapCreate : "/pumk/rekap/create",

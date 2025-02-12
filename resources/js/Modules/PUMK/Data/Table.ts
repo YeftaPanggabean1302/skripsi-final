@@ -80,3 +80,12 @@ export const TableListMitraBinaan = [
     { header: "Sektor Penyaluran", accessorKey: "sektor_penyaluran" },
     { header: "Jumlah Pembiayaan", accessorKey: "jumlah_pembiayaan" },
 ];
+
+export const TableColumnCovenant = [
+    { header: "Nama Covenant", accessorKey: "nama_dokumen" },
+    { header: "Tahun Penyaluran", accessorKey: "tahun_penyaluran" },
+    { header: "Nama Lembaga Penyalur", accessorKey: "nama_lembaga_penyalur" },
+    { header: "Periode", accessorKey: "periode" },
+    { header: "Status", accessorKey : "status" },
+    { header: "Action", accessorKey: "id" }
+];

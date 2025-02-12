@@ -29,6 +29,10 @@ const SidebarCustom = () => {
         "kartu-angsuran/create",
         "kartu-angsuran/detail",
         "kartu-angsuran/edit",
+        "covenant",
+        "covenant/create",
+        "covenant/detail",
+        "covenant/edit",
         "audit-trail",
         "assessment",
         "memo-penyalur",
@@ -61,6 +65,12 @@ const SidebarCustom = () => {
         "kartu-angsuran/create",
         "kartu-angsuran/detail",
         "kartu-angsuran/edit",
+    ];
+    const activeCovenantMaster = [
+        "covenant",
+        "covenant/create",
+        "covenant/detail",
+        "covenant/edit",
     ];
     const showMasterDataSecondRoute = ["masterdata", undefined];
     const showDokumenPenyalur = [
@@ -203,6 +213,7 @@ const SidebarCustom = () => {
                                 PermissionPUMK.pumkLembagaPenyaluranView.toString(),
                                 PermissionPUMK.pumkMitraBinaanView.toString(),
                                 PermissionPUMK.pumkKartuAngsuranView.toString(),
+                                PermissionPUMK.pumkCovenantView.toString(),
                             ],
                             false,
                         ) && (
@@ -352,6 +363,17 @@ const SidebarCustom = () => {
                                         ),
                                         havePermission: PermissionCheck([
                                             PermissionPUMK.pumkKartuAngsuranView.toString(),
+                                        ]),
+                                    },
+                                    {
+                                        text: "Covenant",
+                                        link: "/pumk/covenant",
+                                        isActive: RouteActiveCheck(
+                                            urlAfterPumk,
+                                            activeCovenantMaster,
+                                        ),
+                                        havePermission: PermissionCheck([
+                                            PermissionPUMK.pumkCovenantView.toString(),
                                         ]),
                                     },
                                     {
