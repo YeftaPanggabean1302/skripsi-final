@@ -53,14 +53,14 @@ const SelectForm: React.FC<SelectFormProps> = ({
     return (
         <div className={`form-group ${addClass}`}>
             {label && (
-                <label className={addClassLabel}>
+                <label className={`text-primary-pumk fs-8 ${addClassLabel}`}>
                     <span>{label}</span>
                     {required && <span style={{ color: "red" }}> *</span>}{" "}
                     {/* Indicate required field */}
                 </label>
             )}
             <select
-                className={`form-control ${addClassSelect} ${
+                className={`form-control fs-9 ${addClassSelect} ${
                     error ? "is-invalid" : ""
                 }`} // Add invalid class if there's an error
                 value={value} // Controlled component

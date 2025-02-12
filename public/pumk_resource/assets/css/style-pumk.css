@@ -5107,6 +5107,14 @@ header.fixed-top {
     color: #aaabae;
 }
 
+.header-menu .breadcrumb-custom a {
+    color: #aaabae;
+}
+
+.header-menu .breadcrumb-custom a:hover {
+    color: #ffffff;
+}
+
 .header-menu .breadcrumb-custom .active {
     color: #ffffff;
 }

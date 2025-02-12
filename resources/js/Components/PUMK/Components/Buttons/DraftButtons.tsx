@@ -42,7 +42,7 @@ export const DraftButton: React.FC<DraftButtonProps> = ({
     return (
         <button
             type="button"
-            className={`btn btn-secondary-pumk ${addClass}`}
+            className={`btn btn-secondary-pumk fs-8 ${addClass}`}
             onClick={handleClick}
             style={{
                 borderRadius: "8px",

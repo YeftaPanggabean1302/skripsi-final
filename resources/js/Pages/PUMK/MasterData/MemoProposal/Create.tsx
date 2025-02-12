@@ -7,7 +7,7 @@ import InputForm from "@/Components/PUMK/Components/Forms/InputForms";
 import SelectForm from "@/Components/PUMK/Components/Forms/SelectForms";
 import Select from "react-dropdown-select";
 import TextAreaForm from "@/Components/PUMK/Components/Forms/TextAreaForm";
-import { EndPointRoutePumk } from "@/Enums/RoutePUMK";
+import { EndPointRoutePumk, RoutePUMK } from "@/Enums/RoutePUMK";
 import MainPUMK from "@/Layouts/MainPUMK";
 import Axios from "axios";
 import React, { useState } from "react";
@@ -122,10 +122,15 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
     };
 
     return (
-        <MainPUMK title="Memo Penyalur" secondTitle="Tambah Baru Memo Penyalur">
+        <MainPUMK
+            header="Memo Penyaluran"
+            title="Daftar Memo Penyalur"
+            secondTitle="Tambah Memo Penyaluran"
+            titleLinks={[RoutePUMK.MemoPenyaluran]}
+        >
             <CardForm formTitle="Tambah Baru Memo Penyalur">
                 <div className="row justify-content-center">
-                    <div className="col-4">
+                    <div className="col-6">
                         <SelectForm
                             label="Tahun Penyaluran PUMK"
                             items={YearList}
@@ -133,12 +138,14 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
                             required={true}
                             value={formState.tahun_penyaluran}
                             errorMessage={errors.tahun_penyaluran}
+                            addClassLabel="text-primary-pumk fs-8"
+                            addClassSelect="fs-9"
                         />
                     </div>
-                    <div className="col-4">
+                    <div className="col-6">
                         <div className="form-group">
-                            <label>
-                                <strong>Nama File Assessment</strong>
+                            <label className="text-primary-pumk fs-8">
+                                <span>Nama File Assessment</span>
                                 <span style={{ color: "red" }}> *</span>
                             </label>
                             <Select
@@ -154,6 +161,10 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
                                 required={true}
                                 loading={loadingAssessment}
                                 clearOnBlur={true}
+                                style={{ borderRadius: "8px" }}
+                                className={`fs-9 ${
+                                    errors.nama_lembaga ? "is-invalid" : ""
+                                }`}
                             />
                             {errors.nama_file_assessment && (
                                 <div
@@ -163,6 +174,7 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
                                         marginTop: ".25rem",
                                         fontSize: "80%",
                                     }}
+                                    className="fs-10"
                                 >
                                     "Nama File Assessment" is required.
                                 </div>
@@ -171,7 +183,7 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
                     </div>
                 </div>
                 <div className="row justify-content-center">
-                    <div className="col-4">
+                    <div className="col-6">
                         <InputForm
                             type="text"
                             placeholder={"Masukkan Nama File Memo Penyalur"}
@@ -182,9 +194,11 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
                             required={true}
                             errorMessage={errors.nama_file_memo}
                             maxLength={150}
+                            addClassLabel="text-primary-pumk fs-8"
+                            className="fs-9"
                         />
                     </div>
-                    <div className="col-4">
+                    <div className="col-6">
                         <InputForm
                             type="text"
                             label="Nomor Memo"
@@ -194,11 +208,13 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
                             value={formState.nomor_memo}
                             required={true}
                             errorMessage={errors.nomor_memo}
+                            addClassLabel="text-primary-pumk fs-8"
+                            className="fs-9"
                         />
                     </div>
                 </div>
                 <div className="row justify-content-center">
-                    <div className="col-8">
+                    <div className="col-12">
                         <TextAreaForm
                             label="Perihal"
                             placeholder="Masukkan Perihal"
@@ -208,11 +224,13 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
                             required={true}
                             errorMessage={errors.perihal}
                             maxLength={500}
+                            addClassLabel="text-primary-pumk fs-8"
+                            addClass="fs-9"
                         />
                     </div>
                 </div>
                 <div className="row justify-content-center">
-                    <div className="col-4">
+                    <div className="col-6">
                         <InputForm
                             type="date"
                             label="Tanggal Memo"
@@ -222,32 +240,36 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
                             value={formState.tanggal_memo}
                             required={true}
                             errorMessage={errors.tanggal_memo}
+                            addClassLabel="text-primary-pumk fs-8"
+                            className="fs-9"
                         />
                     </div>
-                    <div className="col-4">
+                    <div className="col-6">
                         <FileInputForms
                             label="Upload File Memo Penyaluran"
-                            placeholder={"Please upload a .pdf file"}
+                            placeholder={"Masukan file memo penyaluran"}
                             onChange={handleFileChange}
                             required={true}
                             acceptTypes={"pdf"}
                             errorMessage={errors.upload_file}
+                            addClassLabel="text-primary-pumk fs-8"
+                            addClassFile="fs-9"
                         />
                     </div>
                 </div>
                 <div className="row justify-content-center mt-4">
-                    <div className="col-8">
+                    <div className="col-12">
                         <div className="form-group">
-                            <CancelButton />
+                            <CancelButton addClass="fs-8" />
                             <DraftButton
                                 data={{ form: formState, status: "draft" }}
                                 url={EndPointRoutePumk.MemoProposalCreate}
-                                addClass="ml-2"
+                                addClass="ml-2 fs-8"
                             />
                             <SubmitButton
                                 data={{ form: formState, status: "selesai" }}
                                 url={EndPointRoutePumk.MemoProposalCreate}
-                                addClass="ml-2"
+                                addClass="ml-2 fs-8"
                                 setFieldError={setFieldError}
                                 requiredFields={[
                                     "nama_file_assessment",

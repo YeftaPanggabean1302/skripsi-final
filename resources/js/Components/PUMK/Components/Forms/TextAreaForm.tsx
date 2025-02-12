@@ -11,6 +11,7 @@ interface TextAreaProps {
     required?: boolean;
     errorMessage?: string; // Prop for error message
     maxLength?: number; // New prop for maximum character limit
+    addClassLabel?: string;
 }
 
 const TextAreaForm = ({
@@ -24,6 +25,7 @@ const TextAreaForm = ({
     required = false,
     errorMessage,
     maxLength,
+    addClassLabel = "",
 }: TextAreaProps) => {
     const [error, setError] = useState<string | null>(null);
     const [charCount, setCharCount] = useState<number>(value.length);
@@ -61,13 +63,16 @@ const TextAreaForm = ({
 
     return (
         <div className="form-group">
-            <label htmlFor={name}>
-                <strong>{label}</strong>
+            <label
+                className={`text-primary-pumk fs-8 ${addClassLabel}`}
+                htmlFor={name}
+            >
+                <span>{label}</span>
                 {required && <span style={{ color: "red" }}> *</span>}{" "}
                 {/* Indicate required field */}
             </label>
             <textarea
-                className={`form-control ${addClass} ${
+                className={`form-control fs-9 ${addClass} ${
                     error ? "is-invalid" : ""
                 }`}
                 rows={3}
@@ -80,7 +85,7 @@ const TextAreaForm = ({
                 required={required}
                 maxLength={maxLength}
             />
-            {error && <div className="invalid-feedback">{error}</div>}
+            {error && <div className="invalid-feedback fs-10">{error}</div>}
             {/* {maxLength && (
                 <div className="char-count">
                     {charCount}/{maxLength} characters

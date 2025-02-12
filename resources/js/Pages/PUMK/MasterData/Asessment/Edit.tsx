@@ -41,6 +41,7 @@ const jumlahMitraBinaan = [
 
 const Edit = ({ details }: EditForm) => {
     const [formState, setFormState] = useState({
+        id: details.id || "",
         nama_file_assessment: details.nama_file_assessment || "",
         tanggal_assessment: details.tanggal_assessment || "",
         tahun_penyaluran: details.tahun_penyaluran || "",
@@ -151,7 +152,15 @@ const Edit = ({ details }: EditForm) => {
     };
 
     return (
-        <MainPUMK title="Edit Assessment" secondTitle="Edit Assessment">
+        <MainPUMK
+            header="Assessment"
+            title="Daftar Assessment"
+            secondTitle={["Lihat Detil Assessment", "Edit Assessment"]}
+            titleLinks={[
+                `${RoutePUMK.Asessment}`,
+                `${RoutePUMK.DetailAssessment}/${formState.id}`,
+            ]}
+        >
             <CardForm formTitle="Edit Assessment">
                 {/* File Assessment */}
                 <div className="row justify-content-center">
@@ -230,7 +239,7 @@ const Edit = ({ details }: EditForm) => {
                             />
                         ) : (
                             <div className="form-group">
-                                <label>
+                                <label className="text-primary-pumk fs-8">
                                     <strong>Nama Lembaga</strong>
                                     <span style={{ color: "red" }}> *</span>
                                 </label>
@@ -310,6 +319,7 @@ const Edit = ({ details }: EditForm) => {
                             errorMessage={errors.jumlah_anggaran_pumk}
                             addClassLabel="text-primary-pumk fs-8"
                             className="fs-9"
+                            withBadge={true}
                         />
                     </div>
                 </div>

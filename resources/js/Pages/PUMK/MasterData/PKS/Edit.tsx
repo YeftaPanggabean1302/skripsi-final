@@ -2,7 +2,7 @@ import { CancelButton } from "@/Components/PUMK/Components/Buttons/CancelButton"
 import { DraftButton } from "@/Components/PUMK/Components/Buttons/DraftButtons";
 import { SubmitButton } from "@/Components/PUMK/Components/Buttons/SubmitButton";
 import { CardForm } from "@/Components/PUMK/Components/Cards/CardForm";
-import FileInputForms from "@/Components/PUMK/Components/FormsAno/FileInputForms";
+import FileInputForms from "@/Components/PUMK/Components/Forms/FileInputForms";
 import InputForm from "@/Components/PUMK/Components/Forms/InputForms";
 import SelectForm from "@/Components/PUMK/Components/Forms/SelectForms";
 import { EndPointRoutePumk, RoutePUMK } from "@/Enums/RoutePUMK";
@@ -182,10 +182,21 @@ const Edit = () => {
     }, [formDetails]);
 
     return (
-        <MainPUMK title="Perjanjian Kerjasama" secondTitle="Edit PKS">
+        <MainPUMK
+            header="Perjanjian Kerjasama"
+            title="Daftar Perjanjian Kerjasama"
+            secondTitle={[
+                "Lihat Detil Perjanjian Kerjasama",
+                "Edit Perjanjian Kerjasama",
+            ]}
+            titleLinks={[
+                `${RoutePUMK.Pks}`,
+                `${RoutePUMK.DetailPks}/${formDetails.id}`,
+            ]}
+        >
             <CardForm formTitle="Edit PKS">
                 <div className="row justify-content-center">
-                    <div className="col-4">
+                    <div className="col-6">
                         {formDetails.status == "draft" ? (
                             <SelectForm
                                 label="Tahun Penyaluran PUMK"
@@ -206,11 +217,11 @@ const Edit = () => {
                             />
                         )}
                     </div>
-                    <div className="col-4">
+                    <div className="col-6">
                         {formDetails.status == "draft" ? (
                             <div className="form-group">
-                                <label>
-                                    <strong>Nama File Assessment</strong>
+                                <label className="text-primary-pumk fs-8">
+                                    <span>Nama File Assessment</span>
                                     <span style={{ color: "red" }}> *</span>
                                 </label>
                                 <Select
@@ -228,6 +239,7 @@ const Edit = () => {
                                     required={true}
                                     loading={loadingAssessment}
                                     clearOnBlur={true}
+                                    className="fs-9"
                                 />
                                 {errors.nama_file_assessment && (
                                     <div
@@ -255,7 +267,7 @@ const Edit = () => {
                     </div>
                 </div>
                 <div className="row justify-content-center">
-                    <div className="col-8">
+                    <div className="col-6">
                         <InputForm
                             type="text"
                             label="Nama File PKS"
@@ -267,9 +279,7 @@ const Edit = () => {
                             maxLength={150}
                         />
                     </div>
-                </div>
-                <div className="row justify-content-center">
-                    <div className="col-4">
+                    <div className="col-6">
                         <InputForm
                             type="text"
                             label="Nama PKS"
@@ -282,7 +292,9 @@ const Edit = () => {
                             maxLength={40}
                         />
                     </div>
-                    <div className="col-4">
+                </div>
+                <div className="row justify-content-center">
+                    <div className="col-6">
                         <InputForm
                             type="text"
                             label="Nomor PKS"
@@ -295,9 +307,21 @@ const Edit = () => {
                             maxLength={50}
                         />
                     </div>
+                    <div className="col-6">
+                        <InputForm
+                            type="date"
+                            label="Tanggal PKS"
+                            placeholder="Pilih tanggal PKS"
+                            name="tanggal_pks"
+                            onChange={handleChange("tanggal_pks")}
+                            value={formState.tanggal_pks}
+                            required={true}
+                            errorMessage={errors.tanggal_pks}
+                        />
+                    </div>
                 </div>
                 <div className="row justify-content-center">
-                    <div className="col-4">
+                    <div className="col-6">
                         <InputForm
                             type="text"
                             label="Nama Pihak Kedua"
@@ -310,7 +334,7 @@ const Edit = () => {
                             errorMessage={errors.nama_pihak_kedua}
                         />
                     </div>
-                    <div className="col-4">
+                    <div className="col-6">
                         <InputForm
                             type="text"
                             label="Nomor Pihak Kedua"
@@ -325,22 +349,10 @@ const Edit = () => {
                     </div>
                 </div>
                 <div className="row justify-content-center">
-                    <div className="col-4">
-                        <InputForm
-                            type="date"
-                            label="Tanggal PKS"
-                            placeholder="Pilih tanggal PKS"
-                            name="tanggal_pks"
-                            onChange={handleChange("tanggal_pks")}
-                            value={formState.tanggal_pks}
-                            required={true}
-                            errorMessage={errors.tanggal_pks}
-                        />
-                    </div>
-                    <div className="col-2">
+                    <div className="col-6">
                         <FileInputForms
                             label="Upload File Legal Review"
-                            placeholder={"Please upload .pdf file"}
+                            placeholder={"Masukan file legal review"}
                             onChange={handleFileChangeLegalReview}
                             acceptTypes={"pdf"}
                             required={true}
@@ -348,10 +360,10 @@ const Edit = () => {
                             value={formState.upload_file_legal_review}
                         />
                     </div>
-                    <div className="col-2">
+                    <div className="col-6">
                         <FileInputForms
                             label="Upload File PKS"
-                            placeholder={"Please upload a .pdf file"}
+                            placeholder={"Masukan file pks"}
                             onChange={handleFileChangeFilePks}
                             acceptTypes={"pdf"}
                             required={true}
@@ -361,7 +373,7 @@ const Edit = () => {
                     </div>
                 </div>
                 <div className="row justify-content-center mt-4">
-                    <div className="col-8">
+                    <div className="col-12">
                         <div className="form-group">
                             <CancelButton />
                             {formDetails.status == "draft" && (

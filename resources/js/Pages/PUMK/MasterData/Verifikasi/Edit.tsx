@@ -1,8 +1,8 @@
-import { CancelButton } from "@/Components/PUMK/Components/ButtonsAno/CancelButton";
-import { DraftButton } from "@/Components/PUMK/Components/ButtonsAno/DraftButtons";
+import { CancelButton } from "@/Components/PUMK/Components/Buttons/CancelButton";
+import { DraftButton } from "@/Components/PUMK/Components/Buttons/DraftButtons";
 import { SubmitButton } from "@/Components/PUMK/Components/Buttons/SubmitButton";
 import { CardForm } from "@/Components/PUMK/Components/Cards/CardForm";
-import FileInputForms from "@/Components/PUMK/Components/FormsAno/FileInputForms";
+import FileInputForms from "@/Components/PUMK/Components/Forms/FileInputForms";
 import InputForm from "@/Components/PUMK/Components/Forms/InputForms";
 import SelectForm from "@/Components/PUMK/Components/Forms/SelectForms";
 import { EndPointRoutePumk, RoutePUMK } from "@/Enums/RoutePUMK";
@@ -30,6 +30,7 @@ interface EditForm {
 }
 
 interface FormState {
+    id: number;
     nama_file_assessment: string | number;
     nama_file_verifikasi: string;
     tanggal_verifikasi: string;
@@ -42,6 +43,7 @@ interface FormState {
 
 const Edit = ({ details }: EditForm) => {
     const [formState, setFormState] = useState<FormState>({
+        id: 0,
         nama_file_assessment: "",
         nama_file_verifikasi: "",
         tanggal_verifikasi: "",
@@ -148,6 +150,7 @@ const Edit = ({ details }: EditForm) => {
     useEffect(() => {
         setFormState((prevState) => ({
             ...prevState,
+            id: details.id,
             nama_file_assessment: details.assessment_pumk_id || "",
             nama_file_verifikasi: details.nama_file_verifikasi || "",
             tanggal_verifikasi: details.tanggal_verifikasi || "",
@@ -161,10 +164,18 @@ const Edit = ({ details }: EditForm) => {
     }, [details]);
 
     return (
-        <MainPUMK title="Edit Verifikasi" secondTitle="Edit Baru Verifikasi">
+        <MainPUMK
+            header="Verifikasi"
+            title="Daftar Verifikasi"
+            secondTitle={["Lihat Detil Verifikasi", "Edit Verifikasi"]}
+            titleLinks={[
+                `${RoutePUMK.Verifikasi}`,
+                `${RoutePUMK.DetailVerifikasi}/${formState.id}`,
+            ]}
+        >
             <CardForm formTitle="Edit Verifikasi">
                 <div className="row justify-content-center">
-                    <div className="col-4">
+                    <div className="col-6">
                         {details.status == "draft" ? (
                             <SelectForm
                                 label="Tahun Penyaluran PUMK"
@@ -185,11 +196,11 @@ const Edit = ({ details }: EditForm) => {
                             />
                         )}
                     </div>
-                    <div className="col-4">
+                    <div className="col-6">
                         {details.status == "draft" ? (
                             <div className="form-group">
-                                <label>
-                                    <strong>Nama File Assessment</strong>
+                                <label className="text-primary-pumk fs-8">
+                                    <span>Nama File Assessment</span>
                                     <span style={{ color: "red" }}> *</span>
                                 </label>
                                 <Select
@@ -207,6 +218,8 @@ const Edit = ({ details }: EditForm) => {
                                     required={true}
                                     loading={loadingAssessment}
                                     clearOnBlur={true}
+                                    style={{ borderRadius: "8px" }}
+                                    className="fs-9"
                                 />
                                 {errors.nama_file_assessment && (
                                     <div
@@ -216,6 +229,7 @@ const Edit = ({ details }: EditForm) => {
                                             marginTop: ".25rem",
                                             fontSize: "80%",
                                         }}
+                                        className="fs-10"
                                     >
                                         "Nama File Assessment" is required.
                                     </div>
@@ -234,7 +248,7 @@ const Edit = ({ details }: EditForm) => {
                     </div>
                 </div>
                 <div className="row justify-content-center">
-                    <div className="col-8">
+                    <div className="col-6">
                         <InputForm
                             type="text"
                             label="Nama lembaga Penyalur"
@@ -247,9 +261,7 @@ const Edit = ({ details }: EditForm) => {
                             errorMessage={errors.nama_lembaga_penyalur}
                         />
                     </div>
-                </div>
-                <div className="row justify-content-center">
-                    <div className="col-4">
+                    <div className="col-6">
                         <InputForm
                             type="text"
                             label="Nomor Perjanjian"
@@ -262,7 +274,22 @@ const Edit = ({ details }: EditForm) => {
                             readOnly
                         />
                     </div>
-                    <div className="col-4">
+                </div>
+                <div className="row justify-content-center">
+                    <div className="col-6">
+                        <InputForm
+                            type="text"
+                            label="Nama File Verifikasi"
+                            placeholder="Masukkan Nama File Verifikasi"
+                            name="nama_file"
+                            onChange={handleChange("nama_file_verifikasi")}
+                            value={formState.nama_file_verifikasi}
+                            required={true}
+                            errorMessage={errors.nama_file_verifikasi}
+                            maxLength={150}
+                        />
+                    </div>
+                    <div className="col-6">
                         <InputForm
                             type="date"
                             label="Tanggal Verifikasi"
@@ -275,11 +302,11 @@ const Edit = ({ details }: EditForm) => {
                         />
                     </div>
                 </div>
-                <div className="row justify-content-center">
-                    <div className="col-8">
+                <div className="row justify-content-start">
+                    <div className="col-6">
                         <FileInputForms
                             label="Upload File Verifikasi"
-                            placeholder={"Please upload a .pdf / images file"}
+                            placeholder={"Masukan file verifikasi"}
                             onChange={handleFileChange}
                             required={true}
                             acceptTypes="pdf"
@@ -290,9 +317,9 @@ const Edit = ({ details }: EditForm) => {
                     </div>
                 </div>
                 <div className="row justify-content-center mt-4">
-                    <div className="col-8">
+                    <div className="col-12">
                         <div className="form-group">
-                            <CancelButton url={RoutePUMK.Verifikasi} />
+                            <CancelButton redirect={RoutePUMK.Verifikasi} />
                             {details.status == "draft" && (
                                 <DraftButton
                                     data={{
@@ -302,7 +329,6 @@ const Edit = ({ details }: EditForm) => {
                                     }}
                                     url={EndPointRoutePumk.VerifikasiEdit}
                                     addClass="ml-2"
-                                    requiredFields={["nama_file_assessment"]}
                                 />
                             )}
                             <SubmitButton

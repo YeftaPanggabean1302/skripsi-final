@@ -16,8 +16,9 @@ type MainProps = {
     children: React.ReactNode;
     header?: string;
     title: string;
-    secondTitle: string;
+    secondTitle: any;
     hasSecondTitle?: boolean;
+    titleLinks?: string[];
 };
 
 const MainPUMK: React.FC<MainProps> = ({
@@ -26,6 +27,7 @@ const MainPUMK: React.FC<MainProps> = ({
     title,
     secondTitle,
     hasSecondTitle = true,
+    titleLinks = [],
 }) => {
     const segment = window.location.pathname.split("/");
     const currentRoutes = segment[2];
@@ -164,6 +166,7 @@ const MainPUMK: React.FC<MainProps> = ({
                     title={title}
                     secondTitle={secondTitle}
                     hasSecondTitle={hasSecondTitle}
+                    titleLinks={titleLinks}
                 />
 
                 <div className="content m-3">{children}</div>

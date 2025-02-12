@@ -6,7 +6,7 @@ import FileInputForms from "@/Components/PUMK/Components/Forms/FileInputForms";
 import InputDecimalNumber from "@/Components/PUMK/Components/Forms/InputDecimalNumber";
 import InputForm from "@/Components/PUMK/Components/Forms/InputForms";
 import SelectForm from "@/Components/PUMK/Components/Forms/SelectForms";
-import { EndPointRoutePumk } from "@/Enums/RoutePUMK";
+import { EndPointRoutePumk, RoutePUMK } from "@/Enums/RoutePUMK";
 import { YearList } from "@/Enums/YearList";
 import MainPUMK from "@/Layouts/MainPUMK";
 import Axios from "axios";
@@ -135,6 +135,7 @@ const Create = () => {
             header="Assessment"
             title="Daftar Assessment"
             secondTitle="Tambah Baru Assessment"
+            titleLinks={[RoutePUMK.Asessment]}
         >
             <CardForm formTitle="Tambah Baru Assessment">
                 <div className="row justify-content-center">
@@ -267,6 +268,7 @@ const Create = () => {
                             readOnly={true}
                             addClassLabel="text-primary-pumk fs-8"
                             className="fs-9"
+                            withBadge={true}
                         />
                     </div>
                 </div>
