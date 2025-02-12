@@ -74,6 +74,7 @@ export enum PermissionPUMK {
     pumkCovenantCreate = "pumk-covenant-create",
     pumkCovenantEdit = "pumk-covenant-edit",
     pumkCovenantDelete = "pumk-covenant-delete",
+    pumkCovenantViewOnly = "pumk-covenant-view-only",
 
     // Audit Trail
     pumkAuditTrailView = "pumk-audit-trail-view",
