@@ -157,7 +157,7 @@ export const SubmitButton = ({
     return (
         <button
             type="button"
-            className={`btn btn-primary-pumk ${addClass}`}
+            className={`btn btn-primary-pumk fs-8 ${addClass}`}
             onClick={handleSubmit}
             disabled={isSubmitting}
             style={{

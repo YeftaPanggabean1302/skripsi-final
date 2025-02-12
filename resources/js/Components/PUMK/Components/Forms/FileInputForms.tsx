@@ -155,14 +155,14 @@ const FileInputForms = ({
     return (
         <div className={classNames("form-group", className)}>
             {label && (
-                <label className={addClassLabel}>
+                <label className={`text-primary-pumk fs-8 ${addClassLabel}`}>
                     <span>{label}</span>
                     {required && <span style={{ color: "red" }}> *</span>}{" "}
                     {/* Indicate required field */}
                 </label>
             )}
             <div
-                className={`form-control custom-file-upload ${addClassFile} ${
+                className={`form-control custom-file-upload fs-9 ${addClassFile} ${
                     fileError ? "is-invalid" : ""
                 }`}
             >

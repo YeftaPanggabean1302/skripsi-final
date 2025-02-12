@@ -15,6 +15,7 @@ interface InputFormProperty {
     badge?: string;
     badgePosition?: string;
     formatText?: boolean;
+    addClassLabel?: string;
 }
 
 const InputDecimalNumberBadge: React.FC<InputFormProperty> = ({
@@ -31,6 +32,7 @@ const InputDecimalNumberBadge: React.FC<InputFormProperty> = ({
     badge = "%",
     badgePosition = "front",
     formatText = true,
+    addClassLabel = "",
 }) => {
     const [error, setError] = useState<string | null>(null);
 
@@ -81,7 +83,10 @@ const InputDecimalNumberBadge: React.FC<InputFormProperty> = ({
     return (
         <div className="input-group mb-3">
             {label ? (
-                <label htmlFor={name}>
+                <label
+                    className={`text-primary-pumk fs-8 ${addClassLabel}`}
+                    htmlFor={name}
+                >
                     <strong>{label}</strong>
                     {required && <span style={{ color: "red" }}> *</span>}{" "}
                     {/* Indicate required field */}
@@ -91,7 +96,7 @@ const InputDecimalNumberBadge: React.FC<InputFormProperty> = ({
             )}
             {badgePosition === "front" ? (
                 <div className="input-group-prepend">
-                    <span className="input-group-text" id="basic-addon1">
+                    <span className="input-group-text fs-9" id="basic-addon1">
                         {badge}
                     </span>
                 </div>
@@ -100,7 +105,7 @@ const InputDecimalNumberBadge: React.FC<InputFormProperty> = ({
             )}
             <input
                 type={type}
-                className={classNames("form-control", className, {
+                className={classNames("form-control fs-9", className, {
                     "is-invalid": error,
                 })}
                 value={formatText ? formatValue(value) : value}
@@ -112,8 +117,8 @@ const InputDecimalNumberBadge: React.FC<InputFormProperty> = ({
                 id={name} // Added for better accessibility
             />
             {badgePosition === "back" ? (
-                <div className="input-group-prepend">
-                    <span className="input-group-text" id="basic-addon1">
+                <div className="input-group-prepend fs-9">
+                    <span className="input-group-text fs-9" id="basic-addon1">
                         {badge}
                     </span>
                 </div>
@@ -121,7 +126,10 @@ const InputDecimalNumberBadge: React.FC<InputFormProperty> = ({
                 ""
             )}
             {error && (
-                <div className="invalid-feedback" style={{ color: "red" }}>
+                <div
+                    className="invalid-feedback fs-10"
+                    style={{ color: "red" }}
+                >
                     {error}
                 </div>
             )}{" "}
