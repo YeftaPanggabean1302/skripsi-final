@@ -271,4 +271,5 @@ class PermissionConstant
     const PUMK_COVENANT_CREATE = "pumk-covenant-create";
     const PUMK_COVENANT_EDIT = "pumk-covenant-edit";
     const PUMK_COVENANT_DELETE = "pumk-covenant-delete";
+    const PUMK_COVENANT_VIEW_ONLY = "pumk-covenant-view-only";
 }
