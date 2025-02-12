@@ -246,11 +246,11 @@ Route::middleware(['auth', 'reminderpumk'])->group(function () {
 
     Route::prefix("covenant")->group(function () {
 
-        Route::middleware('permissionpumk:' . PermissionConstant::PUMK_ASSESSMENT_VIEW)->get("/", [CovenantController::class, 'index'])->name("covenant.index");
-        Route::middleware('permissionpumk:' . PermissionConstant::PUMK_ASSESSMENT_CREATE)->get("/create", [CovenantController::class, 'create'])->name("covenant.create");
-        Route::middleware('permissionpumk:' . PermissionConstant::PUMK_ASSESSMENT_VIEW)->get("/detail/{id}", [CovenantController::class, 'detail'])->name("covenant.detail");
-        Route::middleware('permissionpumk:' . PermissionConstant::PUMK_ASSESSMENT_EDIT)->get("/edit/{id}", [CovenantController::class, 'edit'])->name("covenant.edit");
-        Route::middleware('permissionpumk:' . PermissionConstant::PUMK_ASSESSMENT_DELETE)->post("/delete/{id}", [CovenantController::class, 'delete']);
+        Route::middleware('permissionpumk:' . PermissionConstant::PUMK_COVENANT_VIEW)->get("/", [CovenantController::class, 'index'])->name("covenant.index");
+        Route::middleware('permissionpumk:' . PermissionConstant::PUMK_COVENANT_CREATE)->get("/create", [CovenantController::class, 'create'])->name("covenant.create");
+        Route::middleware('permissionpumk:' . PermissionConstant::PUMK_COVENANT_VIEW)->get("/detail/{id}", [CovenantController::class, 'detail'])->name("covenant.detail");
+        Route::middleware('permissionpumk:' . PermissionConstant::PUMK_COVENANT_EDIT)->get("/edit/{id}", [CovenantController::class, 'edit'])->name("covenant.edit");
+        Route::middleware('permissionpumk:' . PermissionConstant::PUMK_COVENANT_DELETE)->post("/delete/{id}", [CovenantController::class, 'delete']);
 
         Route::get("/list", [CovenantController::class, 'list'])->name("covenant.list");
 
