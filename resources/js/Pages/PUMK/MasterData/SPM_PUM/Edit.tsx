@@ -1,8 +1,8 @@
-import { CancelButton } from "@/Components/PUMK/Components/ButtonsAno/CancelButton";
-import { DraftButton } from "@/Components/PUMK/Components/ButtonsAno/DraftButtons";
+import { CancelButton } from "@/Components/PUMK/Components/Buttons/CancelButton";
+import { DraftButton } from "@/Components/PUMK/Components/Buttons/DraftButtons";
 import { SubmitButton } from "@/Components/PUMK/Components/Buttons/SubmitButton";
 import { CardForm } from "@/Components/PUMK/Components/Cards/CardForm";
-import FileInputForms from "@/Components/PUMK/Components/FormsAno/FileInputForms";
+import FileInputForms from "@/Components/PUMK/Components/Forms/FileInputForms";
 import InputForm from "@/Components/PUMK/Components/Forms/InputForms";
 import SelectForm from "@/Components/PUMK/Components/Forms/SelectForms";
 import { EndPointRoutePumk, RoutePUMK } from "@/Enums/RoutePUMK";
@@ -10,6 +10,7 @@ import MainPUMK from "@/Layouts/MainPUMK";
 import Axios from "axios";
 import React, { useState, useEffect } from "react";
 import { usePage } from "@inertiajs/inertia-react";
+import { Route } from "@/Enums/Route";
 
 interface DetailAssessment {
     id: string | number;
@@ -193,12 +194,17 @@ const Edit = ({ details }: EditForm) => {
     };
 
     return (
-        <MainPUMK title="Edit SPM/PUM" secondTitle="Edit Baru SPM/PUM">
+        <MainPUMK
+            header="SPM/PUM"
+            title="Daftar SPM/PUM"
+            secondTitle={["Lihat Detil SPM/PUM", "Edit SPM/PUM"]}
+            titleLinks={[`${RoutePUMK.SPM_PUM}/${formDetails.id}`]}
+        >
             <CardForm formTitle="Edit SPM/PUM">
                 <div className="row justify-content-center">
-                    <div className="col-4">
+                    <div className="col-6">
                         <InputForm
-                            label="Tahun Penyaluran"
+                            label="Tahun Penyaluran PUMK"
                             name="tahun_penyaluran"
                             onChange={handleChange("tahun_penyaluran")}
                             value={formState.tahun_penyaluran}
@@ -206,9 +212,9 @@ const Edit = ({ details }: EditForm) => {
                             readOnly={true}
                         />
                     </div>
-                    <div className="col-4">
+                    <div className="col-6">
                         <SelectForm
-                            label="File Assessment"
+                            label="Nama File Assessment"
                             items={items}
                             onChange={handleChange("nama_file_assessment")}
                             value={formState.nama_file_assessment}
@@ -218,7 +224,7 @@ const Edit = ({ details }: EditForm) => {
                     </div>
                 </div>
                 <div className="row justify-content-center">
-                    <div className="col-8">
+                    <div className="col-6">
                         <InputForm
                             type="text"
                             label="Nama Lembaga"
@@ -229,14 +235,13 @@ const Edit = ({ details }: EditForm) => {
                             readOnly={true}
                         />
                     </div>
-                </div>
-                <div className="row justify-content-center">
-                    <div className="col-4">
+                    <div className="col-6">
                         <FileInputForms
                             label="Upload File Invoice"
-                            placeholder={
-                                "Please upload a .pdf / .jpg / .png / .jpg / .gif images file"
-                            }
+                            // placeholder={
+                            //     "Please upload a .pdf / .jpg / .png / .jpg / .gif images file"
+                            // }
+                            placeholder="Masukan file invoice"
                             onChange={handleFileChangeInvoice}
                             required={true}
                             acceptTypes="both"
@@ -244,12 +249,15 @@ const Edit = ({ details }: EditForm) => {
                             errorMessage={errors.upload_file_invoice}
                         />
                     </div>
-                    <div className="col-4">
+                </div>
+                <div className="row justify-content-start">
+                    <div className="col-6">
                         <FileInputForms
                             label="Upload File Kwitansi"
-                            placeholder={
-                                "Please upload a .pdf / .jpg / .png / .jpg / .gif images file"
-                            }
+                            // placeholder={
+                            //     "Please upload a .pdf / .jpg / .png / .jpg / .gif images file"
+                            // }
+                            placeholder="Masukan file kwitansi"
                             onChange={handleFileChangeKwitansi}
                             required={true}
                             acceptTypes="both"
@@ -259,9 +267,9 @@ const Edit = ({ details }: EditForm) => {
                     </div>
                 </div>
                 <div className="row justify-content-center mt-4">
-                    <div className="col-8">
+                    <div className="col-12">
                         <div className="form-group">
-                            <CancelButton url={RoutePUMK.SPM_PUM} />
+                            <CancelButton redirect={RoutePUMK.SPM_PUM} />
                             {details.status !== "selesai" ? (
                                 <DraftButton
                                     data={{
@@ -271,7 +279,10 @@ const Edit = ({ details }: EditForm) => {
                                     }}
                                     url={EndPointRoutePumk.SPM_PUMEdit}
                                     addClass="ml-2"
-                                    requiredFields={["nama_file_assessment"]}
+                                    requiredFields={[
+                                        "tahun_penyaluran",
+                                        "nama_file_assessment",
+                                    ]}
                                 />
                             ) : (
                                 ""

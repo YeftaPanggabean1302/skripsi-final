@@ -8,7 +8,12 @@ import { PermissionPUMK } from "@/Enums/PermissionPUMK";
 
 const Index = () => {
     return (
-        <MainPUMK title="Master Lembaga Penyalur" secondTitle="Dashboard">
+        <MainPUMK
+            header="Lembaga Penyalur"
+            title="Data Lembaga Penyalur"
+            secondTitle=""
+            hasSecondTitle={false}
+        >
             <TablePUMK
                 linkAdd={`${RoutePUMK.CreateLembagaPenyalur}`}
                 linkDetail={`${RoutePUMK.DetailLembagaPenyalurMasterData}`}

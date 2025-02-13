@@ -10,6 +10,7 @@ interface InputFormProperty {
     onChange?: (value: string | number) => void;
     readOnly?: boolean;
     required?: boolean; // New prop to indicate if the field is required
+    addClass?: string;
 }
 
 const InputDecimalNumber: React.FC<InputFormProperty> = ({
@@ -21,6 +22,7 @@ const InputDecimalNumber: React.FC<InputFormProperty> = ({
     placeholder = "",
     readOnly = false,
     required = false, // Default to false
+    addClass = "",
 }) => {
     const [error, setError] = useState<string | null>(null);
 
@@ -65,10 +67,10 @@ const InputDecimalNumber: React.FC<InputFormProperty> = ({
     };
 
     return (
-        <div className="form-group">
+        <div className={`form-group ${addClass}`}>
             <input
                 type={type}
-                className={classNames("form-control", className, {
+                className={classNames("form-control fs-9", className, {
                     "is-invalid": error,
                 })}
                 value={formatValue(value)} // Show formatted value for display
@@ -78,9 +80,10 @@ const InputDecimalNumber: React.FC<InputFormProperty> = ({
                 readOnly={readOnly}
                 name={name}
                 id={name} // Added for better accessibility
+                style={{ borderRadius: "8px" }}
             />
             {error && (
-                <div className="error-message" style={{ color: "red" }}>
+                <div className="error-message fs-10" style={{ color: "red" }}>
                     {error}
                 </div>
             )}

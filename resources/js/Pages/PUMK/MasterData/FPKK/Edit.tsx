@@ -1,11 +1,11 @@
-import { CancelButton } from "@/Components/PUMK/Components/ButtonsAno/CancelButton";
-// import { CancelButton } from "@/Components/PUMK/Components/Buttons/CancelButton";
-import { DraftButton } from "@/Components/PUMK/Components/ButtonsAno/DraftButtons";
-// import { DraftButton } from "@/Components/PUMK/Components/Buttons/DraftButtons";
+// import { CancelButton } from "@/Components/PUMK/Components/ButtonsAno/CancelButton";
+import { CancelButton } from "@/Components/PUMK/Components/Buttons/CancelButton";
+// import { DraftButton } from "@/Components/PUMK/Components/ButtonsAno/DraftButtons";
+import { DraftButton } from "@/Components/PUMK/Components/Buttons/DraftButtons";
 import { SubmitButton } from "@/Components/PUMK/Components/Buttons/SubmitButton";
 import { CardForm } from "@/Components/PUMK/Components/Cards/CardForm";
-import FileInputForms from "@/Components/PUMK/Components/FormsAno/FileInputForms";
-// import FileInputForms from "@/Components/PUMK/Components/Forms/FileInputForms";
+// import FileInputForms from "@/Components/PUMK/Components/FormsAno/FileInputForms";
+import FileInputForms from "@/Components/PUMK/Components/Forms/FileInputForms";
 import InputDecimalNumber from "@/Components/PUMK/Components/Forms/InputDecimalNumber";
 import InputForm from "@/Components/PUMK/Components/Forms/InputForms";
 import SelectForm from "@/Components/PUMK/Components/Forms/SelectForms";
@@ -53,6 +53,7 @@ interface EditForm {
 }
 
 interface FormState {
+    id: string | number;
     nama_file_assessment: string;
     nama_file_fpkk: string;
     tanggal_fpkk: string;
@@ -74,6 +75,7 @@ const Edit = ({ details }: EditForm) => {
     const [assessment, setAssessment] = useState<AssessmentOption[]>([]);
     const [loading, setLoading] = useState(false);
     const [formState, setFormState] = useState<FormState>({
+        id: "",
         nama_file_assessment: "",
         nama_file_fpkk: "",
         tanggal_fpkk: "",
@@ -149,6 +151,7 @@ const Edit = ({ details }: EditForm) => {
     useEffect(() => {
         setFormState((prevState) => ({
             ...prevState,
+            id: details.id || "",
             nama_file_assessment: details.nama_file_assessment || "",
             nama_file_fpkk: details.nama_file_fpkk || "",
             tanggal_fpkk: details.tanggal_fpkk || "",
@@ -212,10 +215,18 @@ const Edit = ({ details }: EditForm) => {
     };
 
     return (
-        <MainPUMK title="Edit FPKK" secondTitle="Edit Baru FPKK">
+        <MainPUMK
+            header="FPKK"
+            title="Daftar FPKK"
+            secondTitle={["Lihat Detil FPKK", "Edit FPKK"]}
+            titleLinks={[
+                `${RoutePUMK.FPKK}`,
+                `${RoutePUMK.DetailFPKK}/${formState.id}`,
+            ]}
+        >
             <CardForm formTitle="Edit FPKK">
                 <div className="row justify-content-center">
-                    <div className="col-4">
+                    <div className="col-6">
                         <InputForm
                             type="text"
                             label="Tahun Penyaluran"
@@ -227,9 +238,9 @@ const Edit = ({ details }: EditForm) => {
                             errorMessage={errors.tahun_penyaluran}
                         />
                     </div>
-                    <div className="col-4">
+                    <div className="col-6">
                         <SelectForm
-                            label="File Assessment"
+                            label="Nama File Assessment"
                             items={items}
                             onChange={handleChange("nama_file_assessment")}
                             value={formState.nama_file_assessment}
@@ -237,7 +248,9 @@ const Edit = ({ details }: EditForm) => {
                             errorMessage={errors.nama_file_assessment}
                         />
                     </div>
-                    <div className="col-8">
+                </div>
+                <div className="row justify-content-center">
+                    <div className="col-6">
                         <InputForm
                             type="text"
                             label="Nama File FPKK"
@@ -249,22 +262,7 @@ const Edit = ({ details }: EditForm) => {
                             maxLength={150}
                         />
                     </div>
-                    <div className="col-8">
-                        <InputForm
-                            type="text"
-                            label="Nama Lembaga Penyalur"
-                            name="nama_lembaga_penyalur"
-                            onChange={handleChange("nama_lembaga_penyalur")}
-                            value={formState.nama_lembaga_penyalur}
-                            required={true}
-                            readOnly
-                            errorMessage={errors.nama_lembaga_penyalur}
-                            maxLength={150}
-                        />
-                    </div>
-                </div>
-                <div className="row justify-content-center">
-                    <div className="col-8">
+                    <div className="col-6">
                         <InputForm
                             type="text"
                             label="Nomor FPKK"
@@ -277,7 +275,7 @@ const Edit = ({ details }: EditForm) => {
                     </div>
                 </div>
                 <div className="row justify-content-center">
-                    <div className="col-4">
+                    <div className="col-6">
                         <InputForm
                             type="text"
                             label="Nama Kegiatan"
@@ -289,7 +287,7 @@ const Edit = ({ details }: EditForm) => {
                             errorMessage={errors.nama_kegiatan}
                         />
                     </div>
-                    <div className="col-4">
+                    <div className="col-6">
                         <InputForm
                             type="date"
                             label="Tanggal FPKK"
@@ -303,7 +301,23 @@ const Edit = ({ details }: EditForm) => {
                     </div>
                 </div>
                 <div className="row justify-content-center">
-                    <div className="col-4">
+                    <div className="col-12">
+                        <InputForm
+                            type="text"
+                            label="Nama Lembaga Penyalur"
+                            name="nama_lembaga_penyalur"
+                            onChange={handleChange("nama_lembaga_penyalur")}
+                            value={formState.nama_lembaga_penyalur}
+                            required={true}
+                            readOnly
+                            errorMessage={errors.nama_lembaga_penyalur}
+                            maxLength={150}
+                        />
+                    </div>
+                </div>
+
+                <div className="row justify-content-center">
+                    <div className="col-6">
                         <InputDecimalNumber
                             label="Nilai Penyaluran"
                             placeholder="Masukan jumalh nilai penyaluran"
@@ -314,7 +328,7 @@ const Edit = ({ details }: EditForm) => {
                             errorMessage={errors.estimasi_biaya}
                         />
                     </div>
-                    <div className="col-4">
+                    <div className="col-6">
                         <FileInputForms
                             label="Upload File FPKK"
                             placeholder={"Please upload a .pdf file"}
@@ -328,9 +342,9 @@ const Edit = ({ details }: EditForm) => {
                     </div>
                 </div>
                 <div className="row justify-content-center mt-4">
-                    <div className="col-8">
+                    <div className="col-12">
                         <div className="form-group">
-                            <CancelButton url={RoutePUMK.FPKK} />
+                            <CancelButton redirect={RoutePUMK.FPKK} />
                             {details.status !== "selesai" ? (
                                 <DraftButton
                                     data={{
@@ -340,7 +354,11 @@ const Edit = ({ details }: EditForm) => {
                                     }}
                                     url={EndPointRoutePumk.FPKKEdit}
                                     addClass="ml-2"
-                                    requiredFields={["nama_file_assessment"]}
+                                    requiredFields={[
+                                        "nama_file",
+                                        "tahun_penyaluran",
+                                        "nama_file_assessment",
+                                    ]}
                                 />
                             ) : (
                                 ""

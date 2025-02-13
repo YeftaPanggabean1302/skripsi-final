@@ -198,7 +198,7 @@ const FileInputForms = ({
                 <small className="form-text text-muted">{placeholder}</small>
             )} */}
             {/* Display file names from the server with labels */}
-            {fileNames.length > 0 && (
+            {/* {fileNames.length > 0 && (
                 <div className="mt-2 fs-9">
                     <strong>Existing Files:</strong>
                     <div>
@@ -209,7 +209,7 @@ const FileInputForms = ({
                         ))}
                     </div>
                 </div>
-            )}
+            )} */}
             {fileError && (
                 <small className="text-danger fs-10">{fileError}</small>
             )}

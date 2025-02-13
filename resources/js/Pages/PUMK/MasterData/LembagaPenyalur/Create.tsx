@@ -70,8 +70,10 @@ const Create = () => {
 
     return (
         <MainPUMK
-            title="Tambah Lembaga Penyalur"
+            header="Lembaga Penyalur"
+            title="Data Lembaga Penyalur"
             secondTitle="Tambah Baru Lembaga Penyalur"
+            titleLinks={[RoutePUMK.ListLembagaPenyalurMasterData]}
         >
             <CardForm formTitle="Tambah Lembaga Penyalur">
                 <div className="row justify-content-center">
@@ -213,8 +215,8 @@ const Create = () => {
                 </div>
                 <hr />
                 <Table onDataChange={handleTableData} />
-                <div className="row mt-4 justify-content-end">
-                    <div className="col-3 text-right">
+                <div className="row mt-4 justify-content-start">
+                    <div className="col-3 text-left">
                         <div className="form-group">
                             <CancelButton />
                             <SubmitButton

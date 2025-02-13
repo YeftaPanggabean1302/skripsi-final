@@ -333,6 +333,10 @@ const Edit = () => {
                                     }}
                                     url={EndPointRoutePumk.MemoProposalEdit}
                                     addClass="ml-2 fs-8"
+                                    requiredFields={[
+                                        "tahun_penyaluran",
+                                        "nama_file_assessment",
+                                    ]}
                                 />
                             )}
                             <SubmitButton
