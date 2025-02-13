@@ -8,6 +8,7 @@ use App\Domain\PUMK\MasterData\Models\Covenant;
 use App\Domain\PUMK\MasterData\Models\FpkkModels;
 use App\Domain\PUMK\MasterData\Models\HistoryLogModels;
 use App\Domain\PUMK\MasterData\Models\MemoProposal;
+use App\Domain\PUMK\MasterData\Models\Module;
 use App\Domain\PUMK\MasterData\Models\PKSModels;
 use App\Domain\PUMK\MasterData\Models\SpmPumModels;
 use App\Domain\PUMK\MasterData\Models\VerifikasiModels;
@@ -85,63 +86,46 @@ class IndexController extends Controller
     public function store(Request $request)
     {
         $formData   = $request->input('form');
-        $fileData   = $request->file('form');
         $status     = $request->input("status");
-        $fileNames  = [];
         $curUser    = Auth::user();
 
-        if (empty($formData) && empty($fileData)) return;
+        if (empty($formData)) {
+            return;
+        }
 
-        if (!empty($fileData)):
-
-            foreach ($fileData["upload_file"] as $key => $value) :
-                $fileNames[] = $value->getClientOriginalName();
-                $path = $value->storeAs('uploads/assessment_pumk', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
-            endforeach;
-
-        endif;
-
+        $module = Module::where('name', 'Covenant')->first();
         $save_data = [
-            'lembaga_penyaluran_details_pumk_id'    => $formData["lembaga_penyaluran_details_id"],
-            'nama_file_assessment'                  => $formData['nama_file_assessment'],
-            "tanggal_assessment"        => Carbon::parse($formData['tanggal_assessment'])->format("Y-m-d"),
-            "tahun_penyaluran"          => $formData["tahun_penyaluran"],
-            "sektor_bantuan"            => "PUMK",
-            "jumlah_anggaran"           => $this->parseToDecimal($formData["jumlah_anggaran_pumk"]),
-            "jumlah_mitra_binaan"       => $formData["jumlah_mitra_binaan"],
-            "upload_file"               => json_encode($fileNames),
-            "created_by"                => $curUser->id,
-            "updated_by"                => $curUser->id,
-            "created_at"                => date("Y-m-d H:i:s"),
-            "status"                    => $status,
-            "nama_lembaga"              => $formData["nama_lembaga"],
-            "alamat_lembaga"            => $formData["alamat_lembaga_penyalur"]
+            'module_pumk_id' => $module->id,
+            'tahun_penyaluran' => $formData["tahun_penyaluran"],
+            'lembaga_penyaluran_details_pumk_id'    => $formData['lembaga_penyaluran_details_id'],
+            'sektor_penyaluran_pumk_id' => $formData['sektor_penyaluran_id'],
+            'perjanjian_kerjasama_pumk_id' => $formData['perjanjian_kerjasama_id'],
+            'pasal' => $formData['pasal'],
+            'periode' => $formData['periode'],
+            'nama_dokumen' => $formData['nama_dokumen'],
+            'status' => $status,
+            'created_by' => $curUser->id,
+            'updated_by' => $curUser->id,
         ];
 
         DB::beginTransaction();
 
         try {
             // Save data
-            $create = Assessment::create($save_data);
-
-            // Update Rekap Penyaluran
-            $this->setTanggalMulai($formData["lembaga_penyaluran_details_id"], date("Y-m-d"), $curUser->name, $curUser->id);
-            $this->setUpdateTerakhir($formData["lembaga_penyaluran_details_id"], date("Y-m-d"), $curUser->name, $curUser->id);
-            $this->setStatusTerkini($formData["lembaga_penyaluran_details_id"], ($status == 'draft' ? "Draft Assessment" : "Assessment"), $curUser->id);
-            $this->setTahapanSelanjutnya($formData["lembaga_penyaluran_details_id"], ($status == 'draft' ? "Assessment" : "Memo Penyaluran"), $curUser->id);
+            $create = Covenant::create($save_data);
 
             // Save Log
-            $saveLog = $this->saveLog('assessment_pumk', $create->id, "create new record status : " . $status, 1);
+            $saveLog = $this->saveLog('covenant_pumk', $create->id, 'create new record status : ' . $status, 1);
 
             DB::commit();
 
-            return redirect()->route("pumk.assessment.index")->with('success', 'Data saved successfully!!');
+            return redirect()->route('pumk.covenant.index')->with('success', 'Data saved successfully!!');
         } catch (\Throwable $th) {
             DB::rollBack();
 
             Log::error('Error create Assessment: ' . $th->getMessage());
 
-            return redirect()->route("pumk.assessment.index")->with('error', 'Something went wrong!');
+            return redirect()->route('pumk.covenant.index')->with('error', 'Something went wrong!');
         }
     }
 
@@ -174,7 +158,7 @@ class IndexController extends Controller
 
     public function create()
     {
-        return Inertia::render("PUMK/MasterData/Asessment/Create");
+        return Inertia::render("PUMK/MasterData/Covenant/Create");
     }
 
     public function edit($id)
@@ -533,5 +517,17 @@ class IndexController extends Controller
         if (empty($returnList)) return [];
 
         return $returnList;
+    }
+
+    public function getPksByLembagaPenyaluranDetail($lembagaPenyaluranDetailId)
+    {
+        $pks = PKSModels::query()
+            ->whereHas('assessment', function ($query) use ($lembagaPenyaluranDetailId) {
+                $query->where('lembaga_penyaluran_details_pumk_id', $lembagaPenyaluranDetailId);
+            })
+            ->where('status', 'selesai')
+            ->first();
+
+        return $pks ? $pks->toArray() : null;
     }
 }

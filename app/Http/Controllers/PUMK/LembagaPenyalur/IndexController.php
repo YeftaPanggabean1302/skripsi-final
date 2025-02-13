@@ -8,6 +8,7 @@ use App\Domain\PUMK\LembagaPenyalur\Models\LembagaPenyalurDetailsLocationsModels
 use App\Domain\PUMK\LembagaPenyalur\Models\LembagaPenyalurDetailsModels;
 use App\Domain\PUMK\LembagaPenyalur\Models\LembagaPenyalurModels;
 use App\Domain\PUMK\MasterData\Models\Assessment;
+use App\Domain\PUMK\MasterData\Models\Covenant;
 use App\Domain\PUMK\MasterData\Models\HistoryLogModels;
 use App\Domain\PUMK\MasterData\Models\KartuAngsuran;
 use App\Domain\PUMK\MasterData\Models\MitraBinaanModels;
@@ -602,6 +603,51 @@ class IndexController extends Controller
 
         // Make sure not selected already selected lembaga_penyaluran_details
         $assessments = Assessment::pluck('lembaga_penyaluran_details_pumk_id')->toArray();
+
+        // Now get available data in Lembaga_penyaluran_details
+        $lembaga_penyaluran_details = LembagaPenyalurDetailsModels::whereNotIn("id", $assessments)->where("tahun_penyaluran", $tahun)->get();
+
+        foreach ($lembaga_penyaluran_details as $key => $value) :
+
+            $dataSend[$key]["value"] = $value->id;
+            $dataSend[$key]["label"] = $value->lembaga_penyaluran->nama_lembaga_penyalur;
+            $dataSend[$key]["address"] = $value->lembaga_penyaluran->alamat_lembaga_penyalur;
+            $dataSend[$key]["anggaran"] = $this->formatThousand($value->jumlah_anggaran_pumk);
+
+        endforeach;
+
+        // Added already selected if mode is edit!
+        if ($mode == "edit"):
+
+            // Find assessment with lembaga_penyaluran_details_id
+            $assessments = Assessment::where("lembaga_penyaluran_details_pumk_id", $assessments)->first();
+
+            // Check if the year selected before is same as new one
+            if ($assessments->lembaga_penyaluran_details_pumk->tahun_penyaluran == $tahun):
+                $dataSend[] = [
+                    "value"     => (int)$assessments->lembaga_penyaluran_details_pumk->id,
+                    "label"     => $assessments->lembaga_penyaluran_details_pumk->lembaga_penyaluran->nama_lembaga_penyalur,
+                    "address"   => $assessments->lembaga_penyaluran_details_pumk->lembaga_penyaluran->alamat_lembaga_penyalur,
+                    "anggaran"  => $this->formatThousand($assessments->lembaga_penyaluran_details_pumk->jumlah_anggaran_pumk)
+                ];
+            endif;
+
+        endif;
+
+        return $dataSend;
+    }
+
+    public function getListDetailsCovenant(Request $request)
+    {
+
+        $tahun  = $request->input("tahun");
+        $mode   = $request->input("mode");
+        $dataSend = [];
+
+        if (empty($tahun)) return [];
+
+        // Make sure not selected already selected lembaga_penyaluran_details
+        $assessments = Covenant::pluck('lembaga_penyaluran_details_pumk_id')->toArray();
 
         // Now get available data in Lembaga_penyaluran_details
         $lembaga_penyaluran_details = LembagaPenyalurDetailsModels::whereNotIn("id", $assessments)->where("tahun_penyaluran", $tahun)->get();

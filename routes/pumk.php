@@ -172,6 +172,7 @@ Route::middleware(['auth', 'reminderpumk'])->group(function () {
         Route::get("/historylog/{id}", [LembagaPenyalurController::class, 'getHistoryLogs']);
         Route::post("/unique", [LembagaPenyalurController::class, 'checkunique']);
         Route::get("/details-lembaga", [LembagaPenyalurController::class, 'getListDetails']);
+        Route::get("/details-lembaga-covenant", [LembagaPenyalurController::class, 'getListDetailsCovenant']);
         Route::get("/list-details-lembaga", [LembagaPenyalurController::class, 'getListDetailsLembaga']);
         Route::get("/list-details-lembaga-mitra", [LembagaPenyalurController::class, 'getListDetailsLembagaMitra']);
         Route::get("/list-lembaga-penyalur", [LembagaPenyalurController::class, 'getListLembagaPenyalur']);
@@ -253,10 +254,12 @@ Route::middleware(['auth', 'reminderpumk'])->group(function () {
         Route::middleware('permissionpumk:' . PermissionConstant::PUMK_COVENANT_DELETE)->post("/delete/{id}", [CovenantController::class, 'delete']);
 
         Route::get("/list", [CovenantController::class, 'list'])->name("covenant.list");
+        Route::post("/create", [CovenantController::class, 'store']);
+        Route::post("/edit", [CovenantController::class, 'update']);
+        Route::get("/detail-assessment", [CovenantController::class, 'detailAssessment']);
 
-        // Route::post("/create", [CovenantController::class, 'store']);
-        // Route::post("/edit", [CovenantController::class, 'update']);
-        // Route::get("/detail-assessment", [CovenantController::class, 'detailAssessment']);
+        Route::get("/pks-lembaga-penyaluran-detail/{lembagaPenyaluranDetailId}", [CovenantController::class, 'getPksByLembagaPenyaluranDetail']);
+
         // Route::get("/download/{id}", [CovenantController::class, 'download']);
         // Route::get("/historylog/{id}", [CovenantController::class, 'getHistoryLogs']);
         // Route::get("/details-lembaga-penyalur-as-assessment/{id}", [CovenantController::class, 'getDetailsJsonByAssessment']);

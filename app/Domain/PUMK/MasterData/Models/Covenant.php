@@ -27,6 +27,11 @@ class Covenant extends Model implements Auditable
         return $this->hasOne(LembagaPenyalurDetailsModels::class, 'id', 'lembaga_penyaluran_details_pumk_id');
     }
 
+    public function perjanjian_kerjasama_pumk()
+    {
+        return $this->belongsTo(PKSModels::class, 'perjanjian_kerjasama_pumk_id', 'id');
+    }
+
     public function created_by_user()
     {
         return $this->belongsTo(User::class, 'created_by', 'id');
