@@ -8,7 +8,12 @@ import { PermissionPUMK } from "@/Enums/PermissionPUMK";
 
 const Index = () => {
     return (
-        <MainPUMK title="FPKK" secondTitle="Dashboard">
+        <MainPUMK
+            header="FPKK"
+            title="Daftar FPKK"
+            secondTitle=""
+            hasSecondTitle={false}
+        >
             <TablePUMK
                 linkAdd={`${RoutePUMK.CreateFPKK}`}
                 linkDetail={`${RoutePUMK.DetailFPKK}`}

@@ -162,7 +162,7 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
                                 loading={loadingAssessment}
                                 clearOnBlur={true}
                                 style={{ borderRadius: "8px" }}
-                                className={`fs-9 ${
+                                className={`px-2 fs-9 ${
                                     errors.nama_lembaga ? "is-invalid" : ""
                                 }`}
                             />
@@ -265,6 +265,10 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
                                 data={{ form: formState, status: "draft" }}
                                 url={EndPointRoutePumk.MemoProposalCreate}
                                 addClass="ml-2 fs-8"
+                                requiredFields={[
+                                    "tahun_penyaluran",
+                                    "nama_file_assessment",
+                                ]}
                             />
                             <SubmitButton
                                 data={{ form: formState, status: "selesai" }}

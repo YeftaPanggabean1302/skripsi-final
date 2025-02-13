@@ -311,6 +311,11 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
                                 data={{ form: formState, status: "draft" }}
                                 url={EndPointRoutePumk.PksCreate}
                                 addClass="ml-2"
+                                requiredFields={[
+                                    "nama_file_pks",
+                                    "tahun_penyaluran",
+                                    "nama_file_assessment",
+                                ]}
                             />
                             <SubmitButton
                                 data={{ form: formState, status: "selesai" }}

@@ -370,6 +370,11 @@ const Edit = ({ details }: EditForm) => {
                                     }}
                                     url={EndPointRoutePumk.AssessmentEdit}
                                     addClass="ml-2 fs-8"
+                                    requiredFields={[
+                                        "nama_file_assessment",
+                                        "tahun_penyaluran",
+                                        "nama_lembaga",
+                                    ]}
                                 />
                             )}
                             <SubmitButton

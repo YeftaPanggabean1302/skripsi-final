@@ -11,6 +11,7 @@ import { usePage } from "@inertiajs/inertia-react";
 import React, { useEffect, useState } from "react";
 
 interface FormState {
+    id: string | number;
     nama_lembaga_penyalur: string;
     alamat_lembaga_penyalur: string;
     nama_pic: string;
@@ -39,6 +40,7 @@ interface FormsDetails {
 
 const Edit = () => {
     const [formState, setFormState] = useState<FormState>({
+        id: "",
         nama_lembaga_penyalur: "",
         alamat_lembaga_penyalur: "",
         nama_pic: "",
@@ -69,6 +71,7 @@ const Edit = () => {
     useEffect(() => {
         setFormState((prevState) => ({
             ...prevState,
+            id: forms.id || "",
             nama_lembaga_penyalur: forms.nama_lembaga_penyalur || "",
             alamat_lembaga_penyalur: forms.alamat_lembaga_penyalur || "",
             nama_pic: forms.nama_pic || "",
@@ -84,8 +87,16 @@ const Edit = () => {
 
     return (
         <MainPUMK
-            title="Tambah Lembaga Penyalur"
-            secondTitle="Tambah Baru Lembaga Penyalur"
+            header="Lembaga Penyalur"
+            title="Data Lembaga Penyalur"
+            secondTitle={[
+                "Data Lembaga Penyalur",
+                "Lihat Detil Lembaga Penyalur",
+            ]}
+            titleLinks={[
+                `${RoutePUMK.ListLembagaPenyalurMasterData}`,
+                `${RoutePUMK.DetailLembagaPenyalurMasterData}/${formState.id}`,
+            ]}
         >
             <CardForm formTitle="Tambah Lembaga Penyalur">
                 <div className="row justify-content-center">
@@ -216,8 +227,8 @@ const Edit = () => {
                 </div>
                 <hr />
                 <Table onDataChange={handleTableData} data={table} />
-                <div className="row mt-4 justify-content-end">
-                    <div className="col-2 text-right">
+                <div className="row mt-4 justify-content-start">
+                    <div className="col-4 text-left">
                         <div className="form-group">
                             <CancelButton />
                             <SubmitButton

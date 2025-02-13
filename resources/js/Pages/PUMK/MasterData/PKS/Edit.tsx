@@ -381,6 +381,11 @@ const Edit = () => {
                                     data={{ form: formState, status: "draft" }}
                                     url={EndPointRoutePumk.PksEdit}
                                     addClass="ml-2"
+                                    requiredFields={[
+                                        "nama_file_pks",
+                                        "tahun_penyaluran",
+                                        "nama_file_assessment",
+                                    ]}
                                 />
                             )}
                             <SubmitButton

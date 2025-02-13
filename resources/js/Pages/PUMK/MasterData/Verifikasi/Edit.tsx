@@ -329,6 +329,10 @@ const Edit = ({ details }: EditForm) => {
                                     }}
                                     url={EndPointRoutePumk.VerifikasiEdit}
                                     addClass="ml-2"
+                                    requiredFields={[
+                                        "tahun_penyaluran",
+                                        "nama_file_assessment",
+                                    ]}
                                 />
                             )}
                             <SubmitButton

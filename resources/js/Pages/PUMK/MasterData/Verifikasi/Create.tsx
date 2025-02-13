@@ -253,6 +253,10 @@ const Create = () => {
                                 data={{ form: formState, status: "draft" }}
                                 url={EndPointRoutePumk.VerifikasiCreate}
                                 addClass="ml-2"
+                                requiredFields={[
+                                    "tahun_penyaluran",
+                                    "nama_file_assessment",
+                                ]}
                             />
                             <SubmitButton
                                 data={{ form: formState, status: "selesai" }}

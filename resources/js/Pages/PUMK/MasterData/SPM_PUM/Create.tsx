@@ -1,11 +1,11 @@
 import { CancelButton } from "@/Components/PUMK/Components/Buttons/CancelButton";
-import { DraftButton } from "@/Components/PUMK/Components/ButtonsAno/DraftButtons";
+import { DraftButton } from "@/Components/PUMK/Components/Buttons/DraftButtons";
 import { SubmitButton } from "@/Components/PUMK/Components/Buttons/SubmitButton";
 import { CardForm } from "@/Components/PUMK/Components/Cards/CardForm";
 import FileInputForms from "@/Components/PUMK/Components/Forms/FileInputForms";
 import InputForm from "@/Components/PUMK/Components/Forms/InputForms";
 import SelectForm from "@/Components/PUMK/Components/Forms/SelectForms";
-import { EndPointRoutePumk } from "@/Enums/RoutePUMK";
+import { EndPointRoutePumk, RoutePUMK } from "@/Enums/RoutePUMK";
 import MainPUMK from "@/Layouts/MainPUMK";
 import Axios from "axios";
 import React, { useEffect, useState } from "react";
@@ -166,10 +166,15 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
     }));
 
     return (
-        <MainPUMK title="Tambah SPM/PUM" secondTitle="Tambah Baru SPM/PUM">
-            <CardForm formTitle="Tambah SPM/PUM">
+        <MainPUMK
+            header="SPM/PUM"
+            title="Daftar SPM/PUM"
+            secondTitle="Tambah Baru SPM/PUM"
+            titleLinks={[RoutePUMK.SPM_PUM]}
+        >
+            <CardForm formTitle="Tambah Baru SPM/PUM">
                 <div className="row justify-content-center">
-                    <div className="col-4">
+                    <div className="col-6">
                         <SelectForm
                             label="Tahun Penyaluran PUMK"
                             items={YearList}
@@ -179,10 +184,10 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
                             errorMessage={errors.tahun_penyaluran}
                         />
                     </div>
-                    <div className="col-4">
+                    <div className="col-6">
                         <div className="form-group">
-                            <label>
-                                <strong>Nama File Assessment</strong>
+                            <label className="text-primary-pumk fs-8">
+                                <span>Nama File Assessment</span>
                                 <span style={{ color: "red" }}> *</span>
                             </label>
                             <Select
@@ -198,8 +203,10 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
                                 required={true}
                                 loading={loadingAssessment}
                                 clearOnBlur={true}
+                                style={{ borderRadius: "8px" }}
+                                className="fs-9 px-2"
                             />
-                            {errors.nama_file_assessment && (
+                            {errors.file_assessment && (
                                 <div
                                     style={{
                                         width: "100%",
@@ -207,6 +214,7 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
                                         marginTop: ".25rem",
                                         fontSize: "80%",
                                     }}
+                                    className="fs-10"
                                 >
                                     "Nama File Assessment" is required.
                                 </div>
@@ -215,7 +223,7 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
                     </div>
                 </div>
                 <div className="row justify-content-center">
-                    <div className="col-8">
+                    <div className="col-6">
                         <InputForm
                             type="text"
                             label="Nama Lembaga Penyalur"
@@ -225,28 +233,31 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
                             value={formState.lembaga_penyalur}
                             required={true}
                             readOnly={true}
+                            errorMessage={errors.lembaga_penyalur}
                         />
                     </div>
-                </div>
-                <div className="row justify-content-center">
-                    <div className="col-4">
+                    <div className="col-6">
                         <FileInputForms
                             label="Upload File Invoice"
-                            placeholder={
-                                "Please upload a .pdf / .jpg / .png / .jpg / .gif file"
-                            }
+                            // placeholder={
+                            //     "Please upload a .pdf / .jpg / .png / .jpg / .gif file"
+                            // }
+                            placeholder="Masukkan file invoice"
                             onChange={handleFileChangeInvoice}
                             required={true}
                             acceptTypes={"both"}
                             errorMessage={errors.upload_file_invoice}
                         />
                     </div>
-                    <div className="col-4">
+                </div>
+                <div className="row justify-content-start">
+                    <div className="col-6">
                         <FileInputForms
                             label="Upload File Kwitansi"
-                            placeholder={
-                                "Please upload a .pdf / .jpg / .png / .jpg / .gif images file"
-                            }
+                            // placeholder={
+                            //     "Please upload a .pdf / .jpg / .png / .jpg / .gif images file"
+                            // }
+                            placeholder="Masukan file kwitansi"
                             onChange={handleFileChangeKwitansi}
                             required={true}
                             acceptTypes={"both"}
@@ -255,14 +266,17 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
                     </div>
                 </div>
                 <div className="row justify-content-center mt-4">
-                    <div className="col-8">
+                    <div className="col-12">
                         <div className="form-group">
                             <CancelButton />
                             <DraftButton
                                 data={{ form: formState, status: "draft" }}
                                 url={EndPointRoutePumk.SPM_PUMCreate}
                                 addClass="ml-2"
-                                requiredFields={["file_assessment"]}
+                                requiredFields={[
+                                    "tahun_penyaluran",
+                                    "nama_file_assessment",
+                                ]}
                             />
                             <SubmitButton
                                 data={{ form: formState, status: "selesai" }}
