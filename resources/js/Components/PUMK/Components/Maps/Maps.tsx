@@ -253,7 +253,7 @@ const Maps = ({ existData }: MapsProps) => {
                         scale: 1000,
                         center: [106.84513, -6.20876],
                     }}
-                    viewBox="190 80 800 360"
+                    viewBox="170 80 850 310"
                 >
                     <Geographies geography={TOPO_JSON_URL}>
                         {({ geographies }) =>
