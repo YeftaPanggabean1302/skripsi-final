@@ -113,6 +113,7 @@ export const EndPointRoutePumk = {
     LembagaPenyalurGetHistory: "/pumk/lembaga-penyalur/historylog",
     LembagaPenyalurUniq: "/pumk/lembaga-penyalur/unique",
     LembagaPenyalurDetails: "/pumk/lembaga-penyalur/details-lembaga",
+    LembagaPenyalurDetailsCovenant: "/pumk/lembaga-penyalur/details-lembaga-covenant",
     ListLembagaPenyalurDetails: "/pumk/lembaga-penyalur/list-details-lembaga",
     ListLembagaPenyalurDetailsMitra:"/pumk/lembaga-penyalur/list-details-lembaga-mitra",
     DetailLembagaPenyaluranByAsessment : "/pumk/assessment/details-lembaga-penyalur-as-assessment",
@@ -206,6 +207,7 @@ export const EndPointRoutePumk = {
     CovenantEdit: "/pumk/covenant/edit",
     CovenantDelete: "/pumk/covenant/delete",
     CovenantDetail: "/pumk/covenant/detail-covenant",
+    CovenantPks: "/pumk/covenant/pks-lembaga-penyaluran-detail",
 
     RekapList : "/pumk/rekap/list",
     RekapCreate : "/pumk/rekap/create",
