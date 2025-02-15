@@ -7294,3 +7294,19 @@ Licensed under MIT
     font-weight: 600;
     padding-top: 3px;
 }
+
+.rounded-lg {
+    border-radius: 8px;
+}
+
+.gap-sm {
+    gap: 2px;
+}
+
+.gap {
+    gap: 6px;
+}
+
+.gap-lg {
+    gap: 10px;
+}

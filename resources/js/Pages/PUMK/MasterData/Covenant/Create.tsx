@@ -1,19 +1,21 @@
 import { CancelButton } from "@/Components/PUMK/Components/Buttons/CancelButton";
 import { DraftButton } from "@/Components/PUMK/Components/Buttons/DraftButtons";
-import { SubmitButton } from "@/Components/PUMK/Components/Buttons/SubmitButton";
+import { SubmitCovenantButton } from "@/Components/PUMK/Components/Buttons/SubmitCovenantButton";
 import { CardForm } from "@/Components/PUMK/Components/Cards/CardForm";
-import FileInputForms from "@/Components/PUMK/Components/Forms/FileInputForms";
-import InputDecimalNumber from "@/Components/PUMK/Components/Forms/InputDecimalNumber";
+import { CardNested } from "@/Components/PUMK/Components/Cards/CardNested";
 import InputForm from "@/Components/PUMK/Components/Forms/InputForms";
 import SelectForm from "@/Components/PUMK/Components/Forms/SelectForms";
 import { EndPointRoutePumk, RoutePUMK } from "@/Enums/RoutePUMK";
 import { YearList } from "@/Enums/YearList";
 import MainPUMK from "@/Layouts/MainPUMK";
 import Axios from "axios";
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import Select from "react-dropdown-select";
+import AddDataButton from "@/Components/PUMK/Components/Buttons/AddDataButton";
+import moment from "moment";
 
 interface FormState {
+    nama_covenant: string;
     tahun_penyaluran: string;
     nama_lembaga: string;
     lembaga_penyaluran_details_id: string;
@@ -24,6 +26,12 @@ interface FormState {
     pasal: string;
     periode: string;
     nama_dokumen: string;
+    tanggal_mulai: string;
+    tanggal_akhir: string;
+}
+
+interface State {
+    showReminderCustom: boolean;
 }
 
 const periodeOptions = [
@@ -42,6 +50,7 @@ const namaDokumenOptions = [
 
 const Create = () => {
     const [formState, setFormState] = useState<FormState>({
+        nama_covenant: "",
         tahun_penyaluran: "",
         nama_lembaga: "",
         lembaga_penyaluran_details_id: "",
@@ -52,12 +61,19 @@ const Create = () => {
         pasal: "",
         periode: "",
         nama_dokumen: "",
+        tanggal_mulai: "",
+        tanggal_akhir: "",
+    });
+
+    const [state, setState] = useState<State>({
+        showReminderCustom: false,
     });
 
     const [selectedNamaLembaga, setSelectedNamaLembaga] = useState([]);
     const [lembagaOptions, setLembagaOptions] = useState<any[]>([]);
     const [loading, setLoading] = useState<boolean>(false);
     const [errors, setErrors] = useState<{ [key: string]: string | null }>({
+        nama_covenant: null,
         tahun_penyaluran: null,
         nama_lembaga: null,
         lembaga_penyaluran_details_id: null,
@@ -68,6 +84,9 @@ const Create = () => {
         pasal: null,
         periode: null,
         nama_dokumen: null,
+        tanggal_mulai: null,
+        tanggal_akhir: null,
+        batas_waktu: null,
     });
 
     const [sektors, setSektors] = useState<any[]>([]);
@@ -85,11 +104,6 @@ const Create = () => {
         if (formState.tahun_penyaluran) {
             fetchLembagaOptions(formState.tahun_penyaluran);
         }
-        /* console.log('object');
-        if (formState.nama_lembaga) {
-            console.log('lembaega');
-            fetchPks(formState.lembaga_penyaluran_details_id);
-        } */
     }, [formState.tahun_penyaluran]);
 
     const setFieldError = (field: string, message: string) => {
@@ -113,7 +127,27 @@ const Create = () => {
                 pasal: "",
                 periode: "",
                 nama_dokumen: "",
+                tanggal_mulai: "",
+                tanggal_akhir: "",
             }));
+
+            setFormState((prevState) => ({
+                ...prevState,
+                [key]: value,
+                tanggal_mulai: "",
+                tanggal_akhir: "",
+            }));
+
+            setRows([
+                {
+                    id: 0,
+                    active: false,
+                    nama_dokumen: "",
+                    batas_waktu: "",
+                },
+            ]);
+
+            setReminders([]);
         } else if (key === "nama_lembaga" && value.length > 0) {
             const selected = value[0];
             setSelectedNamaLembaga(value);
@@ -126,6 +160,29 @@ const Create = () => {
             setFieldError("nama_lembaga", null);
 
             fetchPks(selected.value);
+        } else if (key === "periode") {
+            setState((prevState) => ({
+                ...prevState,
+                showReminderCustom: value === "Custom"
+            }));
+
+            setFormState((prevState) => ({
+                ...prevState,
+                [key]: value,
+                tanggal_mulai: "",
+                tanggal_akhir: "",
+            }));
+
+            setRows([
+                {
+                    id: 0,
+                    active: false,
+                    nama_dokumen: "",
+                    batas_waktu: "",
+                },
+            ]);
+
+            setReminders([]);
         } else {
             setFormState((prevState) => ({
                 ...prevState,
@@ -170,20 +227,141 @@ const Create = () => {
 
             const data = response.data;
             if (data) {
-                console.log(data);
                 setFormState((prevState) => ({
                     ...prevState,
                     perjanjian_kerjasama_id: data.id,
                     nomor_pks: data.nomor_pks,
-                    tanggal_pks: data.tanggal_pks.split('-').reverse().join('-'),
+                    tanggal_pks: moment(data.tanggal_pks).format('DD-MM-YYYY'),
                 }));
             }
-
 
             return data;
         } catch (error) {
             console.error("Error fetching data:", error);
             return [];
+        }
+    };
+
+    const [rows, setRows] = useState([
+        {
+            id: 0,
+            active: false,
+            nama_dokumen: "",
+            batas_waktu: "",
+        },
+    ]);
+
+    const handleAddRow = () => {
+        setRows([
+            ...rows,
+            {
+                id: 0,
+                active: false,
+                nama_dokumen: "",
+                batas_waktu: "",
+            },
+        ]);
+    };
+
+    const handleRemoveRow = (index: number) => {
+        const updatedRows = rows.filter((_, i) => i !== index);
+        setRows(updatedRows);
+    };
+
+    const handleChangeRow = useCallback(
+        (index: number, field: string) => (value: string | number | any) => {
+            const updatedRows = [...rows];
+            updatedRows[index][field] = value;
+
+            /* if (field === "tahunPenyaluran") {
+                const updatedSelectedYears = [...selectedYears];
+                updatedSelectedYears[index] = value;
+                const filteredYears = updatedSelectedYears.filter(
+                    (item) =>
+                        item !== "" && item !== null && item !== undefined,
+                );
+
+                setSelectedYears(filteredYears);
+            } */
+
+            setRows(updatedRows);
+        },
+        [rows, selectedYears],
+    );
+
+    const [reminders, setReminders] = useState([]);
+
+    const isEndOfMonth = (date) => {
+        const inputDate = moment(date);
+        const endOfMonth = moment(date).endOf('month');
+
+        return inputDate.isSame(endOfMonth, 'day');
+      };
+
+    const handleGenerateDocuments = () => {
+        setReminders([]);
+        moment.locale('id');
+        const documentName = formState.nama_dokumen;
+        const start = moment(formState.tanggal_mulai);
+        const end = moment(formState.tanggal_akhir);
+        const docs = [];
+        const subEndOfMonth = isEndOfMonth(end) ? 0 : 1;
+        const monthDiff = end.month() - start.month() - subEndOfMonth + (12 * (end.year() - start.year()));
+        console.log(monthDiff);
+
+        const isMonthly = formState.periode === 'Bulanan';
+        const isQuarterly = formState.periode === 'Triwulan (Per 3 Bulan)';
+        const isSemesterly = formState.periode === 'Semester (Per 6 Bulan)';
+        const isYearly = formState.periode === 'Tahunan';
+
+        let increment = 1;
+        let minimum = 0;
+        if (isQuarterly) {
+            increment = 3;
+            minimum = 2;
+        } else if (isSemesterly) {
+            increment = 6;
+            minimum = 5;
+        } else if (isYearly) {
+            increment = 12;
+            minimum = 11;
+        }
+
+        let currentNumber = 1;
+        for (let i = 0; i <= monthDiff; i += increment) {
+            let month = start.clone().add(i, 'months');
+            let name = `${documentName} - ${month.format('MMMM')} ${month.year()}`;
+
+            const monthMinimum = monthDiff - i;
+
+            if (!isMonthly) {
+                if (monthMinimum < minimum) {
+                    break;
+                }
+
+                const endPeriodMonth = i + minimum;
+                month = start.clone().add(endPeriodMonth, 'months');
+            }
+
+            if (isQuarterly) {
+                name = `${documentName} - Q${currentNumber} ${month.year()}`;
+            } else if (isSemesterly) {
+                name = `${documentName} - S${currentNumber} ${month.year()}`;
+            } else if (isYearly) {
+                name = `${documentName} - ${month.year()}`;
+            }
+
+            let dueDate = moment(`${month.format('YYYY-MM')}-${end.format('DD')}`, 'YYYY-MM-DD');
+            if (!dueDate.isValid()) {
+                dueDate = month.endOf('month');
+            }
+
+            docs.push({
+                name: name,
+                dueDate: dueDate.format('YYYY-MM-DD')
+            });
+
+            currentNumber++;
         }
     };
 
@@ -195,6 +373,23 @@ const Create = () => {
             titleLinks={[RoutePUMK.Covenant]}
         >
             <CardForm formTitle="Tambah Baru Covenant">
+                <div className="row justify-content-center">
+                    <div className="col-12">
+                        <InputForm
+                            type="text"
+                            label="Nama Covenant"
+                            placeholder="Masukan nama covenant"
+                            name="nama_covenant"
+                            onChange={handleChange("nama_covenant")}
+                            value={formState.nama_covenant}
+                            required={true}
+                            errorMessage={errors.nama_covenant}
+                            addClassLabel="text-primary-pumk fs-8"
+                            className="fs-9"
+                            maxLength={150}
+                        />
+                    </div>
+                </div>
                 <div className="row justify-content-center">
                     <div className="col-6">
                         <SelectForm
@@ -257,6 +452,19 @@ const Create = () => {
                             required={true}
                             value={formState.sektor_penyaluran_id}
                         />
+                        {errors.sektor_penyaluran_id && (
+                            <div
+                                className="fs-10"
+                                style={{
+                                    width: "100%",
+                                    color: "#dc3545",
+                                    marginTop: ".25rem",
+                                    fontSize: "80%",
+                                }}
+                            >
+                                "Sektor Penyaluran" is required.
+                            </div>
+                        )}
                     </div>
                     <div className="col-6">
                         <InputForm
@@ -331,21 +539,120 @@ const Create = () => {
                         />
                     </div>
                 </div>
+
+                <div className="mt-2">
+                    <CardNested
+                        formTitle="Reminder"
+                        toolbar={
+                            <AddDataButton onClick={handleAddRow} />
+                        }
+                    >
+                        {!state.showReminderCustom && (
+                            <div className="row justify-content-center">
+                                <div className="col-6">
+                                    <InputForm
+                                        type="date"
+                                        label="Tanggal Mulai"
+                                        placeholder="Pilih tanggal mulai"
+                                        name="tanggal_mulai"
+                                        onChange={handleChange("tanggal_mulai")}
+                                        value={formState.tanggal_mulai}
+                                        required={true}
+                                        errorMessage={errors.tanggal_mulai}
+                                        addClassLabel="text-primary-pumk fs-8"
+                                        className="fs-9"
+                                    />
+                                </div>
+                                <div className="col-6">
+                                    <InputForm
+                                        type="date"
+                                        label="Tanggal Akhir"
+                                        placeholder="Pilih tanggal akhir"
+                                        name="tanggal_akhir"
+                                        onChange={handleChange("tanggal_akhir")}
+                                        value={formState.tanggal_akhir}
+                                        required={true}
+                                        errorMessage={errors.tanggal_akhir}
+                                        addClassLabel="text-primary-pumk fs-8"
+                                        className="fs-9"
+                                    />
+                                </div>
+                            </div>
+                        )}
+                        {/* {!!state.showReminderCustom && rows.map((row, index) => (
+                            <div className="row justify-content-center" key={index}>
+                                <div className="col-6">
+                                    <InputForm
+                                        type="text"
+                                        label="Nama Dokumen"
+                                        placeholder="Nama Dokumen"
+                                        name="row.nama_dokumen"
+                                        value={row.nama_dokumen}
+                                        readOnly={true}
+                                        required={true}
+                                        errorMessage={errors.nama_dokumen}
+                                        addClassLabel="text-primary-pumk fs-8"
+                                        className="fs-9"
+                                    />
+                                </div>
+                                <div className="col-5">
+                                    <InputForm
+                                        type="date"
+                                        label="Batas Waktu"
+                                        placeholder="Pilih batas waktu"
+                                        name="row.batas_waktu"
+                                        value={row.batas_waktu}
+                                        onChange={handleChangeRow(
+                                            index,
+                                            "batas_waktu",
+                                        )}
+                                        required={true}
+                                        errorMessage={errors.batas_waktu}
+                                        addClassLabel="text-primary-pumk fs-8"
+                                        className="fs-9"
+                                    />
+                                </div>
+                                <div className="col-1 text-center align-middle fs-6">
+                                    <label className="text-primary-pumk fs-8 d-block invisible">
+                                        <span>Hapus</span>
+                                    </label>
+                                    {index === 0 && !row.active ? (
+                                        <button className="btn btn-danger rounded disabled">
+                                            <i className="fa fa-trash-o"></i>
+                                        </button>
+                                    ) : (
+                                        row.active != true && (
+                                            <button className="btn btn-danger rounded">
+                                                <i
+                                                    className="fa fa-trash"
+                                                    onClick={() => handleRemoveRow(index)}
+                                                ></i>
+                                            </button>
+                                        )
+                                    )}
+                                </div>
+                            </div>
+                        ))} */}
+                    </CardNested>
+                </div>
+
                 <div className="row justify-content-center mt-4">
                     <div className="col-12">
                         <div className="form-group">
                             <CancelButton addClass="fs-8" />
                             <DraftButton
-                                data={{ form: formState, status: "draft" }}
+                                data={{ form: formState, status: "draft", rows: rows }}
                                 url={EndPointRoutePumk.CovenantCreate}
                                 addClass="ml-2 fs-8"
                             />
-                            <SubmitButton
-                                data={{ form: formState, status: "selesai" }}
+                            <SubmitCovenantButton
+                                data={{ form: formState, status: "selesai", rows: rows }}
                                 url={EndPointRoutePumk.CovenantCreate}
                                 addClass="ml-2 fs-8"
                                 setFieldError={setFieldError}
+                                onClick={handleGenerateDocuments}
                                 requiredFields={[
+                                    "nama_covenant",
                                     "tahun_penyaluran",
                                     "nama_lembaga",
                                     "sektor_penyaluran_id",
@@ -355,6 +662,9 @@ const Create = () => {
                                     "pasal",
                                     "periode",
                                     "nama_dokumen",
+                                    // "tanggal_mulai",
+                                    // "tanggal_akhir",
+                                    // "batas_waktu"
                                 ]}
                             />
                         </div>

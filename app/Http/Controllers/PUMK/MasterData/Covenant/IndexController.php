@@ -88,15 +88,19 @@ class IndexController extends Controller
         $formData   = $request->input('form');
         $status     = $request->input("status");
         $curUser    = Auth::user();
-
         if (empty($formData)) {
             return;
         }
 
         $module = Module::where('name', 'Covenant')->first();
+        if (!$module) {
+            return;
+        }
+
         $save_data = [
             'module_pumk_id' => $module->id,
-            'tahun_penyaluran' => $formData["tahun_penyaluran"],
+            'nama_covenant' => $formData['nama_covenant'],
+            'tahun_penyaluran' => $formData['tahun_penyaluran'],
             'lembaga_penyaluran_details_pumk_id'    => $formData['lembaga_penyaluran_details_id'],
             'sektor_penyaluran_pumk_id' => $formData['sektor_penyaluran_id'],
             'perjanjian_kerjasama_pumk_id' => $formData['perjanjian_kerjasama_id'],
@@ -112,10 +116,21 @@ class IndexController extends Controller
 
         try {
             // Save data
-            $create = Covenant::create($save_data);
+            $covenant = Covenant::create($save_data);
+
+            foreach ($formData['reminders'] as $key => $reminder) {
+                $covenant->covenantDetails()->create([
+                    'nama_dokumen' => $reminder['name'],
+                    'tanggal_jatuh_tempo' => $reminder['dueDate'],
+                    'tanggal_pemenuhan' => now(), // TODO: should be nullable
+                    'request_status_pumk_id' => 1, // TODO: edit this later
+                    'created_by' => $curUser->id,
+                    'updated_by' => $curUser->id,
+                ]);
+            }
 
             // Save Log
-            $saveLog = $this->saveLog('covenant_pumk', $create->id, 'create new record status : ' . $status, 1);
+            $saveLog = $this->saveLog('covenant_pumk', $covenant->id, 'create new record status : ' . $status, 1);
 
             DB::commit();
 
