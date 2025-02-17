@@ -27,7 +27,12 @@ interface DetailProps {
 
 const Detail = ({ details }: DetailProps) => {
     return (
-        <MainPUMK title="Verifikasi" secondTitle="Detail Verifikasi">
+        <MainPUMK
+            header="Verifikasi"
+            title="Daftar Verifikasi"
+            secondTitle="Lihat Detail Verifikasi"
+            titleLinks={[`${RoutePUMK.Verifikasi}`]}
+        >
             <DetailPUMK>
                 <div className="col-10 pl-0">
                     <div className="col-6" style={{ fontSize: "14px" }}>

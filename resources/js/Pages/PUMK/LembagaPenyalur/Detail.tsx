@@ -1,7 +1,7 @@
 import CardNoHeader from "@/Components/PUMK/Components/Cards/CardNoHeader";
 import WorkLogHistory from "@/Components/PUMK/Components/LogHistoryAno/WorkLogHistory";
 import Table from "@/Components/PUMK/Components/Table/Main/Table";
-import { EndPointRoutePumk } from "@/Enums/RoutePUMK";
+import { EndPointRoutePumk, RoutePUMK } from "@/Enums/RoutePUMK";
 import DetailPUMK from "@/Layouts/Components/DetailPUMK";
 import MainPUMK from "@/Layouts/MainPUMK";
 import { TableLembagaPenyalurDetail } from "@/Modules/PUMK";
@@ -27,8 +27,9 @@ const Detail = ({ details }: DetailProps) => {
     return (
         <MainPUMK
             header="Lembaga Penyalur"
-            title="Lembaga Penyalur"
-            secondTitle="Detail Lembaga Penyalur"
+            title="Daftar Lembaga Penyalur"
+            secondTitle="Lihat Detail Lembaga Penyalur"
+            titleLinks={[`${RoutePUMK.LembagaPenyalur}`]}
         >
             <DetailPUMK>
                 <div className="col-10">

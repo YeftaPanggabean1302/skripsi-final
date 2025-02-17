@@ -1,5 +1,4 @@
 import DeleteButton from "@/Components/PUMK/Components/Buttons/DeleteButton";
-import DownloadButton from "@/Components/PUMK/Components/Buttons/DownloadButton";
 import EditButton from "@/Components/PUMK/Components/Buttons/EditButton";
 import SimulasiButton from "@/Components/PUMK/Components/Buttons/KalkulatorEkonomi/SimulasiButton";
 import CardNoHeader from "@/Components/PUMK/Components/Cards/CardNoHeader";
@@ -42,8 +41,10 @@ const Detail = () => {
 
     return (
         <MainPUMK
-            title="Kalkulator Ekonomi"
-            secondTitle="Detail Kalkulator Ekonomi"
+            header="Kalkulator Ekonomi"
+            title="Daftar Kalkulator Ekonomi"
+            secondTitle="Lihat Detail Kalkulator Ekonomi"
+            titleLinks={[`${RoutePUMK.Kalkulator}`]}
         >
             <DetailPUMK>
                 <div className="col-10">

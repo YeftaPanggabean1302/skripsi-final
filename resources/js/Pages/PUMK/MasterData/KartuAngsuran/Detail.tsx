@@ -41,9 +41,10 @@ const Detail = ({ details }: DetailProps) => {
 
     return (
         <MainPUMK
-            header={"Kartu Angsuran"}
-            title="Master Kartu Angsuran"
-            secondTitle="Detail Kartu Angsuran"
+            header="Kartu Angsuran"
+            title="Daftar Kartu Angsuran"
+            secondTitle="Lihat Detail Kartu Angsuran"
+            titleLinks={[`${RoutePUMK.KartuAngsuran}`]}
         >
             <DetailPUMK>
                 <div className="col-10">

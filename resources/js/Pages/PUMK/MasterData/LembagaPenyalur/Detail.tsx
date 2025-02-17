@@ -3,7 +3,6 @@ import EditButton from "@/Components/PUMK/Components/Buttons/EditButton";
 import CardNoHeader from "@/Components/PUMK/Components/Cards/CardNoHeader";
 import WorkLogHistory from "@/Components/PUMK/Components/LogHistoryAno/WorkLogHistory";
 import Table from "@/Components/PUMK/Components/Table/Main/Table";
-import TablePUMK from "@/Components/PUMK/Components/Table/TablePUMK";
 import { PermissionPUMK } from "@/Enums/PermissionPUMK";
 import { EndPointRoutePumk, RoutePUMK } from "@/Enums/RoutePUMK";
 import DetailPUMK from "@/Layouts/Components/DetailPUMK";
@@ -32,8 +31,10 @@ interface DetailProps {
 const Detail = ({ details }: DetailProps) => {
     return (
         <MainPUMK
-            title="Master Lembaga Penyalur"
-            secondTitle="Detail Lembaga Penyalur"
+            header="Lembaga Penyalur"
+            title="Daftar Lembaga Penyalur"
+            secondTitle="Lihat Detail Lembaga Penyalur"
+            titleLinks={[`${RoutePUMK.lembagaPenyalurMasterData}`]}
         >
             <DetailPUMK>
                 <div className="col-10">
