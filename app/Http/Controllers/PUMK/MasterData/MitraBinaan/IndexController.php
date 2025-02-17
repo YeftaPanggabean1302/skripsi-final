@@ -77,7 +77,27 @@ class IndexController extends Controller
             });
         }
 
-        $data = $query->orderBy("mitra_binaan_pumk.updated_at", "DESC")->paginate($request->get('per_page', 10));
+        // Sort by request if exist
+        if ($request->has('sortColumn') && !empty($request->input('sortColumn'))) :
+
+            if (in_array($request->input('sortColumn'), ['status'])) :
+                $query->orderBy("mitra_binaan_pumk." . $request->input('sortColumn'), $request->input("sortOrder"));
+
+            elseif (in_array($request->input('sortColumn'), ['nama_lembaga_penyalur'])) :
+                $query->orderBy("lembaga_penyaluran_pumk." . $request->input('sortColumn'), $request->input("sortOrder"));
+
+            elseif (in_array($request->input('sortColumn'), ['tahun_penyaluran'])) :
+                $query->orderBy("lembaga_penyaluran_details_pumk." . $request->input('sortColumn'), $request->input("sortOrder"));
+
+            else :
+                $query->orderBy($request->input('sortColumn'), $request->input("sortOrder"));
+            endif;
+
+        else :
+            $query->orderBy('mitra_binaan_pumk.updated_at', "DESC");
+        endif;
+
+        $data = $query->paginate($request->get('per_page', 10));
 
         // Reinitialize
         foreach ($data as $key => $value) :

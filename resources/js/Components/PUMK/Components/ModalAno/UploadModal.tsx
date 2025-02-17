@@ -9,13 +9,8 @@ interface ModalTableProps {
     data: any;
     title: string;
     isOpen: boolean;
-    // toCurrencyColumn,
     onClose: () => void;
     id?: number | string;
-    // data?: {
-    //   id_jadwal_angsuran: string;
-    //   id_kartu_angsuran: string;
-    // }[];
 }
 
 interface FormState {
@@ -91,10 +86,6 @@ const UploadModal: React.FC<ModalTableProps> = ({
             alert("Please select a date.");
             return;
         }
-
-        // For demonstration purposes, log data to the console
-        console.log("File:", file.name);
-        console.log("Upload Date:", uploadDate);
 
         // Reset form
         setFile(null);

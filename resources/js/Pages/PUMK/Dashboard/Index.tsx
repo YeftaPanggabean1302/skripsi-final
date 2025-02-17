@@ -4,6 +4,7 @@ import Maps from "@/Components/PUMK/Components/Maps/Maps";
 import { usePage } from "@inertiajs/inertia-react";
 import CardNoHeader from "@/Components/PUMK/Components/Cards/CardNoHeader";
 import ProgressBar from "./ProgressBar";
+import { zIndex } from "html2canvas/dist/types/css/property-descriptors/z-index";
 
 const Index = () => {
     const { props } = usePage();
@@ -32,6 +33,7 @@ const Index = () => {
                     addStyle={{
                         backgroundColor: "var(--primary-pumk)",
                         borderColor: "var(--primary-pumk)",
+                        zIndex: -1,
                     }}
                 >
                     <ProgressBar />
