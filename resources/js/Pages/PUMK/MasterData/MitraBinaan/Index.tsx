@@ -9,9 +9,10 @@ import { PermissionPUMK } from "@/Enums/PermissionPUMK";
 const Index = () => {
     return (
         <MainPUMK
-            title="Master Mitra Binaan"
             header="Mitra Binaan"
-            secondTitle="Dashboard"
+            title="Data Mitra Binaan"
+            secondTitle=""
+            hasSecondTitle={false}
         >
             <TablePUMK
                 linkAdd={`${RoutePUMK.CreateMitraBinaan}`}

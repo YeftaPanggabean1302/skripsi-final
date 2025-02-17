@@ -384,7 +384,7 @@ const FormKalkulator = ({
 
     return (
         <>
-            <div className="tabbable-line" style={{ padding: "1em" }}>
+            <div className="tabbable-line mt-4">
                 <ul className="nav nav-tabs ">
                     <li
                         onClick={() => handleTabClick("kalkulator_ekonomi")}
@@ -392,7 +392,11 @@ const FormKalkulator = ({
                             activeTab === "kalkulator_ekonomi" ? "active" : ""
                         }
                     >
-                        <a href="#tab_default_1" data-toggle="tab">
+                        <a
+                            className="fs-8"
+                            href="#tab_default_1"
+                            data-toggle="tab"
+                        >
                             {activeTab === "kalkulator_ekonomi" ? (
                                 <b>Tabel Kalkulator Ekonomi</b>
                             ) : (
@@ -404,7 +408,11 @@ const FormKalkulator = ({
                         onClick={() => handleTabClick("tabel_output")}
                         className={activeTab === "tabel_output" ? "active" : ""}
                     >
-                        <a href="#tab_default_2" data-toggle="tab">
+                        <a
+                            className="fs-8"
+                            href="#tab_default_2"
+                            data-toggle="tab"
+                        >
                             {activeTab === "tabel_output" ? (
                                 <b>Tabel Output</b>
                             ) : (
@@ -422,26 +430,30 @@ const FormKalkulator = ({
                     >
                         {/* AKTIVA */}
                         <div className="d-flex justify-content-between py-4">
-                            <h5>Aktiva</h5>
+                            <div className="fs-7 fw-bold">Aktiva</div>
                         </div>
                         <div
-                            className="row p-2"
-                            style={{ background: "#d1d1d3" }}
+                            className="row p-2 underline fs-8 m-0 align-items-center"
+                            // style={{ background: "#d1d1d3" }}
                         >
                             <div className="col-2"></div>
                             <div className="col-4 text-center">
                                 <label>
-                                    <strong>Nominal</strong>
+                                    <span className="fs-8 text-secondary">
+                                        Nominal
+                                    </span>
                                 </label>
                             </div>
                             <div className="col-2"></div>
                             <div className="col-4 text-center">
                                 <label>
-                                    <strong>Nominal</strong>
+                                    <span className="fs-8 text-secondary">
+                                        Nominal
+                                    </span>
                                 </label>
                             </div>
                         </div>
-                        <div className="row p-2 underline">
+                        <div className="row p-2 underline fs-8 m-0 align-items-center">
                             <div className="col-2">
                                 <label>Kas, Bank Dan Deposito</label>
                             </div>
@@ -483,7 +495,7 @@ const FormKalkulator = ({
                                 />
                             </div>
                         </div>
-                        <div className="row p-2 underline">
+                        <div className="row p-2 underline fs-8 m-0 align-items-center">
                             <div className="col-2">
                                 <label>Penanaman Netto Guna Usaha</label>
                             </div>
@@ -530,7 +542,7 @@ const FormKalkulator = ({
                                 />
                             </div>
                         </div>
-                        <div className="row p-2 underline">
+                        <div className="row p-2 underline fs-8 m-0 align-items-center">
                             <div className="col-2">
                                 <label>Piutang Usaha</label>
                             </div>
@@ -576,7 +588,7 @@ const FormKalkulator = ({
                                 />
                             </div>
                         </div>
-                        <div className="row p-2 underline">
+                        <div className="row p-2 underline fs-8 m-0 align-items-center">
                             <div className="col-2">
                                 <label>Piutang Lain-Lain</label>
                             </div>
@@ -623,7 +635,7 @@ const FormKalkulator = ({
                                 />
                             </div>
                         </div>
-                        <div className="row p-2 underline">
+                        <div className="row p-2 underline fs-8 m-0 align-items-center">
                             <div className="col-2">
                                 <label>Uang Muka</label>
                             </div>
@@ -663,7 +675,7 @@ const FormKalkulator = ({
                                 />
                             </div>
                         </div>
-                        <div className="row p-2 underline">
+                        <div className="row p-2 underline fs-8 m-0 align-items-center">
                             <div className="col-2">
                                 <label>Aktiva Pajak Tangguhan</label>
                             </div>
@@ -707,7 +719,7 @@ const FormKalkulator = ({
                                 />
                             </div>
                         </div>
-                        <div className="row p-2 underline">
+                        <div className="row p-2 underline fs-8 m-0 align-items-center">
                             <div className="col-2">
                                 <label>Aktiva Lancar Lainnya</label>
                             </div>
@@ -753,26 +765,32 @@ const FormKalkulator = ({
 
                         {/* Kewajiban & Modal */}
                         <div className="d-flex justify-content-between py-4">
-                            <h5>Kewajiban & Modal</h5>
+                            <div className="fs-7 fw-bold">
+                                Kewajiban & Modal
+                            </div>
                         </div>
                         <div
-                            className="row p-2"
-                            style={{ background: "#d1d1d3" }}
+                            className="row p-2 underline fs-8 m-0 align-items-center"
+                            // style={{ background: "#d1d1d3" }}
                         >
                             <div className="col-2"></div>
                             <div className="col-4 text-center">
                                 <label>
-                                    <strong>Nominal</strong>
+                                    <span className="fs-8 text-secondary">
+                                        Nominal
+                                    </span>
                                 </label>
                             </div>
                             <div className="col-2"></div>
                             <div className="col-4 text-center">
                                 <label>
-                                    <strong>Nominal</strong>
+                                    <span className="fs-8 text-secondary">
+                                        Nominal
+                                    </span>
                                 </label>
                             </div>
                         </div>
-                        <div className="row p-2 underline">
+                        <div className="row p-2 underline fs-8 m-0 align-items-center">
                             <div className="col-2">
                                 <label>Hutang Bank (Jangka Pendek)</label>
                             </div>
@@ -816,7 +834,7 @@ const FormKalkulator = ({
                                 />
                             </div>
                         </div>
-                        <div className="row p-2 underline">
+                        <div className="row p-2 underline fs-8 m-0 align-items-center">
                             <div className="col-2">
                                 <label>Hutang usaha</label>
                             </div>
@@ -858,7 +876,7 @@ const FormKalkulator = ({
                                 />
                             </div>
                         </div>
-                        <div className="row p-2 underline">
+                        <div className="row p-2 underline fs-8 m-0 align-items-center">
                             <div className="col-2">
                                 <label>
                                     Hutang Lain-lain & Biaya masih harus di
@@ -906,7 +924,7 @@ const FormKalkulator = ({
                                 />
                             </div>
                         </div>
-                        <div className="row p-2 underline">
+                        <div className="row p-2 underline fs-8 m-0 align-items-center">
                             <div className="col-2">
                                 <label>Hutang Pajak</label>
                             </div>
@@ -948,7 +966,7 @@ const FormKalkulator = ({
                                 />
                             </div>
                         </div>
-                        <div className="row p-2 underline">
+                        <div className="row p-2 underline fs-8 m-0 align-items-center">
                             <div className="col-2">
                                 <label>
                                     <strong>
@@ -993,7 +1011,7 @@ const FormKalkulator = ({
                                 />
                             </div>
                         </div>
-                        <div className="row p-2 underline">
+                        <div className="row p-2 underline fs-8 m-0 align-items-center">
                             <div className="col-2">
                                 <label>Cadangan Manfaat Karyawan</label>
                             </div>
@@ -1036,7 +1054,7 @@ const FormKalkulator = ({
                                 />
                             </div>
                         </div>
-                        <div className="row p-2 underline">
+                        <div className="row p-2 underline fs-8 m-0 align-items-center">
                             <div className="col-2">
                                 <label>Hutang Bank (Jangka Panjang)</label>
                             </div>
@@ -1080,7 +1098,7 @@ const FormKalkulator = ({
                                 />
                             </div>
                         </div>
-                        <div className="row p-2 underline">
+                        <div className="row p-2 underline fs-8 m-0 align-items-center">
                             <div className="col-2">
                                 <label>
                                     <strong>
@@ -1124,26 +1142,29 @@ const FormKalkulator = ({
 
                         {/* Laporan Laba & Rugi */}
                         <div className="d-flex justify-content-between py-4">
-                            <h5>Laporan Laba Rugi</h5>
+                            <div className="fs-7 fw-bold">
+                                Laporan Laba Rugi
+                            </div>
                         </div>
-                        <div
-                            className="row p-2"
-                            style={{ background: "#d1d1d3" }}
-                        >
+                        <div className="row p-2 underline fs-8 m-0 align-items-center">
                             <div className="col-2"></div>
                             <div className="col-4 text-center">
                                 <label>
-                                    <strong>Nominal</strong>
+                                    <span className="fs-8 text-secondary">
+                                        Nominal
+                                    </span>
                                 </label>
                             </div>
                             <div className="col-2"></div>
                             <div className="col-4 text-center">
                                 <label>
-                                    <strong>Nominal</strong>
+                                    <span className="fs-8 text-secondary">
+                                        Nominal
+                                    </span>
                                 </label>
                             </div>
                         </div>
-                        <div className="row p-2 underline">
+                        <div className="row p-2 underline fs-8 m-0 align-items-center">
                             <div className="col-2">
                                 <label>Interest Income</label>
                             </div>
@@ -1189,7 +1210,7 @@ const FormKalkulator = ({
                                 />
                             </div>
                         </div>
-                        <div className="row p-2 underline">
+                        <div className="row p-2 underline fs-8 m-0 align-items-center">
                             <div className="col-2">
                                 <label>Other Income From Operating</label>
                             </div>
@@ -1235,7 +1256,7 @@ const FormKalkulator = ({
                                 />
                             </div>
                         </div>
-                        <div className="row p-2 underline">
+                        <div className="row p-2 underline fs-8 m-0 align-items-center">
                             <div className="col-2">
                                 <label>
                                     <strong>
@@ -1277,7 +1298,7 @@ const FormKalkulator = ({
                                 />
                             </div>
                         </div>
-                        <div className="row p-2 underline">
+                        <div className="row p-2 underline fs-8 m-0 align-items-center">
                             <div className="col-2">
                                 <label>Interest Expenses</label>
                             </div>
@@ -1318,7 +1339,7 @@ const FormKalkulator = ({
                                 />
                             </div>
                         </div>
-                        <div className="row p-2 underline">
+                        <div className="row p-2 underline fs-8 m-0 align-items-center">
                             <div className="col-2">
                                 <label>Operating Expenses</label>
                             </div>
@@ -1364,7 +1385,7 @@ const FormKalkulator = ({
                                 />
                             </div>
                         </div>
-                        <div className="row p-2 underline">
+                        <div className="row p-2 underline fs-8 m-0 align-items-center">
                             <div className="col-2">
                                 <label>Other Operating Expenses</label>
                             </div>
@@ -1410,7 +1431,7 @@ const FormKalkulator = ({
                                 />
                             </div>
                         </div>
-                        <div className="row p-2 underline">
+                        <div className="row p-2 underline fs-8 m-0 align-items-center">
                             <div className="col-2">
                                 <label>
                                     <strong>
@@ -1452,7 +1473,7 @@ const FormKalkulator = ({
                                 />
                             </div>
                         </div>
-                        <div className="row p-2 underline">
+                        <div className="row p-2 underline fs-8 m-0 align-items-center">
                             <div className="col-2">
                                 <label>
                                     <strong>
@@ -1499,7 +1520,7 @@ const FormKalkulator = ({
                                 />
                             </div>
                         </div>
-                        <div className="row p-2 underline">
+                        <div className="row p-2 underline fs-8 m-0 align-items-center">
                             <div className="col-2">
                                 <label>Less : Deviden Paid Out</label>
                             </div>
@@ -1547,24 +1568,25 @@ const FormKalkulator = ({
                         }`}
                         id="tab_default_2"
                     >
-                        <div
-                            className="row p-2"
-                            style={{ background: "#d1d1d3" }}
-                        >
+                        <div className="row p-2 underline fs-8 m-0 align-items-center">
                             <div className="col-2"></div>
                             <div className="col-4 text-center">
                                 <label>
-                                    <strong>Nominal</strong>
+                                    <span className="fs-8 text-secondary">
+                                        Nominal
+                                    </span>
                                 </label>
                             </div>
                             <div className="col-2"></div>
                             <div className="col-4 text-center">
                                 <label>
-                                    <strong>Nominal</strong>
+                                    <span className="fs-8 text-secondary">
+                                        Nominal
+                                    </span>
                                 </label>
                             </div>
                         </div>
-                        <div className="row p-2 underline">
+                        <div className="row p-2 underline fs-8 m-0 align-items-center">
                             <div className="col-2">
                                 <label>Penyusutan dan amortisasi</label>
                             </div>
@@ -1602,7 +1624,7 @@ const FormKalkulator = ({
                                 />
                             </div>
                         </div>
-                        <div className="row p-2 underline">
+                        <div className="row p-2 underline fs-8 m-0 align-items-center">
                             <div className="col-2">
                                 <label>
                                     EBITDA (GI + Depreciation / amortization)
@@ -1635,7 +1657,7 @@ const FormKalkulator = ({
                                 />
                             </div>
                         </div>
-                        <div className="row p-2 underline">
+                        <div className="row p-2 underline fs-8 m-0 align-items-center">
                             <div className="col-2">
                                 <label>Rasio</label>
                             </div>
@@ -1663,7 +1685,7 @@ const FormKalkulator = ({
                                 />
                             </div>
                         </div>
-                        <div className="row p-2 underline">
+                        <div className="row p-2 underline fs-8 m-0 align-items-center">
                             <div className="col-2">
                                 <label>EBITDA to Interest Coverage Ratio</label>
                             </div>
@@ -1694,7 +1716,7 @@ const FormKalkulator = ({
                                 />
                             </div>
                         </div>
-                        <div className="row p-2 underline">
+                        <div className="row p-2 underline fs-8 m-0 align-items-center">
                             <div className="col-2">
                                 <label>DSCR</label>
                             </div>
@@ -1723,7 +1745,7 @@ const FormKalkulator = ({
                                 />
                             </div>
                         </div>
-                        <div className="row p-2 underline">
+                        <div className="row p-2 underline fs-8 m-0 align-items-center">
                             <div className="col-2">
                                 <label>Current Ratio</label>
                             </div>
@@ -1750,7 +1772,7 @@ const FormKalkulator = ({
                                 />
                             </div>
                         </div>
-                        <div className="row p-2 underline">
+                        <div className="row p-2 underline fs-8 m-0 align-items-center">
                             <div className="col-2">
                                 <label>
                                     Debt To Equality Ratio (Gearing factor)

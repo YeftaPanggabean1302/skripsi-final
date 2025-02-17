@@ -40,7 +40,7 @@ const DoughnutProgress: React.FC<DoughnutProgressProps> = ({
         // Create a chart
         const chart = root.container.children.push(
             am5percent.PieChart.new(root, {
-                innerRadius: am5.percent(70), // Make it a donut chart
+                innerRadius: am5.percent(80), // Make it a donut chart
             }),
         );
 
@@ -54,6 +54,8 @@ const DoughnutProgress: React.FC<DoughnutProgressProps> = ({
 
         series.slices.template.setAll({
             templateField: "color",
+            cornerRadius: 5,
+            strokeOpacity: 0,
         });
 
         // Set data
@@ -62,18 +64,22 @@ const DoughnutProgress: React.FC<DoughnutProgressProps> = ({
                 category: "Progress",
                 value: clampedPercentage,
                 color: {
-                    fill: am5.color("#0052CC"),
-                    stroke: am5.color("#0052CC"),
+                    fill: am5.color("#3E79B4"),
+                    stroke: am5.color("#3E79B4"),
                     pulled: true,
+                    cornerRadius: 10,
+                    strokeOpacity: 0,
                 },
             },
             {
                 category: "Remaining",
                 value: 100 - clampedPercentage,
                 color: {
-                    fill: am5.color("#D6E4FF"),
-                    stroke: am5.color("#D6E4FF"),
-                    pulled: true,
+                    fill: am5.color("#CEDFF1"),
+                    stroke: am5.color("#CEDFF1"),
+                    pulled: false,
+                    // cornerRadius: 10,
+                    // strokeOpacity: 0,
                 },
             },
         ]);
@@ -86,7 +92,7 @@ const DoughnutProgress: React.FC<DoughnutProgressProps> = ({
         const centerLabel = chart.seriesContainer.children.push(
             am5.Label.new(root, {
                 text: clampedPercentage + "%", // Adjust dynamically if needed
-                fontSize: 20,
+                fontSize: 40,
                 fontWeight: "bold",
                 centerX: am5.percent(50),
                 centerY: am5.percent(50),
@@ -147,8 +153,8 @@ const DoughnutProgress: React.FC<DoughnutProgressProps> = ({
         <div
             ref={canvasRef}
             style={{
-                width: 200,
-                height: 200,
+                width: 300,
+                height: 300,
                 textAlign: "center",
                 position: "relative",
             }}

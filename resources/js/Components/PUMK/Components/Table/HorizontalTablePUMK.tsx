@@ -10,6 +10,7 @@ const HorizontalTablePUMK = ({
     toCurrencyColumn = [],
     dateFormatColumn = [],
     yearFormatColumn = [],
+    headerBorder = true,
 }) => {
     const [loading, setLoading] = useState(false);
 
@@ -22,9 +23,9 @@ const HorizontalTablePUMK = ({
         >
             <thead
                 style={{
-                    fontSize: "0.9rem",
+                    backgroundColor: "#F0F0F4",
                 }}
-                className="table-secondary"
+                className="fs-8"
             >
                 <tr>
                     {columns.map((col) => (
@@ -39,6 +40,7 @@ const HorizontalTablePUMK = ({
                                     : col.header === "Alamat"
                                     ? "30%"
                                     : "",
+                                border: headerBorder ? "1px solid #B9B9B9" : "",
                             }}
                         >
                             {col.header}
@@ -46,11 +48,7 @@ const HorizontalTablePUMK = ({
                     ))}
                 </tr>
             </thead>
-            <tbody
-                style={{
-                    fontSize: "0.8rem",
-                }}
-            >
+            <tbody className="fs-9">
                 {loading && (
                     <tr>
                         <td colSpan={columns.length} className="text-center">

@@ -21,7 +21,7 @@ export const DraftButton = ({
 }: DraftButtonProps) => {
     const [error, setError] = useState<string | null>(null);
     const [isSubmitting, setIsSubmitting] = useState(false);
-// console.log(data);
+    // console.log(data);
     const validateData = () => {
         for (const field of requiredFields) {
             // console.log(field);
@@ -52,20 +52,17 @@ export const DraftButton = ({
             //         parseFloat(index) + 1
             //     } is required.`;
             // }
-
             // Check Tahun penyaluran
             // if (!details["jumlahAnggaran"] || details["jumlahAnggaran"] == 0) {
             //     return `Field Jumlah Anggaran Row ${
             //         parseFloat(index) + 1
             //     } is required.`;
             // }
-
             // if (details["provinsiPenyaluran"].length === 0) {
             //     return `Field Provinsi Row ${
             //         parseFloat(index) + 1
             //     } is required.`;
             // }
-
             // if (details["wilayahPenyaluran"].length === 0) {
             //     return `Field Provinsi Row ${
             //         parseFloat(index) + 1
@@ -114,16 +111,37 @@ export const DraftButton = ({
         //     return; // Stop if validation fails
         // }
 
-        // Set loading state
-        setIsSubmitting(true);
-
-        // Post the data
-        Inertia.post(url, data, {
-            onSuccess: (response) => {
-                if (onSuccess) {
-                    onSuccess(response);
-                }
+        Swal.fire({
+            title: "Apakah Anda Yakin Untuk Masukkan ke Draft?",
+            imageUrl: "/images/alert/alert-draft.svg", // Replace with your image URL
+            imageWidth: 250,
+            imageHeight: 250,
+            imageAlt: "Custom Image",
+            showCancelButton: true,
+            confirmButtonColor: "#0096F2",
+            cancelButtonColor: "#E7242A",
+            confirmButtonText: "Ya, Simpan!",
+            cancelButtonText: "Cancel",
+            reverseButtons: true,
+            customClass: {
+                confirmButton: "border-radius-pumk fs-8",
+                cancelButton: "border-radius-pumk fs-8",
+                title: "fw-bolder fs-5",
             },
+        }).then((result) => {
+            if (result.isConfirmed) {
+                // Set loading state
+                setIsSubmitting(true);
+
+                // Post the data
+                Inertia.post(url, data, {
+                    onSuccess: (response) => {
+                        if (onSuccess) {
+                            onSuccess(response);
+                        }
+                    },
+                });
+            }
         });
     };
 
@@ -131,13 +149,18 @@ export const DraftButton = ({
         <>
             <button
                 type="button"
-                className={`btn btn-info ${addClass}`}
+                className={`btn btn-secondary-pumk fs-8 ${addClass}`}
                 onClick={handleSubmit}
+                style={{
+                    borderRadius: "8px",
+                    minWidth: "120px",
+                    minHeight: "40px",
+                }}
             >
-                <i className="fa fa-archive"></i> Draft
+                Draft
             </button>
             {error && (
-                <div className="error-message" style={{ color: "red" }}>
+                <div className="error-message fs-10" style={{ color: "red" }}>
                     {error}
                 </div>
             )}

@@ -138,7 +138,7 @@ const Table = ({ data = [], onDataChange, header, generate }: TableProps) => {
                             className="table table-bordered mb-0"
                             style={{ tableLayout: "auto" }}
                         >
-                            <thead className="text-center">
+                            <thead className="text-center text-primary-pumk fs-8">
                                 <tr>
                                     <th style={{ minWidth: "100px" }}>
                                         Angsuran Bulan ke-{" "}
@@ -182,7 +182,7 @@ const Table = ({ data = [], onDataChange, header, generate }: TableProps) => {
                             <tbody>
                                 {rows.map((row, index) => (
                                     <tr key={index}>
-                                        <td>
+                                        <td className="align-middle">
                                             <InputForm
                                                 type="text"
                                                 name="angsuran_ke"
@@ -194,7 +194,7 @@ const Table = ({ data = [], onDataChange, header, generate }: TableProps) => {
                                                 readOnly
                                             />
                                         </td>
-                                        <td>
+                                        <td className="align-middle">
                                             <InputForm
                                                 type="text"
                                                 placeholder="Masukkan Bulan"
@@ -207,7 +207,7 @@ const Table = ({ data = [], onDataChange, header, generate }: TableProps) => {
                                                 readOnly={generate}
                                             />
                                         </td>
-                                        <td>
+                                        <td className="align-middle">
                                             <InputForm
                                                 type="text"
                                                 placeholder="Pokok"
@@ -220,7 +220,7 @@ const Table = ({ data = [], onDataChange, header, generate }: TableProps) => {
                                                 readOnly={generate}
                                             />
                                         </td>
-                                        <td>
+                                        <td className="align-middle">
                                             <InputForm
                                                 type="text"
                                                 placeholder="Bunga"
@@ -233,7 +233,7 @@ const Table = ({ data = [], onDataChange, header, generate }: TableProps) => {
                                                 readOnly={generate}
                                             />
                                         </td>
-                                        <td>
+                                        <td className="align-middle">
                                             <InputForm
                                                 type="text"
                                                 placeholder="Angsuran"
@@ -249,7 +249,7 @@ const Table = ({ data = [], onDataChange, header, generate }: TableProps) => {
                                                 readOnly={generate}
                                             />
                                         </td>
-                                        <td>
+                                        <td className="align-middle">
                                             <InputDecimalNumber
                                                 name="jasa_admin_porsi_BUMN"
                                                 value={
@@ -265,7 +265,7 @@ const Table = ({ data = [], onDataChange, header, generate }: TableProps) => {
                                                 readOnly={generate}
                                             />
                                         </td>
-                                        <td>
+                                        <td className="align-middle">
                                             <InputDecimalNumber
                                                 name="jasa_admin_porsi_BAV_PMVD"
                                                 value={
@@ -281,7 +281,7 @@ const Table = ({ data = [], onDataChange, header, generate }: TableProps) => {
                                                 readOnly={generate}
                                             />
                                         </td>
-                                        <td>
+                                        <td className="align-middle">
                                             <InputDecimalNumber
                                                 name="total_bayar_ke_SMI"
                                                 value={
@@ -297,7 +297,7 @@ const Table = ({ data = [], onDataChange, header, generate }: TableProps) => {
                                                 readOnly={generate}
                                             />
                                         </td>
-                                        <td>
+                                        <td className="align-middle">
                                             <InputDecimalNumber
                                                 name="sisa_pokok"
                                                 value={row.sisa_pokok || "0"}
@@ -310,39 +310,33 @@ const Table = ({ data = [], onDataChange, header, generate }: TableProps) => {
                                                 readOnly={generate}
                                             />
                                         </td>
-                                        <td className="text-center">
-                                            {index === 0 && !row.active ? (
-                                                <button
-                                                    type="button"
-                                                    className="btn btn-danger"
+                                        <td className="text-center align-middle">
+                                            {rows.length === 1 &&
+                                            !row.active ? (
+                                                <i
+                                                    className="fa fa-trash-o"
                                                     onClick={
                                                         handleClearFirstRow
                                                     }
-                                                >
-                                                    <i className="fa fa-trash-o"></i>
-                                                </button>
-                                            ) : row.active == true ? (
-                                                // Show only the icon if the row is active
-
-                                                <button
-                                                    type="button"
-                                                    className="btn btn-secondary"
-                                                >
-                                                    <i
-                                                        className="fa fa-lock"
-                                                        title="This row is active and cannot be removed"
-                                                    ></i>
-                                                </button>
+                                                    style={{
+                                                        color: "#C6C6C6",
+                                                    }}
+                                                ></i>
                                             ) : (
-                                                <button
-                                                    type="button"
-                                                    className="btn btn-danger"
-                                                    onClick={() =>
-                                                        handleRemoveRow(index)
-                                                    }
-                                                >
-                                                    <i className="fa fa-trash-o"></i>
-                                                </button>
+                                                row.active != true && (
+                                                    <i
+                                                        className="fa fa-trash-o"
+                                                        onClick={() =>
+                                                            handleRemoveRow(
+                                                                index,
+                                                            )
+                                                        }
+                                                        style={{
+                                                            cursor: "pointer",
+                                                            color: "#E7242A",
+                                                        }}
+                                                    ></i>
+                                                )
                                             )}
                                         </td>
                                     </tr>

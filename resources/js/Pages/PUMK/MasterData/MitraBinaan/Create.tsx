@@ -108,8 +108,10 @@ const Create = () => {
 
     return (
         <MainPUMK
-            title="Tambah Mitra Binaan"
+            header="Mitra Binaan"
+            title="Data Mitra Binaan"
             secondTitle="Tambah Baru Mitra Binaan"
+            titleLinks={[RoutePUMK.MitraBinaan]}
         >
             <CardForm formTitle="Tambah Mitra Binaan">
                 <div className="row justify-content-center">
@@ -125,8 +127,8 @@ const Create = () => {
                     </div>
                     <div className="col-6">
                         <div className="form-group">
-                            <label>
-                                <strong>Nama Lembaga</strong>
+                            <label className="text-primary-pumk fs-8">
+                                <span>Nama Lembaga</span>
                                 <span style={{ color: "red" }}> *</span>
                             </label>
                             <Select
@@ -140,6 +142,8 @@ const Create = () => {
                                 required={true}
                                 loading={loading}
                                 clearOnBlur={true}
+                                style={{ borderRadius: "8px" }}
+                                className="fs-9"
                             />
                             {errors.nama_lembaga && (
                                 <div
@@ -149,6 +153,7 @@ const Create = () => {
                                         marginTop: ".25rem",
                                         fontSize: "80%",
                                     }}
+                                    className="fs-10"
                                 >
                                     "Nama Lembaga" is required.
                                 </div>
@@ -186,8 +191,8 @@ const Create = () => {
                 </div>
                 <hr />
                 <Table onDataChange={handleTableData} />
-                <div className="row mt-4 justify-content-end">
-                    <div className="col-6 text-right">
+                <div className="row mt-4 justify-content-start">
+                    <div className="col-6 text-left">
                         <div className="form-group">
                             <CancelButton />
                             <DraftButton

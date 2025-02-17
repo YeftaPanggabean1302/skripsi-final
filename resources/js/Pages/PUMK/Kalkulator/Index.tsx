@@ -8,7 +8,12 @@ import { PermissionPUMK } from "@/Enums/PermissionPUMK";
 
 const Index = () => {
     return (
-        <MainPUMK title="Kalkulator" secondTitle="Dashboard">
+        <MainPUMK
+            header="Kalkulator Ekonomi"
+            title="Data Kalkulator Ekonomi"
+            secondTitle=""
+            hasSecondTitle={false}
+        >
             <TablePUMK
                 linkAdd={`${RoutePUMK.KalkulatorCreate}`}
                 linkDetail={`${RoutePUMK.KalkulatorDetail}`}

@@ -25,7 +25,8 @@ const Index = () => {
 
     return (
         <MainPUMK
-            title="Daftar Rekap Penyaluran"
+            header="Rekap Penyaluran"
+            title="Data Rekap Penyaluran"
             secondTitle=""
             hasSecondTitle={false}
         >
@@ -36,6 +37,7 @@ const Index = () => {
                 apiEndpoint={`${EndPointRoutePumk.RekapList}`}
                 showYearFilter={true}
                 showStatusFilter={false}
+                showStatusTerkiniFilter={true}
                 showButtonAdd={false}
                 toCurrencyColumn={["jumlah_anggaran_pumk"]}
                 yearFormatColumn={[

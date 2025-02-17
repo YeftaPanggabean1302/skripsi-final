@@ -66,9 +66,13 @@ const InputForm: React.FC<InputFormProperty> = ({
             </label> */}
             <input
                 type={type}
-                className={classNames("form-control", className, {
-                    "is-invalid": error,
-                })}
+                className={classNames(
+                    "form-control fs-9 border-radius-pumk",
+                    className,
+                    {
+                        "is-invalid": error,
+                    },
+                )}
                 value={value}
                 onChange={handleChange}
                 placeholder={placeholder}
