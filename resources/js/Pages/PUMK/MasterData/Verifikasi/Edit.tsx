@@ -219,7 +219,11 @@ const Edit = ({ details }: EditForm) => {
                                     loading={loadingAssessment}
                                     clearOnBlur={true}
                                     style={{ borderRadius: "8px" }}
-                                    className="fs-9"
+                                    className={`px-2 fs-9 ${
+                                        errors.nama_file_assessment
+                                            ? "form-control is-invalid"
+                                            : ""
+                                    }`}
                                 />
                                 {errors.nama_file_assessment && (
                                     <div

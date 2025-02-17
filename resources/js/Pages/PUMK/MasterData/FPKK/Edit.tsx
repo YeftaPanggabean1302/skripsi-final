@@ -246,6 +246,11 @@ const Edit = ({ details }: EditForm) => {
                             value={formState.nama_file_assessment}
                             required={true}
                             errorMessage={errors.nama_file_assessment}
+                            addClassSelect={`px-2 fs-9 ${
+                                errors.nama_file_assessment
+                                    ? "form-control is-invalid"
+                                    : ""
+                            }`}
                         />
                     </div>
                 </div>

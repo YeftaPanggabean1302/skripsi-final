@@ -204,7 +204,11 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
                                 loading={loadingAssessment}
                                 clearOnBlur={true}
                                 style={{ borderRadius: "8px" }}
-                                className="fs-9 px-2"
+                                className={`px-2 fs-9 ${
+                                    errors.file_assessment
+                                        ? "form-control is-invalid"
+                                        : ""
+                                }`}
                             />
                             {errors.file_assessment && (
                                 <div
