@@ -30,6 +30,7 @@ class CovenantDetail extends Model implements Auditable
 
     public function attachments(): \Illuminate\Database\Eloquent\Relations\MorphMany
     {
-        return $this->morphMany(Attachment::class, 'attachmentable', 'module_type', 'module_id')->orderByDesc('id');
+        return $this->morphMany(Attachment::class, 'attachmentable', 'module_type', 'module_id')
+            ->orderByDesc('id');
     }
 }

@@ -94,7 +94,7 @@ export const TableColumnReminderCovenant = [
     { header: "Nama Dokumen", accessorKey: "nama_dokumen" },
     { header: "Tanggal Jatuh Tempo", accessorKey: "tanggal_jatuh_tempo" },
     { header: "Tanggal Pemenuhan", accessorKey: "tanggal_pemenuhan" },
-    { header: "Status", accessorKey : "status" },
+    { header: "Status", accessorKey : "request_status" },
     { header: "Alasan", accessorKey: "alasan" },
     { header: "Dokumen", accessorKey: "dokumen" },
     { header: "Action", accessorKey: "id" }

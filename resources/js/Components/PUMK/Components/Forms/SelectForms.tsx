@@ -17,6 +17,7 @@ interface SelectFormProps {
     placeholderOptions?: string;
     addClassLabel?: string;
     addClassSelect?: string;
+    disabled?: boolean;
 }
 
 const SelectForm: React.FC<SelectFormProps> = ({
@@ -30,6 +31,7 @@ const SelectForm: React.FC<SelectFormProps> = ({
     placeholderOptions = "Select Options",
     addClassLabel = "",
     addClassSelect = "",
+    disabled = false,
 }) => {
     const [error, setError] = useState<string | null>(null);
 
@@ -66,6 +68,7 @@ const SelectForm: React.FC<SelectFormProps> = ({
                 value={value} // Controlled component
                 onChange={handleChange} // Handle change event
                 style={{ borderRadius: "8px" }}
+                disabled={disabled}
             >
                 <option value="" disabled>
                     {placeholderOptions}

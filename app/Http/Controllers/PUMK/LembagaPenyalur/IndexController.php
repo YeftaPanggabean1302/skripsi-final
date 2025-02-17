@@ -655,10 +655,10 @@ class IndexController extends Controller
         if (empty($tahun)) return [];
 
         // Make sure not selected already selected lembaga_penyaluran_details
-        $assessments = Covenant::pluck('lembaga_penyaluran_details_pumk_id')->toArray();
+        $covenants = Covenant::pluck('lembaga_penyaluran_details_pumk_id')->toArray();
 
         // Now get available data in Lembaga_penyaluran_details
-        $lembaga_penyaluran_details = LembagaPenyalurDetailsModels::whereNotIn("id", $assessments)->where("tahun_penyaluran", $tahun)->get();
+        $lembaga_penyaluran_details = LembagaPenyalurDetailsModels::whereNotIn("id", $covenants)->where("tahun_penyaluran", $tahun)->get();
 
         foreach ($lembaga_penyaluran_details as $key => $value) :
 
@@ -673,15 +673,15 @@ class IndexController extends Controller
         if ($mode == "edit"):
 
             // Find assessment with lembaga_penyaluran_details_id
-            $assessments = Assessment::where("lembaga_penyaluran_details_pumk_id", $assessments)->first();
+            $covenants = Assessment::where("lembaga_penyaluran_details_pumk_id", $covenants)->first();
 
             // Check if the year selected before is same as new one
-            if ($assessments->lembaga_penyaluran_details_pumk->tahun_penyaluran == $tahun):
+            if ($covenants->lembaga_penyaluran_details_pumk->tahun_penyaluran == $tahun):
                 $dataSend[] = [
-                    "value"     => (int)$assessments->lembaga_penyaluran_details_pumk->id,
-                    "label"     => $assessments->lembaga_penyaluran_details_pumk->lembaga_penyaluran->nama_lembaga_penyalur,
-                    "address"   => $assessments->lembaga_penyaluran_details_pumk->lembaga_penyaluran->alamat_lembaga_penyalur,
-                    "anggaran"  => $this->formatThousand($assessments->lembaga_penyaluran_details_pumk->jumlah_anggaran_pumk)
+                    "value"     => (int)$covenants->lembaga_penyaluran_details_pumk->id,
+                    "label"     => $covenants->lembaga_penyaluran_details_pumk->lembaga_penyaluran->nama_lembaga_penyalur,
+                    "address"   => $covenants->lembaga_penyaluran_details_pumk->lembaga_penyaluran->alamat_lembaga_penyalur,
+                    "anggaran"  => $this->formatThousand($covenants->lembaga_penyaluran_details_pumk->jumlah_anggaran_pumk)
                 ];
             endif;
 
@@ -722,7 +722,7 @@ class IndexController extends Controller
 
         foreach ($lembagaPenyaluranDetails as $key => $value) {
 
-            if(empty($value->assessment_pumk->spm_pum->status) || $value->assessment_pumk->spm_pum->status == 'draft') continue;
+            if (empty($value->assessment_pumk->spm_pum->status) || $value->assessment_pumk->spm_pum->status == 'draft') continue;
 
             $locationData = [];
             if ($value->lembaga_penyaluran_details_location) {
@@ -844,7 +844,8 @@ class IndexController extends Controller
         return $return;
     }
 
-    public function getListLembagaPenyalur(){
+    public function getListLembagaPenyalur()
+    {
         $dataReturn = [];
 
         // Get data Lembaga Penyalur base on

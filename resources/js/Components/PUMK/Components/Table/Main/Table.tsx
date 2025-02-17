@@ -279,6 +279,7 @@ const Table = ({
                                             className={
                                                 col.accessorKey === "id" ||
                                                 col.accessorKey === "status" ||
+                                                col.accessorKey === "request_status" ||
                                                 yearFormatColumn.includes(
                                                     col.accessorKey,
                                                 ) ||
@@ -366,6 +367,40 @@ const Table = ({
                                                                   ],
                                                               )
                                                             ? "badge badge-danger-pumk"
+                                                            : "badge badge-warning-pumk"
+                                                    }
+                                                >
+                                                    {capitalizeFirstLetter(
+                                                        row[col.accessorKey],
+                                                    )}
+                                                </div>
+                                            ) : col.accessorKey === "request_status" ? (
+                                                <div
+                                                    className={
+                                                        [
+                                                            "Terpenuhi",
+                                                        ].includes(
+                                                            row[
+                                                                col.accessorKey
+                                                            ],
+                                                        )
+                                                            ? "badge badge-success-pumk"
+                                                            : [
+                                                                "Ditolak",
+                                                            ].includes(
+                                                                row[
+                                                                    col.accessorKey
+                                                                ],
+                                                            )
+                                                            ? "badge badge-danger-pumk"
+                                                            : [
+                                                                "Belum Jatuh Tempo",
+                                                            ].includes(
+                                                                row[
+                                                                    col.accessorKey
+                                                                ],
+                                                            )
+                                                            ? "badge badge-secondary-pumk"
                                                             : "badge badge-warning-pumk"
                                                     }
                                                 >

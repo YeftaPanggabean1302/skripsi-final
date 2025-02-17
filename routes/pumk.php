@@ -259,16 +259,8 @@ Route::middleware(['auth', 'reminderpumk'])->group(function () {
         Route::get("/detail-assessment", [CovenantController::class, 'detailAssessment']);
 
         Route::get("/pks-lembaga-penyaluran-detail/{lembagaPenyaluranDetailId}", [CovenantController::class, 'getPksByLembagaPenyaluranDetail']);
-
         Route::get("/historylog/{id}", [CovenantController::class, 'getHistoryLogs']);
-
-        Route::get("/reminders/{covenant}", [CovenantController::class, 'reminders']);
-        // Route::get("/details-lembaga-penyalur-as-assessment/{id}", [CovenantController::class, 'getDetailsJsonByAssessment']);
-        // Route::get("/list-assessment-by-year/{year}", [CovenantController::class, 'getListAssessmentByYear']);
-        // Route::get("/list-assessment-by-year-pks/{year}", [CovenantController::class, 'getListAssessmentByYearPks']);
-        // Route::get("/list-assessment-by-year-verifikasi/{year}", [CovenantController::class, 'getListAssessmentByYearVerifikasi']);
-        // Route::get("/list-assessment-by-year-fpkk/{year}", [CovenantController::class, 'getListAssessmentByYearFpkk']);
-        // Route::get("/list-assessment-by-year-spmpum/{year}", [CovenantController::class, 'getListAssessmentByYearSpmPum']);
+        Route::get("/reminders/{covenantId}", [CovenantController::class, 'reminders']);
     });
 
     Route::prefix("audit-trail")->group(function () {
