@@ -25,7 +25,7 @@ const DeleteButton = ({
             confirmButtonColor: "#0096F2",
             cancelButtonColor: "#E7242A",
             confirmButtonText: "Ya, Hapus!",
-            cancelButtonText: "Cancel",
+            cancelButtonText: "Batal",
             reverseButtons: true,
             customClass: {
                 confirmButton: "border-radius-pumk fs-8",
