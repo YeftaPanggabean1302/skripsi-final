@@ -57,6 +57,13 @@ class IndexController extends Controller
             $query->where('verifikasi_pumk.status', $request->input('status'));
         }
 
+        // Sort by request if exist
+        if($request->has('sortColumn') && !empty($request->input('sortColumn'))) :
+            $query->orderBy($request->input('sortColumn'), $request->input("sortOrder"));
+        else :
+            $query->orderBy('id', "DESC");
+        endif;
+
 
         $data = $query->orderBy('id', "DESC")->paginate($request->get('per_page', 10));
 

@@ -28,6 +28,8 @@ interface TableProps {
     addClassTable?: string;
     isPagination?: boolean;
     showLembagaFilter?: boolean;
+    modules?: string;
+    modalHeader?: string;
 }
 
 const TablePUMK = ({
@@ -49,6 +51,8 @@ const TablePUMK = ({
     yearFormatColumn = [],
     addClassTable = "",
     isPagination = true,
+    modules = "",
+    modalHeader = "",
 }: TableProps) => {
     const [searchTerm, setSearchTerm] = useState("");
     const [yearFilter, setYearFilter] = useState<string | number>("");
@@ -210,6 +214,8 @@ const TablePUMK = ({
                     setSortOrder={setSortOrder}
                     showYearFilter={showYearFilter}
                     showStatusFilter={showStatusFilter}
+                    modules={modules}
+                    modalHeader={modalHeader}
                 />
             </div>
         </>

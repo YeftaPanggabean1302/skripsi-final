@@ -146,7 +146,14 @@ class IndexController extends Controller
             $query->where('perjanjian_kerjasama_pumk.status', $request->input('status'));
         }
 
-        $data = $query->orderBy('perjanjian_kerjasama_pumk.id', "DESC")->paginate($request->get('per_page', 10));
+        // Sort by request if exist
+        if($request->has('sortColumn') && !empty($request->input('sortColumn'))) :
+            $query->orderBy($request->input('sortColumn'), $request->input("sortOrder"));
+        else :
+            $query->orderBy('perjanjian_kerjasama_pumk.id', "DESC");
+        endif;
+
+        $data = $query->paginate($request->get('per_page', 10));
 
         return [
             'data' => $data

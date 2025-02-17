@@ -26,6 +26,7 @@ interface DetailProps {
 const Detail = ({ details }: DetailProps) => {
     return (
         <MainPUMK
+            header="Lembaga Penyalur"
             title="Lembaga Penyalur"
             secondTitle="Detail Lembaga Penyalur"
         >

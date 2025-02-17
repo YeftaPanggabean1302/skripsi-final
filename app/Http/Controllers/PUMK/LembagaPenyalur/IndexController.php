@@ -285,7 +285,15 @@ class IndexController extends Controller
         if ($request->has('year') && !empty($request->input('year'))) {
             $query->where('tahun_penyaluran', $request->input('year'));
         }
-        $data = $query->orderBy("lembaga_penyaluran_pumk.id", "DESC")->paginate($request->get('per_page', 10));
+
+        // Sort by request if exist
+        if($request->has('sortColumn') && !empty($request->input('sortColumn'))) :
+            $query->orderBy($request->input('sortColumn'), $request->input("sortOrder"));
+        else :
+            $query->orderBy('lembaga_penyaluran_pumk.id', "DESC");
+        endif;
+
+        $data = $query->paginate($request->get('per_page', 10));
 
         return [
             'data' => $data

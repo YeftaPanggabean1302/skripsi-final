@@ -77,7 +77,24 @@ class IndexController extends Controller
             $query->where('kartu_angsuran_pumk.status', $status);
         }
 
-        $data = $query->orderBy('kartu_angsuran_pumk.id', "DESC")->paginate($request->get('per_page', 10));
+        // Sort by request if exist
+        if ($request->has('sortColumn') && !empty($request->input('sortColumn'))) :
+
+            if (in_array($request->input('sortColumn'), ['tahun_penyaluran', 'jumlah_anggaran_pumk'])) :
+                $query->orderBy("details." . $request->input('sortColumn'), $request->input("sortOrder"));
+
+            elseif (in_array($request->input('sortColumn'), ['nama_lembaga_penyalur'])) :
+                $query->orderBy("lembaga." . $request->input('sortColumn'), $request->input("sortOrder"));
+            else :
+                $query->orderBy($request->input('sortColumn'), $request->input("sortOrder"));
+            endif;
+
+
+        else :
+            $query->orderBy('kartu_angsuran_pumk.id', "DESC");
+        endif;
+
+        $data = $query->paginate($request->get('per_page', 10));
 
         return response()->json([
             'data' => $data
@@ -283,11 +300,6 @@ class IndexController extends Controller
             return redirect()->route("pumk.kartu-angsuran.index");
         endif;
 
-        // $angsuranDetails = KartuAngsuranJadwal::where('id_kartu_angsuran', $id)
-        //     ->leftJoin("kartu_angsuran_pumk", "kartu_angsuran_pumk.id", "=", "jadwal_angsuran_pumk.id_kartu_angsuran")
-        //     ->select(["jadwal_angsuran_pumk.*", "kartu_angsuran_pumk.status"])
-        //     ->paginate(10);
-
         $query = KartuAngsuranJadwal::where('id_kartu_angsuran', $id)
             ->select(["jadwal_angsuran_pumk.*"]);
 
@@ -483,17 +495,6 @@ class IndexController extends Controller
             "jadwal"                        => $jadwal,
             "id"                            => $id,
         ]);
-    }
-
-    private function processParentData($parentsData)
-    {
-        // Example of processing or modifying parent data
-
-        // $parentsData->totalDetails = count($details); // Add a field for the total number of details
-        // $parentsData->totalJadwal = count($jadwal);   // Add a field for the total number of jadwal
-
-        // Further processing can be done here...
-        dd($parentsData); // Return the modified parent data
     }
 
     public function update(Request $request)

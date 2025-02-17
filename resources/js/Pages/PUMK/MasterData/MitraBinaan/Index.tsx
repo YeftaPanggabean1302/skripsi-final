@@ -26,6 +26,8 @@ const Index = () => {
                 showButtonAdd={PermissionCheck([
                     PermissionPUMK.pumkMitraBinaanCreate.toString(),
                 ])}
+                modules="mitra_binaan"
+                modalHeader="List Mitra Binaan"
             />
         </MainPUMK>
     );

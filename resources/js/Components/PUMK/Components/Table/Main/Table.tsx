@@ -7,6 +7,7 @@ import { DataPerPage } from "@/Enums/DataPerPage";
 import Nodata from "../../images/Nodata";
 import Modal from "../../Modal/Modal";
 import { TableListMitraBinaan } from "@/Modules/PUMK";
+import PaymentProof from "../../Modal/PaymentProof";
 
 interface TableProps {
     columns: { header: string; accessorKey: string }[];
@@ -32,6 +33,8 @@ interface TableProps {
     showYearFilter?: boolean;
     showStatusFilter?: boolean;
     showEntries?: boolean;
+    modules?: string;
+    modalHeader?: string;
 }
 
 const Table = ({
@@ -58,6 +61,8 @@ const Table = ({
     showStatusFilter,
     showEntries = true,
     addStyle = {},
+    modules = "",
+    modalHeader = "List",
 }: TableProps) => {
     const [data, setData] = useState<any[]>([]);
     const [loading, setLoading] = useState(false);
@@ -67,6 +72,7 @@ const Table = ({
     const [dataPerPage, setDataPerPage] = useState<string | number>("10");
     const [isModalOpen, setModalOpen] = useState(false);
     const [modalid, setModalId] = useState("");
+    const [angsuranDetail, setAngsuranDetail] = useState({});
 
     useEffect(() => {
         fetchData();
@@ -137,6 +143,10 @@ const Table = ({
             setSortColumn(accessorKey);
             setSortOrder("asc");
         }
+    };
+
+    const capitalizeFirstLetter = (string) => {
+        return string.charAt(0).toUpperCase() + string.slice(1);
     };
 
     return (
@@ -265,25 +275,46 @@ const Table = ({
                                                     : "align-middle"
                                             }
                                         >
-                                            {col.accessorKey ===
-                                            "list_mitra_binaan" ? (
-                                                <>
-                                                    <button
-                                                        className="btn btn-outline-primary-pumk active"
-                                                        style={{
-                                                            borderRadius: "8px",
-                                                            fontSize: "14px",
-                                                            fontWeight: "100",
-                                                        }}
-                                                        onClick={() => {
-                                                            setModalOpen(true);
-                                                            setModalId(row.id);
-                                                        }}
-                                                    >
-                                                        Lihat List Mitra Binaan
-                                                    </button>
-                                                </>
-                                            ) : col.accessorKey === "id" ? (
+                                            {modules ===
+                                                "kartu_angsuran_jadwal" &&
+                                            col.accessorKey === "id" ? (
+                                                <button
+                                                    className="btn btn-light"
+                                                    onClick={() => {
+                                                        setModalOpen(true);
+                                                        setAngsuranDetail({
+                                                            id_jadwal_angsuran:
+                                                                row.id,
+                                                            tanggal_bayar:
+                                                                row.tanggal_bayar,
+                                                            upload_bukti_bayar:
+                                                                row.upload_bukti_bayar,
+                                                            id_kartu_angsuran:
+                                                                row.id_kartu_angsuran,
+                                                        });
+                                                    }}
+                                                >
+                                                    <i className="fa fa-arrow-right"></i>
+                                                </button>
+                                            ) : col.accessorKey ===
+                                              "list_mitra_binaan" ? (
+                                                <button
+                                                    className="btn btn-outline-primary-pumk active"
+                                                    style={{
+                                                        borderRadius: "8px",
+                                                        fontSize: "14px",
+                                                        fontWeight: "100",
+                                                    }}
+                                                    onClick={() => {
+                                                        setModalOpen(true);
+                                                        setModalId(row.id);
+                                                    }}
+                                                >
+                                                    Lihat List Mitra Binaan
+                                                </button>
+                                            ) : (modules === "" ||
+                                                  modules === "mitra_binaan") &&
+                                              col.accessorKey === "id" ? (
                                                 <Link
                                                     href={`${linkDetail}/${
                                                         row[col.accessorKey]
@@ -320,12 +351,9 @@ const Table = ({
                                                             : "badge badge-warning-pumk"
                                                     }
                                                 >
-                                                    {row[col.accessorKey]
-                                                        .charAt(0)
-                                                        .toUpperCase() +
-                                                        row[
-                                                            col.accessorKey
-                                                        ].slice(1)}
+                                                    {capitalizeFirstLetter(
+                                                        row[col.accessorKey],
+                                                    )}
                                                 </div>
                                             ) : toCurrencyColumn.includes(
                                                   col.accessorKey,
@@ -507,26 +535,39 @@ const Table = ({
             {/* Modal Section */}
             <Modal
                 isOpen={isModalOpen}
-                title="List Mitra Binaan"
+                title={`${modalHeader}`}
                 addClass="modal-lg"
-                addStyle={{ maxWidth: "80%" }}
+                addStyle={{
+                    maxWidth:
+                        modules != "kartu_angsuran_jadwal" ? "80%" : "30%",
+                }}
                 onClose={() => setModalOpen(false)}
             >
                 <div
                     style={{
-                        height: "600px",
+                        height:
+                            modules != "kartu_angsuran_jadwal" ? "600px" : "",
                         display: "flex",
                         flexDirection: "column",
                     }}
                 >
-                    <Table
-                        linkDetail={""}
-                        apiEndpoint={`${apiModalEndpoint}/${modalid}`}
-                        columns={TableListMitraBinaan}
-                        toCurrencyColumn={["jumlah_pembiayaan"]}
-                        dateFormatColumn={[""]}
-                        yearFormatColumn={[""]}
-                    />
+                    {modules == "mitra_binaan" && (
+                        <Table
+                            linkDetail={""}
+                            apiEndpoint={`${apiModalEndpoint}/${modalid}`}
+                            columns={TableListMitraBinaan}
+                            toCurrencyColumn={["jumlah_pembiayaan"]}
+                            dateFormatColumn={[""]}
+                            yearFormatColumn={[""]}
+                        />
+                    )}
+
+                    {modules == "kartu_angsuran_jadwal" && (
+                        <PaymentProof
+                            data={angsuranDetail}
+                            onClose={() => setModalOpen(false)}
+                        />
+                    )}
                 </div>
             </Modal>
         </>
