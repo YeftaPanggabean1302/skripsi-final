@@ -163,12 +163,12 @@ export const SubmitButton = ({
 
         if (!isValid) {
             // If validation fails, show SweetAlert and stop submission
-            Swal.fire({
-                title: "Required field!",
-                text: "Please fill in all required fields.",
-                icon: "error",
-                confirmButtonText: "OK",
-            });
+            // Swal.fire({
+            //     title: "Required field!",
+            //     text: "Please fill in all required fields.",
+            //     icon: "error",
+            //     confirmButtonText: "OK",
+            // });
             return; // Stop the form submission process
         }
 
@@ -190,16 +190,39 @@ export const SubmitButton = ({
 
         setError(null); // Clear previous errors
 
-        // Set loading state
-        setIsSubmitting(true);
-
-        // Post the data
-        Inertia.post(url, data, {
-            onSuccess: (response) => {
-                if (onSuccess) {
-                    onSuccess(response);
-                }
+        Swal.fire({
+            title: "Apakah Anda Yakin Untuk Menyimpan Data Ini?",
+            imageUrl: "/images/alert/alert-simpan.svg", // Replace with your image URL
+            imageWidth: 250,
+            imageHeight: 250,
+            imageAlt: "Custom Image",
+            showCancelButton: true,
+            confirmButtonColor: "#0096F2",
+            cancelButtonColor: "#E7242A",
+            confirmButtonText: "Ya, Simpan!",
+            cancelButtonText: "Cancel",
+            reverseButtons: true,
+            customClass: {
+                confirmButton: "border-radius-pumk fs-8",
+                cancelButton: "border-radius-pumk fs-8",
+                title: "fw-bolder fs-5",
             },
+        }).then((result) => {
+            if (result.isConfirmed) {
+                e.preventDefault();
+
+                // Set loading state
+                setIsSubmitting(true);
+
+                // Post the data
+                Inertia.post(url, data, {
+                    onSuccess: (response) => {
+                        if (onSuccess) {
+                            onSuccess(response);
+                        }
+                    },
+                });
+            }
         });
     };
 
@@ -207,10 +230,15 @@ export const SubmitButton = ({
         <>
             <button
                 type="button"
-                className={`btn btn-success ${addClass}`}
+                className={`btn btn-primary-pumk fs-8 ${addClass}`}
                 onClick={handleSubmit}
+                style={{
+                    borderRadius: "8px",
+                    minWidth: "120px",
+                    minHeight: "40px",
+                }}
             >
-                <i className="fa fa-save"></i> Simpan
+                Simpan
             </button>
             {error && (
                 <div className="error-message" style={{ color: "red" }}>

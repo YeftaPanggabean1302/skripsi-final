@@ -12,8 +12,13 @@ const GenerateButton: React.FC<GenerateButtonProps> = ({
     return (
         <button
             type="button"
-            className={`btn ${btn_type} mb-3`}
+            className={`btn fs-8 ${btn_type} mb-3`}
             onClick={onClick}
+            style={{
+                borderRadius: "8px",
+                minWidth: "120px",
+                minHeight: "40px",
+            }}
         >
             Generate
         </button>

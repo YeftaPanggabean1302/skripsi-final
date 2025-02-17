@@ -73,7 +73,7 @@ const InputForm: React.FC<InputFormProperty> = ({
         : placeholder;
 
     return (
-        <div className="form-group">
+        <div className="form-group m-0">
             {label && (
                 <label
                     className={`text-primary-pumk fs-8 ${addClassLabel}`}

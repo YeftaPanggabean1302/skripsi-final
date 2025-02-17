@@ -199,8 +199,10 @@ const Create = () => {
 
     return (
         <MainPUMK
-            title="Tambah Kartu Angsuran"
+            header="Kartu Angsuran"
+            title="Data Kartu Angsuran"
             secondTitle="Tambah Baru Kartu Angsuran"
+            titleLinks={[RoutePUMK.KartuAngsuran]}
         >
             <CardForm formTitle="Tambah Kartu Angsuran">
                 <div className="row justify-content-center">
@@ -216,8 +218,8 @@ const Create = () => {
                     </div>
                     <div className="col-6">
                         <div className="form-group">
-                            <label>
-                                <strong>Nama Lembaga Penyalur</strong>
+                            <label className="text-primary-pumk fs-8">
+                                <span>Nama Lembaga Penyalur</span>
                                 <span style={{ color: "red" }}> *</span>
                             </label>
                             <Select
@@ -231,6 +233,8 @@ const Create = () => {
                                 required={true}
                                 loading={loading}
                                 clearOnBlur={true}
+                                style={{ borderRadius: "8px" }}
+                                className="fs-9"
                             />
                             {errors.nama_lembaga && (
                                 <div
@@ -240,6 +244,7 @@ const Create = () => {
                                         marginTop: ".25rem",
                                         fontSize: "80%",
                                     }}
+                                    className="fs-10"
                                 >
                                     "Nama Lembaga" is required.
                                 </div>
@@ -327,16 +332,23 @@ const Create = () => {
                 </div>
                 <div className="row">
                     <div className="col-12 text-right">
-                        <GenerateButton onClick={handleGenerate} />
+                        <GenerateButton
+                            btn_type="btn-primary-pumk"
+                            onClick={handleGenerate}
+                        />
                     </div>
                 </div>
-                <div className="mt-4">
+                <div className="mt-4 tabbable-line">
                     <ul className="nav nav-tabs" id="myTab" role="tablist">
-                        <li className="nav-item">
+                        <li
+                            className={`nav-item ${
+                                activeTab === "detail"
+                                    ? "active show text-primary-pumk"
+                                    : ""
+                            }`}
+                        >
                             <a
-                                className={`nav-link ${
-                                    activeTab === "detail" ? "active show" : ""
-                                } font-weight-bold`}
+                                className={`fs-8`}
                                 id="detail-tab"
                                 data-toggle="tab"
                                 href="#detail"
@@ -348,11 +360,15 @@ const Create = () => {
                                 Tabel Detail Angsuran
                             </a>
                         </li>
-                        <li className="nav-item ">
+                        <li
+                            className={`nav-item ${
+                                activeTab === "jadwal"
+                                    ? "active show text-primary-pumk"
+                                    : ""
+                            }`}
+                        >
                             <a
-                                className={`nav-link ${
-                                    activeTab === "jadwal" ? "active show" : ""
-                                } font-weight-bold`}
+                                className={`fs-8`}
                                 id="jadwal-tab"
                                 data-toggle="tab"
                                 href="#jadwal"
@@ -365,7 +381,7 @@ const Create = () => {
                             </a>
                         </li>
                     </ul>
-                    <div className="tab-content pl-3 p-1" id="myTabContent">
+                    <div className="tab-content" id="myTabContent">
                         <div
                             className={`tab-pane fade ${
                                 activeTab === "detail" ? "active show" : ""
@@ -397,8 +413,8 @@ const Create = () => {
                     </div>
                 </div>
 
-                <div className="row mt-4 justify-content-end">
-                    <div className="col-6 text-right">
+                <div className="row mt-4 justify-content-start">
+                    <div className="col-6 text-left">
                         <div className="form-group">
                             <CancelButton />
                             <DraftButton
@@ -420,9 +436,14 @@ const Create = () => {
                             />
                             {activeTab === "detail" ? (
                                 <button
-                                    className="btn btn-primary mx-2 my-3"
+                                    className="btn btn-primary-pumk mx-2 fs-8"
                                     onClick={handleLanjutClick}
                                     disabled={tableDetail.length === 0}
+                                    style={{
+                                        borderRadius: "8px",
+                                        minWidth: "120px",
+                                        minHeight: "40px",
+                                    }}
                                 >
                                     Lanjut
                                 </button>

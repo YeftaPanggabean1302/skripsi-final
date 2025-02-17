@@ -36,7 +36,7 @@ const SelectBox: React.FC<SelectBoxProps> = ({
         <>
             {label && <label>{label}</label>}
             <select
-                className={`form-control ${addClass}`}
+                className={`form-control fs-9 ${addClass}`}
                 value={defaultValue}
                 onChange={(e) => onChange && onChange(e.target.value)}
                 aria-label={label}

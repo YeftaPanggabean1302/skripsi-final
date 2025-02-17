@@ -156,7 +156,7 @@ const TopNav = ({
                             <div className="col-12 title fs-5 fw-bold">
                                 {header}
                             </div>
-                            <div className="col-12 fs-8 breadcrumb-custom">
+                            <div className="col-12 fs-9 breadcrumb-custom">
                                 {hasSecondTitle ? (
                                     <>
                                         <a href={titleLinks[0] ?? `#`}>

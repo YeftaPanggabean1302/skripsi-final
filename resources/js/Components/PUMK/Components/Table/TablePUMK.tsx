@@ -6,6 +6,8 @@ import InputForm from "../Forms/InputForms";
 import FilterBox from "../Inputs/FilterBox";
 import Table from "./Main/Table";
 import Select from "react-dropdown-select";
+import SelectBox from "../Inputs/SelectBox";
+import { DokumenPenyalurList } from "@/Enums/DokumenPenyalurList";
 
 interface TableProps {
     linkAdd: string;
@@ -19,6 +21,7 @@ interface TableProps {
     showSearch?: boolean;
     showRangedDateFilter?: boolean;
     showAllLembagaFilter?: boolean;
+    showStatusTerkiniFilter?: boolean;
     toCurrencyColumn?: string[];
     replaceBrower?: boolean;
     dateFormatColumn?: string[];
@@ -42,6 +45,7 @@ const TablePUMK = ({
     showButtonAdd = true,
     showRangedDateFilter = false,
     showLembagaFilter = false,
+    showStatusTerkiniFilter = false,
     showAllLembagaFilter = false,
     toCurrencyColumn = [],
     dateFormatColumn = [],
@@ -53,6 +57,9 @@ const TablePUMK = ({
     const [searchTerm, setSearchTerm] = useState("");
     const [yearFilter, setYearFilter] = useState<string | number>("");
     const [statusFilter, setStatusFilter] = useState<string | number>("");
+    const [statusTerkiniFilter, setStatusTerkiniFilter] = useState<
+        string | number
+    >("");
     const [startDate, setStartDate] = useState<string | number>("");
     const [endDate, setEndDate] = useState<string | number>("");
     const [sortColumn, setSortColumn] = useState<string | null>(null);
@@ -83,7 +90,7 @@ const TablePUMK = ({
                         </>
                     )}
                 </div>
-                <div className="col-8 filter-options d-flex flex-row-reverse">
+                <div className="col-8 filter-options d-flex flex-row-reverse align-items-center">
                     {showButtonAdd && (
                         <Link href={linkAdd}>
                             <button
@@ -162,8 +169,22 @@ const TablePUMK = ({
                         </>
                     )}
 
+                    {showStatusTerkiniFilter && (
+                        <FilterBox
+                            items={DokumenPenyalurList}
+                            onChange={setStatusTerkiniFilter}
+                            defaultValue={statusTerkiniFilter}
+                            placeholderOptions={"Status Terkini"}
+                            selectAll={true}
+                            addStyle={{
+                                fontSize: "0.9rem",
+                                minWidth: "fit-content",
+                            }}
+                        />
+                    )}
+
                     {showLembagaFilter && (
-                        <div className="mr-3">
+                        <div className="mx-1">
                             <Select
                                 multi={false}
                                 placeholder="Semua Lembaga Penyalur"
@@ -176,9 +197,13 @@ const TablePUMK = ({
                                 }
                                 loading={loading}
                                 clearOnBlur={true}
+                                className="px-2 text-primary-pumk"
                                 style={{
                                     minWidth: "17vw",
                                     backgroundColor: "#FFFFFF",
+                                    borderRadius: "8px",
+                                    fontSize: "0.9rem",
+                                    borderColor: "var(--primary-pumk)",
                                 }}
                             />
                         </div>
@@ -201,6 +226,8 @@ const TablePUMK = ({
                     searchTerm={searchTerm}
                     yearFilter={yearFilter}
                     statusFilter={statusFilter}
+                    statusTerkiniFilter={statusTerkiniFilter}
+                    lembagaFilter={lembagaFilter[0]?.value}
                     startDate={startDate}
                     endDate={endDate}
                     sorting={true}
@@ -210,6 +237,8 @@ const TablePUMK = ({
                     setSortOrder={setSortOrder}
                     showYearFilter={showYearFilter}
                     showStatusFilter={showStatusFilter}
+                    showStatusTerkiniFilter={showStatusTerkiniFilter}
+                    showLembagaFilter={showLembagaFilter}
                 />
             </div>
         </>
