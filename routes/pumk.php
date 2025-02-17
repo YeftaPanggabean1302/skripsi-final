@@ -260,8 +260,9 @@ Route::middleware(['auth', 'reminderpumk'])->group(function () {
 
         Route::get("/pks-lembaga-penyaluran-detail/{lembagaPenyaluranDetailId}", [CovenantController::class, 'getPksByLembagaPenyaluranDetail']);
 
-        // Route::get("/download/{id}", [CovenantController::class, 'download']);
-        // Route::get("/historylog/{id}", [CovenantController::class, 'getHistoryLogs']);
+        Route::get("/historylog/{id}", [CovenantController::class, 'getHistoryLogs']);
+
+        Route::get("/reminders/{covenant}", [CovenantController::class, 'reminders']);
         // Route::get("/details-lembaga-penyalur-as-assessment/{id}", [CovenantController::class, 'getDetailsJsonByAssessment']);
         // Route::get("/list-assessment-by-year/{year}", [CovenantController::class, 'getListAssessmentByYear']);
         // Route::get("/list-assessment-by-year-pks/{year}", [CovenantController::class, 'getListAssessmentByYearPks']);

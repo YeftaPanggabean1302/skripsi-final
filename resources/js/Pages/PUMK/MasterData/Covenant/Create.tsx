@@ -30,6 +30,10 @@ interface FormState {
     tanggal_akhir: string;
 }
 
+interface RequiredState {
+    fields: string[];
+}
+
 interface State {
     showReminderCustom: boolean;
 }
@@ -65,13 +69,24 @@ const Create = () => {
         tanggal_akhir: "",
     });
 
-    const [state, setState] = useState<State>({
-        showReminderCustom: false,
+    const [requiredState, setRequiredState] = useState<RequiredState>({
+        fields: [
+            'nama_covenant',
+            'tahun_penyaluran',
+            'nama_lembaga',
+            'lembaga_penyaluran_details_id',
+            'sektor_penyaluran_id',
+            'perjanjian_kerjasama_id',
+            'nomor_pks',
+            'tanggal_pks',
+            'pasal',
+            'periode',
+            'nama_dokumen',
+            'tanggal_mulai',
+            'tanggal_akhir',
+        ],
     });
 
-    const [selectedNamaLembaga, setSelectedNamaLembaga] = useState([]);
-    const [lembagaOptions, setLembagaOptions] = useState<any[]>([]);
-    const [loading, setLoading] = useState<boolean>(false);
     const [errors, setErrors] = useState<{ [key: string]: string | null }>({
         nama_covenant: null,
         tahun_penyaluran: null,
@@ -89,16 +104,22 @@ const Create = () => {
         batas_waktu: null,
     });
 
-    const [sektors, setSektors] = useState<any[]>([]);
-    const [selectedYears, setSelectedYears] = useState<string[]>([]);
+    const setFieldError = (field: string, message: string) => {
+        setErrors((prevErrors) => ({
+            ...prevErrors,
+            [field]: message,
+        }));
+    };
 
-    useEffect(() => {
-        const loadSector = async () => {
-            const data = await fetchSektor();
-            setSektors(data);
-        };
-        loadSector();
-    }, []);
+    const [state, setState] = useState<State>({
+        showReminderCustom: false,
+    });
+
+    const [loading, setLoading] = useState<boolean>(false);
+
+    const [selectedNamaLembaga, setSelectedNamaLembaga] = useState([]);
+
+    const [lembagaOptions, setLembagaOptions] = useState<any[]>([]);
 
     useEffect(() => {
         if (formState.tahun_penyaluran) {
@@ -106,11 +127,103 @@ const Create = () => {
         }
     }, [formState.tahun_penyaluran]);
 
-    const setFieldError = (field: string, message: string) => {
-        setErrors((prevErrors) => ({
-            ...prevErrors,
-            [field]: message,
-        }));
+    const fetchLembagaOptions = async (tahun: string | number) => {
+        if (!tahun) return;
+
+        setLoading(true);
+        try {
+            const response = await Axios.get(
+                `${EndPointRoutePumk.LembagaPenyalurDetailsCovenant}?tahun=${tahun}`,
+            );
+            setLembagaOptions(response.data || []);
+            setSelectedNamaLembaga([]);
+        } catch (error) {
+            setLembagaOptions([]);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const [sectors, setSectors] = useState<any[]>([]);
+
+    useEffect(() => {
+        const loadSector = async () => {
+            const data = await fetchSector();
+            setSectors(data);
+        };
+        loadSector();
+    }, []);
+
+    const fetchSector = async () => {
+        try {
+            const response = await Axios.get(EndPointRoutePumk.SektorPenyalurList2);
+            const data = response.data || [];
+            return data;
+        } catch (error) {
+            console.error("Error fetching data:", error);
+            return [];
+        }
+    };
+
+    const [selectedYears, setSelectedYears] = useState<string[]>([]);
+
+    const [rows, setRows] = useState([
+        {
+            id: 0,
+            active: false,
+            nama_dokumen: "",
+            batas_waktu: "",
+        },
+    ]);
+
+    const handleAddRow = () => {
+        setRows([
+            ...rows,
+            {
+                id: 0,
+                active: false,
+                nama_dokumen: formState.nama_dokumen,
+                batas_waktu: "",
+            },
+        ]);
+    };
+
+    const handleRemoveRow = (index: number) => {
+        const updatedRows = rows.filter((_, i) => i !== index);
+        setRows(updatedRows);
+    };
+
+    const handleChangeRow = useCallback(
+        (index: number, field: string) => (value: string | number | any) => {
+            const updatedRows = [...rows];
+            updatedRows[index][field] = value;
+
+            setRows(updatedRows);
+        },
+        [rows, selectedYears],
+    );
+
+    const fetchPks = async (lembagaPenyaluranDetailId: string | number) => {
+        try {
+            const response = await Axios.get(
+                `${EndPointRoutePumk.CovenantPks}/${lembagaPenyaluranDetailId}`,
+            );
+
+            const data = response.data;
+            if (data) {
+                setFormState((prevState) => ({
+                    ...prevState,
+                    perjanjian_kerjasama_id: data.id,
+                    nomor_pks: data.nomor_pks,
+                    tanggal_pks: moment(data.tanggal_pks).format('DD-MM-YYYY'),
+                }));
+            }
+
+            return data;
+        } catch (error) {
+            console.error("Error fetching data:", error);
+            return [];
+        }
     };
 
     const handleChange = (key: keyof FormState) => (value: any) => {
@@ -146,8 +259,6 @@ const Create = () => {
                     batas_waktu: "",
                 },
             ]);
-
-            setReminders([]);
         } else if (key === "nama_lembaga" && value.length > 0) {
             const selected = value[0];
             setSelectedNamaLembaga(value);
@@ -169,6 +280,7 @@ const Create = () => {
             setFormState((prevState) => ({
                 ...prevState,
                 [key]: value,
+                nama_dokumen: "",
                 tanggal_mulai: "",
                 tanggal_akhir: "",
             }));
@@ -182,186 +294,60 @@ const Create = () => {
                 },
             ]);
 
-            setReminders([]);
+            console.log('up' + value);
+            if (value === "Custom") {
+                setRequiredState((prevState) => ({
+                    ...prevState,
+                    fields: [
+                        'nama_covenant',
+                        'tahun_penyaluran',
+                        'nama_lembaga',
+                        'lembaga_penyaluran_details_id',
+                        'sektor_penyaluran_id',
+                        'perjanjian_kerjasama_id',
+                        'nomor_pks',
+                        'tanggal_pks',
+                        'pasal',
+                        'periode',
+                        'nama_dokumen',
+                        'batas_waktu',
+                    ]
+                }));
+            } else {
+                setRequiredState((prevState) => ({
+                    ...prevState,
+                    fields: [
+                        'nama_covenant',
+                        'tahun_penyaluran',
+                        'nama_lembaga',
+                        'lembaga_penyaluran_details_id',
+                        'sektor_penyaluran_id',
+                        'perjanjian_kerjasama_id',
+                        'nomor_pks',
+                        'tanggal_pks',
+                        'pasal',
+                        'periode',
+                        'nama_dokumen',
+                        'tanggal_mulai',
+                        'tanggal_akhir',
+                    ]
+                }));
+            }
+        } else if (key === "nama_dokumen") {
+            setFormState((prevState) => ({
+                ...prevState,
+                [key]: value,
+            }));
+
+            setRows(rows.map((row) => ({
+                ...row,
+                [key]: value,
+            })));
         } else {
             setFormState((prevState) => ({
                 ...prevState,
                 [key]: value,
             }));
-        }
-    };
-
-    const fetchLembagaOptions = async (tahun: string | number) => {
-        if (!tahun) return;
-
-        setLoading(true);
-        try {
-            const response = await Axios.get(
-                `${EndPointRoutePumk.LembagaPenyalurDetailsCovenant}?tahun=${tahun}`,
-            );
-            setLembagaOptions(response.data || []);
-            setSelectedNamaLembaga([]);
-        } catch (error) {
-            setLembagaOptions([]);
-        } finally {
-            setLoading(false);
-        }
-    };
-
-    const fetchSektor = async () => {
-        try {
-            const response = await Axios.get(EndPointRoutePumk.SektorPenyalurList2);
-            const data = response.data || [];
-            return data;
-        } catch (error) {
-            console.error("Error fetching data:", error);
-            return [];
-        }
-    };
-
-    const fetchPks = async (lembagaPenyaluranDetailId: string | number) => {
-        try {
-            const response = await Axios.get(
-                `${EndPointRoutePumk.CovenantPks}/${lembagaPenyaluranDetailId}`,
-            );
-
-            const data = response.data;
-            if (data) {
-                setFormState((prevState) => ({
-                    ...prevState,
-                    perjanjian_kerjasama_id: data.id,
-                    nomor_pks: data.nomor_pks,
-                    tanggal_pks: moment(data.tanggal_pks).format('DD-MM-YYYY'),
-                }));
-            }
-
-            return data;
-        } catch (error) {
-            console.error("Error fetching data:", error);
-            return [];
-        }
-    };
-
-    const [rows, setRows] = useState([
-        {
-            id: 0,
-            active: false,
-            nama_dokumen: "",
-            batas_waktu: "",
-        },
-    ]);
-
-    const handleAddRow = () => {
-        setRows([
-            ...rows,
-            {
-                id: 0,
-                active: false,
-                nama_dokumen: "",
-                batas_waktu: "",
-            },
-        ]);
-    };
-
-    const handleRemoveRow = (index: number) => {
-        const updatedRows = rows.filter((_, i) => i !== index);
-        setRows(updatedRows);
-    };
-
-    const handleChangeRow = useCallback(
-        (index: number, field: string) => (value: string | number | any) => {
-            const updatedRows = [...rows];
-            updatedRows[index][field] = value;
-
-            /* if (field === "tahunPenyaluran") {
-                const updatedSelectedYears = [...selectedYears];
-                updatedSelectedYears[index] = value;
-                const filteredYears = updatedSelectedYears.filter(
-                    (item) =>
-                        item !== "" && item !== null && item !== undefined,
-                );
-
-                setSelectedYears(filteredYears);
-            } */
-
-            setRows(updatedRows);
-        },
-        [rows, selectedYears],
-    );
-
-    const [reminders, setReminders] = useState([]);
-
-    const isEndOfMonth = (date) => {
-        const inputDate = moment(date);
-        const endOfMonth = moment(date).endOf('month');
-
-        return inputDate.isSame(endOfMonth, 'day');
-      };
-
-    const handleGenerateDocuments = () => {
-        setReminders([]);
-        moment.locale('id');
-        const documentName = formState.nama_dokumen;
-        const start = moment(formState.tanggal_mulai);
-        const end = moment(formState.tanggal_akhir);
-        const docs = [];
-        const subEndOfMonth = isEndOfMonth(end) ? 0 : 1;
-        const monthDiff = end.month() - start.month() - subEndOfMonth + (12 * (end.year() - start.year()));
-        console.log(monthDiff);
-
-        const isMonthly = formState.periode === 'Bulanan';
-        const isQuarterly = formState.periode === 'Triwulan (Per 3 Bulan)';
-        const isSemesterly = formState.periode === 'Semester (Per 6 Bulan)';
-        const isYearly = formState.periode === 'Tahunan';
-
-        let increment = 1;
-        let minimum = 0;
-        if (isQuarterly) {
-            increment = 3;
-            minimum = 2;
-        } else if (isSemesterly) {
-            increment = 6;
-            minimum = 5;
-        } else if (isYearly) {
-            increment = 12;
-            minimum = 11;
-        }
-
-        let currentNumber = 1;
-        for (let i = 0; i <= monthDiff; i += increment) {
-            let month = start.clone().add(i, 'months');
-            let name = `${documentName} - ${month.format('MMMM')} ${month.year()}`;
-
-            const monthMinimum = monthDiff - i;
-
-            if (!isMonthly) {
-                if (monthMinimum < minimum) {
-                    break;
-                }
-
-                const endPeriodMonth = i + minimum;
-                month = start.clone().add(endPeriodMonth, 'months');
-            }
-
-            if (isQuarterly) {
-                name = `${documentName} - Q${currentNumber} ${month.year()}`;
-            } else if (isSemesterly) {
-                name = `${documentName} - S${currentNumber} ${month.year()}`;
-            } else if (isYearly) {
-                name = `${documentName} - ${month.year()}`;
-            }
-
-            let dueDate = moment(`${month.format('YYYY-MM')}-${end.format('DD')}`, 'YYYY-MM-DD');
-            if (!dueDate.isValid()) {
-                dueDate = month.endOf('month');
-            }
-
-            docs.push({
-                name: name,
-                dueDate: dueDate.format('YYYY-MM-DD')
-            });
-
-            currentNumber++;
         }
     };
 
@@ -446,7 +432,7 @@ const Create = () => {
                     <div className="col-6">
                         <SelectForm
                             label="Sektor Penyaluran"
-                            items={sektors}
+                            items={sectors}
                             onChange={handleChange("sektor_penyaluran_id")}
                             placeholderOptions="Pilih sektor penyaluran PUMK"
                             required={true}
@@ -579,7 +565,7 @@ const Create = () => {
                                 </div>
                             </div>
                         )}
-                        {/* {!!state.showReminderCustom && rows.map((row, index) => (
+                        {!!state.showReminderCustom && rows.map((row, index) => (
                             <div className="row justify-content-center" key={index}>
                                 <div className="col-6">
                                     <InputForm
@@ -590,6 +576,7 @@ const Create = () => {
                                         value={row.nama_dokumen}
                                         readOnly={true}
                                         required={true}
+                                        maxLength={150}
                                         errorMessage={errors.nama_dokumen}
                                         addClassLabel="text-primary-pumk fs-8"
                                         className="fs-9"
@@ -632,7 +619,7 @@ const Create = () => {
                                     )}
                                 </div>
                             </div>
-                        ))} */}
+                        ))}
                     </CardNested>
                 </div>
 
@@ -650,22 +637,7 @@ const Create = () => {
                                 url={EndPointRoutePumk.CovenantCreate}
                                 addClass="ml-2 fs-8"
                                 setFieldError={setFieldError}
-                                onClick={handleGenerateDocuments}
-                                requiredFields={[
-                                    "nama_covenant",
-                                    "tahun_penyaluran",
-                                    "nama_lembaga",
-                                    "sektor_penyaluran_id",
-                                    "perjanjian_kerjasama_id",
-                                    "nomor_pks",
-                                    "tanggal_pks",
-                                    "pasal",
-                                    "periode",
-                                    "nama_dokumen",
-                                    // "tanggal_mulai",
-                                    // "tanggal_akhir",
-                                    // "batas_waktu"
-                                ]}
+                                requiredFields={requiredState.fields}
                             />
                         </div>
                     </div>
