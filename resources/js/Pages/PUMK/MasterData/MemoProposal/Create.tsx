@@ -163,7 +163,9 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
                                 clearOnBlur={true}
                                 style={{ borderRadius: "8px" }}
                                 className={`px-2 fs-9 ${
-                                    errors.nama_lembaga ? "is-invalid" : ""
+                                    errors.nama_file_assessment
+                                        ? "form-control is-invalid"
+                                        : ""
                                 }`}
                             />
                             {errors.nama_file_assessment && (

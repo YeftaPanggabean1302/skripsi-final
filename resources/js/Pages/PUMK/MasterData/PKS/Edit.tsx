@@ -239,7 +239,11 @@ const Edit = () => {
                                     required={true}
                                     loading={loadingAssessment}
                                     clearOnBlur={true}
-                                    className="fs-9"
+                                    className={`px-2 fs-9 ${
+                                        errors.nama_file_assessment
+                                            ? "form-control is-invalid"
+                                            : ""
+                                    }`}
                                 />
                                 {errors.nama_file_assessment && (
                                     <div
