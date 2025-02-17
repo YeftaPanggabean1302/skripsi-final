@@ -24,6 +24,8 @@ interface TableProps {
     searchTerm?: string;
     yearFilter?: string | number;
     statusFilter?: string | number;
+    statusTerkiniFilter?: string | number;
+    lembagaFilter?: string | number;
     startDate?: string | number;
     endDate?: string | number;
     sortColumn?: string | null;
@@ -32,6 +34,8 @@ interface TableProps {
     setSortOrder?: (order: any) => void;
     showYearFilter?: boolean;
     showStatusFilter?: boolean;
+    showStatusTerkiniFilter?: boolean;
+    showLembagaFilter?: boolean;
     showEntries?: boolean;
     modules?: string;
     modalHeader?: string;
@@ -51,6 +55,8 @@ const Table = ({
     searchTerm,
     yearFilter,
     statusFilter,
+    statusTerkiniFilter,
+    lembagaFilter,
     startDate,
     endDate,
     sortColumn,
@@ -59,6 +65,8 @@ const Table = ({
     setSortOrder,
     showYearFilter,
     showStatusFilter,
+    showStatusTerkiniFilter,
+    showLembagaFilter,
     showEntries = true,
     addStyle = {},
     modules = "",
@@ -82,6 +90,8 @@ const Table = ({
         page,
         dataPerPage,
         statusFilter,
+        statusTerkiniFilter,
+        lembagaFilter,
         startDate,
         endDate,
         sortColumn,
@@ -94,6 +104,8 @@ const Table = ({
         searchTerm,
         yearFilter,
         statusFilter,
+        statusTerkiniFilter,
+        lembagaFilter,
         startDate,
         endDate,
         dataPerPage,
@@ -109,6 +121,12 @@ const Table = ({
                     search: searchTerm,
                     year: showYearFilter ? yearFilter : undefined,
                     status: showStatusFilter ? statusFilter : undefined,
+                    status_terkini: showStatusTerkiniFilter
+                        ? statusTerkiniFilter
+                        : undefined,
+                    lembaga: showLembagaFilter
+                        ? lembagaFilter ?? undefined
+                        : undefined,
                     per_page: dataPerPage ?? 10,
                     start_date: startDate ? startDate : null,
                     end_date: endDate ? endDate : null,

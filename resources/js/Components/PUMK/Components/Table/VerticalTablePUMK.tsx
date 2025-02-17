@@ -5,6 +5,7 @@ const VerticalTablePUMK = ({
     labels,
     data,
     addClass = "",
+    addStyle = {},
     toCurrencyColumn = [],
     dateFormatColumn = [],
 }) => {
@@ -13,24 +14,26 @@ const VerticalTablePUMK = ({
     }
 
     return (
-        <table className={`table ${addClass}`}>
+        <table className={`table ${addClass}`} style={addStyle}>
             <tbody>
                 {labels.map((label) => (
                     <tr key={label.key}>
                         <th
                             style={{
                                 width: "20vw",
-                                fontSize: "0.9rem",
+                                backgroundColor: "#F0F0F4",
+                                border: "1px solid #B9B9B9",
                             }}
-                            className="table-secondary"
+                            className="fs-8"
                         >
                             {label.label}
                         </th>
                         {/* {data.map((row, index) => ( */}
                         <td
                             style={{
-                                fontSize: "0.8rem",
+                                border: "1px solid #B9B9B9",
                             }}
+                            className="fs-9"
                         >
                             {toCurrencyColumn.includes(label.key)
                                 ? toCurrency(data[label.key])

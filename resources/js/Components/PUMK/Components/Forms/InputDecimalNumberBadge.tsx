@@ -81,7 +81,7 @@ const InputDecimalNumberBadge: React.FC<InputFormProperty> = ({
     };
 
     return (
-        <div className="input-group mb-3">
+        <div className="input-group" style={{ borderRadius: "8px" }}>
             {label ? (
                 <label
                     className={`text-primary-pumk fs-8 ${addClassLabel}`}
@@ -115,6 +115,7 @@ const InputDecimalNumberBadge: React.FC<InputFormProperty> = ({
                 readOnly={readOnly}
                 name={name}
                 id={name} // Added for better accessibility
+                style={{ borderRadius: "8-px" }}
             />
             {badgePosition === "back" ? (
                 <div className="input-group-prepend fs-9">

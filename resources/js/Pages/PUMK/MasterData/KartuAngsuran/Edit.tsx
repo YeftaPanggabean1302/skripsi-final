@@ -32,6 +32,7 @@ interface FormsData {
 }
 
 interface FormState {
+    id: string | number;
     nama_lembaga: string;
     tahun_penyaluran: string;
     jangka_waktu: string;
@@ -46,6 +47,7 @@ const Edit = () => {
     const { props } = usePage();
 
     const [formState, setFormState] = useState<FormState>({
+        id: "",
         nama_lembaga: "",
         tahun_penyaluran: "",
         jangka_waktu: "",
@@ -169,6 +171,7 @@ const Edit = () => {
     useEffect(() => {
         setFormState((prevState) => ({
             ...prevState,
+            id: forms.id || "",
             tahun_penyaluran: forms.tahun || "",
             nama_lembaga: forms.nama_lembaga || "",
             jangka_waktu: forms.jangka_waktu || "",
@@ -182,8 +185,13 @@ const Edit = () => {
 
     return (
         <MainPUMK
-            title="Edit Kartu Angsuran"
-            secondTitle="Edit Baru Kartu Angsuran"
+            header="Kartu Angsuran"
+            title="Data Kartu Angsuran"
+            secondTitle={["Lihat Detil Kartu Angsuran", "Edit Kartu Angsuran"]}
+            titleLinks={[
+                `${RoutePUMK.KartuAngsuran}`,
+                `${RoutePUMK.DetailKartuAngsuran}/${formState.id}`,
+            ]}
         >
             <CardForm formTitle="Edit Kartu Angsuran">
                 <div className="row justify-content-center">
@@ -209,8 +217,8 @@ const Edit = () => {
                     </div>
                     <div className="col-6">
                         <div className="form-group">
-                            <label>
-                                <strong>Nama Lembaga Penyalur</strong>
+                            <label className="text-primary-pumk fs-8">
+                                <span>Nama Lembaga Penyalur</span>
                                 <span style={{ color: "red" }}> *</span>
                             </label>
                             {forms.status == "draft" ? (
@@ -332,13 +340,17 @@ const Edit = () => {
                         {/* <GenerateButton onClick={handleGenerate} /> */}
                     </div>
                 </div>
-                <div className="mt-4">
+                <div className="mt-4 tabbable-line">
                     <ul className="nav nav-tabs" id="myTab" role="tablist">
-                        <li className="nav-item">
+                        <li
+                            className={`nav-item ${
+                                activeTab === "detail"
+                                    ? "active show text-primary-pumk"
+                                    : ""
+                            }`}
+                        >
                             <a
-                                className={`nav-link ${
-                                    activeTab === "detail" ? "active show" : ""
-                                } font-weight-bold`}
+                                className={`fs-8`}
                                 id="detail-tab"
                                 data-toggle="tab"
                                 href="#detail"
@@ -350,11 +362,15 @@ const Edit = () => {
                                 Tabel Detail Angsuran
                             </a>
                         </li>
-                        <li className="nav-item ">
+                        <li
+                            className={`nav-item ${
+                                activeTab === "jadwal"
+                                    ? "active show text-primary-pumk"
+                                    : ""
+                            }`}
+                        >
                             <a
-                                className={`nav-link ${
-                                    activeTab === "jadwal" ? "active show" : ""
-                                } font-weight-bold`}
+                                className={`fs-8`}
                                 id="jadwal-tab"
                                 data-toggle="tab"
                                 href="#jadwal"
@@ -367,7 +383,7 @@ const Edit = () => {
                             </a>
                         </li>
                     </ul>
-                    <div className="tab-content pl-3 p-1" id="myTabContent">
+                    <div className="tab-content" id="myTabContent">
                         <div
                             className={`tab-pane fade ${
                                 activeTab === "detail" ? "active show" : ""
@@ -400,8 +416,8 @@ const Edit = () => {
                     </div>
                 </div>
 
-                <div className="row mt-4 justify-content-end">
-                    <div className="col-6 text-right">
+                <div className="row mt-4 justify-content-start">
+                    <div className="col-6 text-left">
                         <div className="form-group">
                             <CancelButton />
                             {forms.status == "draft" && (
@@ -425,9 +441,14 @@ const Edit = () => {
 
                             {activeTab === "detail" ? (
                                 <button
-                                    className="btn btn-primary mx-2 my-3"
+                                    className="btn btn-primary-pumk mx-2 fs-8"
                                     onClick={handleLanjutClick}
                                     disabled={tableDetail.length === 0}
+                                    style={{
+                                        borderRadius: "8px",
+                                        minWidth: "120px",
+                                        minHeight: "40px",
+                                    }}
                                 >
                                     Lanjut
                                 </button>

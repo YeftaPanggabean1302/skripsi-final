@@ -4,7 +4,7 @@ import FormSimulasi from "@/Components/PUMK/Components/Forms/Kalkulator/FormSimu
 import { CardForm } from "@/Components/PUMK/Components/Cards/CardForm";
 import SelectBox from "@/Components/PUMK/Components/Inputs/SelectBox";
 import Axios from "axios";
-import { EndPointRoutePumk } from "@/Enums/RoutePUMK";
+import { EndPointRoutePumk, RoutePUMK } from "@/Enums/RoutePUMK";
 import InputForm from "@/Components/PUMK/Components/Forms/InputForms";
 import { usePage } from "@inertiajs/inertia-react";
 import { YearList } from "@/Enums/YearList";
@@ -92,19 +92,43 @@ const Simulasi = () => {
 
     return (
         <MainPUMK
-            title="Kalkulator Ekonomi"
-            secondTitle="Simulasi Kalkulator Ekonomi"
+            header="Kalkulator Ekonomi"
+            title={
+                is_view
+                    ? "Simulasi Kalkulator Ekonomi"
+                    : "Data Kalkulator Ekonomi"
+            }
+            secondTitle={
+                is_view
+                    ? ""
+                    : [
+                          "Lihat Detil Kalkulator Ekonomi",
+                          "Simulasi Kalkulator Ekonomi",
+                      ]
+            }
+            titleLinks={
+                is_view
+                    ? []
+                    : [
+                          `${RoutePUMK.Kalkulator}`,
+                          `${RoutePUMK.KalkulatorDetail}/${lembaga_penyalur["id"]}`,
+                      ]
+            }
+            hasSecondTitle={is_view ? false : true}
         >
             <CardForm formTitle="Simulasi Kalkulator Ekonomi">
-                <div className="row d-flex justify-content-between align-items-center p-3">
-                    <div className="col-3 pl-3">
+                <div className="row d-flex justify-content-between align-items-center">
+                    <div className="col-6">
                         {is_view ? (
                             <div>
                                 <label
                                     htmlFor="institution-select"
                                     className="form-label"
                                 >
-                                    <strong>Nama Lembaga Penyalur</strong>
+                                    <span className="text-primary-pumk fs-8">
+                                        Nama Lembaga Penyalur
+                                    </span>
+                                    <span style={{ color: "red" }}> *</span>
                                 </label>
                                 <SelectBox
                                     items={lembagaPenyalurList}
@@ -117,6 +141,7 @@ const Simulasi = () => {
                                         "Pilih Lembaga Penyalur"
                                     }
                                     showError={errorMessageInstitution}
+                                    addStyle={{ borderRadius: "8px" }}
                                 />
                             </div>
                         ) : (
@@ -140,7 +165,13 @@ const Simulasi = () => {
                             <div>
                                 <div className="form-group text-right">
                                     <button
-                                        className="btn btn-success"
+                                        type="button"
+                                        className={`btn btn-primary-pumk fs-8`}
+                                        style={{
+                                            borderRadius: "8px",
+                                            minWidth: "120px",
+                                            minHeight: "40px",
+                                        }}
                                         onClick={() => setModalOpen(true)}
                                     >
                                         Export

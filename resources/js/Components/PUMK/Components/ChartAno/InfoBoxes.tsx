@@ -1,6 +1,7 @@
 import { dateFormatMonth } from "@/Utils/utils";
 import React from "react";
 import InfoBox from "./InfoBox";
+import { color } from "@amcharts/amcharts5";
 // import "bootstrap/dist/css/bootstrap.min.css";x
 
 interface InfoBoxProps {
@@ -23,22 +24,29 @@ const InfoBoxes: React.FC<InfoBoxProps> = ({
     return (
         <div className="m-4">
             <div className="row d-flex flex-nowrap overflow-auto">
-                <div className="col-3">
+                <div className="col-6">
                     <InfoBox
                         icon="ti-bookmark-alt"
                         title="Tanggal Mulai"
                         value={
                             tanggalMulai ? dateFormatMonth(tanggalMulai) : "-"
                         }
-                        addStyleIcon={{ color: "#6c757d" }}
-                        addClassValue="h5 py-2"
+                        addStyleIcon={{ color: "#FFFFFF" }}
+                        addClassValue="fs-7 py-1 fw-bold"
+                        addStyleValue={{ color: "#FFFFFF" }}
                         footer={tanggalMulaiBy ? `By ${tanggalMulaiBy}` : ``}
-                        addStyleFooter={{ fontSize: "0.8rem" }}
-                        addStyleBox={{ height: "15vh" }}
-                        addStyleTitle={{ fontSize: "0.8rem" }}
+                        addStyleBox={{
+                            height: "100px",
+                            backgroundColor: "#29639D",
+                            color: "#FFFFFF",
+                            borderRadius: "8px",
+                        }}
+                        addStyleTitle={{ color: "#FFFFFF" }}
+                        addClassTitle="fs-9"
+                        addClassFooter="fs-9"
                     />
                 </div>
-                <div className="col-3">
+                <div className="col-6">
                     <InfoBox
                         icon="ti-bookmark-alt"
                         title="Update Terakhir"
@@ -47,36 +55,61 @@ const InfoBoxes: React.FC<InfoBoxProps> = ({
                                 ? dateFormatMonth(updateTerakhir)
                                 : "-"
                         }
-                        addStyleIcon={{ color: "#6c757d" }}
-                        addClassValue="h5 py-2"
+                        addStyleIcon={{ color: "#FFFFFF" }}
+                        addClassValue="fs-7 py-1 fw-bold"
+                        addStyleValue={{ color: "#FFFFFF" }}
                         footer={
                             updateTerakhirBy ? `By ${updateTerakhirBy}` : ``
                         }
-                        addStyleFooter={{ fontSize: "0.8rem" }}
-                        addStyleBox={{ height: "15vh" }}
-                        addStyleTitle={{ fontSize: "0.8rem" }}
+                        addStyleBox={{
+                            height: "100px",
+                            backgroundColor: "#29639D",
+                            color: "#FFFFFF",
+                            borderRadius: "8px",
+                        }}
+                        addStyleTitle={{ color: "#FFFFFF" }}
+                        addClassTitle="fs-9"
+                        addClassFooter="fs-9"
                     />
                 </div>
-                <div className="col-3">
+            </div>
+            <div className="row d-flex flex-nowrap overflow-auto">
+                <div className="col-6">
                     <InfoBox
                         icon="ti-bookmark-alt"
                         title="Status Terkini"
                         value={statusTerkini}
-                        addStyleIcon={{ color: "#6c757d" }}
-                        addClassValue="h5 py-2"
-                        addStyleBox={{ height: "15vh" }}
-                        addStyleTitle={{ fontSize: "0.8rem" }}
+                        addStyleIcon={{ color: "#FFFFFF" }}
+                        addClassValue="fs-7 py-1 fw-bold"
+                        addStyleValue={{ color: "#FFFFFF" }}
+                        addStyleBox={{
+                            height: "100px",
+                            backgroundColor: "#29639D",
+                            color: "#FFFFFF",
+                            borderRadius: "8px",
+                        }}
+                        addStyleTitle={{ color: "#FFFFFF" }}
+                        addClassTitle="fs-9"
+                        addClassFooter="fs-9"
                     />
                 </div>
-                <div className="col-3">
+                <div className="col-6">
                     <InfoBox
                         icon="ti-bookmark-alt"
                         title="Tahapan Selanjutnya"
                         value={tahapanTerkini}
-                        addStyleIcon={{ color: "#6c757d" }}
-                        addClassValue="h5 py-2"
-                        addStyleBox={{ height: "15vh" }}
-                        addStyleTitle={{ fontSize: "0.8rem" }}
+                        addStyleIcon={{ color: "#FFFFFF" }}
+                        addClassValue="fs-7 py-1 fw-bold"
+                        addStyleValue={{ color: "#FFFFFF" }}
+                        addStyleBox={{
+                            height: "100px",
+                            backgroundColor: "#29639D",
+                            color: "#FFFFFF",
+                            borderRadius: "8px",
+                        }}
+                        addStyleTitle={{ color: "#FFFFFF" }}
+                        addClassTitle="fs-9"
+                        addClassFooter="fs-9"
                     />
                 </div>
             </div>

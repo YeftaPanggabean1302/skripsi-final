@@ -17,6 +17,8 @@ interface InfoBoxProps {
     addStyleIcon?: any;
     addClassFooter?: string;
     addStyleFooter?: any;
+    useWatermark?: boolean;
+    watermarkImage?: string;
 }
 
 const InfoBox = ({
@@ -34,33 +36,50 @@ const InfoBox = ({
     addStyleIcon = {},
     addClassFooter = "",
     addStyleFooter = {},
+    useWatermark = false,
+    watermarkImage = "",
 }: InfoBoxProps) => {
     return (
         <div
-            className={`card border-light shadow-sm text-center bg-light rounded ${addClassBox}`}
+            className={`card border-light shadow-sm text-center ${addClassBox}`}
             style={addStyleBox}
         >
-            <div className="card-body d-flex flex-column justify-content-center align-items-center">
+            {useWatermark && (
+                <div
+                    className="watermark position-absolute top-0 start-0 w-100 h-100"
+                    style={{
+                        backgroundImage: `url(${watermarkImage})`,
+                        backgroundRepeat: "no-repeat",
+                        backgroundPosition: "left top",
+                        pointerEvents: "none",
+                        zIndex: 1,
+                    }}
+                ></div>
+            )}
+            <div
+                className="card-body d-flex flex-column justify-content-center align-items-center"
+                style={{ zIndex: "1" }}
+            >
                 <div className="d-flex justify-content-center align-items-center">
                     <i
                         className={`${icon} ${addClassIcon}`}
                         style={addStyleIcon}
                     ></i>
                     <h6
-                        className={`font-weight-normal text-dark ml-2 ${addClassTitle}`}
+                        className={`font-weight-normal ml-2 ${addClassTitle}`}
                         style={addStyleTitle}
                     >
                         {title}
                     </h6>
                 </div>
                 <p
-                    className={`font-weight-bold mb-0 text-dark ${addClassValue}`}
+                    className={`font-weight-bold mb-0 ${addClassValue}`}
                     style={addStyleValue}
                 >
                     {value}
                 </p>
                 <div
-                    className={`mb-0 text-dark ${addClassFooter}`}
+                    className={`mb-0 ${addClassFooter}`}
                     style={addStyleFooter}
                 >
                     {footer}

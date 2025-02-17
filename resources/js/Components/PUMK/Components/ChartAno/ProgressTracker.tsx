@@ -20,7 +20,7 @@ const ProgressTracker: React.FC<ProgressTrackerProps> = ({
     const [dokumenType, setDokumenType] = useState<string>("");
 
     return (
-        <div className="p-3" style={{ width: "80%" }}>
+        <div className="p-3" style={{ width: "100%" }}>
             <div className="progress-tracker">
                 {result.map((step, index) => (
                     <div className="step-container" key={index}>
@@ -45,10 +45,9 @@ const ProgressTracker: React.FC<ProgressTrackerProps> = ({
                                 ? "✓"
                                 : step[1].active
                                 ? "●"
-                                : ""}
+                                : "✖"}
                         </button>
-                        {/* Label */}
-                        <span className="label">{step[1]["label"]}</span>
+
                         {/* Line connecting steps */}
                         {index < result.length - 1 && (
                             <div
@@ -60,6 +59,8 @@ const ProgressTracker: React.FC<ProgressTrackerProps> = ({
                                 }`}
                             ></div>
                         )}
+                        {/* Label */}
+                        <span className="label">{step[1]["label"]}</span>
                     </div>
                 ))}
             </div>

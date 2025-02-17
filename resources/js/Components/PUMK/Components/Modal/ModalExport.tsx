@@ -163,7 +163,10 @@ const ModalExport: React.FC<ModalExportProps> = ({
                         id="ExportModal"
                         role="document"
                     >
-                        <div className="modal-content">
+                        <div
+                            className="modal-content"
+                            style={{ borderRadius: "30px" }}
+                        >
                             <div className="modal-header">
                                 <h5 className="modal-title">{title}</h5>
                                 <button
@@ -196,10 +199,7 @@ const ModalExport: React.FC<ModalExportProps> = ({
                                             // onChange={setSelectedStartYear}
                                         />
                                         {setValidationYear && (
-                                            <div
-                                                className="text-danger"
-                                                style={{ fontSize: "0.8rem" }}
-                                            >
+                                            <div className="text-danger fs-9">
                                                 {validationYear}
                                             </div>
                                         )}
@@ -241,7 +241,7 @@ const ModalExport: React.FC<ModalExportProps> = ({
                                                 overflowY: "auto",
                                             }}
                                         >
-                                            <table className="table table-bordered m-2 my-4 text-center">
+                                            <table className="table table-bordered m-2 my-4 text-center fs-8">
                                                 <thead>
                                                     <tr>
                                                         <th>Tahun</th>
@@ -303,7 +303,12 @@ const ModalExport: React.FC<ModalExportProps> = ({
                                                         }
                                                         checkExportData();
                                                     }}
-                                                    className="btn btn-success mb-3"
+                                                    className={`btn btn-primary-pumk fs-8`}
+                                                    style={{
+                                                        borderRadius: "8px",
+                                                        minWidth: "120px",
+                                                        minHeight: "40px",
+                                                    }}
                                                     disabled={loading} // Disable during loading
                                                 >
                                                     {loading ? (
