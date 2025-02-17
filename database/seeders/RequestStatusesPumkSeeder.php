@@ -14,18 +14,14 @@ class RequestStatusesPumkSeeder extends Seeder
      */
     public function run()
     {
-        $timestamp = [
-            'created_at' => now(),
-            'updated_at' => now(),
-            'created_by' => 1,
-            'updated_by' => 1,
-        ];
+        $statuses = ['Menunggu Persetujuan', 'Terpenuhi', 'Ditolak', 'Belum Jatuh Tempo', 'Jatuh Tempo'];
 
-        RequestStatus::insert([
-            array_merge(['name' => 'Menunggu Persetujuan'], $timestamp),
-            array_merge(['name' => 'Terpenuhi'], $timestamp),
-            array_merge(['name' => 'Ditolak'], $timestamp),
-            array_merge(['name' => 'Belum Jatuh Tempo'], $timestamp),
-        ]);
+        foreach ($statuses as $status) {
+            RequestStatus::firstOrCreate([
+                'name' => $status,
+                'created_by' => 1,
+                'updated_by' => 1,
+            ]);
+        }
     }
 }

@@ -11,6 +11,7 @@ use App\Domain\PUMK\MasterData\Models\HistoryLogModels;
 use App\Domain\PUMK\MasterData\Models\MemoProposal;
 use App\Domain\PUMK\MasterData\Models\Module;
 use App\Domain\PUMK\MasterData\Models\PKSModels;
+use App\Domain\PUMK\MasterData\Models\RequestStatus;
 use App\Domain\PUMK\MasterData\Models\SpmPumModels;
 use App\Domain\PUMK\MasterData\Models\VerifikasiModels;
 use App\Domain\PUMK\MasterData\Traits\LogHistoryTraits;
@@ -118,13 +119,14 @@ class IndexController extends Controller
         try {
             // Save data
             $covenant = Covenant::create($save_data);
+            $requestStatus = RequestStatus::where('name', 'Belum Jatuh Tempo')->first();
 
             foreach ($formData['reminders'] as $key => $reminder) {
                 $covenant->covenantDetails()->create([
                     'nama_dokumen' => $reminder['name'],
                     'tanggal_jatuh_tempo' => $reminder['dueDate'],
                     'tanggal_pemenuhan' => null,
-                    'request_status_pumk_id' => 1, // TODO: edit this later
+                    'request_status_pumk_id' => $requestStatus->id,
                     'created_by' => $curUser->id,
                     'updated_by' => $curUser->id,
                 ]);
@@ -161,8 +163,6 @@ class IndexController extends Controller
         $detail->sektor_penyaluran = $detail->sektor_penyaluran_pumk->nama_sektor_penyaluran;
         $detail->nomor_pks         = $detail->perjanjian_kerjasama_pumk->nomor_pks;
         $detail->tanggal_pks       = Carbon::parse($detail->perjanjian_kerjasama_pumk->tanggal_pks)->format('d-m-Y');
-
-        // dd($detail->toArray());
 
         // Create logs
         $this->auditCustomLog(Covenant::class, 'Open Detail Tab', $id);
