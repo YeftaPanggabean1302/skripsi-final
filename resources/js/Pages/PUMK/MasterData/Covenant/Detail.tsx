@@ -34,7 +34,6 @@ interface DetailProps {
 }
 
 const Detail = ({ detail }: DetailProps) => {
-  console.log(detail);
   return (
     <MainPUMK title="Covenant" secondTitle="Detail Covenant">
       <DetailPUMK>
