@@ -24,7 +24,12 @@ class Covenant extends Model implements Auditable
 
     public function lembaga_penyaluran_details_pumk()
     {
-        return $this->hasOne(LembagaPenyalurDetailsModels::class, 'id', 'lembaga_penyaluran_details_pumk_id');
+        return $this->belongsTo(LembagaPenyalurDetailsModels::class, 'lembaga_penyaluran_details_pumk_id', 'id');
+    }
+
+    public function sektor_penyaluran_pumk()
+    {
+        return $this->belongsTo(SektorPenyalurModels::class, 'sektor_penyaluran_pumk_id', 'id');
     }
 
     public function perjanjian_kerjasama_pumk()

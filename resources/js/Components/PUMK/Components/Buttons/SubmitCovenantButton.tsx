@@ -26,7 +26,6 @@ export const SubmitCovenantButton = ({
     onClick = () => {},
 }: SubmitCovenantButtonProps) => {
     const [isSubmitting, setIsSubmitting] = useState(false);
-
     const validateData = () => {
         let errorFound = false;
 
@@ -106,18 +105,14 @@ export const SubmitCovenantButton = ({
         return !errorFound;
     };
 
-    const [reminders, setReminders] = useState([]);
-
     const isEndOfMonth = (date) => {
         const inputDate = moment(date);
         const endOfMonth = moment(date).endOf('month');
 
         return inputDate.isSame(endOfMonth, 'day');
-        };
+    };
 
-    const generateReminders = () => {
-        moment.locale('id');
-        data['form']['reminders'] = [];
+    const timedReminders = () => {
         const documentName = data['form']['nama_dokumen'];
         const start = moment(data['form']['tanggal_mulai']);
         const end = moment(data['form']['tanggal_akhir']);
@@ -128,7 +123,6 @@ export const SubmitCovenantButton = ({
         const isQuarterly = data['form']['periode'] === 'Triwulan (Per 3 Bulan)';
         const isSemesterly = data['form']['periode'] === 'Semester (Per 6 Bulan)';
         const isYearly = data['form']['periode'] === 'Tahunan';
-        const isCustom = data['form']['periode'] === 'Custom';
 
         let increment = 1;
         let minimum = 0;
@@ -179,80 +173,31 @@ export const SubmitCovenantButton = ({
 
             currentNumber++;
         }
+    };
 
-        /* if (data['form']['periode'] === 'Bulanan') {
-            for (let i = 0; i <= monthDiff; i++) {
-                if (i === 12) {
-                    break;
-                }
-                const month = start.clone().add(i, 'months');
-                const name = `${documentName} - ${month.format('MMMM')} ${month.year()}`;
+    const customReminders = () => {
+        data.rows.map((element: any) => {
+            const dueDate = moment(element.batas_waktu, 'YYYY-MM-DD');
+            const name = element.nama_dokumen + ' - ' + dueDate.format('DD MMMM YYYY');
+            data['form']['reminders'].push({
+                name: name,
+                dueDate: element.batas_waktu
+            })
+        })
+    };
 
-                let dueDate = moment(`${month.format('YYYY-MM')}-${end.date()}`, 'YYYY-MM-DD');
-                if (!dueDate.isValid()) {
-                    dueDate = month.endOf('month');
-                }
+    const generateReminders = () => {
+        moment.locale('id');
+        data['form']['reminders'] = [];
 
-                data['form']['reminders'].push({
-                    name: name,
-                    dueDate: dueDate.format('YYYY-MM-DD')
-                });
-            }
-        } else if (data['form']['periode'] === 'Triwulan (Per 3 Bulan)') {
-            let currentQuarter = 1;
-            for (let i = 0; i <= monthDiff; i+=3) {
-                const quarter = monthDiff - i;
-                if (quarter < 2) {
-                    break;
-                }
+        const isCustom = data['form']['periode'] === 'Custom';
+        if (isCustom) {
+            customReminders();
 
-                const endQuarterMonth = i + 2;
-                const month = start.clone().add(endQuarterMonth, 'months');
-                const name = `${documentName} - Q${currentQuarter} ${month.year()}`;
+            return;
+        }
 
-                let dueDate = moment(`${month.format('YYYY-MM')}-${end.format('DD')}`, 'YYYY-MM-DD');
-                if (!dueDate.isValid()) {
-                    dueDate = month.endOf('month');
-                }
-
-                data['form']['reminders'].push({
-                    name: name,
-                    dueDate: dueDate.format('YYYY-MM-DD')
-                });
-
-                currentQuarter++;
-            }
-        } else if (data['form']['periode'] === 'Semester (Per 6 Bulan)') {
-            let currentSemester = 1;
-            for (let i = 0; i <= monthDiff; i+=6) {
-                const quarter = monthDiff - i;
-                if (quarter < 5) {
-                    break;
-                }
-
-                const endQuarterMonth = i + 5;
-                const month = start.clone().add(endQuarterMonth, 'months');
-                const name = `${documentName} - S${currentSemester} ${month.year()}`;
-
-                let dueDate = moment(`${month.format('YYYY-MM')}-${end.format('DD')}`, 'YYYY-MM-DD');
-                if (!dueDate.isValid()) {
-                    dueDate = month.endOf('month');
-                }
-
-                data['form']['reminders'].push({
-                    name: name,
-                    dueDate: dueDate.format('YYYY-MM-DD')
-                });
-
-                currentSemester++;
-            }
-        } */
-        /* else if (formState.periode === 'Tahunan') {
-            reminders.push(`${documentName} - ${start.year()}`);
-        } else if (formState.periode === 'Custom') {
-            // const customDate = new Date(endDate);
-            // reminders.push(`${documentName} - ${customDate.toLocaleDateString()}`);
-        } */
+        timedReminders();
     };
 
     const handleSubmit = async (e: React.MouseEvent<HTMLButtonElement>) => {

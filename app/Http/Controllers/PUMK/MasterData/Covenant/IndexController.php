@@ -5,6 +5,7 @@ namespace App\Http\Controllers\PUMK\MasterData\Covenant;
 use App\Domain\PUMK\LembagaPenyalur\Models\LembagaPenyalurModels;
 use App\Domain\PUMK\MasterData\Models\Assessment;
 use App\Domain\PUMK\MasterData\Models\Covenant;
+use App\Domain\PUMK\MasterData\Models\CovenantDetail;
 use App\Domain\PUMK\MasterData\Models\FpkkModels;
 use App\Domain\PUMK\MasterData\Models\HistoryLogModels;
 use App\Domain\PUMK\MasterData\Models\MemoProposal;
@@ -70,11 +71,11 @@ class IndexController extends Controller
         }
 
         // Sort by request if exist
-        if ($request->has('sortColumn') && !empty($request->input('sortColumn'))) :
+        if ($request->has('sortColumn') && !empty($request->input('sortColumn'))) {
             $query->orderBy($request->input('sortColumn'), $request->input("sortOrder"));
-        else :
+        } else {
             $query->orderBy('covenants_pumk.updated_at', "DESC");
-        endif;
+        }
 
         $data = $query->paginate($request->get('per_page', 10));
 
@@ -122,7 +123,7 @@ class IndexController extends Controller
                 $covenant->covenantDetails()->create([
                     'nama_dokumen' => $reminder['name'],
                     'tanggal_jatuh_tempo' => $reminder['dueDate'],
-                    'tanggal_pemenuhan' => now(), // TODO: should be nullable
+                    'tanggal_pemenuhan' => null,
                     'request_status_pumk_id' => 1, // TODO: edit this later
                     'created_by' => $curUser->id,
                     'updated_by' => $curUser->id,
@@ -146,34 +147,34 @@ class IndexController extends Controller
 
     public function detail($id)
     {
-        if (empty($id)) :
-            return redirect()->route("pumk.assessment.index");
-        endif;
+        if (empty($id)) {
+            return redirect()->route('pumk.covenant.index');
+        }
 
         // Get Detail PUMK
-        $details = Assessment::where("id", $id)->first();
+        $detail = Covenant::find($id);
+        if (!$detail) {
+            return redirect()->route('pumk.covenant.index');
+        }
 
-        if (empty($details)) :
-            return redirect()->route("pumk.assessment.index");
-        endif;
+        $detail->nama_lembaga      = $detail->lembaga_penyaluran_details_pumk->lembaga_penyaluran->nama_lembaga_penyalur;
+        $detail->sektor_penyaluran = $detail->sektor_penyaluran_pumk->nama_sektor_penyaluran;
+        $detail->nomor_pks         = $detail->perjanjian_kerjasama_pumk->nomor_pks;
+        $detail->tanggal_pks       = Carbon::parse($detail->perjanjian_kerjasama_pumk->tanggal_pks)->format('d-m-Y');
 
-        $details->tanggal_assessment    = Carbon::parse($details->tanggal_assessment)->format("d-m-Y");
-        $details->jumlah_anggaran       = $this->formatRupiah($details->jumlah_anggaran);
-        $details->upload_file           = implode(", ", json_decode($details->upload_file));
-        $details->nama_lembaga          = $details->lembaga_penyaluran_details_pumk->lembaga_penyaluran->nama_lembaga_penyalur;
-        $details->alamat_lembaga        = $details->lembaga_penyaluran_details_pumk->lembaga_penyaluran->alamat_lembaga_penyalur;
+        // dd($detail->toArray());
 
         // Create logs
-        $this->auditCustomLog(Assessment::class, "Open Detail Tab", $id);
+        $this->auditCustomLog(Covenant::class, 'Open Detail Tab', $id);
 
-        return Inertia::render("PUMK/MasterData/Asessment/Detail", [
-            "details" => $details
+        return Inertia::render('PUMK/MasterData/Covenant/Detail', [
+            'detail' => $detail
         ]);
     }
 
     public function create()
     {
-        return Inertia::render("PUMK/MasterData/Covenant/Create");
+        return Inertia::render('PUMK/MasterData/Covenant/Create');
     }
 
     public function edit($id)
@@ -252,14 +253,14 @@ class IndexController extends Controller
 
             DB::commit();
 
-            return redirect()->route("pumk.assessment.index")->with('success', 'Data updated successfully!!');
+            return redirect()->route("pumk.covenant.index")->with('success', 'Data updated successfully!!');
         } catch (\Throwable $th) {
 
             DB::rollBack();
 
             Log::error('Error update Assessment: ' . $th->getMessage());
 
-            return redirect()->route("pumk.assessment.index")->with('error', 'Something went wrong!');
+            return redirect()->route("pumk.covenant.index")->with('error', 'Something went wrong!');
         }
     }
 
@@ -305,12 +306,12 @@ class IndexController extends Controller
         $curUser = Auth::user();
         $fileNotExist = [];
 
-        if (empty($search)) return redirect()->route("pumk.assessment.index")->with('error', 'Data not found!');
+        if (empty($search)) return redirect()->route("pumk.covenant.index")->with('error', 'Data not found!');
 
         // Check if file exist
         $files = json_decode($search->upload_file);
 
-        if (empty($files)) return redirect()->route("pumk.assessment.index")->with('error', 'No file can be downloaded!');
+        if (empty($files)) return redirect()->route("pumk.covenant.index")->with('error', 'No file can be downloaded!');
         // dd($files);
         foreach ($files as $key => $file) :
 
@@ -323,7 +324,7 @@ class IndexController extends Controller
 
         endforeach;
 
-        if (count($fileNotExist) === count($files)) return redirect()->route("pumk.assessment.index")->with('error', 'No file can be downloaded!');
+        if (count($fileNotExist) === count($files)) return redirect()->route("pumk.covenant.index")->with('error', 'No file can be downloaded!');
 
         // Create a new zip file
         $zip = new ZipArchive();
@@ -331,7 +332,7 @@ class IndexController extends Controller
         $zipFilePath = storage_path('app/public/' . $zipFileName);
 
         if ($zip->open($zipFilePath, ZipArchive::CREATE) !== TRUE) {
-            return redirect()->route("pumk.assessment.index")->with('error', 'Failed to create zip file!');
+            return redirect()->route("pumk.covenant.index")->with('error', 'Failed to create zip file!');
         }
 
         // Add files to the zip archive
@@ -357,7 +358,7 @@ class IndexController extends Controller
 
     public function getHistoryLogs($id)
     {
-        $query = HistoryLogModels::where('ids_primary_module', $id)->where("modules", "assessment_pumk")->orderBy("created_at", "DESC")->get();
+        $query = HistoryLogModels::where('ids_primary_module', $id)->where("modules", "covenant_pumk")->orderBy("created_at", "DESC")->get();
 
         return [
             'data' => $query
@@ -544,5 +545,41 @@ class IndexController extends Controller
             ->first();
 
         return $pks ? $pks->toArray() : null;
+    }
+
+    public function reminders(Covenant $covenant)
+    {
+        $data = CovenantDetail::query()
+            ->where('covenant_pumk_id', $covenant->id)
+            ->select(
+                'covenant_details_pumk.id',
+                'nama_dokumen',
+                'tanggal_jatuh_tempo',
+                'tanggal_pemenuhan',
+                'request_statuses_pumk.name as status',
+                'approvals_pumk.remarks as alasan',
+                'attachments.upload_file as dokumen'
+            )
+            ->leftJoin('request_statuses_pumk', 'request_statuses_pumk.id', '=', 'covenant_details_pumk.request_status_pumk_id')
+            ->leftJoin('approvals_pumk', function ($query) {
+                $query->on('approvals_pumk.requestable_type', '=', DB::raw("'App\Domain\PUMK\MasterData\Models\CovenantDetail'"));
+                $query->on('approvals_pumk.requestable_id', '=', 'covenant_details_pumk.id');
+            })
+            ->leftJoin('attachments', function ($query) {
+                $query->on('attachments.module_type', '=', DB::raw("'App\Domain\PUMK\MasterData\Models\CovenantDetail'"));
+                $query->on('attachments.module_id', '=', 'covenant_details_pumk.id');
+            })
+            ->paginate(100);
+
+        foreach ($data as $key => $value) {
+            $data[$key]['tanggal_jatuh_tempo'] = Carbon::parse($value->tanggal_jatuh_tempo)->format('d-m-Y');
+            $data[$key]['tanggal_pemenuhan'] = isset($value->tanggal_pemenuhan) ? Carbon::parse($value->tanggal_pemenuhan)->format('d-m-Y') : '-';
+            $data[$key]['alasan'] = $data[$key]['alasan'] ?: '-';
+            $data[$key]['dokumen'] = $data[$key]['dokumen'] ?: '-';
+        }
+
+        return [
+            'data' => $data
+        ];
     }
 }
