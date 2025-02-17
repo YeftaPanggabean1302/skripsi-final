@@ -27,8 +27,10 @@ interface DetailProps {
 const Detail = ({ details }: DetailProps) => {
     return (
         <MainPUMK
-            title="Memo Penyalur"
-            secondTitle="Lihat Detail Memo Penyalur"
+            header="Memo Penyaluran"
+            title="Daftar Memo Penyaluran"
+            secondTitle="Lihat Detail Memo Penyaluran"
+            titleLinks={[`${RoutePUMK.MemoPenyaluran}`]}
         >
             <DetailPUMK>
                 <div className="col-10 pl-0 ">

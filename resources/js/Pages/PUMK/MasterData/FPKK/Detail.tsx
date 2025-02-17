@@ -2,7 +2,6 @@ import DeleteButton from "@/Components/PUMK/Components/Buttons/DeleteButton";
 import DownloadButton from "@/Components/PUMK/Components/Buttons/DownloadButton";
 import EditButton from "@/Components/PUMK/Components/Buttons/EditButton";
 import CardNoHeader from "@/Components/PUMK/Components/Cards/CardNoHeader";
-// import LogCollapse from "@/Components/PUMK/Components/LogHistoryAno/LogCollapse";
 import WorkLogHistory from "@/Components/PUMK/Components/LogHistoryAno/WorkLogHistory";
 import { PermissionPUMK } from "@/Enums/PermissionPUMK";
 import { EndPointRoutePumk, RoutePUMK } from "@/Enums/RoutePUMK";
@@ -31,7 +30,12 @@ interface DetailProps {
 
 const Detail = ({ details }: DetailProps) => {
     return (
-        <MainPUMK title="FPKK" secondTitle="Detail FPKK">
+        <MainPUMK
+            header="FPKK"
+            title="Daftar FPKK"
+            secondTitle="Lihat Detail FPKK"
+            titleLinks={[`${RoutePUMK.FPKK}`]}
+        >
             <DetailPUMK>
                 <div className="col-10 pl-0">
                     <div className="col-6" style={{ fontSize: "14px" }}>

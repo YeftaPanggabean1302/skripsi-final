@@ -25,7 +25,12 @@ interface DetailProps {
 
 const Detail = ({ details }: DetailProps) => {
     return (
-        <MainPUMK title="SPM/PUM" secondTitle="Detail SPM/PUM">
+        <MainPUMK
+            header="SPM/PUM"
+            title="Daftar SPM/PUM"
+            secondTitle="Lihat Detail SPM/PUM"
+            titleLinks={[`${RoutePUMK.SPM_PUM}`]}
+        >
             <DetailPUMK>
                 <div className="col-10 pl-0">
                     <div className="col-6" style={{ fontSize: "14px" }}>

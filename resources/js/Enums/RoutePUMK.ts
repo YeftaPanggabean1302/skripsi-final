@@ -13,6 +13,7 @@ export const RoutePUMK = {
     EditAssessment: "/pumk/assessment/edit",
 
     LembagaPenyalur: "/pumk/lembaga-penyalur",
+    lembagaPenyalurMasterData : "/pumk/lembaga-penyalur/masterdata",
     CreateLembagaPenyalur: "/pumk/lembaga-penyalur/create",
     DetailLembagaPenyalur: "/pumk/lembaga-penyalur/detail",
     EditLembagaPenyalur: "/pumk/lembaga-penyalur/edit",
@@ -56,6 +57,7 @@ export const RoutePUMK = {
     EditMitraBinaan : "/pumk/mitra-binaan/edit",
 
     KartuAngsuran : "/pumk/kartu-angsuran",
+    KartuAngsuranView : "/pumk/kartu-angsuran/kartu-angsuran-view",
     CreateKartuAngsuran : "/pumk/kartu-angsuran/create",
     DetailKartuAngsuran : "/pumk/kartu-angsuran/detail",
     DetailKartuAngsuranView : "/pumk/kartu-angsuran/kartu-angsuran-view/detail",

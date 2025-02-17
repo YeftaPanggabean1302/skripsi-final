@@ -38,7 +38,12 @@ const Detail = () => {
     const details = props.details as DetailProps;
 
     return (
-        <MainPUMK title="Perjanjian Kerjasama" secondTitle="Lihat Detail PKS">
+        <MainPUMK
+            header="Perjanjian Kerjasama"
+            title="Daftar Perjanjian Kerjasama"
+            secondTitle="Lihat Detail Perjanjian Kerjasama"
+            titleLinks={[`${RoutePUMK.Pks}`]}
+        >
             <DetailPUMK>
                 <div className="col-10 pl-0">
                     <div className="col-6" style={{ fontSize: "14px" }}>

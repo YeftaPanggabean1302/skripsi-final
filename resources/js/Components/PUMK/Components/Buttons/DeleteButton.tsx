@@ -17,12 +17,21 @@ const DeleteButton = ({
 }: DeleteButtonProps) => {
     const handleDelete = async () => {
         const result = await Swal.fire({
-            title: "Apa Anda Yakin?",
-            text: "Data akan terhapus selamanya",
-            icon: "warning",
+            title: "Apakah Anda Yakin Untuk Menghapus Data Ini?",
+            imageUrl: "/images/alert/alert-delete.svg",
+            imageWidth: 195,
+            imageHeight: 195,
             showCancelButton: true,
-            confirmButtonText: "Ya, hapus!",
-            cancelButtonText: "Batal",
+            confirmButtonColor: "#0096F2",
+            cancelButtonColor: "#E7242A",
+            confirmButtonText: "Ya, Hapus!",
+            cancelButtonText: "Cancel",
+            reverseButtons: true,
+            customClass: {
+                confirmButton: "border-radius-pumk fs-8",
+                cancelButton: "border-radius-pumk fs-8",
+                title: "fw-bolder fs-5",
+            },
         });
 
         if (result.isConfirmed) {

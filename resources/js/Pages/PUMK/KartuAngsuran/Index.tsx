@@ -6,7 +6,12 @@ import { TableColumnKartuAngsuran } from "@/Modules/PUMK";
 
 const Index = () => {
     return (
-        <MainPUMK title="Kartu Angsuran" secondTitle="Dashboard">
+        <MainPUMK
+            header="Kartu Angsuran"
+            title="Daftar Kartu Angsuran"
+            secondTitle=""
+            hasSecondTitle={false}
+        >
             <TablePUMK
                 linkAdd={``}
                 linkDetail={`${RoutePUMK.DetailKartuAngsuranView}`}
