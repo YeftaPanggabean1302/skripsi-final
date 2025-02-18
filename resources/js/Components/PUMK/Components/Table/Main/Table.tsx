@@ -14,6 +14,8 @@ import RejectIcon from "@/Components/PUMK/Icons/reject";
 import Swal from "sweetalert2";
 import { Inertia } from "@inertiajs/inertia";
 import { EndPointRoutePumk } from "@/Enums/RoutePUMK";
+import { PermissionCheck } from "@/Utils/PermissionCheck";
+import { PermissionPUMK } from "@/Enums/PermissionPUMK";
 
 interface TableProps {
     columns: { header: string; accessorKey: string }[];
@@ -423,7 +425,16 @@ const Table = ({
                                                 </Link>
                                             ) : (modules === "covenant_reminder")
                                                 && col.accessorKey === "id"
-                                                && row['request_status'] ===  'Menunggu Persetujuan' ? (
+                                                && !PermissionCheck([
+                                                    PermissionPUMK.pumkCovenantApprove.toString(),
+                                                ]) ? (
+                                                    <div></div>
+                                            ) : (modules === "covenant_reminder")
+                                                && col.accessorKey === "id"
+                                                && row['request_status'] ===  'Menunggu Persetujuan'
+                                                && PermissionCheck([
+                                                    PermissionPUMK.pumkCovenantApprove.toString(),
+                                                ]) ? (
                                                 <div className="dropdown dropright">
                                                     <button
                                                         type="button"
@@ -456,7 +467,10 @@ const Table = ({
                                                 </div>
                                             ) : (modules === "covenant_reminder")
                                             && col.accessorKey === "id"
-                                            && row['request_status'] !==  'Menunggu Persetujuan' ? (
+                                            && row['request_status'] !==  'Menunggu Persetujuan'
+                                            && PermissionCheck([
+                                                PermissionPUMK.pumkCovenantApprove.toString(),
+                                            ]) ? (
                                                 <div></div>
                                             ) : col.accessorKey === "status" ? (
                                                 <div
