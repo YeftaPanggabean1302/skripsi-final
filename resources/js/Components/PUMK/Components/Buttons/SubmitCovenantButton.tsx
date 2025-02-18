@@ -116,8 +116,8 @@ export const SubmitCovenantButton = ({
         const documentName = data['form']['nama_dokumen'];
         const start = moment(data['form']['tanggal_mulai']);
         const end = moment(data['form']['tanggal_akhir']);
-        const subEndOfMonth = isEndOfMonth(end) ? 0 : 1;
-        const monthDiff = end.month() - start.month() - subEndOfMonth + (12 * (end.year() - start.year()));
+        const subEndOfMonth = isEndOfMonth(end) ? 0 : 1; // calculate period without end of month
+        const monthDiff = end.month() - start.month() - 1 + (12 * (end.year() - start.year()));
 
         const isMonthly = data['form']['periode'] === 'Bulanan';
         const isQuarterly = data['form']['periode'] === 'Triwulan (Per 3 Bulan)';
