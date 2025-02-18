@@ -2,7 +2,10 @@
 
 namespace App\Http\Controllers\PUMK\MasterData\Covenant;
 
+use App\Domain\IAM\Constants\PermissionConstant;
 use App\Domain\PUMK\LembagaPenyalur\Models\LembagaPenyalurModels;
+use App\Domain\PUMK\MasterData\Models\ApprovalStatus;
+use App\Domain\PUMK\MasterData\Models\Approver;
 use App\Domain\PUMK\MasterData\Models\Assessment;
 use App\Domain\PUMK\MasterData\Models\Covenant;
 use App\Domain\PUMK\MasterData\Models\CovenantDetail;
@@ -11,6 +14,7 @@ use App\Domain\PUMK\MasterData\Models\HistoryLogModels;
 use App\Domain\PUMK\MasterData\Models\MemoProposal;
 use App\Domain\PUMK\MasterData\Models\Module;
 use App\Domain\PUMK\MasterData\Models\PKSModels;
+use App\Domain\PUMK\MasterData\Models\RequestStatus;
 use App\Domain\PUMK\MasterData\Models\SpmPumModels;
 use App\Domain\PUMK\MasterData\Models\VerifikasiModels;
 use App\Domain\PUMK\MasterData\Traits\LogHistoryTraits;
@@ -45,11 +49,13 @@ class IndexController extends Controller
                 'lembaga.nama_lembaga_penyalur'
             )
             ->leftJoin('lembaga_penyaluran_details_pumk as lembaga_details', 'covenants_pumk.lembaga_penyaluran_details_pumk_id', '=', 'lembaga_details.id')
-            ->leftJoin('lembaga_penyaluran_pumk as lembaga', 'lembaga_details.lembaga_penyaluran_pumk_id', '=', 'lembaga.id');
+            ->leftJoin('lembaga_penyaluran_pumk as lembaga', 'lembaga_details.lembaga_penyaluran_pumk_id', '=', 'lembaga.id')
+            ->when(auth()->user()->hasPermissionTo(PermissionConstant::PUMK_COVENANT_APPROVE), function ($query) {
+                return $query->where('covenants_pumk.status', 'selesai');
+            });
 
         // Filter by search term if provided
         if ($request->has('search') || !empty($request->input("search"))) {
-
             $search = $request->input('search');
             $query->where(function ($q) use ($search) {
                 $q->where('lembaga.nama_lembaga_penyalur', 'like', '%' . $search . '%')
@@ -108,6 +114,8 @@ class IndexController extends Controller
             'pasal' => $formData['pasal'],
             'periode' => $formData['periode'],
             'nama_dokumen' => $formData['nama_dokumen'],
+            'tanggal_mulai' => $formData['tanggal_mulai'],
+            'tanggal_akhir' => $formData['tanggal_akhir'],
             'status' => $status,
             'created_by' => $curUser->id,
             'updated_by' => $curUser->id,
@@ -118,16 +126,19 @@ class IndexController extends Controller
         try {
             // Save data
             $covenant = Covenant::create($save_data);
+            $requestStatus = RequestStatus::where('name', 'Belum Jatuh Tempo')->first();
 
-            foreach ($formData['reminders'] as $key => $reminder) {
-                $covenant->covenantDetails()->create([
-                    'nama_dokumen' => $reminder['name'],
-                    'tanggal_jatuh_tempo' => $reminder['dueDate'],
-                    'tanggal_pemenuhan' => null,
-                    'request_status_pumk_id' => 1, // TODO: edit this later
-                    'created_by' => $curUser->id,
-                    'updated_by' => $curUser->id,
-                ]);
+            if (isset($formData['reminders'])) {
+                foreach ($formData['reminders'] as $key => $reminder) {
+                    $covenant->covenantDetails()->create([
+                        'nama_dokumen' => $reminder['name'],
+                        'tanggal_jatuh_tempo' => $reminder['dueDate'],
+                        'tanggal_pemenuhan' => null,
+                        'request_status_pumk_id' => $requestStatus->id,
+                        'created_by' => $curUser->id,
+                        'updated_by' => $curUser->id,
+                    ]);
+                }
             }
 
             // Save Log
@@ -158,11 +169,11 @@ class IndexController extends Controller
         }
 
         $detail->nama_lembaga      = $detail->lembaga_penyaluran_details_pumk->lembaga_penyaluran->nama_lembaga_penyalur;
-        $detail->sektor_penyaluran = $detail->sektor_penyaluran_pumk->nama_sektor_penyaluran;
-        $detail->nomor_pks         = $detail->perjanjian_kerjasama_pumk->nomor_pks;
-        $detail->tanggal_pks       = Carbon::parse($detail->perjanjian_kerjasama_pumk->tanggal_pks)->format('d-m-Y');
-
-        // dd($detail->toArray());
+        $detail->sektor_penyaluran = $detail->sektor_penyaluran_pumk?->nama_sektor_penyaluran;
+        $detail->nomor_pks         = $detail->perjanjian_kerjasama_pumk?->nomor_pks;
+        $detail->tanggal_pks       = isset($detail->perjanjian_kerjasama_pumk->tanggal_pks)
+            ? Carbon::parse($detail->perjanjian_kerjasama_pumk->tanggal_pks)->format('d-m-Y')
+            : null;
 
         // Create logs
         $this->auditCustomLog(Covenant::class, 'Open Detail Tab', $id);
@@ -179,77 +190,86 @@ class IndexController extends Controller
 
     public function edit($id)
     {
-        if (empty($id)) return;
+        if (empty($id)) {
+            return;
+        }
 
         // Get Detail PUMK
-        $details = Assessment::find($id);
+        $detail = Covenant::query()
+            ->with('covenantDetails')
+            ->find($id);
 
-        if (empty($details)) return;
+        if (empty($detail)) {
+            return;
+        }
 
-        $details->lembaga_penyaluran_details_pumk = $details->lembaga_penyaluran_details_pumk;
-        $details->lembaga_penyaluran_details_pumk->jumlah_anggaran_pumk = $this->formatThousand($details->lembaga_penyaluran_details_pumk->jumlah_anggaran_pumk);
-        $details->lembaga_penyaluran = $details->lembaga_penyaluran_details_pumk->lembaga_penyaluran;
+        $detail->nama_lembaga      = $detail->lembaga_penyaluran_details_pumk->lembaga_penyaluran->nama_lembaga_penyalur;
+        $detail->sektor_penyaluran = $detail->sektor_penyaluran_pumk?->nama_sektor_penyaluran;
+        $detail->sektor_penyaluran = $detail->sektor_penyaluran_pumk?->nama_sektor_penyaluran;
+        $detail->nomor_pks         = $detail->perjanjian_kerjasama_pumk?->nomor_pks;
+        $detail->tanggal_pks       = isset($detail->perjanjian_kerjasama_pumk->tanggal_pks)
+            ? Carbon::parse($detail->perjanjian_kerjasama_pumk->tanggal_pks)->format('d-m-Y')
+            : null;
 
         // Create logs
-        $this->auditCustomLog(Assessment::class, "Open Edit Tab", $id);
+        $this->auditCustomLog(Covenant::class, "Open Edit Tab", $id);
 
-        return Inertia::render("PUMK/MasterData/Asessment/Edit", [
-            "details" => $details
+        return Inertia::render("PUMK/MasterData/Covenant/Edit", [
+            'detail' => $detail,
+            'reminderHasUploadedFile' => $this->reminderHasUploadedFile($detail->id),
         ]);
     }
 
     public function update(Request $request)
     {
         $formData   = $request->input('form');
-        $fileData   = $request->file('form');
-        $status     = $request->input("status");
-        $id         = $request->input("id");
+        $status     = $request->input('status');
+        $id         = $request->input('id');
         $curUser    = Auth::user();
-        $fileNames = [];
-
-        if (empty($formData) && empty($fileData)) return;
+        if (empty($formData)) {
+            return;
+        }
 
         $save_data = [
-            'lembaga_penyaluran_details_pumk_id'  => $formData["lembaga_penyaluran_details_id"],
-            'nama_file_assessment'       => $formData['nama_file_assessment'],
-            "tanggal_assessment"        => Carbon::parse($formData['tanggal_assessment'])->format("Y-m-d"),
-            "tahun_penyaluran"          => $formData["tahun_penyaluran"],
-            "sektor_bantuan"            => "PUMK",
-            "jumlah_anggaran"           => $this->parseToDecimal($formData["jumlah_anggaran_pumk"]),
-            "jumlah_mitra_binaan"       => $formData["jumlah_mitra_binaan"],
-            "updated_by"                => $curUser->id,
-            "updated_at"                => date("Y-m-d H:i:s"),
-            "status"                    => $status,
-            "nama_lembaga"              => $formData["nama_lembaga"],
-            "alamat_lembaga"            => $formData["alamat_lembaga_penyalur"]
+            'nama_covenant' => $formData['nama_covenant'],
+            'tahun_penyaluran' => $formData['tahun_penyaluran'],
+            'lembaga_penyaluran_details_pumk_id'    => $formData['lembaga_penyaluran_details_id'],
+            'sektor_penyaluran_pumk_id' => $formData['sektor_penyaluran_id'],
+            'perjanjian_kerjasama_pumk_id' => $formData['perjanjian_kerjasama_id'],
+            'pasal' => $formData['pasal'],
+            'periode' => $formData['periode'],
+            'nama_dokumen' => $formData['nama_dokumen'],
+            'tanggal_mulai' => $formData['tanggal_mulai'],
+            'tanggal_akhir' => $formData['tanggal_akhir'],
+            'status' => $status,
+            'created_by' => $curUser->id,
+            'updated_by' => $curUser->id,
         ];
-
-        if (!empty($fileData)):
-
-            foreach ($fileData["upload_file"] as $key => $value) :
-                $fileNames[] = $value->getClientOriginalName();
-                $path = $value->storeAs('uploads/assessment_pumk', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
-            endforeach;
-
-            $save_data["upload_file"] = json_encode($fileNames);
-
-        endif;
 
         DB::beginTransaction();
 
         try {
             // update data
-            $update = Assessment::where('id', $id)->update($save_data);
+            $covenant = Covenant::find($id);
+            $covenant->update($save_data);
 
-            // Update Rekap Penyaluran
-            $status_terkini = $this->getStatusTerkini($formData["lembaga_penyaluran_details_id"]);
-            if (str_contains($status_terkini, 'Assessment')):
-                $this->setTahapanSelanjutnya($formData["lembaga_penyaluran_details_id"], ($status == 'draft' ? "Assessment" : "Memo Penyaluran"), $curUser->id);
-                $this->setStatusTerkini($formData["lembaga_penyaluran_details_id"], ($status == 'draft' ? "Draft Assessment" : "Assessment"), $curUser->id);
-                $this->setUpdateTerakhir($formData["lembaga_penyaluran_details_id"], date("Y-m-d"), $curUser->name, $curUser->id);
-            endif;
+            $requestStatus = RequestStatus::where('name', 'Belum Jatuh Tempo')->first();
 
-            $saveLog = $this->saveLog('assessment_pumk', $id, "update record status : " . $status, $curUser->id);
+            if (isset($formData['reminders'])) {
+                $covenant->covenantDetails()->delete();
+                foreach ($formData['reminders'] as $key => $reminder) {
+                    $covenant->covenantDetails()->create([
+                        'nama_dokumen' => $reminder['name'],
+                        'tanggal_jatuh_tempo' => $reminder['dueDate'],
+                        'tanggal_pemenuhan' => null,
+                        'request_status_pumk_id' => $requestStatus->id,
+                        'created_by' => $curUser->id,
+                        'updated_by' => $curUser->id,
+                    ]);
+                }
+            }
+
+            $saveLog = $this->saveLog('covenant_pumk', $id, "update record status : " . $status, $curUser->id);
 
             DB::commit();
 
@@ -258,7 +278,7 @@ class IndexController extends Controller
 
             DB::rollBack();
 
-            Log::error('Error update Assessment: ' . $th->getMessage());
+            Log::error('Error update Covenant: ' . $th->getMessage());
 
             return redirect()->route("pumk.covenant.index")->with('error', 'Something went wrong!');
         }
@@ -266,22 +286,23 @@ class IndexController extends Controller
 
     public function delete($id)
     {
-        $checkExist = Assessment::find($id);
+        $checkExist = Covenant::find($id);
 
         if (empty($checkExist)) return;
 
         DB::beginTransaction();
 
         try {
+            $checkExist->covenantDetails()->delete();
             $checkExist->delete();
-            $this->deleteLog("assessment_pumk", $id);
+            $this->deleteLog("covenant_pumk", $id);
             DB::commit();
 
             return true;
         } catch (\Throwable $th) {
             DB::rollBack();
 
-            Log::error('Error update Assessment: ' . $th->getMessage());
+            Log::error('Error update Covenant: ' . $th->getMessage());
             return false;
         }
     }
@@ -365,176 +386,6 @@ class IndexController extends Controller
         ];
     }
 
-    public function getDetailsJsonByAssessment($id)
-    {
-
-        if (empty($id)) return;
-
-        // Get Details
-        $details = Assessment::find($id);
-
-        if (empty($details));
-
-        return [
-            "id_lembaga_penyalur"   => $details->lembaga_penyaluran_details_pumk->lembaga_penyaluran->id,
-            "nama_lembaga_penyalur" => $details->lembaga_penyaluran_details_pumk->lembaga_penyaluran->nama_lembaga_penyalur,
-            "jumlah_anggaran_pumk" => $details->lembaga_penyaluran_details_pumk->jumlah_anggaran_pumk
-        ];
-    }
-
-    public function getListAssessmentByYear($year)
-    {
-
-        // Get List
-        $listAssessment = Assessment::where("tahun_penyaluran", $year)->where("status", "selesai")->get(['id', 'nama_file_assessment', 'tanggal_assessment'])->toArray();
-
-        if (empty($listAssessment)) return [];
-
-        return $listAssessment;
-    }
-
-    public function getListAssessmentByYearPks($year)
-    {
-        // List to return
-        $returnList = [];
-
-        // Get List Memo Penyaluran With Status Selesai
-        $memoSelesai = MemoProposal::where("status", "selesai")->pluck('assessment_pumk_id')->toArray();
-
-        // Get Already Selected and `selesai` status for PKS
-        $pksSelesai = PKSModels::where("status", "selesai")->pluck("assessment_pumk_id")->toArray();
-
-        // Get diffrent
-        $availableAssessmentID = array_diff($memoSelesai, $pksSelesai);
-
-        // Get List
-        $listAssessment = Assessment::where("tahun_penyaluran", $year)
-            ->whereIn("assessment_pumk.id", $availableAssessmentID)
-            ->get();
-
-        // Serialize list Assessment
-        foreach ($listAssessment as $keyAssessment => $valueAssessment) :
-
-            $returnList[] = [
-                "id"                        => $valueAssessment->id,
-                "nama_file_assessment"      => $valueAssessment->nama_file_assessment,
-                "nama_lembaga_penyalur"     => $valueAssessment->lembaga_penyaluran_details_pumk->lembaga_penyaluran->nama_lembaga_penyalur
-            ];
-
-        endforeach;
-
-        if (empty($returnList)) return [];
-
-        return $returnList;
-    }
-
-    public function getListAssessmentByYearVerifikasi($year)
-    {
-        // List to return
-        $returnList = [];
-
-        // Get List Memo Penyaluran With Status Selesai
-        $pksSelesai = PKSModels::where("status", "selesai")->pluck("assessment_pumk_id")->toArray();
-
-        // Get Already Selected and `selesai` status for PKS
-        $verifikasiSelesai = VerifikasiModels::where("status", "selesai")->pluck("assessment_pumk_id")->toArray();
-
-        // Get diffrent
-        $availableAssessmentID = array_diff($pksSelesai, $verifikasiSelesai);
-
-        // Get List
-        $listAssessment = Assessment::where("tahun_penyaluran", $year)
-            ->whereIn("assessment_pumk.id", $availableAssessmentID)
-            ->get();
-
-        // Serialize list Assessment
-        foreach ($listAssessment as $keyAssessment => $valueAssessment) :
-
-            $returnList[] = [
-                "id"                        => $valueAssessment->id,
-                "nama_file_assessment"      => $valueAssessment->nama_file_assessment,
-                "nama_lembaga_penyalur"     => $valueAssessment->lembaga_penyaluran_details_pumk->lembaga_penyaluran->nama_lembaga_penyalur,
-                "nomor_pks"                 => $valueAssessment->pks->nomor_pks
-            ];
-
-        endforeach;
-
-        if (empty($returnList)) return [];
-
-        return $returnList;
-    }
-
-    public function getListAssessmentByYearFpkk($year)
-    {
-        // List to return
-        $returnList = [];
-
-        // Get List Memo Penyaluran With Status Selesai
-        $verifikasiSelesai = VerifikasiModels::where("status", "selesai")->pluck("assessment_pumk_id")->toArray();
-
-        // Get Already Selected and `selesai` status for PKS
-        $fpkkSelesai = FpkkModels::where("status", "selesai")->pluck("assessment_pumk_id")->toArray();
-
-        // Get diffrent
-        $availableAssessmentID = array_diff($verifikasiSelesai, $fpkkSelesai);
-
-        // Get List
-        $listAssessment = Assessment::where("tahun_penyaluran", $year)
-            ->whereIn("assessment_pumk.id", $availableAssessmentID)
-            ->get();
-
-        // Serialize list Assessment
-        foreach ($listAssessment as $keyAssessment => $valueAssessment) :
-
-            $returnList[] = [
-                "id"                        => $valueAssessment->id,
-                "nama_file_assessment"      => $valueAssessment->nama_file_assessment,
-                "nama_lembaga_penyalur"     => $valueAssessment->lembaga_penyaluran_details_pumk->lembaga_penyaluran->nama_lembaga_penyalur,
-                "jumlah_anggaran_pumk"      => $valueAssessment->lembaga_penyaluran_details_pumk->jumlah_anggaran_pumk,
-            ];
-
-        endforeach;
-
-        if (empty($returnList)) return [];
-
-        return $returnList;
-    }
-
-    public function getListAssessmentByYearSpmPum($year)
-    {
-        // List to return
-        $returnList = [];
-
-        // Get List Memo Penyaluran With Status Selesai
-        $fpkkSelesai = FpkkModels::where("status", "selesai")->pluck("assessment_pumk_id")->toArray();
-
-        // Get Already Selected and `selesai` status for PKS
-        $spmPumSelesai = SpmPumModels::where("status", "selesai")->pluck("assessment_pumk_id")->toArray();
-
-        // Get diffrent
-        $availableAssessmentID = array_diff($fpkkSelesai, $spmPumSelesai);
-
-        // Get List
-        $listAssessment = Assessment::where("tahun_penyaluran", $year)
-            ->whereIn("assessment_pumk.id", $availableAssessmentID)
-            ->get();
-
-        // Serialize list Assessment
-        foreach ($listAssessment as $keyAssessment => $valueAssessment) :
-
-            $returnList[] = [
-                "id"                        => $valueAssessment->id,
-                "nama_file_assessment"      => $valueAssessment->nama_file_assessment,
-                "nama_lembaga_penyalur"     => $valueAssessment->lembaga_penyaluran_details_pumk->lembaga_penyaluran->nama_lembaga_penyalur,
-            ];
-
-        endforeach;
-
-        if (empty($returnList)) return [];
-
-        return $returnList;
-    }
-
     public function getPksByLembagaPenyaluranDetail($lembagaPenyaluranDetailId)
     {
         $pks = PKSModels::query()
@@ -547,23 +398,24 @@ class IndexController extends Controller
         return $pks ? $pks->toArray() : null;
     }
 
-    public function reminders(Covenant $covenant)
+    public function reminders($covenantId)
     {
         $data = CovenantDetail::query()
-            ->where('covenant_pumk_id', $covenant->id)
+            ->where('covenant_pumk_id', $covenantId)
             ->select(
-                'covenant_details_pumk.id',
+                'covenant_details_pumk.id as id',
                 'nama_dokumen',
                 'tanggal_jatuh_tempo',
                 'tanggal_pemenuhan',
-                'request_statuses_pumk.name as status',
+                'request_statuses_pumk.name as request_status',
                 'approvals_pumk.remarks as alasan',
-                'attachments.upload_file as dokumen'
+                'attachments.upload_file as dokumen',
             )
             ->leftJoin('request_statuses_pumk', 'request_statuses_pumk.id', '=', 'covenant_details_pumk.request_status_pumk_id')
             ->leftJoin('approvals_pumk', function ($query) {
                 $query->on('approvals_pumk.requestable_type', '=', DB::raw("'App\Domain\PUMK\MasterData\Models\CovenantDetail'"));
                 $query->on('approvals_pumk.requestable_id', '=', 'covenant_details_pumk.id');
+                $query->where('approvals_pumk.deleted_at', null);
             })
             ->leftJoin('attachments', function ($query) {
                 $query->on('attachments.module_type', '=', DB::raw("'App\Domain\PUMK\MasterData\Models\CovenantDetail'"));
@@ -581,5 +433,100 @@ class IndexController extends Controller
         return [
             'data' => $data
         ];
+    }
+
+    public function remindersApproval(Request $request, $covenantDetailId)
+    {
+        $curUser = Auth::user();
+        $covenantDetail = CovenantDetail::find($covenantDetailId);
+        if (!$covenantDetail || !$request->has('status')) {
+            return [
+                'message' => 'Covenant detail not found',
+            ];
+        }
+        $covenant = $covenantDetail->covenant;
+
+        $approver = Approver::query()
+            ->whereHas('rule', function ($query) use ($covenant) {
+                $query->where('module_pumk_id', $covenant->module_pumk_id);
+            })
+            ->where('role_id', $curUser->role_id)
+            ->where('request_status_pumk_id', $covenantDetail->request_status_pumk_id)
+            ->first();
+        if (!$approver) {
+            return [
+                'message' => 'Approver not found',
+            ];
+        }
+
+        $status = 'Terpenuhi';
+        if ($request->status === 'Ditolak') {
+            $status = 'Ditolak';
+        }
+
+        $requestStatus = RequestStatus::where('name', $status)->first();
+        if (!$requestStatus) {
+            return [
+                'message' => 'Request status not found',
+            ];
+        }
+
+        $approvalStatus = ApprovalStatus::where('name', $request->status)->first();
+        if (!$approvalStatus) {
+            return [
+                'message' => 'Approval status not found',
+            ];
+        }
+
+        DB::beginTransaction();
+
+        try {
+            $covenantDetail->update([
+                'request_status_pumk_id' => $requestStatus->id,
+                'tanggal_pemenuhan' => now(),
+            ]);
+
+            $remarks = !is_bool($request->remarks) ? $request->remarks : null;
+            $covenantDetail->approvals()->create([
+                'requester_user_pumk_id' => $covenant->updated_by,
+                'request_status_pumk_id' => $requestStatus->id,
+                'approver_pumk_id' => $approver->id,
+                'approval_by_user_pumk_id' => $curUser->id,
+                'approval_by_user_name' => $curUser->name,
+                'approval_status_pumk_id' => $approvalStatus->id,
+                'approval_date' => now(),
+                'remarks' => $remarks ?? null,
+                'created_by' => $curUser->id,
+                'updated_by' => $curUser->id,
+            ]);
+
+            $saveLog = $this->saveLog(
+                'covenant_pumk',
+                $covenant->id,
+                "update record " . $covenantDetail->nama_dokumen . "  " . $requestStatus->name,
+                $curUser->id
+            );
+
+            DB::commit();
+
+            return redirect()->route("pumk.covenant.detail", $covenant->id)->with('success', 'Data updated successfully!!');
+        } catch (\Throwable $th) {
+
+            DB::rollBack();
+
+            Log::error('Error update Covenant: ' . $th->getMessage());
+
+            return redirect()->route("pumk.covenant.detail", $covenant->id)->with('error', 'Something went wrong!');
+        }
+    }
+
+    public function reminderHasUploadedFile($covenantId)
+    {
+        $uploadStatuses = RequestStatus::whereNotIn('name', ['Belum Jatuh Tempo', 'Jatuh Tempo'])->pluck('id');
+
+        return CovenantDetail::query()
+            ->where('covenant_pumk_id', $covenantId)
+            ->whereIn('request_status_pumk_id', $uploadStatuses)
+            ->exists();
     }
 }

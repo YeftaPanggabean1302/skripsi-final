@@ -8,6 +8,12 @@ import Nodata from "../../images/Nodata";
 import Modal from "../../Modal/Modal";
 import { TableListMitraBinaan } from "@/Modules/PUMK";
 import PaymentProof from "../../Modal/PaymentProof";
+import EllipsisIcon from "@/Components/PUMK/Icons/ellipsis";
+import ApproveIcon from "@/Components/PUMK/Icons/approve";
+import RejectIcon from "@/Components/PUMK/Icons/reject";
+import Swal from "sweetalert2";
+import { Inertia } from "@inertiajs/inertia";
+import { EndPointRoutePumk } from "@/Enums/RoutePUMK";
 
 interface TableProps {
     columns: { header: string; accessorKey: string }[];
@@ -167,6 +173,75 @@ const Table = ({
         return string.charAt(0).toUpperCase() + string.slice(1);
     };
 
+    const handleApproval = async (e: React.MouseEvent<HTMLElement, MouseEvent>, id, status) => {
+        e.preventDefault();
+        console.log(id, status);
+
+        let swalOptions = {};
+        if (status === 'Disetujui') {
+            swalOptions = {
+                title: "Apakah Anda Yakin Untuk Setujui Dokumen ini?",
+                imageUrl: "/images/alert/alert-cancel.svg", // Replace with your image URL
+                imageWidth: 250,
+                imageHeight: 250,
+                imageAlt: "Custom Image",
+                showCancelButton: true,
+                confirmButtonColor: "#0096F2",
+                cancelButtonColor: "#E7242A",
+                confirmButtonText: "Ya, Setuju",
+                cancelButtonText: "Batal",
+                reverseButtons: true,
+                customClass: {
+                    confirmButton: "border-radius-pumk fs-8",
+                    cancelButton: "border-radius-pumk fs-8",
+                    title: "fw-bolder fs-5",
+                    inputLabel: "text-primary-pumk label-required",
+                },
+            };
+        } else if (status === 'Ditolak') {
+            swalOptions = {
+                title: "Beri alasan penolakan dokumen",
+                input: "textarea",
+                inputLabel: "Alasan",
+                inputPlaceholder: "Masukan alasan penolakan",
+                inputAttributes: {
+                    "required": "true",
+                },
+                showCancelButton: true,
+                confirmButtonColor: "#016A4B",
+                cancelButtonColor: "#E7242A",
+                confirmButtonText: "Kirim",
+                cancelButtonText: "Batal",
+                reverseButtons: true,
+                customClass: {
+                    confirmButton: "border-radius-pumk fs-8",
+                    cancelButton: "border-radius-pumk fs-8",
+                    title: "fw-bolder fs-5",
+                    inputLabel: "text-primary-pumk label-required",
+                },
+            };
+        }
+
+        Swal.fire(swalOptions).then((result) => {
+            if (result.isConfirmed) {
+                console.log(id);
+                Inertia.post(
+                    `${EndPointRoutePumk.CovenantReminderApproval}/${id}`,
+                    {
+                        id: id,
+                        status: status,
+                        remarks: result.value,
+                    },
+                    {
+                        onSuccess: (response) => {
+                            fetchData();
+                        },
+                    }
+                );
+            }
+        });
+    };
+
     return (
         <>
             {/* Table Section */}
@@ -279,6 +354,7 @@ const Table = ({
                                             className={
                                                 col.accessorKey === "id" ||
                                                 col.accessorKey === "status" ||
+                                                col.accessorKey === "request_status" ||
                                                 yearFormatColumn.includes(
                                                     col.accessorKey,
                                                 ) ||
@@ -345,6 +421,43 @@ const Table = ({
                                                         }}
                                                     ></i>
                                                 </Link>
+                                            ) : (modules === "covenant_reminder")
+                                                && col.accessorKey === "id"
+                                                && row['request_status'] ===  'Menunggu Persetujuan' ? (
+                                                <div className="dropdown dropright">
+                                                    <button
+                                                        type="button"
+                                                        className="btn bg-transparent"
+                                                        data-toggle="dropdown"
+                                                        aria-expanded="false"
+                                                        data-boundary="window"
+                                                    >
+                                                        <EllipsisIcon />
+                                                    </button>
+                                                    <div className="dropdown-menu rounded-lg">
+                                                        <button
+                                                            type="button"
+                                                            className="dropdown-item cursor-pointer"
+                                                            onClick={(e) => handleApproval(e, row[col.accessorKey], 'Disetujui')}
+                                                        >
+                                                            <ApproveIcon />
+                                                            <span className="ml-2">Setuju</span>
+                                                        </button>
+                                                        <div className="dropdown-divider"></div>
+                                                        <button
+                                                            type="button"
+                                                            className="dropdown-item cursor-pointer"
+                                                            onClick={(e) => handleApproval(e, row[col.accessorKey], 'Ditolak')}
+                                                        >
+                                                            <RejectIcon />
+                                                            <span className="ml-2">Tolak</span>
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            ) : (modules === "covenant_reminder")
+                                            && col.accessorKey === "id"
+                                            && row['request_status'] !==  'Menunggu Persetujuan' ? (
+                                                <div></div>
                                             ) : col.accessorKey === "status" ? (
                                                 <div
                                                     className={
@@ -366,6 +479,40 @@ const Table = ({
                                                                   ],
                                                               )
                                                             ? "badge badge-danger-pumk"
+                                                            : "badge badge-warning-pumk"
+                                                    }
+                                                >
+                                                    {capitalizeFirstLetter(
+                                                        row[col.accessorKey],
+                                                    )}
+                                                </div>
+                                            ) : col.accessorKey === "request_status" ? (
+                                                <div
+                                                    className={
+                                                        [
+                                                            "Terpenuhi",
+                                                        ].includes(
+                                                            row[
+                                                                col.accessorKey
+                                                            ],
+                                                        )
+                                                            ? "badge badge-success-pumk"
+                                                            : [
+                                                                "Ditolak",
+                                                            ].includes(
+                                                                row[
+                                                                    col.accessorKey
+                                                                ],
+                                                            )
+                                                            ? "badge badge-danger-pumk"
+                                                            : [
+                                                                "Belum Jatuh Tempo",
+                                                            ].includes(
+                                                                row[
+                                                                    col.accessorKey
+                                                                ],
+                                                            )
+                                                            ? "badge badge-secondary-pumk"
                                                             : "badge badge-warning-pumk"
                                                     }
                                                 >

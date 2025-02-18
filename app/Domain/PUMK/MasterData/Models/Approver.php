@@ -21,7 +21,7 @@ class Approver extends Model implements Auditable
 
     public function rule()
     {
-        return $this->belongsTo(Rule::class, 'rule_id');
+        return $this->belongsTo(Rule::class, 'rule_pumk_id', 'id');
     }
 
     public function role()

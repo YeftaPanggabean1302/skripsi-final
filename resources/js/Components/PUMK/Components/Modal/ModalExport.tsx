@@ -168,7 +168,9 @@ const ModalExport: React.FC<ModalExportProps> = ({
                             style={{ borderRadius: "30px" }}
                         >
                             <div className="modal-header">
-                                <h5 className="modal-title">{title}</h5>
+                                <h5 className="modal-title fs-8 fw-bold">
+                                    {title}
+                                </h5>
                                 <button
                                     type="button"
                                     className="close"
@@ -182,6 +184,13 @@ const ModalExport: React.FC<ModalExportProps> = ({
                             <div className="modal-body">
                                 <div className="row py-2">
                                     <div className="col">
+                                        <label className="text-primary-pumk fs-8">
+                                            <span>Tahun Awal</span>
+                                            <span style={{ color: "red" }}>
+                                                {" "}
+                                                *
+                                            </span>
+                                        </label>
                                         <SelectBox
                                             items={YearList}
                                             defaultValue={selectedStartYear}
@@ -199,13 +208,20 @@ const ModalExport: React.FC<ModalExportProps> = ({
                                             // onChange={setSelectedStartYear}
                                         />
                                         {setValidationYear && (
-                                            <div className="text-danger fs-9">
+                                            <div className="text-danger fs-10">
                                                 {validationYear}
                                             </div>
                                         )}
                                     </div>
                                     &nbsp; - &nbsp;
                                     <div className="col">
+                                        <label className="text-primary-pumk fs-8">
+                                            <span>Tahun Akhir</span>
+                                            <span style={{ color: "red" }}>
+                                                {" "}
+                                                *
+                                            </span>
+                                        </label>
                                         <SelectBox
                                             items={YearList}
                                             defaultValue={selectedEndYear}
@@ -227,7 +243,7 @@ const ModalExport: React.FC<ModalExportProps> = ({
                                 <div className="row py-2">
                                     <div className="col-12 text-right">
                                         <GenerateButton
-                                            btn_type="btn-primary"
+                                            btn_type="btn-outline-primary-pumk"
                                             onClick={handleGenerateTable}
                                         />
                                     </div>
@@ -235,13 +251,22 @@ const ModalExport: React.FC<ModalExportProps> = ({
                                 {yearTypes.length > 0 && (
                                     <div>
                                         <div
+                                            style={{
+                                                width: "100%",
+                                                border: "1px dashed #C6C6C9",
+                                            }}
+                                        ></div>
+                                        <div
                                             className="row p-2"
                                             style={{
                                                 maxHeight: "400px",
                                                 overflowY: "auto",
                                             }}
                                         >
-                                            <table className="table table-bordered m-2 my-4 text-center fs-8">
+                                            <label className="fw-bold fs-8 pl-2">
+                                                <span>Tabel Data Export</span>
+                                            </label>
+                                            <table className="table table-bordered m-2 text-center fs-8">
                                                 <thead>
                                                     <tr>
                                                         <th>Tahun</th>
@@ -303,7 +328,7 @@ const ModalExport: React.FC<ModalExportProps> = ({
                                                         }
                                                         checkExportData();
                                                     }}
-                                                    className={`btn btn-primary-pumk fs-8`}
+                                                    className={`btn btn-outline-primary-pumk fs-8`}
                                                     style={{
                                                         borderRadius: "8px",
                                                         minWidth: "120px",

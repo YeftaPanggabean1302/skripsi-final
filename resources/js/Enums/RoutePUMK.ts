@@ -212,6 +212,7 @@ export const EndPointRoutePumk = {
     CovenantPks: "/pumk/covenant/pks-lembaga-penyaluran-detail",
     CovenantGetHistory: "/pumk/covenant/historylog",
     CovenantReminderList: "/pumk/covenant/reminders",
+    CovenantReminderApproval: "/pumk/covenant/reminders-approval",
 
     RekapList : "/pumk/rekap/list",
     RekapCreate : "/pumk/rekap/create",

@@ -207,7 +207,11 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
                                 required={true}
                                 loading={loadingAssessment}
                                 clearOnBlur={true}
-                                className="fs-9"
+                                className={`px-2 fs-9 ${
+                                    errors.nama_file_assessment
+                                        ? "form-control is-invalid"
+                                        : ""
+                                }`}
                                 style={{ borderRadius: "8px" }}
                             />
                             {errors.nama_file_assessment && (
@@ -339,7 +343,7 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
                                 addClass="ml-2"
                                 setFieldError={setFieldError}
                                 requiredFields={[
-                                    "file_assessment",
+                                    "nama_file_assessment",
                                     "nama_file",
                                     "tahun_penyaluran",
                                     "nama_kegiatan",

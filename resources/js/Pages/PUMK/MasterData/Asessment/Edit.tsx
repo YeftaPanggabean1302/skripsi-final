@@ -255,7 +255,9 @@ const Edit = ({ details }: EditForm) => {
                                     required={true}
                                     style={{ borderRadius: "8px" }}
                                     className={`${
-                                        errors.nama_lembaga ? "is-invalid" : ""
+                                        errors.nama_lembaga
+                                            ? "form-control is-invalid"
+                                            : ""
                                     }`}
                                 />
                                 {errors.nama_lembaga && (

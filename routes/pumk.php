@@ -247,9 +247,9 @@ Route::middleware(['auth', 'reminderpumk'])->group(function () {
 
     Route::prefix("covenant")->group(function () {
 
-        Route::middleware('permissionpumk:' . PermissionConstant::PUMK_COVENANT_VIEW)->get("/", [CovenantController::class, 'index'])->name("covenant.index");
+        Route::middleware('permissionpumk:' . PermissionConstant::PUMK_COVENANT_VIEW . '|' . PermissionConstant::PUMK_COVENANT_VIEW_ONLY)->get("/", [CovenantController::class, 'index'])->name("covenant.index");
         Route::middleware('permissionpumk:' . PermissionConstant::PUMK_COVENANT_CREATE)->get("/create", [CovenantController::class, 'create'])->name("covenant.create");
-        Route::middleware('permissionpumk:' . PermissionConstant::PUMK_COVENANT_VIEW)->get("/detail/{id}", [CovenantController::class, 'detail'])->name("covenant.detail");
+        Route::middleware('permissionpumk:' . PermissionConstant::PUMK_COVENANT_VIEW . '|' . PermissionConstant::PUMK_COVENANT_VIEW_ONLY)->get("/detail/{id}", [CovenantController::class, 'detail'])->name("covenant.detail");
         Route::middleware('permissionpumk:' . PermissionConstant::PUMK_COVENANT_EDIT)->get("/edit/{id}", [CovenantController::class, 'edit'])->name("covenant.edit");
         Route::middleware('permissionpumk:' . PermissionConstant::PUMK_COVENANT_DELETE)->post("/delete/{id}", [CovenantController::class, 'delete']);
 
@@ -259,16 +259,9 @@ Route::middleware(['auth', 'reminderpumk'])->group(function () {
         Route::get("/detail-assessment", [CovenantController::class, 'detailAssessment']);
 
         Route::get("/pks-lembaga-penyaluran-detail/{lembagaPenyaluranDetailId}", [CovenantController::class, 'getPksByLembagaPenyaluranDetail']);
-
         Route::get("/historylog/{id}", [CovenantController::class, 'getHistoryLogs']);
-
-        Route::get("/reminders/{covenant}", [CovenantController::class, 'reminders']);
-        // Route::get("/details-lembaga-penyalur-as-assessment/{id}", [CovenantController::class, 'getDetailsJsonByAssessment']);
-        // Route::get("/list-assessment-by-year/{year}", [CovenantController::class, 'getListAssessmentByYear']);
-        // Route::get("/list-assessment-by-year-pks/{year}", [CovenantController::class, 'getListAssessmentByYearPks']);
-        // Route::get("/list-assessment-by-year-verifikasi/{year}", [CovenantController::class, 'getListAssessmentByYearVerifikasi']);
-        // Route::get("/list-assessment-by-year-fpkk/{year}", [CovenantController::class, 'getListAssessmentByYearFpkk']);
-        // Route::get("/list-assessment-by-year-spmpum/{year}", [CovenantController::class, 'getListAssessmentByYearSpmPum']);
+        Route::get("/reminders/{covenantId}", [CovenantController::class, 'reminders']);
+        Route::post("/reminders-approval/{covenantDetailId}", [CovenantController::class, 'remindersApproval']);
     });
 
     Route::prefix("audit-trail")->group(function () {

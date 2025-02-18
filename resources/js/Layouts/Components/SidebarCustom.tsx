@@ -202,6 +202,19 @@ const SidebarCustom = () => {
                                 )}
                             />
                         )}
+                        {PermissionCheck([
+                            PermissionPUMK.pumkCovenantViewOnly.toString(),
+                        ]) && (
+                            <MenuItem
+                                icon="fa fa-file-text-o"
+                                text="Covenant"
+                                link="/pumk/covenant"
+                                isActive={RouteActiveCheck(
+                                    urlAfterPumk,
+                                    ["covenant"],
+                                )}
+                            />
+                        )}
                         {PermissionCheck(
                             [
                                 PermissionPUMK.pumkAssessmentView.toString(),

@@ -361,34 +361,38 @@ const Create = () => {
             <CardForm formTitle="Tambah Baru Covenant">
                 <div className="row justify-content-center">
                     <div className="col-12">
-                        <InputForm
-                            type="text"
-                            label="Nama Covenant"
-                            placeholder="Masukan nama covenant"
-                            name="nama_covenant"
-                            onChange={handleChange("nama_covenant")}
-                            value={formState.nama_covenant}
-                            required={true}
-                            errorMessage={errors.nama_covenant}
-                            addClassLabel="text-primary-pumk fs-8"
-                            className="fs-9"
-                            maxLength={150}
-                        />
+                        <div className="form-group">
+                            <InputForm
+                                type="text"
+                                label="Nama Covenant"
+                                placeholder="Masukan nama covenant"
+                                name="nama_covenant"
+                                onChange={handleChange("nama_covenant")}
+                                value={formState.nama_covenant}
+                                required={true}
+                                errorMessage={errors.nama_covenant}
+                                addClassLabel="text-primary-pumk fs-8"
+                                className="fs-9"
+                                maxLength={150}
+                            />
+                        </div>
                     </div>
                 </div>
                 <div className="row justify-content-center">
                     <div className="col-6">
-                        <SelectForm
-                            label="Tahun Penyaluran PUMK"
-                            items={YearList}
-                            onChange={handleChange("tahun_penyaluran")}
-                            placeholderOptions="Pilih tahun penyaluran PUMK"
-                            required={true}
-                            value={formState.tahun_penyaluran}
-                            errorMessage={errors.tahun_penyaluran}
-                            addClassLabel="text-primary-pumk fs-8"
-                            addClassSelect="fs-9"
-                        />
+                        <div className="form-group">
+                            <SelectForm
+                                label="Tahun Penyaluran PUMK"
+                                items={YearList}
+                                onChange={handleChange("tahun_penyaluran")}
+                                placeholderOptions="Pilih tahun penyaluran PUMK"
+                                required={true}
+                                value={formState.tahun_penyaluran}
+                                errorMessage={errors.tahun_penyaluran}
+                                addClassLabel="text-primary-pumk fs-8"
+                                addClassSelect="fs-9"
+                            />
+                        </div>
                     </div>
                     <div className="col-6">
                         <div className="form-group">
@@ -430,112 +434,123 @@ const Create = () => {
                 </div>
                 <div className="row justify-content-center">
                     <div className="col-6">
-                        <SelectForm
-                            label="Sektor Penyaluran"
-                            items={sectors}
-                            onChange={handleChange("sektor_penyaluran_id")}
-                            placeholderOptions="Pilih sektor penyaluran PUMK"
-                            required={true}
-                            value={formState.sektor_penyaluran_id}
-                        />
-                        {errors.sektor_penyaluran_id && (
-                            <div
-                                className="fs-10"
-                                style={{
-                                    width: "100%",
-                                    color: "#dc3545",
-                                    marginTop: ".25rem",
-                                    fontSize: "80%",
-                                }}
-                            >
-                                "Sektor Penyaluran" is required.
-                            </div>
-                        )}
+                        <div className="form-group">
+                            <SelectForm
+                                label="Sektor Penyaluran"
+                                items={sectors}
+                                onChange={handleChange("sektor_penyaluran_id")}
+                                placeholderOptions="Pilih sektor penyaluran PUMK"
+                                required={true}
+                                value={formState.sektor_penyaluran_id}
+                            />
+                            {errors.sektor_penyaluran_id && (
+                                <div
+                                    className="fs-10"
+                                    style={{
+                                        width: "100%",
+                                        color: "#dc3545",
+                                        marginTop: ".25rem",
+                                        fontSize: "80%",
+                                    }}
+                                >
+                                    "Sektor Penyaluran" is required.
+                                </div>
+                            )}
+                        </div>
                     </div>
                     <div className="col-6">
-                        <InputForm
-                            type="text"
-                            label="Nomor PKS / Surat Pernyataan"
-                            placeholder="Nomor PKS / Surat Pernyataan"
-                            name="nomor_pks"
-                            value={formState.nomor_pks}
-                            readOnly={true}
-                            required={true}
-                            errorMessage={errors.nomor_pks}
-                            addClassLabel="text-primary-pumk fs-8"
-                            className="fs-9"
-                        />
-                    </div>
-                </div>
-                <div className="row justify-content-center">
-                    <div className="col-6">
-                        <InputForm
-                            type="text"
-                            label="Tanggal PKS"
-                            placeholder="Tanggal PKS"
-                            name="tanggal_pks"
-                            value={formState.tanggal_pks}
-                            readOnly={true}
-                            required={true}
-                            errorMessage={errors.tanggal_pks}
-                            addClassLabel="text-primary-pumk fs-8"
-                            className="fs-9"
-                        />
-                    </div>
-                    <div className="col-6">
-                        <InputForm
-                            type="text"
-                            label="Pasal / Nomor"
-                            placeholder="Pasal / Nomor"
-                            name="pasal"
-                            onChange={handleChange("pasal")}
-                            value={formState.pasal}
-                            required={true}
-                            errorMessage={errors.pasal}
-                            addClassLabel="text-primary-pumk fs-8"
-                            className="fs-9"
-                        />
+                        <div className="form-group">
+                            <InputForm
+                                type="text"
+                                label="Nomor PKS / Surat Pernyataan"
+                                placeholder="Nomor PKS / Surat Pernyataan"
+                                name="nomor_pks"
+                                value={formState.nomor_pks}
+                                readOnly={true}
+                                required={true}
+                                errorMessage={errors.nomor_pks}
+                                addClassLabel="text-primary-pumk fs-8"
+                                className="fs-9"
+                            />
+                        </div>
                     </div>
                 </div>
                 <div className="row justify-content-center">
                     <div className="col-6">
-                        <SelectForm
-                            label="Periode"
-                            items={periodeOptions}
-                            onChange={handleChange("periode")}
-                            placeholderOptions="Pilih Periode"
-                            required={true}
-                            value={formState.periode}
-                            errorMessage={errors.periode}
-                            addClassLabel="text-primary-pumk fs-8"
-                            addClassSelect="fs-9"
-                        />
+                        <div className="form-group">
+                            <InputForm
+                                type="text"
+                                label="Tanggal PKS"
+                                placeholder="Tanggal PKS"
+                                name="tanggal_pks"
+                                value={formState.tanggal_pks}
+                                readOnly={true}
+                                required={true}
+                                errorMessage={errors.tanggal_pks}
+                                addClassLabel="text-primary-pumk fs-8"
+                                className="fs-9"
+                            />
+                        </div>
                     </div>
                     <div className="col-6">
-                        <SelectForm
-                            label="Nama Dokumen"
-                            items={namaDokumenOptions}
-                            onChange={handleChange("nama_dokumen")}
-                            placeholderOptions="Pilih Nama Dokumen"
-                            required={true}
-                            value={formState.nama_dokumen}
-                            errorMessage={errors.nama_dokumen}
-                            addClassLabel="text-primary-pumk fs-8"
-                            addClassSelect="fs-9"
-                        />
+                        <div className="form-group">
+                            <InputForm
+                                type="text"
+                                label="Pasal / Nomor"
+                                placeholder="Pasal / Nomor"
+                                name="pasal"
+                                onChange={handleChange("pasal")}
+                                value={formState.pasal}
+                                required={true}
+                                errorMessage={errors.pasal}
+                                addClassLabel="text-primary-pumk fs-8"
+                                className="fs-9"
+                            />
+                        </div>
+                    </div>
+                </div>
+                <div className="row justify-content-center">
+                    <div className="col-6">
+                        <div className="form-group">
+                            <SelectForm
+                                label="Periode"
+                                items={periodeOptions}
+                                onChange={handleChange("periode")}
+                                placeholderOptions="Pilih Periode"
+                                required={true}
+                                value={formState.periode}
+                                errorMessage={errors.periode}
+                                addClassLabel="text-primary-pumk fs-8"
+                                addClassSelect="fs-9"
+                            />
+                        </div>
+                    </div>
+                    <div className="col-6">
+                        <div className="form-group">
+                            <SelectForm
+                                label="Nama Dokumen"
+                                items={namaDokumenOptions}
+                                onChange={handleChange("nama_dokumen")}
+                                placeholderOptions="Pilih Nama Dokumen"
+                                required={true}
+                                value={formState.nama_dokumen}
+                                errorMessage={errors.nama_dokumen}
+                                addClassLabel="text-primary-pumk fs-8"
+                                addClassSelect="fs-9"
+                            />
+                        </div>
                     </div>
                 </div>
 
                 <div className="mt-2">
                     <CardNested
                         formTitle="Reminder"
-                        toolbar={
-                            <AddDataButton onClick={handleAddRow} />
-                        }
+                        toolbar={state.showReminderCustom ? <AddDataButton onClick={handleAddRow} /> : ''}
                     >
                         {!state.showReminderCustom && (
                             <div className="row justify-content-center">
                                 <div className="col-6">
+                                    <div className="form-group">
                                     <InputForm
                                         type="date"
                                         label="Tanggal Mulai"
@@ -548,56 +563,63 @@ const Create = () => {
                                         addClassLabel="text-primary-pumk fs-8"
                                         className="fs-9"
                                     />
+                                    </div>
                                 </div>
                                 <div className="col-6">
-                                    <InputForm
-                                        type="date"
-                                        label="Tanggal Akhir"
-                                        placeholder="Pilih tanggal akhir"
-                                        name="tanggal_akhir"
-                                        onChange={handleChange("tanggal_akhir")}
-                                        value={formState.tanggal_akhir}
-                                        required={true}
-                                        errorMessage={errors.tanggal_akhir}
-                                        addClassLabel="text-primary-pumk fs-8"
-                                        className="fs-9"
-                                    />
+                                    <div className="form-group">
+                                        <InputForm
+                                            type="date"
+                                            label="Tanggal Akhir"
+                                            placeholder="Pilih tanggal akhir"
+                                            name="tanggal_akhir"
+                                            onChange={handleChange("tanggal_akhir")}
+                                            value={formState.tanggal_akhir}
+                                            required={true}
+                                            errorMessage={errors.tanggal_akhir}
+                                            addClassLabel="text-primary-pumk fs-8"
+                                            className="fs-9"
+                                        />
+                                    </div>
                                 </div>
                             </div>
                         )}
                         {!!state.showReminderCustom && rows.map((row, index) => (
                             <div className="row justify-content-center" key={index}>
                                 <div className="col-6">
-                                    <InputForm
-                                        type="text"
-                                        label="Nama Dokumen"
-                                        placeholder="Nama Dokumen"
-                                        name="row.nama_dokumen"
-                                        value={row.nama_dokumen}
-                                        readOnly={true}
-                                        required={true}
-                                        maxLength={150}
-                                        errorMessage={errors.nama_dokumen}
-                                        addClassLabel="text-primary-pumk fs-8"
-                                        className="fs-9"
-                                    />
+                                    <div className="form-group">
+                                        <InputForm
+                                            type="text"
+                                            label="Nama Dokumen"
+                                            placeholder="Nama Dokumen"
+                                            name="row.nama_dokumen"
+                                            value={row.nama_dokumen}
+                                            readOnly={true}
+                                            required={true}
+                                            maxLength={150}
+                                            errorMessage={errors.nama_dokumen}
+                                            addClassLabel="text-primary-pumk fs-8"
+                                            className="fs-9"
+                                        />
+                                    </div>
                                 </div>
                                 <div className="col-5">
-                                    <InputForm
-                                        type="date"
-                                        label="Batas Waktu"
-                                        placeholder="Pilih batas waktu"
-                                        name="row.batas_waktu"
-                                        value={row.batas_waktu}
-                                        onChange={handleChangeRow(
-                                            index,
-                                            "batas_waktu",
-                                        )}
-                                        required={true}
-                                        errorMessage={errors.batas_waktu}
-                                        addClassLabel="text-primary-pumk fs-8"
-                                        className="fs-9"
-                                    />
+                                    <div className="form-group">
+                                        <InputForm
+                                            type="date"
+                                            label="Batas Waktu"
+                                            placeholder="Pilih batas waktu"
+                                            name="row.batas_waktu"
+                                            value={row.batas_waktu}
+                                            onChange={handleChangeRow(
+                                                index,
+                                                "batas_waktu",
+                                            )}
+                                            required={true}
+                                            errorMessage={errors.batas_waktu}
+                                            addClassLabel="text-primary-pumk fs-8"
+                                            className="fs-9"
+                                        />
+                                    </div>
                                 </div>
                                 <div className="col-1 text-center align-middle fs-6">
                                     <label className="text-primary-pumk fs-8 d-block invisible">
@@ -631,6 +653,11 @@ const Create = () => {
                                 data={{ form: formState, status: "draft", rows: rows }}
                                 url={EndPointRoutePumk.CovenantCreate}
                                 addClass="ml-2 fs-8"
+                                requiredFields={[
+                                    "nama_covenant",
+                                    "tahun_penyaluran",
+                                    "nama_lembaga",
+                                ]}
                             />
                             <SubmitCovenantButton
                                 data={{ form: formState, status: "selesai", rows: rows }}

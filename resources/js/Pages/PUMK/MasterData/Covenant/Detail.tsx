@@ -34,180 +34,181 @@ interface DetailProps {
 }
 
 const Detail = ({ detail }: DetailProps) => {
-  console.log(detail);
   return (
     <MainPUMK title="Covenant" secondTitle="Detail Covenant">
-      <DetailPUMK>
-        <div className="col-10 pl-0">
-          <div className="col-6" style={{ fontSize: "14px" }}>
-            <label>Status Covenant : </label>
-            {detail.status == "draft" ? (
-              <button
-                type="button"
-                className="badge badge-warning-pumk ml-2"
-                style={{ pointerEvents: "none" }}
-              >
-                Draft
-              </button>
-            ) : (
-              <button
-                type="button"
-                className="badge badge-success-pumk ml-2"
-                style={{ pointerEvents: "none" }}
-              >
-                Selesai
-              </button>
-            )}
-          </div>
-          <div className="col-6 d-flex justify-content-end">
-            {PermissionCheck([PermissionPUMK.pumkCovenantEdit.toString()]) && (
-              <EditButton
-                label={" Covenant"}
-                addClass="ml-2"
-                url={`${RoutePUMK.EditCovenant}/${detail.id}`}
-              />
-            )}
+        <DetailPUMK>
+            <div className="col-10 pl-0">
+                <div className="col-6" style={{ fontSize: "14px" }}>
+                    <label>Status Covenant : </label>
+                    {detail.status == "draft" ? (
+                        <button
+                            type="button"
+                            className="badge badge-warning-pumk ml-2"
+                            style={{ pointerEvents: "none" }}
+                        >
+                            Draft
+                        </button>
+                        ) : (
+                        <button
+                            type="button"
+                            className="badge badge-success-pumk ml-2"
+                            style={{ pointerEvents: "none" }}
+                        >
+                            Selesai
+                        </button>
+                    )}
+                </div>
+                <div className="col-6 d-flex justify-content-end">
+                    {PermissionCheck([PermissionPUMK.pumkCovenantEdit.toString()]) && (
+                        <EditButton
+                            label={" Covenant"}
+                            addClass="ml-2"
+                            url={`${RoutePUMK.EditCovenant}/${detail.id}`}
+                        />
+                    )}
 
-            {PermissionCheck([PermissionPUMK.pumkCovenantEdit.toString()]) && (
-              <DeleteButton
-                addClass="ml-2"
-                apiUrl={`${EndPointRoutePumk.CovenantDelete}/${detail.id}`}
-                redirectUrl={`${RoutePUMK.Covenant}`}
-              />
-            )}
-          </div>
-          <div className="col-12 mt-3">
-            <CardNoHeader addStyle={{ padding: "0 15px" }}>
-              <div className="row">
-                <div className="col-12 mb-4">
-                  <label
-                    style={{
-                      color: "var(--primary-pumk)",
-                      fontSize: "x-large",
-                    }}
-                  >
-                    <b>Detail Covenant</b>
-                  </label>
+                    {PermissionCheck([PermissionPUMK.pumkCovenantEdit.toString()]) && (
+                        <DeleteButton
+                            addClass="ml-2"
+                            apiUrl={`${EndPointRoutePumk.CovenantDelete}/${detail.id}`}
+                            redirectUrl={`${RoutePUMK.Covenant}`}
+                        />
+                    )}
                 </div>
-              </div>
-              <div className="row">
-                <div className="col-4 detail-label-title">
-                  <label>
-                    <strong>Nama Covenant</strong>
-                  </label>
+                <div className="col-12 mt-3">
+                    <CardNoHeader addStyle={{ padding: "0 15px" }}>
+                        <div className="row">
+                            <div className="col-12 mb-4">
+                                <label
+                                    style={{
+                                    color: "var(--primary-pumk)",
+                                    fontSize: "x-large",
+                                    }}
+                                >
+                                    <b>Detail Covenant</b>
+                                </label>
+                            </div>
+                        </div>
+                        <div className="row">
+                            <div className="col-4 detail-label-title">
+                                <label>
+                                    <strong>Nama Covenant</strong>
+                                </label>
+                            </div>
+                            <div className="col-8 detail-label-information">
+                                <label>{detail.nama_covenant}</label>
+                            </div>
+                        </div>
+                        <div className="row">
+                            <div className="col-4 detail-label-title">
+                                <label>
+                                    <strong>Tahun Penyaluran</strong>
+                                </label>
+                            </div>
+                            <div className="col-8 detail-label-information">
+                                <label>{detail.tahun_penyaluran}</label>
+                            </div>
+                        </div>
+                        <div className="row">
+                            <div className="col-4 detail-label-title">
+                                <label>
+                                    <strong>Nama Lembaga Penyalur</strong>
+                                </label>
+                            </div>
+                            <div className="col-8 detail-label-information">
+                                <label>{detail.nama_lembaga}</label>
+                            </div>
+                        </div>
+                        <div className="row">
+                            <div className="col-4 detail-label-title">
+                                <label>
+                                    <strong>Sektor Penyaluran</strong>
+                                </label>
+                            </div>
+                            <div className="col-8 detail-label-information">
+                                <label>{detail.sektor_penyaluran}</label>
+                            </div>
+                        </div>
+                        <div className="row">
+                            <div className="col-4 detail-label-title">
+                                <label>
+                                    <strong>Nomor PKS / Surat Pernyataan</strong>
+                                </label>
+                            </div>
+                            <div className="col-8 detail-label-information">
+                                <label>{detail.nomor_pks}</label>
+                            </div>
+                        </div>
+                        <div className="row">
+                            <div className="col-4 detail-label-title">
+                                <label>
+                                    <strong>Tanggal PKS</strong>
+                                </label>
+                            </div>
+                            <div className="col-8 detail-label-information">
+                                <label>{detail.tanggal_pks}</label>
+                            </div>
+                        </div>
+                        <div className="row">
+                            <div className="col-4 detail-label-title">
+                                <label>
+                                    <strong>Pasal / Nomor</strong>
+                                </label>
+                            </div>
+                            <div className="col-8 detail-label-information">
+                                <label>{detail.pasal}</label>
+                            </div>
+                        </div>
+                        <div className="row">
+                            <div className="col-4 detail-label-title">
+                                <label>
+                                    <strong>Periode</strong>
+                                </label>
+                            </div>
+                            <div className="col-8 detail-label-information">
+                                <label>{detail.periode}</label>
+                            </div>
+                        </div>
+                        <div className="row">
+                            <div className="col-4 detail-label-title">
+                                <label>
+                                    <strong>Dokumen</strong>
+                                </label>
+                            </div>
+                            <div className="col-8 detail-label-information">
+                                <label>{detail.nama_dokumen}</label>
+                            </div>
+                        </div>
+                    </CardNoHeader>
                 </div>
-                <div className="col-8 detail-label-information">
-                  <label>{detail.nama_covenant}</label>
-                </div>
-              </div>
-              <div className="row">
-                <div className="col-4 detail-label-title">
-                  <label>
-                    <strong>Tahun Penyaluran</strong>
-                  </label>
-                </div>
-                <div className="col-8 detail-label-information">
-                  <label>{detail.tahun_penyaluran}</label>
-                </div>
-              </div>
-              <div className="row">
-                <div className="col-4 detail-label-title">
-                  <label>
-                    <strong>Nama Lembaga Penyalur</strong>
-                  </label>
-                </div>
-                <div className="col-8 detail-label-information">
-                  <label>{detail.nama_lembaga}</label>
-                </div>
-              </div>
-              <div className="row">
-                <div className="col-4 detail-label-title">
-                  <label>
-                    <strong>Sektor Penyaluran</strong>
-                  </label>
-                </div>
-                <div className="col-8 detail-label-information">
-                  <label>{detail.sektor_penyaluran}</label>
-                </div>
-              </div>
-              <div className="row">
-                <div className="col-4 detail-label-title">
-                  <label>
-                    <strong>Nomor PKS / Surat Pernyataan</strong>
-                  </label>
-                </div>
-                <div className="col-8 detail-label-information">
-                  <label>{detail.nomor_pks}</label>
-                </div>
-              </div>
-              <div className="row">
-                <div className="col-4 detail-label-title">
-                  <label>
-                    <strong>Tanggal PKS</strong>
-                  </label>
-                </div>
-                <div className="col-8 detail-label-information">
-                  <label>{detail.tanggal_pks}</label>
-                </div>
-              </div>
-              <div className="row">
-                <div className="col-4 detail-label-title">
-                  <label>
-                    <strong>Pasal / Nomor</strong>
-                  </label>
-                </div>
-                <div className="col-8 detail-label-information">
-                  <label>{detail.pasal}</label>
-                </div>
-              </div>
-              <div className="row">
-                <div className="col-4 detail-label-title">
-                  <label>
-                    <strong>Periode</strong>
-                  </label>
-                </div>
-                <div className="col-8 detail-label-information">
-                  <label>{detail.periode}</label>
-                </div>
-              </div>
-              <div className="row">
-                <div className="col-4 detail-label-title">
-                  <label>
-                    <strong>Dokumen</strong>
-                  </label>
-                </div>
-                <div className="col-8 detail-label-information">
-                  <label>{detail.nama_dokumen}</label>
-                </div>
-              </div>
-            </CardNoHeader>
-          </div>
 
-          <div className="col-12">
-            <CardNested formTitle="Reminder">
-              <TableReminderCovenantPUMK
-                linkDetail=""
-                columns={TableColumnReminderCovenant}
-                apiEndpoint={`${EndPointRoutePumk.CovenantReminderList}` + `/${detail.id}`}
-                yearFormatColumn={["tahun_penyaluran"]}
-                showSearch={false}
-                showYearFilter={false}
-                showStatusFilter={false}
-                showButtonAdd={false}
-                isPagination={false}
-              />
-            </CardNested>
-          </div>
-        </div>
+                <div className="col-12">
+                    <CardNested formTitle="Reminder">
+                        <TableReminderCovenantPUMK
+                            linkDetail=""
+                            columns={TableColumnReminderCovenant}
+                            apiEndpoint={
+                                `${EndPointRoutePumk.CovenantReminderList}` + `/${detail.id}`
+                            }
+                            yearFormatColumn={["tahun_penyaluran"]}
+                            showSearch={false}
+                            showYearFilter={false}
+                            showStatusFilter={false}
+                            showButtonAdd={false}
+                            isPagination={false}
+                        />
+                    </CardNested>
+                </div>
+            </div>
 
-        <div className="col-2 px-0">
-          <WorkLogHistory
-            header={"Covenant"}
-            message={"log history"}
-            apiEndpoint={`${EndPointRoutePumk.CovenantGetHistory}/${detail.id}`}
-          />
-        </div>
-      </DetailPUMK>
+            <div className="col-2 px-0">
+                <WorkLogHistory
+                    header={"Covenant"}
+                    message={"log history"}
+                    apiEndpoint={`${EndPointRoutePumk.CovenantGetHistory}/${detail.id}`}
+                />
+            </div>
+        </DetailPUMK>
     </MainPUMK>
   );
 };
