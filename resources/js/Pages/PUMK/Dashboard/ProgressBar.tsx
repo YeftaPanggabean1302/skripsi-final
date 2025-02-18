@@ -1,6 +1,11 @@
-import React, { useState } from "react";
+import { toCurrency } from "@/Utils/utils";
+import React from "react";
 
-const ProgressBar = () => {
+interface ProgressBarData {
+    data?: any;
+}
+
+const ProgressBar = ({ data }: ProgressBarData) => {
     return (
         <>
             <div className="d-flex justify-content-between mb-3">
@@ -22,8 +27,8 @@ const ProgressBar = () => {
                         fontWeight: "800",
                     }}
                 >
-                    <strong style={{ color: "red" }}>* Last Updated :</strong>{" "}
-                    28 September 2024, 08:00 WIB
+                    <strong style={{ color: "red" }}>* Last Updated :</strong>
+                    {` ${data.latestUpdate}`}
                 </span>
             </div>
             <div
@@ -45,18 +50,18 @@ const ProgressBar = () => {
                     color: "#ABA9A9",
                 }}
             >
-                <label>Rp 2,580,000,000</label>
-                <label>Rp 1,935,000,000</label>
+                <label>{toCurrency(data.tp)}</label>
+                <label>{toCurrency(data.outstanding)}</label>
             </div>
             <div className="d-flex">
                 <div className="progress-bar-outstanding">
-                    {/* <div
+                    <div
                         className="progress-bar-outstanding-indicator"
-                        style={{ width: "30%" }}
-                    ></div> */}
+                        style={{ width: `${data.percentage}%` }}
+                    ></div>
                 </div>
                 <div className="progress-bar-percentage">
-                    <label>75 %</label>
+                    <label>{data.percentage} %</label>
                 </div>
             </div>
         </>

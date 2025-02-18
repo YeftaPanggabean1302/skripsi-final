@@ -2,6 +2,7 @@
 
 namespace App\Domain\PUMK\Dashboard\Traits;
 
+use App\Domain\PUMK\Dashboard\ProgressOutstandingModel;
 use App\Domain\PUMK\LembagaPenyalur\Models\LembagaPenyalurDetailsModels;
 use App\Domain\PUMK\MasterData\Models\KartuAngsuran;
 use Illuminate\Support\Facades\DB;
@@ -28,6 +29,7 @@ trait DashboardTraits
             ->select([
                 'tahun',
                 DB::raw('SUM(jadwal_angsuran_pumk.total_bayar_ke_SMI) as total_bayar')
+                // Next when Kartu Angsuran is Fixed is need to change to pokok not total bayar
             ])
             ->leftJoin('jadwal_angsuran_pumk', "kartu_angsuran_pumk.id", "=", "jadwal_angsuran_pumk.id_kartu_angsuran")
             ->groupBy('tahun') // Group by 'tahun' to aggregate results
@@ -43,8 +45,31 @@ trait DashboardTraits
         foreach ($listedYear as $keyYear => $valueYear) :
 
             // Prepare the data
-            $save = ["tahun_penyaluran" => $valueYear, "total_penyaluran" => 0, "outstanding" => 0];
+            $totalPaid = 0;
+            $totalPenyaluran = 0;
 
+            // check if currentYear exist in Kartu Angsuran
+            $searchIndexKartuAngsuran = array_search($valueYear, $listedKartuAngsuran);
+
+            if($searchIndexKartuAngsuran !== FALSE):
+                $totalPaid = $kartuAngsuran[$searchIndexKartuAngsuran]->total_bayar;
+            endif;
+
+            // Get Detail Total Penyaluran
+            $totalPenyaluran = $lembagaPenyalur[$keyYear]->jumlah_anggaran;
+            $outstanding = $totalPenyaluran - $totalPaid;
+
+            $save = [
+                "tahun_penyaluran" => $valueYear,
+                "total_penyaluran" => $totalPenyaluran,
+                "outstanding" => $outstanding,
+                "created_by" => 1,
+                "updated_by" => 1,
+                "created_at" => date("Y-m-d H:i:s"),
+                "updated_at" => date("Y-m-d H:i:s")
+            ];
+
+            ProgressOutstandingModel::updateOrCreate(['tahun_penyaluran' => $valueYear], $save);
 
         endforeach;
     }

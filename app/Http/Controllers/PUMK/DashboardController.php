@@ -3,10 +3,12 @@
 namespace App\Http\Controllers\PUMK;
 
 use App\Domain\MasterData\Models\Location;
+use App\Domain\PUMK\Dashboard\ProgressOutstandingModel;
 use App\Domain\PUMK\LembagaPenyalur\Models\LembagaPenyalurDetailsLocationsModels;
 use App\Domain\PUMK\MasterData\Models\MitraBinaanModels;
 use App\Domain\PUMK\MasterData\Traits\NumbersFormat;
 use App\Http\Controllers\Controller;
+use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
@@ -29,7 +31,9 @@ class DashboardController extends Controller
                 DB::raw('DISTINCT province as name')
             ])->get()->toArray();
 
-        return Inertia::render('PUMK/Dashboard/Index', ["active" => $listRegion]);
+        $outstanding = $this->getDataOutStanding();
+
+        return Inertia::render('PUMK/Dashboard/Index', ["active" => $listRegion, "outstanding" => $outstanding]);
     }
 
 
@@ -92,5 +96,31 @@ class DashboardController extends Controller
             "totalMitra" => $show["totalMitra"],
             "jumlahDana" => $this->formatThousand($show["jumlahDana"])
         ];
+    }
+
+    public function getDataOutStanding()
+    {
+
+        // Get Data All OutStanding
+        $details = ProgressOutstandingModel::select([
+            DB::raw('SUM(total_penyaluran) as tp'),
+            DB::raw('SUM(outstanding) as outstanding'),
+        ])->first();
+
+        $latestUpdatedAt = ProgressOutstandingModel::select("updated_at")->orderBy('updated_at', 'desc')->first();
+
+        // Get Total Percentage Paid by ( tp - outstanding )
+        $paid = $details->tp - $details->outstanding;
+        $percentage = ($paid / (empty($details->tp) ? 1 : $details->tp)) * 100;
+
+        $return =  [
+            "tp"            => empty($details->tp) ? 0 : $details->tp,
+            "outstanding"   => empty($details->outstanding) ? 0 : $details->outstanding,
+            "paid"          => $paid,
+            "percentage"    => $percentage,
+            "latestUpdate"  => (empty($latestUpdatedAt->updated_at)) ? null : Carbon::parse($latestUpdatedAt->updated_at)->format('d F Y, H:i') . ' WIB'
+        ];
+
+        return $return;
     }
 }
