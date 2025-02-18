@@ -17,7 +17,6 @@ class PermissionCheckPUMK
      */
     public function handle(Request $request, Closure $next, string $permissionKey)
     {
-
         $permissionsArray = explode('|', $permissionKey);
         $user = Auth::user();
         $permissions = $user->role->permissions;
@@ -25,12 +24,11 @@ class PermissionCheckPUMK
             return $permission['key'];
         })->toArray();
 
-        foreach ($permissionsArray as $item) {
-            if (in_array($item, $permissionKeys)) {
-                return $next($request);
-            }
-
-            abort(403, "Forbidden Access!");
+        // Check if the user has any of the required permissions
+        if (array_intersect($permissionsArray, $permissionKeys)) {
+            return $next($request);
         }
+
+        abort(403, "Forbidden Access!");
     }
 }

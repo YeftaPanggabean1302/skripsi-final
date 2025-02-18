@@ -5300,9 +5300,6 @@ header .form-inline .search-form.close {
 
 .dropdown-menu {
     border-radius: 0;
-    -webkit-transform: none !important;
-    -ms-transform: none !important;
-    transform: none !important;
 }
 
 .for-notification .dropdown-menu .dropdown-item {
@@ -5332,7 +5329,7 @@ header .form-inline .search-form.close {
     /* font-family: "Open Sans"; */
     left: inherit !important;
     right: 0;
-    top: 55px !important;
+    top: 20px !important;
     margin: 0;
     max-width: 150px;
     padding: 5px 10px;
@@ -7320,4 +7317,13 @@ Licensed under MIT
 
 .gap-lg {
     gap: 10px;
+}
+
+.cursor-pointer{
+    cursor: pointer;
+}
+
+.label-required::after {
+  content: '*';
+  color: red;
 }

@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use OwenIt\Auditing\Auditable as AuditingAuditable;
 use OwenIt\Auditing\Contracts\Auditable;
 
-class ApprovalStatus extends Model implements Auditable
+class Approval extends Model implements Auditable
 {
     use SoftDeletes;
     use HasFactory;
