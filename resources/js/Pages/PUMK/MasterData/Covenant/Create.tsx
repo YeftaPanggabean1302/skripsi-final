@@ -294,7 +294,6 @@ const Create = () => {
                 },
             ]);
 
-            console.log('up' + value);
             if (value === "Custom") {
                 setRequiredState((prevState) => ({
                     ...prevState,
