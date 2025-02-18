@@ -84,6 +84,7 @@ const TableReminderCovenantPUMK = ({
                 setSortOrder={setSortOrder}
                 showYearFilter={showYearFilter}
                 showStatusFilter={showStatusFilter}
+                modules="covenant_reminder"
             />
         </>
     );

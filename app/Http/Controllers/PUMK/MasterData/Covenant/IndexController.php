@@ -2,7 +2,10 @@
 
 namespace App\Http\Controllers\PUMK\MasterData\Covenant;
 
+use App\Domain\IAM\Constants\PermissionConstant;
 use App\Domain\PUMK\LembagaPenyalur\Models\LembagaPenyalurModels;
+use App\Domain\PUMK\MasterData\Models\ApprovalStatus;
+use App\Domain\PUMK\MasterData\Models\Approver;
 use App\Domain\PUMK\MasterData\Models\Assessment;
 use App\Domain\PUMK\MasterData\Models\Covenant;
 use App\Domain\PUMK\MasterData\Models\CovenantDetail;
@@ -46,11 +49,13 @@ class IndexController extends Controller
                 'lembaga.nama_lembaga_penyalur'
             )
             ->leftJoin('lembaga_penyaluran_details_pumk as lembaga_details', 'covenants_pumk.lembaga_penyaluran_details_pumk_id', '=', 'lembaga_details.id')
-            ->leftJoin('lembaga_penyaluran_pumk as lembaga', 'lembaga_details.lembaga_penyaluran_pumk_id', '=', 'lembaga.id');
+            ->leftJoin('lembaga_penyaluran_pumk as lembaga', 'lembaga_details.lembaga_penyaluran_pumk_id', '=', 'lembaga.id')
+            ->when(auth()->user()->hasPermissionTo(PermissionConstant::PUMK_COVENANT_APPROVE), function ($query) {
+                return $query->where('covenants_pumk.status', 'selesai');
+            });
 
         // Filter by search term if provided
         if ($request->has('search') || !empty($request->input("search"))) {
-
             $search = $request->input('search');
             $query->where(function ($q) use ($search) {
                 $q->where('lembaga.nama_lembaga_penyalur', 'like', '%' . $search . '%')
@@ -398,18 +403,19 @@ class IndexController extends Controller
         $data = CovenantDetail::query()
             ->where('covenant_pumk_id', $covenantId)
             ->select(
-                'covenant_details_pumk.id',
+                'covenant_details_pumk.id as id',
                 'nama_dokumen',
                 'tanggal_jatuh_tempo',
                 'tanggal_pemenuhan',
                 'request_statuses_pumk.name as request_status',
                 'approvals_pumk.remarks as alasan',
-                'attachments.upload_file as dokumen'
+                'attachments.upload_file as dokumen',
             )
             ->leftJoin('request_statuses_pumk', 'request_statuses_pumk.id', '=', 'covenant_details_pumk.request_status_pumk_id')
             ->leftJoin('approvals_pumk', function ($query) {
                 $query->on('approvals_pumk.requestable_type', '=', DB::raw("'App\Domain\PUMK\MasterData\Models\CovenantDetail'"));
                 $query->on('approvals_pumk.requestable_id', '=', 'covenant_details_pumk.id');
+                $query->where('approvals_pumk.deleted_at', null);
             })
             ->leftJoin('attachments', function ($query) {
                 $query->on('attachments.module_type', '=', DB::raw("'App\Domain\PUMK\MasterData\Models\CovenantDetail'"));
@@ -427,6 +433,91 @@ class IndexController extends Controller
         return [
             'data' => $data
         ];
+    }
+
+    public function remindersApproval(Request $request, $covenantDetailId)
+    {
+        $curUser = Auth::user();
+        $covenantDetail = CovenantDetail::find($covenantDetailId);
+        if (!$covenantDetail || !$request->has('status')) {
+            return [
+                'message' => 'Covenant detail not found',
+            ];
+        }
+        $covenant = $covenantDetail->covenant;
+
+        $approver = Approver::query()
+            ->whereHas('rule', function ($query) use ($covenant) {
+                $query->where('module_pumk_id', $covenant->module_pumk_id);
+            })
+            ->where('role_id', $curUser->role_id)
+            ->where('request_status_pumk_id', $covenantDetail->request_status_pumk_id)
+            ->first();
+        if (!$approver) {
+            return [
+                'message' => 'Approver not found',
+            ];
+        }
+
+        $status = 'Terpenuhi';
+        if ($request->status === 'Ditolak') {
+            $status = 'Ditolak';
+        }
+
+        $requestStatus = RequestStatus::where('name', $status)->first();
+        if (!$requestStatus) {
+            return [
+                'message' => 'Request status not found',
+            ];
+        }
+
+        $approvalStatus = ApprovalStatus::where('name', $request->status)->first();
+        if (!$approvalStatus) {
+            return [
+                'message' => 'Approval status not found',
+            ];
+        }
+
+        DB::beginTransaction();
+
+        try {
+            $covenantDetail->update([
+                'request_status_pumk_id' => $requestStatus->id,
+                'tanggal_pemenuhan' => now(),
+            ]);
+
+            $remarks = !is_bool($request->remarks) ? $request->remarks : null;
+            $covenantDetail->approvals()->create([
+                'requester_user_pumk_id' => $covenant->updated_by,
+                'request_status_pumk_id' => $requestStatus->id,
+                'approver_pumk_id' => $approver->id,
+                'approval_by_user_pumk_id' => $curUser->id,
+                'approval_by_user_name' => $curUser->name,
+                'approval_status_pumk_id' => $approvalStatus->id,
+                'approval_date' => now(),
+                'remarks' => $remarks ?? null,
+                'created_by' => $curUser->id,
+                'updated_by' => $curUser->id,
+            ]);
+
+            $saveLog = $this->saveLog(
+                'covenant_pumk',
+                $covenant->id,
+                "update record " . $covenantDetail->nama_dokumen . "  " . $requestStatus->name,
+                $curUser->id
+            );
+
+            DB::commit();
+
+            return redirect()->route("pumk.covenant.detail", $covenant->id)->with('success', 'Data updated successfully!!');
+        } catch (\Throwable $th) {
+
+            DB::rollBack();
+
+            Log::error('Error update Covenant: ' . $th->getMessage());
+
+            return redirect()->route("pumk.covenant.detail", $covenant->id)->with('error', 'Something went wrong!');
+        }
     }
 
     public function reminderHasUploadedFile($covenantId)
