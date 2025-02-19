@@ -24,6 +24,22 @@ const FormSimulasi = ({
     const [selectedYear, setSelectedYear] = useState<string>("");
     const [data, setData] = useState({});
     const [loading, setLoading] = useState(false);
+    const [yearFilterList, setYearFilterList] = useState<[]>([]);
+
+    useEffect(() => {
+        const fetchData = async () => {
+            try {
+                const yearFilterListResponse = await Axios.get(
+                    `${EndPointRoutePumk.KalkulatorGetYearFilter}`,
+                );
+
+                setYearFilterList(yearFilterListResponse.data);
+            } catch (error) {
+                console.error("Error fetching data:", error);
+            }
+        };
+        fetchData();
+    }, []);
 
     const ikhtisarLabels = [
         { label: "Pertumbuhan Laba Usaha", value: "pertumbuhan_laba_usaha" },
@@ -510,7 +526,7 @@ const FormSimulasi = ({
                                     )}
                                     <SelectBox
                                         addClass="m-1 small"
-                                        items={YearList}
+                                        items={yearFilterList}
                                         defaultValue={col.year || ""}
                                         placeholderOptions={"Pilih Tahun"}
                                         onChange={(year) =>

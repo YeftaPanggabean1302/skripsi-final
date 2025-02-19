@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\PUMK\MasterData\Covenant;
 
+use App\Domain\Common\Models\Attachment;
 use App\Domain\IAM\Constants\PermissionConstant;
 use App\Domain\PUMK\LembagaPenyalur\Models\LembagaPenyalurModels;
 use App\Domain\PUMK\MasterData\Models\ApprovalStatus;
@@ -27,6 +28,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 use ZipArchive;
 
@@ -528,5 +530,79 @@ class IndexController extends Controller
             ->where('covenant_pumk_id', $covenantId)
             ->whereIn('request_status_pumk_id', $uploadStatuses)
             ->exists();
+    }
+
+    public function uploadFileCovenant(Request $request)
+    {
+        $formData   = $request->input('form');
+        $fileData   = $request->file('form');
+        $fileName  = "";
+
+
+        if (empty($formData) && empty($fileData)) return;
+
+        if (!empty($fileData)):
+            DB::beginTransaction();
+            try{
+                $curUser = Auth::user();
+                $covenantDetail = CovenantDetail::find($formData["covenant_dokumen_id"]);
+                $covenant = $covenantDetail->covenant;
+                $tanggalPemenuhan = Carbon::createFromFormat('d-m-Y', $formData["tanggal_pemenuhan"]);
+                $updateStatus = $covenantDetail->update(["tanggal_pemenuhan" => $tanggalPemenuhan, "request_status_pumk_id" => 1]);
+                if($covenantDetail->attachments()):
+                    foreach ($covenantDetail->attachments() as $file) {
+                        File::delete(storage_path('uploads/covenant_pumk/'.$file->upload_file));
+                    }
+                    $covenantDetail->attachments()->delete();
+                endif;
+                foreach ($fileData["upload_file"] as $key => $value) :
+                    $fileName = $covenantDetail->covenant->nama_covenant."-".$covenantDetail->nama_dokumen.".".$value->getClientOriginalExtension();
+                    $create = $covenantDetail->attachments()->create(['upload_file' => $fileName]);
+                    // save data in path
+                    $path = $value->storeAs('uploads/covenant_pumk', $fileName, 'public'); // Store in the public/uploads directory
+
+                endforeach;
+
+                $saveLog = $this->saveLog(
+                    'covenant_pumk',
+                    $covenant->id,
+                    "upload dokumen " . $covenantDetail->nama_dokumen,
+                    $curUser->id
+                );
+
+                DB::commit();
+
+                redirect()->route("pumk.covenant.detail", $covenant->id)->with('success', 'File uploaded successfully!');
+            } catch (\Throwable $th) {
+                DB::rollBack();
+
+                Log::error('Error upload Covenant: ' . $th->getMessage());
+
+                redirect()->route("pumk.covenant.detail", $covenant->id)->with('error', 'Something went wrong!');
+
+            }
+        endif;
+    }
+
+    public function deleteReminderCovenant($covenantDetailId)
+    {
+        $checkExist = CovenantDetail::find($covenantDetailId);
+
+        if (empty($checkExist)) return;
+
+        DB::beginTransaction();
+
+        try {
+            $checkExist->delete();
+            $this->deleteLog("reminder_covenant", $covenantDetailId);
+            DB::commit();
+
+            return true;
+        } catch (\Throwable $th) {
+            DB::rollBack();
+
+            Log::error('Error delete reminder covenant: ' . $th->getMessage());
+            return false;
+        }
     }
 }

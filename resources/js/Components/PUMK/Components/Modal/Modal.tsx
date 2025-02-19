@@ -4,6 +4,7 @@ interface ModalProps {
     children: React.ReactNode;
     title: string;
     addClass?: string;
+    addClassTitle?: string;
     addStyle?: {};
     isOpen: boolean;
     onClose: () => void;
@@ -13,6 +14,7 @@ const Modal: React.FC<ModalProps> = ({
     children,
     title,
     addClass = "",
+    addClassTitle = "",
     addStyle = {},
     isOpen,
     onClose,
@@ -36,7 +38,11 @@ const Modal: React.FC<ModalProps> = ({
                             style={{ borderRadius: "30px" }}
                         >
                             <div className="modal-header">
-                                <h5 className="modal-title fw-bold">{title}</h5>
+                                <div
+                                    className={`modal-title fw-bold ${addClassTitle}`}
+                                >
+                                    {title}
+                                </div>
                                 <button
                                     type="button"
                                     className="close"

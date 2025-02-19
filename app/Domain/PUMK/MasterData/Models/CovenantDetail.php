@@ -2,6 +2,9 @@
 
 namespace App\Domain\PUMK\MasterData\Models;
 
+use App\Domain\Common\Models\Attachment;
+use App\Domain\PUMK\Reminder\ReminderModel;
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -32,5 +35,18 @@ class CovenantDetail extends Model implements Auditable
     {
         return $this->morphMany(Attachment::class, 'attachmentable', 'module_type', 'module_id')
             ->orderByDesc('id');
+    }
+
+    public function setReminderJatuhTempo()
+    {
+        $now = Carbon::now();
+        $jatuh_tempo = Carbon::createFromFormat('Y-m-d', $this->tanggal_jatuh_tempo);
+        $daysDifference = $now->diffInDays($jatuh_tempo);
+
+        if($daysDifference < 4){
+            ReminderModel::create(
+                ["ids_primary_module" => $this->id, "module" => "covenant", "messages" => "<strong>" . $this->nama_dokumen . "</strong>, akan jatuh tempo pada <strong>". date_format($jatuh_tempo, "d F Y") . "</strong>"]
+            );
+        }
     }
 }
