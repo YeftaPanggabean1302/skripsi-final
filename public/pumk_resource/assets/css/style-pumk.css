@@ -6694,6 +6694,11 @@ header .form-inline .search-form.close {
     font-size: 24px;
 }
 
+.text-underline,
+.text-underline:hover {
+    text-decoration: underline;
+}
+
 .font-bold {
     font-weight: bold;
 }

@@ -31,6 +31,8 @@ interface EditForm {
         nama_dokumen: string;
         tanggal_mulai: string;
         tanggal_akhir: string;
+        tanggal_akhir_min: string;
+        batas_waktu: string;
         status: string;
         covenant_details: any[];
     };
@@ -77,6 +79,8 @@ const Edit = ({ detail, reminderHasUploadedFile }: EditForm) => {
         nama_dokumen: detail.nama_dokumen || "",
         tanggal_mulai: detail.tanggal_mulai || "",
         tanggal_akhir: detail.tanggal_akhir || "",
+        tanggal_akhir_min: detail.tanggal_mulai || "",
+        batas_waktu: detail.tanggal_akhir || "",
         status: detail.status || "",
         reminderHasUploadedFile: reminderHasUploadedFile || false,
     });
@@ -113,6 +117,7 @@ const Edit = ({ detail, reminderHasUploadedFile }: EditForm) => {
         nama_dokumen: null,
         tanggal_mulai: null,
         tanggal_akhir: null,
+        tanggal_akhir_min: null,
         batas_waktu: null,
     });
 
@@ -206,6 +211,11 @@ const Edit = ({ detail, reminderHasUploadedFile }: EditForm) => {
                 batas_waktu: "",
             },
         ]);
+
+        setFormState((prevState) => ({
+            ...prevState,
+            batas_waktu: "",
+        }))
     };
 
     const handleRemoveRow = (index: number) => {
@@ -217,8 +227,12 @@ const Edit = ({ detail, reminderHasUploadedFile }: EditForm) => {
         (index: number, field: string) => (value: string | number | any) => {
             const updatedRows = [...rows];
             updatedRows[index][field] = value;
-
             setRows(updatedRows);
+
+            setFormState((prevState) => ({
+                ...prevState,
+                [field]: value
+            }))
         },
         [rows, selectedYears],
     );
@@ -262,6 +276,7 @@ const Edit = ({ detail, reminderHasUploadedFile }: EditForm) => {
                 nama_dokumen: "",
                 tanggal_mulai: "",
                 tanggal_akhir: "",
+                tanggal_akhir_min: "",
             }));
 
             setFormState((prevState) => ({
@@ -269,6 +284,7 @@ const Edit = ({ detail, reminderHasUploadedFile }: EditForm) => {
                 [key]: value,
                 tanggal_mulai: "",
                 tanggal_akhir: "",
+                tanggal_akhir_min: "",
             }));
 
             setRows([
@@ -303,6 +319,7 @@ const Edit = ({ detail, reminderHasUploadedFile }: EditForm) => {
                 nama_dokumen: "",
                 tanggal_mulai: "",
                 tanggal_akhir: "",
+                tanggal_akhir_min: "",
             }));
 
             setRows([
@@ -314,7 +331,6 @@ const Edit = ({ detail, reminderHasUploadedFile }: EditForm) => {
                 },
             ]);
 
-            console.log('up' + value);
             if (value === "Custom") {
                 setRequiredState((prevState) => ({
                     ...prevState,
@@ -363,6 +379,13 @@ const Edit = ({ detail, reminderHasUploadedFile }: EditForm) => {
                 ...row,
                 [key]: value,
             })));
+        } else if (key === "tanggal_mulai") {
+            setFormState((prevState) => ({
+                ...prevState,
+                [key]: value,
+                tanggal_akhir: "",
+                tanggal_akhir_min: moment(value, 'YYYY-MM-DD').add(1, 'days').format('YYYY-MM-DD'),
+            }));
         } else {
             setFormState((prevState) => ({
                 ...prevState,
@@ -690,7 +713,7 @@ const Edit = ({ detail, reminderHasUploadedFile }: EditForm) => {
                         <div className="form-group">
                             <CancelButton
                                 addClass="fs-8"
-                                redirect={RoutePUMK.Asessment}
+                                redirect={RoutePUMK.Covenant}
                             />
                             {detail.status === "draft" && (
                                 <DraftButton

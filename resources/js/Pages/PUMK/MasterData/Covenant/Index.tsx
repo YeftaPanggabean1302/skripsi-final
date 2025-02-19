@@ -10,9 +10,10 @@ import Table from "@/Components/PUMK/Components/Table/Main/Table";
 const Index = () => {
     return (
         <MainPUMK
-            title="Covenant"
-            secondTitle="Dashboard"
             header="Covenant"
+            title="Daftar Covenant"
+            secondTitle=""
+            hasSecondTitle={false}
         >
             <TablePUMK
                 linkAdd={`${RoutePUMK.CreateCovenant}`}

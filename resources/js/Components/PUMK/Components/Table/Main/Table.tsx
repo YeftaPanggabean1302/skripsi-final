@@ -234,6 +234,10 @@ const Table = ({
                 inputPlaceholder: "Masukan alasan penolakan",
                 inputAttributes: {
                     required: "true",
+                    maxlength: 150,
+                },
+                inputValidator: (value) => {
+                    return !value && 'Alasan harus diisi terlebih dahulu'
                 },
                 showCancelButton: true,
                 confirmButtonColor: "#016A4B",
@@ -246,6 +250,8 @@ const Table = ({
                     cancelButton: "border-radius-pumk fs-8",
                     title: "fw-bolder fs-5",
                     inputLabel: "text-primary-pumk label-required",
+                    validationMessage: "text-left",
+                    actions: "text-right",
                 },
             };
         }
@@ -554,6 +560,21 @@ const Table = ({
                                                   "covenant_reminder" &&
                                               col.accessorKey === "id" &&
                                               [
+                                                  "Terpenuhi",
+                                                  "Ditolak",
+                                                  "Belum Jatuh Tempo",
+                                                  "Jatuh Tempo",
+                                              ].includes(
+                                                  row["request_status"],
+                                              ) &&
+                                              PermissionCheck([
+                                                  PermissionPUMK.pumkCovenantApprove.toString(),
+                                              ]) ? (
+                                                <div></div>
+                                            ) : modules ===
+                                                  "covenant_reminder" &&
+                                              col.accessorKey === "id" &&
+                                              [
                                                   "Ditolak",
                                                   "Belum Jatuh Tempo",
                                                   "Jatuh Tempo",
@@ -688,6 +709,21 @@ const Table = ({
                                                   PermissionPUMK.pumkCovenantApprove.toString(),
                                               ]) ? (
                                                 <div></div>
+                                            ) : modules === "covenant_reminder" &&
+                                                col.accessorKey === "dokumen" &&
+                                                [
+                                                    "Menunggu Persetujuan",
+                                                    "Terpenuhi",
+                                                    "Ditolak",
+                                                ].includes(
+                                                    row["request_status"],
+                                                ) ? (
+                                                <a
+                                                    href={`/storage/uploads/covenant_pumk/${row[col.accessorKey]}`}
+                                                    target="_blank"
+                                                    className="text-underline text-dark">
+                                                    {row[col.accessorKey]}
+                                                </a>
                                             ) : col.accessorKey === "status" ? (
                                                 <div
                                                     className={
@@ -1008,7 +1044,7 @@ const Table = ({
                                 <button
                                     type="button"
                                     className={`btn btn-danger fs-8`}
-                                    onClick={() => setModalOpen(false)}
+                                    onClick={() => setModalUploadOpen(false)}
                                     style={{
                                         borderRadius: "8px",
                                         minWidth: "120px",
