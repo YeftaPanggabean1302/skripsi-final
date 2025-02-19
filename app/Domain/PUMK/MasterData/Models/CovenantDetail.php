@@ -41,12 +41,18 @@ class CovenantDetail extends Model implements Auditable
     {
         $now = Carbon::now();
         $jatuh_tempo = Carbon::createFromFormat('Y-m-d', $this->tanggal_jatuh_tempo);
-        $daysDifference = $now->diffInDays($jatuh_tempo);
+        $daysDifference = $now->diffInWeekdays($jatuh_tempo);
 
-        if($daysDifference < 4){
-            ReminderModel::create(
-                ["ids_primary_module" => $this->id, "module" => "covenant", "messages" => "<strong>" . $this->nama_dokumen . "</strong>, akan jatuh tempo pada <strong>". date_format($jatuh_tempo, "d F Y") . "</strong>"]
-            );
+        if(!$now->gt($jatuh_tempo)){
+            if($daysDifference == 0){
+                ReminderModel::create(
+                    ["ids_primary_module" => $this->id, "module" => "covenant", "messages" => "<strong>" . $this->nama_dokumen . "</strong>, jatuh tempo pada <strong>". date_format($jatuh_tempo, "d F Y") . "</strong>"]
+                );
+            } elseif ($daysDifference <= 3){
+                ReminderModel::create(
+                    ["ids_primary_module" => $this->id, "module" => "covenant", "messages" => "<strong>" . $this->nama_dokumen . "</strong>, akan jatuh tempo pada <strong>". date_format($jatuh_tempo, "d F Y") . "</strong>"]
+                );
+            }
         }
     }
 }
