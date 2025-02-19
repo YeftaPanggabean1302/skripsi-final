@@ -383,6 +383,10 @@ class IndexController extends Controller
             endif;
             $kalkulator = new KalkulatorModel();
             $kalkulatorData = $kalkulator->getKalkulatorData($institution, $yearType["year"]);
+            if(empty($kalkulatorData))
+            {
+                continue;
+            }
             $ikhtisarData = $kalkulator->calculateIkhtisarTable($institution, $colIndex, $yearType["year"] ?? 0, $previousYear ?? 0);
             $data = array_merge($kalkulatorData, $ikhtisarData);
             $column = [
@@ -406,7 +410,8 @@ class IndexController extends Controller
 
     public function getFilterYearList()
     {
-        $years = KalkulatorModel::selectRaw('DISTINCT YEAR(kalkulator_date) as year')->pluck('year');
+        $institution = request()->get('institution');
+        $years = KalkulatorModel::selectRaw('DISTINCT YEAR(kalkulator_date) as year')->where('lembaga_penyaluran_pumk_id', $institution)->pluck('year');
         $yearsFilter = [];
         foreach($years as $year){
             array_push($yearsFilter, ["value" => $year, "label" => $year]);
