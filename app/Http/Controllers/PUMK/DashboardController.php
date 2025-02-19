@@ -111,7 +111,7 @@ class DashboardController extends Controller
 
         // Get Total Percentage Paid by ( tp - outstanding )
         $paid = $details->tp - $details->outstanding;
-        $percentage = round(($paid / (empty($details->tp) ? 1 : $details->tp)) * 100, 2);
+        $percentage = round(($paid / (empty($details->tp) ? 1 : $details->tp)) * 100);
 
         $return =  [
             "tp"            => empty($details->tp) ? 0 : $details->tp,
