@@ -1,23 +1,6 @@
 import React, { useState, useEffect, useCallback, useRef } from "react";
 import InputDecimalNumber from "../Table/LembagaPenyalur/InputFormDecimal";
-import { EndPointRoutePumk } from "@/Enums/RoutePUMK";
-import Axios from "axios";
 import InputForm from "./MitraBinaan/InputForms";
-
-const fetchSektor = async () => {
-    try {
-        const response = await Axios.get(EndPointRoutePumk.SektorPenyalurList, {
-            // type: "province",
-        });
-
-        const data = response.data || [];
-
-        return data;
-    } catch (error) {
-        console.error("Error fetching data:", error);
-        return [];
-    }
-};
 
 interface TableProps {
     data?: any; // Optional prop to pass pre-existing data
@@ -32,40 +15,19 @@ const Table = ({ data = [], onDataChange, header, generate }: TableProps) => {
         {
             id: 0,
             active: false,
-            angsuran_ke: "1",
+            angsuran_ke: 1,
             bulan: "",
-            pokok: "",
-            bunga: "",
-            nilai_angsuran_per_bulan: "",
-            jasa_admin_porsi_BUMN: "",
-            jasa_admin_porsi_BAV_PMVD: "",
-            total_bayar_ke_SMI: "",
-            sisa_pokok: "0",
+            pokok: 0,
+            bunga: 0,
+            nilai_angsuran_per_bulan: 0,
+            jasa_admin_porsi_BUMN: 0,
+            jasa_admin_porsi_BAV_PMVD: 0,
+            total_bayar_ke_SMI: 0,
+            sisa_pokok: 0,
         },
     ]);
 
-    const [sektors, setSektors] = useState<any[]>([]);
-    const [error, setError] = useState<string | null>(null);
     const [selectedYears, setSelectedYears] = useState<string[]>([]);
-
-    useEffect(() => {
-        const loadSektor = async () => {
-            try {
-                const response = await fetchSektor();
-                if (Array.isArray(response.data.data)) {
-                    const fetchedSektors = response.data.data.map((sektor) => ({
-                        value: sektor.id,
-                        label: sektor.nama_sektor_penyaluran,
-                    }));
-                    setSektors(fetchedSektors);
-                }
-            } catch (error) {
-                console.error("Error fetching sektors:", error);
-            }
-        };
-
-        loadSektor();
-    }, []);
 
     useEffect(() => {
         if (data && data.length > 0) {
@@ -108,15 +70,15 @@ const Table = ({ data = [], onDataChange, header, generate }: TableProps) => {
         updatedRows[0] = {
             id: 0,
             active: false,
-            angsuran_ke: "",
+            angsuran_ke: 1,
             bulan: "",
-            pokok: "",
-            bunga: "",
-            nilai_angsuran_per_bulan: "",
-            jasa_admin_porsi_BUMN: "",
-            jasa_admin_porsi_BAV_PMVD: "",
-            total_bayar_ke_SMI: "",
-            sisa_pokok: "",
+            pokok: 0,
+            bunga: 0,
+            nilai_angsuran_per_bulan: 0,
+            jasa_admin_porsi_BUMN: 0,
+            jasa_admin_porsi_BAV_PMVD: 0,
+            total_bayar_ke_SMI: 0,
+            sisa_pokok: 0,
         };
         setRows(updatedRows);
     };
@@ -197,7 +159,7 @@ const Table = ({ data = [], onDataChange, header, generate }: TableProps) => {
                                         <td className="align-middle">
                                             <InputForm
                                                 type="text"
-                                                placeholder="Masukkan Bulan"
+                                                placeholder="Masukkan Nama Bulan"
                                                 name="bulan"
                                                 onChange={handleChange(
                                                     index,
@@ -208,7 +170,7 @@ const Table = ({ data = [], onDataChange, header, generate }: TableProps) => {
                                             />
                                         </td>
                                         <td className="align-middle">
-                                            <InputForm
+                                            <InputDecimalNumber
                                                 type="text"
                                                 placeholder="Pokok"
                                                 name="pokok"
@@ -216,12 +178,12 @@ const Table = ({ data = [], onDataChange, header, generate }: TableProps) => {
                                                     index,
                                                     "pokok",
                                                 )}
-                                                value={row.pokok || ""}
+                                                value={row.pokok || 0}
                                                 readOnly={generate}
                                             />
                                         </td>
                                         <td className="align-middle">
-                                            <InputForm
+                                            <InputDecimalNumber
                                                 type="text"
                                                 placeholder="Bunga"
                                                 name="bunga"
@@ -229,13 +191,12 @@ const Table = ({ data = [], onDataChange, header, generate }: TableProps) => {
                                                     index,
                                                     "bunga",
                                                 )}
-                                                value={row.bunga || ""}
+                                                value={row.bunga || 0}
                                                 readOnly={generate}
                                             />
                                         </td>
                                         <td className="align-middle">
-                                            <InputForm
-                                                type="text"
+                                            <InputDecimalNumber
                                                 placeholder="Angsuran"
                                                 name="nilai_angsuran_per_bulan"
                                                 onChange={handleChange(
@@ -244,7 +205,7 @@ const Table = ({ data = [], onDataChange, header, generate }: TableProps) => {
                                                 )}
                                                 value={
                                                     row.nilai_angsuran_per_bulan ||
-                                                    ""
+                                                    0
                                                 }
                                                 readOnly={generate}
                                             />
@@ -254,7 +215,7 @@ const Table = ({ data = [], onDataChange, header, generate }: TableProps) => {
                                                 name="jasa_admin_porsi_BUMN"
                                                 value={
                                                     row.jasa_admin_porsi_BUMN ||
-                                                    "0"
+                                                    0
                                                 }
                                                 onChange={handleChange(
                                                     index,
@@ -270,7 +231,7 @@ const Table = ({ data = [], onDataChange, header, generate }: TableProps) => {
                                                 name="jasa_admin_porsi_BAV_PMVD"
                                                 value={
                                                     row.jasa_admin_porsi_BAV_PMVD ||
-                                                    "0"
+                                                    0
                                                 }
                                                 onChange={handleChange(
                                                     index,
@@ -285,8 +246,7 @@ const Table = ({ data = [], onDataChange, header, generate }: TableProps) => {
                                             <InputDecimalNumber
                                                 name="total_bayar_ke_SMI"
                                                 value={
-                                                    row.total_bayar_ke_SMI ||
-                                                    "0"
+                                                    row.total_bayar_ke_SMI || 0
                                                 }
                                                 onChange={handleChange(
                                                     index,
@@ -300,7 +260,7 @@ const Table = ({ data = [], onDataChange, header, generate }: TableProps) => {
                                         <td className="align-middle">
                                             <InputDecimalNumber
                                                 name="sisa_pokok"
-                                                value={row.sisa_pokok || "0"}
+                                                value={row.sisa_pokok || 0}
                                                 onChange={handleChange(
                                                     index,
                                                     "sisa_pokok",

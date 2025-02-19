@@ -140,8 +140,8 @@ class IndexController extends Controller
             // Save the main kartu_angsuran_pumk
             $saveAngsuran[] = [
                 "angsuran_ke"                   => $detail["angsuran_ke"],
-                "bulan"                         => $detail["bulan"],
-                "bunga"                         => $detail["bunga"],
+                "bulan"                         => !empty($detail["bulan"]) ? $detail["bulan"] : "",
+                "bunga"                         => $this->parseToDecimal($detail["bunga"]),
                 "pokok"                         => $this->parseToDecimal($detail["pokok"]),
                 "nilai_angsuran_per_bulan"      => $this->parseToDecimal($detail["nilai_angsuran_per_bulan"]),
                 "jasa_admin_porsi_BUMN"         => $this->parseToDecimal($detail["jasa_admin_porsi_BUMN"]),
@@ -159,8 +159,8 @@ class IndexController extends Controller
             // Save kartu_angsuran_details_pumk
             $saveAngsuranDetails[] = [
                 "angsuran_ke"                   => (int)  $jadwal['angsuran_ke'],
-                "bulan"                         => (int)  $jadwal['bulan'],
-                "bunga"                         => (int)  $jadwal['bunga'],
+                "bulan"                         => !empty($detail["bulan"]) ? $detail["bulan"] : "",
+                "bunga"                         => $this->parseToDecimal($jadwal['bunga']),
                 "pokok"                         => $this->parseToDecimal($jadwal['pokok']),
                 "nilai_angsuran_per_bulan"      => $this->parseToDecimal($jadwal['nilai_angsuran_per_bulan']),
                 "jasa_admin_porsi_BUMN"         => $this->parseToDecimal($jadwal['jasa_admin_porsi_BUMN']),
@@ -267,7 +267,7 @@ class IndexController extends Controller
         endif;
 
         // Create logs
-        $this->auditCustomLog(KartuAngsuran::class, "Open ViewD etail Tab", $id);
+        $this->auditCustomLog(KartuAngsuran::class, "Open View detail Tab", $id);
 
         return Inertia::render("PUMK/KartuAngsuran/Detail", [
             "details" => $details
@@ -455,34 +455,34 @@ class IndexController extends Controller
         ];
 
         foreach ($parentsData->kartu_angsuran_details_pumk as $key => $value) :
-            $details[$key]["id"]                    = $value->id;
-            $details[$key]["active"]                = true;
-            $details[$key]["id_kartu_angsuran"]     = $value->id_kartu_angsuran;
-            $details[$key]["angsuran_ke"]           = $value->angsuran_ke;
-            $details[$key]["bulan"]                 = $value->bulan;
-            $details[$key]["bunga"]                 = $value->bunga;
-            $details[$key]["pokok"]                 = $value->pokok;
+            $details[$key]["id"]                        = $value->id;
+            $details[$key]["active"]                    = true;
+            $details[$key]["id_kartu_angsuran"]         = $value->id_kartu_angsuran;
+            $details[$key]["angsuran_ke"]               = $value->angsuran_ke;
+            $details[$key]["bulan"]                     = $value->bulan;
+            $details[$key]["bunga"]                     = $value->bunga;
+            $details[$key]["pokok"]                     = $value->pokok;
             $details[$key]["nilai_angsuran_per_bulan"]  = $value->nilai_angsuran_per_bulan;
-            $details[$key]["jasa_admin_porsi_BUMN"] = $value->jasa_admin_porsi_BUMN;
+            $details[$key]["jasa_admin_porsi_BUMN"]     = $value->jasa_admin_porsi_BUMN;
             $details[$key]["jasa_admin_porsi_BAV_PMVD"] = $value->jasa_admin_porsi_BAV_PMVD;
-            $details[$key]["total_bayar_ke_SMI"]    = $value->total_bayar_ke_SMI;
-            $details[$key]["sisa_pokok"]    = $value->sisa_pokok;
+            $details[$key]["total_bayar_ke_SMI"]        = $value->total_bayar_ke_SMI;
+            $details[$key]["sisa_pokok"]                = $value->sisa_pokok;
         endforeach;
 
         foreach ($parentsData->jadwal_kartu_angsuran_details_pumk as $key => $value) :
-            $jadwal[$key]["id"]                    = $value->id;
-            $jadwal[$key]["active"]                = (empty($value->upload_bukti_bayar)) ? false : true;
-            $jadwal[$key]["id_kartu_angsuran"]     = $value->id_kartu_angsuran;
-            $jadwal[$key]["angsuran_ke"]           = $value->angsuran_ke;
-            $jadwal[$key]["bulan"]                 = $value->bulan;
-            $jadwal[$key]["bunga"]                 = $value->bunga;
-            $jadwal[$key]["pokok"]                 = $value->pokok;
-            $jadwal[$key]["nilai_angsuran_per_bulan"]  = $value->nilai_angsuran_per_bulan;
-            $jadwal[$key]["jasa_admin_porsi_BUMN"] = $value->jasa_admin_porsi_BUMN;
-            $jadwal[$key]["jasa_admin_porsi_BAV_PMVD"] = $value->jasa_admin_porsi_BAV_PMVD;
-            $jadwal[$key]["total_bayar_ke_SMI"]    = $value->total_bayar_ke_SMI;
-            $jadwal[$key]["sisa_pokok"]    = $value->sisa_pokok;
-            $jadwal[$key]["jatuh_tempo"]   = Carbon::parse($value->jatuh_tempo)->format("Y-m-d");
+            $jadwal[$key]["id"]                         = $value->id;
+            $jadwal[$key]["active"]                     = (empty($value->upload_bukti_bayar)) ? false : true;
+            $jadwal[$key]["id_kartu_angsuran"]          = $value->id_kartu_angsuran;
+            $jadwal[$key]["angsuran_ke"]                = $value->angsuran_ke;
+            $jadwal[$key]["bulan"]                      = $value->bulan;
+            $jadwal[$key]["bunga"]                      = $value->bunga;
+            $jadwal[$key]["pokok"]                      = $value->pokok;
+            $jadwal[$key]["nilai_angsuran_per_bulan"]   = $value->nilai_angsuran_per_bulan;
+            $jadwal[$key]["jasa_admin_porsi_BUMN"]      = $value->jasa_admin_porsi_BUMN;
+            $jadwal[$key]["jasa_admin_porsi_BAV_PMVD"]  = $value->jasa_admin_porsi_BAV_PMVD;
+            $jadwal[$key]["total_bayar_ke_SMI"]         = $value->total_bayar_ke_SMI;
+            $jadwal[$key]["sisa_pokok"]                 = $value->sisa_pokok;
+            $jadwal[$key]["jatuh_tempo"]                = Carbon::parse($value->jatuh_tempo)->format("Y-m-d");
         endforeach;
 
         // Create logs
@@ -535,8 +535,8 @@ class IndexController extends Controller
                 "id"                            => $detail["id"],
                 "active"                        => $detail["active"],
                 "angsuran_ke"                   => $detail["angsuran_ke"],
-                "bulan"                         => $detail["bulan"],
-                "bunga"                         => $detail["bunga"],
+                "bulan"                         => !empty($detail["bulan"]) ? $detail["bulan"] : "",
+                "bunga"                         => $this->parseToDecimal($detail["bunga"]),
                 "pokok"                         => $this->parseToDecimal($detail["pokok"]),
                 "nilai_angsuran_per_bulan"      => $this->parseToDecimal($detail["nilai_angsuran_per_bulan"]),
                 "jasa_admin_porsi_BUMN"         => $this->parseToDecimal($detail["jasa_admin_porsi_BUMN"]),
@@ -555,8 +555,8 @@ class IndexController extends Controller
                 "id"                            => $jadwal["id"],
                 "active"                        => $jadwal["active"],
                 "angsuran_ke"                   => (int)  $jadwal['angsuran_ke'],
-                "bulan"                         => (int)  $jadwal['bulan'],
-                "bunga"                         => (int)  $jadwal['bunga'],
+                "bulan"                         => !empty($jadwal['bulan']) ? $jadwal['bulan'] : "",
+                "bunga"                         => $this->parseToDecimal($jadwal['bunga']),
                 "pokok"                         => $this->parseToDecimal($jadwal['pokok']),
                 "nilai_angsuran_per_bulan"      => $this->parseToDecimal($jadwal['nilai_angsuran_per_bulan']),
                 "jasa_admin_porsi_BUMN"         => $this->parseToDecimal($jadwal['jasa_admin_porsi_BUMN']),
@@ -580,8 +580,8 @@ class IndexController extends Controller
                 if (!empty($valueSa["id"])):
                     KartuAngsuranDetail::where("id", $valueSa["id"])->update([
                         "angsuran_ke"                   => $valueSa["angsuran_ke"],
-                        "bulan"                         => $valueSa["bulan"],
-                        "bunga"                         => $valueSa["bunga"],
+                        "bulan"                         => !empty($valueSa["bulan"]) ? $valueSa["bulan"] : "",
+                        "bunga"                         => $this->parseToDecimal($valueSa["bunga"]),
                         "pokok"                         => $this->parseToDecimal($valueSa["pokok"]),
                         "nilai_angsuran_per_bulan"      => $this->parseToDecimal($valueSa["nilai_angsuran_per_bulan"]),
                         "jasa_admin_porsi_BUMN"         => $this->parseToDecimal($valueSa["jasa_admin_porsi_BUMN"]),
@@ -594,8 +594,8 @@ class IndexController extends Controller
                 else:
                     KartuAngsuranDetail::create([
                         "id_kartu_angsuran"             => $id,
-                        "bulan"                         => $valueSa["bulan"],
-                        "bunga"                         => $valueSa["bunga"],
+                        "bulan"                         => !empty($valueSa["bulan"]) ? $valueSa["bulan"] : "",
+                        "bunga"                         => $this->parseToDecimal($valueSa["bunga"]),
                         "pokok"                         => $this->parseToDecimal($valueSa["pokok"]),
                         "nilai_angsuran_per_bulan"      => $this->parseToDecimal($valueSa["nilai_angsuran_per_bulan"]),
                         "jasa_admin_porsi_BUMN"         => $this->parseToDecimal($valueSa["jasa_admin_porsi_BUMN"]),
@@ -620,8 +620,8 @@ class IndexController extends Controller
                 if (!empty($valueJad["id"])):
                     KartuAngsuranJadwal::where("id", $valueJad["id"])->update([
                         "angsuran_ke"                   => (int)  $valueJad['angsuran_ke'],
-                        "bulan"                         => (int)  $valueJad['bulan'],
-                        "bunga"                         => (int)  $valueJad['bunga'],
+                        "bulan"                         => !empty($valueJad['bulan']) ? $valueJad['bulan'] : "",
+                        "bunga"                         => $this->parseToDecimal($valueJad['bunga']),
                         "pokok"                         => $this->parseToDecimal($valueJad['pokok']),
                         "nilai_angsuran_per_bulan"      => $this->parseToDecimal($valueJad['nilai_angsuran_per_bulan']),
                         "jasa_admin_porsi_BUMN"         => $this->parseToDecimal($valueJad['jasa_admin_porsi_BUMN']),
@@ -635,9 +635,9 @@ class IndexController extends Controller
                 else :
                     KartuAngsuranJadwal::create([
                         "id_kartu_angsuran"             => $id,
-                        "angsuran_ke"                   => (int)  $valueJad['angsuran_ke'],
-                        "bulan"                         => (int)  $valueJad['bulan'],
-                        "bunga"                         => (int)  $valueJad['bunga'],
+                        "angsuran_ke"                   => $valueJad['angsuran_ke'],
+                        "bulan"                         => !empty($valueJad['bulan']) ? $valueJad['bulan'] : "",
+                        "bunga"                         => $this->parseToDecimal($valueJad['bunga']),
                         "pokok"                         => $this->parseToDecimal($valueJad['pokok']),
                         "nilai_angsuran_per_bulan"      => $this->parseToDecimal($valueJad['nilai_angsuran_per_bulan']),
                         "jasa_admin_porsi_BUMN"         => $this->parseToDecimal($valueJad['jasa_admin_porsi_BUMN']),
@@ -678,7 +678,7 @@ class IndexController extends Controller
 
         try {
             $kartuAngsuran->delete();
-
+            $this->deleteLog("kartu_angsuran_pumk", $id);
             DB::commit();
 
             return true;
