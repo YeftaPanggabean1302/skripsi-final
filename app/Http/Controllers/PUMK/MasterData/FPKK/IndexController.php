@@ -68,8 +68,25 @@ class IndexController extends Controller
             $query->where('fpkk_pumk.status', $status);
         }
 
+        // Sort by request if exist
+        if ($request->has('sortColumn') && !empty($request->input('sortColumn'))) :
+
+            if (in_array($request->input('sortColumn'), ["nama_file_fpkk", "nomor_fpkk", "tanggal_fpkk"])):
+                $query->orderBy("fpkk_pumk." . $request->input('sortColumn'), $request->input("sortOrder"));
+            elseif (in_array($request->input('sortColumn'), ['tahun_penyaluran'])):
+                $query->orderBy("assessment_pumk." . $request->input('sortColumn'), $request->input("sortOrder"));
+            elseif (in_array($request->input('sortColumn'), ['nama_lembaga_penyalur'])):
+                $query->orderBy("lembaga_penyaluran_pumk." . $request->input('sortColumn'), $request->input("sortOrder"));
+            else :
+                $query->orderBy($request->input('sortColumn'), $request->input("sortOrder"));
+            endif;
+
+        else :
+            $query->orderBy('fpkk_pumk.updated_at', "DESC");
+        endif;
+
         // Order by id and paginate the results
-        $data = $query->orderBy('fpkk_pumk.updated_at', 'DESC')->paginate($request->get('per_page', 10));
+        $data = $query->paginate($request->get('per_page', 10));
 
         return [
             'data' => $data
@@ -192,7 +209,7 @@ class IndexController extends Controller
         $this->auditCustomLog(FpkkModels::class, "Open Detail Tab", $id);
 
         $details->nama_lembaga_penyalur = $details->assessment->lembaga_penyaluran_details_pumk->lembaga_penyaluran->nama_lembaga_penyalur;
-        $details->upload_file = implode(", ", json_decode($details->upload_file));
+        $details->upload_file = (!empty($details->upload_file)) ? implode(", ", json_decode($details->upload_file)) :  "-";
 
         return Inertia::render("PUMK/MasterData/FPKK/Detail", [
             "details" => $details
@@ -273,7 +290,7 @@ class IndexController extends Controller
             $fpkk = FpkkModels::find($id);
             $idLembagaPenyalurDetail = $fpkk->assessment->lembaga_penyaluran_details_pumk->id;
             $status_terkini = $this->getStatusTerkini($idLembagaPenyalurDetail);
-            if(str_contains($status_terkini, 'FPKK')):
+            if (str_contains($status_terkini, 'FPKK')):
                 $this->setStatusTerkini($idLembagaPenyalurDetail, ($status == 'draft' ? "Draft FPKK" : "FPKK"), $curUser->id);
                 $this->setTahapanSelanjutnya($idLembagaPenyalurDetail, ($status == 'draft' ? "FPKK" : "SPM/PUM"), $curUser->id);
                 $this->setUpdateTerakhir($idLembagaPenyalurDetail, date("Y-m-d"), $curUser->name, $curUser->id);

@@ -44,8 +44,6 @@ export const DraftButton: React.FC<DraftButtonProps> = ({
                     // Handle text fields (strings)
                     const trimmedField = data["form"][field].trim();
 
-                    console.log(trimmedField);
-
                     // Check if the text input is empty or just whitespace
                     if (!trimmedField || trimmedField == "") {
                         return `Field "${field

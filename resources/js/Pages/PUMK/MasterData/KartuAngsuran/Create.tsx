@@ -3,7 +3,6 @@ import { DraftButton } from "@/Components/PUMK/Components/Buttons/KartuAngsuran/
 import { SubmitButton } from "@/Components/PUMK/Components/Buttons/KartuAngsuran/SubmitButton";
 import { CardForm } from "@/Components/PUMK/Components/Cards/CardForm";
 import InputForm from "@/Components/PUMK/Components/Forms/InputForms";
-import TextAreaForm from "@/Components/PUMK/Components/Forms/TextAreaForm";
 import { YearList } from "@/Enums/YearList";
 import Table from "@/Components/PUMK/Components/TableAno/TableDetailAngsuran";
 import TableJadwal from "@/Components/PUMK/Components/TableAno/TableJadwalAngsuran";
@@ -150,13 +149,13 @@ const Create = () => {
                     active: false, // Additional info
                     angsuran_ke: angsuran,
                     bulan: "",
-                    pokok: "",
-                    bunga: "",
-                    nilai_angsuran_per_bulan: "",
-                    jasa_admin_porsi_BUMN: "",
-                    jasa_admin_porsi_BAV_PMVD: "",
-                    total_bayar_ke_SMI: "",
-                    sisa_pokok: "0",
+                    pokok: 0,
+                    bunga: 0,
+                    nilai_angsuran_per_bulan: 0,
+                    jasa_admin_porsi_BUMN: 0,
+                    jasa_admin_porsi_BAV_PMVD: 0,
+                    total_bayar_ke_SMI: 0,
+                    sisa_pokok: 0,
                 });
 
                 angsuran++;
@@ -167,13 +166,13 @@ const Create = () => {
                 active: false, // Additional info
                 angsuran_ke: angsuran,
                 bulan: "",
-                pokok: "",
-                bunga: "",
-                nilai_angsuran_per_bulan: "",
-                jasa_admin_porsi_BUMN: "",
-                jasa_admin_porsi_BAV_PMVD: "",
-                total_bayar_ke_SMI: "",
-                sisa_pokok: "0",
+                pokok: 0,
+                bunga: 0,
+                nilai_angsuran_per_bulan: 0,
+                jasa_admin_porsi_BUMN: 0,
+                jasa_admin_porsi_BAV_PMVD: 0,
+                total_bayar_ke_SMI: 0,
+                sisa_pokok: 0,
             });
         }
 

@@ -20,7 +20,7 @@ interface DetailAsessment {
 }
 
 interface FormState {
-    file_assessment: string;
+    nama_file_assessment: string;
     tahun_penyaluran: string | number;
     lembaga_penyalur: string;
     upload_file_invoice: File[] | null;
@@ -32,18 +32,11 @@ interface AssessmentOption {
     label: string;
 }
 
-const tahunPenyaluran = [
-    { value: "2024", label: "2024" },
-    { value: "2025", label: "2025" },
-    { value: "2026", label: "2026" },
-    { value: "2027", label: "2027" },
-];
-
-const Create = ({ detailAsessment }: DetailAsessment) => {
+const Create = () => {
     const [assessment, setAssessment] = useState<AssessmentOption[]>([]);
     const [loading, setLoading] = useState(false);
     const [formState, setFormState] = useState<FormState>({
-        file_assessment: "",
+        nama_file_assessment: "",
         tahun_penyaluran: "",
         lembaga_penyalur: "",
         upload_file_invoice: null,
@@ -51,11 +44,10 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
     });
 
     const [errors, setErrors] = useState<{ [key: string]: string | null }>({
-        file_assessment: null,
-        // tahun_penyaluran: null,
-        // lembaga_penyalur: null,
+        nama_file_assessment: null,
         upload_file_invoice: null,
         upload_file_kwitansi: null,
+        lembaga_penyalur: null,
     });
 
     const [selectedAssessment, setSelectedAssessment] = useState<any[]>([]);
@@ -79,19 +71,20 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
                 tahun_penyaluran: value,
                 nama_assessment: null,
                 nama_file_assessment: null,
+                lembaga_penyalur: "",
             }));
-        } else if (key === "file_assessment" && value.length > 0) {
-            try {
-                setFormState((prevState) => ({
-                    ...prevState,
-                    file_assessment: value[0].id,
-                    lembaga_penyalur: value[0].nama_lembaga_penyalur, // Update the upload_files in the state
-                }));
-            } catch (error) {
-                // console.error("Error fetching data", error);
-            } finally {
-                // setLoading(false);
-            }
+        } else if (key === "nama_file_assessment" && value.length > 0) {
+            setSelectedAssessment(value);
+            setFormState((prevState) => ({
+                ...prevState,
+                nama_file_assessment: value[0].id,
+                lembaga_penyalur: value[0].nama_lembaga_penyalur, // Update the upload_files in the state
+            }));
+            setErrors((prevState) => ({
+                ...prevState,
+                nama_file_assessment: null,
+                lembaga_penyalur: null,
+            }));
         } else {
             setFormState((prevState) => ({
                 ...prevState,
@@ -140,13 +133,7 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
     ) => {
         setLoading(true);
         try {
-            const response = await Axios.get(url, {
-                params: {
-                    // search: searchTerm,
-                    // year: yearFilter,
-                    // per_page:perpage
-                },
-            });
+            const response = await Axios.get(url);
 
             const assessmentData = response.data.map((item) => ({
                 value: item.id,
@@ -159,11 +146,6 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
             setLoading(false);
         }
     };
-
-    const itemsAssessment = detailAsessment.map((item) => ({
-        value: item.id,
-        label: item.nama_file_assessment,
-    }));
 
     return (
         <MainPUMK
@@ -195,22 +177,25 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
                                 placeholder="Pilih nama file assessment"
                                 values={selectedAssessment}
                                 onChange={(selected) => {
-                                    handleChange("file_assessment")(selected);
+                                    handleChange("nama_file_assessment")(
+                                        selected,
+                                    );
                                 }}
                                 valueField="id"
                                 labelField="nama_file_assessment"
+                                searchBy="nama_file_assessment"
                                 options={assessmentOptions}
                                 required={true}
                                 loading={loadingAssessment}
                                 clearOnBlur={true}
                                 style={{ borderRadius: "8px" }}
                                 className={`px-2 fs-9 ${
-                                    errors.file_assessment
+                                    errors.nama_file_assessment
                                         ? "form-control is-invalid"
                                         : ""
                                 }`}
                             />
-                            {errors.file_assessment && (
+                            {errors.nama_file_assessment && (
                                 <div
                                     style={{
                                         width: "100%",
@@ -243,9 +228,6 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
                     <div className="col-6">
                         <FileInputForms
                             label="Upload File Invoice"
-                            // placeholder={
-                            //     "Please upload a .pdf / .jpg / .png / .jpg / .gif file"
-                            // }
                             placeholder="Masukkan file invoice"
                             onChange={handleFileChangeInvoice}
                             required={true}
@@ -258,9 +240,6 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
                     <div className="col-6">
                         <FileInputForms
                             label="Upload File Kwitansi"
-                            // placeholder={
-                            //     "Please upload a .pdf / .jpg / .png / .jpg / .gif images file"
-                            // }
                             placeholder="Masukan file kwitansi"
                             onChange={handleFileChangeKwitansi}
                             required={true}
@@ -289,7 +268,7 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
                                 setFieldError={setFieldError}
                                 requiredFields={[
                                     "tahun_penyaluran",
-                                    "file_assessment",
+                                    "nama_file_assessment",
                                     "lembaga_penyalur",
                                     "upload_file_invoice",
                                     "upload_file_kwitansi",

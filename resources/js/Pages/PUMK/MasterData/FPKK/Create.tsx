@@ -31,6 +31,7 @@ interface FormState {
     estimasi_biaya: number;
     waktu_pelaksanaan: string;
     nama_lembaga_penyalur: string;
+    nama_file_assessment: string;
     upload_file: File[] | null;
 }
 
@@ -53,6 +54,7 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
         waktu_pelaksanaan: "",
         nama_lembaga_penyalur: "",
         upload_file: null,
+        nama_file_assessment: "",
     });
 
     const [errors, setErrors] = useState<{ [key: string]: string | null }>({
@@ -65,6 +67,7 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
         waktu_pelaksanaan: null,
         nama_lembaga_penyalur: null,
         upload_file: null,
+        nama_file_assessment: null,
     });
 
     const [selectedAssessment, setSelectedAssessment] = useState<any[]>([]);
@@ -97,6 +100,12 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
                     file_assessment: value[0].id,
                     nama_lembaga_penyalur: value[0].nama_lembaga_penyalur, // Update the upload_files in the state
                     estimasi_biaya: value[0].jumlah_anggaran_pumk,
+                    nama_file_assessment: value[0].id,
+                }));
+                setErrors((prevState) => ({
+                    ...prevState,
+                    nama_file_assessment: null,
+                    nama_assessment: null,
                 }));
             } catch (error) {
                 console.error("Error fetching data", error);
@@ -164,11 +173,6 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
         }
     };
 
-    const itemsAssessment = detailAsessment.map((item) => ({
-        value: item.id,
-        label: item.nama_file_assessment,
-    }));
-
     return (
         <MainPUMK
             header="FPKK"
@@ -203,6 +207,7 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
                                 }}
                                 valueField="id"
                                 labelField="nama_file_assessment"
+                                searchBy="nama_file_assessment"
                                 options={assessmentOptions}
                                 required={true}
                                 loading={loadingAssessment}

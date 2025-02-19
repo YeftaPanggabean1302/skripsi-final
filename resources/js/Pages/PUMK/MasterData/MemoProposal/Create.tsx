@@ -76,7 +76,7 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
                 nama_file_assessment: null,
                 tahun_penyaluran: value,
             }));
-        } else if (key === "nama_assessment" && value.length > 0) {
+        } else if (key === "nama_file_assessment" && value.length > 0) {
             setSelectedAssessment(value);
             setFormState((prevState) => ({
                 ...prevState,
@@ -153,10 +153,13 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
                                 placeholder="Pilih nama file assessment"
                                 values={selectedAssessment}
                                 onChange={(selected) => {
-                                    handleChange("nama_assessment")(selected);
+                                    handleChange("nama_file_assessment")(
+                                        selected,
+                                    );
                                 }}
                                 valueField="id"
                                 labelField="nama_file_assessment"
+                                searchBy="nama_file_assessment"
                                 options={assessmentOptions}
                                 required={true}
                                 loading={loadingAssessment}

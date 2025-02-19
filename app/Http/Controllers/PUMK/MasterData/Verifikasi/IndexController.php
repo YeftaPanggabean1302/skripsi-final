@@ -59,13 +59,19 @@ class IndexController extends Controller
 
         // Sort by request if exist
         if($request->has('sortColumn') && !empty($request->input('sortColumn'))) :
-            $query->orderBy($request->input('sortColumn'), $request->input("sortOrder"));
+
+            if (in_array($request->input('sortColumn'), ["nama_lembaga", "tahun_penyaluran"])):
+                $query->orderBy("assessment_pumk." . $request->input('sortColumn'), $request->input("sortOrder"));
+            else :
+                $query->orderBy("verifikasi_pumk.".$request->input('sortColumn'), $request->input("sortOrder"));
+            endif;
+
         else :
-            $query->orderBy('id', "DESC");
+            $query->orderBy("verifikasi_pumk.updated_at", "DESC");
         endif;
 
 
-        $data = $query->orderBy('id', "DESC")->paginate($request->get('per_page', 10));
+        $data = $query->paginate($request->get('per_page', 10));
 
         return [
             'data' => $data
