@@ -28,8 +28,7 @@ trait DashboardTraits
             ->whereNotNull("jadwal_angsuran_pumk.tanggal_bayar")
             ->select([
                 'tahun',
-                DB::raw('SUM(jadwal_angsuran_pumk.total_bayar_ke_SMI) as total_bayar')
-                // Next when Kartu Angsuran is Fixed is need to change to pokok not total bayar
+                DB::raw('SUM(jadwal_angsuran_pumk.pokok) as total_bayar')
             ])
             ->leftJoin('jadwal_angsuran_pumk', "kartu_angsuran_pumk.id", "=", "jadwal_angsuran_pumk.id_kartu_angsuran")
             ->groupBy('tahun') // Group by 'tahun' to aggregate results

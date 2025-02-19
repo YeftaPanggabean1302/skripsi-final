@@ -1,179 +1,261 @@
-import React, { useState, useEffect, useCallback } from "react";
-import { YearList } from "@/Enums/YearList";
+import React, { useState, useEffect, useCallback, useMemo } from "react";
 import InputDecimalNumber from "../Table/LembagaPenyalur/InputFormDecimal";
-// import InputDecimalNumber from "../../Table/LembagaPenyalur/InputFormDecimal";
-import SelectForm from "../Table/LembagaPenyalur/SelectForm";
-import Select from "react-dropdown-select";
-import { EndPointRoutePumk } from "@/Enums/RoutePUMK";
-import Axios from "axios";
 import InputForm from "./MitraBinaan/InputForms";
-// import ModalTable from "../../ModalAno/Modal";
-// import InputForm from "../../Forms/InputForms";
 
-const fetchSektor = async () => {
-    try {
-        const response = await Axios.get(EndPointRoutePumk.SektorPenyalurList, {
-            // type: "province",
-        });
-
-        const data = response.data || [];
-
-        return data;
-    } catch (error) {
-        console.error("Error fetching data:", error);
-        return [];
-    }
-};
-
-const fetchWilayahByProvinsi = async (provinsiList: string[]) => {
-    try {
-        // Send a batch request to fetch wilayah data for multiple provinces
-        const response = await Axios.post(EndPointRoutePumk.Location, {
-            type: "region",
-            provinceList: provinsiList, // Pass an array of province IDs
-        });
-
-        const data = response.data || [];
-        return data; // Return the response data (wilayah data for the given provinces)
-    } catch (error) {
-        console.error("Error fetching wilayah data:", error);
-        return []; // Return an empty array in case of an error
-    }
-};
+interface Row {
+    id: number;
+    active: boolean;
+    angsuran_ke: number;
+    bulan: string;
+    pokok: number;
+    bunga: number;
+    nilai_angsuran_per_bulan: number;
+    jasa_admin_porsi_BUMN: number;
+    jasa_admin_porsi_BAV_PMVD: number;
+    total_bayar_ke_SMI: number;
+    sisa_pokok: number;
+    jatuh_tempo: string;
+}
 
 interface TableProps {
-    data?: any; // Optional prop to pass pre-existing data
-    onDataChange: (data: any[]) => void;
+    data?: any;
+    onDataChange: (data: Row[]) => void;
     header?: any;
 }
 
 const Table = ({ data = [], onDataChange, header }: TableProps) => {
-    const [rows, setRows] = useState([
-        {
-            id: 0,
-            active: false,
-            angsuran_ke: "",
-            bulan: "",
-            pokok: "",
-            bunga: "",
-            nilai_angsuran_per_bulan: "",
-            jasa_admin_porsi_BUMN: "",
-            jasa_admin_porsi_BAV_PMVD: "",
-            total_bayar_ke_SMI: "",
-            sisa_pokok: "",
-            jatuh_tempo: "",
-        },
-    ]);
-    // console.log(data);
-    const [sektors, setSektors] = useState<any[]>([]);
-    const [error, setError] = useState<string | null>(null);
-    const [selectedYears, setSelectedYears] = useState<string[]>([]);
+    const [rows, setRows] = useState<Row[]>(() =>
+        data.length > 0
+            ? data
+            : [
+                  {
+                      id: 0,
+                      active: false,
+                      angsuran_ke: 1,
+                      bulan: "",
+                      pokok: 0,
+                      bunga: 0,
+                      nilai_angsuran_per_bulan: 0,
+                      jasa_admin_porsi_BUMN: 0,
+                      jasa_admin_porsi_BAV_PMVD: 0,
+                      total_bayar_ke_SMI: 0,
+                      sisa_pokok: 0,
+                      jatuh_tempo: "",
+                  },
+              ],
+    );
+
+    const [selectedYears, setSelectedYears] = useState<string[]>(() =>
+        data.map((row) => row.jatuh_tempo.split("-")[0]),
+    );
 
     useEffect(() => {
-        const loadSektor = async () => {
-            try {
-                const response = await fetchSektor();
-                if (Array.isArray(response.data.data)) {
-                    const fetchedSektors = response.data.data.map((sektor) => ({
-                        value: sektor.id,
-                        label: sektor.nama_sektor_penyaluran,
-                    }));
-                    setSektors(fetchedSektors);
-                }
-            } catch (error) {
-                console.error("Error fetching sektors:", error);
-            }
-        };
-
-        loadSektor();
-    }, []);
-
-    useEffect(() => {
-        if (data && data.length > 0) {
+        if (data.length > 0) {
             setRows(data);
-            // Update selectedYears based on initial data
-            const initialYears = data.map((row: any) => row.tahunPenyaluran);
+            const initialYears = data.map(
+                (row) => row.jatuh_tempo.split("-")[0],
+            );
             setSelectedYears(initialYears);
         }
     }, [data]);
 
-    // Handle change for each input field
     const handleChange = useCallback(
-        (index: number, field: string) => (value: string | number | any) => {
-            const updatedRows = [...rows];
-            updatedRows[index] = {
-                ...updatedRows[index], // Preserve the existing fields, including `id`
-                [field]: value, // Update the specific field being edited
-            };
+        (index: number, field: keyof Row) => (value: string | number) => {
+            setRows((prevRows) =>
+                prevRows.map((row, i) =>
+                    i === index
+                        ? {
+                              ...row,
+                              [field]: value,
+                              ...(field === "jatuh_tempo" && {
+                                  jatuh_tempo: value.toString(),
+                              }),
+                          }
+                        : row,
+                ),
+            );
 
-            // If the field is 'tahunPenyaluran', update selectedYears array
-            if (field === "tahunPenyaluran") {
-                const updatedSelectedYears = [...selectedYears];
-                updatedSelectedYears[index] = value;
-                setSelectedYears(updatedSelectedYears);
+            if (field === "jatuh_tempo") {
+                setSelectedYears((prevYears) =>
+                    prevYears.map((year, i) =>
+                        i === index ? value.toString().split("-")[0] : year,
+                    ),
+                );
             }
-
-            setRows(updatedRows);
         },
-        [rows],
+        [],
     );
 
-    // Add a new row when "Tambah Data Penyaluran" is clicked
-    const handleAddRow = () => {
-        setRows([
-            ...rows,
+    const handleAddRow = useCallback(() => {
+        setRows((prevRows) => [
+            ...prevRows,
             {
                 id: 0,
                 active: false,
-                angsuran_ke: "",
+                angsuran_ke: prevRows.length + 1,
                 bulan: "",
-                pokok: "",
-                nilai_angsuran_per_bulan: "",
-                bunga: "",
-                jasa_admin_porsi_BUMN: "",
-                jasa_admin_porsi_BAV_PMVD: "",
-                total_bayar_ke_SMI: "",
-                sisa_pokok: "",
+                pokok: 0,
+                bunga: 0,
+                nilai_angsuran_per_bulan: 0,
+                jasa_admin_porsi_BUMN: 0,
+                jasa_admin_porsi_BAV_PMVD: 0,
+                total_bayar_ke_SMI: 0,
+                sisa_pokok: 0,
                 jatuh_tempo: "",
             },
         ]);
-    };
+    }, []);
 
-    // Remove a row at a specific index
-    const handleRemoveRow = (index: number) => {
-        const updatedRows = rows.filter((_, i) => i !== index);
-        const updatedSelectedYears = selectedYears.filter(
-            (_, i) => i !== index,
+    const handleRemoveRow = useCallback((index: number) => {
+        setRows((prevRows) => prevRows.filter((_, i) => i !== index));
+        setSelectedYears((prevYears) =>
+            prevYears.filter((_, i) => i !== index),
         );
+    }, []);
 
-        setRows(updatedRows);
-        setSelectedYears(updatedSelectedYears);
-    };
+    const handleClearFirstRow = useCallback(() => {
+        setRows((prevRows) => [
+            {
+                id: 0,
+                active: false,
+                angsuran_ke: 1,
+                bulan: "",
+                pokok: 0,
+                bunga: 0,
+                nilai_angsuran_per_bulan: 0,
+                jasa_admin_porsi_BUMN: 0,
+                jasa_admin_porsi_BAV_PMVD: 0,
+                total_bayar_ke_SMI: 0,
+                sisa_pokok: 0,
+                jatuh_tempo: "",
+            },
+            ...prevRows.slice(1),
+        ]);
+    }, []);
 
-    // Clear the values of the first row
-    const handleClearFirstRow = () => {
-        const updatedRows = [...rows];
-        updatedRows[0] = {
-            id: 0,
-            active: false,
-            angsuran_ke: "",
-            bulan: "",
-            pokok: "",
-            bunga: "",
-            nilai_angsuran_per_bulan: "",
-            jasa_admin_porsi_BUMN: "",
-            jasa_admin_porsi_BAV_PMVD: "",
-            total_bayar_ke_SMI: "",
-            sisa_pokok: "",
-            jatuh_tempo: "",
-        };
-        setRows(updatedRows);
-    };
-
-    // Call onDataChange when rows data changes
     useEffect(() => {
         onDataChange(rows);
     }, [rows, onDataChange]);
+
+    const renderRows = useMemo(() => {
+        return rows.map((row, index) => (
+            <tr key={index}>
+                <td className="align-middle">
+                    <InputDecimalNumber
+                        type="text"
+                        name="angsuran_ke"
+                        onChange={handleChange(index, "angsuran_ke")}
+                        value={row.angsuran_ke}
+                        readOnly={true}
+                    />
+                </td>
+                <td className="align-middle">
+                    <InputForm
+                        name="bulan"
+                        placeholder="Masukkan Nama Bulan"
+                        onChange={handleChange(index, "bulan")}
+                        value={row.bulan}
+                    />
+                </td>
+                <td className="align-middle">
+                    <InputDecimalNumber
+                        name="pokok"
+                        onChange={handleChange(index, "pokok")}
+                        value={row.pokok}
+                    />
+                </td>
+                <td className="align-middle">
+                    <InputDecimalNumber
+                        type="text"
+                        name="bunga"
+                        onChange={handleChange(index, "bunga")}
+                        value={row.bunga}
+                    />
+                </td>
+                <td className="align-middle">
+                    <InputDecimalNumber
+                        placeholder="Masukkan Jenis"
+                        name="nilai_angsuran_per_bulan"
+                        onChange={handleChange(
+                            index,
+                            "nilai_angsuran_per_bulan",
+                        )}
+                        value={row.nilai_angsuran_per_bulan}
+                    />
+                </td>
+                <td className="align-middle">
+                    <InputDecimalNumber
+                        name="jasa_admin_porsi_BUMN"
+                        value={row.jasa_admin_porsi_BUMN}
+                        onChange={handleChange(index, "jasa_admin_porsi_BUMN")}
+                        placeholder="Masukkan jumlah pembiayaan"
+                        required={true}
+                    />
+                </td>
+                <td className="align-middle">
+                    <InputDecimalNumber
+                        name="jasa_admin_porsi_BAV_PMVD"
+                        value={row.jasa_admin_porsi_BAV_PMVD}
+                        onChange={handleChange(
+                            index,
+                            "jasa_admin_porsi_BAV_PMVD",
+                        )}
+                        placeholder="Masukkan jumlah pembiayaan"
+                        required={true}
+                    />
+                </td>
+                <td className="align-middle">
+                    <InputDecimalNumber
+                        name="total_bayar_ke_SMI"
+                        value={row.total_bayar_ke_SMI}
+                        onChange={handleChange(index, "total_bayar_ke_SMI")}
+                        placeholder="Masukkan jumlah pembiayaan"
+                        required={true}
+                    />
+                </td>
+                <td className="align-middle">
+                    <InputDecimalNumber
+                        name="sisa_pokok"
+                        value={row.sisa_pokok}
+                        onChange={handleChange(index, "sisa_pokok")}
+                        placeholder="Masukkan jumlah pembiayaan"
+                        required={true}
+                    />
+                </td>
+                <td className="align-middle">
+                    <InputForm
+                        type="date"
+                        name="jatuh_tempo"
+                        value={row.jatuh_tempo}
+                        onChange={handleChange(index, "jatuh_tempo")}
+                        placeholder="Masukkan jatuh tempo"
+                        required={true}
+                    />
+                </td>
+                <td className="text-center align-middle">
+                    {rows.length === 1 && !row.active ? (
+                        <i
+                            className="fa fa-trash-o"
+                            onClick={handleClearFirstRow}
+                            style={{ color: "#C6C6C6" }}
+                            aria-label="Clear first row"
+                            role="button"
+                        ></i>
+                    ) : (
+                        row.active !== true && (
+                            <i
+                                className="fa fa-trash-o"
+                                onClick={() => handleRemoveRow(index)}
+                                style={{ cursor: "pointer", color: "#E7242A" }}
+                                aria-label="Remove row"
+                                role="button"
+                            ></i>
+                        )
+                    )}
+                </td>
+            </tr>
+        ));
+    }, [rows, handleChange, handleClearFirstRow, handleRemoveRow]);
 
     return (
         <>
@@ -258,173 +340,7 @@ const Table = ({ data = [], onDataChange, header }: TableProps) => {
                                     <th>Action</th>
                                 </tr>
                             </thead>
-                            <tbody>
-                                {rows.map((row, index) => (
-                                    <tr key={index}>
-                                        <td className="align-middle">
-                                            <InputForm
-                                                type="text"
-                                                placeholder="Masukkan nama mitra binaan"
-                                                name="angsuran_ke"
-                                                onChange={handleChange(
-                                                    index,
-                                                    "angsuran_ke",
-                                                )}
-                                                value={row.angsuran_ke || ""}
-                                            />
-                                        </td>
-                                        <td className="align-middle">
-                                            <InputForm
-                                                type="text"
-                                                placeholder="Masukkan NIK"
-                                                name="bulan"
-                                                onChange={handleChange(
-                                                    index,
-                                                    "bulan",
-                                                )}
-                                                value={row.bulan || ""}
-                                                // required={true}
-                                                // errorMessage={errors.bulan}
-                                            />
-                                        </td>
-                                        <td className="align-middle">
-                                            <InputForm
-                                                type="text"
-                                                placeholder="Masukkan NIK"
-                                                name="pokok"
-                                                onChange={handleChange(
-                                                    index,
-                                                    "pokok",
-                                                )}
-                                                value={row.pokok || ""}
-                                                // required={true}
-                                                // errorMessage={errors.pokok"}
-                                            />
-                                        </td>
-                                        <td className="align-middle">
-                                            <InputForm
-                                                type="text"
-                                                placeholder="Masukkan No Telepon"
-                                                name="bunga"
-                                                onChange={handleChange(
-                                                    index,
-                                                    "bunga",
-                                                )}
-                                                value={row.bunga || ""}
-                                            />
-                                        </td>
-                                        <td className="align-middle">
-                                            <InputForm
-                                                type="text"
-                                                placeholder="Masukkan Jenis"
-                                                name="nilai_angsuran_per_bulan"
-                                                onChange={handleChange(
-                                                    index,
-                                                    "nilai_angsuran_per_bulan",
-                                                )}
-                                                value={
-                                                    row.nilai_angsuran_per_bulan ||
-                                                    ""
-                                                }
-                                            />
-                                        </td>
-                                        <td className="align-middle">
-                                            <InputDecimalNumber
-                                                name="jasa_admin_porsi_BUMN"
-                                                value={
-                                                    row.jasa_admin_porsi_BUMN
-                                                }
-                                                onChange={handleChange(
-                                                    index,
-                                                    "jasa_admin_porsi_BUMN",
-                                                )}
-                                                placeholder="Masukkan jumlah pembiayaan"
-                                                required={true}
-                                            />
-                                        </td>
-                                        <td className="align-middle">
-                                            <InputDecimalNumber
-                                                name="jasa_admin_porsi_BAV_PMVD"
-                                                value={
-                                                    row.jasa_admin_porsi_BAV_PMVD
-                                                }
-                                                onChange={handleChange(
-                                                    index,
-                                                    "jasa_admin_porsi_BAV_PMVD",
-                                                )}
-                                                placeholder="Masukkan jumlah pembiayaan"
-                                                required={true}
-                                            />
-                                        </td>
-                                        <td className="align-middle">
-                                            <InputDecimalNumber
-                                                name="total_bayar_ke_SMI"
-                                                value={row.total_bayar_ke_SMI}
-                                                onChange={handleChange(
-                                                    index,
-                                                    "total_bayar_ke_SMI",
-                                                )}
-                                                placeholder="Masukkan jumlah pembiayaan"
-                                                required={true}
-                                            />
-                                        </td>
-                                        <td className="align-middle">
-                                            <InputDecimalNumber
-                                                name="sisa_pokok"
-                                                value={row.sisa_pokok}
-                                                onChange={handleChange(
-                                                    index,
-                                                    "sisa_pokok",
-                                                )}
-                                                placeholder="Masukkan jumlah pembiayaan"
-                                                required={true}
-                                            />
-                                        </td>
-                                        <td className="align-middle">
-                                            <InputForm
-                                                type="date"
-                                                name="jatuh_tempo"
-                                                value={row.jatuh_tempo}
-                                                onChange={handleChange(
-                                                    index,
-                                                    "jatuh_tempo",
-                                                )}
-                                                placeholder="Masukkan jatuh tempo"
-                                                required={true}
-                                            />
-                                        </td>
-                                        <td className="text-center align-middle">
-                                            {rows.length === 1 &&
-                                            !row.active ? (
-                                                <i
-                                                    className="fa fa-trash-o"
-                                                    onClick={
-                                                        handleClearFirstRow
-                                                    }
-                                                    style={{
-                                                        color: "#C6C6C6",
-                                                    }}
-                                                ></i>
-                                            ) : (
-                                                row.active != true && (
-                                                    <i
-                                                        className="fa fa-trash-o"
-                                                        onClick={() =>
-                                                            handleRemoveRow(
-                                                                index,
-                                                            )
-                                                        }
-                                                        style={{
-                                                            cursor: "pointer",
-                                                            color: "#E7242A",
-                                                        }}
-                                                    ></i>
-                                                )
-                                            )}
-                                        </td>
-                                    </tr>
-                                ))}
-                            </tbody>
+                            <tbody>{renderRows}</tbody>
                         </table>
                     </div>
                 </div>
