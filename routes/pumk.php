@@ -192,6 +192,7 @@ Route::middleware(['auth', 'reminderpumk'])->group(function () {
         Route::get("/historylog/{id}", [KalkulatorController::class, 'getHistoryLogs']);
         Route::get("/simulasi", [KalkulatorController::class, 'simulasi']);
         Route::get("/simulasi/get-simulasi-data", [KalkulatorController::class, 'getSimulasiData']);
+        Route::get("/simulasi/get-year-filter", [KalkulatorController::class, 'getFilterYearList']);
         Route::get("/simulasi/lembaga-penyalur/{id}", [KalkulatorController::class, 'simulasi']);
         Route::get("/simulasi/check-export-data", [KalkulatorController::class, 'checkExportData']);
         Route::post("/simulasi/export-simulasi-data", [KalkulatorController::class, 'exportSimulasiData']);
@@ -257,10 +258,12 @@ Route::middleware(['auth', 'reminderpumk'])->group(function () {
         Route::post("/create", [CovenantController::class, 'store']);
         Route::post("/edit", [CovenantController::class, 'update']);
         Route::get("/detail-assessment", [CovenantController::class, 'detailAssessment']);
+        Route::post("/upload_file", [CovenantController::class, 'uploadFileCovenant']);
 
         Route::get("/pks-lembaga-penyaluran-detail/{lembagaPenyaluranDetailId}", [CovenantController::class, 'getPksByLembagaPenyaluranDetail']);
         Route::get("/historylog/{id}", [CovenantController::class, 'getHistoryLogs']);
         Route::get("/reminders/{covenantId}", [CovenantController::class, 'reminders']);
+        Route::post("/reminders/delete/{covenantDetailId}", [CovenantController::class, 'deleteReminderCovenant']);
         Route::post("/reminders-approval/{covenantDetailId}", [CovenantController::class, 'remindersApproval']);
     });
 

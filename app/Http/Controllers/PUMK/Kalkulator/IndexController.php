@@ -403,4 +403,14 @@ class IndexController extends Controller
 
         return Excel::download(new KalkulatorSimulasiExport($data), 'filename.xlsx');
     }
+
+    public function getFilterYearList()
+    {
+        $years = KalkulatorModel::selectRaw('DISTINCT YEAR(kalkulator_date) as year')->pluck('year');
+        $yearsFilter = [];
+        foreach($years as $year){
+            array_push($yearsFilter, ["value" => $year, "label" => $year]);
+        }
+        return response()->json($yearsFilter);
+    }
 }

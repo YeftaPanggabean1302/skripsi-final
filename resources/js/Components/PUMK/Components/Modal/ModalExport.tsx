@@ -31,6 +31,22 @@ const ModalExport: React.FC<ModalExportProps> = ({
     const [validationYear, setValidationYear] = React.useState("");
     const [yearTypes, setYearTypes] = useState([]);
     const [loading, setLoading] = useState(false);
+    const [yearFilterList, setYearFilterList] = useState<[]>([]);
+
+    useEffect(() => {
+        const fetchData = async () => {
+            try {
+                const yearFilterListResponse = await Axios.get(
+                    `${EndPointRoutePumk.KalkulatorGetYearFilter}`,
+                );
+
+                setYearFilterList(yearFilterListResponse.data);
+            } catch (error) {
+                console.error("Error fetching data:", error);
+            }
+        };
+        fetchData();
+    }, []);
 
     useEffect(() => {
         setSelectedStartYear(startYear ?? "");
@@ -192,7 +208,7 @@ const ModalExport: React.FC<ModalExportProps> = ({
                                             </span>
                                         </label>
                                         <SelectBox
-                                            items={YearList}
+                                            items={yearFilterList}
                                             defaultValue={selectedStartYear}
                                             placeholderOptions={"Tahun Awal"}
                                             onChange={(value) => {
@@ -223,7 +239,7 @@ const ModalExport: React.FC<ModalExportProps> = ({
                                             </span>
                                         </label>
                                         <SelectBox
-                                            items={YearList}
+                                            items={yearFilterList}
                                             defaultValue={selectedEndYear}
                                             placeholderOptions={"Tahun Akhir"}
                                             onChange={(value) => {

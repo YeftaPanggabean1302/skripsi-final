@@ -16,6 +16,13 @@ import { Inertia } from "@inertiajs/inertia";
 import { EndPointRoutePumk } from "@/Enums/RoutePUMK";
 import { PermissionCheck } from "@/Utils/PermissionCheck";
 import { PermissionPUMK } from "@/Enums/PermissionPUMK";
+import UploadIcon from "@/Components/PUMK/Icons/upload";
+import DeleteIcon from "@/Components/PUMK/Icons/delete";
+import InputForm from "../../Forms/InputForms";
+import FileInputForms from "../../Forms/FileInputForms";
+import { CancelButton } from "../../Buttons/CancelButton";
+import { SubmitButton } from "../../Buttons/SubmitButton";
+import { EndpointRoute } from "@/Enums/Route";
 
 interface TableProps {
     columns: { header: string; accessorKey: string }[];
@@ -47,6 +54,12 @@ interface TableProps {
     showEntries?: boolean;
     modules?: string;
     modalHeader?: string;
+}
+
+interface FormState {
+    tanggal_pemenuhan: string;
+    upload_file: File[] | null;
+    covenant_dokumen_id: string | number;
 }
 
 const Table = ({
@@ -87,8 +100,17 @@ const Table = ({
     const [totalData, setTotalData] = useState(0);
     const [dataPerPage, setDataPerPage] = useState<string | number>("10");
     const [isModalOpen, setModalOpen] = useState(false);
+    const [isModalUploadOpen, setModalUploadOpen] = useState(false);
+    const [uploadModalTitle, setUploadModalTitle] = useState("");
+    const [uploadDate, setUploadDate] = useState("");
+    const [dokumenId, setDokumenId] = useState("");
     const [modalid, setModalId] = useState("");
     const [angsuranDetail, setAngsuranDetail] = useState({});
+    const [errors, setErrors] = useState<{ [key: string]: string | null }>({
+        tanggal_pemenuhan: null,
+        upload_file: null,
+        covenant_dokumen_id: null,
+    });
 
     useEffect(() => {
         fetchData();
@@ -104,6 +126,7 @@ const Table = ({
         endDate,
         sortColumn,
         sortOrder,
+        isModalUploadOpen == false,
     ]);
 
     useEffect(() => {
@@ -144,7 +167,6 @@ const Table = ({
                     sortOrder: sortOrder ?? "asc",
                 },
             });
-
             setData(response.data.data.data);
             setTotalPages(response.data.data.last_page ?? "1");
             setTotalData(response.data.data.total);
@@ -175,12 +197,16 @@ const Table = ({
         return string.charAt(0).toUpperCase() + string.slice(1);
     };
 
-    const handleApproval = async (e: React.MouseEvent<HTMLElement, MouseEvent>, id, status) => {
+    const handleApproval = async (
+        e: React.MouseEvent<HTMLElement, MouseEvent>,
+        id,
+        status,
+    ) => {
         e.preventDefault();
         console.log(id, status);
 
         let swalOptions = {};
-        if (status === 'Disetujui') {
+        if (status === "Disetujui") {
             swalOptions = {
                 title: "Apakah Anda Yakin Untuk Setujui Dokumen ini?",
                 imageUrl: "/images/alert/alert-cancel.svg", // Replace with your image URL
@@ -200,14 +226,14 @@ const Table = ({
                     inputLabel: "text-primary-pumk label-required",
                 },
             };
-        } else if (status === 'Ditolak') {
+        } else if (status === "Ditolak") {
             swalOptions = {
                 title: "Beri alasan penolakan dokumen",
                 input: "textarea",
                 inputLabel: "Alasan",
                 inputPlaceholder: "Masukan alasan penolakan",
                 inputAttributes: {
-                    "required": "true",
+                    required: "true",
                 },
                 showCancelButton: true,
                 confirmButtonColor: "#016A4B",
@@ -238,10 +264,110 @@ const Table = ({
                         onSuccess: (response) => {
                             fetchData();
                         },
-                    }
+                    },
                 );
             }
         });
+    };
+
+    const handleModalUpload = async (title, dokumenId) => {
+        const today = new Date();
+        const day = String(today.getDate()).padStart(2, "0");
+        const month = String(today.getMonth() + 1).padStart(2, "0");
+        const year = today.getFullYear();
+
+        const formattedToday = `${day}-${month}-${year}`;
+        setUploadDate(formattedToday);
+        setUploadModalTitle(title);
+        setDokumenId(dokumenId);
+        setModalUploadOpen(true);
+
+        setFormState((prevState) => ({
+            ...prevState,
+            covenant_dokumen_id: dokumenId,
+            tanggal_pemenuhan: formattedToday,
+        }));
+    };
+
+    const [formState, setFormState] = useState<FormState>({
+        tanggal_pemenuhan: "",
+        upload_file: null,
+        covenant_dokumen_id: "",
+    });
+
+    const setFieldError = (field: string, message: string) => {
+        setErrors((prevErrors) => ({
+            ...prevErrors,
+            [field]: message,
+        }));
+    };
+
+    const handleFileChange = (selectedFiles: File[] | null) => {
+        setFormState((prevState) => ({
+            ...prevState,
+            upload_file: selectedFiles,
+        }));
+    };
+
+    const handleDeleteReminder = async (dokumenId) => {
+        const result = await Swal.fire({
+            title: "Apakah Anda Yakin Untuk Menghapus Data Ini?",
+            imageUrl: "/images/alert/alert-delete.svg",
+            imageWidth: 195,
+            imageHeight: 195,
+            showCancelButton: true,
+            confirmButtonColor: "#0096F2",
+            cancelButtonColor: "#E7242A",
+            confirmButtonText: "Ya, Hapus!",
+            cancelButtonText: "Batal",
+            reverseButtons: true,
+            customClass: {
+                confirmButton: "border-radius-pumk fs-8",
+                cancelButton: "border-radius-pumk fs-8",
+                title: "fw-bolder fs-5",
+            },
+        });
+
+        if (result.isConfirmed) {
+            if (result.isConfirmed) {
+                try {
+                    await Axios.post(
+                        `${EndPointRoutePumk.CovenantReminderDelete}/${dokumenId}`,
+                    );
+                    Swal.fire({
+                        title: "Deleted!",
+                        text: "Your item has been deleted.",
+                        icon: "success",
+                        showConfirmButton: false,
+                        allowEscapeKey: false,
+                        allowOutsideClick: false,
+                        timer: 3000, // Show alert for 3 seconds
+                        timerProgressBar: true,
+                    });
+                    fetchData();
+                } catch (error: any) {
+                    let messages = error.response.data?.messages ?? "";
+
+                    if (error.response && error.response.status === 419) {
+                        // Handle the session expired case here (e.g., redirect to login)
+                        Swal.fire({
+                            title: "Warning!",
+                            text: "Session has been expired!",
+                            icon: "warning",
+                            showConfirmButton: false,
+                            allowEscapeKey: false,
+                            allowOutsideClick: false,
+                            timer: 3000, // Show alert for 1,5 seconds
+                            timerProgressBar: true,
+                        }).then(() => {
+                            Inertia.post(EndpointRoute.Logout); // Logout
+                        });
+                    }
+
+                    Swal.fire("Error!", messages, "error");
+                }
+            }
+        }
     };
 
     return (
@@ -356,7 +482,8 @@ const Table = ({
                                             className={
                                                 col.accessorKey === "id" ||
                                                 col.accessorKey === "status" ||
-                                                col.accessorKey === "request_status" ||
+                                                col.accessorKey ===
+                                                    "request_status" ||
                                                 yearFormatColumn.includes(
                                                     col.accessorKey,
                                                 ) ||
@@ -423,18 +550,19 @@ const Table = ({
                                                         }}
                                                     ></i>
                                                 </Link>
-                                            ) : (modules === "covenant_reminder")
-                                                && col.accessorKey === "id"
-                                                && !PermissionCheck([
-                                                    PermissionPUMK.pumkCovenantApprove.toString(),
-                                                ]) ? (
-                                                    <div></div>
-                                            ) : (modules === "covenant_reminder")
-                                                && col.accessorKey === "id"
-                                                && row['request_status'] ===  'Menunggu Persetujuan'
-                                                && PermissionCheck([
-                                                    PermissionPUMK.pumkCovenantApprove.toString(),
-                                                ]) ? (
+                                            ) : modules ===
+                                                  "covenant_reminder" &&
+                                              col.accessorKey === "id" &&
+                                              [
+                                                  "Ditolak",
+                                                  "Belum Jatuh Tempo",
+                                                  "Jatuh Tempo",
+                                              ].includes(
+                                                  row["request_status"],
+                                              ) &&
+                                              !PermissionCheck([
+                                                  PermissionPUMK.pumkCovenantApprove.toString(),
+                                              ]) ? (
                                                 <div className="dropdown dropright">
                                                     <button
                                                         type="button"
@@ -449,28 +577,116 @@ const Table = ({
                                                         <button
                                                             type="button"
                                                             className="dropdown-item cursor-pointer"
-                                                            onClick={(e) => handleApproval(e, row[col.accessorKey], 'Disetujui')}
+                                                            onClick={() =>
+                                                                handleModalUpload(
+                                                                    row[
+                                                                        "nama_dokumen"
+                                                                    ],
+                                                                    row["id"],
+                                                                )
+                                                            }
+                                                        >
+                                                            <UploadIcon />
+                                                            <span className="ml-2">
+                                                                Upload
+                                                            </span>
+                                                        </button>
+                                                        {row["dokumen"] ===
+                                                            "-" && (
+                                                            <>
+                                                                <div className="dropdown-divider"></div>
+                                                                <button
+                                                                    type="button"
+                                                                    className="dropdown-item cursor-pointer"
+                                                                    onClick={() =>
+                                                                        handleDeleteReminder(
+                                                                            row[
+                                                                                "id"
+                                                                            ],
+                                                                        )
+                                                                    }
+                                                                >
+                                                                    <DeleteIcon />
+                                                                    <span className="ml-2">
+                                                                        Hapus
+                                                                    </span>
+                                                                </button>
+                                                            </>
+                                                        )}
+                                                    </div>
+                                                </div>
+                                            ) : modules ===
+                                                  "covenant_reminder" &&
+                                              col.accessorKey === "id" &&
+                                              row["request_status"] ===
+                                                  "Menunggu Persetujuan" &&
+                                              PermissionCheck([
+                                                  PermissionPUMK.pumkCovenantApprove.toString(),
+                                              ]) ? (
+                                                <div className="dropdown dropright">
+                                                    <button
+                                                        type="button"
+                                                        className="btn bg-transparent"
+                                                        data-toggle="dropdown"
+                                                        aria-expanded="false"
+                                                        data-boundary="window"
+                                                    >
+                                                        <EllipsisIcon />
+                                                    </button>
+                                                    <div className="dropdown-menu rounded-lg">
+                                                        <button
+                                                            type="button"
+                                                            className="dropdown-item cursor-pointer"
+                                                            onClick={(e) =>
+                                                                handleApproval(
+                                                                    e,
+                                                                    row[
+                                                                        col
+                                                                            .accessorKey
+                                                                    ],
+                                                                    "Disetujui",
+                                                                )
+                                                            }
                                                         >
                                                             <ApproveIcon />
-                                                            <span className="ml-2">Setuju</span>
+                                                            <span className="ml-2">
+                                                                Setuju
+                                                            </span>
                                                         </button>
                                                         <div className="dropdown-divider"></div>
                                                         <button
                                                             type="button"
                                                             className="dropdown-item cursor-pointer"
-                                                            onClick={(e) => handleApproval(e, row[col.accessorKey], 'Ditolak')}
+                                                            onClick={(e) =>
+                                                                handleApproval(
+                                                                    e,
+                                                                    row[
+                                                                        col
+                                                                            .accessorKey
+                                                                    ],
+                                                                    "Ditolak",
+                                                                )
+                                                            }
                                                         >
                                                             <RejectIcon />
-                                                            <span className="ml-2">Tolak</span>
+                                                            <span className="ml-2">
+                                                                Tolak
+                                                            </span>
                                                         </button>
                                                     </div>
                                                 </div>
-                                            ) : (modules === "covenant_reminder")
-                                            && col.accessorKey === "id"
-                                            && row['request_status'] !==  'Menunggu Persetujuan'
-                                            && PermissionCheck([
-                                                PermissionPUMK.pumkCovenantApprove.toString(),
-                                            ]) ? (
+                                            ) : modules ===
+                                                  "covenant_reminder" &&
+                                              col.accessorKey === "id" &&
+                                              [
+                                                  "Menunggu Persetujuan",
+                                                  "Terpenuhi",
+                                              ].includes(
+                                                  row["request_status"],
+                                              ) &&
+                                              !PermissionCheck([
+                                                  PermissionPUMK.pumkCovenantApprove.toString(),
+                                              ]) ? (
                                                 <div></div>
                                             ) : col.accessorKey === "status" ? (
                                                 <div
@@ -500,32 +716,33 @@ const Table = ({
                                                         row[col.accessorKey],
                                                     )}
                                                 </div>
-                                            ) : col.accessorKey === "request_status" ? (
+                                            ) : col.accessorKey ===
+                                              "request_status" ? (
                                                 <div
                                                     className={
-                                                        [
-                                                            "Terpenuhi",
-                                                        ].includes(
+                                                        ["Terpenuhi"].includes(
                                                             row[
                                                                 col.accessorKey
                                                             ],
                                                         )
                                                             ? "badge badge-success-pumk"
                                                             : [
-                                                                "Ditolak",
-                                                            ].includes(
-                                                                row[
-                                                                    col.accessorKey
-                                                                ],
-                                                            )
+                                                                  "Ditolak",
+                                                              ].includes(
+                                                                  row[
+                                                                      col
+                                                                          .accessorKey
+                                                                  ],
+                                                              )
                                                             ? "badge badge-danger-pumk"
                                                             : [
-                                                                "Belum Jatuh Tempo",
-                                                            ].includes(
-                                                                row[
-                                                                    col.accessorKey
-                                                                ],
-                                                            )
+                                                                  "Belum Jatuh Tempo",
+                                                              ].includes(
+                                                                  row[
+                                                                      col
+                                                                          .accessorKey
+                                                                  ],
+                                                              )
                                                             ? "badge badge-secondary-pumk"
                                                             : "badge badge-warning-pumk"
                                                     }
@@ -747,6 +964,73 @@ const Table = ({
                             onClose={() => setModalOpen(false)}
                         />
                     )}
+                </div>
+            </Modal>
+            <Modal
+                title={uploadModalTitle}
+                isOpen={isModalUploadOpen}
+                addClass="modal-dialog-centered"
+                onClose={() => setModalUploadOpen(false)}
+            >
+                <div
+                    style={{
+                        display: "flex",
+                        flexDirection: "column",
+                    }}
+                >
+                    <InputForm
+                        type="text"
+                        label="Tanggal Pemenuhan"
+                        placeholder="Tanggal Pemenuhan"
+                        name="tanggal_pemenuhan"
+                        value={uploadDate}
+                        readOnly={true}
+                        required={true}
+                        errorMessage={errors.tanggal_pemenuhan}
+                        addClassLabel="text-primary-pumk fs-8"
+                        className="fs-9"
+                    />
+                    <FileInputForms
+                        label="Upload File"
+                        placeholder={"Masukkan file"}
+                        onChange={handleFileChange}
+                        acceptTypes={"pdf"}
+                        required={true}
+                        errorMessage={errors.upload_file}
+                        addClassLabel="text-primary-pumk fs-8 mt-2"
+                        addClassFile="fs-9"
+                        multiple={false}
+                    />
+                    <div className="dropdown-divider"></div>
+                    <div className="row justify-content-center mt-4">
+                        <div className="col-12">
+                            <div className="form-group text-right">
+                                <button
+                                    type="button"
+                                    className={`btn btn-danger fs-8`}
+                                    onClick={() => setModalOpen(false)}
+                                    style={{
+                                        borderRadius: "8px",
+                                        minWidth: "120px",
+                                        minHeight: "40px",
+                                    }}
+                                >
+                                    Batal
+                                </button>
+                                <SubmitButton
+                                    data={{
+                                        form: formState,
+                                        status: "selesai",
+                                    }}
+                                    url={EndPointRoutePumk.CovenantUpload}
+                                    addClass="ml-2 fs-8"
+                                    setFieldError={setFieldError}
+                                    requiredFields={["upload_file"]}
+                                    onSuccess={() => setModalUploadOpen(false)}
+                                />
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </Modal>
         </>

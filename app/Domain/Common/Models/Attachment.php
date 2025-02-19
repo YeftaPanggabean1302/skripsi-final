@@ -17,9 +17,12 @@ class Attachment extends Model
      * @var string[]
      */
     protected $fillable = [
+        'module_type',
+        'module_id',
         'upload_file',
         'description',
     ];
+    protected $table = "attachments";
 
     /**
      * Define a polymorphic, inverse one-to-one or many relationship.
