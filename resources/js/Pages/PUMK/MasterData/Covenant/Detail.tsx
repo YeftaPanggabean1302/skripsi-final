@@ -35,7 +35,12 @@ interface DetailProps {
 
 const Detail = ({ detail }: DetailProps) => {
   return (
-    <MainPUMK title="Covenant" secondTitle="Detail Covenant">
+    <MainPUMK
+        header="Covenant"
+        title="Covenant"
+        secondTitle="Detail Covenant"
+        titleLinks={[`${RoutePUMK.Covenant}`]}
+    >
         <DetailPUMK>
             <div className="col-10 pl-0">
                 <div className="col-6" style={{ fontSize: "14px" }}>
