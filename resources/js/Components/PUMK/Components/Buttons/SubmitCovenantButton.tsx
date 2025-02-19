@@ -217,7 +217,6 @@ export const SubmitCovenantButton = ({
             });
 
             Swal.fire({
-                title: "Apakah Anda Yakin Untuk Menyimpan Data Ini?",
                 html: `
                     <div class="text-primary-pumk fs-8 mb-2 text-left">
                         Nama Dokumen
@@ -227,6 +226,7 @@ export const SubmitCovenantButton = ({
                             ${reminders}
                         </div>
                     </div>
+                    <div class="fs-6 mt-4 font-weight-bold">Apakah Anda Yakin Untuk Menyimpan Data Ini?</div>
                 `,
                 showCancelButton: true,
                 confirmButtonColor: "#016A4B",

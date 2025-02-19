@@ -15,6 +15,7 @@ interface InputFormProperty {
     maxLength?: number;
     errorMessage?: string; // Prop for error message
     addClassLabel?: string;
+    min?: string;
 }
 
 const InputForm: React.FC<InputFormProperty> = ({
@@ -31,6 +32,7 @@ const InputForm: React.FC<InputFormProperty> = ({
     minLength = 3,
     errorMessage,
     addClassLabel = "",
+    min = "",
 }) => {
     const [error, setError] = useState<string | null>(null);
 
@@ -96,6 +98,7 @@ const InputForm: React.FC<InputFormProperty> = ({
                 name={name}
                 id={name} // Added for better accessibility
                 style={{ borderRadius: "8px" }}
+                {...(min !== "" ? {min:min} : "")}
             />
             {error && (
                 <div

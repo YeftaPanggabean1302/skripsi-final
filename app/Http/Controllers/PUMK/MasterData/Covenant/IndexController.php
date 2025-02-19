@@ -61,7 +61,7 @@ class IndexController extends Controller
             $search = $request->input('search');
             $query->where(function ($q) use ($search) {
                 $q->where('lembaga.nama_lembaga_penyalur', 'like', '%' . $search . '%')
-                    ->orWhere('covenants_pumk.nama_dokumen', 'like', '%' . $search . '%')
+                    ->orWhere('covenants_pumk.nama_covenant', 'like', '%' . $search . '%')
                     ->orWhere('covenants_pumk.tahun_penyaluran', 'like', '%' . $search . '%')
                     ->orWhere('covenants_pumk.periode', 'like', '%' . $search . '%')
                     ->orWhere('covenants_pumk.status', 'like', '%' . $search . '%');

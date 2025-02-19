@@ -28,6 +28,7 @@ interface FormState {
     nama_dokumen: string;
     tanggal_mulai: string;
     tanggal_akhir: string;
+    tanggal_akhir_min: string;
 }
 
 interface RequiredState {
@@ -67,6 +68,7 @@ const Create = () => {
         nama_dokumen: "",
         tanggal_mulai: "",
         tanggal_akhir: "",
+        tanggal_akhir_min: "",
     });
 
     const [requiredState, setRequiredState] = useState<RequiredState>({
@@ -101,6 +103,7 @@ const Create = () => {
         nama_dokumen: null,
         tanggal_mulai: null,
         tanggal_akhir: null,
+        tanggal_akhir_min: null,
         batas_waktu: null,
     });
 
@@ -242,6 +245,7 @@ const Create = () => {
                 nama_dokumen: "",
                 tanggal_mulai: "",
                 tanggal_akhir: "",
+                tanggal_akhir_min: "",
             }));
 
             setFormState((prevState) => ({
@@ -249,6 +253,7 @@ const Create = () => {
                 [key]: value,
                 tanggal_mulai: "",
                 tanggal_akhir: "",
+                tanggal_akhir_min: "",
             }));
 
             setRows([
@@ -283,6 +288,7 @@ const Create = () => {
                 nama_dokumen: "",
                 tanggal_mulai: "",
                 tanggal_akhir: "",
+                tanggal_akhir_min: "",
             }));
 
             setRows([
@@ -342,6 +348,13 @@ const Create = () => {
                 ...row,
                 [key]: value,
             })));
+        } else if (key === "tanggal_mulai") {
+            setFormState((prevState) => ({
+                ...prevState,
+                [key]: value,
+                tanggal_akhir: "",
+                tanggal_akhir_min: moment(value, 'YYYY-MM-DD').add(1, 'days').format('YYYY-MM-DD'),
+            }));
         } else {
             setFormState((prevState) => ({
                 ...prevState,
@@ -577,6 +590,7 @@ const Create = () => {
                                             errorMessage={errors.tanggal_akhir}
                                             addClassLabel="text-primary-pumk fs-8"
                                             className="fs-9"
+                                            min={formState.tanggal_akhir_min}
                                         />
                                     </div>
                                 </div>
