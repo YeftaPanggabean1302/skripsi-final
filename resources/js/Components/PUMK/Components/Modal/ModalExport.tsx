@@ -38,6 +38,11 @@ const ModalExport: React.FC<ModalExportProps> = ({
             try {
                 const yearFilterListResponse = await Axios.get(
                     `${EndPointRoutePumk.KalkulatorGetYearFilter}`,
+                    {
+                        params: {
+                            institution: selectedInstitution,
+                        },
+                    },
                 );
 
                 setYearFilterList(yearFilterListResponse.data);
@@ -46,26 +51,46 @@ const ModalExport: React.FC<ModalExportProps> = ({
             }
         };
         fetchData();
-    }, []);
+    }, [selectedInstitution]);
 
     useEffect(() => {
         setSelectedStartYear(startYear ?? "");
         setSelectedEndYear(endYear ?? "");
     }, [isOpen]);
 
-    const handleGenerateTable = () => {
+    const handleGenerateTable = async () => {
         const start = parseInt(String(selectedStartYear), 10);
         const end = parseInt(String(selectedEndYear), 10);
 
         if (isOpen) {
             if (start && end && start <= end) {
-                const years = Array.from(
-                    { length: end - start + 1 },
-                    (_, i) => ({
-                        year: start + i,
-                        type: "Audit",
-                    }),
-                );
+                const years = [];
+                // const years = Array.from(
+                //     { length: end - start + 1 },
+                //     (_, i) => ({
+                //         year: start + i,
+                //         type: "Audit",
+                //     }),
+                // );
+                for (let i = 0; i <= end - start; i++) {
+                    const checkData = await Axios.get(
+                        `${EndPointRoutePumk.KalkulatorCheckExportData}`,
+                        {
+                            params: {
+                                institution: selectedInstitution,
+                                yearTypes: [{ year: start + i }],
+                            },
+                        },
+                    );
+                    console.log(checkData);
+
+                    if (checkData.data.status) {
+                        years.push({
+                            year: start + i,
+                            type: "Audit",
+                        });
+                    }
+                }
                 setYearTypes(years);
             } else {
                 Swal.fire({
@@ -342,7 +367,7 @@ const ModalExport: React.FC<ModalExportProps> = ({
                                                             );
                                                             return;
                                                         }
-                                                        checkExportData();
+                                                        exportSimulasi();
                                                     }}
                                                     className={`btn btn-outline-primary-pumk fs-8`}
                                                     style={{

@@ -26,7 +26,8 @@ class KalkulatorModel extends Model implements Auditable
     public function getKalkulatorData($institution, $currentYear){
         $kalkulatorData = KalkulatorModel::select('kalkulator')
                 ->where('lembaga_penyaluran_pumk_id', $institution)
-                ->where('tahun_penyaluran', $currentYear)->first();
+                ->whereRaw('YEAR(kalkulator_date) = ?', [$currentYear])->first();
+                // ->where('tahun_penyaluran', $currentYear)->first();
         $kalkulatorData = json_decode($kalkulatorData ? $kalkulatorData->kalkulator : "{}", true);
 
         return $kalkulatorData;

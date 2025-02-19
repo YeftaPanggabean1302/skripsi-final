@@ -31,6 +31,11 @@ const FormSimulasi = ({
             try {
                 const yearFilterListResponse = await Axios.get(
                     `${EndPointRoutePumk.KalkulatorGetYearFilter}`,
+                    {
+                        params: {
+                            institution: selectedInstitution,
+                        },
+                    },
                 );
 
                 setYearFilterList(yearFilterListResponse.data);
@@ -39,7 +44,7 @@ const FormSimulasi = ({
             }
         };
         fetchData();
-    }, []);
+    }, [selectedInstitution]);
 
     const ikhtisarLabels = [
         { label: "Pertumbuhan Laba Usaha", value: "pertumbuhan_laba_usaha" },
@@ -221,6 +226,7 @@ const FormSimulasi = ({
         try {
             const currentYear = year;
             const previousYear = colIndex > 0 ? columns[colIndex - 1].year : 0;
+            console.log(currentYear, previousYear);
 
             const response = await Axios.get(
                 `${EndPointRoutePumk.KalkulatorGetSimulasiData}`,
