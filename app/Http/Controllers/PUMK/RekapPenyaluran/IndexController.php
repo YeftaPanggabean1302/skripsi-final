@@ -87,16 +87,21 @@ class IndexController extends Controller
             $query->where('rekap_penyaluran_pumk.status_terkini', 'like', '%' . $request->input('status_terkini') . '%');
         }
 
+        // Sort by request if exist
+        if($request->has('sortColumn') && !empty($request->input('sortColumn'))) :
+            $query->orderBy($request->input('sortColumn'), $request->input("sortOrder"));
+        else :
+            $query->orderBy("lembaga_penyaluran_details_pumk.tahun_penyaluran", "DESC")
+            ->orderBy("lembaga_penyaluran_pumk.id", "DESC");
+        endif;
+
         $perPage = $request->get('per_page', 10);
         $page = $request->get('page', 1);
-        $data = $query
-        ->orderBy("lembaga_penyaluran_details_pumk.tahun_penyaluran", "DESC")
-            ->orderBy("lembaga_penyaluran_pumk.id", "DESC")
-            ->paginate($perPage)
-            ->through(function ($item, $key) use ($perPage, $page) {
-                $item->no = ($page - 1) * $perPage + $key + 1; // Calculate the incrementing number
-                return $item;
-            });
+        $data = $query->paginate($perPage);
+            // ->through(function ($item, $key) use ($perPage, $page) {
+            //     $item->no = ($page - 1) * $perPage + $key + 1; // Calculate the incrementing number
+            //     return $item;
+            // });
 
         return [
             'data' => $data

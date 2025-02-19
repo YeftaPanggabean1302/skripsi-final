@@ -103,7 +103,7 @@ export const TableColumnJadwalAngsuranViewOnly = [
 ];
 
 export const TableColumnRekap = [
-    { header: "No", accessorKey: "no" },
+    // { header: "No", accessorKey: "no" },
     { header: "Nama Lembaga Penyalur", accessorKey: "nama_lembaga_penyalur" },
     { header: "Tahun Penyaluran", accessorKey: "tahun_penyaluran" },
     { header: "Jumlah Pinjaman", accessorKey: "jumlah_anggaran_pumk" },
