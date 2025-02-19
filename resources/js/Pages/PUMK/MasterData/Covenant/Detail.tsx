@@ -37,8 +37,8 @@ const Detail = ({ detail }: DetailProps) => {
   return (
     <MainPUMK
         header="Covenant"
-        title="Covenant"
-        secondTitle="Detail Covenant"
+        title="Daftar Covenant"
+        secondTitle="Lihat Detail Covenant"
         titleLinks={[`${RoutePUMK.Covenant}`]}
     >
         <DetailPUMK>

@@ -116,8 +116,6 @@ export const SubmitCovenantButton = ({
         const documentName = data['form']['nama_dokumen'];
         const start = moment(data['form']['tanggal_mulai']);
         const end = moment(data['form']['tanggal_akhir']);
-        const subEndOfMonth = isEndOfMonth(end) ? 0 : 1; // calculate period without end of month
-        const monthDiff = end.month() - start.month() - 1 + (12 * (end.year() - start.year()));
 
         const isMonthly = data['form']['periode'] === 'Bulanan';
         const isQuarterly = data['form']['periode'] === 'Triwulan (Per 3 Bulan)';
@@ -135,6 +133,18 @@ export const SubmitCovenantButton = ({
         } else if (isYearly) {
             increment = 12;
             minimum = 11;
+        }
+
+        const subEndOfMonth = isEndOfMonth(end) ? 0 : 1; // calculate period without end of month
+        const monthDiff = end.month() - start.month() - 1 + (12 * (end.year() - start.year()));
+
+        let errorMessage = null;
+        if (monthDiff < minimum) {
+            errorMessage = 'Rentan waktu yang dipilih kurang dari periode';
+            setFieldError('tanggal_mulai', errorMessage);
+            setFieldError('tanggal_akhir', errorMessage);
+
+            return false;
         }
 
         let currentNumber = 1;
@@ -161,9 +171,9 @@ export const SubmitCovenantButton = ({
                 name = `${documentName} - ${month.year()}`;
             }
 
-            let dueDate = moment(`${month.format('YYYY-MM')}-${end.format('DD')}`, 'YYYY-MM-DD');
+            let dueDate = moment(`${month.format('YYYY-MM')}-${end.format('DD')}`, 'YYYY-MM-DD').add(1, 'M');
             if (!dueDate.isValid()) {
-                dueDate = month.endOf('month');
+                dueDate = month.add(1, 'M').endOf('month');
             }
 
             data['form']['reminders'].push({
@@ -173,6 +183,10 @@ export const SubmitCovenantButton = ({
 
             currentNumber++;
         }
+
+        const modulus = (monthDiff + 1) % increment;
+
+        return modulus > 0 ? modulus : true;
     };
 
     const customReminders = () => {
@@ -194,10 +208,10 @@ export const SubmitCovenantButton = ({
         if (isCustom) {
             customReminders();
 
-            return;
+            return true;
         }
 
-        timedReminders();
+        return timedReminders();
     };
 
     const handleSubmit = async (e: React.MouseEvent<HTMLButtonElement>) => {
@@ -207,56 +221,92 @@ export const SubmitCovenantButton = ({
         if (!isValid) {
             return; // Stop the form submission process
         } else {
-            generateReminders();
+            const isValidReminders = generateReminders();
+            if (!isValidReminders) {
+                return;
+            }
 
-            let reminders = ``;
-            data['form']['reminders'].map(element => {
-                reminders += `<div class="fs-8 text-primary-pumk border-primary-pumk bg-white rounded-lg p-2">
-                    ${element.name}
-                </div>`
-            });
-
-            Swal.fire({
-                html: `
-                    <div class="text-primary-pumk fs-8 mb-2 text-left">
-                        Nama Dokumen
-                    </div>
-                    <div class="rounded-lg text-left px-2 py-3" style="background-color: #f0f0f4;">
-                        <div class="d-flex flex-wrap gap-lg">
-                            ${reminders}
+            if (isValidReminders !== true) {
+                Swal.fire({
+                    html: `
+                        <div class="fs-6 mt-4 font-weight-bold">
+                            Rentan Waktu yang dipilih tidak sesuai dengan periode. Apakah anda yakin untuk melanjutkan untuk membuat dokumen covenant?
                         </div>
-                    </div>
-                    <div class="fs-6 mt-4 font-weight-bold">Apakah Anda Yakin Untuk Menyimpan Data Ini?</div>
-                `,
-                showCancelButton: true,
-                confirmButtonColor: "#016A4B",
-                cancelButtonColor: "#E7242A",
-                confirmButtonText: "Simpan",
-                cancelButtonText: "Batal",
-                reverseButtons: true,
-                customClass: {
-                    confirmButton: "border-radius-pumk fs-8",
-                    cancelButton: "border-radius-pumk fs-8",
-                    title: "fw-bolder fs-5",
-                },
-            }).then((result) => {
-                if (result.isConfirmed) {
-                    e.preventDefault();
-
-                    // Set submitting state
-                    setIsSubmitting(true);
-
-                    // Post the data
-                    Inertia.post(url, data, {
-                        onSuccess: (response) => {
-                            if (onSuccess) {
-                                onSuccess(response);
-                            }
-                        },
-                    });
-                }
-            });
+                    `,
+                    imageUrl: "/images/alert/alert-delete.svg", // Replace with your image URL
+                    imageWidth: 250,
+                    imageHeight: 250,
+                    imageAlt: "Custom Image",
+                    showCancelButton: true,
+                    confirmButtonColor: "#016A4B",
+                    cancelButtonColor: "#E7242A",
+                    confirmButtonText: "Ya, Lanjutkan",
+                    cancelButtonText: "Batal",
+                    reverseButtons: true,
+                    customClass: {
+                        confirmButton: "border-radius-pumk fs-8",
+                        cancelButton: "border-radius-pumk fs-8",
+                        title: "fw-bolder fs-5",
+                    },
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        confirmSubmit(e);
+                    }
+                });
+            } else {
+                confirmSubmit(e);
+            }
         }
+    };
+
+    const confirmSubmit = (e) => {
+        let reminders = ``;
+        data['form']['reminders'].map(element => {
+            reminders += `<div class="fs-8 text-primary-pumk border-primary-pumk bg-white rounded-lg p-2">
+                ${element.name}
+            </div>`
+        });
+
+        Swal.fire({
+            html: `
+                <div class="text-primary-pumk fs-8 mb-2 text-left">
+                    Nama Dokumen
+                </div>
+                <div class="rounded-lg text-left px-2 py-3" style="background-color: #f0f0f4;">
+                    <div class="d-flex flex-wrap gap-lg">
+                        ${reminders}
+                    </div>
+                </div>
+                <div class="fs-6 mt-4 font-weight-bold">Apakah Anda Yakin Untuk Menyimpan Data Ini?</div>
+            `,
+            showCancelButton: true,
+            confirmButtonColor: "#016A4B",
+            cancelButtonColor: "#E7242A",
+            confirmButtonText: "Simpan",
+            cancelButtonText: "Batal",
+            reverseButtons: true,
+            customClass: {
+                confirmButton: "border-radius-pumk fs-8",
+                cancelButton: "border-radius-pumk fs-8",
+                title: "fw-bolder fs-5",
+            },
+        }).then((result) => {
+            if (result.isConfirmed) {
+                e.preventDefault();
+
+                // Set submitting state
+                setIsSubmitting(true);
+
+                // Post the data
+                Inertia.post(url, data, {
+                    onSuccess: (response) => {
+                        if (onSuccess) {
+                            onSuccess(response);
+                        }
+                    },
+                });
+            }
+        });
     };
 
     return (

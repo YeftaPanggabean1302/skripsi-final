@@ -29,6 +29,7 @@ interface FormState {
     tanggal_mulai: string;
     tanggal_akhir: string;
     tanggal_akhir_min: string;
+    batas_waktu: string;
 }
 
 interface RequiredState {
@@ -69,6 +70,7 @@ const Create = () => {
         tanggal_mulai: "",
         tanggal_akhir: "",
         tanggal_akhir_min: "",
+        batas_waktu: "",
     });
 
     const [requiredState, setRequiredState] = useState<RequiredState>({
@@ -189,6 +191,11 @@ const Create = () => {
                 batas_waktu: "",
             },
         ]);
+
+        setFormState((prevState) => ({
+            ...prevState,
+            batas_waktu: "",
+        }))
     };
 
     const handleRemoveRow = (index: number) => {
@@ -200,11 +207,16 @@ const Create = () => {
         (index: number, field: string) => (value: string | number | any) => {
             const updatedRows = [...rows];
             updatedRows[index][field] = value;
-
             setRows(updatedRows);
+
+            setFormState((prevState) => ({
+                ...prevState,
+                [field]: value
+            }))
         },
         [rows, selectedYears],
     );
+
 
     const fetchPks = async (lembagaPenyaluranDetailId: string | number) => {
         try {
