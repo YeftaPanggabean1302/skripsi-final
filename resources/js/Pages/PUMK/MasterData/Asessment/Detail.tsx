@@ -3,6 +3,7 @@ import DownloadButton from "@/Components/PUMK/Components/Buttons/DownloadButton"
 import EditButton from "@/Components/PUMK/Components/Buttons/EditButton";
 import CardNoHeader from "@/Components/PUMK/Components/Cards/CardNoHeader";
 import WorkLogHistory from "@/Components/PUMK/Components/LogHistoryAno/WorkLogHistory";
+import VerticalTablePUMK from "@/Components/PUMK/Components/Table/VerticalTablePUMK";
 import { PermissionPUMK } from "@/Enums/PermissionPUMK";
 import { EndPointRoutePumk, RoutePUMK } from "@/Enums/RoutePUMK";
 import DetailPUMK from "@/Layouts/Components/DetailPUMK";
@@ -92,78 +93,58 @@ const Detail = ({ details }: DetailProps) => {
                                     <b>Detail Assessment</b>
                                 </label>
                             </div>
-                            <div className="col-4 detail-label-title">
-                                <label>
-                                    <strong>Nama File Assessment</strong>
-                                </label>
-                            </div>
-                            <div className="col-8 detail-label-information">
-                                <label>{details.nama_file_assessment}</label>
-                            </div>
-                            <div className="col-4 detail-label-title">
-                                <label>
-                                    <strong>Tanggal Assessment</strong>
-                                </label>
-                            </div>
-                            <div className="col-8 detail-label-information">
-                                <label>{details.tanggal_assessment}</label>
-                            </div>
-                            <div className="col-4 detail-label-title">
-                                <label>
-                                    <strong>Tahun Penyaluran</strong>
-                                </label>
-                            </div>
-                            <div className="col-8 detail-label-information">
-                                <label>{details.tahun_penyaluran}</label>
-                            </div>
-                            <div className="col-4 detail-label-title">
-                                <label>
-                                    <strong>Nama Lembaga PUMK</strong>
-                                </label>
-                            </div>
-                            <div className="col-8 detail-label-information">
-                                <label>{details.nama_lembaga}</label>
-                            </div>
-                            <div className="col-4 detail-label-title">
-                                <label>
-                                    <strong>Alamat Lembaga Penyalur</strong>
-                                </label>
-                            </div>
-                            <div className="col-8 detail-label-information">
-                                <label>{details.alamat_lembaga}</label>
-                            </div>
-                            <div className="col-4 detail-label-title">
-                                <label>
-                                    <strong>Sektor Bantuan</strong>
-                                </label>
-                            </div>
-                            <div className="col-8 detail-label-information">
-                                <label>{details.sektor_bantuan}</label>
-                            </div>
-                            <div className="col-4 detail-label-title">
-                                <label>
-                                    <strong>Jumlah Anggaran PUMK</strong>
-                                </label>
-                            </div>
-                            <div className="col-8 detail-label-information">
-                                <label>{details.jumlah_anggaran}</label>
-                            </div>
-                            <div className="col-4 detail-label-title">
-                                <label>
-                                    <strong>Jumlah Mitra Binaan</strong>
-                                </label>
-                            </div>
-                            <div className="col-8 detail-label-information">
-                                <label>{details.jumlah_mitra_binaan}</label>
-                            </div>
-                            <div className="col-4 detail-label-title">
-                                <label>
-                                    <strong>File Assessment</strong>
-                                </label>
-                            </div>
-                            <div className="col-8 detail-label-information">
-                                <label>{details.upload_file}</label>
-                            </div>
+                            <VerticalTablePUMK
+                                labels={[
+                                    {
+                                        label: "Nama File Assessment",
+                                        key: "nama_file_assessment",
+                                    },
+                                    {
+                                        label: "Tanggal Assessment",
+                                        key: "tanggal_assessment",
+                                    },
+                                    {
+                                        label: "Tahun Penyaluran",
+                                        key: "tahun_penyaluran",
+                                    },
+                                    {
+                                        label: "Nama Lembaga PUMK",
+                                        key: "nama_lembaga",
+                                    },
+                                    {
+                                        label: "Alamat Lembaga Penyalur",
+                                        key: "alamat_lembaga",
+                                    },
+                                    {
+                                        label: "Sektor Bantuan",
+                                        key: "sektor_bantuan",
+                                    },
+                                    {
+                                        label: "Jumlah Anggaran PUMK",
+                                        key: "jumlah_anggaran",
+                                    },
+                                    {
+                                        label: "File Assessment",
+                                        key: "upload_file",
+                                    },
+                                ]}
+                                data={{
+                                    nama_file_assessment:
+                                        details.nama_file_assessment,
+                                    tanggal_assessment:
+                                        details.tanggal_assessment,
+                                    tahun_penyaluran: details.tahun_penyaluran,
+                                    nama_lembaga: details.nama_lembaga,
+                                    alamat_lembaga: details.alamat_lembaga,
+                                    sektor_bantuan: details.sektor_bantuan,
+                                    jumlah_anggaran: details.jumlah_anggaran,
+                                    upload_file: details.upload_file,
+                                }}
+                                toCurrencyColumn={[
+                                    "jumlah_anggaran_pumk",
+                                    "total_bayar_ke_SMI",
+                                ]}
+                            />
                         </CardNoHeader>
                     </div>
                 </div>

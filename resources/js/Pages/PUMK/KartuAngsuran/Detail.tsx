@@ -1,6 +1,7 @@
 import CardNoHeader from "@/Components/PUMK/Components/Cards/CardNoHeader";
 import WorkLogHistory from "@/Components/PUMK/Components/LogHistoryAno/WorkLogHistory";
 import Table from "@/Components/PUMK/Components/Table/Main/Table";
+import VerticalTablePUMK from "@/Components/PUMK/Components/Table/VerticalTablePUMK";
 import { EndPointRoutePumk, RoutePUMK } from "@/Enums/RoutePUMK";
 import DetailPUMK from "@/Layouts/Components/DetailPUMK";
 import MainPUMK from "@/Layouts/MainPUMK";
@@ -76,76 +77,60 @@ const Detail = ({ details }: DetailProps) => {
                                     <b>Detail Kartu Angsuran</b>
                                 </label>
                             </div>
-                            <div className="col-4 detail-label-title">
-                                <label>
-                                    <strong>Tahun Penyaluran</strong>
-                                </label>
-                            </div>
-                            <div className="col-8 detail-label-information">
-                                <label>{details.tahun_penyaluran}</label>
-                            </div>
-                            <div className="col-4 detail-label-title">
-                                <label>
-                                    <strong>Nama Lembaga Penyalur</strong>
-                                </label>
-                            </div>
-                            <div className="col-8 detail-label-information">
-                                <label>{details.nama_lembaga_penyalur}</label>
-                            </div>
-                            <div className="col-4 detail-label-title">
-                                <label>
-                                    <strong>Suku Bunga</strong>
-                                </label>
-                            </div>
-                            <div className="col-8 detail-label-information">
-                                <label>{details.suku_bunga}</label>
-                            </div>
-                            <div className="col-4 detail-label-title">
-                                <label>
-                                    <strong>Jumlah Anggaran PUMK</strong>
-                                </label>
-                            </div>
-                            <div className="col-8 detail-label-information">
-                                <label>
-                                    {toCurrency(details.jumlah_anggaran_pumk)}
-                                </label>
-                            </div>
-                            <div className="col-4 detail-label-title">
-                                <label>
-                                    <strong>Jangka Waktu (Bulan)</strong>
-                                </label>
-                            </div>
-                            <div className="col-8 detail-label-information">
-                                <label>{details.jangka_waktu_pembayaran}</label>
-                            </div>
-                            <div className="col-4 detail-label-title">
-                                <label>
-                                    <strong>
-                                        Periode Pembayaran Angsuran (Bulan)
-                                    </strong>
-                                </label>
-                            </div>
-                            <div className="col-8 detail-label-information">
-                                <label>{details.angsuran}</label>
-                            </div>
-                            <div className="col-4 detail-label-title">
-                                <label>
-                                    <strong>Grace Period Penyaluran</strong>
-                                </label>
-                            </div>
-                            <div className="col-8 detail-label-information">
-                                <label>{details.grace_periode}</label>
-                            </div>
-                            <div className="col-4 detail-label-title">
-                                <label>
-                                    <strong>Total Pembayaran ke SMI</strong>
-                                </label>
-                            </div>
-                            <div className="col-8 detail-label-information">
-                                <label>
-                                    {toCurrency(details.total_bayar_ke_SMI)}
-                                </label>
-                            </div>
+                            <VerticalTablePUMK
+                                labels={[
+                                    {
+                                        label: "Tahun Penyaluran",
+                                        key: "tahun_penyaluran",
+                                    },
+                                    {
+                                        label: "Nama Lembaga Penyalur",
+                                        key: "nama_lembaga_penyalur",
+                                    },
+                                    {
+                                        label: "Suku Bunga",
+                                        key: "suku_bunga",
+                                    },
+                                    {
+                                        label: "Jumlah Anggaran PUMK",
+                                        key: "jumlah_anggaran_pumk",
+                                    },
+                                    {
+                                        label: "Jangka Waktu (Bulan)",
+                                        key: "jangka_waktu_pembayaran",
+                                    },
+                                    {
+                                        label: "Periode Pembayaran Angsuran (Bulan)",
+                                        key: "angsuran",
+                                    },
+                                    {
+                                        label: "Grace Period Penyaluran",
+                                        key: "grace_periode",
+                                    },
+                                    {
+                                        label: "Total Pembayaran ke SMI",
+                                        key: "total_bayar_ke_SMI",
+                                    },
+                                ]}
+                                data={{
+                                    tahun_penyaluran: details.tahun_penyaluran,
+                                    nama_lembaga_penyalur:
+                                        details.nama_lembaga_penyalur,
+                                    suku_bunga: details.suku_bunga,
+                                    jumlah_anggaran_pumk:
+                                        details.jumlah_anggaran_pumk,
+                                    jangka_waktu_pembayaran:
+                                        details.jangka_waktu_pembayaran,
+                                    angsuran: details.angsuran,
+                                    grace_periode: details.grace_periode,
+                                    total_bayar_ke_SMI:
+                                        details.total_bayar_ke_SMI,
+                                }}
+                                toCurrencyColumn={[
+                                    "jumlah_anggaran_pumk",
+                                    "total_bayar_ke_SMI",
+                                ]}
+                            />
                             <div className="mt-4 col-12 px-0">
                                 <div
                                     className="tabbable-line"

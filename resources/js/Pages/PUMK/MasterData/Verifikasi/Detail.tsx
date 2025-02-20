@@ -3,11 +3,13 @@ import DownloadButton from "@/Components/PUMK/Components/Buttons/DownloadButton"
 import EditButton from "@/Components/PUMK/Components/Buttons/EditButton";
 import CardNoHeader from "@/Components/PUMK/Components/Cards/CardNoHeader";
 import WorkLogHistory from "@/Components/PUMK/Components/LogHistoryAno/WorkLogHistory";
+import VerticalTablePUMK from "@/Components/PUMK/Components/Table/VerticalTablePUMK";
 import { PermissionPUMK } from "@/Enums/PermissionPUMK";
 import { EndPointRoutePumk, RoutePUMK } from "@/Enums/RoutePUMK";
 import DetailPUMK from "@/Layouts/Components/DetailPUMK";
 import MainPUMK from "@/Layouts/MainPUMK";
 import { PermissionCheck } from "@/Utils/PermissionCheck";
+import { Label } from "@amcharts/amcharts5";
 import React from "react";
 
 interface DetailProps {
@@ -92,62 +94,51 @@ const Detail = ({ details }: DetailProps) => {
                                     <b>Detail Verifikasi</b>
                                 </label>
                             </div>
-                            <div className="col-4 detail-label-title">
-                                <label>
-                                    <strong>Nama File Assessment</strong>
-                                </label>
-                            </div>
-                            <div className="col-8 detail-label-information">
-                                <label>{details.nama_file_assessment}</label>
-                            </div>
-                            <div className="col-4 detail-label-title">
-                                <label>
-                                    <strong>Nama File</strong>
-                                </label>
-                            </div>
-                            <div className="col-8 detail-label-information">
-                                <label>{details.nama_file_verifikasi}</label>
-                            </div>
-                            <div className="col-4 detail-label-title">
-                                <label>
-                                    <strong>Tahun Penyaluran</strong>
-                                </label>
-                            </div>
-                            <div className="col-8 detail-label-information">
-                                <label>{details.tahun_penyaluran}</label>
-                            </div>
-                            <div className="col-4 detail-label-title">
-                                <label>
-                                    <strong>Nama Lembaga Penyalur</strong>
-                                </label>
-                            </div>
-                            <div className="col-8 detail-label-information">
-                                <label>{details.nama_lembaga}</label>
-                            </div>
-                            <div className="col-4 detail-label-title">
-                                <label>
-                                    <strong>Nomor Perjanjian</strong>
-                                </label>
-                            </div>
-                            <div className="col-8 detail-label-information">
-                                <label>{details.nomor_pks}</label>
-                            </div>
-                            <div className="col-4 detail-label-title">
-                                <label>
-                                    <strong>Tanggal Verifikasi</strong>
-                                </label>
-                            </div>
-                            <div className="col-8 detail-label-information">
-                                <label>{details.tanggal_verifikasi}</label>
-                            </div>
-                            <div className="col-4 detail-label-title">
-                                <label>
-                                    <strong>File Verifikasi</strong>
-                                </label>
-                            </div>
-                            <div className="col-8 detail-label-information">
-                                <label>{details.upload_file}</label>
-                            </div>
+                            <VerticalTablePUMK
+                                labels={[
+                                    {
+                                        label: "Nama File Assessment",
+                                        key: "nama_file_assessment",
+                                    },
+                                    {
+                                        label: "Nama File Verifikasi",
+                                        key: "nama_file_verifikasi",
+                                    },
+                                    {
+                                        label: "Tahun Penyaluran",
+                                        key: "tahun_penyaluran",
+                                    },
+                                    {
+                                        label: "Nama Lembaga Penyalur",
+                                        key: "nama_lembaga",
+                                    },
+                                    {
+                                        label: "Nomor Perjanjian",
+                                        key: "nomor_perjanjian",
+                                    },
+                                    {
+                                        label: "Tanggal Verifikasi",
+                                        key: "tanggal_verifikasi",
+                                    },
+                                    {
+                                        label: "File Verifikasi",
+                                        key: "upload_file",
+                                    },
+                                ]}
+                                data={{
+                                    nama_file_assessment:
+                                        details.nama_file_assessment,
+                                    nama_file_verifikasi:
+                                        details.nama_file_verifikasi,
+                                    tahun_penyaluran: details.tahun_penyaluran,
+                                    nama_lembaga: details.nama_lembaga,
+                                    nomor_perjanjian: details.nomor_pks,
+                                    tanggal_verifikasi:
+                                        details.tanggal_verifikasi,
+                                    upload_file: details.upload_file,
+                                }}
+                                dateFormatColumn={["tanggal_verifikasi"]}
+                            />
                         </CardNoHeader>
                     </div>
                 </div>

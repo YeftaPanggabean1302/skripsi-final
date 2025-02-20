@@ -3,6 +3,7 @@ import DownloadButton from "@/Components/PUMK/Components/Buttons/DownloadButton"
 import EditButton from "@/Components/PUMK/Components/Buttons/EditButton";
 import CardNoHeader from "@/Components/PUMK/Components/Cards/CardNoHeader";
 import WorkLogHistory from "@/Components/PUMK/Components/LogHistoryAno/WorkLogHistory";
+import VerticalTablePUMK from "@/Components/PUMK/Components/Table/VerticalTablePUMK";
 import { PermissionPUMK } from "@/Enums/PermissionPUMK";
 import { EndPointRoutePumk, RoutePUMK } from "@/Enums/RoutePUMK";
 import DetailPUMK from "@/Layouts/Components/DetailPUMK";
@@ -102,92 +103,67 @@ const Detail = () => {
                                     <b>Detail Perjanjian Kerjasama</b>
                                 </label>
                             </div>
-                            <div className="col-4 detail-label-title">
-                                <label>
-                                    <strong>Nama File Assessment</strong>
-                                </label>
-                            </div>
-                            <div className="col-8 detail-label-information">
-                                <label>
-                                    {details.assessment.nama_file_assessment}
-                                </label>
-                            </div>
-                            <div className="col-4 detail-label-title">
-                                <label>
-                                    <strong>Nama File</strong>
-                                </label>
-                            </div>
-                            <div className="col-8 detail-label-information">
-                                <label>{details.nama_file_pks}</label>
-                            </div>
-                            <div className="col-4 detail-label-title">
-                                <label>
-                                    <strong>Tahun Penyaluran</strong>
-                                </label>
-                            </div>
-                            <div className="col-8 detail-label-information">
-                                <label>
-                                    {details.assessment.tahun_penyaluran}
-                                </label>
-                            </div>
-                            <div className="col-4 detail-label-title">
-                                <label>
-                                    <strong>Nomor PKS</strong>
-                                </label>
-                            </div>
-                            <div className="col-8 detail-label-information">
-                                <label>{details.nomor_pks}</label>
-                            </div>
-                            <div className="col-4 detail-label-title">
-                                <label>
-                                    <strong>Nama PKS</strong>
-                                </label>
-                            </div>
-                            <div className="col-8 detail-label-information">
-                                <label>{details.nama_pks}</label>
-                            </div>
-                            <div className="col-4 detail-label-title">
-                                <label>
-                                    <strong>Tanggal PKS</strong>
-                                </label>
-                            </div>
-                            <div className="col-8 detail-label-information">
-                                <label>{details.tanggal_pks}</label>
-                            </div>
-                            <div className="col-4 detail-label-title">
-                                <label>
-                                    <strong>Nama Pihak Kedua</strong>
-                                </label>
-                            </div>
-                            <div className="col-8 detail-label-information">
-                                <label>{details.nama_lembaga_penyalur}</label>
-                            </div>
-                            <div className="col-4 detail-label-title">
-                                <label>
-                                    <strong>Nomor Pihak Kedua</strong>
-                                </label>
-                            </div>
-                            <div className="col-8 detail-label-information">
-                                <label>{details.nomor_pks_pihak_kedua}</label>
-                            </div>
-                            <div className="col-4 detail-label-title">
-                                <label>
-                                    <strong>File Legal Review</strong>
-                                </label>
-                            </div>
-                            <div className="col-8 detail-label-information">
-                                <label>
-                                    {details.upload_file_legal_review}
-                                </label>
-                            </div>
-                            <div className="col-4 detail-label-title">
-                                <label>
-                                    <strong>File PKS</strong>
-                                </label>
-                            </div>
-                            <div className="col-8 detail-label-information">
-                                <label>{details.upload_file_pks}</label>
-                            </div>
+                            <VerticalTablePUMK
+                                labels={[
+                                    {
+                                        label: "Nama File Assessment",
+                                        key: "nama_file_assessment",
+                                    },
+                                    {
+                                        label: "Nama File PKS",
+                                        key: "nama_file_pks",
+                                    },
+                                    {
+                                        label: "Tahun Penyaluran",
+                                        key: "tahun_penyaluran",
+                                    },
+                                    {
+                                        label: "Nomor PKS",
+                                        key: "nomor_pks",
+                                    },
+                                    {
+                                        label: "Nama Pks",
+                                        key: "nama_pks",
+                                    },
+                                    {
+                                        label: "Tanggal PKS",
+                                        key: "tanggal_pks",
+                                    },
+                                    {
+                                        label: "Nama Pihak Kedua",
+                                        key: "nama_pihak_kedua",
+                                    },
+                                    {
+                                        label: "Nomor PKS Pihak Kedua",
+                                        key: "nomor_pks_pihak_kedua",
+                                    },
+                                    {
+                                        label: "File Legal Review",
+                                        key: "upload_file_legal_review",
+                                    },
+                                    {
+                                        label: "File PKS",
+                                        key: "upload_file_pks",
+                                    },
+                                ]}
+                                data={{
+                                    nama_file_assessment:
+                                        details.assessment.nama_file_assessment,
+                                    nama_file_pks: details.nama_file_pks,
+                                    tahun_penyaluran:
+                                        details.assessment.tahun_penyaluran,
+                                    nomor_pks: details.nomor_pks,
+                                    nama_pks: details.nama_pks,
+                                    tanggal_pks: details.tanggal_pks,
+                                    nama_pihak_kedua:
+                                        details.nama_lembaga_penyalur,
+                                    nomor_pks_pihak_kedua:
+                                        details.nomor_pks_pihak_kedua,
+                                    upload_file_legal_review:
+                                        details.upload_file_legal_review,
+                                    upload_file_pks: details.upload_file_pks,
+                                }}
+                            />
                         </CardNoHeader>
                     </div>
                 </div>

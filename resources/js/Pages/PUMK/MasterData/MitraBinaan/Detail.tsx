@@ -3,6 +3,7 @@ import EditButton from "@/Components/PUMK/Components/Buttons/EditButton";
 import CardNoHeader from "@/Components/PUMK/Components/Cards/CardNoHeader";
 import WorkLogHistory from "@/Components/PUMK/Components/LogHistoryAno/WorkLogHistory";
 import Table from "@/Components/PUMK/Components/Table/Main/Table";
+import VerticalTablePUMK from "@/Components/PUMK/Components/Table/VerticalTablePUMK";
 import { PermissionPUMK } from "@/Enums/PermissionPUMK";
 import { EndPointRoutePumk, RoutePUMK } from "@/Enums/RoutePUMK";
 import DetailPUMK from "@/Layouts/Components/DetailPUMK";
@@ -88,40 +89,36 @@ const Detail = ({ details }: DetailProps) => {
                                     <b>Detail Mitra Binaan</b>
                                 </label>
                             </div>
-                            <div className="col-4 detail-label-title">
-                                <label>
-                                    <strong>Tahun Penyaluran</strong>
-                                </label>
-                            </div>
-                            <div className="col-8 detail-label-information">
-                                <label>{details.tahun_penyaluran}</label>
-                            </div>
-                            <div className="col-4 detail-label-title">
-                                <label>
-                                    <strong>Nama Lembaga Penyalur</strong>
-                                </label>
-                            </div>
-                            <div className="col-8 detail-label-information">
-                                <label>{details.nama_lembaga_penyalur}</label>
-                            </div>
-                            <div className="col-4 detail-label-title">
-                                <label>
-                                    <strong>Wilayah Penyaluran</strong>
-                                </label>
-                            </div>
-                            <div className="col-8 detail-label-information">
-                                <label>{details.wilayah_penyaluran}</label>
-                            </div>
-                            <div className="col-4 detail-label-title">
-                                <label>
-                                    <strong>Jumlah Anggaran PUMK</strong>
-                                </label>
-                            </div>
-                            <div className="col-8 detail-label-information">
-                                <label>
-                                    {toCurrency(details.jumlah_anggaran_pumk)}
-                                </label>
-                            </div>
+                            <VerticalTablePUMK
+                                labels={[
+                                    {
+                                        label: "Tahun Penyaluran",
+                                        key: "tahun_penyaluran",
+                                    },
+                                    {
+                                        label: "Nama Lembaga Penyalur",
+                                        key: "nama_lembaga_penyalur",
+                                    },
+                                    {
+                                        label: "Wilayah Penyaluran",
+                                        key: "wilayah_penyaluran",
+                                    },
+                                    {
+                                        label: "Jumlah Anggaran PUMK",
+                                        key: "jumlah_anggaran_pumk",
+                                    },
+                                ]}
+                                data={{
+                                    tahun_penyaluran: details.tahun_penyaluran,
+                                    nama_lembaga_penyalur:
+                                        details.nama_lembaga_penyalur,
+                                    wilayah_penyaluran:
+                                        details.wilayah_penyaluran,
+                                    jumlah_anggaran_pumk:
+                                        details.jumlah_anggaran_pumk,
+                                }}
+                                toCurrencyColumn={["jumlah_anggaran_pumk"]}
+                            />
 
                             <div className="col-12 px-0 mt-4">
                                 <Table

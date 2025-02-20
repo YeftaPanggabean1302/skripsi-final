@@ -3,6 +3,7 @@ import DownloadButton from "@/Components/PUMK/Components/Buttons/DownloadButton"
 import EditButton from "@/Components/PUMK/Components/Buttons/EditButton";
 import CardNoHeader from "@/Components/PUMK/Components/Cards/CardNoHeader";
 import WorkLogHistory from "@/Components/PUMK/Components/LogHistoryAno/WorkLogHistory";
+import VerticalTablePUMK from "@/Components/PUMK/Components/Table/VerticalTablePUMK";
 import { PermissionPUMK } from "@/Enums/PermissionPUMK";
 import { EndPointRoutePumk, RoutePUMK } from "@/Enums/RoutePUMK";
 import DetailPUMK from "@/Layouts/Components/DetailPUMK";
@@ -90,62 +91,52 @@ const Detail = ({ details }: DetailProps) => {
                                     <b>Detail Memo Proposal</b>
                                 </label>
                             </div>
-                            <div className="col-4 detail-label-title">
-                                <label>
-                                    <strong>Nama File Assessment</strong>
-                                </label>
-                            </div>
-                            <div className="col-8 detail-label-information">
-                                <label>{details.nama_file_assessment}</label>
-                            </div>
-                            <div className="col-4 detail-label-title">
-                                <label>
-                                    <strong>Nama File</strong>
-                                </label>
-                            </div>
-                            <div className="col-8 detail-label-information">
-                                <label>{details.nama_file_memo}</label>
-                            </div>
-                            <div className="col-4 detail-label-title">
-                                <label>
-                                    <strong>Tahun Penyaluran</strong>
-                                </label>
-                            </div>
-                            <div className="col-8 detail-label-information">
-                                <label>{details.tahun_penyaluran}</label>
-                            </div>
-                            <div className="col-4 detail-label-title">
-                                <label>
-                                    <strong>Nomor Memo</strong>
-                                </label>
-                            </div>
-                            <div className="col-8 detail-label-information">
-                                <label>{details.nomor_memo}</label>
-                            </div>
-                            <div className="col-4 detail-label-title">
-                                <label>
-                                    <strong>Perihal</strong>
-                                </label>
-                            </div>
-                            <div className="col-8 detail-label-information">
-                                <label>{details.perihal}</label>
-                            </div>
-                            <div className="col-4 detail-label-title">
-                                <label>
-                                    <strong>Tanggal Memo</strong>
-                                </label>
-                            </div>
-                            <div className="col-8 detail-label-information">
-                                <label>{details.tanggal_memo}</label>
-                            </div>
-                            <div className="col-4 detail-label-title">
-                                <label>
-                                    <strong>File Memo</strong>
-                                </label>
-                            </div>
-                            <div className="col-8 detail-label-information">
-                                <label>{details.upload_file}</label>
-                            </div>
+                            <VerticalTablePUMK
+                                labels={[
+                                    {
+                                        label: "Nama File Assessment",
+                                        key: "nama_file_assessment",
+                                    },
+                                    {
+                                        label: "Nama File Memo",
+                                        key: "nama_file_memo",
+                                    },
+                                    {
+                                        label: "Tahun Penyaluran",
+                                        key: "tahun_penyaluran",
+                                    },
+                                    {
+                                        label: "Nomor Memo",
+                                        key: "nomor_memo",
+                                    },
+                                    {
+                                        label: "Perihal",
+                                        key: "perihal",
+                                    },
+                                    {
+                                        label: "Tanggal Memo",
+                                        key: "tanggal_memo",
+                                    },
+                                    {
+                                        label: "File Memo",
+                                        key: "upload_file",
+                                    },
+                                ]}
+                                data={{
+                                    nama_file_assessment:
+                                        details.nama_file_assessment,
+                                    nama_file_memo: details.nama_file_memo,
+                                    tahun_penyaluran: details.tahun_penyaluran,
+                                    nomor_memo: details.nomor_memo,
+                                    perihal: details.perihal,
+                                    tanggal_memo: details.tanggal_memo,
+                                    upload_file: details.upload_file,
+                                }}
+                                toCurrencyColumn={[
+                                    "jumlah_anggaran_pumk",
+                                    "total_bayar_ke_SMI",
+                                ]}
+                            />
                         </CardNoHeader>
                     </div>
                 </div>
