@@ -407,6 +407,12 @@ class IndexController extends Controller
 
     public function reminders($covenantId)
     {
+        $latestApproval = DB::query()
+            ->from('approvals_pumk')
+            ->where('deleted_at', null)
+            ->orderBy('approvals_pumk.created_at', 'DESC')
+            ->limit(1);
+
         $data = CovenantDetail::query()
             ->where('covenant_pumk_id', $covenantId)
             ->select(
@@ -415,16 +421,13 @@ class IndexController extends Controller
                 'tanggal_jatuh_tempo',
                 'tanggal_pemenuhan',
                 'request_statuses_pumk.name as request_status',
-                'approvals_pumk.remarks as alasan',
+                'latest_approvals.remarks as alasan',
                 'attachments.upload_file as dokumen',
             )
             ->leftJoin('request_statuses_pumk', 'request_statuses_pumk.id', '=', 'covenant_details_pumk.request_status_pumk_id')
-            ->leftJoin('approvals_pumk', function ($query) {
-                $query->on('approvals_pumk.requestable_type', '=', DB::raw("'App\Domain\PUMK\MasterData\Models\CovenantDetail'"));
-                $query->on('approvals_pumk.requestable_id', '=', 'covenant_details_pumk.id');
-                $query->where('approvals_pumk.deleted_at', null);
-                $query->orderBy('approvals_pumk.created_at', 'DESC');
-                $query->limit(1);
+            ->leftJoinSub($latestApproval, 'latest_approvals', function ($query) {
+                $query->on('latest_approvals.requestable_type', '=', DB::raw("'App\Domain\PUMK\MasterData\Models\CovenantDetail'"));
+                $query->on('latest_approvals.requestable_id', '=', 'covenant_details_pumk.id');
             })
             ->leftJoin('attachments', function ($query) {
                 $query->on('attachments.module_type', '=', DB::raw("'App\Domain\PUMK\MasterData\Models\CovenantDetail'"));
@@ -511,7 +514,7 @@ class IndexController extends Controller
             ]);
 
             $requester_user = User::find($covenant->updated_by);
-            $reminderApproval = $this->setReminderApprovalCovenant($covenantDetail->id, "<strong>".$covenantDetail->nama_dokumen."</strong>".$message, json_encode([$requester_user->role_id]));
+            $reminderApproval = $this->setReminderApprovalCovenant($covenantDetail->id, "<strong>" . $covenantDetail->nama_dokumen . "</strong>" . $message, json_encode([$requester_user->role_id]));
 
             $saveLog = $this->saveLog(
                 'covenant_pumk',
@@ -554,27 +557,27 @@ class IndexController extends Controller
 
         if (!empty($fileData)):
             DB::beginTransaction();
-            try{
+            try {
                 $curUser = Auth::user();
                 $covenantDetail = CovenantDetail::find($formData["covenant_dokumen_id"]);
                 $covenant = $covenantDetail->covenant;
                 $tanggalPemenuhan = Carbon::createFromFormat('d-m-Y', $formData["tanggal_pemenuhan"]);
                 $updateStatus = $covenantDetail->update(["tanggal_pemenuhan" => $tanggalPemenuhan, "request_status_pumk_id" => 1]);
-                if($covenantDetail->attachments()):
+                if ($covenantDetail->attachments()):
                     foreach ($covenantDetail->attachments() as $file) {
-                        File::delete(storage_path('uploads/covenant_pumk/'.$file->upload_file));
+                        File::delete(storage_path('uploads/covenant_pumk/' . $file->upload_file));
                     }
                     $covenantDetail->attachments()->delete();
                 endif;
                 foreach ($fileData["upload_file"] as $key => $value) :
-                    $fileName = $covenantDetail->covenant->nama_covenant."-".$covenantDetail->nama_dokumen.".".$value->getClientOriginalExtension();
+                    $fileName = $covenantDetail->covenant->nama_covenant . "-" . $covenantDetail->nama_dokumen . "." . $value->getClientOriginalExtension();
                     $create = $covenantDetail->attachments()->create(['upload_file' => $fileName]);
                     // save data in path
                     $path = $value->storeAs('uploads/covenant_pumk', $fileName, 'public'); // Store in the public/uploads directory
 
                 endforeach;
 
-                $reminderApproval = $this->setReminderApprovalCovenant($covenantDetail->id, "<strong>".$curUser->name."</strong>"." telah mengunggah dokumen dan menunggu persetujuan untuk ".$covenantDetail->nama_dokumen, json_encode([7]));
+                $reminderApproval = $this->setReminderApprovalCovenant($covenantDetail->id, "<strong>" . $curUser->name . "</strong>" . " telah mengunggah dokumen dan menunggu persetujuan untuk " . $covenantDetail->nama_dokumen, json_encode([7]));
 
                 $saveLog = $this->saveLog(
                     'covenant_pumk',
@@ -592,7 +595,6 @@ class IndexController extends Controller
                 Log::error('Error upload Covenant: ' . $th->getMessage());
 
                 redirect()->route("pumk.covenant.detail", $covenant->id)->with('error', 'Something went wrong!');
-
             }
         endif;
     }
