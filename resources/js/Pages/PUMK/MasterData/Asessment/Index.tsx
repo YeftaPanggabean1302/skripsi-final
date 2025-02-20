@@ -1,11 +1,10 @@
 import TablePUMK from "@/Components/PUMK/Components/Table/TablePUMK";
 import MainPUMK from "@/Layouts/MainPUMK";
-import React, { useMemo } from "react";
+import React from "react";
 import { RoutePUMK, EndPointRoutePumk } from "@/Enums/RoutePUMK";
 import { TableColumnAssessment } from "@/Modules/PUMK";
 import { PermissionCheck } from "@/Utils/PermissionCheck";
 import { PermissionPUMK } from "@/Enums/PermissionPUMK";
-import Table from "@/Components/PUMK/Components/Table/Main/Table";
 
 const Index = () => {
     return (

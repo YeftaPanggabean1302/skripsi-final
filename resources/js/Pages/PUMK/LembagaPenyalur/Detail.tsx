@@ -1,6 +1,7 @@
 import CardNoHeader from "@/Components/PUMK/Components/Cards/CardNoHeader";
 import WorkLogHistory from "@/Components/PUMK/Components/LogHistoryAno/WorkLogHistory";
 import Table from "@/Components/PUMK/Components/Table/Main/Table";
+import VerticalTablePUMK from "@/Components/PUMK/Components/Table/VerticalTablePUMK";
 import { EndPointRoutePumk, RoutePUMK } from "@/Enums/RoutePUMK";
 import DetailPUMK from "@/Layouts/Components/DetailPUMK";
 import MainPUMK from "@/Layouts/MainPUMK";
@@ -45,92 +46,78 @@ const Detail = ({ details }: DetailProps) => {
                                     <b>Detail Lembaga Penyalur</b>
                                 </label>
                             </div>
-                            <div className="col-4 detail-label-title">
-                                <label>
-                                    <strong>Nama Lembaga Penyalur</strong>
-                                </label>
-                            </div>
-                            <div className="col-8 detail-label-information">
-                                <label>{details.nama_lembaga_penyalur}</label>
-                            </div>
-                            <div className="col-4 detail-label-title">
-                                <label>
-                                    <strong>Alamat Lembaga Penyalur</strong>
-                                </label>
-                            </div>
-                            <div className="col-8 detail-label-information">
-                                <label>{details.alamat_lembaga_penyalur}</label>
-                            </div>
-                            <div className="col-4 detail-label-title">
-                                <label>
-                                    <strong>Nama PIC</strong>
-                                </label>
-                            </div>
-                            <div className="col-8 detail-label-information">
-                                <label>{details.nama_pic}</label>
-                            </div>
-                            <div className="col-4 detail-label-title">
-                                <label>
-                                    <strong>Nomor Kontak PIC</strong>
-                                </label>
-                            </div>
-                            <div className="col-8 detail-label-information">
-                                <label>{details.nomor_telepone}</label>
-                            </div>
-                            <div className="col-4 detail-label-title">
-                                <label>
-                                    <strong>Nama Akun Rekening</strong>
-                                </label>
-                            </div>
-                            <div className="col-8 detail-label-information">
-                                <label>{details.nama_akun_rekening}</label>
-                            </div>
-                            <div className="col-4 detail-label-title">
-                                <label>
-                                    <strong>Nama Bank</strong>
-                                </label>
-                            </div>
-                            <div className="col-8 detail-label-information">
-                                <label>{details.nama_bank}</label>
-                            </div>
-                            <div className="col-4 detail-label-title">
-                                <label>
-                                    <strong>Deskripsi</strong>
-                                </label>
-                            </div>
-                            <div className="col-8 detail-label-information">
-                                <label>{details.prihal}</label>
-                            </div>
-                            <div className="col-4 detail-label-title">
-                                <label>
-                                    <strong>NPWP</strong>
-                                </label>
-                            </div>
-                            <div className="col-8 detail-label-information">
-                                <label>{details.npwp}</label>
-                            </div>
-                            <div className="col-4 detail-label-title">
-                                <label>
-                                    <strong>NIB</strong>
-                                </label>
-                            </div>
-                            <div className="col-8 detail-label-information">
-                                <label>{details.nib}</label>
-                            </div>
-                            <div className="col-12 px-0 py-3 text-center">
+                            <VerticalTablePUMK
+                                labels={[
+                                    {
+                                        label: "Nama Lembaga Penyalur",
+                                        key: "nama_lembaga_penyalur",
+                                    },
+                                    {
+                                        label: "Alamat Lembaga",
+                                        key: "alamat_lembaga",
+                                    },
+                                    {
+                                        label: "Nama PIC",
+                                        key: "nama_pic",
+                                    },
+                                    {
+                                        label: "Nomor Kontak PIC",
+                                        key: "nomor_telepone",
+                                    },
+                                    {
+                                        label: "Nama Akun Rekening",
+                                        key: "nama_akun_rekening",
+                                    },
+                                    {
+                                        label: "Nama Bank",
+                                        key: "nama_bank",
+                                    },
+                                    {
+                                        label: "Deskripsi",
+                                        key: "prihal",
+                                    },
+                                    {
+                                        label: "NPWP",
+                                        key: "npwp",
+                                    },
+                                    {
+                                        label: "NIB",
+                                        key: "nib",
+                                    },
+                                ]}
+                                data={{
+                                    nama_lembaga_penyalur:
+                                        details.nama_lembaga_penyalur,
+                                    alamat_lembaga:
+                                        details.alamat_lembaga_penyalur,
+                                    nama_pic: details.nama_pic,
+                                    nomor_telepone: details.nomor_telepone,
+                                    nama_akun_rekening:
+                                        details.nama_akun_rekening,
+                                    nama_bank: details.nama_bank,
+                                    prihal: details.prihal,
+                                    npwp: details.npwp,
+                                    nib: details.nib,
+                                }}
+                            />
+                            <div
+                                className="col-12 px-0 py-3 text-center"
+                                style={{ overflow: "hidden" }}
+                            >
                                 <svg
-                                    width="1087"
-                                    height="1"
-                                    viewBox="0 0 1087 1"
+                                    width="100%"
+                                    height="1" // Adjust height if needed
+                                    viewBox="0 0 100 1" // Enhanced viewBox
+                                    preserveAspectRatio="none" // Ensures the line stretches to fit the container
                                     fill="none"
                                     xmlns="http://www.w3.org/2000/svg"
                                 >
                                     <line
                                         y1="0.5"
-                                        x2="1087"
+                                        x2="100"
                                         y2="0.5"
                                         stroke="#C6C6C9"
-                                        stroke-dasharray="10 10"
+                                        stroke-dasharray="1 1"
                                     />
                                 </svg>
                             </div>

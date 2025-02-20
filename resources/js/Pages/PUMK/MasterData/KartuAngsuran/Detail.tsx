@@ -56,7 +56,7 @@ const Detail = ({ details }: DetailProps) => {
                                 className="badge badge-warning-pumk ml-2"
                                 style={{ pointerEvents: "none" }}
                             >
-                                Draft Kartu Angsuran
+                                Draft
                             </button>
                         ) : (
                             <button
@@ -64,7 +64,7 @@ const Detail = ({ details }: DetailProps) => {
                                 className="badge badge-success-pumk ml-2"
                                 style={{ pointerEvents: "none" }}
                             >
-                                Kartu Angsuran Selesai
+                                Selesai
                             </button>
                         )}
                     </div>
