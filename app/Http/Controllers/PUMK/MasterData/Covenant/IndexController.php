@@ -4,6 +4,7 @@ namespace App\Http\Controllers\PUMK\MasterData\Covenant;
 
 use App\Domain\Common\Models\Attachment;
 use App\Domain\IAM\Constants\PermissionConstant;
+use App\Domain\IAM\Models\User;
 use App\Domain\PUMK\LembagaPenyalur\Models\LembagaPenyalurModels;
 use App\Domain\PUMK\MasterData\Models\ApprovalStatus;
 use App\Domain\PUMK\MasterData\Models\Approver;
@@ -21,6 +22,7 @@ use App\Domain\PUMK\MasterData\Models\VerifikasiModels;
 use App\Domain\PUMK\MasterData\Traits\LogHistoryTraits;
 use App\Domain\PUMK\MasterData\Traits\NumbersFormat;
 use App\Domain\PUMK\RekapPenyaluran\Traits\RekapPenyaluranTraits;
+use App\Domain\PUMK\Reminder\Traits\ApprovalCovenantTraits;
 use Illuminate\Support\Facades\File;
 use App\Http\Controllers\Controller;
 use Carbon\Carbon;
@@ -32,11 +34,14 @@ use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 use ZipArchive;
 
+use function PHPSTORM_META\type;
+
 class IndexController extends Controller
 {
     use LogHistoryTraits;
     use NumbersFormat;
     use RekapPenyaluranTraits;
+    use ApprovalCovenantTraits;
 
     public function index()
     {
@@ -418,6 +423,8 @@ class IndexController extends Controller
                 $query->on('approvals_pumk.requestable_type', '=', DB::raw("'App\Domain\PUMK\MasterData\Models\CovenantDetail'"));
                 $query->on('approvals_pumk.requestable_id', '=', 'covenant_details_pumk.id');
                 $query->where('approvals_pumk.deleted_at', null);
+                $query->orderBy('approvals_pumk.created_at', 'DESC');
+                $query->limit(1);
             })
             ->leftJoin('attachments', function ($query) {
                 $query->on('attachments.module_type', '=', DB::raw("'App\Domain\PUMK\MasterData\Models\CovenantDetail'"));
@@ -462,8 +469,10 @@ class IndexController extends Controller
         }
 
         $status = 'Terpenuhi';
+        $message = ' telah disetujui oleh Team Leader';
         if ($request->status === 'Ditolak') {
             $status = 'Ditolak';
+            $message = ' telah ditolak oleh Team Leader, silahkan upload kembali dokumen yang dibutuhkan.';
         }
 
         $requestStatus = RequestStatus::where('name', $status)->first();
@@ -481,7 +490,6 @@ class IndexController extends Controller
         }
 
         DB::beginTransaction();
-
         try {
             $covenantDetail->update([
                 'request_status_pumk_id' => $requestStatus->id,
@@ -501,6 +509,9 @@ class IndexController extends Controller
                 'created_by' => $curUser->id,
                 'updated_by' => $curUser->id,
             ]);
+
+            $requester_user = User::find($covenant->updated_by);
+            $reminderApproval = $this->setReminderApprovalCovenant($covenantDetail->id, "<strong>".$covenantDetail->nama_dokumen."</strong>".$message, json_encode([$requester_user->role_id]));
 
             $saveLog = $this->saveLog(
                 'covenant_pumk',
@@ -562,6 +573,8 @@ class IndexController extends Controller
                     $path = $value->storeAs('uploads/covenant_pumk', $fileName, 'public'); // Store in the public/uploads directory
 
                 endforeach;
+
+                $reminderApproval = $this->setReminderApprovalCovenant($covenantDetail->id, "<strong>".$curUser->name."</strong>"." telah mengunggah dokumen dan menunggu persetujuan untuk ".$covenantDetail->nama_dokumen, json_encode([7]));
 
                 $saveLog = $this->saveLog(
                     'covenant_pumk',
