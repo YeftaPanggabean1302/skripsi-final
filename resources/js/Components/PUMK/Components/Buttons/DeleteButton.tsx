@@ -8,12 +8,14 @@ interface DeleteButtonProps {
     addClass?: string;
     apiUrl: string; // API link for the delete action
     redirectUrl: string;
+    disabled?: boolean;
 }
 
 const DeleteButton = ({
     addClass = "",
     apiUrl,
     redirectUrl,
+    disabled = false,
 }: DeleteButtonProps) => {
     const handleDelete = async () => {
         const result = await Swal.fire({
@@ -86,6 +88,7 @@ const DeleteButton = ({
                 background: "#E7242A",
                 borderColor: "#E7242A",
             }}
+            disabled={disabled}
         >
             <svg
                 width="24"
