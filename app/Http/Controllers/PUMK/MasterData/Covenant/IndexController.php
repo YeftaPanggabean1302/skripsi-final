@@ -182,11 +182,15 @@ class IndexController extends Controller
             ? Carbon::parse($detail->perjanjian_kerjasama_pumk->tanggal_pks)->format('d-m-Y')
             : null;
 
+        // Check if already upload any file
+        $can_be_deleted = $detail->covenantDetails->flatMap->attachments->isEmpty();
+
         // Create logs
         $this->auditCustomLog(Covenant::class, 'Open Detail Tab', $id);
 
         return Inertia::render('PUMK/MasterData/Covenant/Detail', [
-            'detail' => $detail
+            'detail' => $detail,
+            'can_be_deleted' => $can_be_deleted
         ]);
     }
 

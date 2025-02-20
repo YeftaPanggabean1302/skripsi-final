@@ -44,19 +44,19 @@ class CovenantDetail extends Model implements Auditable
         $jatuh_tempo = Carbon::createFromFormat('Y-m-d', $this->tanggal_jatuh_tempo);
         $daysDifference = $now->diffInWeekdays($jatuh_tempo);
 
-        if($now->lte($jatuh_tempo)){
+        if($now->startOfDay()->lte($jatuh_tempo->startOfDay())){
             $user = User::find($this->updated_by);
             if($daysDifference == 0){
                 ReminderModel::create(
-                    ["ids_primary_module" => $this->id, "module" => "covenant", "messages" => "<strong>" . $this->nama_dokumen . "</strong> telah jatuh tempo pada hari ini, mohon segera mengumpulkan dokumen.", "to_role" => json_encode([$user->role_id])]
+                    ["ids_primary_module" => $this->id, "module" => "covenant", "messages" => "<strong>" . $this->nama_dokumen . "</strong> telah jatuh tempo pada hari ini, mohon untuk segera mengumpulkan dokumen.", "to_role" => json_encode([$user->role_id])]
                 );
             } elseif ($daysDifference == 1){
                 ReminderModel::create(
-                    ["ids_primary_module" => $this->id, "module" => "covenant", "messages" => "<strong>" . $this->nama_dokumen . "</strong>, akan jatuh tempo besok pada tanggal ". date_format($jatuh_tempo, "d F Y") . ", mohon segera mengumpulkan dokumen.", "to_role" => json_encode([$user->role_id])]
+                    ["ids_primary_module" => $this->id, "module" => "covenant", "messages" => "<strong>" . $this->nama_dokumen . "</strong>, akan jatuh tempo besok pada tanggal ". date_format($jatuh_tempo, "d F Y") . ", mohon untuk segera mengumpulkan dokumen.", "to_role" => json_encode([$user->role_id])]
                 );
             } elseif (in_array($daysDifference, [2,3])){
                 ReminderModel::create(
-                    ["ids_primary_module" => $this->id, "module" => "covenant", "messages" => "<strong>" . $this->nama_dokumen . "</strong>, akan jatuh tempo ".$daysDifference." hari lagi pada tangal ". date_format($jatuh_tempo, "d F Y") . ", mohon segera mengumpulkan dokumen.", "to_role" => json_encode([$user->role_id])]
+                    ["ids_primary_module" => $this->id, "module" => "covenant", "messages" => "<strong>" . $this->nama_dokumen . "</strong>, akan jatuh tempo ".$daysDifference." hari lagi pada tangal ". date_format($jatuh_tempo, "d F Y") . ", mohon untuk segera mengumpulkan dokumen.", "to_role" => json_encode([$user->role_id])]
                 );
             }
         }
