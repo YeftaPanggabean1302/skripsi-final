@@ -287,7 +287,7 @@ class IndexController extends Controller
         }
 
         // Sort by request if exist
-        if($request->has('sortColumn') && !empty($request->input('sortColumn'))) :
+        if ($request->has('sortColumn') && !empty($request->input('sortColumn'))) :
             $query->orderBy($request->input('sortColumn'), $request->input("sortOrder"));
         else :
             $query->orderBy('lembaga_penyaluran_pumk.id', "DESC");
@@ -344,12 +344,12 @@ class IndexController extends Controller
                 'lembaga_penyaluran_details_pumk.jumlah_anggaran_pumk',
             )->orderBy('lembaga_penyaluran_details_pumk.tahun_penyaluran', 'DESC');
 
-        if($request->get('tahunPenyaluran')):
+        if ($request->get('tahunPenyaluran')):
             $query->whereRaw('CAST([tahun_penyaluran] AS INT) <= ?', [$request->input('tahunPenyaluran')]);
         endif;
 
         // Paginate the results
-        if($request->get('isPagination') == "true"):
+        if ($request->get('isPagination') == "true"):
             // Paginate the results
             $data = $query->paginate($request->get('per_page', 10));
         else:
@@ -655,10 +655,16 @@ class IndexController extends Controller
         if (empty($tahun)) return [];
 
         // Make sure not selected already selected lembaga_penyaluran_details
-        $covenants = Covenant::pluck('lembaga_penyaluran_details_pumk_id')->toArray();
+        $covenants = Covenant::query()
+            ->where('status', '!=', 'draft')
+            ->pluck('lembaga_penyaluran_details_pumk_id')
+            ->toArray();
 
         // Now get available data in Lembaga_penyaluran_details
-        $lembaga_penyaluran_details = LembagaPenyalurDetailsModels::whereNotIn("id", $covenants)->where("tahun_penyaluran", $tahun)->get();
+        $lembaga_penyaluran_details = LembagaPenyalurDetailsModels::query()
+            ->has('assessment_pumk.pks')
+            ->whereNotIn("id", $covenants)->where("tahun_penyaluran", $tahun)
+            ->get();
 
         foreach ($lembaga_penyaluran_details as $key => $value) :
 

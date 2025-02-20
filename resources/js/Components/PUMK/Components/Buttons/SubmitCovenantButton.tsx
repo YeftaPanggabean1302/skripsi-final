@@ -238,7 +238,7 @@ export const SubmitCovenantButton = ({
                     imageHeight: 250,
                     imageAlt: "Custom Image",
                     showCancelButton: true,
-                    confirmButtonColor: "#016A4B",
+                    confirmButtonColor: "#0096F2",
                     cancelButtonColor: "#E7242A",
                     confirmButtonText: "Ya, Lanjutkan",
                     cancelButtonText: "Batal",

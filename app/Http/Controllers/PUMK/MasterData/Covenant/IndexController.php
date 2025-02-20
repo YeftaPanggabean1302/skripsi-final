@@ -134,6 +134,7 @@ class IndexController extends Controller
             // Save data
             $covenant = Covenant::create($save_data);
             $requestStatus = RequestStatus::where('name', 'Belum Jatuh Tempo')->first();
+            $requestStatusDueDate = RequestStatus::where('name', 'Jatuh Tempo')->first();
 
             if (isset($formData['reminders'])) {
                 foreach ($formData['reminders'] as $key => $reminder) {
@@ -141,7 +142,9 @@ class IndexController extends Controller
                         'nama_dokumen' => $reminder['name'],
                         'tanggal_jatuh_tempo' => $reminder['dueDate'],
                         'tanggal_pemenuhan' => null,
-                        'request_status_pumk_id' => $requestStatus->id,
+                        'request_status_pumk_id' => now()->lessThan($reminder['dueDate'])
+                            ? $requestStatus->id
+                            : $requestStatusDueDate->id,
                         'created_by' => $curUser->id,
                         'updated_by' => $curUser->id,
                     ]);
@@ -437,6 +440,7 @@ class IndexController extends Controller
                 $query->on('attachments.module_type', '=', DB::raw("'App\Domain\PUMK\MasterData\Models\CovenantDetail'"));
                 $query->on('attachments.module_id', '=', 'covenant_details_pumk.id');
             })
+            ->orderBy('tanggal_jatuh_tempo', 'asc')
             ->paginate(100);
 
         foreach ($data as $key => $value) {
