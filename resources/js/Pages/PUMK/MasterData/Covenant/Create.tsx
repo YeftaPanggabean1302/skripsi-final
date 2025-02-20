@@ -421,7 +421,7 @@ const Create = () => {
                     <div className="col-6">
                         <div className="form-group">
                             <label className="text-primary-pumk fs-8">
-                                <span>Nama Lembaga</span>
+                                <span>Nama Lembaga Penyalur</span>
                                 <span style={{ color: "red" }}> *</span>
                             </label>
                             <Select
@@ -437,7 +437,9 @@ const Create = () => {
                                 clearOnBlur={true}
                                 style={{ borderRadius: "8px" }}
                                 className={`${
-                                    errors.nama_lembaga ? "is-invalid" : ""
+                                    errors.nama_lembaga
+                                        ? "form-control is-invalid"
+                                        : ""
                                 }`}
                             />
                             {errors.nama_lembaga && (
@@ -445,12 +447,12 @@ const Create = () => {
                                     className="fs-10"
                                     style={{
                                         width: "100%",
-                                        color: "#dc3545",
+                                        color: "#ff0000",
                                         marginTop: ".25rem",
                                         fontSize: "80%",
                                     }}
                                 >
-                                    "Nama Lembaga" is required.
+                                    "Nama Lembaga Penyalur" is required.
                                 </div>
                             )}
                         </div>
@@ -466,14 +468,19 @@ const Create = () => {
                                 placeholderOptions="Pilih sektor penyaluran PUMK"
                                 required={true}
                                 value={formState.sektor_penyaluran_id}
+                                addClassSelect={`${
+                                    errors.sektor_penyaluran_id
+                                        ? "form-control is-invalid"
+                                        : ""
+                                }`}
                             />
                             {errors.sektor_penyaluran_id && (
                                 <div
                                     className="fs-10"
                                     style={{
                                         width: "100%",
-                                        color: "#dc3545",
-                                        marginTop: ".25rem",
+                                        color: "#ff0000",
+                                        marginTop: "-12px",
                                         fontSize: "80%",
                                     }}
                                 >
