@@ -3,6 +3,7 @@ import DownloadButton from "@/Components/PUMK/Components/Buttons/DownloadButton"
 import EditButton from "@/Components/PUMK/Components/Buttons/EditButton";
 import CardNoHeader from "@/Components/PUMK/Components/Cards/CardNoHeader";
 import WorkLogHistory from "@/Components/PUMK/Components/LogHistoryAno/WorkLogHistory";
+import VerticalTablePUMK from "@/Components/PUMK/Components/Table/VerticalTablePUMK";
 import { PermissionPUMK } from "@/Enums/PermissionPUMK";
 import { EndPointRoutePumk, RoutePUMK } from "@/Enums/RoutePUMK";
 import DetailPUMK from "@/Layouts/Components/DetailPUMK";
@@ -95,85 +96,64 @@ const Detail = ({ details }: DetailProps) => {
                                     <b>Detail FPKK</b>
                                 </label>
                             </div>
-                            <div className="col-4 detail-label-title">
-                                <label>
-                                    <strong>Nama File Assessment</strong>
-                                </label>
-                            </div>
-                            <div className="col-8 detail-label-information">
-                                <label>{details.nama_file_assessment}</label>
-                            </div>
-                            <div className="col-4 detail-label-title">
-                                <label>
-                                    <strong>Nama File</strong>
-                                </label>
-                            </div>
-                            <div className="col-8 detail-label-information">
-                                <label>{details.nama_file_fpkk}</label>
-                            </div>
-                            <div className="col-4 detail-label-title">
-                                <label>
-                                    <strong>Nama Lembaga Penyalur</strong>
-                                </label>
-                            </div>
-                            <div className="col-8 detail-label-information">
-                                <label>{details.nama_lembaga_penyalur}</label>
-                            </div>
-                            <div className="col-4 detail-label-title">
-                                <label>
-                                    <strong>Tahun Penyaluran</strong>
-                                </label>
-                            </div>
-                            <div className="col-8 detail-label-information">
-                                <label>{details.tahun_penyaluran}</label>
-                            </div>
-                            <div className="col-4 detail-label-title">
-                                <label>
-                                    <strong>Nomor FPKK</strong>
-                                </label>
-                            </div>
-                            <div className="col-8 detail-label-information">
-                                <label>{details.nomor_fpkk}</label>
-                            </div>
-                            <div className="col-4 detail-label-title">
-                                <label>
-                                    <strong>Nama Kegiatan</strong>
-                                </label>
-                            </div>
-                            <div className="col-8 detail-label-information">
-                                <label>{details.nama_kegiatan}</label>
-                            </div>
-                            <div className="col-4 detail-label-title">
-                                <label>
-                                    <strong>Tanggal FPKK</strong>
-                                </label>
-                            </div>
-                            <div className="col-8 detail-label-information">
-                                <label>{details.tanggal_fpkk}</label>
-                            </div>
-                            <div className="col-4 detail-label-title">
-                                <label>
-                                    <strong>Estimasi Biaya</strong>
-                                </label>
-                            </div>
-
-                            <div className="col-8 detail-label-information">
-                                <label>
-                                    Rp.{" "}
-                                    {new Intl.NumberFormat("id-ID").format(
-                                        details.estimasi_biaya,
-                                    )}
-                                </label>
-                            </div>
-                            <div className="col-4 detail-label-title">
-                                <label>
-                                    <strong>File FPKK</strong>
-                                </label>
-                            </div>
-
-                            <div className="col-8 detail-label-information">
-                                <label>{details.upload_file}</label>
-                            </div>
+                            <VerticalTablePUMK
+                                labels={[
+                                    {
+                                        label: "Nama File Assessment",
+                                        key: "nama_file_assessment",
+                                    },
+                                    {
+                                        label: "Nama File FPKK",
+                                        key: "nama_file_fpkk",
+                                    },
+                                    {
+                                        label: "Nama Lembaga Penyalur",
+                                        key: "nama_lembaga_penyalur",
+                                    },
+                                    {
+                                        label: "Tahun Penyaluran",
+                                        key: "tahun_penyaluran",
+                                    },
+                                    {
+                                        label: "Nomor FPKK",
+                                        key: "nomor_fpkk",
+                                    },
+                                    {
+                                        label: "Nama Kegiatan",
+                                        key: "nama_kegiatan",
+                                    },
+                                    {
+                                        label: "Tanggal FPKK",
+                                        key: "tanggal_fpkk",
+                                    },
+                                    {
+                                        label: "Estimasi Biaya",
+                                        key: "estimasi_biaya",
+                                    },
+                                    {
+                                        label: "File FPKK",
+                                        key: "upload_file",
+                                    },
+                                ]}
+                                data={{
+                                    nama_file_assessment:
+                                        details.nama_file_assessment,
+                                    nama_file_fpkk: details.nama_file_fpkk,
+                                    nama_lembaga_penyalur:
+                                        details.nama_lembaga_penyalur,
+                                    tahun_penyaluran: details.tahun_penyaluran,
+                                    nomor_fpkk: details.nomor_fpkk,
+                                    nama_kegiatan: details.nama_kegiatan,
+                                    tanggal_fpkk: details.tanggal_fpkk,
+                                    estimasi_biaya: details.estimasi_biaya,
+                                    upload_file: details.upload_file,
+                                }}
+                                toCurrencyColumn={["estimasi_biaya"]}
+                                dateFormatColumn={[
+                                    "tanggal_fpkk",
+                                    "tanggal_assessment",
+                                ]}
+                            />
                         </CardNoHeader>
                     </div>
                 </div>

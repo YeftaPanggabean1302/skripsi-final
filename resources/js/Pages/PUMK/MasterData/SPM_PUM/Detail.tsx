@@ -3,6 +3,7 @@ import DownloadButton from "@/Components/PUMK/Components/Buttons/DownloadButton"
 import EditButton from "@/Components/PUMK/Components/Buttons/EditButton";
 import CardNoHeader from "@/Components/PUMK/Components/Cards/CardNoHeader";
 import WorkLogHistory from "@/Components/PUMK/Components/LogHistoryAno/WorkLogHistory";
+import VerticalTablePUMK from "@/Components/PUMK/Components/Table/VerticalTablePUMK";
 import { PermissionPUMK } from "@/Enums/PermissionPUMK";
 import { EndPointRoutePumk, RoutePUMK } from "@/Enums/RoutePUMK";
 import DetailPUMK from "@/Layouts/Components/DetailPUMK";
@@ -90,48 +91,40 @@ const Detail = ({ details }: DetailProps) => {
                                     <b>Detail SPM/PUM</b>
                                 </label>
                             </div>
-                            <div className="col-4 detail-label-title">
-                                <label>
-                                    <strong>Nama File Assessment</strong>
-                                </label>
-                            </div>
-                            <div className="col-8 detail-label-information">
-                                <label>{details.nama_file_assessment}</label>
-                            </div>
-                            <div className="col-4 detail-label-title">
-                                <label>
-                                    <strong>Tahun Penyaluran</strong>
-                                </label>
-                            </div>
-                            <div className="col-8 detail-label-information">
-                                <label>{details.tahun_penyaluran}</label>
-                            </div>
-                            <div className="col-4 detail-label-title">
-                                <label>
-                                    <strong>Nama Lembaga Penyalur</strong>
-                                </label>
-                            </div>
-                            <div className="col-8 detail-label-information">
-                                <label>{details.nama_lembaga}</label>
-                            </div>
-                            <div className="col-4 detail-label-title">
-                                <label>
-                                    <strong>File Invoice</strong>
-                                </label>
-                            </div>
-
-                            <div className="col-8 detail-label-information">
-                                <label>{details.upload_file_invoice}</label>
-                            </div>
-                            <div className="col-4 detail-label-title">
-                                <label>
-                                    <strong>File Kwitansi</strong>
-                                </label>
-                            </div>
-
-                            <div className="col-8 detail-label-information">
-                                <label>{details.upload_file_kwitansi}</label>
-                            </div>
+                            <VerticalTablePUMK
+                                labels={[
+                                    {
+                                        label: "Nama File Assessment",
+                                        key: "nama_file_assessment",
+                                    },
+                                    {
+                                        label: "Tahun Penyaluran",
+                                        key: "tahun_penyaluran",
+                                    },
+                                    {
+                                        label: "Nama Lembaga",
+                                        key: "nama_lembaga",
+                                    },
+                                    {
+                                        label: "Upload File Invoice",
+                                        key: "upload_file_invoice",
+                                    },
+                                    {
+                                        label: "Upload File Kwitansi",
+                                        key: "upload_file_kwitansi",
+                                    },
+                                ]}
+                                data={{
+                                    nama_file_assessment:
+                                        details.nama_file_assessment,
+                                    tahun_penyaluran: details.tahun_penyaluran,
+                                    nama_lembaga: details.nama_lembaga,
+                                    upload_file_invoice:
+                                        details.upload_file_invoice,
+                                    upload_file_kwitansi:
+                                        details.upload_file_kwitansi,
+                                }}
+                            />
                         </CardNoHeader>
                     </div>
                 </div>
