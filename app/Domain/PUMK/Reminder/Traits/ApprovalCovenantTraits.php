@@ -6,14 +6,14 @@ use App\Domain\PUMK\Reminder\ReminderModel;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
-trait UploadCovenantTraits
+trait ApprovalCovenantTraits
 {
     public function setReminderApprovalCovenant($covenantDetailId, $message, $toRole = null){
         try{
             DB::beginTransaction();
 
             ReminderModel::create(
-                ["ids_primary_module" => $covenantDetailId, "module" => $message, "to_role" => $toRole]
+                ["ids_primary_module" => $covenantDetailId, "module" => "covenant", "messages" => $message, "to_role" => $toRole]
             );
 
             DB::commit();

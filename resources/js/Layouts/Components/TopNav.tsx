@@ -257,7 +257,7 @@ const TopNav = ({
                                         ) : (
                                             reminderList.map((row, index) => (
                                                 <div
-                                                    className={`new-reminder ${
+                                                    className={`new-reminder fs-8 ${
                                                         !row.is_read
                                                             ? "unread"
                                                             : ""
