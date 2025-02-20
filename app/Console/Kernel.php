@@ -52,8 +52,7 @@ class Kernel extends ConsoleKernel
         $schedule->command("reminderdraftpumk:check")->dailyAt('07:00');
         $schedule->command("reminderassessmentstuckpumk:check")->dailyAt('07:00');
         $schedule->command("outstanding:dashboard-pumk")->everyTwoHours();
-        // $schedule->command("remindercovenantjatuhtempo:check")->weekdays()->at('07:00');
-        $schedule->command("remindercovenantjatuhtempo:check")->everyMinute(); //untuk testing
+        $schedule->command("remindercovenantjatuhtempo:check")->weekdays()->at('07:00');
     }
 
     /**

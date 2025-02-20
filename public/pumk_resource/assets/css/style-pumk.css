@@ -7053,6 +7053,16 @@ header .form-inline .search-form.close {
     font-weight: 400;
 }
 
+.badge-info-pumk {
+    padding: 1em;
+    border: 1px solid #439ad0;
+    font-size: 12px;
+    color: #439ad0;
+    background: #e9f1fe;
+    border-radius: 8px;
+    font-weight: 400;
+}
+
 .badge-success-pumk {
     padding: 1em;
     border: 1px solid #06a656;

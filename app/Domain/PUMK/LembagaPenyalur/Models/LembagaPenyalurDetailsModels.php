@@ -4,6 +4,7 @@ namespace App\Domain\PUMK\LembagaPenyalur\Models;
 
 use App\Domain\PUMK\MasterData\Models\Assessment;
 use App\Domain\PUMK\MasterData\Models\BastModels;
+use App\Domain\PUMK\MasterData\Models\Covenant;
 use App\Domain\PUMK\MasterData\Models\KartuAngsuran;
 use App\Domain\PUMK\MasterData\Models\MitraBinaanModels;
 use App\Domain\PUMK\MasterData\Models\SpmPumModels;
@@ -59,6 +60,11 @@ class LembagaPenyalurDetailsModels extends Model implements Auditable
     public function rekap_penyaluran()
     {
         return $this->hasOne(RekapPenyaluranModels::class, 'id_lembaga_penyaluran_details_pumk', 'id');
+    }
+
+    public function covenant()
+    {
+        return $this->hasOne(Covenant::class, 'lembaga_penyaluran_details_pumk_id', 'id');
     }
 
     public function getStepProgressDokumentasiPenyaluran()

@@ -203,8 +203,6 @@ const Table = ({
         status,
     ) => {
         e.preventDefault();
-        console.log(id, status);
-
         let swalOptions = {};
         if (status === "Disetujui") {
             swalOptions = {
@@ -258,7 +256,6 @@ const Table = ({
 
         Swal.fire(swalOptions).then((result) => {
             if (result.isConfirmed) {
-                console.log(id);
                 Inertia.post(
                     `${EndPointRoutePumk.CovenantReminderApproval}/${id}`,
                     {
@@ -780,6 +777,15 @@ const Table = ({
                                                                   ],
                                                               )
                                                             ? "badge badge-secondary-pumk"
+                                                            : [
+                                                                  "Jatuh Tempo",
+                                                              ].includes(
+                                                                  row[
+                                                                      col
+                                                                          .accessorKey
+                                                                  ],
+                                                              )
+                                                            ? "badge badge-info-pumk"
                                                             : "badge badge-warning-pumk"
                                                     }
                                                 >
