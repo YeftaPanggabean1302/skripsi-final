@@ -421,6 +421,7 @@ const Edit = () => {
                                 onDataChange={handleTableDataJadwal}
                                 header={formState.suku_bunga}
                                 data={jadwal}
+                                status={forms.status}
                             />
                         </div>
                     </div>

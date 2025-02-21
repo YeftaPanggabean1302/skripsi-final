@@ -9,7 +9,7 @@ interface DraftButtonProps {
     onSuccess?: (response: any) => void;
     requiredFields?: string[]; // New prop for required fields
     redirectUrl?: string;
-    setFieldError?: (field: string, message: string) => void; // Optional error handler
+    setFieldError?: (field: string, message: string) => void;
     mode?: string;
     disabled?: boolean;
 }
@@ -19,7 +19,7 @@ export const DraftButton = ({
     data,
     url,
     onSuccess,
-    requiredFields = [], // Default to an empty array if not provided
+    requiredFields = [],
     redirectUrl = "/",
     setFieldError = () => {},
     mode = "create",
@@ -27,77 +27,56 @@ export const DraftButton = ({
 }: DraftButtonProps) => {
     const [error, setError] = useState<string | null>(null);
     const [isSubmitting, setIsSubmitting] = useState(false);
-    const [uniq, setUniq] = useState(true);
+
+    // Helper function to generate error messages
+    const generateErrorMessage = (field: string) => {
+        return `"${field
+            .replace(/_./g, (match) => " " + match.charAt(1).toUpperCase())
+            .replace(/^./, (match) => match.toUpperCase())}" is required.`;
+    };
 
     const validateData = () => {
         let errorFound = false;
+        let errorMessage = null;
 
         // Clear previous errors if setFieldError is provided
         if (setFieldError) {
-            requiredFields.forEach((field) => setFieldError(field, null)); // Clear previous errors
+            requiredFields.forEach((field) => setFieldError(field, null));
         }
 
         for (const field of requiredFields) {
             const fieldValue = data["form"][field];
-            let errorMessage = null;
 
             // Check for required field validation
             if (fieldValue == null || fieldValue === "") {
-                errorMessage = `"${field
-                    .replace(
-                        /_./g,
-                        (match) => " " + match.charAt(1).toUpperCase(),
-                    )
-                    .replace(/^./, (match) =>
-                        match.toUpperCase(),
-                    )}" is required.`;
+                errorMessage = generateErrorMessage(field);
             } else if (
                 fieldValue instanceof FileList &&
                 fieldValue.length === 0
             ) {
-                errorMessage = `"${field
-                    .replace(
-                        /_./g,
-                        (match) => " " + match.charAt(1).toUpperCase(),
-                    )
-                    .replace(/^./, (match) =>
-                        match.toUpperCase(),
-                    )}" is required.`;
+                errorMessage = generateErrorMessage(field);
             } else if (typeof fieldValue === "string" && !fieldValue.trim()) {
-                errorMessage = `"${field
-                    .replace(
-                        /_./g,
-                        (match) => " " + match.charAt(1).toUpperCase(),
-                    )
-                    .replace(/^./, (match) =>
-                        match.toUpperCase(),
-                    )}" is required.`;
+                errorMessage = generateErrorMessage(field);
             }
 
             if (
-                field == "total_bayar_ke_SMI" &&
-                (fieldValue == "" || fieldValue == "0")
+                field === "total_bayar_ke_SMI" &&
+                (fieldValue === "" || fieldValue === "0")
             ) {
-                errorMessage = `"${field
-                    .replace(
-                        /_./g,
-                        (match) => " " + match.charAt(1).toUpperCase(),
-                    )
-                    .replace(/^./, (match) =>
-                        match.toUpperCase(),
-                    )}" is required.`;
+                errorMessage = generateErrorMessage(field);
             }
 
             // If there's an error, trigger setFieldError to display it in InputForm (if setFieldError is provided)
             if (errorMessage) {
                 errorFound = true;
                 if (setFieldError) {
-                    setFieldError(field, errorMessage);
+                    // setFieldError(field, errorMessage);
                 }
             }
         }
 
-        return !errorFound;
+        // return !errorFound;
+        return errorMessage;
     };
 
     const handleSubmit = async (e: React.MouseEvent<HTMLButtonElement>) => {
@@ -106,25 +85,25 @@ export const DraftButton = ({
         // Validate the form data
         const isValid = validateData();
 
-        if (!isValid) {
+        if (isValid !== null) {
             // If validation fails, show SweetAlert and stop submission
             Swal.fire({
                 title: "Required field!",
                 imageUrl: "/images/alert/alert-delete.svg",
                 imageWidth: 195,
                 imageHeight: 195,
-                text: "Please fill in all required fields.",
+                text: `Field ${isValid}`,
                 confirmButtonColor: "#0096F2",
-                showConfirmButton: true, // Remove the confirmation button
-                allowOutsideClick: false, // Disable closing by clicking outside
-                allowEscapeKey: false, // Disable closing with the ESC key
+                showConfirmButton: true,
+                allowOutsideClick: false,
+                allowEscapeKey: false,
                 confirmButtonText: "Kembali",
                 customClass: {
                     confirmButton: "border-radius-pumk fs-8",
                     title: "fw-bolder fs-5",
                 },
             });
-            return; // Stop the form submission process
+            return;
         }
 
         // Check If Table Detail Angsuran Already Generated or not!
@@ -136,23 +115,23 @@ export const DraftButton = ({
                 imageHeight: 195,
                 text: "Table Detail Angsuran need to generated first!",
                 confirmButtonColor: "#0096F2",
-                showConfirmButton: true, // Remove the confirmation button
-                allowOutsideClick: false, // Disable closing by clicking outside
-                allowEscapeKey: false, // Disable closing with the ESC key
+                showConfirmButton: true,
+                allowOutsideClick: false,
+                allowEscapeKey: false,
                 confirmButtonText: "Kembali",
                 customClass: {
                     confirmButton: "border-radius-pumk fs-8",
                     title: "fw-bolder fs-5",
                 },
             });
-            return; // Stop the form submission process
+            return;
         }
 
         setError(null); // Clear previous errors
 
         Swal.fire({
             title: "Apakah Anda Yakin Untuk Masukkan ke Draft?",
-            imageUrl: "/images/alert/alert-draft.svg", // Replace with your image URL
+            imageUrl: "/images/alert/alert-draft.svg",
             imageWidth: 250,
             imageHeight: 250,
             imageAlt: "Custom Image",
@@ -195,7 +174,7 @@ export const DraftButton = ({
                     minWidth: "120px",
                     minHeight: "40px",
                 }}
-                // disabled={disabled}
+                disabled={disabled}
             >
                 Draft
             </button>
