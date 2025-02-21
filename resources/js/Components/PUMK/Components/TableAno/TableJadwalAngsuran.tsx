@@ -21,9 +21,15 @@ interface TableProps {
     data?: any;
     onDataChange: (data: Row[]) => void;
     header?: any;
+    status?: string;
 }
 
-const Table = ({ data = [], onDataChange, header }: TableProps) => {
+const Table = ({
+    data = [],
+    onDataChange,
+    header,
+    status = "draft",
+}: TableProps) => {
     const [rows, setRows] = useState<Row[]>(() =>
         data.length > 0
             ? data
@@ -155,6 +161,7 @@ const Table = ({ data = [], onDataChange, header }: TableProps) => {
                         placeholder="Masukkan Nama Bulan"
                         onChange={handleChange(index, "bulan")}
                         value={row.bulan}
+                        readOnly={status === "selesai" ? true : false}
                     />
                 </td>
                 <td className="align-middle">
@@ -162,6 +169,7 @@ const Table = ({ data = [], onDataChange, header }: TableProps) => {
                         name="pokok"
                         onChange={handleChange(index, "pokok")}
                         value={row.pokok}
+                        readOnly={status === "selesai" ? true : false}
                     />
                 </td>
                 <td className="align-middle">
@@ -170,6 +178,7 @@ const Table = ({ data = [], onDataChange, header }: TableProps) => {
                         name="bunga"
                         onChange={handleChange(index, "bunga")}
                         value={row.bunga}
+                        readOnly={status === "selesai" ? true : false}
                     />
                 </td>
                 <td className="align-middle">
@@ -181,6 +190,7 @@ const Table = ({ data = [], onDataChange, header }: TableProps) => {
                             "nilai_angsuran_per_bulan",
                         )}
                         value={row.nilai_angsuran_per_bulan}
+                        readOnly={status === "selesai" ? true : false}
                     />
                 </td>
                 <td className="align-middle">
@@ -190,6 +200,7 @@ const Table = ({ data = [], onDataChange, header }: TableProps) => {
                         onChange={handleChange(index, "jasa_admin_porsi_BUMN")}
                         placeholder="Masukkan jumlah pembiayaan"
                         required={true}
+                        readOnly={status === "selesai" ? true : false}
                     />
                 </td>
                 <td className="align-middle">
@@ -202,6 +213,7 @@ const Table = ({ data = [], onDataChange, header }: TableProps) => {
                         )}
                         placeholder="Masukkan jumlah pembiayaan"
                         required={true}
+                        readOnly={status === "selesai" ? true : false}
                     />
                 </td>
                 <td className="align-middle">
@@ -211,6 +223,7 @@ const Table = ({ data = [], onDataChange, header }: TableProps) => {
                         onChange={handleChange(index, "total_bayar_ke_SMI")}
                         placeholder="Masukkan jumlah pembiayaan"
                         required={true}
+                        readOnly={status === "selesai" ? true : false}
                     />
                 </td>
                 <td className="align-middle">
@@ -220,6 +233,7 @@ const Table = ({ data = [], onDataChange, header }: TableProps) => {
                         onChange={handleChange(index, "sisa_pokok")}
                         placeholder="Masukkan jumlah pembiayaan"
                         required={true}
+                        readOnly={status === "selesai" ? true : false}
                     />
                 </td>
                 <td className="align-middle">
@@ -230,6 +244,7 @@ const Table = ({ data = [], onDataChange, header }: TableProps) => {
                         onChange={handleChange(index, "jatuh_tempo")}
                         placeholder="Masukkan jatuh tempo"
                         required={true}
+                        readOnly={status === "selesai" ? true : false}
                     />
                 </td>
                 <td className="text-center align-middle">

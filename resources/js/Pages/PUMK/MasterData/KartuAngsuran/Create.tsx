@@ -430,9 +430,9 @@ const Create = () => {
                                 url={EndPointRoutePumk.KartuAngsuranCreate}
                                 addClass="ml-2"
                                 requiredFields={[
+                                    "jangka_waktu",
                                     "nama_lembaga",
                                     "tahun_penyaluran",
-                                    "jangka_waktu",
                                 ]}
                                 setFieldError={setFieldError}
                             />

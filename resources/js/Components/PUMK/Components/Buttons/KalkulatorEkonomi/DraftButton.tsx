@@ -25,6 +25,7 @@ export const DraftButton = ({
 
     const validateData = () => {
         let errorFound = false;
+        let errorMessage = null;
 
         // Clear previous errors if setFieldError is provided
         if (setFieldError) {
@@ -33,8 +34,6 @@ export const DraftButton = ({
 
         for (const field of requiredFields) {
             const fieldValue = data["form"][field];
-
-            let errorMessage = null;
 
             // Check for required field validation
             if (fieldValue == null || fieldValue === "") {
@@ -94,12 +93,13 @@ export const DraftButton = ({
             if (errorMessage) {
                 errorFound = true;
                 if (setFieldError) {
-                    setFieldError(field, errorMessage);
+                    // setFieldError(field, errorMessage);
                 }
             }
         }
 
-        return !errorFound;
+        // return !errorFound;
+        return errorMessage;
     };
 
     const handleSubmit = async (e: React.MouseEvent<HTMLButtonElement>) => {
@@ -108,14 +108,24 @@ export const DraftButton = ({
         // Validate the form data
         const isValid = validateData();
 
-        if (!isValid) {
+        if (isValid !== null) {
             // If validation fails, show SweetAlert and stop submission
-            // Swal.fire({
-            //     title: "Required field!",
-            //     text: "Please fill in all required fields.",
-            //     icon: "error",
-            //     confirmButtonText: "OK",
-            // });
+            Swal.fire({
+                title: "Required field!",
+                imageUrl: "/images/alert/alert-delete.svg",
+                imageWidth: 195,
+                imageHeight: 195,
+                text: `Field ${isValid}`,
+                confirmButtonColor: "#0096F2",
+                showConfirmButton: true,
+                allowOutsideClick: false,
+                allowEscapeKey: false,
+                confirmButtonText: "Kembali",
+                customClass: {
+                    confirmButton: "border-radius-pumk fs-8",
+                    title: "fw-bolder fs-5",
+                },
+            });
             return; // Stop the form submission process
         }
 
