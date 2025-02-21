@@ -151,25 +151,31 @@ export const SubmitButton = ({
         // Validate the form data
         const isValid = validateData();
 
-        if (!isValid) {
-            return; // Stop the form submission process
-        }
-
         const validationTables = validateTables();
 
         if (validationTables) {
             // Show SweetAlert for validation error
             Swal.fire({
-                title: "Required field!",
+                title: "Required Field!",
+                imageUrl: "/images/alert/alert-delete.svg",
+                imageWidth: 195,
+                imageHeight: 195,
                 text: validationTables,
-                icon: "error",
-                showConfirmButton: false, // Remove the confirmation button
+                confirmButtonColor: "#0096F2",
+                showConfirmButton: true, // Remove the confirmation button
                 allowOutsideClick: false, // Disable closing by clicking outside
                 allowEscapeKey: false, // Disable closing with the ESC key
-                timer: 2000, // 2 second timer
-                timerProgressBar: true, // Show the progress bar
+                confirmButtonText: "Kembali",
+                customClass: {
+                    confirmButton: "border-radius-pumk fs-8",
+                    title: "fw-bolder fs-5",
+                },
             });
             return; // Stop if validation fails
+        }
+
+        if (!isValid) {
+            return; // Stop the form submission process
         }
 
         if (mode === "create") {
@@ -178,13 +184,19 @@ export const SubmitButton = ({
             if (!isUnique) {
                 Swal.fire({
                     title: "Duplicate Found!",
+                    imageUrl: "/images/alert/alert-delete.svg",
+                    imageWidth: 195,
+                    imageHeight: 195,
                     text: "The value already exists, please check.",
-                    icon: "error",
-                    showConfirmButton: false, // Remove the confirmation button
+                    confirmButtonColor: "#0096F2",
+                    showConfirmButton: true, // Remove the confirmation button
                     allowOutsideClick: false, // Disable closing by clicking outside
                     allowEscapeKey: false, // Disable closing with the ESC key
-                    timer: 2000, // 2 second timer
-                    timerProgressBar: true, // Show the progress bar
+                    confirmButtonText: "Kembali",
+                    customClass: {
+                        confirmButton: "border-radius-pumk fs-8",
+                        title: "fw-bolder fs-5",
+                    },
                 });
                 return; // Stop submission if validation fails
             }

@@ -201,46 +201,55 @@ export const SubmitButton = ({
         e.preventDefault();
         const isTotalBayarValid = validateTotalBayar(data);
 
+        const isValid = validateData();
+
+        const validationTables = validateDetail();
+
         // Validate the form data
         if (!isTotalBayarValid) {
             // If validation fails, show SweetAlert and stop submission
             Swal.fire({
-                title: "Data not valid!",
+                title: "Data Not Valid!",
+                imageUrl: "/images/alert/alert-delete.svg",
+                imageWidth: 195,
+                imageHeight: 195,
                 text: "Nilai Pembayaran ke SMI pada form tidak sama dengan jumlah Nilai Pembayaran ke SMI pada tabel Detail Angsuran.",
-                icon: "error",
-                confirmButtonText: "OK",
+                confirmButtonColor: "#0096F2",
+                showConfirmButton: true, // Remove the confirmation button
+                allowOutsideClick: false, // Disable closing by clicking outside
+                allowEscapeKey: false, // Disable closing with the ESC key
+                confirmButtonText: "Kembali",
+                customClass: {
+                    confirmButton: "border-radius-pumk fs-8",
+                    title: "fw-bolder fs-5",
+                },
             });
             return; // Stop the form submission process
         }
-
-        const isValid = validateData();
-
-        if (!isValid) {
-            // If validation fails, show SweetAlert and stop submission
-            Swal.fire({
-                title: "Required field!",
-                text: "Please fill in all required fields.",
-                icon: "error",
-                confirmButtonText: "OK",
-            });
-            return; // Stop the form submission process
-        }
-
-        const validationTables = validateDetail();
 
         if (validationTables) {
             // Show SweetAlert for validation error
             Swal.fire({
                 title: "Required field!",
+                imageUrl: "/images/alert/alert-delete.svg",
+                imageWidth: 195,
+                imageHeight: 195,
                 text: validationTables,
-                icon: "error",
-                showConfirmButton: false, // Remove the confirmation button
+                confirmButtonColor: "#0096F2",
+                showConfirmButton: true, // Remove the confirmation button
                 allowOutsideClick: false, // Disable closing by clicking outside
                 allowEscapeKey: false, // Disable closing with the ESC key
-                timer: 2000, // 2 second timer
-                timerProgressBar: true, // Show the progress bar
+                confirmButtonText: "Kembali",
+                customClass: {
+                    confirmButton: "border-radius-pumk fs-8",
+                    title: "fw-bolder fs-5",
+                },
             });
             return; // Stop if validation fails
+        }
+
+        if (!isValid) {
+            return; // Stop the form submission process
         }
 
         setError(null); // Clear previous errors

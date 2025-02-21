@@ -294,6 +294,7 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
                             label="Nama Lembaga Penyalur"
                             name="nama_lembaga_penyalur"
                             onChange={handleChange("nama_lembaga_penyalur")}
+                            placeholder="Nama Lembaga Penyalur"
                             value={formState.nama_lembaga_penyalur}
                             required={true}
                             readOnly
@@ -349,6 +350,7 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
                                 setFieldError={setFieldError}
                                 requiredFields={[
                                     "nama_file_assessment",
+                                    "nama_lembaga_penyalur",
                                     "nama_file",
                                     "tahun_penyaluran",
                                     "nama_kegiatan",

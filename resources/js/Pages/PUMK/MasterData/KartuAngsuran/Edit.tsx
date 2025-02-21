@@ -233,6 +233,11 @@ const Edit = () => {
                                     required={true}
                                     loading={loading}
                                     clearOnBlur={true}
+                                    className={`fs-10 ${
+                                        errors.nama_lembaga
+                                            ? "form-control is-invalid"
+                                            : ""
+                                    }`}
                                 />
                             ) : (
                                 <InputForm
@@ -249,6 +254,11 @@ const Edit = () => {
                                         marginTop: ".25rem",
                                         fontSize: "80%",
                                     }}
+                                    className={`fs-10 ${
+                                        errors.nama_lembaga
+                                            ? "form-control is-invalid"
+                                            : ""
+                                    }`}
                                 >
                                     "Nama Lembaga" is required.
                                 </div>

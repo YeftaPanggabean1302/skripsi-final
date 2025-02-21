@@ -73,16 +73,16 @@ const Detail = ({ details }: DetailProps) => {
                                         key: "nama_bank",
                                     },
                                     {
-                                        label: "Deskripsi",
-                                        key: "prihal",
-                                    },
-                                    {
                                         label: "NPWP",
                                         key: "npwp",
                                     },
                                     {
                                         label: "NIB",
                                         key: "nib",
+                                    },
+                                    {
+                                        label: "Deskripsi",
+                                        key: "prihal",
                                     },
                                 ]}
                                 data={{
