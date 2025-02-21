@@ -108,22 +108,42 @@ export const DraftButton = ({
 
         if (!isValid) {
             // If validation fails, show SweetAlert and stop submission
-            // Swal.fire({
-            //     title: "Required field!",
-            //     text: "Please fill in all required fields.",
-            //     icon: "error",
-            //     confirmButtonText: "OK",
-            // });
+            Swal.fire({
+                title: "Required field!",
+                imageUrl: "/images/alert/alert-delete.svg",
+                imageWidth: 195,
+                imageHeight: 195,
+                text: "Please fill in all required fields.",
+                confirmButtonColor: "#0096F2",
+                showConfirmButton: true, // Remove the confirmation button
+                allowOutsideClick: false, // Disable closing by clicking outside
+                allowEscapeKey: false, // Disable closing with the ESC key
+                confirmButtonText: "Kembali",
+                customClass: {
+                    confirmButton: "border-radius-pumk fs-8",
+                    title: "fw-bolder fs-5",
+                },
+            });
             return; // Stop the form submission process
         }
 
         // Check If Table Detail Angsuran Already Generated or not!
         if (data.generate) {
             Swal.fire({
-                title: "Generated Table!",
+                title: "Required field!",
+                imageUrl: "/images/alert/alert-delete.svg",
+                imageWidth: 195,
+                imageHeight: 195,
                 text: "Table Detail Angsuran need to generated first!",
-                icon: "error",
-                confirmButtonText: "OK",
+                confirmButtonColor: "#0096F2",
+                showConfirmButton: true, // Remove the confirmation button
+                allowOutsideClick: false, // Disable closing by clicking outside
+                allowEscapeKey: false, // Disable closing with the ESC key
+                confirmButtonText: "Kembali",
+                customClass: {
+                    confirmButton: "border-radius-pumk fs-8",
+                    title: "fw-bolder fs-5",
+                },
             });
             return; // Stop the form submission process
         }

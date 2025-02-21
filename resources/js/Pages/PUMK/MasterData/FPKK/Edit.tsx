@@ -1,10 +1,7 @@
-// import { CancelButton } from "@/Components/PUMK/Components/ButtonsAno/CancelButton";
 import { CancelButton } from "@/Components/PUMK/Components/Buttons/CancelButton";
-// import { DraftButton } from "@/Components/PUMK/Components/ButtonsAno/DraftButtons";
 import { DraftButton } from "@/Components/PUMK/Components/Buttons/DraftButtons";
 import { SubmitButton } from "@/Components/PUMK/Components/Buttons/SubmitButton";
 import { CardForm } from "@/Components/PUMK/Components/Cards/CardForm";
-// import FileInputForms from "@/Components/PUMK/Components/FormsAno/FileInputForms";
 import FileInputForms from "@/Components/PUMK/Components/Forms/FileInputForms";
 import InputDecimalNumber from "@/Components/PUMK/Components/Forms/InputDecimalNumber";
 import InputForm from "@/Components/PUMK/Components/Forms/InputForms";
@@ -311,6 +308,7 @@ const Edit = ({ details }: EditForm) => {
                             type="text"
                             label="Nama Lembaga Penyalur"
                             name="nama_lembaga_penyalur"
+                            placeholder="Nama lembaga penyalur"
                             onChange={handleChange("nama_lembaga_penyalur")}
                             value={formState.nama_lembaga_penyalur}
                             required={true}
@@ -379,6 +377,7 @@ const Edit = ({ details }: EditForm) => {
                                 setFieldError={setFieldError}
                                 requiredFields={[
                                     "nama_file_assessment",
+                                    "nama_lemabaga_penyalur",
                                     "nama_file_fpkk",
                                     "tahun_penyaluran",
                                     "nama_kegiatan",

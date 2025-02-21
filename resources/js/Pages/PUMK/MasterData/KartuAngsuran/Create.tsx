@@ -233,7 +233,11 @@ const Create = () => {
                                 loading={loading}
                                 clearOnBlur={true}
                                 style={{ borderRadius: "8px" }}
-                                className="fs-9"
+                                className={`fs-9 ${
+                                    errors.nama_lembaga
+                                        ? "form-control is-invalid"
+                                        : ""
+                                }`}
                             />
                             {errors.nama_lembaga && (
                                 <div
@@ -243,7 +247,6 @@ const Create = () => {
                                         marginTop: ".25rem",
                                         fontSize: "80%",
                                     }}
-                                    className="fs-10"
                                 >
                                     "Nama Lembaga" is required.
                                 </div>
@@ -468,6 +471,7 @@ const Create = () => {
                                         "grace_periode",
                                         "suku_bunga",
                                         "jangka_waktu",
+                                        "total_bayar_ke_SMI",
                                     ]}
                                     disabled={generate}
                                 />

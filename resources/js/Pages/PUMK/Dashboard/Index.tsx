@@ -12,8 +12,9 @@ const Index = () => {
         <>
             <MainPUMK
                 header="Dashboard"
-                title="Dashboard"
-                secondTitle="Main Dashboard"
+                title=""
+                secondTitle=""
+                hasSecondTitle={false}
             >
                 <CardNoHeader addClass={"shadow"}>
                     <h4
