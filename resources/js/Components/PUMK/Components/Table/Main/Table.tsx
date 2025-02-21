@@ -23,6 +23,8 @@ import FileInputForms from "../../Forms/FileInputForms";
 import { CancelButton } from "../../Buttons/CancelButton";
 import { SubmitButton } from "../../Buttons/SubmitButton";
 import { EndpointRoute } from "@/Enums/Route";
+import TextAreaForm from "../../Forms/TextAreaForm";
+import { SubmitRejectButton } from "../../Buttons/SubmitRejectButton";
 
 interface TableProps {
     columns: { header: string; accessorKey: string }[];
@@ -60,6 +62,10 @@ interface FormState {
     tanggal_pemenuhan: string;
     upload_file: File[] | null;
     covenant_dokumen_id: string | number;
+}
+
+interface FormRejectState {
+    alasan: string;
 }
 
 const Table = ({
@@ -101,6 +107,7 @@ const Table = ({
     const [dataPerPage, setDataPerPage] = useState<string | number>("10");
     const [isModalOpen, setModalOpen] = useState(false);
     const [isModalUploadOpen, setModalUploadOpen] = useState(false);
+    const [isModalRejectOpen, setModalRejectOpen] = useState(false);
     const [uploadModalTitle, setUploadModalTitle] = useState("");
     const [uploadDate, setUploadDate] = useState("");
     const [dokumenId, setDokumenId] = useState("");
@@ -110,6 +117,9 @@ const Table = ({
         tanggal_pemenuhan: null,
         upload_file: null,
         covenant_dokumen_id: null,
+    });
+    const [rejectErrors, setRejectErrors] = useState<{ [key: string]: string | null }>({
+        alasan: null,
     });
 
     useEffect(() => {
@@ -127,6 +137,7 @@ const Table = ({
         sortColumn,
         sortOrder,
         isModalUploadOpen == false,
+        isModalRejectOpen == false,
     ]);
 
     useEffect(() => {
@@ -298,8 +309,28 @@ const Table = ({
         covenant_dokumen_id: "",
     });
 
+    const handleModalReject = async (covenantDetailId) => {
+        setDokumenId(covenantDetailId);
+        setModalRejectOpen(true);
+        setFormRejectState((prevState) => ({
+            ...prevState,
+            alasan: "",
+        }));
+    };
+
+    const [formRejectState, setFormRejectState] = useState<FormRejectState>({
+        alasan: "",
+    });
+
     const setFieldError = (field: string, message: string) => {
         setErrors((prevErrors) => ({
+            ...prevErrors,
+            [field]: message,
+        }));
+    };
+
+    const setFieldRejectError = (field: string, message: string) => {
+        setRejectErrors((prevErrors) => ({
             ...prevErrors,
             [field]: message,
         }));
@@ -309,6 +340,13 @@ const Table = ({
         setFormState((prevState) => ({
             ...prevState,
             upload_file: selectedFiles,
+        }));
+    };
+
+    const handleRejectChange = (key: keyof FormRejectState) => (value: any) => {
+        setFormRejectState((prevState) => ({
+            ...prevState,
+            [key]: value,
         }));
     };
 
@@ -675,7 +713,10 @@ const Table = ({
                                                         <button
                                                             type="button"
                                                             className="dropdown-item cursor-pointer"
-                                                            onClick={(e) =>
+                                                            onClick={() =>
+                                                                handleModalReject(row["id"])
+                                                            }
+                                                            /* onClick={(e) =>
                                                                 handleApproval(
                                                                     e,
                                                                     row[
@@ -684,7 +725,7 @@ const Table = ({
                                                                     ],
                                                                     "Ditolak",
                                                                 )
-                                                            }
+                                                            } */
                                                         >
                                                             <RejectIcon />
                                                             <span className="ml-2">
@@ -1073,6 +1114,52 @@ const Table = ({
                             </div>
                         </div>
                     </div>
+                </div>
+            </Modal>
+            <Modal
+                title="Beri alasan penolakan dokumen"
+                isOpen={isModalRejectOpen}
+                addClass="modal-dialog-centered modal-lg"
+                onClose={() => setModalRejectOpen(false)}
+            >
+                <TextAreaForm
+                    label="Alasan"
+                    placeholder="Masukan alasan penolakan"
+                    name="alasan"
+                    value={formRejectState.alasan}
+                    required={true}
+                    errorMessage={rejectErrors.alasan}
+                    addClass="rounded-lg"
+                    addClassLabel="text-primary-pumk fs-8"
+                    rows={6}
+                    onChange={handleRejectChange("alasan")}
+                    maxLength={150}
+                />
+                <div className="modal-footer px-0 pb-0">
+                    <button
+                        type="button"
+                        className={`btn btn-danger fs-8`}
+                        onClick={() => setModalRejectOpen(false)}
+                        style={{
+                            borderRadius: "8px",
+                            minWidth: "120px",
+                            minHeight: "40px",
+                        }}
+                    >
+                        Batal
+                    </button>
+                    <SubmitRejectButton
+                        data={{
+                            form: formRejectState,
+                            status: "Ditolak",
+                            remarks: formRejectState.alasan,
+                        }}
+                        url={`${EndPointRoutePumk.CovenantReminderApproval}/${dokumenId}`}
+                        addClass="ml-2 fs-8"
+                        setFieldError={setFieldRejectError}
+                        requiredFields={["alasan"]}
+                        onSuccess={() => setModalRejectOpen(false)}
+                    />
                 </div>
             </Modal>
         </>
