@@ -148,7 +148,11 @@ const Create = () => {
                                 loading={loadingNamaLembaga}
                                 clearOnBlur={true}
                                 style={{ borderRadius: "8px" }}
-                                className="fs-9"
+                                className={`fs-9 ${
+                                    errors.nama_lembaga
+                                        ? "form-control is-invalid"
+                                        : ""
+                                }`}
                             />
                             {errors.nama_lembaga && (
                                 <div
@@ -160,7 +164,7 @@ const Create = () => {
                                     }}
                                     className="fs-10"
                                 >
-                                    "Nama Lembaga" is required.
+                                    "Nama Lembaga Penyalur" is required.
                                 </div>
                             )}
                         </div>

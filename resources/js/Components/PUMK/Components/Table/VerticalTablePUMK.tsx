@@ -10,7 +10,7 @@ const VerticalTablePUMK = ({
     dateFormatColumn = [],
 }) => {
     if (!data || data.length === 0) {
-        return <p>No data available.</p>;
+        return <p>Tidak ada data yang tersedia.</p>;
     }
 
     return (
