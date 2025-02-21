@@ -268,6 +268,7 @@ class IndexController extends Controller
             $covenant->update($save_data);
 
             $requestStatus = RequestStatus::where('name', 'Belum Jatuh Tempo')->first();
+            $requestStatusDueDate = RequestStatus::where('name', 'Jatuh Tempo')->first();
 
             if (isset($formData['reminders'])) {
                 $covenant->covenantDetails()->delete();
@@ -276,7 +277,9 @@ class IndexController extends Controller
                         'nama_dokumen' => $reminder['name'],
                         'tanggal_jatuh_tempo' => $reminder['dueDate'],
                         'tanggal_pemenuhan' => null,
-                        'request_status_pumk_id' => $requestStatus->id,
+                        'request_status_pumk_id' => now()->lessThan($reminder['dueDate'])
+                            ? $requestStatus->id
+                            : $requestStatusDueDate->id,
                         'created_by' => $curUser->id,
                         'updated_by' => $curUser->id,
                     ]);
