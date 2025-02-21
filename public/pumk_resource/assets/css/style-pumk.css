@@ -7344,3 +7344,7 @@ Licensed under MIT
   content: '*';
   color: red;
 }
+
+.modal-lg {
+    max-width: 650px;
+}

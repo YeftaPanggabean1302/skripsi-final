@@ -12,6 +12,7 @@ interface TextAreaProps {
     errorMessage?: string; // Prop for error message
     maxLength?: number; // New prop for maximum character limit
     addClassLabel?: string;
+    rows?: number;
 }
 
 const TextAreaForm = ({
@@ -26,6 +27,7 @@ const TextAreaForm = ({
     errorMessage,
     maxLength,
     addClassLabel = "",
+    rows = 3,
 }: TextAreaProps) => {
     const [error, setError] = useState<string | null>(null);
     const [charCount, setCharCount] = useState<number>(value.length);
@@ -75,7 +77,7 @@ const TextAreaForm = ({
                 className={`form-control fs-9 ${addClass} ${
                     error ? "is-invalid" : ""
                 }`}
-                rows={3}
+                rows={rows}
                 placeholder={updatedPlaceholder}
                 value={value}
                 onChange={handleChange}
