@@ -2,7 +2,6 @@
 
 namespace App\Domain\PUMK\MasterData\Models;
 
-use App\Domain\Common\Models\Attachment;
 use App\Domain\IAM\Models\User;
 use App\Domain\PUMK\Reminder\ReminderModel;
 use Carbon\Carbon;

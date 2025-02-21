@@ -429,16 +429,16 @@ class IndexController extends Controller
                 'tanggal_pemenuhan',
                 'request_statuses_pumk.name as request_status',
                 'latest_approvals.remarks as alasan',
-                'attachments.upload_file as dokumen',
+                'attachments_pumk.upload_file as dokumen',
             )
             ->leftJoin('request_statuses_pumk', 'request_statuses_pumk.id', '=', 'covenant_details_pumk.request_status_pumk_id')
             ->leftJoinSub($latestApproval, 'latest_approvals', function ($query) {
                 $query->on('latest_approvals.requestable_type', '=', DB::raw("'App\Domain\PUMK\MasterData\Models\CovenantDetail'"));
                 $query->on('latest_approvals.requestable_id', '=', 'covenant_details_pumk.id');
             })
-            ->leftJoin('attachments', function ($query) {
-                $query->on('attachments.module_type', '=', DB::raw("'App\Domain\PUMK\MasterData\Models\CovenantDetail'"));
-                $query->on('attachments.module_id', '=', 'covenant_details_pumk.id');
+            ->leftJoin('attachments_pumk', function ($query) {
+                $query->on('attachments_pumk.module_type', '=', DB::raw("'App\Domain\PUMK\MasterData\Models\CovenantDetail'"));
+                $query->on('attachments_pumk.module_id', '=', 'covenant_details_pumk.id');
             })
             ->orderBy('tanggal_jatuh_tempo', 'asc')
             ->paginate(100);
@@ -558,8 +558,8 @@ class IndexController extends Controller
     {
         $formData   = $request->input('form');
         $fileData   = $request->file('form');
-        $fileName  = "";
-
+        $fileName   = "";
+        $curUser    = Auth::user();
 
         if (empty($formData) && empty($fileData)) return;
 
@@ -579,7 +579,11 @@ class IndexController extends Controller
                 endif;
                 foreach ($fileData["upload_file"] as $key => $value) :
                     $fileName = $covenantDetail->covenant->nama_covenant . "-" . $covenantDetail->nama_dokumen . "." . $value->getClientOriginalExtension();
-                    $create = $covenantDetail->attachments()->create(['upload_file' => $fileName]);
+                    $create = $covenantDetail->attachments()->create([
+                        'upload_file' => $fileName,
+                        'created_by' => $curUser->id,
+                        'updated_by' => $curUser->id,
+                    ]);
                     // save data in path
                     $path = $value->storeAs('uploads/covenant_pumk', $fileName, 'public'); // Store in the public/uploads directory
 
