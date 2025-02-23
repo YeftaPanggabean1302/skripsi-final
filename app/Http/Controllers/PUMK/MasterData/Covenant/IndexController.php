@@ -417,12 +417,6 @@ class IndexController extends Controller
 
     public function reminders($covenantId)
     {
-        $latestApproval = DB::query()
-            ->from('approvals_pumk')
-            ->where('deleted_at', null)
-            ->orderBy('approvals_pumk.created_at', 'DESC')
-            ->limit(1);
-
         $data = CovenantDetail::query()
             ->where('covenant_pumk_id', $covenantId)
             ->select(
@@ -431,17 +425,37 @@ class IndexController extends Controller
                 'tanggal_jatuh_tempo',
                 'tanggal_pemenuhan',
                 'request_statuses_pumk.name as request_status',
-                'latest_approvals.remarks as alasan',
+                'approvals_pumk.remarks as alasan',
                 'attachments_pumk.upload_file as dokumen',
             )
             ->leftJoin('request_statuses_pumk', 'request_statuses_pumk.id', '=', 'covenant_details_pumk.request_status_pumk_id')
-            ->leftJoinSub($latestApproval, 'latest_approvals', function ($query) {
-                $query->on('latest_approvals.requestable_type', '=', DB::raw("'App\Domain\PUMK\MasterData\Models\CovenantDetail'"));
-                $query->on('latest_approvals.requestable_id', '=', 'covenant_details_pumk.id');
+            ->leftJoin('approvals_pumk', function ($query) {
+                return $query->on('approvals_pumk.requestable_id', '=', 'covenant_details_pumk.id')
+                    ->on('approvals_pumk.requestable_type', '=', DB::raw("'App\Domain\PUMK\MasterData\Models\CovenantDetail'"))
+                    ->on(
+                        'approvals_pumk.id',
+                        '=',
+                        DB::raw("(
+                            select max(id) from approvals_pumk
+                            WHERE approvals_pumk.requestable_id = covenant_details_pumk.id
+                            AND approvals_pumk.requestable_type = 'App\Domain\PUMK\MasterData\Models\CovenantDetail'
+                            AND approvals_pumk.deleted_at IS NULL
+                        )")
+                    );
             })
             ->leftJoin('attachments_pumk', function ($query) {
-                $query->on('attachments_pumk.module_type', '=', DB::raw("'App\Domain\PUMK\MasterData\Models\CovenantDetail'"));
-                $query->on('attachments_pumk.module_id', '=', 'covenant_details_pumk.id');
+                return $query->on('attachments_pumk.module_id', '=', 'covenant_details_pumk.id')
+                    ->on('attachments_pumk.module_type', '=', DB::raw("'App\Domain\PUMK\MasterData\Models\CovenantDetail'"))
+                    ->on(
+                        'attachments_pumk.id',
+                        '=',
+                        DB::raw("(
+                            select max(id) from attachments_pumk
+                            WHERE attachments_pumk.module_id = covenant_details_pumk.id
+                            AND attachments_pumk.module_type = 'App\Domain\PUMK\MasterData\Models\CovenantDetail'
+                            AND attachments_pumk.deleted_at IS NULL
+                        )")
+                    );
             })
             ->orderBy('tanggal_jatuh_tempo', 'asc')
             ->paginate(100);

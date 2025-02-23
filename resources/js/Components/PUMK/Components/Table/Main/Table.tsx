@@ -533,9 +533,11 @@ const Table = ({
                                                 )
                                                     ? "text-center align-middle"
                                                     : toCurrencyColumn.includes(
-                                                          col.accessorKey,
-                                                      )
+                                                        col.accessorKey,
+                                                    )
                                                     ? "text-right align-middle"
+                                                    : col.accessorKey === "alasan"
+                                                    ? "align-middle break-word"
                                                     : "align-middle"
                                             }
                                         >
