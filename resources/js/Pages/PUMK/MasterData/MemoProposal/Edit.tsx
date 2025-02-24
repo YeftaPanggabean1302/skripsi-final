@@ -253,6 +253,7 @@ const Edit = () => {
                             type="text"
                             label="Nama File Memo Penyaluran"
                             name="nama_file_memo"
+                            placeholder="Masukkan Nama File Memo Penyaluran"
                             onChange={handleChange("nama_file_memo")}
                             value={formState.nama_file_memo}
                             required={true}
@@ -340,6 +341,7 @@ const Edit = () => {
                                     requiredFields={[
                                         "tahun_penyaluran",
                                         "nama_file_assessment",
+                                        "nama_file_memo",
                                     ]}
                                 />
                             )}

@@ -21,23 +21,27 @@ const MenuItem = ({
     return (
         <li>
             {submenuItems ? (
-                <div
-                    className={`menu-item ${isActive ? "active" : ""}`}
-                    onClick={toggleSubmenu}
-                    style={{ cursor: "pointer" }}
-                >
-                    {icon && <i className={`${icon} icon`}></i>}
-                    <span className="text">{text}</span>
-                    <i
-                        className={`ti ti-angle-down icon caret align-right fs-9 ${
-                            isOpen
-                                ? "rotate-180"
-                                : isSubMenuOpen
-                                ? "rotate-180"
-                                : ""
-                        }`}
-                    ></i>
-                </div>
+                <>
+                    <div
+                        className={`menu-item ${isActive ? "active" : ""}`}
+                        onClick={toggleSubmenu}
+                        style={{ cursor: "pointer" }}
+                    >
+                        {icon && <i className={`${icon} icon`}></i>}
+                        <span className="text">{text}</span>
+                        <i
+                            className={`ti ti-angle-down icon caret align-right fs-9 ${
+                                isOpen || isSubMenuOpen ? "rotate-180" : ""
+                            }`}
+                        ></i>
+                    </div>
+                    <ul>
+                        <SubMenu
+                            isOpen={isOpen || isSubMenuOpen}
+                            submenuItems={submenuItems}
+                        />
+                    </ul>
+                </>
             ) : (
                 <a
                     href={`${link}`}
@@ -46,12 +50,6 @@ const MenuItem = ({
                     {icon && <i className={`${icon} icon`}></i>}
                     <span className="text">{text}</span>
                 </a>
-            )}
-            {submenuItems && (
-                <SubMenu
-                    isOpen={isOpen ? true : isSubMenuOpen}
-                    submenuItems={submenuItems}
-                />
             )}
         </li>
     );

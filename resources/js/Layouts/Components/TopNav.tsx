@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from "react";
-// import "./TopNav.css"; // Import the CSS file
 import Swal from "sweetalert2";
 import { usePage } from "@inertiajs/inertia-react";
 import { Inertia } from "@inertiajs/inertia";
@@ -164,9 +163,9 @@ const TopNav = ({
                                         </a>
                                         {Array.isArray(secondTitle) ? (
                                             secondTitle.map((title, index) => (
-                                                <>
+                                                <React.Fragment key={index}>
                                                     {" / "}
-                                                    {index ==
+                                                    {index ===
                                                     secondTitle.length - 1 ? (
                                                         <span
                                                             key={index}
@@ -185,7 +184,7 @@ const TopNav = ({
                                                             {title}
                                                         </a>
                                                     )}
-                                                </>
+                                                </React.Fragment>
                                             ))
                                         ) : (
                                             <>
@@ -262,7 +261,7 @@ const TopNav = ({
                                                             ? "unread"
                                                             : ""
                                                     } `}
-                                                    key={index}
+                                                    key={row.id}
                                                 >
                                                     <div className="notification">
                                                         <div className="images-accounts">

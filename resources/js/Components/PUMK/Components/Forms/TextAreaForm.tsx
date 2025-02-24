@@ -30,7 +30,7 @@ const TextAreaForm = ({
     rows = 3,
 }: TextAreaProps) => {
     const [error, setError] = useState<string | null>(null);
-    const [charCount, setCharCount] = useState<number>(value.length);
+    const [charCount, setCharCount] = useState<number>((value || "").length);
 
     // Whenever errorMessage prop changes, update local state
     useEffect(() => {

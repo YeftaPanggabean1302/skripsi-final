@@ -273,6 +273,7 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
                                 requiredFields={[
                                     "tahun_penyaluran",
                                     "nama_file_assessment",
+                                    "nama_file_memo",
                                 ]}
                             />
                             <SubmitButton
