@@ -157,7 +157,7 @@ const MainPUMK: React.FC<MainProps> = ({
 
     return (
         <div className={`${isOpen ? "open" : ""}`}>
-            <InertiaHead title={`${title} - PUMK`} />
+            <InertiaHead title={`${title !== "" ? `${title} - ` : ``} PUMK`} />
 
             <SidebarCustom />
             <div id="right-panel" className="right-panel">
