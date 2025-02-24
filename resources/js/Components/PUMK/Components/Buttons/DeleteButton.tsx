@@ -71,7 +71,23 @@ const DeleteButton = ({
                         });
                     }
 
-                    Swal.fire("Error!", messages, "error");
+                    // Swal.fire("Error!", messages, "error");
+                    Swal.fire({
+                        title: "Error!",
+                        text: messages,
+                        imageUrl: "/images/alert/alert-delete.svg",
+                        imageWidth: 195,
+                        imageHeight: 195,
+                        confirmButtonColor: "#0096F2",
+                        showConfirmButton: true, // Remove the confirmation button
+                        allowOutsideClick: false, // Disable closing by clicking outside
+                        allowEscapeKey: false, // Disable closing with the ESC key
+                        confirmButtonText: "Oke",
+                        customClass: {
+                            confirmButton: "border-radius-pumk fs-8",
+                            title: "fw-bolder fs-6",
+                        },
+                    });
                 }
             }
         }
