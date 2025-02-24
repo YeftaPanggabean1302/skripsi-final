@@ -9,8 +9,8 @@ const SidebarCustom = () => {
     const segment = window.location.pathname.split("/");
     const urlAfterPumk = window.location.pathname.split("/pumk/")[1] ?? "";
     const currentRoutes = segment[2];
-
     const currentRoutesTwo = segment[3];
+
     const showMasterData = [
         "lembaga-penyalur/masterdata",
         "lembaga-penyalur/create",
@@ -41,12 +41,14 @@ const SidebarCustom = () => {
         "fpkk",
         "spm-pum",
     ];
+
     const activeLembagaPenyalurMaster = [
         "lembaga-penyalur/masterdata",
         "lembaga-penyalur/create",
         "lembaga-penyalur/edit",
         "lembaga-penyalur/masterdata/detail",
     ];
+
     const activeKalkulatorMaster = [
         "kalkulator",
         "kalkulator/create",
@@ -54,24 +56,28 @@ const SidebarCustom = () => {
         "kalkulator/edit",
         "kalkulator/simulasi/lembaga-penyalur",
     ];
+
     const activeMitraBinaanMaster = [
         "mitra-binaan",
         "mitra-binaan/create",
         "mitra-binaan/detail",
         "mitra-binaan/edit",
     ];
+
     const activeKartuAngsuranMaster = [
         "kartu-angsuran",
         "kartu-angsuran/create",
         "kartu-angsuran/detail",
         "kartu-angsuran/edit",
     ];
+
     const activeCovenantMaster = [
         "covenant",
         "covenant/create",
         "covenant/detail",
         "covenant/edit",
     ];
+
     const showMasterDataSecondRoute = ["masterdata", undefined];
     const showDokumenPenyalur = [
         "assessment",
@@ -81,6 +87,7 @@ const SidebarCustom = () => {
         "fpkk",
         "spm-pum",
     ];
+
     const [isOpen, setIsOpen] = useState(false);
     const [activeItem, setActiveItem] = useState("");
     const handleToggle = () => {
@@ -209,10 +216,9 @@ const SidebarCustom = () => {
                                 icon="fa fa-file-text-o"
                                 text="Covenant"
                                 link="/pumk/covenant"
-                                isActive={RouteActiveCheck(
-                                    urlAfterPumk,
-                                    ["covenant"],
-                                )}
+                                isActive={RouteActiveCheck(urlAfterPumk, [
+                                    "covenant",
+                                ])}
                             />
                         )}
                         {PermissionCheck(

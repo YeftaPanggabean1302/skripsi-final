@@ -118,7 +118,9 @@ const Table = ({
         upload_file: null,
         covenant_dokumen_id: null,
     });
-    const [rejectErrors, setRejectErrors] = useState<{ [key: string]: string | null }>({
+    const [rejectErrors, setRejectErrors] = useState<{
+        [key: string]: string | null;
+    }>({
         alasan: null,
     });
 
@@ -246,7 +248,7 @@ const Table = ({
                     maxlength: 150,
                 },
                 inputValidator: (value) => {
-                    return !value && 'Alasan harus diisi terlebih dahulu'
+                    return !value && "Alasan harus diisi terlebih dahulu";
                 },
                 showCancelButton: true,
                 confirmButtonColor: "#016A4B",
@@ -449,9 +451,9 @@ const Table = ({
                                                 <path
                                                     d="M7.17188 17.1673V8.83398M7.17188 17.1673L4.67188 14.6673M7.17188 17.1673L9.67188 14.6673M13.8385 3.83398V12.1673M13.8385 3.83398L16.3385 6.33398M13.8385 3.83398L11.3385 6.33398"
                                                     stroke="black"
-                                                    stroke-width="2"
-                                                    stroke-linecap="round"
-                                                    stroke-linejoin="round"
+                                                    strokeWidth="2"
+                                                    strokeLinecap="round"
+                                                    strokeLinejoin="round"
                                                 />
                                             </svg>
                                         ) : (
@@ -533,10 +535,11 @@ const Table = ({
                                                 )
                                                     ? "text-center align-middle"
                                                     : toCurrencyColumn.includes(
-                                                        col.accessorKey,
-                                                    )
+                                                          col.accessorKey,
+                                                      )
                                                     ? "text-right align-middle"
-                                                    : col.accessorKey === "alasan"
+                                                    : col.accessorKey ===
+                                                      "alasan"
                                                     ? "align-middle break-word"
                                                     : "align-middle"
                                             }
@@ -716,7 +719,9 @@ const Table = ({
                                                             type="button"
                                                             className="dropdown-item cursor-pointer"
                                                             onClick={() =>
-                                                                handleModalReject(row["id"])
+                                                                handleModalReject(
+                                                                    row["id"],
+                                                                )
                                                             }
                                                             /* onClick={(e) =>
                                                                 handleApproval(
@@ -749,19 +754,23 @@ const Table = ({
                                                   PermissionPUMK.pumkCovenantApprove.toString(),
                                               ]) ? (
                                                 <div></div>
-                                            ) : modules === "covenant_reminder" &&
-                                                col.accessorKey === "dokumen" &&
-                                                [
-                                                    "Menunggu Persetujuan",
-                                                    "Terpenuhi",
-                                                    "Ditolak",
-                                                ].includes(
-                                                    row["request_status"],
-                                                ) ? (
+                                            ) : modules ===
+                                                  "covenant_reminder" &&
+                                              col.accessorKey === "dokumen" &&
+                                              [
+                                                  "Menunggu Persetujuan",
+                                                  "Terpenuhi",
+                                                  "Ditolak",
+                                              ].includes(
+                                                  row["request_status"],
+                                              ) ? (
                                                 <a
-                                                    href={`/storage/uploads/covenant_pumk/${row[col.accessorKey]}`}
+                                                    href={`/storage/uploads/covenant_pumk/${
+                                                        row[col.accessorKey]
+                                                    }`}
                                                     target="_blank"
-                                                    className="text-underline text-dark">
+                                                    className="text-underline text-dark"
+                                                >
                                                     {row[col.accessorKey]}
                                                 </a>
                                             ) : col.accessorKey === "status" ? (
