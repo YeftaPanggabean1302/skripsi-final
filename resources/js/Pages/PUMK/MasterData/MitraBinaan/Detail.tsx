@@ -122,6 +122,7 @@ const Detail = ({ details }: DetailProps) => {
 
                             <div className="col-12 px-0 mt-4">
                                 <Table
+                                    addClassTable={"table-bordered"}
                                     linkDetail={``}
                                     columns={TableColumnMitraBinaanDetail}
                                     apiEndpoint={`${EndPointRoutePumk.MitraBinaanListDetail}/${details.id}`}
