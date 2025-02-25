@@ -68,7 +68,9 @@ const TablePUMK = ({
     const [endDate, setEndDate] = useState<string | number>("");
     const [sortColumn, setSortColumn] = useState<string | null>(null);
     const [sortOrder, setSortOrder] = useState(null);
-    const [lembagaFilter, setLembagaFilter] = useState<any>([]);
+    const [lembagaFilter, setLembagaFilter] = useState<any>([
+        { value: "", label: "Semua Lembaga Penyalur" },
+    ]);
     const [loading, setLoading] = useState(false);
     const allLembaga = [{ value: "", label: "Semua Lembaga Penyalur" }];
 

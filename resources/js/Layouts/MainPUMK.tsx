@@ -5,10 +5,6 @@ import { EndpointRoute } from "@/Enums/Route";
 import Swal from "sweetalert2";
 import "../../css/toast.css";
 import "../../css/dropdown-header.css";
-import { PermissionCheck } from "@/Utils/PermissionCheck";
-import { PermissionPUMK } from "@/Enums/PermissionPUMK";
-import { Tooltip } from "react-tooltip";
-// import Sidebar from "./Components/sidebar";
 import SidebarCustom from "./Components/SidebarCustom";
 import TopNav from "./Components/TopNav";
 
@@ -137,6 +133,7 @@ const MainPUMK: React.FC<MainProps> = ({
         if (props?.success) {
             Toast.fire({
                 icon: "success", // Icon type: success
+                iconColor: "var(--primary-pumk)",
                 title: props?.success,
             });
         }

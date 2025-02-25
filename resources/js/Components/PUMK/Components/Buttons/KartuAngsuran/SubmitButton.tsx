@@ -209,7 +209,7 @@ export const SubmitButton = ({
         if (!isTotalBayarValid) {
             // If validation fails, show SweetAlert and stop submission
             Swal.fire({
-                title: "Data Not Valid!",
+                title: "Data tidak valid!",
                 imageUrl: "/images/alert/alert-delete.svg",
                 imageWidth: 195,
                 imageHeight: 195,
@@ -230,7 +230,7 @@ export const SubmitButton = ({
         if (validationTables) {
             // Show SweetAlert for validation error
             Swal.fire({
-                title: "Required field!",
+                title: "Field yang dibutuhkan!",
                 imageUrl: "/images/alert/alert-delete.svg",
                 imageWidth: 195,
                 imageHeight: 195,

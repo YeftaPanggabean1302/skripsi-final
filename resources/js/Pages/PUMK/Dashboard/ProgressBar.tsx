@@ -37,6 +37,7 @@ const ProgressBar = ({ data }: ProgressBarData) => {
                     fontSize: "14px",
                     fontWeight: "600",
                     color: "#D9D9D9",
+                    paddingRight: "10%",
                 }}
             >
                 <label>Total Penyaluran</label>
@@ -48,6 +49,7 @@ const ProgressBar = ({ data }: ProgressBarData) => {
                     fontSize: "14px",
                     fontWeight: "600",
                     color: "#ABA9A9",
+                    paddingRight: "10%",
                 }}
             >
                 <label>{toCurrency(data.tp)}</label>
