@@ -194,7 +194,8 @@ class IndexController extends Controller
             return redirect()->route("pumk.verifikasi.index");
         endif;
 
-        $details->nomor_pks = $details->assessment->pks->nomor_pks;
+        $details->nomor_pks     = $details->assessment->pks->nomor_pks;
+        $details->upload_file   = (!empty($details->upload_file)) ? implode(", ",  json_decode($details->upload_file)) : "";
 
         return Inertia::render("PUMK/MasterData/Verifikasi/Detail", [
             "details" => $details

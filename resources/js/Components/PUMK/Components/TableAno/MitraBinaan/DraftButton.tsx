@@ -84,7 +84,7 @@ export const DraftButton = ({
         if (validationError) {
             // Show SweetAlert for validation error
             Swal.fire({
-                title: "Required field!",
+                title: "Di Butuhkan!",
                 imageUrl: "/images/alert/alert-delete.svg",
                 imageWidth: 195,
                 imageHeight: 195,

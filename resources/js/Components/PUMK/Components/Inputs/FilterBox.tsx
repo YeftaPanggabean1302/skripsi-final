@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
 import "../../../../../css/filterbox-pumk.css";
-import { ucfirst } from "@/Utils/utilsPumk";
 
 interface FilterBoxItem {
     value: string | number;

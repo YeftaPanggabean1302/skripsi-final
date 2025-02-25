@@ -20,7 +20,6 @@ import UploadIcon from "@/Components/PUMK/Icons/upload";
 import DeleteIcon from "@/Components/PUMK/Icons/delete";
 import InputForm from "../../Forms/InputForms";
 import FileInputForms from "../../Forms/FileInputForms";
-import { CancelButton } from "../../Buttons/CancelButton";
 import { SubmitButton } from "../../Buttons/SubmitButton";
 import { EndpointRoute } from "@/Enums/Route";
 import TextAreaForm from "../../Forms/TextAreaForm";
@@ -428,7 +427,7 @@ const Table = ({
                                         width: toCurrencyColumn.includes(
                                             col.accessorKey,
                                         )
-                                            ? "15%"
+                                            ? "17%"
                                             : col.header === "Alamat"
                                             ? "30%"
                                             : "",

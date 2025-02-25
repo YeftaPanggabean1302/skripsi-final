@@ -73,7 +73,8 @@ class IndexController extends Controller
                     ->orWhere('lembaga_penyaluran_details_pumk.tahun_penyaluran', 'like', '%' . $searchTerm . '%')
                     ->orWhere('locations.city', 'like', '%' . $searchTerm . '%')
                     ->orWhere('mitra_binaan_details_pumk.nama_mitra_binaan', 'like',  '%' . $searchTerm . '%')
-                    ->orWhere('mitra_binaan_details_pumk.nomor_telepon', 'like',  '%' . $searchTerm . '%');
+                    ->orWhere('mitra_binaan_details_pumk.nomor_telepon', 'like',  '%' . $searchTerm . '%')
+                    ->orWhere('mitra_binaan_details_pumk.nik', 'like',  '%' . $searchTerm . '%');
             });
         }
 

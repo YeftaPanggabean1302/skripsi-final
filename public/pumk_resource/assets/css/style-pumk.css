@@ -7019,7 +7019,7 @@ header .form-inline .search-form.close {
 
 .table-container table thead {
     position: sticky;
-    top: 0;
+    top: -2px;
     padding: 12px;
     text-align: left;
     border-bottom: 2px solid #ddd;
@@ -7074,7 +7074,7 @@ header .form-inline .search-form.close {
 }
 
 .badge-warning-pumk {
-    padding: 1em;
+    padding: 13px 19px;
     border: 1px solid #efc115;
     font-size: 12px;
     color: #efc115;

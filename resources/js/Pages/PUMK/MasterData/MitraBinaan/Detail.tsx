@@ -79,7 +79,7 @@ const Detail = ({ details }: DetailProps) => {
                     </div>
                     <div className="col-12 mt-3">
                         <CardNoHeader addClass="mt-3">
-                            <div className="col-12 mb-4">
+                            <div className="col-12 mb-4 pl-0">
                                 <label
                                     style={{
                                         color: "var(--primary-pumk)",

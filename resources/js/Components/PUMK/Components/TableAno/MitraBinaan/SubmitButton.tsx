@@ -1,8 +1,6 @@
-import { EndPointRoutePumk } from "@/Enums/RoutePUMK";
 import { toCurrency } from "@/Utils/utils";
 import { stringToFloat } from "@/Utils/utilsPumk";
 import { Inertia } from "@inertiajs/inertia";
-import Axios from "axios";
 import React, { useState } from "react";
 import Swal from "sweetalert2";
 
@@ -53,7 +51,7 @@ export const SubmitButton = ({
                     )
                     .replace(/^./, (match) =>
                         match.toUpperCase(),
-                    )}" is required.`;
+                    )}" Di butuhkan.`;
             } else if (
                 fieldValue instanceof FileList &&
                 fieldValue.length === 0
@@ -65,7 +63,7 @@ export const SubmitButton = ({
                     )
                     .replace(/^./, (match) =>
                         match.toUpperCase(),
-                    )}" is required.`;
+                    )}" Di butuhkan.`;
             } else if (typeof fieldValue === "string" && !fieldValue.trim()) {
                 errorMessage = `"${field
                     .replace(
@@ -74,7 +72,7 @@ export const SubmitButton = ({
                     )
                     .replace(/^./, (match) =>
                         match.toUpperCase(),
-                    )}" is required.`;
+                    )}" Di butuhkan.`;
             }
 
             // If there's an error, trigger setFieldError to display it in InputForm (if setFieldError is provided)
@@ -94,42 +92,51 @@ export const SubmitButton = ({
         const currentJumlahAnggaran = stringToFloat(
             data.form.jumlah_anggaran_pumk,
         );
+        const nikSet = new Set(); // Set to track unique NIKs
 
         for (const [index, details] of Object.entries(data.detail)) {
             // Check Tahun penyaluran
             if (!details["nama_mitra_binaan"]) {
-                return `Field Nama Mitra Binaan Row ${
+                return `Field Nama Mitra Binaan Baris ${
                     parseFloat(index) + 1
-                } is required.`;
+                } Di butuhkan.`;
             }
             if (!details["nik"]) {
-                return `Field NIK Row ${parseFloat(index) + 1} is required.`;
+                return `Field NIK Baris ${parseFloat(index) + 1} Di butuhkan.`;
             }
+            if (nikSet.has(details["nik"])) {
+                return `Field NIK Baris ${
+                    parseFloat(index) + 1
+                } Tidak boleh sama.`;
+            }
+            nikSet.add(details["nik"]);
             if (!details["alamat"]) {
-                return `Field Alamat Row ${parseFloat(index) + 1} is required.`;
+                return `Field Alamat Baris ${
+                    parseFloat(index) + 1
+                } Di butuhkan.`;
             }
             if (!details["nomor_telepon"]) {
-                return `Field Nomor Telepon Row ${
+                return `Field Nomor Telepon Baris ${
                     parseFloat(index) + 1
-                } is required.`;
+                } Di butuhkan.`;
             }
             if (!details["jenis_usaha"]) {
-                return `Field Jenis Usaha Row ${
+                return `Field Jenis Usaha Baris ${
                     parseFloat(index) + 1
-                } is required.`;
+                } Di butuhkan.`;
             }
             if (!details["sektor_penyaluran"]) {
-                return `Field Sektor Penyaluran Row ${
+                return `Field Sektor Penyaluran Baris ${
                     parseFloat(index) + 1
-                } is required.`;
+                } Di butuhkan.`;
             }
             if (
                 !details["jumlah_pembiayaan"] ||
                 details["jumlah_pembiayaan"] == 0
             ) {
-                return `Field Jumlah Pembiayaan Row ${
+                return `Field Jumlah Pembiayaan Baris ${
                     parseFloat(index) + 1
-                } is required.`;
+                } Di butuhkan.`;
             }
 
             // Add jumlah pembiayaan for next improvement
@@ -139,7 +146,7 @@ export const SubmitButton = ({
         const isSameAmount = currentJumlahAnggaran - totalAnggaranSum;
 
         if (isSameAmount !== 0) {
-            // If negatif number
+            // If negative number
             if (isSameAmount < 0) {
                 return `Total Pembiayaan Melebihi Jumlah Anggaran PUMK, Lebih : ${toCurrency(
                     isSameAmount.toString().replace(/[-]/g, ""),
@@ -173,7 +180,6 @@ export const SubmitButton = ({
         }
 
         const validationTables = validateTables();
-        console.log(validationTables);
 
         if (validationTables) {
             // Show SweetAlert for validation error
@@ -195,7 +201,7 @@ export const SubmitButton = ({
                 });
             } else {
                 Swal.fire({
-                    title: "Required field!",
+                    title: "Di Butuhkan!",
                     imageUrl: "/images/alert/alert-delete.svg",
                     imageWidth: 195,
                     imageHeight: 195,

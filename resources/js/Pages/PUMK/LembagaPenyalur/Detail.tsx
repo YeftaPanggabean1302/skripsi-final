@@ -138,7 +138,7 @@ const Detail = ({ details }: DetailProps) => {
                 </div>
                 <div className="col-2 px-0">
                     <WorkLogHistory
-                        header={"Assessment"}
+                        header={"Lembaga Penyalur"}
                         message={"log history"}
                         apiEndpoint={`${EndPointRoutePumk.LembagaPenyalurGetHistory}/${details.id}`}
                     />
