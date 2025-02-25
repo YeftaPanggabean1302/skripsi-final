@@ -662,7 +662,9 @@ class IndexController extends Controller
 
         // Now get available data in Lembaga_penyaluran_details
         $lembaga_penyaluran_details = LembagaPenyalurDetailsModels::query()
-            ->has('assessment_pumk.pks')
+            ->whereHas('assessment_pumk.pks', function ($query) {
+                $query->where('status', 'selesai');
+            })
             ->whereNotIn("id", $covenants)->where("tahun_penyaluran", $tahun)
             ->get();
 
