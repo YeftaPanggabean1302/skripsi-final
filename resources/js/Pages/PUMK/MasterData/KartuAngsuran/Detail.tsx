@@ -155,10 +155,7 @@ const Detail = ({ details }: DetailProps) => {
                                 }}
                             />
                             <div className="mt-4 col-12 px-0">
-                                <div
-                                    className="tabbable-line"
-                                    style={{ padding: "1em" }}
-                                >
+                                <div className="tabbable-line">
                                     <ul className="nav nav-tabs ">
                                         <li
                                             onClick={() =>

@@ -26,7 +26,7 @@ export const DraftButton: React.FC<DraftButtonProps> = ({
                     )
                     .replace(/^./, (match) =>
                         match.toUpperCase(),
-                    )}" is required.`;
+                    )}" dibutuhkan.`;
             } else {
                 if (data["form"][field] instanceof FileList) {
                     // FileList contains files (check if the file list is empty)
@@ -38,7 +38,7 @@ export const DraftButton: React.FC<DraftButtonProps> = ({
                             )
                             .replace(/^./, (match) =>
                                 match.toUpperCase(),
-                            )}" is required.`;
+                            )}" dibutuhkan.`;
                     }
                 } else if (typeof data["form"][field] === "string") {
                     // Handle text fields (strings)
@@ -53,7 +53,7 @@ export const DraftButton: React.FC<DraftButtonProps> = ({
                             )
                             .replace(/^./, (match) =>
                                 match.toUpperCase(),
-                            )}" is required.`;
+                            )}" dibutuhkan.`;
                     }
                 }
             }
@@ -68,7 +68,7 @@ export const DraftButton: React.FC<DraftButtonProps> = ({
         if (validationError) {
             // Show SweetAlert for validation error
             Swal.fire({
-                title: "Required field!",
+                title: "Field yang dibutuhkan!",
                 imageUrl: "/images/alert/alert-delete.svg",
                 imageWidth: 195,
                 imageHeight: 195,

@@ -103,7 +103,7 @@ const Create = () => {
                         />
                     </div>
                 </div>
-                <div className="row justify-content-center">
+                <div className="row justify-content-center mt-3">
                     <div className="col-3">
                         <InputForm
                             type="text"
@@ -145,7 +145,7 @@ const Create = () => {
                         />
                     </div>
                 </div>
-                <div className="row justify-content-center">
+                <div className="row justify-content-center mt-3">
                     <div className="col-6">
                         <InputForm
                             type="text"
@@ -172,7 +172,7 @@ const Create = () => {
                         />
                     </div>
                 </div>
-                <div className="row">
+                <div className="row justify-content-center mt-3">
                     <div className="col-6">
                         <InputForm
                             type="text"
@@ -200,7 +200,7 @@ const Create = () => {
                         />
                     </div>
                 </div>
-                <div className="row">
+                <div className="row justify-content-center mt-3">
                     <div className="col-12">
                         <TextAreaForm
                             label="Deskripsi"

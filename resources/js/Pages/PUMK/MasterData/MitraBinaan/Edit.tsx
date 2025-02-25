@@ -176,7 +176,7 @@ const Edit = () => {
                         )}
                     </div>
                     <div className="col-6">
-                        <div className="form-group">
+                        <div className="form-group mb-0">
                             <label className="text-primary-pumk fs-8">
                                 <span>Nama Lembaga</span>
                                 <span style={{ color: "red" }}> *</span>
@@ -210,13 +210,13 @@ const Edit = () => {
                                         fontSize: "80%",
                                     }}
                                 >
-                                    "Nama Lembaga" is required.
+                                    "Nama Lembaga" dibutuhkan.
                                 </div>
                             )}
                         </div>
                     </div>
                 </div>
-                <div className="row justify-content-center">
+                <div className="row justify-content-center mt-3">
                     <div className="col-6">
                         <InputForm
                             type="text"

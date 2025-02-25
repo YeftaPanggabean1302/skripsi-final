@@ -10,7 +10,7 @@ interface InputFormProperty {
     type?: "text"; // Restrict type to 'text'
     onChange?: (value: string | number) => void;
     readOnly?: boolean;
-    required?: boolean; // New prop to indicate if the field is required
+    required?: boolean; // New prop to indicate if the field dibutuhkan
     errorMessage?: string; // Prop for error message
     addClassLabel?: string;
     badge?: string;
@@ -61,7 +61,7 @@ const InputDecimalNumber: React.FC<InputFormProperty> = ({
 
         // Validate for required fields
         if (required && !unformattedValue) {
-            setError(`${label} is required.`);
+            setError(`${label} dibutuhkan.`);
         } else if (unformattedValue && isNaN(Number(unformattedValue))) {
             setError(`${label} must be a valid number.`);
         } else {

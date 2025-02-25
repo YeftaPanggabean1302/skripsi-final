@@ -196,7 +196,7 @@ const Edit = () => {
                                     }}
                                     className="fs-10"
                                 >
-                                    "Nama Lembaga" is required.
+                                    "Nama Lembaga" dibutuhkan.
                                 </div>
                             )}
                         </div>

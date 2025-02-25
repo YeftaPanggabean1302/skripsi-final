@@ -41,8 +41,8 @@ const DeleteButton = ({
                 try {
                     await Axios.post(apiUrl);
                     Swal.fire({
-                        title: "Deleted!",
-                        text: "Your item has been deleted.",
+                        title: "Berhasil!",
+                        text: "Data Berhasil dihapus.",
                         icon: "success",
                         showConfirmButton: false,
                         allowEscapeKey: false,
@@ -59,7 +59,7 @@ const DeleteButton = ({
                         // Handle the session expired case here (e.g., redirect to login)
                         Swal.fire({
                             title: "Warning!",
-                            text: "Session has been expired!",
+                            text: "Sesi telah expired!",
                             icon: "warning",
                             showConfirmButton: false,
                             allowEscapeKey: false,
@@ -73,7 +73,7 @@ const DeleteButton = ({
 
                     // Swal.fire("Error!", messages, "error");
                     Swal.fire({
-                        title: "Error!",
+                        title: "Data tidak bisa dihapus!",
                         text: messages,
                         imageUrl: "/images/alert/alert-delete.svg",
                         imageWidth: 195,
@@ -82,7 +82,7 @@ const DeleteButton = ({
                         showConfirmButton: true, // Remove the confirmation button
                         allowOutsideClick: false, // Disable closing by clicking outside
                         allowEscapeKey: false, // Disable closing with the ESC key
-                        confirmButtonText: "Oke",
+                        confirmButtonText: "Kembali",
                         customClass: {
                             confirmButton: "border-radius-pumk fs-8",
                             title: "fw-bolder fs-6",

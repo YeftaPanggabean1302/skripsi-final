@@ -90,15 +90,15 @@ const Edit = () => {
             header="Lembaga Penyalur"
             title="Data Lembaga Penyalur"
             secondTitle={[
-                "Data Lembaga Penyalur",
                 "Lihat Detil Lembaga Penyalur",
+                "Edit Lembaga Penyalur",
             ]}
             titleLinks={[
                 `${RoutePUMK.ListLembagaPenyalurMasterData}`,
                 `${RoutePUMK.DetailLembagaPenyalurMasterData}/${formState.id}`,
             ]}
         >
-            <CardForm formTitle="Tambah Lembaga Penyalur">
+            <CardForm formTitle="Edit Lembaga Penyalur">
                 <div className="row justify-content-center">
                     <div className="col-6">
                         <InputForm
@@ -125,7 +125,7 @@ const Edit = () => {
                         />
                     </div>
                 </div>
-                <div className="row justify-content-center">
+                <div className="row justify-content-center mt-3">
                     <div className="col-3">
                         <InputForm
                             type="text"
@@ -164,7 +164,7 @@ const Edit = () => {
                         />
                     </div>
                 </div>
-                <div className="row justify-content-center">
+                <div className="row justify-content-center mt-3">
                     <div className="col-6">
                         <InputForm
                             type="text"
@@ -189,7 +189,7 @@ const Edit = () => {
                         />
                     </div>
                 </div>
-                <div className="row">
+                <div className="row justify-content-center mt-3">
                     <div className="col-6">
                         <InputForm
                             type="text"
@@ -213,7 +213,7 @@ const Edit = () => {
                         />
                     </div>
                 </div>
-                <div className="row">
+                <div className="row justify-content-center mt-3">
                     <div className="col-12">
                         <TextAreaForm
                             label="Deskripsi"
