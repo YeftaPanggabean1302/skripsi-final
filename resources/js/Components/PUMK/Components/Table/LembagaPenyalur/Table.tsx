@@ -323,29 +323,24 @@ const Table = ({ data = [], onDataChange }: TableProps) => {
                                             />
                                         </td>
                                         <td className="text-center align-middle fs-6">
-                                            {index === 0 && !row.active ? (
+                                            {rows.length === 1 ? (
                                                 <i
                                                     className="fa fa-trash-o"
+                                                    style={{
+                                                        color: "#C6C6C6",
+                                                    }}
+                                                ></i>
+                                            ) : (
+                                                <i
+                                                    className="fa fa-trash-o"
+                                                    onClick={() =>
+                                                        handleRemoveRow(index)
+                                                    }
                                                     style={{
                                                         cursor: "pointer",
                                                         color: "#E7242A",
                                                     }}
                                                 ></i>
-                                            ) : (
-                                                row.active != true && (
-                                                    <i
-                                                        className="fa fa-trash-o"
-                                                        onClick={() =>
-                                                            handleRemoveRow(
-                                                                index,
-                                                            )
-                                                        }
-                                                        style={{
-                                                            cursor: "pointer",
-                                                            color: "#E7242A",
-                                                        }}
-                                                    ></i>
-                                                )
                                             )}
                                         </td>
                                     </tr>

@@ -315,6 +315,7 @@ class IndexController extends Controller
     public function delete($id)
     {
         $checkExist = FPKKModels::where("id", $id)->first();
+        $curUser    = Auth::user();
 
         if (empty($checkExist)) return;
 
@@ -322,10 +323,16 @@ class IndexController extends Controller
 
         $checkSPMPUM = SpmPumModels::where("assessment_pumk_id", $checkExist->assessment_pumk_id)->first();
 
-        if (!empty($checkSPMPUM)) return response()->json(["messages" => "Must delete from SPM/PUM : " . $checkSPMPUM->assesment_pumk_id . " first!"], 400);
+        if (!empty($checkSPMPUM)) return response()->json(["messages" => "Data sudah digunakan di SPM/PUM!"], 400);
 
 
         try {
+            // Update Rekap Penyaluran
+            $idLembagaPenyalurDetail = $checkExist->assessment->lembaga_penyaluran_details_pumk->id;
+            $this->setUpdateTerakhir($idLembagaPenyalurDetail, date("Y-m-d"), $curUser->name, $curUser->id);
+            $this->setStatusTerkini($idLembagaPenyalurDetail, ("Verifikasi"), $curUser->id);
+            $this->setTahapanSelanjutnya($idLembagaPenyalurDetail, ("FPKK"), $curUser->id);
+
             FPKKModels::where("id", $id)->delete();
             DB::commit();
 

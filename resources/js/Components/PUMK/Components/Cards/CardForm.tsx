@@ -3,9 +3,14 @@ import React from "react";
 type CardForm = {
     children: React.ReactNode;
     formTitle: string;
+    addClass?: string;
 };
 
-export const CardForm: React.FC<CardForm> = ({ children, formTitle }) => {
+export const CardForm: React.FC<CardForm> = ({
+    children,
+    formTitle,
+    addClass = "",
+}) => {
     return (
         <>
             <div className="card card-rounded">
@@ -15,7 +20,7 @@ export const CardForm: React.FC<CardForm> = ({ children, formTitle }) => {
                 <div className="card-header-pumk">
                     <div className="fs-6 fw-bold">{formTitle}</div>
                 </div>
-                <div className="card-body">{children}</div>
+                <div className={`card-body ${addClass}`}>{children}</div>
             </div>
         </>
     );

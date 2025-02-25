@@ -153,7 +153,7 @@ const FileInputForms = ({
     };
 
     return (
-        <div className={classNames("form-group", className)}>
+        <div className={classNames("form-group mb-0", className)}>
             {label && (
                 <label className={`text-primary-pumk fs-8 ${addClassLabel}`}>
                     <span>{label}</span>
@@ -194,6 +194,14 @@ const FileInputForms = ({
                     )}
                 </span>
             </div>
+            {fileError && (
+                <small
+                    className="text-danger fs-10"
+                    style={{ display: "block" }}
+                >
+                    {fileError}
+                </small>
+            )}
             {/* {placeholder && (
                 <small className="form-text text-muted">{placeholder}</small>
             )} */}
@@ -210,9 +218,6 @@ const FileInputForms = ({
                     </div>
                 </div>
             )} */}
-            {fileError && (
-                <small className="text-danger fs-10">{fileError}</small>
-            )}
         </div>
     );
 };

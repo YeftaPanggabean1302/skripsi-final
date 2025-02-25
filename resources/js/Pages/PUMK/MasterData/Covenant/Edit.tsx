@@ -466,7 +466,7 @@ const Edit = ({ detail, reminderHasUploadedFile }: EditForm) => {
                                         loading={loading}
                                         clearOnBlur={true}
                                         style={{ borderRadius: "8px" }}
-                                        className={`
+                                        className={`fs-9
                                             ${errors.nama_lembaga ? "form-control is-invalid" : ""}
                                             ${reminderHasUploadedFile ? "disabled" : ""}
                                         `}

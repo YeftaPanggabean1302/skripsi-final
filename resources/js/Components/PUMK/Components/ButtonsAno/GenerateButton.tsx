@@ -20,7 +20,7 @@ const GenerateButton: React.FC<GenerateButtonProps> = ({
                 minHeight: "40px",
             }}
         >
-            Generate
+            Buat Tabel
         </button>
     );
 };

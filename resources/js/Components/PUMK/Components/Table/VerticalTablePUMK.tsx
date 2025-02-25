@@ -35,11 +35,13 @@ const VerticalTablePUMK = ({
                             }}
                             className="fs-9"
                         >
-                            {toCurrencyColumn.includes(label.key)
-                                ? toCurrency(data[label.key])
-                                : dateFormatColumn.includes(label.key)
-                                ? dateFormatMonth(data[label.key])
-                                : data[label.key]}
+                            {data[label.key]
+                                ? toCurrencyColumn.includes(label.key)
+                                    ? toCurrency(data[label.key])
+                                    : dateFormatColumn.includes(label.key)
+                                    ? dateFormatMonth(data[label.key])
+                                    : data[label.key]
+                                : "-"}
                         </td>
                         {/* ))} */}
                     </tr>

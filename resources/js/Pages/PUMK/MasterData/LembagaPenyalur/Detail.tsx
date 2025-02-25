@@ -145,7 +145,7 @@ const Detail = ({ details }: DetailProps) => {
                                     />
                                 </svg>
                             </div>
-                            <div className="col-12">
+                            <div className="col-12 px-0">
                                 <Table
                                     addClassTable={"table-bordered"}
                                     linkDetail={``}

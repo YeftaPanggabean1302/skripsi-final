@@ -251,7 +251,7 @@ const Table = ({
                     {rows.length === 1 && !row.active ? (
                         <i
                             className="fa fa-trash-o"
-                            onClick={handleClearFirstRow}
+                            // onClick={handleClearFirstRow}
                             style={{ color: "#C6C6C6" }}
                             aria-label="Clear first row"
                             role="button"

@@ -52,7 +52,7 @@ const TextAreaForm = ({
 
         // Validate for required fields
         if (required && !newValue) {
-            setError(`${label} is required.`);
+            setError(`${label} dibutuhkan.`);
         } else {
             setError(null);
         }
@@ -64,7 +64,7 @@ const TextAreaForm = ({
         : placeholder;
 
     return (
-        <div className="form-group">
+        <div className="form-group mb-0">
             <label
                 className={`text-primary-pumk fs-8 ${addClassLabel}`}
                 htmlFor={name}

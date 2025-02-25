@@ -216,7 +216,7 @@ const Edit = () => {
                         )}
                     </div>
                     <div className="col-6">
-                        <div className="form-group">
+                        <div className="form-group mb-0">
                             <label className="text-primary-pumk fs-8">
                                 <span>Nama Lembaga Penyalur</span>
                                 <span style={{ color: "red" }}> *</span>
@@ -260,13 +260,13 @@ const Edit = () => {
                                             : ""
                                     }`}
                                 >
-                                    "Nama Lembaga" is required.
+                                    "Nama Lembaga" dibutuhkan.
                                 </div>
                             )}
                         </div>
                     </div>
                 </div>
-                <div className="row justify-content-center">
+                <div className="row justify-content-center mt-3">
                     <div className="col-6">
                         <InputForm
                             type="text"
@@ -295,7 +295,7 @@ const Edit = () => {
                         />
                     </div>
                 </div>
-                <div className="row justify-content-center">
+                <div className="row justify-content-center mt-3">
                     <div className="col-6">
                         <InputForm
                             type="text"
@@ -321,7 +321,7 @@ const Edit = () => {
                         />
                     </div>
                 </div>
-                <div className="row">
+                <div className="row justify-content-center mt-3">
                     <div className="col-6">
                         <SelectForm
                             label="Grace Periode Penyaluran"
@@ -345,7 +345,7 @@ const Edit = () => {
                         />
                     </div>
                 </div>
-                <div className="row">
+                <div className="row justify-content-center mt-3">
                     <div className="col-12 text-right">
                         {/* <GenerateButton onClick={handleGenerate} /> */}
                     </div>
@@ -430,7 +430,9 @@ const Edit = () => {
                 <div className="row mt-4 justify-content-start">
                     <div className="col-6 text-left">
                         <div className="form-group">
-                            <CancelButton />
+                            <CancelButton
+                                redirect={`${RoutePUMK.DetailKartuAngsuran}/${formState.id}`}
+                            />
                             {forms.status == "draft" && (
                                 <DraftButton
                                     data={{

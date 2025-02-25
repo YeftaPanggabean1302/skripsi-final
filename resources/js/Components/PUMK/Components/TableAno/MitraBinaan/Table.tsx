@@ -295,9 +295,6 @@ const Table = ({ data = [], onDataChange }: TableProps) => {
                                             {rows.length === 1 ? (
                                                 <i
                                                     className="fa fa-trash-o"
-                                                    onClick={
-                                                        handleClearFirstRow
-                                                    }
                                                     style={{
                                                         color: "#C6C6C6",
                                                     }}

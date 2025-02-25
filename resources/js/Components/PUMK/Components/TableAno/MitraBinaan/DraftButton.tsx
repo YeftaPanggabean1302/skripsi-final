@@ -37,7 +37,7 @@ export const DraftButton = ({
                     )
                     .replace(/^./, (match) =>
                         match.toUpperCase(),
-                    )}" is required.`;
+                    )}" dibutuhkan.`;
             }
         }
 
@@ -50,23 +50,23 @@ export const DraftButton = ({
             // if (!details["tahunPenyaluran"]) {
             //     return `Field Tahun Penyalur Row ${
             //         parseFloat(index) + 1
-            //     } is required.`;
+            //     } dibutuhkan.`;
             // }
             // Check Tahun penyaluran
             // if (!details["jumlahAnggaran"] || details["jumlahAnggaran"] == 0) {
             //     return `Field Jumlah Anggaran Row ${
             //         parseFloat(index) + 1
-            //     } is required.`;
+            //     } dibutuhkan.`;
             // }
             // if (details["provinsiPenyaluran"].length === 0) {
             //     return `Field Provinsi Row ${
             //         parseFloat(index) + 1
-            //     } is required.`;
+            //     } dibutuhkan.`;
             // }
             // if (details["wilayahPenyaluran"].length === 0) {
             //     return `Field Provinsi Row ${
             //         parseFloat(index) + 1
-            //     } is required.`;
+            //     } dibutuhkan.`;
             // }
         }
     };
@@ -84,7 +84,7 @@ export const DraftButton = ({
         if (validationError) {
             // Show SweetAlert for validation error
             Swal.fire({
-                title: "Di Butuhkan!",
+                title: "Field yang dibutuhkan!",
                 imageUrl: "/images/alert/alert-delete.svg",
                 imageWidth: 195,
                 imageHeight: 195,

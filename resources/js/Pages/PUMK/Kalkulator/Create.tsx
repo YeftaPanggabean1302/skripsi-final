@@ -164,7 +164,7 @@ const Create = () => {
                                     }}
                                     className="fs-10"
                                 >
-                                    "Nama Lembaga Penyalur" is required.
+                                    "Nama Lembaga Penyalur" dibutuhkan.
                                 </div>
                             )}
                         </div>

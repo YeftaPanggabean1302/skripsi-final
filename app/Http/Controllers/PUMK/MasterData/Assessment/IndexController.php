@@ -396,7 +396,8 @@ class IndexController extends Controller
         $memoSelesai = MemoProposal::where("status", "selesai")->pluck('assessment_pumk_id')->toArray();
 
         // Get Already Selected and `selesai` status for PKS
-        $pksSelesai = PKSModels::where("status", "selesai")->pluck("assessment_pumk_id")->toArray();
+        // $pksSelesai = PKSModels::where("status", "selesai")->pluck("assessment_pumk_id")->toArray();
+        $pksSelesai = PKSModels::pluck("assessment_pumk_id")->toArray();
 
         // Get diffrent
         $availableAssessmentID = array_diff($memoSelesai, $pksSelesai);
@@ -430,7 +431,8 @@ class IndexController extends Controller
         $pksSelesai = PKSModels::where("status", "selesai")->pluck("assessment_pumk_id")->toArray();
 
         // Get Already Selected and `selesai` status for PKS
-        $verifikasiSelesai = VerifikasiModels::where("status", "selesai")->pluck("assessment_pumk_id")->toArray();
+        // $verifikasiSelesai = VerifikasiModels::where("status", "selesai")->pluck("assessment_pumk_id")->toArray();
+        $verifikasiSelesai = VerifikasiModels::pluck("assessment_pumk_id")->toArray();
 
         // Get diffrent
         $availableAssessmentID = array_diff($pksSelesai, $verifikasiSelesai);
@@ -465,7 +467,8 @@ class IndexController extends Controller
         $verifikasiSelesai = VerifikasiModels::where("status", "selesai")->pluck("assessment_pumk_id")->toArray();
 
         // Get Already Selected and `selesai` status for PKS
-        $fpkkSelesai = FpkkModels::where("status", "selesai")->pluck("assessment_pumk_id")->toArray();
+        // $fpkkSelesai = FpkkModels::where("status", "selesai")->pluck("assessment_pumk_id")->toArray();
+        $fpkkSelesai = FpkkModels::pluck("assessment_pumk_id")->toArray();
 
         // Get diffrent
         $availableAssessmentID = array_diff($verifikasiSelesai, $fpkkSelesai);
@@ -500,7 +503,8 @@ class IndexController extends Controller
         $fpkkSelesai = FpkkModels::where("status", "selesai")->pluck("assessment_pumk_id")->toArray();
 
         // Get Already Selected and `selesai` status for PKS
-        $spmPumSelesai = SpmPumModels::where("status", "selesai")->pluck("assessment_pumk_id")->toArray();
+        // $spmPumSelesai = SpmPumModels::where("status", "selesai")->pluck("assessment_pumk_id")->toArray();
+        $spmPumSelesai = SpmPumModels::pluck("assessment_pumk_id")->toArray();
 
         // Get diffrent
         $availableAssessmentID = array_diff($fpkkSelesai, $spmPumSelesai);
