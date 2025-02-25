@@ -48,7 +48,7 @@ export const SubmitButton = ({
                     )
                     .replace(/^./, (match) =>
                         match.toUpperCase(),
-                    )}" is required.`;
+                    )}" dibutuhkan.`;
             } else if (
                 fieldValue instanceof FileList &&
                 fieldValue.length === 0
@@ -60,7 +60,7 @@ export const SubmitButton = ({
                     )
                     .replace(/^./, (match) =>
                         match.toUpperCase(),
-                    )}" is required.`;
+                    )}" dibutuhkan.`;
             } else if (typeof fieldValue === "string" && !fieldValue.trim()) {
                 errorMessage = `"${field
                     .replace(
@@ -69,7 +69,7 @@ export const SubmitButton = ({
                     )
                     .replace(/^./, (match) =>
                         match.toUpperCase(),
-                    )}" is required.`;
+                    )}" dibutuhkan.`;
             } else if (Array.isArray(fieldValue) && fieldValue.length === 0) {
                 errorMessage = `"${field
                     .replace(
@@ -78,7 +78,7 @@ export const SubmitButton = ({
                     )
                     .replace(/^./, (match) =>
                         match.toUpperCase(),
-                    )}" is required.`;
+                    )}" dibutuhkan.`;
             } else if (
                 typeof fieldValue === "object" &&
                 fieldValue.length === 0
@@ -90,7 +90,7 @@ export const SubmitButton = ({
                     )
                     .replace(/^./, (match) =>
                         match.toUpperCase(),
-                    )}" is required.`;
+                    )}" dibutuhkan.`;
             }
 
             // If there's an error, trigger setFieldError to display it in InputForm (if setFieldError is provided)

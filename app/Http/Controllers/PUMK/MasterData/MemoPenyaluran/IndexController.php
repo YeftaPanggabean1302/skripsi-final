@@ -250,17 +250,24 @@ class IndexController extends Controller
     public function delete($id)
     {
         $checkExist = MemoProposal::find($id);
+        $curUser    = Auth::user();
 
         if (empty($checkExist)) return;
 
         // Check if any PKS data if exist alert to delete it from PKS first
         $checkPKS = PKSModels::where("assessment_pumk_id", $checkExist->assessment_pumk_id)->first();
 
-        if (!empty($checkPKS)) return response()->json(["messages" => "Must to delete from PKS : " . $checkPKS->nama_file_pks . " first!"], 400);
+        if (!empty($checkPKS)) return response()->json(["messages" => "Data sudah digunakan di PKS!"], 400);
 
         DB::beginTransaction();
 
         try {
+            // Update Rekap Penyaluran
+            $idLembagaPenyalurDetail = $checkExist->assessment->lembaga_penyaluran_details_pumk->id;
+            $this->setUpdateTerakhir($idLembagaPenyalurDetail, date("Y-m-d"), $curUser->name, $curUser->id);
+            $this->setStatusTerkini($idLembagaPenyalurDetail, ("Assessment"), $curUser->id);
+            $this->setTahapanSelanjutnya($idLembagaPenyalurDetail, ("Memo Penyaluran"), $curUser->id);
+
             $checkExist->delete();
             DB::commit();
 

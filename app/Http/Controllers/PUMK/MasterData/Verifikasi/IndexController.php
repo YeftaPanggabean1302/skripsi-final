@@ -294,6 +294,7 @@ class IndexController extends Controller
     public function delete($id)
     {
         $checkExist = VerifikasiModels::where("id", $id)->first();
+        $curUser    = Auth::user();
 
         if (empty($checkExist)) return;
 
@@ -301,9 +302,15 @@ class IndexController extends Controller
 
         $checkFPKK = FpkkModels::where("assessment_pumk_id", $checkExist->assessment_pumk_id)->first();
 
-        if (!empty($checkFPKK)) return response()->json(["messages" => "Must delete from FPKK : " . $checkFPKK->nama_file_fpkk . " first!"], 400);
+        if (!empty($checkFPKK)) return response()->json(["messages" => "Data sudah digunakan di FPKK!"], 400);
 
         try {
+            // Update Rekap Penyaluran
+            $idLembagaPenyalurDetail = $checkExist->assessment->lembaga_penyaluran_details_pumk->id;
+            $this->setUpdateTerakhir($idLembagaPenyalurDetail, date("Y-m-d"), $curUser->name, $curUser->id);
+            $this->setStatusTerkini($idLembagaPenyalurDetail, ("PKS"), $curUser->id);
+            $this->setTahapanSelanjutnya($idLembagaPenyalurDetail, ("Verifikasi"), $curUser->id);
+
             VerifikasiModels::where("id", $id)->delete();
 
             DB::commit();

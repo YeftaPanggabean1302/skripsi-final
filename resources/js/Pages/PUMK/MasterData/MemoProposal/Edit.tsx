@@ -247,7 +247,7 @@ const Edit = () => {
                         )}
                     </div>
                 </div>
-                <div className="row justify-content-center">
+                <div className="row justify-content-center mt-3">
                     <div className="col-6">
                         <InputForm
                             type="text"
@@ -278,7 +278,7 @@ const Edit = () => {
                         />
                     </div>
                 </div>
-                <div className="row justify-content-center">
+                <div className="row justify-content-center mt-3">
                     <div className="col-12">
                         <TextAreaForm
                             label="Perihal"
@@ -293,7 +293,7 @@ const Edit = () => {
                         />
                     </div>
                 </div>
-                <div className="row justify-content-center">
+                <div className="row justify-content-center mt-3">
                     <div className="col-6">
                         <InputForm
                             type="date"
@@ -327,7 +327,7 @@ const Edit = () => {
                         <div className="form-group">
                             <CancelButton
                                 addClass="fs-8"
-                                redirect={RoutePUMK.MemoPenyaluran}
+                                redirect={`${RoutePUMK.DetailMemoPenyaluran}/${formDetails.id}`}
                             />
                             {formDetails.status === "draft" && (
                                 <DraftButton

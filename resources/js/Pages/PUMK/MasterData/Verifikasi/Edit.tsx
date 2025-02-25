@@ -192,6 +192,7 @@ const Edit = ({ details }: EditForm) => {
                                 name="tahun_penyaluran"
                                 onChange={handleChange("tahun_penyaluran")}
                                 value={formState.tahun_penyaluran}
+                                required={true}
                                 readOnly
                             />
                         )}
@@ -246,12 +247,13 @@ const Edit = ({ details }: EditForm) => {
                                 name="nama_file_assessment"
                                 onChange={handleChange("nama_file_assessment")}
                                 value={detailAsessment[0].nama_file_assessment}
+                                required={true}
                                 readOnly
                             />
                         )}
                     </div>
                 </div>
-                <div className="row justify-content-center">
+                <div className="row justify-content-center mt-3">
                     <div className="col-6">
                         <InputForm
                             type="text"
@@ -279,7 +281,7 @@ const Edit = ({ details }: EditForm) => {
                         />
                     </div>
                 </div>
-                <div className="row justify-content-center">
+                <div className="row justify-content-center mt-3">
                     <div className="col-6">
                         <InputForm
                             type="text"
@@ -306,7 +308,7 @@ const Edit = ({ details }: EditForm) => {
                         />
                     </div>
                 </div>
-                <div className="row justify-content-start">
+                <div className="row justify-content-start mt-3">
                     <div className="col-6">
                         <FileInputForms
                             label="Upload File Verifikasi"
@@ -323,7 +325,9 @@ const Edit = ({ details }: EditForm) => {
                 <div className="row justify-content-center mt-4">
                     <div className="col-12">
                         <div className="form-group">
-                            <CancelButton redirect={RoutePUMK.Verifikasi} />
+                            <CancelButton
+                                redirect={`${RoutePUMK.DetailVerifikasi}/${formState.id}`}
+                            />
                             {details.status == "draft" && (
                                 <DraftButton
                                     data={{

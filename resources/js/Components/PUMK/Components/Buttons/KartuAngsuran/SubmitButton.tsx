@@ -52,7 +52,7 @@ export const SubmitButton = ({
                     )
                     .replace(/^./, (match) =>
                         match.toUpperCase(),
-                    )}" is required.`;
+                    )}" dibutuhkan.`;
             } else if (
                 fieldValue instanceof FileList &&
                 fieldValue.length === 0
@@ -64,7 +64,7 @@ export const SubmitButton = ({
                     )
                     .replace(/^./, (match) =>
                         match.toUpperCase(),
-                    )}" is required.`;
+                    )}" dibutuhkan.`;
             } else if (typeof fieldValue === "string" && !fieldValue.trim()) {
                 errorMessage = `"${field
                     .replace(
@@ -73,7 +73,7 @@ export const SubmitButton = ({
                     )
                     .replace(/^./, (match) =>
                         match.toUpperCase(),
-                    )}" is required.`;
+                    )}" dibutuhkan.`;
             }
 
             if (
@@ -87,7 +87,7 @@ export const SubmitButton = ({
                     )
                     .replace(/^./, (match) =>
                         match.toUpperCase(),
-                    )}" is required.`;
+                    )}" dibutuhkan.`;
             }
 
             // If there's an error, trigger setFieldError to display it in InputForm (if setFieldError is provided)
@@ -106,7 +106,7 @@ export const SubmitButton = ({
         const usedYears = [];
 
         if (data.generate) {
-            return `Table Detail Angsuran need to generated first!`;
+            return `Table Detail Angsuran harus diisi terlebih dahulu!`;
         }
 
         for (const [index, details] of Object.entries(data.detail)) {
@@ -114,25 +114,25 @@ export const SubmitButton = ({
             if (!details["angsuran_ke"]) {
                 return `Angsuran ke Row ${
                     parseFloat(index) + 1
-                } on Table Detail Angsuran is required.`;
+                } on Table Detail Angsuran dibutuhkan.`;
             }
 
             if (details["bulan"] === "" || details["bulan"] === "0") {
                 return `Bulan  Row ${
                     parseFloat(index) + 1
-                } on Table Detail Angsuran is required.`;
+                } on Table Detail Angsuran dibutuhkan.`;
             }
 
             if (details["pokok"] === "" || details["pokok"] === "0") {
                 return `Pokok Row ${
                     parseFloat(index) + 1
-                } on Table Detail Angsuran is required.`;
+                } on Table Detail Angsuran dibutuhkan.`;
             }
 
             if (details["bunga"] === "" || details["bunga"] === "0") {
                 return `Bunga Row ${
                     parseFloat(index) + 1
-                } on Table Detail Angsuran is required.`;
+                } on Table Detail Angsuran dibutuhkan.`;
             }
 
             if (
@@ -141,7 +141,7 @@ export const SubmitButton = ({
             ) {
                 return `Angsuran Row ${
                     parseFloat(index) + 1
-                } on Table Detail Angsuran is required.`;
+                } on Table Detail Angsuran dibutuhkan.`;
             }
 
             if (
@@ -150,7 +150,7 @@ export const SubmitButton = ({
             ) {
                 return `Jasa Admin Porsi BUMN Row ${
                     parseFloat(index) + 1
-                } on Table Detail Angsuran is required.`;
+                } on Table Detail Angsuran dibutuhkan.`;
             }
 
             if (
@@ -159,7 +159,7 @@ export const SubmitButton = ({
             ) {
                 return `Jasa Admin Porsi BAV/PMVD Row ${
                     parseFloat(index) + 1
-                } on Table Detail Angsuran is required.`;
+                } on Table Detail Angsuran dibutuhkan.`;
             }
 
             if (
@@ -168,13 +168,13 @@ export const SubmitButton = ({
             ) {
                 return `Nilai Bayar ke SMI Row ${
                     parseFloat(index) + 1
-                } on Table Detail Angsuran is required.`;
+                } on Table Detail Angsuran dibutuhkan.`;
             }
 
             if (details["sisa_pokok"] === "") {
                 return `Sisa Pokok Row ${
                     parseFloat(index) + 1
-                } on Table Detail Angsuran is required.`;
+                } on Table Detail Angsuran dibutuhkan.`;
             }
         }
     };

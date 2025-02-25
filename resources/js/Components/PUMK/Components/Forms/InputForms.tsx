@@ -10,7 +10,7 @@ interface InputFormProperty {
     type?: "text" | "number" | "date"; // Restrict type to 'text' or 'number'
     onChange?: (value: string | number) => void;
     readOnly?: boolean;
-    required?: boolean; // New prop to indicate if the field is required
+    required?: boolean; // New prop to indicate if the field dibutuhkan
     minLength?: number;
     maxLength?: number;
     errorMessage?: string; // Prop for error message
@@ -58,7 +58,7 @@ const InputForm: React.FC<InputFormProperty> = ({
 
         // Validate for required fields
         if (required && !newValue) {
-            setError(`${label} is required.`);
+            setError(`${label} dibutuhkan.`);
         } else if (
             minLength &&
             typeof newValue === "string" &&
@@ -98,7 +98,7 @@ const InputForm: React.FC<InputFormProperty> = ({
                 name={name}
                 id={name} // Added for better accessibility
                 style={{ borderRadius: "8px" }}
-                {...(min !== "" ? {min:min} : "")}
+                {...(min !== "" ? { min: min } : "")}
             />
             {error && (
                 <div

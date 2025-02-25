@@ -168,7 +168,7 @@ class IndexController extends Controller
 
         $details->upload_file_pks           = (!empty($details->upload_file_pks)) ? implode(", ", json_decode($details->upload_file_pks))  : "";
         $details->upload_file_legal_review  = (!empty($details->upload_file_legal_review)) ? implode(", ", json_decode($details->upload_file_legal_review)) : "";
-        $details->tanggal_pks               = Carbon::parse($details->tanggal_pks)->format("d-m-Y");
+        // $details->tanggal_pks               = Carbon::parse($details->tanggal_pks)->format("d-m-Y");
         $details->nama_lembaga_penyalur     = $details->assessment->lembaga_penyaluran_details_pumk->lembaga_penyaluran->nama_lembaga_penyalur;
 
         return Inertia::render('PUMK/MasterData/PKS/Detail', [
@@ -180,6 +180,7 @@ class IndexController extends Controller
     public function delete($id)
     {
         $checkExist = PKSModels::find($id);
+        $curUser    = Auth::user();
 
         if (empty($checkExist)) return;
 
@@ -187,9 +188,15 @@ class IndexController extends Controller
 
         $checkVerifikasi = VerifikasiModels::where("assessment_pumk_id", $checkExist->assessment_pumk_id)->first();
 
-        if (!empty($checkVerifikasi)) return response()->json(["messages" => "Must delete from Verifikasi : " . $checkVerifikasi->nama_file_verifikasi . " first!"], 400);
+        if (!empty($checkVerifikasi)) return response()->json(["messages" => "Data sudah digunakan di Verifikasi!"], 400);
 
         try {
+            // Update Rekap Penyaluran
+            $idLembagaPenyalurDetail = $checkExist->assessment->lembaga_penyaluran_details_pumk->id;
+            $this->setUpdateTerakhir($idLembagaPenyalurDetail, date("Y-m-d"), $curUser->name, $curUser->id);
+            $this->setStatusTerkini($idLembagaPenyalurDetail, ("Memo Penyaluran"), $curUser->id);
+            $this->setTahapanSelanjutnya($idLembagaPenyalurDetail, ("PKS"), $curUser->id);
+
             $checkExist->delete();
             DB::commit();
 

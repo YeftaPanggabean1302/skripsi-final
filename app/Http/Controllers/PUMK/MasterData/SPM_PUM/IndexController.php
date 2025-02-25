@@ -198,8 +198,8 @@ class IndexController extends Controller
             return redirect()->route("pumk.spm-pum.index");
         endif;
 
-        $details->upload_file_invoice   = implode(", ", json_decode($details->upload_file_invoice));
-        $details->upload_file_kwitansi  = implode(", ", json_decode($details->upload_file_kwitansi));
+        $details->upload_file_invoice   = $details->upload_file_invoice ? implode(", ", json_decode($details->upload_file_invoice)) : "";
+        $details->upload_file_kwitansi  = $details->upload_file_kwitansi ? implode(", ", json_decode($details->upload_file_kwitansi)) : "";
 
         return Inertia::render("PUMK/MasterData/SPM_PUM/Detail", [
             "details" => $details
@@ -305,12 +305,19 @@ class IndexController extends Controller
     public function delete($id)
     {
         $checkExist = SPMPUMModels::where("id", $id)->first();
+        $curUser    = Auth::user();
 
         if (empty($checkExist)) return;
 
         DB::beginTransaction();
 
         try {
+            // Update Rekap Penyaluran
+            $idLembagaPenyalurDetail = $checkExist->assessment->lembaga_penyaluran_details_pumk->id;
+            $this->setUpdateTerakhir($idLembagaPenyalurDetail, date("Y-m-d"), $curUser->name, $curUser->id);
+            $this->setStatusTerkini($idLembagaPenyalurDetail, ("FPKK"), $curUser->id);
+            $this->setTahapanSelanjutnya($idLembagaPenyalurDetail, ("SPM/PUM"), $curUser->id);
+
             SPMPUMModels::where("id", $id)->delete();
             DB::commit();
 

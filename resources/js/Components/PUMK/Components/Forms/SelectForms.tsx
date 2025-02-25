@@ -11,7 +11,7 @@ interface SelectFormProps {
     items: SelectBoxItem[];
     onChange?: (value: string) => void; // Callback to handle value change
     value?: string | number; // Selected value
-    required?: boolean; // New prop to indicate if the field is required
+    required?: boolean; // New prop to indicate if the field dibutuhkan
     showErrorByDefault?: boolean;
     errorMessage?: string; // Prop for error message
     placeholderOptions?: string;
@@ -46,14 +46,14 @@ const SelectForm: React.FC<SelectFormProps> = ({
 
         // Clear the error if a valid selection is made
         if (required && selectedValue === "") {
-            setError(`${label} is required.`);
+            setError(`${label} dibutuhkan.`);
         } else {
             setError(null);
         }
     };
 
     return (
-        <div className={`form-group ${addClass}`}>
+        <div className={`form-group mb-0 ${addClass}`}>
             {label && (
                 <label className={`text-primary-pumk fs-8 ${addClassLabel}`}>
                     <span>{label}</span>

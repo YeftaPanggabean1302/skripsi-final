@@ -127,14 +127,25 @@ const Create = () => {
 
     // Function to generate rows based on jangkaWaktu and periodePembayaran
     const handleGenerate = () => {
-        const numRows = parseInt(formState.jangka_waktu);
+        const numRows = parseInt(formState.jangka_waktu ?? "0");
+        console.log("numRows", numRows);
 
-        if (numRows == 0) {
+        if (numRows == 0 || isNaN(numRows)) {
             Swal.fire({
-                title: "Required field!",
-                text: "Jangka Waktu Cannot Be Empty!",
-                icon: "error",
-                confirmButtonText: "OK",
+                title: "Field yang dibutuhkan!",
+                imageUrl: "/images/alert/alert-delete.svg",
+                imageWidth: 195,
+                imageHeight: 195,
+                text: 'Field "Jangka Waktu" dibutuhkan',
+                confirmButtonColor: "#0096F2",
+                showConfirmButton: true, // Remove the confirmation button
+                allowOutsideClick: false, // Disable closing by clicking outside
+                allowEscapeKey: false, // Disable closing with the ESC key
+                confirmButtonText: "Kembali",
+                customClass: {
+                    confirmButton: "border-radius-pumk fs-8",
+                    title: "fw-bolder fs-5",
+                },
             });
             return;
         }
@@ -216,7 +227,7 @@ const Create = () => {
                         />
                     </div>
                     <div className="col-6">
-                        <div className="form-group">
+                        <div className="form-group mb-0">
                             <label className="text-primary-pumk fs-8">
                                 <span>Nama Lembaga Penyalur</span>
                                 <span style={{ color: "red" }}> *</span>
@@ -248,13 +259,13 @@ const Create = () => {
                                         fontSize: "80%",
                                     }}
                                 >
-                                    "Nama Lembaga" is required.
+                                    "Nama Lembaga" dibutuhkan.
                                 </div>
                             )}
                         </div>
                     </div>
                 </div>
-                <div className="row justify-content-center">
+                <div className="row justify-content-center mt-3">
                     <div className="col-6">
                         <InputForm
                             type="text"
@@ -283,7 +294,7 @@ const Create = () => {
                         />
                     </div>
                 </div>
-                <div className="row justify-content-center">
+                <div className="row justify-content-center mt-3">
                     <div className="col-6">
                         <InputForm
                             type="text"
@@ -308,7 +319,7 @@ const Create = () => {
                         />
                     </div>
                 </div>
-                <div className="row">
+                <div className="row justify-content-center mt-3">
                     <div className="col-6">
                         <SelectForm
                             label="Grace Periode Penyaluran"
@@ -332,7 +343,7 @@ const Create = () => {
                         />
                     </div>
                 </div>
-                <div className="row">
+                <div className="row justify-content-center mt-3">
                     <div className="col-12 text-right">
                         <GenerateButton
                             btn_type="btn-primary-pumk"

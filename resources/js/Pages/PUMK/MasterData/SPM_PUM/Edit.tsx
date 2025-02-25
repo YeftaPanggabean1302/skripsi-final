@@ -198,7 +198,10 @@ const Edit = ({ details }: EditForm) => {
             header="SPM/PUM"
             title="Daftar SPM/PUM"
             secondTitle={["Lihat Detil SPM/PUM", "Edit SPM/PUM"]}
-            titleLinks={[`${RoutePUMK.SPM_PUM}/${formDetails.id}`]}
+            titleLinks={[
+                `${RoutePUMK.SPM_PUM}`,
+                `${RoutePUMK.SPM_PUM}/${formDetails.id}`,
+            ]}
         >
             <CardForm formTitle="Edit SPM/PUM">
                 <div className="row justify-content-center">
@@ -228,7 +231,7 @@ const Edit = ({ details }: EditForm) => {
                         />
                     </div>
                 </div>
-                <div className="row justify-content-center">
+                <div className="row justify-content-center mt-3">
                     <div className="col-6">
                         <InputForm
                             type="text"
@@ -255,7 +258,7 @@ const Edit = ({ details }: EditForm) => {
                         />
                     </div>
                 </div>
-                <div className="row justify-content-start">
+                <div className="row justify-content-start mt-3">
                     <div className="col-6">
                         <FileInputForms
                             label="Upload File Kwitansi"
@@ -274,7 +277,9 @@ const Edit = ({ details }: EditForm) => {
                 <div className="row justify-content-center mt-4">
                     <div className="col-12">
                         <div className="form-group">
-                            <CancelButton redirect={RoutePUMK.SPM_PUM} />
+                            <CancelButton
+                                redirect={`${RoutePUMK.SPM_PUM}/${formDetails.id}`}
+                            />
                             {details.status !== "selesai" ? (
                                 <DraftButton
                                     data={{

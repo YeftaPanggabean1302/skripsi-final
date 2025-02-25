@@ -270,7 +270,7 @@ const Edit = () => {
                         )}
                     </div>
                 </div>
-                <div className="row justify-content-center">
+                <div className="row justify-content-center mt-3">
                     <div className="col-6">
                         <InputForm
                             type="text"
@@ -297,7 +297,7 @@ const Edit = () => {
                         />
                     </div>
                 </div>
-                <div className="row justify-content-center">
+                <div className="row justify-content-center mt-3">
                     <div className="col-6">
                         <InputForm
                             type="text"
@@ -324,7 +324,7 @@ const Edit = () => {
                         />
                     </div>
                 </div>
-                <div className="row justify-content-center">
+                <div className="row justify-content-center mt-3">
                     <div className="col-6">
                         <InputForm
                             type="text"
@@ -352,7 +352,7 @@ const Edit = () => {
                         />
                     </div>
                 </div>
-                <div className="row justify-content-center">
+                <div className="row justify-content-center mt-3">
                     <div className="col-6">
                         <FileInputForms
                             label="Upload File Legal Review"
@@ -379,7 +379,9 @@ const Edit = () => {
                 <div className="row justify-content-center mt-4">
                     <div className="col-12">
                         <div className="form-group">
-                            <CancelButton />
+                            <CancelButton
+                                redirect={`${RoutePUMK.DetailPks}/${formDetails.id}`}
+                            />
                             {formDetails.status == "draft" && (
                                 <DraftButton
                                     data={{ form: formState, status: "draft" }}

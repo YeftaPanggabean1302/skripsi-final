@@ -608,9 +608,26 @@ const FormSimulasi = ({
                             </div>
                         ))}
                     </div>
-
+                    <div className="col-12 px-0 py-3 text-center">
+                        <svg
+                            width="100%"
+                            height="1" // Adjust height if needed
+                            viewBox="0 0 100 1" // Enhanced viewBox
+                            preserveAspectRatio="none" // Ensures the line stretches to fit the container
+                            fill="none"
+                            xmlns="http://www.w3.org/2000/svg"
+                        >
+                            <line
+                                y1="0.5"
+                                x2="100"
+                                y2="0.5"
+                                stroke="#C6C6C9"
+                                stroke-dasharray="1 1"
+                            />
+                        </svg>
+                    </div>
                     <div>
-                        <div className="d-flex justify-content-between py-4">
+                        <div className="py-4">
                             <div className="fs-7 fw-bold">Aktiva</div>
                         </div>
 
@@ -653,9 +670,26 @@ const FormSimulasi = ({
                             </div>
                         ))}
                     </div>
-
+                    <div className="col-12 px-0 py-3 text-center">
+                        <svg
+                            width="100%"
+                            height="1" // Adjust height if needed
+                            viewBox="0 0 100 1" // Enhanced viewBox
+                            preserveAspectRatio="none" // Ensures the line stretches to fit the container
+                            fill="none"
+                            xmlns="http://www.w3.org/2000/svg"
+                        >
+                            <line
+                                y1="0.5"
+                                x2="100"
+                                y2="0.5"
+                                stroke="#C6C6C9"
+                                stroke-dasharray="1 1"
+                            />
+                        </svg>
+                    </div>
                     <div>
-                        <div className="d-flex justify-content-between py-4">
+                        <div className="py-4">
                             <div className="fs-7 fw-bold">
                                 Kewajiban & Modal
                             </div>
@@ -700,9 +734,26 @@ const FormSimulasi = ({
                             </div>
                         ))}
                     </div>
-
+                    <div className="col-12 px-0 py-3 text-center">
+                        <svg
+                            width="100%"
+                            height="1" // Adjust height if needed
+                            viewBox="0 0 100 1" // Enhanced viewBox
+                            preserveAspectRatio="none" // Ensures the line stretches to fit the container
+                            fill="none"
+                            xmlns="http://www.w3.org/2000/svg"
+                        >
+                            <line
+                                y1="0.5"
+                                x2="100"
+                                y2="0.5"
+                                stroke="#C6C6C9"
+                                stroke-dasharray="1 1"
+                            />
+                        </svg>
+                    </div>
                     <div>
-                        <div className="d-flex justify-content-between py-4">
+                        <div className="py-4">
                             <div className="fs-7 fw-bold">
                                 Laporan Laba Rugi
                             </div>

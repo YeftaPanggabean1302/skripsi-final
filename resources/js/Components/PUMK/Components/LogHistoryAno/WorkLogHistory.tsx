@@ -34,16 +34,10 @@ const WorkLogHistory = ({ header, message, apiEndpoint }: LogEntry) => {
     // };
 
     return (
-        <div
-            className="card h-100 workflow"
-            style={{
-                minHeight: "80vh",
-                maxHeight: "80vh",
-            }}
-        >
+        <div className="card h-100 workflow">
             <div className="d-flex flex-column">
                 <div id="accordion" className="accordion-container flex-grow-1">
-                    <div className="border-bottom">
+                    <div>
                         <div className="border-bottom" id="headingOne">
                             {/* <button
                                 className="btn bg-white d-flex align-items-center justify-content-between align-items-center"
@@ -80,8 +74,13 @@ const WorkLogHistory = ({ header, message, apiEndpoint }: LogEntry) => {
                             data-parent="#accordion"
                         >
                             <div
-                                className="card-body"
-                                style={{ maxHeight: "67vh", overflowY: "auto" }}
+                                className="card-body px-0"
+                                style={{
+                                    minHeight: "80vh",
+                                    maxHeight: "80vh",
+                                    overflowY: "auto",
+                                }}
+                                // style={{ height: "inherit", overflowY: "auto" }}
                             >
                                 {logs?.length > 0 ? (
                                     logs?.map((log, index) => {
@@ -93,39 +92,67 @@ const WorkLogHistory = ({ header, message, apiEndpoint }: LogEntry) => {
                                             );
 
                                         return (
-                                            <div key={index} className="d-flex">
-                                                <div className="mr-2 text-primary">
-                                                    <Circle />
+                                            <>
+                                                <div
+                                                    key={index}
+                                                    className="d-flex px-3"
+                                                >
+                                                    <div className="mr-2 text-primary">
+                                                        <Circle />
+                                                    </div>
+                                                    <div>
+                                                        <p
+                                                            className="text-primary mb-0"
+                                                            style={{
+                                                                fontSize:
+                                                                    "0.7rem",
+                                                            }}
+                                                        >
+                                                            {" "}
+                                                            <strong>
+                                                                Super Admin{" "}
+                                                                <span className="text-dark">
+                                                                    {
+                                                                        formattedTimestamp
+                                                                    }
+                                                                </span>{" "}
+                                                            </strong>{" "}
+                                                        </p>
+                                                        <p
+                                                            className="mt-0 color-black"
+                                                            style={{
+                                                                fontSize:
+                                                                    "0.7rem",
+                                                            }}
+                                                        >
+                                                            {" "}
+                                                            {log.actions} pada
+                                                            modul{" "}
+                                                            {log.modules
+                                                                .split("_")
+                                                                .map(
+                                                                    (word) =>
+                                                                        word
+                                                                            .charAt(
+                                                                                0,
+                                                                            )
+                                                                            .toUpperCase() +
+                                                                        word.slice(
+                                                                            1,
+                                                                        ),
+                                                                )
+                                                                .join(" ")}{" "}
+                                                        </p>
+                                                    </div>
                                                 </div>
-                                                <div>
-                                                    <p
-                                                        className="text-primary mb-0"
-                                                        style={{
-                                                            fontSize: "0.7rem",
-                                                        }}
-                                                    >
-                                                        {" "}
-                                                        <strong>
-                                                            Super Admin{" "}
-                                                            <span className="text-dark">
-                                                                {
-                                                                    formattedTimestamp
-                                                                }
-                                                            </span>{" "}
-                                                        </strong>{" "}
-                                                    </p>
-                                                    <p
-                                                        className="mt-0 color-black"
-                                                        style={{
-                                                            fontSize: "0.7rem",
-                                                        }}
-                                                    >
-                                                        {" "}
-                                                        {log.actions} pada modul{" "}
-                                                        {log.modules}{" "}
-                                                    </p>
-                                                </div>
-                                            </div>
+                                                <div
+                                                    className="mb-2"
+                                                    style={{
+                                                        border: "1px solid #dee2e6",
+                                                        width: "100%",
+                                                    }}
+                                                ></div>
+                                            </>
                                         );
                                     })
                                 ) : (

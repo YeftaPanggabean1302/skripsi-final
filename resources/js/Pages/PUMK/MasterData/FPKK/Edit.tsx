@@ -251,7 +251,7 @@ const Edit = ({ details }: EditForm) => {
                         />
                     </div>
                 </div>
-                <div className="row justify-content-center">
+                <div className="row justify-content-center mt-3">
                     <div className="col-6">
                         <InputForm
                             type="text"
@@ -276,7 +276,7 @@ const Edit = ({ details }: EditForm) => {
                         />
                     </div>
                 </div>
-                <div className="row justify-content-center">
+                <div className="row justify-content-center mt-3">
                     <div className="col-6">
                         <InputForm
                             type="text"
@@ -302,7 +302,7 @@ const Edit = ({ details }: EditForm) => {
                         />
                     </div>
                 </div>
-                <div className="row justify-content-center">
+                <div className="row justify-content-center mt-3">
                     <div className="col-12">
                         <InputForm
                             type="text"
@@ -319,7 +319,7 @@ const Edit = ({ details }: EditForm) => {
                     </div>
                 </div>
 
-                <div className="row justify-content-center">
+                <div className="row justify-content-center mt-3">
                     <div className="col-6">
                         <InputDecimalNumber
                             label="Nilai Penyaluran"
@@ -347,7 +347,9 @@ const Edit = ({ details }: EditForm) => {
                 <div className="row justify-content-center mt-4">
                     <div className="col-12">
                         <div className="form-group">
-                            <CancelButton redirect={RoutePUMK.FPKK} />
+                            <CancelButton
+                                redirect={`${RoutePUMK.DetailFPKK}/${formState.id}`}
+                            />
                             {details.status !== "selesai" ? (
                                 <DraftButton
                                     data={{
@@ -358,7 +360,7 @@ const Edit = ({ details }: EditForm) => {
                                     url={EndPointRoutePumk.FPKKEdit}
                                     addClass="ml-2"
                                     requiredFields={[
-                                        "nama_file",
+                                        "nama_file_fpkk",
                                         "tahun_penyaluran",
                                         "nama_file_assessment",
                                     ]}
