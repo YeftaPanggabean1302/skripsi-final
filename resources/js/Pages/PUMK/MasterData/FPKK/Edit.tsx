@@ -379,7 +379,7 @@ const Edit = ({ details }: EditForm) => {
                                 setFieldError={setFieldError}
                                 requiredFields={[
                                     "nama_file_assessment",
-                                    "nama_lemabaga_penyalur",
+                                    "nama_lembaga_penyalur",
                                     "nama_file_fpkk",
                                     "tahun_penyaluran",
                                     "nama_kegiatan",

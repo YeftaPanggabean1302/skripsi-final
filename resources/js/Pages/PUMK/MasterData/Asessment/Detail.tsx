@@ -32,7 +32,7 @@ const Detail = ({ details }: DetailProps) => {
         <MainPUMK
             header="Assessment"
             title="Daftar Assessment"
-            secondTitle="Lihat Detail Assessment"
+            secondTitle="Lihat Detil Assessment"
             titleLinks={[`${RoutePUMK.Asessment}`]}
         >
             <DetailPUMK>
@@ -90,7 +90,7 @@ const Detail = ({ details }: DetailProps) => {
                                         fontSize: "x-large",
                                     }}
                                 >
-                                    <b>Detail Assessment</b>
+                                    <b>Detil Assessment</b>
                                 </label>
                             </div>
                             <VerticalTablePUMK

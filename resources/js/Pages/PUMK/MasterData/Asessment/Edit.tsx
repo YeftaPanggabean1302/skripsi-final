@@ -238,7 +238,7 @@ const Edit = ({ details }: EditForm) => {
                                 className="fs-9"
                             />
                         ) : (
-                            <div className="form-group">
+                            <div className="form-group mb-0">
                                 <label className="text-primary-pumk fs-8">
                                     <strong>Nama Lembaga</strong>
                                     <span style={{ color: "red" }}> *</span>
@@ -254,7 +254,7 @@ const Edit = ({ details }: EditForm) => {
                                     loading={loading}
                                     required={true}
                                     style={{ borderRadius: "8px" }}
-                                    className={`${
+                                    className={`px-2 fs-9 ${
                                         errors.nama_lembaga
                                             ? "form-control is-invalid"
                                             : ""

@@ -27,8 +27,6 @@ export const SubmitButton = ({
     const validateData = () => {
         let errorFound = false;
 
-        console.log(data["form"]);
-
         // Clear previous errors if setFieldError is provided
         if (setFieldError) {
             requiredFields.forEach((field) => setFieldError(field, null)); // Clear previous errors
@@ -104,6 +102,7 @@ export const SubmitButton = ({
             }
 
             // If there's an error, trigger setFieldError to display it in InputForm (if setFieldError is provided)
+
             if (errorMessage) {
                 errorFound = true;
                 if (setFieldError) {

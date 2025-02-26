@@ -201,7 +201,7 @@ export const SubmitButton = ({
                 });
             } else {
                 Swal.fire({
-                    title: "Di Butuhkan!",
+                    title: "Dibutuhkan!",
                     imageUrl: "/images/alert/alert-delete.svg",
                     imageWidth: 195,
                     imageHeight: 195,
