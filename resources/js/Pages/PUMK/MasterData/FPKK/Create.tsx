@@ -23,7 +23,7 @@ interface DetailAsessment {
 
 interface FormState {
     file_assessment: string;
-    nama_file: string;
+    nama_file_fpkk: string;
     tahun_penyaluran: string | number;
     nomor_fpkk: string;
     tanggal_fpkk: string;
@@ -45,7 +45,7 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
     const [loading, setLoading] = useState(false);
     const [formState, setFormState] = useState<FormState>({
         file_assessment: "",
-        nama_file: "",
+        nama_file_fpkk: "",
         tahun_penyaluran: "",
         nomor_fpkk: "",
         tanggal_fpkk: "",
@@ -59,7 +59,7 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
 
     const [errors, setErrors] = useState<{ [key: string]: string | null }>({
         file_assessment: null,
-        nama_file: null,
+        nama_file_fpkk: null,
         nomor_fpkk: null,
         tanggal_fpkk: null,
         nama_kegiatan: null,
@@ -241,11 +241,11 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
                             type="text"
                             label="Nama File FPKK"
                             placeholder="Nama File FPKK"
-                            name="nama_file"
-                            onChange={handleChange("nama_file")}
-                            value={formState.nama_file}
+                            name="nama_file_fpkk"
+                            onChange={handleChange("nama_file_fpkk")}
+                            value={formState.nama_file_fpkk}
                             required={true}
-                            errorMessage={errors.nama_file}
+                            errorMessage={errors.nama_file_fpkk}
                             maxLength={150}
                         />
                     </div>
@@ -340,7 +340,7 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
                                 url={EndPointRoutePumk.FPKKCreate}
                                 addClass="ml-2"
                                 requiredFields={[
-                                    "nama_file",
+                                    "nama_file_fpkk",
                                     "tahun_penyaluran",
                                     "nama_file_assessment",
                                 ]}
@@ -353,7 +353,7 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
                                 requiredFields={[
                                     "nama_file_assessment",
                                     "nama_lembaga_penyalur",
-                                    "nama_file",
+                                    "nama_file_fpkk",
                                     "tahun_penyaluran",
                                     "nama_kegiatan",
                                     "estimasi_biaya",
