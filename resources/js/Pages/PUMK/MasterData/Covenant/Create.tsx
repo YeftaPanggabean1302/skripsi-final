@@ -452,7 +452,7 @@ const Create = () => {
                                         fontSize: "80%",
                                     }}
                                 >
-                                    "Nama Lembaga Penyalur" is required.
+                                    "Nama Lembaga Penyalur" dibutuhkan.
                                 </div>
                             )}
                         </div>
@@ -484,7 +484,7 @@ const Create = () => {
                                         fontSize: "80%",
                                     }}
                                 >
-                                    "Sektor Penyaluran" is required.
+                                    "Sektor Penyaluran" dibutuhkan.
                                 </div>
                             )}
                         </div>
