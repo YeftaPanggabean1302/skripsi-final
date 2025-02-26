@@ -14,6 +14,7 @@ interface SelectFormProps {
     disabledValues?: string[];
     addClassSelect?: string;
     placeholder?: string;
+    disabled?: boolean; // New prop to disable the select element
 }
 
 const SelectForm: React.FC<SelectFormProps> = ({
@@ -25,6 +26,7 @@ const SelectForm: React.FC<SelectFormProps> = ({
     disabledValues = [], // Default to an empty array if not provided
     addClassSelect = "",
     placeholder = "Select an option",
+    disabled = false, // Default to false
 }) => {
     const [error, setError] = useState<string | null>(null);
 
@@ -49,6 +51,7 @@ const SelectForm: React.FC<SelectFormProps> = ({
                 value={value} // Controlled component
                 onChange={handleChange} // Handle change event
                 style={{ borderRadius: "8px" }}
+                disabled={disabled} // Disable the select element if the disabled prop is true
             >
                 <option value="">{placeholder}</option>{" "}
                 {/* Placeholder option */}
