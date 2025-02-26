@@ -12,6 +12,7 @@ use App\Domain\PUMK\MasterData\Models\SpmPumModels;
 use App\Domain\PUMK\MasterData\Models\VerifikasiModels;
 use App\Domain\PUMK\MasterData\Traits\LogHistoryTraits;
 use App\Domain\PUMK\MasterData\Traits\NumbersFormat;
+use App\Domain\PUMK\RekapPenyaluran\Models\RekapPenyaluranModels;
 use App\Domain\PUMK\RekapPenyaluran\Traits\RekapPenyaluranTraits;
 use Illuminate\Support\Facades\File;
 use App\Http\Controllers\Controller;
@@ -63,7 +64,7 @@ class IndexController extends Controller
         }
 
         // Sort by request if exist
-        if($request->has('sortColumn') && !empty($request->input('sortColumn'))) :
+        if ($request->has('sortColumn') && !empty($request->input('sortColumn'))) :
             $query->orderBy($request->input('sortColumn'), $request->input("sortOrder"));
         else :
             $query->orderBy('updated_at', "DESC");
@@ -267,6 +268,7 @@ class IndexController extends Controller
         DB::beginTransaction();
 
         try {
+
             $checkExist->delete();
             $this->deleteLog("assessment_pumk", $id);
             DB::commit();
@@ -378,9 +380,13 @@ class IndexController extends Controller
 
     public function getListAssessmentByYear($year)
     {
+        // Get List Memo Penyaluran With Status Selesai
+        $memoPenyaluranSelesai = MemoProposal::pluck('assessment_pumk_id')->toArray();
+
+        if (empty($memoPenyaluranSelesai)) return [];
 
         // Get List
-        $listAssessment = Assessment::where("tahun_penyaluran", $year)->where("status", "selesai")->get(['id', 'nama_file_assessment', 'tanggal_assessment'])->toArray();
+        $listAssessment = Assessment::where("tahun_penyaluran", $year)->whereNotIn("id", $memoPenyaluranSelesai)->where("status", "selesai")->get(['id', 'nama_file_assessment', 'tanggal_assessment'])->toArray();
 
         if (empty($listAssessment)) return [];
 
@@ -405,7 +411,7 @@ class IndexController extends Controller
         // Get List
         $listAssessment = Assessment::where("tahun_penyaluran", $year)
             ->whereIn("assessment_pumk.id", $availableAssessmentID)
-        ->get();
+            ->get();
 
         // Serialize list Assessment
         foreach ($listAssessment as $keyAssessment => $valueAssessment) :
@@ -423,7 +429,8 @@ class IndexController extends Controller
         return $returnList;
     }
 
-    public function getListAssessmentByYearVerifikasi($year)  {
+    public function getListAssessmentByYearVerifikasi($year)
+    {
         // List to return
         $returnList = [];
 
@@ -440,7 +447,7 @@ class IndexController extends Controller
         // Get List
         $listAssessment = Assessment::where("tahun_penyaluran", $year)
             ->whereIn("assessment_pumk.id", $availableAssessmentID)
-        ->get();
+            ->get();
 
         // Serialize list Assessment
         foreach ($listAssessment as $keyAssessment => $valueAssessment) :
@@ -459,7 +466,8 @@ class IndexController extends Controller
         return $returnList;
     }
 
-    public function getListAssessmentByYearFpkk($year)  {
+    public function getListAssessmentByYearFpkk($year)
+    {
         // List to return
         $returnList = [];
 
@@ -476,7 +484,7 @@ class IndexController extends Controller
         // Get List
         $listAssessment = Assessment::where("tahun_penyaluran", $year)
             ->whereIn("assessment_pumk.id", $availableAssessmentID)
-        ->get();
+            ->get();
 
         // Serialize list Assessment
         foreach ($listAssessment as $keyAssessment => $valueAssessment) :
@@ -495,7 +503,8 @@ class IndexController extends Controller
         return $returnList;
     }
 
-    public function getListAssessmentByYearSpmPum($year)  {
+    public function getListAssessmentByYearSpmPum($year)
+    {
         // List to return
         $returnList = [];
 
@@ -512,7 +521,7 @@ class IndexController extends Controller
         // Get List
         $listAssessment = Assessment::where("tahun_penyaluran", $year)
             ->whereIn("assessment_pumk.id", $availableAssessmentID)
-        ->get();
+            ->get();
 
         // Serialize list Assessment
         foreach ($listAssessment as $keyAssessment => $valueAssessment) :

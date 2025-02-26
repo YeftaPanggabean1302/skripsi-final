@@ -11,6 +11,7 @@ interface InputFormProperty {
     readOnly?: boolean;
     required?: boolean; // New prop to indicate if the field is required
     addClass?: string;
+    disabled?: boolean; // New prop to disable the input element
 }
 
 const InputDecimalNumber: React.FC<InputFormProperty> = ({
@@ -23,6 +24,7 @@ const InputDecimalNumber: React.FC<InputFormProperty> = ({
     readOnly = false,
     required = false, // Default to false
     addClass = "",
+    disabled = false, // Default to false
 }) => {
     const [error, setError] = useState<string | null>(null);
 
@@ -81,6 +83,7 @@ const InputDecimalNumber: React.FC<InputFormProperty> = ({
                 name={name}
                 id={name} // Added for better accessibility
                 style={{ borderRadius: "8px" }}
+                disabled={disabled} // Disable the input element if the disabled prop is true
             />
             {error && (
                 <div className="error-message fs-10" style={{ color: "red" }}>

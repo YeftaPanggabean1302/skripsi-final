@@ -498,7 +498,7 @@ const Table = ({
                                         colSpan={columns.length}
                                         className="text-center"
                                     >
-                                        <Nodata />
+                                        {/* <Nodata /> */}
                                     </td>
                                 </tr>
                                 <tr>

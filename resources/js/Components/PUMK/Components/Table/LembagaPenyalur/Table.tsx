@@ -264,6 +264,7 @@ const Table = ({ data = [], onDataChange }: TableProps) => {
                                                 disabledValues={selectedYears}
                                                 placeholder="Pilih tahun penyaluran"
                                                 addClass="m-0"
+                                                disabled={row.active}
                                             />
                                         </td>
                                         <td className="align-middle">
@@ -277,6 +278,7 @@ const Table = ({ data = [], onDataChange }: TableProps) => {
                                                 placeholder="Masukan jumlah anggaran"
                                                 required={true}
                                                 addClass="m-0"
+                                                disabled={row.active}
                                             />
                                         </td>
                                         <td className="align-middle">
@@ -297,8 +299,15 @@ const Table = ({ data = [], onDataChange }: TableProps) => {
                                                 style={{
                                                     borderRadius: "8px",
                                                     color: "#000",
+                                                    opacity: row.active
+                                                        ? "0.8"
+                                                        : "1",
+                                                    backgroundColor: row.active
+                                                        ? "#e9ecef"
+                                                        : "#fff",
                                                 }}
                                                 className={`px-2 fs-8`}
+                                                disabled={row.active}
                                             />
                                         </td>
                                         <td className="align-middle">
@@ -315,15 +324,24 @@ const Table = ({ data = [], onDataChange }: TableProps) => {
                                                 placeholder="Pilih wilayah penyaluran"
                                                 disabled={
                                                     row.provinsiPenyaluran
-                                                        .length === 0
+                                                        .length === 0 ||
+                                                    row.active
                                                 }
                                                 color="#E3EDFF"
-                                                style={{ borderRadius: "8px" }}
+                                                style={{
+                                                    borderRadius: "8px",
+                                                    opacity: row.active
+                                                        ? "0.8"
+                                                        : "1",
+                                                    backgroundColor: row.active
+                                                        ? "#e9ecef"
+                                                        : "#fff",
+                                                }}
                                                 className={`px-2 fs-8`}
                                             />
                                         </td>
                                         <td className="text-center align-middle fs-6">
-                                            {rows.length === 1 ? (
+                                            {rows.length === 1 || row.active ? (
                                                 <i
                                                     className="fa fa-trash-o"
                                                     style={{

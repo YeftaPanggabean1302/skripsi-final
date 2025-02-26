@@ -380,6 +380,7 @@ class IndexController extends Controller
         $saveDetails    = [];
         $activeData     = [];
         $updateAssessment = [];
+        $updateCovenant = [];
 
         // Save data forms
         $saveData = [
@@ -437,6 +438,11 @@ class IndexController extends Controller
                     "jumlah_anggaran"       => $this->parseToDecimal($valueDetails["jumlahAnggaran"]),
                     "alamat_lembaga"        => $formsData["alamat_lembaga_penyalur"],
                     "nama_lembaga"          => $formsData["nama_lembaga_penyalur"]
+                ];
+
+                $updateCovenant[] = [
+                    "lembaga_penyaluran_details_pumk_id"    => $valueDetails["id"],
+                    "tahun_penyaluran"                      => $valueDetails["tahunPenyaluran"],
                 ];
             endif;
 
@@ -533,6 +539,16 @@ class IndexController extends Controller
                         "jumlah_anggaran" => (int)$value["jumlah_anggaran"],
                         "tahun_penyaluran" => $value["tahun_penyaluran"],
                         "nama_lembaga" => $value["nama_lembaga"],
+                    ]);
+
+                endforeach;
+            endif;
+
+            if (!empty($updateCovenant)):
+                foreach ($updateCovenant as $key => $value) :
+
+                    Covenant::where("lembaga_penyaluran_details_pumk_id", $value["lembaga_penyaluran_details_pumk_id"])->update([
+                        "tahun_penyaluran" => $value["tahun_penyaluran"],
                     ]);
 
                 endforeach;
