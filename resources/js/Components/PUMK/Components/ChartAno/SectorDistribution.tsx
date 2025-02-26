@@ -479,7 +479,7 @@ const SectorDistribution: React.FC = () => {
                                         )}
                                     </div>
                                     <div className="text-right fs-9 fw-bold">
-                                        <i>Dalam hitungan Jt</i>
+                                        <i>(Angka dalam satuan juta rupiah)</i>
                                     </div>
                                 </div>
                             </div>
