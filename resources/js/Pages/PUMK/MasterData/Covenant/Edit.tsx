@@ -483,7 +483,7 @@ const Edit = ({ detail, reminderHasUploadedFile }: EditForm) => {
                                         fontSize: "80%",
                                     }}
                                 >
-                                    "Nama Lembaga Penyalur" is required.
+                                    "Nama Lembaga Penyalur" dibutuhkan.
                                 </div>
                             )}
                         </div>
@@ -511,11 +511,11 @@ const Edit = ({ detail, reminderHasUploadedFile }: EditForm) => {
                                     style={{
                                         width: "100%",
                                         color: "#ff0000",
-                                        marginTop: "-12px",
+                                        marginTop: ".25rem",
                                         fontSize: "80%",
                                     }}
                                 >
-                                    "Sektor Penyaluran" is required.
+                                    "Sektor Penyaluran" dibutuhkan.
                                 </div>
                             )}
                         </div>
@@ -718,7 +718,7 @@ const Edit = ({ detail, reminderHasUploadedFile }: EditForm) => {
                         <div className="form-group">
                             <CancelButton
                                 addClass="fs-8"
-                                redirect={RoutePUMK.Covenant}
+                                redirect={`${RoutePUMK.DetailCovenant}/${detail.id}`}
                             />
                             {detail.status === "draft" && (
                                 <DraftButton

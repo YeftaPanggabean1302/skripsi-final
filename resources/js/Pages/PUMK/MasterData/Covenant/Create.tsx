@@ -452,7 +452,7 @@ const Create = () => {
                                         fontSize: "80%",
                                     }}
                                 >
-                                    "Nama Lembaga Penyalur" is required.
+                                    "Nama Lembaga Penyalur" dibutuhkan.
                                 </div>
                             )}
                         </div>
@@ -480,11 +480,11 @@ const Create = () => {
                                     style={{
                                         width: "100%",
                                         color: "#ff0000",
-                                        marginTop: "-12px",
+                                        marginTop: ".25rem",
                                         fontSize: "80%",
                                     }}
                                 >
-                                    "Sektor Penyaluran" is required.
+                                    "Sektor Penyaluran" dibutuhkan.
                                 </div>
                             )}
                         </div>

@@ -199,7 +199,7 @@ const Edit = ({ details }: EditForm) => {
                     </div>
                     <div className="col-6">
                         {details.status == "draft" ? (
-                            <div className="form-group">
+                            <div className="form-group mb-0">
                                 <label className="text-primary-pumk fs-8">
                                     <span>Nama File Assessment</span>
                                     <span style={{ color: "red" }}> *</span>

@@ -27,8 +27,6 @@ export const SubmitButton = ({
     const validateData = () => {
         let errorFound = false;
 
-        console.log(data["form"]);
-
         // Clear previous errors if setFieldError is provided
         if (setFieldError) {
             requiredFields.forEach((field) => setFieldError(field, null)); // Clear previous errors
@@ -42,6 +40,8 @@ export const SubmitButton = ({
             // Check for required field validation
             if (fieldValue == null || fieldValue === "") {
                 errorMessage = `"${field
+                    .replace(/pks/gi, "PKS")
+                    .replace(/fpkk/gi, "FPKK")
                     .replace(
                         /_./g,
                         (match) => " " + match.charAt(1).toUpperCase(),
@@ -54,6 +54,8 @@ export const SubmitButton = ({
                 fieldValue.length === 0
             ) {
                 errorMessage = `"${field
+                    .replace(/pks/gi, "PKS")
+                    .replace(/fpkk/gi, "FPKK")
                     .replace(
                         /_./g,
                         (match) => " " + match.charAt(1).toUpperCase(),
@@ -63,6 +65,8 @@ export const SubmitButton = ({
                     )}" dibutuhkan.`;
             } else if (typeof fieldValue === "string" && !fieldValue.trim()) {
                 errorMessage = `"${field
+                    .replace(/pks/gi, "PKS")
+                    .replace(/fpkk/gi, "FPKK")
                     .replace(
                         /_./g,
                         (match) => " " + match.charAt(1).toUpperCase(),
@@ -72,6 +76,8 @@ export const SubmitButton = ({
                     )}" dibutuhkan.`;
             } else if (Array.isArray(fieldValue) && fieldValue.length === 0) {
                 errorMessage = `"${field
+                    .replace(/pks/gi, "PKS")
+                    .replace(/fpkk/gi, "FPKK")
                     .replace(
                         /_./g,
                         (match) => " " + match.charAt(1).toUpperCase(),
@@ -84,6 +90,8 @@ export const SubmitButton = ({
                 fieldValue.length === 0
             ) {
                 errorMessage = `"${field
+                    .replace(/pks/gi, "PKS")
+                    .replace(/fpkk/gi, "FPKK")
                     .replace(
                         /_./g,
                         (match) => " " + match.charAt(1).toUpperCase(),
@@ -94,6 +102,7 @@ export const SubmitButton = ({
             }
 
             // If there's an error, trigger setFieldError to display it in InputForm (if setFieldError is provided)
+
             if (errorMessage) {
                 errorFound = true;
                 if (setFieldError) {

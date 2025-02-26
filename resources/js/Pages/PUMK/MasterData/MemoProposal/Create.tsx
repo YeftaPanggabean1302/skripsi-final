@@ -181,7 +181,7 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
                                     }}
                                     className="fs-10"
                                 >
-                                    "Nama File Assessment" is required.
+                                    "Nama File Assessment" dibutuhkan.
                                 </div>
                             )}
                         </div>
