@@ -19,12 +19,14 @@ const SubMenu = ({ isOpen, submenuItems, onClick = () => {} }) => {
                             ) : (
                                 <a
                                     href={item.link}
-                                    className={`submenu-item ${
+                                    className={`submenu-item mb-2 fs-8 ${
                                         item.isActive ? "active" : ""
                                     }`}
                                     onClick={onClick}
                                 >
-                                    <span className="text">{item.text}</span>
+                                    <span className="text fs-8">
+                                        {item.text}
+                                    </span>
                                 </a>
                             )}
                         </li>

@@ -24,7 +24,7 @@ const VerticalTablePUMK = ({
                                 backgroundColor: "#F0F0F4",
                                 border: "1px solid #B9B9B9",
                             }}
-                            className="fs-8"
+                            className="fs-9"
                         >
                             {label.label}
                         </th>

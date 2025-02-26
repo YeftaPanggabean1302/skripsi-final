@@ -262,7 +262,7 @@ const SidebarCustom = () => {
                                         ]),
                                     },
                                     {
-                                        text: "Dokumen Penyalur",
+                                        text: "Dokumen Penyaluran",
                                         subMenuOpen:
                                             showDokumenPenyalur.includes(
                                                 currentRoutes,
@@ -282,7 +282,7 @@ const SidebarCustom = () => {
                                                 ),
                                             },
                                             {
-                                                text: "Memo Penyalur",
+                                                text: "Memo Penyaluran",
                                                 link: "/pumk/memo-penyalur",
                                                 isActive: RouteActiveCheck(
                                                     urlAfterPumk,
