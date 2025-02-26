@@ -42,6 +42,8 @@ export const SubmitButton = ({
             // Check for required field validation
             if (fieldValue == null || fieldValue === "") {
                 errorMessage = `"${field
+                    .replace(/pks/gi, "PKS")
+                    .replace(/fpkk/gi, "FPKK")
                     .replace(
                         /_./g,
                         (match) => " " + match.charAt(1).toUpperCase(),
@@ -54,6 +56,8 @@ export const SubmitButton = ({
                 fieldValue.length === 0
             ) {
                 errorMessage = `"${field
+                    .replace(/pks/gi, "PKS")
+                    .replace(/fpkk/gi, "FPKK")
                     .replace(
                         /_./g,
                         (match) => " " + match.charAt(1).toUpperCase(),
@@ -63,6 +67,8 @@ export const SubmitButton = ({
                     )}" dibutuhkan.`;
             } else if (typeof fieldValue === "string" && !fieldValue.trim()) {
                 errorMessage = `"${field
+                    .replace(/pks/gi, "PKS")
+                    .replace(/fpkk/gi, "FPKK")
                     .replace(
                         /_./g,
                         (match) => " " + match.charAt(1).toUpperCase(),
@@ -72,6 +78,8 @@ export const SubmitButton = ({
                     )}" dibutuhkan.`;
             } else if (Array.isArray(fieldValue) && fieldValue.length === 0) {
                 errorMessage = `"${field
+                    .replace(/pks/gi, "PKS")
+                    .replace(/fpkk/gi, "FPKK")
                     .replace(
                         /_./g,
                         (match) => " " + match.charAt(1).toUpperCase(),
@@ -84,6 +92,8 @@ export const SubmitButton = ({
                 fieldValue.length === 0
             ) {
                 errorMessage = `"${field
+                    .replace(/pks/gi, "PKS")
+                    .replace(/fpkk/gi, "FPKK")
                     .replace(
                         /_./g,
                         (match) => " " + match.charAt(1).toUpperCase(),

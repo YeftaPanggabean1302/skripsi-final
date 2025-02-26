@@ -254,7 +254,7 @@ const Edit = () => {
                                             fontSize: "80%",
                                         }}
                                     >
-                                        "Nama File Assessment" is required.
+                                        "Nama File Assessment" dibutuhkan.
                                     </div>
                                 )}
                             </div>

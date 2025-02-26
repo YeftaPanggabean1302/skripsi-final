@@ -20,6 +20,8 @@ export const DraftButton: React.FC<DraftButtonProps> = ({
         for (const field of requiredFields) {
             if (data["form"][field] == null) {
                 return `Field "${field
+                    .replace(/pks/gi, "PKS")
+                    .replace(/fpkk/gi, "FPKK")
                     .replace(
                         /_./g,
                         (match) => " " + match.charAt(1).toUpperCase(),
@@ -32,6 +34,8 @@ export const DraftButton: React.FC<DraftButtonProps> = ({
                     // FileList contains files (check if the file list is empty)
                     if (data["form"][field].length === 0) {
                         return `Field "${field
+                            .replace(/pks/gi, "PKS")
+                            .replace(/fpkk/gi, "FPKK")
                             .replace(
                                 /_./g,
                                 (match) => " " + match.charAt(1).toUpperCase(),
@@ -47,6 +51,8 @@ export const DraftButton: React.FC<DraftButtonProps> = ({
                     // Check if the text input is empty or just whitespace
                     if (!trimmedField || trimmedField == "") {
                         return `Field "${field
+                            .replace(/pks/gi, "PKS")
+                            .replace(/fpkk/gi, "FPKK")
                             .replace(
                                 /_./g,
                                 (match) => " " + match.charAt(1).toUpperCase(),
