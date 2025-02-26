@@ -39,7 +39,7 @@ const Detail = ({ detail, can_be_deleted }: DetailProps) => {
         <MainPUMK
             header="Covenant"
             title="Daftar Covenant"
-            secondTitle="Lihat Detail Covenant"
+            secondTitle="Lihat Detil Covenant"
             titleLinks={[`${RoutePUMK.Covenant}`]}
         >
             <DetailPUMK>
@@ -96,7 +96,7 @@ const Detail = ({ detail, can_be_deleted }: DetailProps) => {
                                             fontSize: "x-large",
                                         }}
                                     >
-                                        <b>Detail Covenant</b>
+                                        <b>Detil Covenant</b>
                                     </label>
                                 </div>
                             </div>

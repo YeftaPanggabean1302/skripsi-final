@@ -200,7 +200,7 @@ const Edit = ({ details }: EditForm) => {
             secondTitle={["Lihat Detil SPM/PUM", "Edit SPM/PUM"]}
             titleLinks={[
                 `${RoutePUMK.SPM_PUM}`,
-                `${RoutePUMK.SPM_PUM}/${formDetails.id}`,
+                `${RoutePUMK.DetailSPM_PUM}/${formDetails.id}`,
             ]}
         >
             <CardForm formTitle="Edit SPM/PUM">
@@ -278,7 +278,7 @@ const Edit = ({ details }: EditForm) => {
                     <div className="col-12">
                         <div className="form-group">
                             <CancelButton
-                                redirect={`${RoutePUMK.SPM_PUM}/${formDetails.id}`}
+                                redirect={`${RoutePUMK.DetailSPM_PUM}/${formDetails.id}`}
                             />
                             {details.status !== "selesai" ? (
                                 <DraftButton

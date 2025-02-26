@@ -42,7 +42,7 @@ const Detail = () => {
         <MainPUMK
             header="Perjanjian Kerjasama"
             title="Daftar Perjanjian Kerjasama"
-            secondTitle="Lihat Detail Perjanjian Kerjasama"
+            secondTitle="Lihat Detil Perjanjian Kerjasama"
             titleLinks={[`${RoutePUMK.Pks}`]}
         >
             <DetailPUMK>
@@ -100,7 +100,7 @@ const Detail = () => {
                                         fontSize: "x-large",
                                     }}
                                 >
-                                    <b>Detail Perjanjian Kerjasama</b>
+                                    <b>Detil Perjanjian Kerjasama</b>
                                 </label>
                             </div>
                             <VerticalTablePUMK

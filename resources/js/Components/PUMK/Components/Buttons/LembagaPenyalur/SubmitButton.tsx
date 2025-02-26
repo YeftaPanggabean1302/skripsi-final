@@ -50,7 +50,7 @@ export const SubmitButton = ({
                     )
                     .replace(/^./, (match) =>
                         match.toUpperCase(),
-                    )}" is required.`;
+                    )}" dibutuhkan.`;
             } else if (
                 fieldValue instanceof FileList &&
                 fieldValue.length === 0
@@ -62,7 +62,7 @@ export const SubmitButton = ({
                     )
                     .replace(/^./, (match) =>
                         match.toUpperCase(),
-                    )}" is required.`;
+                    )}" dibutuhkan.`;
             } else if (typeof fieldValue === "string" && !fieldValue.trim()) {
                 errorMessage = `"${field
                     .replace(
@@ -71,7 +71,7 @@ export const SubmitButton = ({
                     )
                     .replace(/^./, (match) =>
                         match.toUpperCase(),
-                    )}" is required.`;
+                    )}" dibutuhkan.`;
             }
 
             // If there's an error, trigger setFieldError to display it in InputForm (if setFieldError is provided)
@@ -99,28 +99,28 @@ export const SubmitButton = ({
 
             // Check Tahun penyaluran
             if (!details["tahunPenyaluran"]) {
-                return `Field Tahun Penyalur Row ${
+                return `Field Tahun Penyalur Baris ${
                     parseFloat(index) + 1
-                } is required.`;
+                } dibutuhkan.`;
             }
 
             // Check Tahun penyaluran
             if (!details["jumlahAnggaran"] || details["jumlahAnggaran"] == 0) {
-                return `Field Jumlah Anggaran Row ${
+                return `Field Jumlah Anggaran Baris ${
                     parseFloat(index) + 1
-                } is required.`;
+                } dibutuhkan.`;
             }
 
             if (details["provinsiPenyaluran"].length === 0) {
-                return `Field Provinsi Row ${
+                return `Field Provinsi Baris ${
                     parseFloat(index) + 1
-                } is required.`;
+                } dibutuhkan.`;
             }
 
             if (details["wilayahPenyaluran"].length === 0) {
-                return `Field Provinsi Row ${
+                return `Field Provinsi Baris ${
                     parseFloat(index) + 1
-                } is required.`;
+                } dibutuhkan.`;
             }
         }
     };
@@ -156,7 +156,7 @@ export const SubmitButton = ({
         if (validationTables) {
             // Show SweetAlert for validation error
             Swal.fire({
-                title: "Required Field!",
+                title: "Field yang dibutuhkan!",
                 imageUrl: "/images/alert/alert-delete.svg",
                 imageWidth: 195,
                 imageHeight: 195,
@@ -183,11 +183,11 @@ export const SubmitButton = ({
             const isUnique = await validateUniq();
             if (!isUnique) {
                 Swal.fire({
-                    title: "Duplicate Found!",
+                    title: "Ditemukan data duplikat!",
                     imageUrl: "/images/alert/alert-delete.svg",
                     imageWidth: 195,
                     imageHeight: 195,
-                    text: "The value already exists, please check.",
+                    text: "Data sudah ada, mohon cek kembali.",
                     confirmButtonColor: "#0096F2",
                     showConfirmButton: true, // Remove the confirmation button
                     allowOutsideClick: false, // Disable closing by clicking outside

@@ -43,7 +43,7 @@ const Detail = () => {
         <MainPUMK
             header="Kalkulator Ekonomi"
             title="Daftar Kalkulator Ekonomi"
-            secondTitle="Lihat Detail Kalkulator Ekonomi"
+            secondTitle="Lihat Detil Kalkulator Ekonomi"
             titleLinks={[`${RoutePUMK.Kalkulator}`]}
         >
             <DetailPUMK>

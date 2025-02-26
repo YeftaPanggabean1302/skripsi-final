@@ -32,7 +32,7 @@ export const DraftButton = ({
     const generateErrorMessage = (field: string) => {
         return `"${field
             .replace(/_./g, (match) => " " + match.charAt(1).toUpperCase())
-            .replace(/^./, (match) => match.toUpperCase())}" is required.`;
+            .replace(/^./, (match) => match.toUpperCase())}" dibutuhkan.`;
     };
 
     const validateData = () => {
@@ -88,7 +88,7 @@ export const DraftButton = ({
         if (isValid !== null) {
             // If validation fails, show SweetAlert and stop submission
             Swal.fire({
-                title: "Required field!",
+                title: "Field yang dibutuhkan!",
                 imageUrl: "/images/alert/alert-delete.svg",
                 imageWidth: 195,
                 imageHeight: 195,
@@ -109,11 +109,11 @@ export const DraftButton = ({
         // Check If Table Detail Angsuran Already Generated or not!
         if (data.generate) {
             Swal.fire({
-                title: "Required field!",
+                title: "Field yang dibutuhkan!",
                 imageUrl: "/images/alert/alert-delete.svg",
                 imageWidth: 195,
                 imageHeight: 195,
-                text: "Table Detail Angsuran need to generated first!",
+                text: "Table Detail Angsuran harus diisi terlebih dahulu!",
                 confirmButtonColor: "#0096F2",
                 showConfirmButton: true,
                 allowOutsideClick: false,
