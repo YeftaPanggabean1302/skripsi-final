@@ -48,7 +48,7 @@ export const SubmitCovenantButton = ({
                     )
                     .replace(/^./, (match) =>
                         match.toUpperCase(),
-                    )}" is required.`;
+                    )}" Di butuhkan.`;
             } else if (
                 fieldValue instanceof FileList &&
                 fieldValue.length === 0
@@ -60,7 +60,7 @@ export const SubmitCovenantButton = ({
                     )
                     .replace(/^./, (match) =>
                         match.toUpperCase(),
-                    )}" is required.`;
+                    )}" Di butuhkan.`;
             } else if (typeof fieldValue === "string" && !fieldValue.trim()) {
                 errorMessage = `"${field
                     .replace(
@@ -69,7 +69,7 @@ export const SubmitCovenantButton = ({
                     )
                     .replace(/^./, (match) =>
                         match.toUpperCase(),
-                    )}" is required.`;
+                    )}" Di butuhkan.`;
             } else if (Array.isArray(fieldValue) && fieldValue.length === 0) {
                 errorMessage = `"${field
                     .replace(
@@ -78,7 +78,7 @@ export const SubmitCovenantButton = ({
                     )
                     .replace(/^./, (match) =>
                         match.toUpperCase(),
-                    )}" is required.`;
+                    )}" Di butuhkan.`;
             } else if (
                 typeof fieldValue === "object" &&
                 fieldValue.length === 0
@@ -90,7 +90,7 @@ export const SubmitCovenantButton = ({
                     )
                     .replace(/^./, (match) =>
                         match.toUpperCase(),
-                    )}" is required.`;
+                    )}" Di butuhkan.`;
             }
 
             // If there's an error, trigger setFieldError to display it in InputForm (if setFieldError is provided)
@@ -107,20 +107,22 @@ export const SubmitCovenantButton = ({
 
     const isEndOfMonth = (date) => {
         const inputDate = moment(date);
-        const endOfMonth = moment(date).endOf('month');
+        const endOfMonth = moment(date).endOf("month");
 
-        return inputDate.isSame(endOfMonth, 'day');
+        return inputDate.isSame(endOfMonth, "day");
     };
 
     const timedReminders = () => {
-        const documentName = data['form']['nama_dokumen'];
-        const start = moment(data['form']['tanggal_mulai']);
-        const end = moment(data['form']['tanggal_akhir']);
+        const documentName = data["form"]["nama_dokumen"];
+        const start = moment(data["form"]["tanggal_mulai"]);
+        const end = moment(data["form"]["tanggal_akhir"]);
 
-        const isMonthly = data['form']['periode'] === 'Bulanan';
-        const isQuarterly = data['form']['periode'] === 'Triwulan (Per 3 Bulan)';
-        const isSemesterly = data['form']['periode'] === 'Semester (Per 6 Bulan)';
-        const isYearly = data['form']['periode'] === 'Tahunan';
+        const isMonthly = data["form"]["periode"] === "Bulanan";
+        const isQuarterly =
+            data["form"]["periode"] === "Triwulan (Per 3 Bulan)";
+        const isSemesterly =
+            data["form"]["periode"] === "Semester (Per 6 Bulan)";
+        const isYearly = data["form"]["periode"] === "Tahunan";
 
         let increment = 1;
         let minimum = 0;
@@ -136,21 +138,24 @@ export const SubmitCovenantButton = ({
         }
 
         const subEndOfMonth = isEndOfMonth(end) ? 0 : 1; // calculate period without end of month
-        const monthDiff = end.month() - start.month() - 1 + (12 * (end.year() - start.year()));
+        const monthDiff =
+            end.month() - start.month() - 1 + 12 * (end.year() - start.year());
 
         let errorMessage = null;
         if (monthDiff < minimum) {
-            errorMessage = 'Rentan waktu yang dipilih kurang dari periode';
-            setFieldError('tanggal_mulai', errorMessage);
-            setFieldError('tanggal_akhir', errorMessage);
+            errorMessage = "Rentan waktu yang dipilih kurang dari periode";
+            setFieldError("tanggal_mulai", errorMessage);
+            setFieldError("tanggal_akhir", errorMessage);
 
             return false;
         }
 
         let currentNumber = 1;
         for (let i = 0; i <= monthDiff; i += increment) {
-            let month = start.clone().add(i, 'months');
-            let name = `${documentName} - ${month.format('MMMM')} ${month.year()}`;
+            let month = start.clone().add(i, "months");
+            let name = `${documentName} - ${month.format(
+                "MMMM",
+            )} ${month.year()}`;
 
             const monthMinimum = monthDiff - i;
 
@@ -160,7 +165,7 @@ export const SubmitCovenantButton = ({
                 }
 
                 const endPeriodMonth = i + minimum;
-                month = start.clone().add(endPeriodMonth, 'months');
+                month = start.clone().add(endPeriodMonth, "months");
             }
 
             if (isQuarterly) {
@@ -171,14 +176,17 @@ export const SubmitCovenantButton = ({
                 name = `${documentName} - ${month.year()}`;
             }
 
-            let dueDate = moment(`${month.format('YYYY-MM')}-${end.format('DD')}`, 'YYYY-MM-DD').add(1, 'M');
+            let dueDate = moment(
+                `${month.format("YYYY-MM")}-${end.format("DD")}`,
+                "YYYY-MM-DD",
+            ).add(1, "M");
             if (!dueDate.isValid()) {
-                dueDate = month.add(1, 'M').endOf('month');
+                dueDate = month.add(1, "M").endOf("month");
             }
 
-            data['form']['reminders'].push({
+            data["form"]["reminders"].push({
                 name: name,
-                dueDate: dueDate.format('YYYY-MM-DD')
+                dueDate: dueDate.format("YYYY-MM-DD"),
             });
 
             currentNumber++;
@@ -191,20 +199,21 @@ export const SubmitCovenantButton = ({
 
     const customReminders = () => {
         data.rows.map((element: any) => {
-            const dueDate = moment(element.batas_waktu, 'YYYY-MM-DD');
-            const name = element.nama_dokumen + ' - ' + dueDate.format('DD MMMM YYYY');
-            data['form']['reminders'].push({
+            const dueDate = moment(element.batas_waktu, "YYYY-MM-DD");
+            const name =
+                element.nama_dokumen + " - " + dueDate.format("DD MMMM YYYY");
+            data["form"]["reminders"].push({
                 name: name,
-                dueDate: element.batas_waktu
-            })
-        })
+                dueDate: element.batas_waktu,
+            });
+        });
     };
 
     const generateReminders = () => {
-        moment.locale('id');
-        data['form']['reminders'] = [];
+        moment.locale("id");
+        data["form"]["reminders"] = [];
 
-        const isCustom = data['form']['periode'] === 'Custom';
+        const isCustom = data["form"]["periode"] === "Custom";
         if (isCustom) {
             customReminders();
 
@@ -261,10 +270,10 @@ export const SubmitCovenantButton = ({
 
     const confirmSubmit = (e) => {
         let reminders = ``;
-        data['form']['reminders'].map(element => {
+        data["form"]["reminders"].map((element) => {
             reminders += `<div class="fs-8 text-primary-pumk border-primary-pumk bg-white rounded-lg p-2">
                 ${element.name}
-            </div>`
+            </div>`;
         });
 
         Swal.fire({

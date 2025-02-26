@@ -111,7 +111,7 @@ export const DraftButton = ({
         if (isValid !== null) {
             // If validation fails, show SweetAlert and stop submission
             Swal.fire({
-                title: "Required field!",
+                title: "Dibutuhkan!",
                 imageUrl: "/images/alert/alert-delete.svg",
                 imageWidth: 195,
                 imageHeight: 195,
