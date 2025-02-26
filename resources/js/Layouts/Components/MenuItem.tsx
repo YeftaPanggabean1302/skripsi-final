@@ -23,14 +23,14 @@ const MenuItem = ({
             {submenuItems ? (
                 <>
                     <div
-                        className={`menu-item ${isActive ? "active" : ""}`}
+                        className={`menu-item mb-2 ${isActive ? "active" : ""}`}
                         onClick={toggleSubmenu}
                         style={{ cursor: "pointer" }}
                     >
-                        {icon && <i className={`${icon} icon`}></i>}
-                        <span className="text">{text}</span>
+                        {icon && <i className={`${icon} icon fs-8`}></i>}
+                        <span className="text fs-8">{text}</span>
                         <i
-                            className={`ti ti-angle-down icon caret align-right fs-9 ${
+                            className={`ti ti-angle-down icon caret align-right fs-9 mr-0 ${
                                 isOpen || isSubMenuOpen ? "rotate-180" : ""
                             }`}
                         ></i>
@@ -45,10 +45,10 @@ const MenuItem = ({
             ) : (
                 <a
                     href={`${link}`}
-                    className={`menu-item ${isActive ? "active" : ""}`}
+                    className={`menu-item mb-2 ${isActive ? "active" : ""}`}
                 >
-                    {icon && <i className={`${icon} icon`}></i>}
-                    <span className="text">{text}</span>
+                    {icon && <i className={`${icon} icon fs-8`}></i>}
+                    <span className="text fs-8">{text}</span>
                 </a>
             )}
         </li>
