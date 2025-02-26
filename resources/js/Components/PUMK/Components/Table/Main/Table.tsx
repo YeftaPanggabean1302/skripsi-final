@@ -117,6 +117,9 @@ const Table = ({
         upload_file: null,
         covenant_dokumen_id: null,
     });
+    const [fromPages, setFromPages] = useState(0);
+    const [toPages, setToPages] = useState(0);
+
     const [rejectErrors, setRejectErrors] = useState<{
         [key: string]: string | null;
     }>({
@@ -182,6 +185,8 @@ const Table = ({
             setData(response.data.data.data);
             setTotalPages(response.data.data.last_page ?? "1");
             setTotalData(response.data.data.total);
+            setFromPages(response.data.data.from);
+            setToPages(response.data.data.to);
         } catch (error) {
             // console.error("Error fetching data", error);
         } finally {
@@ -1015,7 +1020,7 @@ const Table = ({
                                     width: "100%",
                                     padding: ".5rem",
                                 }}
-                            >{`Menampilkan ${page} - ${totalPages} dari ${totalData}`}</span>
+                            >{`Menampilkan ${fromPages} - ${toPages} dari ${totalData}`}</span>
                         </div>
                     </div>
                 </>

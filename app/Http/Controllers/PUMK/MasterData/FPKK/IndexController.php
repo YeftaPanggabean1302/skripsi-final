@@ -106,7 +106,7 @@ class IndexController extends Controller
 
         $save_data = [
             'assessment_pumk_id'        => $formData['file_assessment'],
-            'nama_file_fpkk'            => $formData['nama_file'],
+            'nama_file_fpkk'            => $formData['nama_file_fpkk'],
             "nomor_fpkk"                => $formData["nomor_fpkk"],
             "nama_kegiatan"             => $formData["nama_kegiatan"],
             "tanggal_fpkk"              => Carbon::parse($formData['tanggal_fpkk'])->format("Y-m-d"),
