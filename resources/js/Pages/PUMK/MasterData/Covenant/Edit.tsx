@@ -511,7 +511,7 @@ const Edit = ({ detail, reminderHasUploadedFile }: EditForm) => {
                                     style={{
                                         width: "100%",
                                         color: "#ff0000",
-                                        marginTop: "-12px",
+                                        marginTop: ".25rem",
                                         fontSize: "80%",
                                     }}
                                 >
