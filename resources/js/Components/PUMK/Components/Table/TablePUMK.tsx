@@ -78,7 +78,7 @@ const TablePUMK = ({
         <>
             {/* Filters */}
             <div className="search-container">
-                <div className={`col-4 ${showSearch ? "search-bar" : ""}`}>
+                <div className={`col-4 ${showSearch ? "search-bar fs-9" : ""}`}>
                     {showSearch && (
                         <>
                             <span className="search-icon">
@@ -89,6 +89,7 @@ const TablePUMK = ({
                             </span>
                             <input
                                 type="text"
+                                className="fs-9"
                                 placeholder="Pencarian data ..."
                                 value={searchTerm}
                                 onChange={(e) => setSearchTerm(e.target.value)}
@@ -101,7 +102,7 @@ const TablePUMK = ({
                         <Link href={linkAdd}>
                             <button
                                 type="button"
-                                className="btn btn-outline-primary-pumk"
+                                className="btn btn-outline-primary-pumk fs-9"
                                 style={{
                                     margin: "0.3em",
                                     borderRadius: "8px",

@@ -185,8 +185,8 @@ const Table = ({
             setData(response.data.data.data);
             setTotalPages(response.data.data.last_page ?? "1");
             setTotalData(response.data.data.total);
-            setFromPages(response.data.data.from);
-            setToPages(response.data.data.to);
+            setFromPages(response.data.data.from ?? 0);
+            setToPages(response.data.data.to ?? 0);
         } catch (error) {
             // console.error("Error fetching data", error);
         } finally {
@@ -422,7 +422,7 @@ const Table = ({
             {/* Table Section */}
             <div className="table-container">
                 <table className={`table ${addClassTable}`} style={addStyle}>
-                    <thead>
+                    <thead className="fs-9">
                         <tr>
                             {columns.map((col) => (
                                 <th
@@ -446,8 +446,8 @@ const Table = ({
                                         sorting &&
                                         (sortOrder === null ? (
                                             <svg
-                                                width="21"
-                                                height="21"
+                                                width="18"
+                                                height="18"
                                                 viewBox="0 0 21 21"
                                                 fill="none"
                                                 xmlns="http://www.w3.org/2000/svg"
@@ -465,12 +465,12 @@ const Table = ({
                                                 <span>
                                                     {sortOrder === "asc" ? (
                                                         <i
-                                                            className="fa fa-arrow-up"
+                                                            className="fa fa-arrow-up fs-9"
                                                             aria-hidden="true"
                                                         />
                                                     ) : (
                                                         <i
-                                                            className="fa fa-arrow-down"
+                                                            className="fa fa-arrow-down fs-9"
                                                             aria-hidden="true"
                                                         />
                                                     )}

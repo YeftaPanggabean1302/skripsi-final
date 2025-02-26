@@ -39,7 +39,7 @@
     border: 1px solid var(--primary-pumk);
     border-radius: 4px;
     z-index: 1000;
-    max-height: 200px; /* Limit dropdown height */
+    max-height: 177px; /* Limit dropdown height */
     overflow-y: auto; /* Enable scrolling */
     text-align: center;
     color: var(--primary-pumk);
@@ -69,7 +69,7 @@
 
 /* Thinner scrollbar for WebKit browsers */
 .filter-box-dropdown::-webkit-scrollbar {
-    width: 1px; /* Width of the scrollbar */
+    width: 2.3px; /* Width of the scrollbar */
 }
 
 .filter-box-dropdown::-webkit-scrollbar-track {
