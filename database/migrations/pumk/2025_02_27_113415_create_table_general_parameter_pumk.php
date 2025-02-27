@@ -13,8 +13,14 @@ class CreateTableGeneralParameterPumk extends Migration
      */
     public function up()
     {
-        Schema::create('general_parameter_pumk', function (Blueprint $table) {
+        Schema::create('settings_pumk', function (Blueprint $table) {
             $table->id();
+            $table->string('name');
+            $table->string('type')->default("text");
+            $table->text('value');
+            $table->integer('created_by')->nullable();
+            $table->integer('updated_by')->nullable();
+            $table->softDeletes();
             $table->timestamps();
         });
     }
@@ -26,6 +32,6 @@ class CreateTableGeneralParameterPumk extends Migration
      */
     public function down()
     {
-        Schema::dropIfExists('table_general_parameter_pumk');
+        Schema::dropIfExists('settings_pumk');
     }
 }
