@@ -384,7 +384,11 @@ const Edit = () => {
                             />
                             {formDetails.status == "draft" && (
                                 <DraftButton
-                                    data={{ form: formState, status: "draft" }}
+                                    data={{
+                                        form: formState,
+                                        id: formDetails.id,
+                                        status: "draft",
+                                    }}
                                     url={EndPointRoutePumk.PksEdit}
                                     addClass="ml-2"
                                     requiredFields={[
