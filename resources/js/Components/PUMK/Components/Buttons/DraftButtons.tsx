@@ -53,6 +53,8 @@ export const DraftButton: React.FC<DraftButtonProps> = ({
                         return `Field "${field
                             .replace(/pks/gi, "PKS")
                             .replace(/fpkk/gi, "FPKK")
+                            .replace(/tahun_penyaluran/gi, "tahun_penyaluran_PUMK")
+                            .replace(/nama_lembaga/gi, "nama_lembaga_penyalur")
                             .replace(
                                 /_./g,
                                 (match) => " " + match.charAt(1).toUpperCase(),

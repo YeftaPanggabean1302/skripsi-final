@@ -42,13 +42,14 @@ export const SubmitCovenantButton = ({
             // Check for required field validation
             if (fieldValue == null || fieldValue === "") {
                 errorMessage = `"${field
+                    .replace(/nomor_pks/gi, "nomor_PKS")
                     .replace(
                         /_./g,
                         (match) => " " + match.charAt(1).toUpperCase(),
                     )
                     .replace(/^./, (match) =>
                         match.toUpperCase(),
-                    )}" Di butuhkan.`;
+                    )}" dibutuhkan.`;
             } else if (
                 fieldValue instanceof FileList &&
                 fieldValue.length === 0
@@ -60,7 +61,7 @@ export const SubmitCovenantButton = ({
                     )
                     .replace(/^./, (match) =>
                         match.toUpperCase(),
-                    )}" Di butuhkan.`;
+                    )}" dibutuhkan.`;
             } else if (typeof fieldValue === "string" && !fieldValue.trim()) {
                 errorMessage = `"${field
                     .replace(
@@ -69,7 +70,7 @@ export const SubmitCovenantButton = ({
                     )
                     .replace(/^./, (match) =>
                         match.toUpperCase(),
-                    )}" Di butuhkan.`;
+                    )}" dibutuhkan.`;
             } else if (Array.isArray(fieldValue) && fieldValue.length === 0) {
                 errorMessage = `"${field
                     .replace(
@@ -78,7 +79,7 @@ export const SubmitCovenantButton = ({
                     )
                     .replace(/^./, (match) =>
                         match.toUpperCase(),
-                    )}" Di butuhkan.`;
+                    )}" dibutuhkan.`;
             } else if (
                 typeof fieldValue === "object" &&
                 fieldValue.length === 0
@@ -90,7 +91,7 @@ export const SubmitCovenantButton = ({
                     )
                     .replace(/^./, (match) =>
                         match.toUpperCase(),
-                    )}" Di butuhkan.`;
+                    )}" dibutuhkan.`;
             }
 
             // If there's an error, trigger setFieldError to display it in InputForm (if setFieldError is provided)
