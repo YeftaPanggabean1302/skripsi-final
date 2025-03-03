@@ -233,6 +233,7 @@ const Create = () => {
                             required={true}
                             acceptTypes={"both"}
                             errorMessage={errors.upload_file_invoice}
+                            multiple={false}
                         />
                     </div>
                 </div>
@@ -245,6 +246,7 @@ const Create = () => {
                             required={true}
                             acceptTypes={"both"}
                             errorMessage={errors.upload_file_kwitansi}
+                            multiple={false}
                         />
                     </div>
                 </div>

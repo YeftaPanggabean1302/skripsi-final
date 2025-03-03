@@ -2,6 +2,7 @@ import DeleteButton from "@/Components/PUMK/Components/Buttons/DeleteButton";
 import DownloadButton from "@/Components/PUMK/Components/Buttons/DownloadButton";
 import EditButton from "@/Components/PUMK/Components/Buttons/EditButton";
 import CardNoHeader from "@/Components/PUMK/Components/Cards/CardNoHeader";
+import PdfPreview from "@/Components/PUMK/Components/IFrame/PdfPreview";
 import WorkLogHistory from "@/Components/PUMK/Components/LogHistoryAno/WorkLogHistory";
 import VerticalTablePUMK from "@/Components/PUMK/Components/Table/VerticalTablePUMK";
 import { PermissionPUMK } from "@/Enums/PermissionPUMK";
@@ -30,6 +31,9 @@ interface DetailProps {
 }
 
 const Detail = ({ details }: DetailProps) => {
+    const firstFileName = details.upload_file.split(",")[0].trim();
+    const pdfSource = `storage/uploads/fpkk_pumk/${firstFileName}`;
+
     return (
         <MainPUMK
             header="FPKK"
@@ -153,6 +157,10 @@ const Detail = ({ details }: DetailProps) => {
                                     "tanggal_fpkk",
                                     "tanggal_assessment",
                                 ]}
+                            />
+                            <PdfPreview
+                                addClass="mt-5"
+                                sourceFile={pdfSource}
                             />
                         </CardNoHeader>
                     </div>

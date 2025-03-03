@@ -72,9 +72,9 @@ const Create = () => {
         settableDetail(data);
     }, []);
 
-    const handleTableDataJadwal = (data: any[]) => {
+    const handleTableDataJadwal = useCallback((data: any[]) => {
         settableDetailJadwal(data);
-    };
+    }, []);
 
     const handleChange = (key: keyof FormState) => (value: any) => {
         if (key === "tahun_penyaluran") {
@@ -126,9 +126,8 @@ const Create = () => {
     };
 
     // Function to generate rows based on jangkaWaktu and periodePembayaran
-    const handleGenerate = () => {
+    const handleGenerate = async () => {
         const numRows = parseInt(formState.jangka_waktu ?? "0");
-        console.log("numRows", numRows);
 
         if (numRows == 0 || isNaN(numRows)) {
             Swal.fire({
@@ -153,44 +152,63 @@ const Create = () => {
         const newRows = [];
         let angsuran = 1;
 
-        if (numRows > 1) {
-            for (let i = 0; i < numRows; i++) {
-                newRows.push({
-                    id: i, // Unique row ID
-                    active: false, // Additional info
-                    angsuran_ke: angsuran,
-                    bulan: "",
-                    pokok: 0,
-                    bunga: 0,
-                    nilai_angsuran_per_bulan: 0,
-                    jasa_admin_porsi_BUMN: 0,
-                    jasa_admin_porsi_BAV_PMVD: 0,
-                    total_bayar_ke_SMI: 0,
-                    sisa_pokok: 0,
-                });
+        // if (numRows > 1) {
+        //     for (let i = 0; i < numRows; i++) {
+        //         newRows.push({
+        //             id: i, // Unique row ID
+        //             active: false, // Additional info
+        //             angsuran_ke: angsuran,
+        //             bulan: "",
+        //             pokok: 0,
+        //             bunga: 0,
+        //             nilai_angsuran_per_bulan: 0,
+        //             jasa_admin_porsi_BUMN: 0,
+        //             jasa_admin_porsi_BAV_PMVD: 0,
+        //             total_bayar_ke_SMI: 0,
+        //             sisa_pokok: 0,
+        //         });
 
-                angsuran++;
-            }
-        } else {
-            newRows.push({
-                id: 0, // Unique row ID
-                active: false, // Additional info
-                angsuran_ke: angsuran,
-                bulan: "",
-                pokok: 0,
-                bunga: 0,
-                nilai_angsuran_per_bulan: 0,
-                jasa_admin_porsi_BUMN: 0,
-                jasa_admin_porsi_BAV_PMVD: 0,
-                total_bayar_ke_SMI: 0,
-                sisa_pokok: 0,
-            });
-        }
+        //         angsuran++;
+        //     }
+        // } else {
+        //     newRows.push({
+        //         id: 0, // Unique row ID
+        //         active: false, // Additional info
+        //         angsuran_ke: angsuran,
+        //         bulan: "",
+        //         pokok: 0,
+        //         bunga: 0,
+        //         nilai_angsuran_per_bulan: 0,
+        //         jasa_admin_porsi_BUMN: 0,
+        //         jasa_admin_porsi_BAV_PMVD: 0,
+        //         total_bayar_ke_SMI: 0,
+        //         sisa_pokok: 0,
+        //     });
+        // }
 
-        if (newRows.length > 0) {
+        try {
+            const response = await Axios.post(
+                EndPointRoutePumk.GenerateTableDetailAngsuran,
+                {
+                    jumlah_anggaran: formState.jumlah_anggaran_pumk,
+                    suku_bunga: formState.suku_bunga,
+                    jangka_waktu: formState.jangka_waktu,
+                    periode_pembayaran: formState.periode_pembayaran,
+                },
+            );
+
+            settableDetail(response.data.detail_kartu_angsuran);
+            settableDetailJadwal(response.data.jadwal_kartu_angsuran);
             setGenerate(false);
-            settableDetail(newRows);
+        } catch (error) {
+            // console.error("Error fetching data", error);
+        } finally {
+            setLoading(false);
         }
+
+        // if (newRows.length > 0) {
+        //     settableDetail(newRows);
+        // }
     };
 
     const handleLanjutClick = () => {
@@ -420,6 +438,7 @@ const Create = () => {
                         >
                             <TableJadwal
                                 onDataChange={handleTableDataJadwal}
+                                data={tableDetailJadwal}
                                 header={formState.suku_bunga}
                             />
                         </div>

@@ -140,7 +140,10 @@ export const SubmitButton = ({
             }
 
             // Add jumlah pembiayaan for next improvement
-            totalAnggaranSum += stringToFloat(details["jumlah_pembiayaan"]);
+            totalAnggaranSum +=
+                typeof details["jumlah_pembiayaan"] != "number"
+                    ? stringToFloat(details["jumlah_pembiayaan"])
+                    : details["jumlah_pembiayaan"];
         }
 
         const isSameAmount = currentJumlahAnggaran - totalAnggaranSum;

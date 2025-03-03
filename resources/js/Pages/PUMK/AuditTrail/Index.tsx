@@ -22,6 +22,7 @@ const Index = () => {
                 showYearFilter={false}
                 showStatusFilter={false}
                 showRangedDateFilter={true}
+                showExportButton={true}
             />
         </MainPUMK>
     );
