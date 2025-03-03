@@ -23,7 +23,7 @@ class GoogleMapsAPI extends Seeder
             ],
             [
                 'name' => 'google_maps_api_id',
-                'value' => '', // For Now Using GASS-DEV ID
+                'value' => 'd83ced05eaff941d', // For Now Using GASS-DEV ID
                 'created_by' => 1,
                 'updated_by' => 1,
             ],

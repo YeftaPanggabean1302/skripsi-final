@@ -35,9 +35,17 @@ class DashboardController extends Controller
         $outstanding = $this->getDataOutStanding();
 
         // Get data settings
-        $settingsMaps = DB::table('settings_pumk')->where('name', 'google_maps_api_key')->first();
+        $settingsMaps = DB::table('settings_pumk')->whereIn('name', ['google_maps_api_key', 'google_maps_api_id'])->get()->keyBy('name');
 
-        return Inertia::render('PUMK/Dashboard/Index', ["active" => $listRegion, "outstanding" => $outstanding, "mapsKey" => $settingsMaps->value]);
+        $mapsKey = $settingsMaps->get('google_maps_api_key')->value ?? '';
+        $mapsId = $settingsMaps->get('google_maps_api_id')->value ?? '';
+
+        return Inertia::render('PUMK/Dashboard/Index', [
+            "active" => $listRegion,
+            "outstanding" => $outstanding,
+            "mapsKey" => $mapsKey,
+            "mapsId" => $mapsId
+        ]);
     }
 
 

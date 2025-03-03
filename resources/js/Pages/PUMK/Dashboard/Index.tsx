@@ -1,6 +1,5 @@
 import React from "react";
 import MainPUMK from "@/Layouts/MainPUMK";
-import Maps from "@/Components/PUMK/Components/Maps/Maps";
 import { usePage } from "@inertiajs/inertia-react";
 import CardNoHeader from "@/Components/PUMK/Components/Cards/CardNoHeader";
 import ProgressBar from "./ProgressBar";
@@ -35,7 +34,8 @@ const Index = () => {
                     {/* Maps here */}
                     <GoogleMaps
                         googleMapsApiKey={props.mapsKey as string}
-                        activeMarker={props.active}
+                        googleMapsId={props.mapsId as string}
+                        activeMarker={props.active as { name: string }[]}
                     />
                 </CardNoHeader>
 
