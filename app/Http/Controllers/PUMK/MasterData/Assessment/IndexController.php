@@ -386,11 +386,22 @@ class IndexController extends Controller
         if (empty($memoPenyaluranSelesai)) return [];
 
         // Get List
-        $listAssessment = Assessment::where("tahun_penyaluran", $year)->whereNotIn("id", $memoPenyaluranSelesai)->where("status", "selesai")->get(['id', 'nama_file_assessment', 'tanggal_assessment'])->toArray();
+        // $listAssessment = Assessment::where("tahun_penyaluran", $year)->whereNotIn("id", $memoPenyaluranSelesai)->where("status", "selesai")->get(['id', 'nama_file_assessment', 'tanggal_assessment'])->toArray();
+        $listAssessment = Assessment::where("tahun_penyaluran", $year)->whereNotIn("id", $memoPenyaluranSelesai)->where("status", "selesai")->get();
 
         if (empty($listAssessment)) return [];
 
-        return $listAssessment;
+        foreach ($listAssessment as $keyAssessment => $valueAssessment) :
+
+            $returnList[] = [
+                "id"                        => $valueAssessment->id,
+                "nama_file_assessment"      => $valueAssessment->nama_file_assessment,
+                "nama_lembaga_penyalur"     => $valueAssessment->lembaga_penyaluran_details_pumk->lembaga_penyaluran->nama_lembaga_penyalur,
+            ];
+
+        endforeach;
+
+        return $returnList;
     }
 
     public function getListAssessmentByYearPks($year)

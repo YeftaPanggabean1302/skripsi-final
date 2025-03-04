@@ -26,6 +26,7 @@ interface EditForm {
         nomor_pks: string;
         status: string;
         upload_file: File[] | null;
+        upload_file_pendukung: File[] | null;
     };
 }
 
@@ -38,6 +39,7 @@ interface FormState {
     nama_lembaga_penyalur: string;
     nomor_perjanjian: string;
     upload_file: File[] | null;
+    upload_file_pendukung: File[] | null;
     nama_assessment: string;
 }
 
@@ -51,6 +53,7 @@ const Edit = ({ details }: EditForm) => {
         nama_lembaga_penyalur: "",
         nomor_perjanjian: "",
         upload_file: null,
+        upload_file_pendukung: null,
         nama_assessment: "",
     });
 
@@ -62,6 +65,7 @@ const Edit = ({ details }: EditForm) => {
         nama_lembaga: null,
         nomor_perjanjian: null,
         upload_file: null,
+        upload_file_pendukung: null,
     });
 
     const setFieldError = (field: string, message: string) => {
@@ -123,6 +127,13 @@ const Edit = ({ details }: EditForm) => {
         }));
     };
 
+    const handleFilePendukungChange = (selectedFiles: File[] | null) => {
+        setFormState((prevState) => ({
+            ...prevState,
+            upload_file_pendukung: selectedFiles, // Update the upload_files in the state
+        }));
+    };
+
     const fetchAssessment = async (tahun: string | number) => {
         if (!tahun) return;
 
@@ -158,6 +169,7 @@ const Edit = ({ details }: EditForm) => {
             nama_lembaga_penyalur: details.nama_lembaga || "",
             nomor_perjanjian: details.nomor_pks || "",
             upload_file: details.upload_file || null,
+            upload_file_pendukung: details.upload_file_pendukung || null,
         }));
 
         fetchAssessment(details.tahun_penyaluran);
@@ -317,8 +329,20 @@ const Edit = ({ details }: EditForm) => {
                             required={true}
                             acceptTypes="pdf"
                             // value='["Print Label - 24 Apr 2024 (2).pdf"]'
-                            value={formState.upload_file}
+                            multiple={false}
+                            value={details.upload_file}
                             errorMessage={errors.upload_file}
+                        />
+                    </div>
+                    <div className="col-6">
+                        <FileInputForms
+                            label="Upload Dokumen Pendukung Verifikasi"
+                            placeholder={"Masukan Dokumen Pendukung Verifikasi"}
+                            onChange={handleFilePendukungChange}
+                            required={true}
+                            acceptTypes="both"
+                            value={details.upload_file_pendukung}
+                            errorMessage={errors.upload_file_pendukung}
                         />
                     </div>
                 </div>
@@ -360,6 +384,7 @@ const Edit = ({ details }: EditForm) => {
                                     "nama_file_verifikasi",
                                     "nama_lembaga_penyalur",
                                     "upload_file",
+                                    "upload_file_pendukung",
                                 ]}
                             />
                         </div>

@@ -59,6 +59,8 @@ class IndexController extends Controller
             ["id" => $details->assessment_id, "nama_file_assessment" => $details->nama_file_assessment]
         ];
 
+        $details->nama_lembaga_penyaluran = $details->assessment?->lembaga_penyaluran_details_pumk?->lembaga_penyaluran?->nama_lembaga_penyalur ?? "-";
+
         // Create logs
         $this->auditCustomLog(MemoProposal::class, "Open Edit Tab", $id);
 

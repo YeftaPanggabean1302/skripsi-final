@@ -18,7 +18,9 @@ export const CardForm: React.FC<CardForm> = ({
                     <strong className="card-title">{formTitle}</strong>
                 </div> */}
                 <div className="card-header-pumk">
-                    <div className="fs-6 fw-bold">{formTitle}</div>
+                    <div className="fs-6 fw-bold text-primary-pumk">
+                        {formTitle}
+                    </div>
                 </div>
                 <div className={`card-body ${addClass}`}>{children}</div>
             </div>
