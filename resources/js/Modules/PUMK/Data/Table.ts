@@ -107,3 +107,12 @@ export const TableColumnReminderCovenant = [
     { header: "Alasan", accessorKey: "alasan" },
     { header: "Action", accessorKey: "id" }
 ];
+
+export const TableNotifikasi = [
+    { header: "Subject", accessorKey: "subject" },
+    { header: "Modul", accessorKey: "module" },
+    { header: "Trigger", accessorKey: "trigger" },
+    { header: "Media", accessorKey: "media" },
+    { header: "Status", accessorKey: "status" },
+    { header: "Aksi", accessorKey: "id" }
+];

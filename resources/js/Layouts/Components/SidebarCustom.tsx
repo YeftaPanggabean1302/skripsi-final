@@ -1,7 +1,6 @@
 import { PermissionPUMK } from "@/Enums/PermissionPUMK";
 import { PermissionCheck } from "@/Utils/PermissionCheck";
-import { Link } from "@inertiajs/inertia-react";
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import MenuItem from "./MenuItem";
 import { RouteActiveCheck } from "@/Utils/RouteActiveCheck";
 
