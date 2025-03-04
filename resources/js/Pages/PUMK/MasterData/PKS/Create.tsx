@@ -148,7 +148,7 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
             secondTitle="Tambah Baru Perjanjian Kerjasama"
             titleLinks={[RoutePUMK.Pks]}
         >
-            <CardForm formTitle="Tambah PKS">
+            <CardForm formTitle="Tambah Baru Perjanjian Kerjasama">
                 <div className="row justify-content-center">
                     <div className="col-6">
                         <SelectForm
@@ -298,7 +298,7 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
                     </div>
                     <div className="col-6">
                         <FileInputForms
-                            label="Upload File File PKS"
+                            label="Upload File PKS"
                             placeholder={"Masukan file pks"}
                             onChange={handleFileChangeFilePks}
                             acceptTypes={"pdf"}
