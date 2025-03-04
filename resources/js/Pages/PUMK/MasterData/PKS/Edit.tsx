@@ -194,7 +194,7 @@ const Edit = () => {
                 `${RoutePUMK.DetailPks}/${formDetails.id}`,
             ]}
         >
-            <CardForm formTitle="Edit PKS">
+            <CardForm formTitle="Edit Perjanjian Kerjasama">
                 <div className="row justify-content-center">
                     <div className="col-6">
                         {formDetails.status == "draft" ? (

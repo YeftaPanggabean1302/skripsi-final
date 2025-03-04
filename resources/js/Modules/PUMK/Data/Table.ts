@@ -1,17 +1,16 @@
 export const TableColumnAssessment = [
-    { header: "Nama File Assessment", accessorKey: "nama_file_assessment" },
-    { header: "Tanggal Assessment", accessorKey: "tanggal_assessment" },
     { header: "Tahun Penyaluran", accessorKey: "tahun_penyaluran" },
     { header: "Nama Lembaga Penyalur", accessorKey: "nama_lembaga" },
     { header: "Alamat Lembaga Penyalur", accessorKey: "alamat_lembaga" },
-    { header: "Status", accessorKey : "status" },
+    { header: "Tanggal Assessment", accessorKey: "tanggal_assessment" },
     { header: "Jumlah Anggaran", accessorKey: "jumlah_anggaran" },
+    { header: "Status", accessorKey : "status" },
     { header: "Action", accessorKey: "id" }
 ];
 
 export const TableColumnMemoProposal = [
-    { header: "Nama File Memo Penyaluran", accessorKey: "nama_file_memo" },
     { header: "Tahun Penyaluran", accessorKey: "tahun_penyaluran" },
+    { header: "Nama Lembaga Penyalyur", accessorKey: "nama_lembaga_penyalur" },
     { header: "Nomor memo", accessorKey: "nomor_memo" },
     { header: "Perihal", accessorKey: "perihal" },
     { header: "Tanggal memo", accessorKey: "tanggal_memo" },
@@ -20,8 +19,8 @@ export const TableColumnMemoProposal = [
 ];
 
 export const TableColumnPks = [
-    { header: "Nama File PKS", accessorKey: "nama_file_pks" },
     { header: "Tahun Penyaluran", accessorKey: "tahun_penyaluran" },
+    { header: "Nama Lembaga Penyalur", accessorKey: "nama_lembaga_penyalur" },
     { header: "Nomor PKS", accessorKey: "nomor_pks" },
     { header: "Tanggal PKS", accessorKey: "tanggal_pks" },
     { header: "Status", accessorKey: "status" },
@@ -82,20 +81,29 @@ export const TableListMitraBinaan = [
 ];
 
 export const TableColumnCovenant = [
-    { header: "Nama Covenant", accessorKey: "nama_covenant" },
     { header: "Tahun Penyaluran", accessorKey: "tahun_penyaluran" },
     { header: "Nama Lembaga Penyalur", accessorKey: "nama_lembaga_penyalur" },
+    { header: "Nama Covenant", accessorKey: "nama_covenant" },
     { header: "Periode", accessorKey: "periode" },
     { header: "Status", accessorKey : "status" },
     { header: "Action", accessorKey: "id" }
 ];
 
+export const TableColumnCovenantTL = [
+    { header: "Tahun Penyaluran", accessorKey: "tahun_penyaluran" },
+    { header: "Nama Lembaga Penyalur", accessorKey: "nama_lembaga_penyalur" },
+    { header: "Nama Covenant", accessorKey: "nama_covenant" },
+    { header: "Periode", accessorKey: "periode" },
+    { header: "Action", accessorKey: "id" }
+];
+
+
 export const TableColumnReminderCovenant = [
     { header: "Nama Dokumen", accessorKey: "nama_dokumen" },
     { header: "Tanggal Jatuh Tempo", accessorKey: "tanggal_jatuh_tempo" },
     { header: "Tanggal Pemenuhan", accessorKey: "tanggal_pemenuhan" },
+    { header: "Dokumen", accessorKey: "dokumen" },
     { header: "Status", accessorKey : "request_status" },
     { header: "Alasan", accessorKey: "alasan" },
-    { header: "Dokumen", accessorKey: "dokumen" },
     { header: "Action", accessorKey: "id" }
 ];

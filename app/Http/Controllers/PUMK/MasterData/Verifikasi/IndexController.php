@@ -99,7 +99,7 @@ class IndexController extends Controller
             "created_at"                => date("Y-m-d H:i:s"),
         ];
 
-        if (!empty($fileData)):
+        if (!empty($fileData["upload_file"])):
 
             foreach ($fileData["upload_file"] as $key => $value) :
                 $fileNames[] = $value->getClientOriginalName();
@@ -107,6 +107,17 @@ class IndexController extends Controller
             endforeach;
 
             $save_data["upload_file"] = json_encode($fileNames);
+
+        endif;
+
+        if (!empty($fileData["upload_file_pendukung"])):
+
+            foreach ($fileData["upload_file_pendukung"] as $key => $value) :
+                $filePendukungNames[] = $value->getClientOriginalName();
+                $path = $value->storeAs('uploads/verifikasi_pumk', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
+            endforeach;
+
+            $save_data["upload_file_pendukung"] = json_encode($filePendukungNames);
         endif;
 
         DB::beginTransaction();
@@ -196,6 +207,7 @@ class IndexController extends Controller
 
         $details->nomor_pks     = $details->assessment->pks->nomor_pks;
         $details->upload_file   = (!empty($details->upload_file)) ? implode(", ",  json_decode($details->upload_file)) : "";
+        $details->upload_file_pendukung   = (!empty($details->upload_file_pendukung)) ? implode(", ",  json_decode($details->upload_file_pendukung)) : "";
 
         return Inertia::render("PUMK/MasterData/Verifikasi/Detail", [
             "details" => $details
@@ -249,7 +261,7 @@ class IndexController extends Controller
 
         // dd($save_data);
 
-        if (!empty($fileData)):
+        if (!empty($fileData["upload_file"])):
 
             foreach ($fileData["upload_file"] as $key => $value) :
                 $fileNames[] = $value->getClientOriginalName();
@@ -257,6 +269,16 @@ class IndexController extends Controller
             endforeach;
 
             $save_data["upload_file"] = json_encode($fileNames);
+        endif;
+
+        if (!empty($fileData["upload_file_pendukung"])):
+
+            foreach ($fileData["upload_file_pendukung"] as $key => $value) :
+                $filePendukungNames[] = $value->getClientOriginalName();
+                $path = $value->storeAs('uploads/verifikasi_pumk', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
+            endforeach;
+
+            $save_data["upload_file_pendukung"] = json_encode($filePendukungNames);
         endif;
 
         DB::beginTransaction();

@@ -23,6 +23,7 @@ class VerifikasiModels extends Model implements Auditable
         'nomor_perjanjian',
         'tanggal_verifikasi',
         'upload_file',
+        'upload_file_pendukung',
         'status',
         'created_by',
         'updated_by',
@@ -51,6 +52,7 @@ class VerifikasiModels extends Model implements Auditable
             ["label" => "Nomor Perjanjian", "key" => "nomor_perjanjian"],
             ["label" => "Tanggal Verifikasi", "key" => "tanggal_verifikasi"],
             ["label" => "File Verifikasi", "key" => "upload_file"],
+            ["label" => "File Verifikasi", "key" => "upload_file_pendukung"],
         ];
 
         return $labels;
