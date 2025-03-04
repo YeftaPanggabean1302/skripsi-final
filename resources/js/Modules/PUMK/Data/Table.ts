@@ -81,20 +81,29 @@ export const TableListMitraBinaan = [
 ];
 
 export const TableColumnCovenant = [
-    { header: "Nama Covenant", accessorKey: "nama_covenant" },
     { header: "Tahun Penyaluran", accessorKey: "tahun_penyaluran" },
     { header: "Nama Lembaga Penyalur", accessorKey: "nama_lembaga_penyalur" },
+    { header: "Nama Covenant", accessorKey: "nama_covenant" },
     { header: "Periode", accessorKey: "periode" },
     { header: "Status", accessorKey : "status" },
     { header: "Action", accessorKey: "id" }
 ];
 
+export const TableColumnCovenantTL = [
+    { header: "Tahun Penyaluran", accessorKey: "tahun_penyaluran" },
+    { header: "Nama Lembaga Penyalur", accessorKey: "nama_lembaga_penyalur" },
+    { header: "Nama Covenant", accessorKey: "nama_covenant" },
+    { header: "Periode", accessorKey: "periode" },
+    { header: "Action", accessorKey: "id" }
+];
+
+
 export const TableColumnReminderCovenant = [
     { header: "Nama Dokumen", accessorKey: "nama_dokumen" },
     { header: "Tanggal Jatuh Tempo", accessorKey: "tanggal_jatuh_tempo" },
     { header: "Tanggal Pemenuhan", accessorKey: "tanggal_pemenuhan" },
+    { header: "Dokumen", accessorKey: "dokumen" },
     { header: "Status", accessorKey : "request_status" },
     { header: "Alasan", accessorKey: "alasan" },
-    { header: "Dokumen", accessorKey: "dokumen" },
     { header: "Action", accessorKey: "id" }
 ];
