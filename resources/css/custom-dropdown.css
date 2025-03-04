@@ -2,3 +2,8 @@
     color: #06A656;
     border-radius: 4px;
 }
+
+.css-wkwy2l-ItemComponent.react-dropdown-select-item-selected {
+    background: #737373 !important;
+    color: white;
+}

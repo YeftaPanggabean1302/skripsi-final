@@ -4,7 +4,6 @@ import Axios from "axios";
 import { dateFormat, toCurrency } from "@/Utils/utils";
 import SelectBox from "../../Inputs/SelectBox";
 import { DataPerPage } from "@/Enums/DataPerPage";
-import Nodata from "../../images/Nodata";
 import Modal from "../../Modal/Modal";
 import { TableListMitraBinaan } from "@/Modules/PUMK";
 import PaymentProof from "../../Modal/PaymentProof";
@@ -55,6 +54,7 @@ interface TableProps {
     showEntries?: boolean;
     modules?: string;
     modalHeader?: string;
+    truncateColumns?: { accessorKey: string; maxLength: number }[];
 }
 
 interface FormState {
@@ -97,6 +97,7 @@ const Table = ({
     addStyle = {},
     modules = "",
     modalHeader = "List",
+    truncateColumns = [],
 }: TableProps) => {
     const [data, setData] = useState<any[]>([]);
     const [loading, setLoading] = useState(false);
@@ -417,6 +418,12 @@ const Table = ({
         }
     };
 
+    const truncateValue = (value: string, maxLength: number) => {
+        return typeof value === "string" && value.length > maxLength
+            ? `${value.substring(0, maxLength)} ...`
+            : value;
+    };
+
     return (
         <>
             {/* Table Section */}
@@ -523,351 +530,387 @@ const Table = ({
                         ) : (
                             data.map((row, index) => (
                                 <tr key={index}>
-                                    {columns.map((col) => (
-                                        <td
-                                            key={col.accessorKey}
-                                            className={
-                                                col.accessorKey === "id" ||
-                                                col.accessorKey === "status" ||
-                                                col.accessorKey ===
-                                                    "request_status" ||
-                                                yearFormatColumn.includes(
+                                    {columns.map((col) => {
+                                        const truncateConfig =
+                                            truncateColumns.find(
+                                                (tc) =>
+                                                    tc.accessorKey ===
                                                     col.accessorKey,
-                                                ) ||
-                                                dateFormatColumn.includes(
-                                                    col.accessorKey,
-                                                )
-                                                    ? "text-center align-middle"
-                                                    : toCurrencyColumn.includes(
-                                                          col.accessorKey,
-                                                      )
-                                                    ? "text-right align-middle"
-                                                    : col.accessorKey ===
-                                                      "alasan"
-                                                    ? "align-middle break-word"
-                                                    : "align-middle"
-                                            }
-                                        >
-                                            {modules ===
-                                                "kartu_angsuran_jadwal" &&
-                                            col.accessorKey === "id" ? (
-                                                <button
-                                                    className="btn btn-light"
-                                                    onClick={() => {
-                                                        setModalOpen(true);
-                                                        setAngsuranDetail({
-                                                            id_jadwal_angsuran:
-                                                                row.id,
-                                                            tanggal_bayar:
-                                                                row.tanggal_bayar,
-                                                            upload_bukti_bayar:
-                                                                row.upload_bukti_bayar,
-                                                            id_kartu_angsuran:
-                                                                row.id_kartu_angsuran,
-                                                        });
-                                                    }}
-                                                >
-                                                    <i className="fa fa-arrow-right"></i>
-                                                </button>
-                                            ) : col.accessorKey ===
-                                              "list_mitra_binaan" ? (
-                                                <button
-                                                    className="btn btn-outline-primary-pumk active"
-                                                    style={{
-                                                        borderRadius: "8px",
-                                                        fontSize: "14px",
-                                                        fontWeight: "100",
-                                                    }}
-                                                    onClick={() => {
-                                                        setModalOpen(true);
-                                                        setModalId(row.id);
-                                                    }}
-                                                >
-                                                    Lihat List Mitra Binaan
-                                                </button>
-                                            ) : (modules === "" ||
-                                                  modules === "mitra_binaan") &&
-                                              col.accessorKey === "id" ? (
-                                                <Link
-                                                    href={`${linkDetail}/${
-                                                        row[col.accessorKey]
-                                                    }`}
-                                                >
-                                                    <i
-                                                        className="fa fa-arrow-right"
-                                                        style={{
-                                                            color: "var(--primary-pumk)",
-                                                        }}
-                                                    ></i>
-                                                </Link>
-                                            ) : modules ===
-                                                  "covenant_reminder" &&
-                                              col.accessorKey === "id" &&
-                                              [
-                                                  "Terpenuhi",
-                                                  "Ditolak",
-                                                  "Belum Jatuh Tempo",
-                                                  "Jatuh Tempo",
-                                              ].includes(
-                                                  row["request_status"],
-                                              ) &&
-                                              PermissionCheck([
-                                                  PermissionPUMK.pumkCovenantApprove.toString(),
-                                              ]) ? (
-                                                <div></div>
-                                            ) : modules ===
-                                                  "covenant_reminder" &&
-                                              col.accessorKey === "id" &&
-                                              [
-                                                  "Ditolak",
-                                                  "Belum Jatuh Tempo",
-                                                  "Jatuh Tempo",
-                                              ].includes(
-                                                  row["request_status"],
-                                              ) &&
-                                              !PermissionCheck([
-                                                  PermissionPUMK.pumkCovenantApprove.toString(),
-                                              ]) ? (
-                                                <div className="dropdown dropright">
+                                            );
+                                        const value = row[col.accessorKey];
+                                        const displayValue = truncateConfig
+                                            ? truncateValue(
+                                                  value,
+                                                  truncateConfig.maxLength,
+                                              )
+                                            : value;
+
+                                        return (
+                                            <td
+                                                key={col.accessorKey}
+                                                className={
+                                                    col.accessorKey === "id" ||
+                                                    col.accessorKey ===
+                                                        "status" ||
+                                                    col.accessorKey ===
+                                                        "request_status" ||
+                                                    yearFormatColumn.includes(
+                                                        col.accessorKey,
+                                                    ) ||
+                                                    dateFormatColumn.includes(
+                                                        col.accessorKey,
+                                                    )
+                                                        ? "text-center align-middle"
+                                                        : toCurrencyColumn.includes(
+                                                              col.accessorKey,
+                                                          )
+                                                        ? "text-right align-middle"
+                                                        : col.accessorKey ===
+                                                          "alasan"
+                                                        ? "align-middle break-word"
+                                                        : "align-middle"
+                                                }
+                                            >
+                                                {modules ===
+                                                    "kartu_angsuran_jadwal" &&
+                                                col.accessorKey === "id" ? (
                                                     <button
-                                                        type="button"
-                                                        className="btn bg-transparent"
-                                                        data-toggle="dropdown"
-                                                        aria-expanded="false"
-                                                        data-boundary="window"
+                                                        className="btn btn-light"
+                                                        onClick={() => {
+                                                            setModalOpen(true);
+                                                            setAngsuranDetail({
+                                                                id_jadwal_angsuran:
+                                                                    row.id,
+                                                                tanggal_bayar:
+                                                                    row.tanggal_bayar,
+                                                                upload_bukti_bayar:
+                                                                    row.upload_bukti_bayar,
+                                                                id_kartu_angsuran:
+                                                                    row.id_kartu_angsuran,
+                                                            });
+                                                        }}
                                                     >
-                                                        <EllipsisIcon />
+                                                        <i className="fa fa-arrow-right"></i>
                                                     </button>
-                                                    <div className="dropdown-menu rounded-lg">
+                                                ) : col.accessorKey ===
+                                                  "list_mitra_binaan" ? (
+                                                    <button
+                                                        className="btn btn-outline-primary-pumk active"
+                                                        style={{
+                                                            borderRadius: "8px",
+                                                            fontSize: "14px",
+                                                            fontWeight: "100",
+                                                        }}
+                                                        onClick={() => {
+                                                            setModalOpen(true);
+                                                            setModalId(row.id);
+                                                        }}
+                                                    >
+                                                        Lihat List Mitra Binaan
+                                                    </button>
+                                                ) : (modules === "" ||
+                                                      modules ===
+                                                          "mitra_binaan") &&
+                                                  col.accessorKey === "id" ? (
+                                                    <Link
+                                                        href={`${linkDetail}/${
+                                                            row[col.accessorKey]
+                                                        }`}
+                                                    >
+                                                        <i
+                                                            className="fa fa-arrow-right"
+                                                            style={{
+                                                                color: "var(--primary-pumk)",
+                                                            }}
+                                                        ></i>
+                                                    </Link>
+                                                ) : modules ===
+                                                      "covenant_reminder" &&
+                                                  col.accessorKey === "id" &&
+                                                  [
+                                                      "Terpenuhi",
+                                                      "Ditolak",
+                                                      "Belum Jatuh Tempo",
+                                                      "Jatuh Tempo",
+                                                  ].includes(
+                                                      row["request_status"],
+                                                  ) &&
+                                                  PermissionCheck([
+                                                      PermissionPUMK.pumkCovenantApprove.toString(),
+                                                  ]) ? (
+                                                    <div></div>
+                                                ) : modules ===
+                                                      "covenant_reminder" &&
+                                                  col.accessorKey === "id" &&
+                                                  [
+                                                      "Ditolak",
+                                                      "Belum Jatuh Tempo",
+                                                      "Jatuh Tempo",
+                                                  ].includes(
+                                                      row["request_status"],
+                                                  ) &&
+                                                  !PermissionCheck([
+                                                      PermissionPUMK.pumkCovenantApprove.toString(),
+                                                  ]) ? (
+                                                    <div className="dropdown dropright">
                                                         <button
                                                             type="button"
-                                                            className="dropdown-item cursor-pointer"
-                                                            onClick={() =>
-                                                                handleModalUpload(
-                                                                    row[
-                                                                        "nama_dokumen"
-                                                                    ],
-                                                                    row["id"],
-                                                                )
-                                                            }
+                                                            className="btn bg-transparent"
+                                                            data-toggle="dropdown"
+                                                            aria-expanded="false"
+                                                            data-boundary="window"
                                                         >
-                                                            <UploadIcon />
-                                                            <span className="ml-2">
-                                                                Upload
-                                                            </span>
+                                                            <EllipsisIcon />
                                                         </button>
-                                                        {row["dokumen"] ===
-                                                            "-" && (
-                                                            <>
-                                                                <div className="dropdown-divider"></div>
-                                                                <button
-                                                                    type="button"
-                                                                    className="dropdown-item cursor-pointer"
-                                                                    onClick={() =>
-                                                                        handleDeleteReminder(
-                                                                            row[
-                                                                                "id"
-                                                                            ],
-                                                                        )
-                                                                    }
-                                                                >
-                                                                    <DeleteIcon />
-                                                                    <span className="ml-2">
-                                                                        Hapus
-                                                                    </span>
-                                                                </button>
-                                                            </>
+                                                        <div className="dropdown-menu rounded-lg">
+                                                            <button
+                                                                type="button"
+                                                                className="dropdown-item cursor-pointer"
+                                                                onClick={() =>
+                                                                    handleModalUpload(
+                                                                        row[
+                                                                            "nama_dokumen"
+                                                                        ],
+                                                                        row[
+                                                                            "id"
+                                                                        ],
+                                                                    )
+                                                                }
+                                                            >
+                                                                <UploadIcon />
+                                                                <span className="ml-2">
+                                                                    Upload
+                                                                </span>
+                                                            </button>
+                                                            {row["dokumen"] ===
+                                                                "-" && (
+                                                                <>
+                                                                    <div className="dropdown-divider"></div>
+                                                                    <button
+                                                                        type="button"
+                                                                        className="dropdown-item cursor-pointer"
+                                                                        onClick={() =>
+                                                                            handleDeleteReminder(
+                                                                                row[
+                                                                                    "id"
+                                                                                ],
+                                                                            )
+                                                                        }
+                                                                    >
+                                                                        <DeleteIcon />
+                                                                        <span className="ml-2">
+                                                                            Hapus
+                                                                        </span>
+                                                                    </button>
+                                                                </>
+                                                            )}
+                                                        </div>
+                                                    </div>
+                                                ) : modules ===
+                                                      "covenant_reminder" &&
+                                                  col.accessorKey === "id" &&
+                                                  row["request_status"] ===
+                                                      "Menunggu Persetujuan" &&
+                                                  PermissionCheck([
+                                                      PermissionPUMK.pumkCovenantApprove.toString(),
+                                                  ]) ? (
+                                                    <div className="dropdown dropright">
+                                                        <button
+                                                            type="button"
+                                                            className="btn bg-transparent"
+                                                            data-toggle="dropdown"
+                                                            aria-expanded="false"
+                                                            data-boundary="window"
+                                                        >
+                                                            <EllipsisIcon />
+                                                        </button>
+                                                        <div className="dropdown-menu rounded-lg">
+                                                            <button
+                                                                type="button"
+                                                                className="dropdown-item cursor-pointer"
+                                                                onClick={(e) =>
+                                                                    handleApproval(
+                                                                        e,
+                                                                        row[
+                                                                            col
+                                                                                .accessorKey
+                                                                        ],
+                                                                        "Disetujui",
+                                                                    )
+                                                                }
+                                                            >
+                                                                <ApproveIcon />
+                                                                <span className="ml-2">
+                                                                    Setuju
+                                                                </span>
+                                                            </button>
+                                                            <div className="dropdown-divider"></div>
+                                                            <button
+                                                                type="button"
+                                                                className="dropdown-item cursor-pointer"
+                                                                onClick={() =>
+                                                                    handleModalReject(
+                                                                        row[
+                                                                            "id"
+                                                                        ],
+                                                                    )
+                                                                }
+                                                                /* onClick={(e) =>
+                                                                    handleApproval(
+                                                                        e,
+                                                                        row[
+                                                                            col
+                                                                                .accessorKey
+                                                                        ],
+                                                                        "Ditolak",
+                                                                    )
+                                                                } */
+                                                            >
+                                                                <RejectIcon />
+                                                                <span className="ml-2">
+                                                                    Tolak
+                                                                </span>
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                ) : modules ===
+                                                      "covenant_reminder" &&
+                                                  col.accessorKey === "id" &&
+                                                  [
+                                                      "Menunggu Persetujuan",
+                                                      "Terpenuhi",
+                                                  ].includes(
+                                                      row["request_status"],
+                                                  ) &&
+                                                  !PermissionCheck([
+                                                      PermissionPUMK.pumkCovenantApprove.toString(),
+                                                  ]) ? (
+                                                    <div></div>
+                                                ) : modules ===
+                                                      "covenant_reminder" &&
+                                                  col.accessorKey ===
+                                                      "dokumen" &&
+                                                  [
+                                                      "Menunggu Persetujuan",
+                                                      "Terpenuhi",
+                                                      "Ditolak",
+                                                  ].includes(
+                                                      row["request_status"],
+                                                  ) ? (
+                                                    <a
+                                                        href={`/storage/uploads/covenant_pumk/${
+                                                            row[col.accessorKey]
+                                                        }`}
+                                                        target="_blank"
+                                                        className="text-underline text-dark"
+                                                    >
+                                                        {row[col.accessorKey]}
+                                                    </a>
+                                                ) : col.accessorKey ===
+                                                  "status" ? (
+                                                    <div
+                                                        className={
+                                                            [
+                                                                "selesai",
+                                                                "tepat waktu",
+                                                            ].includes(
+                                                                row[
+                                                                    col
+                                                                        .accessorKey
+                                                                ],
+                                                            )
+                                                                ? "badge badge-success-pumk"
+                                                                : [
+                                                                      "terlambat",
+                                                                  ].includes(
+                                                                      row[
+                                                                          col
+                                                                              .accessorKey
+                                                                      ],
+                                                                  )
+                                                                ? "badge badge-danger-pumk"
+                                                                : "badge badge-warning-pumk"
+                                                        }
+                                                    >
+                                                        {capitalizeFirstLetter(
+                                                            row[
+                                                                col.accessorKey
+                                                            ],
                                                         )}
                                                     </div>
-                                                </div>
-                                            ) : modules ===
-                                                  "covenant_reminder" &&
-                                              col.accessorKey === "id" &&
-                                              row["request_status"] ===
-                                                  "Menunggu Persetujuan" &&
-                                              PermissionCheck([
-                                                  PermissionPUMK.pumkCovenantApprove.toString(),
-                                              ]) ? (
-                                                <div className="dropdown dropright">
-                                                    <button
-                                                        type="button"
-                                                        className="btn bg-transparent"
-                                                        data-toggle="dropdown"
-                                                        aria-expanded="false"
-                                                        data-boundary="window"
+                                                ) : col.accessorKey ===
+                                                  "request_status" ? (
+                                                    <div
+                                                        className={
+                                                            [
+                                                                "Terpenuhi",
+                                                            ].includes(
+                                                                row[
+                                                                    col
+                                                                        .accessorKey
+                                                                ],
+                                                            )
+                                                                ? "badge badge-success-pumk"
+                                                                : [
+                                                                      "Ditolak",
+                                                                  ].includes(
+                                                                      row[
+                                                                          col
+                                                                              .accessorKey
+                                                                      ],
+                                                                  )
+                                                                ? "badge badge-danger-pumk"
+                                                                : [
+                                                                      "Belum Jatuh Tempo",
+                                                                  ].includes(
+                                                                      row[
+                                                                          col
+                                                                              .accessorKey
+                                                                      ],
+                                                                  )
+                                                                ? "badge badge-secondary-pumk"
+                                                                : [
+                                                                      "Jatuh Tempo",
+                                                                  ].includes(
+                                                                      row[
+                                                                          col
+                                                                              .accessorKey
+                                                                      ],
+                                                                  )
+                                                                ? "badge badge-info-pumk"
+                                                                : "badge badge-warning-pumk"
+                                                        }
                                                     >
-                                                        <EllipsisIcon />
-                                                    </button>
-                                                    <div className="dropdown-menu rounded-lg">
-                                                        <button
-                                                            type="button"
-                                                            className="dropdown-item cursor-pointer"
-                                                            onClick={(e) =>
-                                                                handleApproval(
-                                                                    e,
-                                                                    row[
-                                                                        col
-                                                                            .accessorKey
-                                                                    ],
-                                                                    "Disetujui",
-                                                                )
-                                                            }
-                                                        >
-                                                            <ApproveIcon />
-                                                            <span className="ml-2">
-                                                                Setuju
-                                                            </span>
-                                                        </button>
-                                                        <div className="dropdown-divider"></div>
-                                                        <button
-                                                            type="button"
-                                                            className="dropdown-item cursor-pointer"
-                                                            onClick={() =>
-                                                                handleModalReject(
-                                                                    row["id"],
-                                                                )
-                                                            }
-                                                            /* onClick={(e) =>
-                                                                handleApproval(
-                                                                    e,
-                                                                    row[
-                                                                        col
-                                                                            .accessorKey
-                                                                    ],
-                                                                    "Ditolak",
-                                                                )
-                                                            } */
-                                                        >
-                                                            <RejectIcon />
-                                                            <span className="ml-2">
-                                                                Tolak
-                                                            </span>
-                                                        </button>
+                                                        {capitalizeFirstLetter(
+                                                            row[
+                                                                col.accessorKey
+                                                            ],
+                                                        )}
                                                     </div>
-                                                </div>
-                                            ) : modules ===
-                                                  "covenant_reminder" &&
-                                              col.accessorKey === "id" &&
-                                              [
-                                                  "Menunggu Persetujuan",
-                                                  "Terpenuhi",
-                                              ].includes(
-                                                  row["request_status"],
-                                              ) &&
-                                              !PermissionCheck([
-                                                  PermissionPUMK.pumkCovenantApprove.toString(),
-                                              ]) ? (
-                                                <div></div>
-                                            ) : modules ===
-                                                  "covenant_reminder" &&
-                                              col.accessorKey === "dokumen" &&
-                                              [
-                                                  "Menunggu Persetujuan",
-                                                  "Terpenuhi",
-                                                  "Ditolak",
-                                              ].includes(
-                                                  row["request_status"],
-                                              ) ? (
-                                                <a
-                                                    href={`/storage/uploads/covenant_pumk/${
-                                                        row[col.accessorKey]
-                                                    }`}
-                                                    target="_blank"
-                                                    className="text-underline text-dark"
-                                                >
-                                                    {row[col.accessorKey]}
-                                                </a>
-                                            ) : col.accessorKey === "status" ? (
-                                                <div
-                                                    className={
-                                                        [
-                                                            "selesai",
-                                                            "tepat waktu",
-                                                        ].includes(
-                                                            row[
-                                                                col.accessorKey
-                                                            ],
-                                                        )
-                                                            ? "badge badge-success-pumk"
-                                                            : [
-                                                                  "terlambat",
-                                                              ].includes(
-                                                                  row[
-                                                                      col
-                                                                          .accessorKey
-                                                                  ],
-                                                              )
-                                                            ? "badge badge-danger-pumk"
-                                                            : "badge badge-warning-pumk"
-                                                    }
-                                                >
-                                                    {capitalizeFirstLetter(
-                                                        row[col.accessorKey],
-                                                    )}
-                                                </div>
-                                            ) : col.accessorKey ===
-                                              "request_status" ? (
-                                                <div
-                                                    className={
-                                                        ["Terpenuhi"].includes(
-                                                            row[
-                                                                col.accessorKey
-                                                            ],
-                                                        )
-                                                            ? "badge badge-success-pumk"
-                                                            : [
-                                                                  "Ditolak",
-                                                              ].includes(
-                                                                  row[
-                                                                      col
-                                                                          .accessorKey
-                                                                  ],
-                                                              )
-                                                            ? "badge badge-danger-pumk"
-                                                            : [
-                                                                  "Belum Jatuh Tempo",
-                                                              ].includes(
-                                                                  row[
-                                                                      col
-                                                                          .accessorKey
-                                                                  ],
-                                                              )
-                                                            ? "badge badge-secondary-pumk"
-                                                            : [
-                                                                  "Jatuh Tempo",
-                                                              ].includes(
-                                                                  row[
-                                                                      col
-                                                                          .accessorKey
-                                                                  ],
-                                                              )
-                                                            ? "badge badge-info-pumk"
-                                                            : "badge badge-warning-pumk"
-                                                    }
-                                                >
-                                                    {capitalizeFirstLetter(
-                                                        row[col.accessorKey],
-                                                    )}
-                                                </div>
-                                            ) : toCurrencyColumn.includes(
-                                                  col.accessorKey,
-                                              ) ? (
-                                                toCurrency(row[col.accessorKey])
-                                            ) : dateFormatColumn.includes(
-                                                  col.accessorKey,
-                                              ) ? (
-                                                row[col.accessorKey] ? (
-                                                    dateFormat(
+                                                ) : toCurrencyColumn.includes(
+                                                      col.accessorKey,
+                                                  ) ? (
+                                                    toCurrency(
                                                         row[col.accessorKey],
                                                     )
+                                                ) : dateFormatColumn.includes(
+                                                      col.accessorKey,
+                                                  ) ? (
+                                                    row[col.accessorKey] ? (
+                                                        dateFormat(
+                                                            row[
+                                                                col.accessorKey
+                                                            ],
+                                                        )
+                                                    ) : (
+                                                        ""
+                                                    )
                                                 ) : (
-                                                    ""
-                                                )
-                                            ) : (
-                                                row[col.accessorKey]
-                                            )}
-                                        </td>
-                                    ))}
+                                                    displayValue
+                                                )}
+                                            </td>
+                                        );
+                                    })}
                                 </tr>
                             ))
                         )}
@@ -878,7 +921,7 @@ const Table = ({
             {/* Pagination */}
             {isPagination && (
                 <>
-                    <div className="d-flex justify-content-between mt-4">
+                    <div className="d-flex justify-content-between mt-4 flex-wrap">
                         <nav style={{ fontSize: "0.8rem" }}>
                             <ul className="pagination">
                                 <li
@@ -1017,8 +1060,8 @@ const Table = ({
                             <span
                                 style={{
                                     fontSize: "0.8rem",
-                                    width: "100%",
                                     padding: ".5rem",
+                                    whiteSpace: "nowrap",
                                 }}
                             >{`Menampilkan ${fromPages} - ${toPages} dari ${totalData}`}</span>
                         </div>

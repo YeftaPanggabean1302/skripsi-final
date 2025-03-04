@@ -24,6 +24,7 @@ const Index = () => {
                 showButtonAdd={PermissionCheck([
                     PermissionPUMK.pumkMemoPenyalurCreate.toString(),
                 ])}
+                truncateColumns={[{ accessorKey: "perihal", maxLength: 30 }]}
             />
         </MainPUMK>
     );

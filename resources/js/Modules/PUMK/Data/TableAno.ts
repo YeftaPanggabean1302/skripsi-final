@@ -1,5 +1,4 @@
 export const TableColumnVerifikasi = [
-    { header: "Nama File Verifikasi", accessorKey: "nama_file_verifikasi" },
     { header: "Tahun Penyaluran", accessorKey: "tahun_penyaluran" },
     { header: "Nama Lembaga Penyalur", accessorKey: "nama_lembaga" },
     { header: "Tanggal Verifikasi ", accessorKey: "tanggal_verifikasi" },
@@ -8,9 +7,8 @@ export const TableColumnVerifikasi = [
 ];
 
 export const TableColumnFPKK = [
-    { header: "Nama File FPKK", accessorKey: "nama_file_fpkk" },
-    { header: "Nama Lembaga Penyalur", accessorKey: "nama_lembaga_penyalur" },
     { header: "Tahun Penyaluran", accessorKey: "tahun_penyaluran" },
+    { header: "Nama Lembaga Penyalur", accessorKey: "nama_lembaga_penyalur" },
     { header: "Nomor FPKK", accessorKey: "nomor_fpkk" },
     { header: "Tanggal FPKK ", accessorKey: "tanggal_fpkk" },
     { header: "Status ", accessorKey: "status" },
@@ -18,7 +16,7 @@ export const TableColumnFPKK = [
 ];
 export const TableColumnSPM_PUM = [
     { header: "Tahun Penyaluran", accessorKey: "tahun_penyaluran" },
-    { header: "Nama Lembaga", accessorKey: "nama_lembaga" },
+    { header: "Nama Lembaga Penyalur", accessorKey: "nama_lembaga" },
     { header: "Status ", accessorKey: "status" },
     { header: "Action", accessorKey: "id" }
 ];
@@ -49,12 +47,11 @@ export const TableColumnMitraBinaanDetail = [
     // { header: "Action", accessorKey: "id" }
 ];
 export const TableColumnKartuAngsuran = [
-
-    { header: "Nama Lembaga Penyalur", accessorKey: "nama_lembaga_penyalur" },
     { header: "Tahun Penyaluran", accessorKey: "tahun_penyaluran" },
+    { header: "Nama Lembaga Penyalur", accessorKey: "nama_lembaga_penyalur" },
     { header: "Jumlah Pinjaman", accessorKey: "jumlah_anggaran_pumk" },
     { header: "Jangka Waktu (Bulan)", accessorKey: "jangka_waktu_pembayaran" },
-    { header: "Periode Pembayaran Angsuran (Bulan) ", accessorKey: "angsuran" },
+    { header: "Pembayaran Angsuran (Bulan) ", accessorKey: "angsuran" },
     { header: "Status ", accessorKey: "status" },
     { header: "Action", accessorKey: "id" }
 ];
