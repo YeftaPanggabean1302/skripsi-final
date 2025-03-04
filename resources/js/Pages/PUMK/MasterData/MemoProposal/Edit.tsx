@@ -154,8 +154,6 @@ const Edit = () => {
             nama_lembaga_penyalur: formDetails.nama_lembaga_penyaluran,
         }));
 
-        console.log("formDetails", formDetails);
-
         fetchAssessment(formDetails.tahun_penyaluran);
     }, [formDetails]);
 
@@ -314,6 +312,7 @@ const Edit = () => {
                             errorMessage={errors.perihal}
                             addClassLabel="text-primary-pumk fs-8"
                             addClass="fs-9"
+                            maxLength={500}
                         />
                     </div>
                 </div>

@@ -28,6 +28,7 @@ export const SubmitCovenantButton = ({
     const [isSubmitting, setIsSubmitting] = useState(false);
     const validateData = () => {
         let errorFound = false;
+        console.log(requiredFields);
 
         // Clear previous errors if setFieldError is provided
         if (setFieldError) {
@@ -114,7 +115,7 @@ export const SubmitCovenantButton = ({
     };
 
     const timedReminders = () => {
-        const documentName = data["form"]["nama_dokumen"];
+        const documentName = data["form"]["nama_covenant"];
         const start = moment(data["form"]["tanggal_mulai"]);
         const end = moment(data["form"]["tanggal_akhir"]);
 
@@ -178,7 +179,7 @@ export const SubmitCovenantButton = ({
             }
 
             let dueDate = moment(
-                `${month.format("YYYY-MM")}-${end.format("DD")}`,
+                `${month.format("YYYY-MM")}-${start.format("DD")}`,
                 "YYYY-MM-DD",
             ).add(1, "M");
             if (!dueDate.isValid()) {
