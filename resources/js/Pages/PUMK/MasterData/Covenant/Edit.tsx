@@ -23,7 +23,7 @@ interface EditForm {
         nama_lembaga: string;
         lembaga_penyaluran_details_pumk_id: number;
         sektor_penyaluran_pumk_id: number;
-        perjanjian_kerjasama_pumk_id: number,
+        perjanjian_kerjasama_pumk_id: number;
         nomor_pks: string;
         tanggal_pks: string;
         pasal: string;
@@ -55,10 +55,24 @@ const periodeOptions = [
     { value: "Custom", label: "Custom" },
 ];
 
+const namaCovenantOptions = [
+    {
+        value: "Laporan Monitoring Triwulan Penyaluran Dana Program PUMK",
+        label: "Laporan Monitoring Triwulan Penyaluran Dana Program PUMK",
+    },
+    {
+        value: "Laporan Monitoring dan Kegiatan Pendampingan Mitra Binaan lengkap beserta Foto (Tahunan)",
+        label: "Laporan Monitoring dan Kegiatan Pendampingan Mitra Binaan lengkap beserta Foto (Tahunan)",
+    },
+    {
+        value: "Laporan Realisasi Pencairan Dana Program PUMK",
+        label: "Laporan Realisasi Pencairan Dana Program PUMK",
+    },
+];
+
 const namaDokumenOptions = [
-    { value: "Laporan Monitoring Triwulan Penyaluran Dana Program PUMK", label: "Laporan Monitoring Triwulan Penyaluran Dana Program PUMK" },
-    { value: "Laporan Monitoring dan Kegiatan Pendampingan Mitra Binaan lengkap beserta Foto (Tahunan)", label: "Laporan Monitoring dan Kegiatan Pendampingan Mitra Binaan lengkap beserta Foto (Tahunan)" },
-    { value: "Laporan Realisasi Pencairan Dana Program PUMK", label: "Laporan Realisasi Pencairan Dana Program PUMK" },
+    { value: "Laporan Monitoring", label: "Laporan Monitoring" },
+    { value: "Laporan Realisasi", label: "Laporan Realisasi" },
 ];
 
 const Edit = ({ detail, reminderHasUploadedFile }: EditForm) => {
@@ -69,8 +83,8 @@ const Edit = ({ detail, reminderHasUploadedFile }: EditForm) => {
         nama_covenant: detail.nama_covenant || "",
         tahun_penyaluran: detail.tahun_penyaluran || "",
         nama_lembaga: detail.nama_lembaga || "",
-        lembaga_penyaluran_details_id: detail.lembaga_penyaluran_details_pumk_id || "",
-        sektor_penyaluran_id: detail.sektor_penyaluran_pumk_id || "",
+        lembaga_penyaluran_details_id:
+            detail.lembaga_penyaluran_details_pumk_id || "",
         perjanjian_kerjasama_id: detail.perjanjian_kerjasama_pumk_id || "",
         nomor_pks: detail.nomor_pks || "",
         tanggal_pks: detail.tanggal_pks || "",
@@ -87,19 +101,18 @@ const Edit = ({ detail, reminderHasUploadedFile }: EditForm) => {
 
     const [requiredState, setRequiredState] = useState<RequiredState>({
         fields: [
-            'nama_covenant',
-            'tahun_penyaluran',
-            'nama_lembaga',
-            'lembaga_penyaluran_details_id',
-            'sektor_penyaluran_id',
-            'perjanjian_kerjasama_id',
-            'nomor_pks',
-            'tanggal_pks',
-            'pasal',
-            'periode',
-            'nama_dokumen',
-            'tanggal_mulai',
-            'tanggal_akhir',
+            "nama_covenant",
+            "tahun_penyaluran",
+            "nama_lembaga",
+            "lembaga_penyaluran_details_id",
+            "perjanjian_kerjasama_id",
+            "nomor_pks",
+            "tanggal_pks",
+            "pasal",
+            "periode",
+            "nama_dokumen",
+            "tanggal_mulai",
+            "tanggal_akhir",
         ],
     });
 
@@ -108,7 +121,6 @@ const Edit = ({ detail, reminderHasUploadedFile }: EditForm) => {
         tahun_penyaluran: null,
         nama_lembaga: null,
         lembaga_penyaluran_details_id: null,
-        sektor_penyaluran_id: null,
         perjanjian_kerjasama_id: null,
         nomor_pks: null,
         tanggal_pks: null,
@@ -129,7 +141,7 @@ const Edit = ({ detail, reminderHasUploadedFile }: EditForm) => {
     };
 
     const [state, setState] = useState<State>({
-        showReminderCustom: detail.periode === 'Custom' || false,
+        showReminderCustom: detail.periode === "Custom" || false,
     });
 
     const [loading, setLoading] = useState<boolean>(false);
@@ -183,7 +195,9 @@ const Edit = ({ detail, reminderHasUploadedFile }: EditForm) => {
 
     const fetchSector = async () => {
         try {
-            const response = await Axios.get(EndPointRoutePumk.SektorPenyalurList2);
+            const response = await Axios.get(
+                EndPointRoutePumk.SektorPenyalurList2,
+            );
             const data = response.data || [];
             return data;
         } catch (error) {
@@ -194,12 +208,14 @@ const Edit = ({ detail, reminderHasUploadedFile }: EditForm) => {
 
     const [selectedYears, setSelectedYears] = useState<string[]>([]);
 
-    const [rows, setRows] = useState(detail.covenant_details.map((item, index) => ({
-        id: index,
-        active: false,
-        nama_dokumen: item.nama_dokumen,
-        batas_waktu: item.tanggal_jatuh_tempo,
-    })));
+    const [rows, setRows] = useState(
+        detail.covenant_details.map((item, index) => ({
+            id: index,
+            active: false,
+            nama_dokumen: item.nama_dokumen,
+            batas_waktu: item.tanggal_jatuh_tempo,
+        })),
+    );
 
     const handleAddRow = () => {
         setRows([
@@ -215,7 +231,7 @@ const Edit = ({ detail, reminderHasUploadedFile }: EditForm) => {
         setFormState((prevState) => ({
             ...prevState,
             batas_waktu: "",
-        }))
+        }));
     };
 
     const handleRemoveRow = (index: number) => {
@@ -231,8 +247,8 @@ const Edit = ({ detail, reminderHasUploadedFile }: EditForm) => {
 
             setFormState((prevState) => ({
                 ...prevState,
-                [field]: value
-            }))
+                [field]: value,
+            }));
         },
         [rows, selectedYears],
     );
@@ -249,7 +265,7 @@ const Edit = ({ detail, reminderHasUploadedFile }: EditForm) => {
                     ...prevState,
                     perjanjian_kerjasama_id: data.id,
                     nomor_pks: data.nomor_pks,
-                    tanggal_pks: moment(data.tanggal_pks).format('DD-MM-YYYY'),
+                    tanggal_pks: moment(data.tanggal_pks).format("DD-MM-YYYY"),
                 }));
             }
 
@@ -267,7 +283,6 @@ const Edit = ({ detail, reminderHasUploadedFile }: EditForm) => {
                 tahun_penyaluran: value,
                 nama_lembaga: "",
                 lembaga_penyaluran_details_id: "",
-                sektor_penyaluran_id: "",
                 perjanjian_kerjasama_id: "",
                 nomor_pks: "",
                 tanggal_pks: "",
@@ -310,13 +325,12 @@ const Edit = ({ detail, reminderHasUploadedFile }: EditForm) => {
         } else if (key === "periode") {
             setState((prevState) => ({
                 ...prevState,
-                showReminderCustom: value === "Custom"
+                showReminderCustom: value === "Custom",
             }));
 
             setFormState((prevState) => ({
                 ...prevState,
                 [key]: value,
-                nama_dokumen: "",
                 tanggal_mulai: "",
                 tanggal_akhir: "",
                 tanggal_akhir_min: "",
@@ -335,38 +349,36 @@ const Edit = ({ detail, reminderHasUploadedFile }: EditForm) => {
                 setRequiredState((prevState) => ({
                     ...prevState,
                     fields: [
-                        'nama_covenant',
-                        'tahun_penyaluran',
-                        'nama_lembaga',
-                        'lembaga_penyaluran_details_id',
-                        'sektor_penyaluran_id',
-                        'perjanjian_kerjasama_id',
-                        'nomor_pks',
-                        'tanggal_pks',
-                        'pasal',
-                        'periode',
-                        'nama_dokumen',
-                        'batas_waktu',
-                    ]
+                        "nama_covenant",
+                        "tahun_penyaluran",
+                        "nama_lembaga",
+                        "lembaga_penyaluran_details_id",
+                        "perjanjian_kerjasama_id",
+                        "nomor_pks",
+                        "tanggal_pks",
+                        "pasal",
+                        "periode",
+                        "nama_dokumen",
+                        "batas_waktu",
+                    ],
                 }));
             } else {
                 setRequiredState((prevState) => ({
                     ...prevState,
                     fields: [
-                        'nama_covenant',
-                        'tahun_penyaluran',
-                        'nama_lembaga',
-                        'lembaga_penyaluran_details_id',
-                        'sektor_penyaluran_id',
-                        'perjanjian_kerjasama_id',
-                        'nomor_pks',
-                        'tanggal_pks',
-                        'pasal',
-                        'periode',
-                        'nama_dokumen',
-                        'tanggal_mulai',
-                        'tanggal_akhir',
-                    ]
+                        "nama_covenant",
+                        "tahun_penyaluran",
+                        "nama_lembaga",
+                        "lembaga_penyaluran_details_id",
+                        "perjanjian_kerjasama_id",
+                        "nomor_pks",
+                        "tanggal_pks",
+                        "pasal",
+                        "periode",
+                        "nama_dokumen",
+                        "tanggal_mulai",
+                        "tanggal_akhir",
+                    ],
                 }));
             }
         } else if (key === "nama_dokumen") {
@@ -375,16 +387,20 @@ const Edit = ({ detail, reminderHasUploadedFile }: EditForm) => {
                 [key]: value,
             }));
 
-            setRows(rows.map((row) => ({
-                ...row,
-                [key]: value,
-            })));
+            setRows(
+                rows.map((row) => ({
+                    ...row,
+                    [key]: value,
+                })),
+            );
         } else if (key === "tanggal_mulai") {
             setFormState((prevState) => ({
                 ...prevState,
                 [key]: value,
                 tanggal_akhir: "",
-                tanggal_akhir_min: moment(value, 'YYYY-MM-DD').add(1, 'days').format('YYYY-MM-DD'),
+                tanggal_akhir_min: moment(value, "YYYY-MM-DD")
+                    .add(1, "days")
+                    .format("YYYY-MM-DD"),
             }));
         } else {
             setFormState((prevState) => ({
@@ -408,19 +424,17 @@ const Edit = ({ detail, reminderHasUploadedFile }: EditForm) => {
                 <div className="row justify-content-center">
                     <div className="col-12">
                         <div className="form-group">
-                            <InputForm
-                                type="text"
+                            <SelectForm
                                 label="Nama Covenant"
-                                placeholder="Masukan nama covenant"
-                                name="nama_covenant"
+                                items={namaCovenantOptions}
                                 onChange={handleChange("nama_covenant")}
-                                value={formState.nama_covenant}
+                                placeholderOptions="Pilih Nama Covenant"
                                 required={true}
+                                value={formState.nama_covenant}
                                 errorMessage={errors.nama_covenant}
                                 addClassLabel="text-primary-pumk fs-8"
-                                className="fs-9"
-                                maxLength={150}
-                                readOnly={reminderHasUploadedFile}
+                                addClassSelect="fs-9"
+                                disabled={reminderHasUploadedFile}
                             />
                         </div>
                     </div>
@@ -447,32 +461,39 @@ const Edit = ({ detail, reminderHasUploadedFile }: EditForm) => {
                                 <span>Nama Lembaga Penyalur</span>
                                 <span style={{ color: "red" }}> *</span>
                             </label>
-                            { reminderHasUploadedFile ? (
-                                    <InputForm
-                                        name="nama_lembaga"
-                                        readOnly
-                                        value={formState.nama_lembaga}
-                                    />
-                                ) : (
-                                    <Select
-                                        multi={false}
-                                        placeholder="Pilih nama lembaga penyalur"
-                                        values={selectedNamaLembaga}
-                                        onChange={(selected) =>
-                                            handleChange("nama_lembaga")(selected)
-                                        }
-                                        options={lembagaOptions}
-                                        required={true}
-                                        loading={loading}
-                                        clearOnBlur={true}
-                                        style={{ borderRadius: "8px" }}
-                                        className={`fs-9
-                                            ${errors.nama_lembaga ? "form-control is-invalid" : ""}
-                                            ${reminderHasUploadedFile ? "disabled" : ""}
+                            {reminderHasUploadedFile ? (
+                                <InputForm
+                                    name="nama_lembaga"
+                                    readOnly
+                                    value={formState.nama_lembaga}
+                                />
+                            ) : (
+                                <Select
+                                    multi={false}
+                                    placeholder="Pilih nama lembaga penyalur"
+                                    values={selectedNamaLembaga}
+                                    onChange={(selected) =>
+                                        handleChange("nama_lembaga")(selected)
+                                    }
+                                    options={lembagaOptions}
+                                    required={true}
+                                    loading={loading}
+                                    clearOnBlur={true}
+                                    style={{ borderRadius: "8px" }}
+                                    className={`fs-9
+                                            ${
+                                                errors.nama_lembaga
+                                                    ? "form-control is-invalid"
+                                                    : ""
+                                            }
+                                            ${
+                                                reminderHasUploadedFile
+                                                    ? "disabled"
+                                                    : ""
+                                            }
                                         `}
-                                    />
-                                )
-                            }
+                                />
+                            )}
                             {errors.nama_lembaga && (
                                 <div
                                     className="fs-10"
@@ -493,31 +514,16 @@ const Edit = ({ detail, reminderHasUploadedFile }: EditForm) => {
                     <div className="col-6">
                         <div className="form-group">
                             <SelectForm
-                                label="Sektor Penyaluran"
-                                items={sectors}
-                                onChange={handleChange("sektor_penyaluran_id")}
-                                placeholderOptions="Pilih sektor penyaluran PUMK"
+                                label="Jenis Dokumen"
+                                items={namaDokumenOptions}
+                                onChange={handleChange("nama_dokumen")}
+                                placeholderOptions="Pilih Nama Dokumen"
                                 required={true}
-                                value={formState.sektor_penyaluran_id}
-                                addClassSelect={`${
-                                    errors.sektor_penyaluran_id
-                                        ? "form-control is-invalid"
-                                        : ""
-                                }`}
+                                value={formState.nama_dokumen}
+                                errorMessage={errors.nama_dokumen}
+                                addClassLabel="text-primary-pumk fs-8"
+                                addClassSelect="fs-9"
                             />
-                            {errors.sektor_penyaluran_id && (
-                                <div
-                                    className="fs-10"
-                                    style={{
-                                        width: "100%",
-                                        color: "#ff0000",
-                                        marginTop: ".25rem",
-                                        fontSize: "80%",
-                                    }}
-                                >
-                                    "Sektor Penyaluran" dibutuhkan.
-                                </div>
-                            )}
                         </div>
                     </div>
                     <div className="col-6">
@@ -571,7 +577,7 @@ const Edit = ({ detail, reminderHasUploadedFile }: EditForm) => {
                         </div>
                     </div>
                 </div>
-                <div className="row justify-content-center">
+                <div className="row justify-content-start">
                     <div className="col-6">
                         <div className="form-group">
                             <SelectForm
@@ -588,46 +594,39 @@ const Edit = ({ detail, reminderHasUploadedFile }: EditForm) => {
                             />
                         </div>
                     </div>
-                    <div className="col-6">
-                        <div className="form-group">
-                            <SelectForm
-                                label="Nama Dokumen"
-                                items={namaDokumenOptions}
-                                onChange={handleChange("nama_dokumen")}
-                                placeholderOptions="Pilih Nama Dokumen"
-                                required={true}
-                                value={formState.nama_dokumen}
-                                errorMessage={errors.nama_dokumen}
-                                addClassLabel="text-primary-pumk fs-8"
-                                addClassSelect="fs-9"
-                                disabled={reminderHasUploadedFile}
-                            />
-                        </div>
-                    </div>
                 </div>
 
                 <div className="mt-2">
                     <CardNested
                         formTitle="Reminder"
-                        toolbar={state.showReminderCustom && !reminderHasUploadedFile ? <AddDataButton onClick={handleAddRow} /> : ''}
+                        toolbar={
+                            state.showReminderCustom &&
+                            !reminderHasUploadedFile ? (
+                                <AddDataButton onClick={handleAddRow} />
+                            ) : (
+                                ""
+                            )
+                        }
                     >
                         {!state.showReminderCustom && (
                             <div className="row justify-content-center">
                                 <div className="col-6">
                                     <div className="form-group">
-                                    <InputForm
-                                        type="date"
-                                        label="Tanggal Mulai"
-                                        placeholder="Pilih tanggal mulai"
-                                        name="tanggal_mulai"
-                                        onChange={handleChange("tanggal_mulai")}
-                                        value={formState.tanggal_mulai}
-                                        required={true}
-                                        errorMessage={errors.tanggal_mulai}
-                                        addClassLabel="text-primary-pumk fs-8"
-                                        className="fs-9"
-                                        readOnly={reminderHasUploadedFile}
-                                    />
+                                        <InputForm
+                                            type="date"
+                                            label="Tanggal Mulai"
+                                            placeholder="Pilih tanggal mulai"
+                                            name="tanggal_mulai"
+                                            onChange={handleChange(
+                                                "tanggal_mulai",
+                                            )}
+                                            value={formState.tanggal_mulai}
+                                            required={true}
+                                            errorMessage={errors.tanggal_mulai}
+                                            addClassLabel="text-primary-pumk fs-8"
+                                            className="fs-9"
+                                            readOnly={reminderHasUploadedFile}
+                                        />
                                     </div>
                                 </div>
                                 <div className="col-6">
@@ -637,7 +636,9 @@ const Edit = ({ detail, reminderHasUploadedFile }: EditForm) => {
                                             label="Tanggal Akhir"
                                             placeholder="Pilih tanggal akhir"
                                             name="tanggal_akhir"
-                                            onChange={handleChange("tanggal_akhir")}
+                                            onChange={handleChange(
+                                                "tanggal_akhir",
+                                            )}
                                             value={formState.tanggal_akhir}
                                             required={true}
                                             errorMessage={errors.tanggal_akhir}
@@ -649,66 +650,80 @@ const Edit = ({ detail, reminderHasUploadedFile }: EditForm) => {
                                 </div>
                             </div>
                         )}
-                        {!!state.showReminderCustom && rows.map((row, index) => (
-                            <div className="row justify-content-center" key={index}>
-                                <div className="col-6">
-                                    <div className="form-group">
-                                        <InputForm
-                                            type="text"
-                                            label="Nama Dokumen"
-                                            placeholder="Nama Dokumen"
-                                            name="row.nama_dokumen"
-                                            value={row.nama_dokumen}
-                                            readOnly={true}
-                                            required={true}
-                                            maxLength={150}
-                                            errorMessage={errors.nama_dokumen}
-                                            addClassLabel="text-primary-pumk fs-8"
-                                            className="fs-9"
-                                        />
+                        {!!state.showReminderCustom &&
+                            rows.map((row, index) => (
+                                <div
+                                    className="row justify-content-center"
+                                    key={index}
+                                >
+                                    <div className="col-6">
+                                        <div className="form-group">
+                                            <InputForm
+                                                type="text"
+                                                label="Nama Dokumen"
+                                                placeholder="Nama Dokumen"
+                                                name="row.nama_dokumen"
+                                                value={row.nama_dokumen}
+                                                readOnly={true}
+                                                required={true}
+                                                maxLength={150}
+                                                errorMessage={
+                                                    errors.nama_dokumen
+                                                }
+                                                addClassLabel="text-primary-pumk fs-8"
+                                                className="fs-9"
+                                            />
+                                        </div>
                                     </div>
-                                </div>
-                                <div className="col-5">
-                                    <div className="form-group">
-                                        <InputForm
-                                            type="date"
-                                            label="Batas Waktu"
-                                            placeholder="Pilih batas waktu"
-                                            name="row.batas_waktu"
-                                            value={row.batas_waktu}
-                                            onChange={handleChangeRow(
-                                                index,
-                                                "batas_waktu",
-                                            )}
-                                            required={true}
-                                            errorMessage={errors.batas_waktu}
-                                            addClassLabel="text-primary-pumk fs-8"
-                                            className="fs-9"
-                                            readOnly={reminderHasUploadedFile}
-                                        />
+                                    <div className="col-5">
+                                        <div className="form-group">
+                                            <InputForm
+                                                type="date"
+                                                label="Batas Waktu"
+                                                placeholder="Pilih batas waktu"
+                                                name="row.batas_waktu"
+                                                value={row.batas_waktu}
+                                                onChange={handleChangeRow(
+                                                    index,
+                                                    "batas_waktu",
+                                                )}
+                                                required={true}
+                                                errorMessage={
+                                                    errors.batas_waktu
+                                                }
+                                                addClassLabel="text-primary-pumk fs-8"
+                                                className="fs-9"
+                                                readOnly={
+                                                    reminderHasUploadedFile
+                                                }
+                                            />
+                                        </div>
                                     </div>
-                                </div>
-                                <div className="col-1 text-center align-middle fs-6">
-                                    <label className="text-primary-pumk fs-8 d-block invisible">
-                                        <span>Hapus</span>
-                                    </label>
-                                    {index === 0 && !row.active ? (
-                                        <button className="btn btn-danger rounded disabled">
-                                            <i className="fa fa-trash-o"></i>
-                                        </button>
-                                    ) : (
-                                        row.active != true && (
-                                            <button className="btn btn-danger rounded">
-                                                <i
-                                                    className="fa fa-trash"
-                                                    onClick={() => handleRemoveRow(index)}
-                                                ></i>
+                                    <div className="col-1 text-center align-middle fs-6">
+                                        <label className="text-primary-pumk fs-8 d-block invisible">
+                                            <span>Hapus</span>
+                                        </label>
+                                        {index === 0 && !row.active ? (
+                                            <button className="btn btn-danger rounded disabled">
+                                                <i className="fa fa-trash-o"></i>
                                             </button>
-                                        )
-                                    )}
+                                        ) : (
+                                            row.active != true && (
+                                                <button className="btn btn-danger rounded">
+                                                    <i
+                                                        className="fa fa-trash"
+                                                        onClick={() =>
+                                                            handleRemoveRow(
+                                                                index,
+                                                            )
+                                                        }
+                                                    ></i>
+                                                </button>
+                                            )
+                                        )}
+                                    </div>
                                 </div>
-                            </div>
-                        ))}
+                            ))}
                     </CardNested>
                 </div>
 
