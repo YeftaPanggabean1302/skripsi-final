@@ -91,7 +91,7 @@ class IndexController extends Controller
     {
         $query = MemoProposal::query()
             ->join('assessment_pumk', 'assessment_pumk.id', '=', 'memo_penyaluran_pumk.assessment_pumk_id')
-            ->select('memo_penyaluran_pumk.*', 'assessment_pumk.tahun_penyaluran as tahun_penyaluran'); // Replace 'some_column' with actual columns you need
+            ->select('memo_penyaluran_pumk.*', 'assessment_pumk.tahun_penyaluran as tahun_penyaluran', 'assessment_pumk.nama_lembaga as nama_lembaga_penyalur'); // Replace 'some_column' with actual columns you need
 
         // Filter by search term if provided
         if ($request->has('search') && !empty($request->input('search'))) {
