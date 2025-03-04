@@ -4,6 +4,7 @@ import { CardNested } from "@/Components/PUMK/Components/Cards/CardNested";
 import CardNoHeader from "@/Components/PUMK/Components/Cards/CardNoHeader";
 import WorkLogHistory from "@/Components/PUMK/Components/LogHistoryAno/WorkLogHistory";
 import TableReminderCovenantPUMK from "@/Components/PUMK/Components/Table/TableReminderCovenantPUMK";
+import VerticalTablePUMK from "@/Components/PUMK/Components/Table/VerticalTablePUMK";
 import { PermissionPUMK } from "@/Enums/PermissionPUMK";
 import { EndPointRoutePumk, RoutePUMK } from "@/Enums/RoutePUMK";
 import DetailPUMK from "@/Layouts/Components/DetailPUMK";
@@ -87,7 +88,7 @@ const Detail = ({ detail, can_be_deleted }: DetailProps) => {
                         )}
                     </div>
                     <div className="col-12 mt-3">
-                        <CardNoHeader addStyle={{ padding: "0 15px" }}>
+                        <CardNoHeader>
                             <div className="row">
                                 <div className="col-12 mb-4">
                                     <label
@@ -100,98 +101,52 @@ const Detail = ({ detail, can_be_deleted }: DetailProps) => {
                                     </label>
                                 </div>
                             </div>
-                            <div className="row">
-                                <div className="col-4 detail-label-title">
-                                    <label>
-                                        <strong>Nama Covenant</strong>
-                                    </label>
-                                </div>
-                                <div className="col-8 detail-label-information">
-                                    <label>{detail.nama_covenant}</label>
-                                </div>
-                            </div>
-                            <div className="row">
-                                <div className="col-4 detail-label-title">
-                                    <label>
-                                        <strong>Tahun Penyaluran</strong>
-                                    </label>
-                                </div>
-                                <div className="col-8 detail-label-information">
-                                    <label>{detail.tahun_penyaluran}</label>
-                                </div>
-                            </div>
-                            <div className="row">
-                                <div className="col-4 detail-label-title">
-                                    <label>
-                                        <strong>Nama Lembaga Penyalur</strong>
-                                    </label>
-                                </div>
-                                <div className="col-8 detail-label-information">
-                                    <label>{detail.nama_lembaga}</label>
-                                </div>
-                            </div>
-                            <div className="row">
-                                <div className="col-4 detail-label-title">
-                                    <label>
-                                        <strong>Sektor Penyaluran</strong>
-                                    </label>
-                                </div>
-                                <div className="col-8 detail-label-information">
-                                    <label>{detail.sektor_penyaluran}</label>
-                                </div>
-                            </div>
-                            <div className="row">
-                                <div className="col-4 detail-label-title">
-                                    <label>
-                                        <strong>
-                                            Nomor PKS / Surat Pernyataan
-                                        </strong>
-                                    </label>
-                                </div>
-                                <div className="col-8 detail-label-information">
-                                    <label>{detail.nomor_pks}</label>
-                                </div>
-                            </div>
-                            <div className="row">
-                                <div className="col-4 detail-label-title">
-                                    <label>
-                                        <strong>Tanggal PKS</strong>
-                                    </label>
-                                </div>
-                                <div className="col-8 detail-label-information">
-                                    <label>{detail.tanggal_pks}</label>
-                                </div>
-                            </div>
-                            <div className="row">
-                                <div className="col-4 detail-label-title">
-                                    <label>
-                                        <strong>Pasal / Nomor</strong>
-                                    </label>
-                                </div>
-                                <div className="col-8 detail-label-information">
-                                    <label>{detail.pasal}</label>
-                                </div>
-                            </div>
-                            <div className="row">
-                                <div className="col-4 detail-label-title">
-                                    <label>
-                                        <strong>Periode</strong>
-                                    </label>
-                                </div>
-                                <div className="col-8 detail-label-information">
-                                    <label>{detail.periode}</label>
-                                </div>
-                            </div>
-                            <div className="row">
-                                <div className="col-4 detail-label-title">
-                                    <label>
-                                        <strong>Dokumen</strong>
-                                    </label>
-                                </div>
-                                <div className="col-8 detail-label-information">
-                                    <label>{detail.nama_dokumen}</label>
-                                </div>
-                            </div>
+                            <VerticalTablePUMK
+                                labels={[
+                                    {
+                                        label: "Nama Covenant",
+                                        key: "nama_covenant",
+                                    },
+                                    {
+                                        label: "Tahun Penyaluran",
+                                        key: "tahun_penyaluran",
+                                    },
+                                    {
+                                        label: "Nama Lembaga Penyalur",
+                                        key: "nama_lembaga",
+                                    },
+                                    {
+                                        label: "Nomor PKS / Surat Pernyataan",
+                                        key: "nomor_pks",
+                                    },
+                                    {
+                                        label: "Tanggal PKS",
+                                        key: "tanggal_pks",
+                                    },
+                                    {
+                                        label: "Pasal / Nomor",
+                                        key: "pasal",
+                                    },
+                                    {
+                                        label: "Periode",
+                                        key: "periode",
+                                    },
+                                    {
+                                        label: "Dokumen",
+                                        key: "nama_dokumen",
+                                    },
+                                ]}
+                                data={{
+                                    nama_covenant: detail.nama_covenant,
+                                    tahun_penyaluran: detail.tahun_penyaluran,
+                                    nama_lembaga: detail.nama_lembaga,
+                                    nomor_pks: detail.nomor_pks,
+                                    tanggal_pks: detail.tanggal_pks,
+                                    pasal: detail.pasal,
+                                    periode: detail.periode,
+                                    nama_dokumen: detail.nama_dokumen,
+                                }}
+                            />
                         </CardNoHeader>
                     </div>
 

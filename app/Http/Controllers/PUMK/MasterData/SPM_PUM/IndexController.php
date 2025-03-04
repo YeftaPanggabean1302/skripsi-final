@@ -210,7 +210,7 @@ class IndexController extends Controller
     {
         // Details Memo Penyaluran
         $details = SpmPumModels::where("spm_pum_pumk.id", $id)
-            ->select(['spm_pum_pumk.*', 'assessment_pumk.id as assessment_id', 'assessment_pumk.nama_file_assessment', 'assessment_pumk.tahun_penyaluran', 'assessment_pumk.nama_lembaga'])
+            ->select(['spm_pum_pumk.*', 'assessment_pumk.id as assessment_id', 'assessment_pumk.nama_file_assessment', 'assessment_pumk.tahun_penyaluran', 'assessment_pumk.nama_lembaga as nama_lembaga_penyalur'])
             ->join("assessment_pumk", "assessment_pumk.id", "=", "spm_pum_pumk.assessment_pumk_id")
             ->first();
 
