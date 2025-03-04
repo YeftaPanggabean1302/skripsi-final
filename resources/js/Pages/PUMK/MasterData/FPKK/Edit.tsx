@@ -335,7 +335,7 @@ const Edit = ({ details }: EditForm) => {
                     <div className="col-6">
                         <FileInputForms
                             label="Upload File FPKK"
-                            placeholder={"Please upload a .pdf file"}
+                            placeholder={"Masukan file fpkk"}
                             onChange={handleFileChange}
                             required={true}
                             value={formState.upload_file}

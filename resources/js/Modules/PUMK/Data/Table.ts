@@ -10,7 +10,7 @@ export const TableColumnAssessment = [
 
 export const TableColumnMemoProposal = [
     { header: "Tahun Penyaluran", accessorKey: "tahun_penyaluran" },
-    { header: "Nama Lembaga Penyalyur", accessorKey: "nama_lembaga_penyalur" },
+    { header: "Nama Lembaga Penyalur", accessorKey: "nama_lembaga_penyalur" },
     { header: "Nomor memo", accessorKey: "nomor_memo" },
     { header: "Perihal", accessorKey: "perihal" },
     { header: "Tanggal memo", accessorKey: "tanggal_memo" },
