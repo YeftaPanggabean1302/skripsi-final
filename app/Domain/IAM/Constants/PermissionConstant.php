@@ -272,4 +272,9 @@ class PermissionConstant
     const PUMK_COVENANT_EDIT = "pumk-covenant-edit";
     const PUMK_COVENANT_DELETE = "pumk-covenant-delete";
     const PUMK_COVENANT_VIEW_ONLY = "pumk-covenant-view-only";
+
+    const  PUMK_NOTIFIKASI_VIEW = "pumk-notifikasi-view";
+    const  PUMK_NOTIFIKASI_CREATE = "pumk-notifikasi-create";
+    const  PUMK_NOTIFIKASI_EDIT = "pumk-notifikasi-edit";
+    const  PUMK_NOTIFIKASI_DELETE = "pumk-notifikasi-delete";
 }

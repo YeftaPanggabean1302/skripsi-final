@@ -1,9 +1,9 @@
 import React from "react";
 import MainPUMK from "@/Layouts/MainPUMK";
-import Maps from "@/Components/PUMK/Components/Maps/Maps";
 import { usePage } from "@inertiajs/inertia-react";
 import CardNoHeader from "@/Components/PUMK/Components/Cards/CardNoHeader";
 import ProgressBar from "./ProgressBar";
+import GoogleMaps from "@/Components/PUMK/Components/Maps/GoogleMaps";
 
 const Index = () => {
     const { props } = usePage();
@@ -16,17 +16,27 @@ const Index = () => {
                 secondTitle=""
                 hasSecondTitle={false}
             >
-                <CardNoHeader addClass={"shadow"}>
+                <CardNoHeader
+                    addClass={"shadow"}
+                    addStyle={{ zIndex: 1, height: "600px" }}
+                >
                     <h4
                         style={{
                             textAlign: "center",
                             fontSize: "1.5em",
                             fontWeight: "600",
+                            marginBottom: "1em",
                         }}
                     >
                         Peta Penyaluran Dana PUMK
                     </h4>
-                    <Maps existData={props.active} />
+
+                    {/* Maps here */}
+                    <GoogleMaps
+                        googleMapsApiKey={props.mapsKey as string}
+                        googleMapsId={props.mapsId as string}
+                        activeMarker={props.active as { name: string }[]}
+                    />
                 </CardNoHeader>
 
                 <CardNoHeader

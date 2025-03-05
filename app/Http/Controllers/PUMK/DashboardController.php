@@ -31,9 +31,21 @@ class DashboardController extends Controller
                 DB::raw('DISTINCT province as name')
             ])->get()->toArray();
 
+        // Outstanding data
         $outstanding = $this->getDataOutStanding();
 
-        return Inertia::render('PUMK/Dashboard/Index', ["active" => $listRegion, "outstanding" => $outstanding]);
+        // Get data settings
+        $settingsMaps = DB::table('settings_pumk')->whereIn('name', ['google_maps_api_key', 'google_maps_api_id'])->get()->keyBy('name');
+
+        $mapsKey = $settingsMaps->get('google_maps_api_key')->value ?? '';
+        $mapsId = $settingsMaps->get('google_maps_api_id')->value ?? '';
+
+        return Inertia::render('PUMK/Dashboard/Index', [
+            "active" => $listRegion,
+            "outstanding" => $outstanding,
+            "mapsKey" => $mapsKey,
+            "mapsId" => $mapsId
+        ]);
     }
 
 
