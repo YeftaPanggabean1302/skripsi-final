@@ -90,7 +90,7 @@ const Edit = ({ detail, reminderHasUploadedFile }: EditForm) => {
         tanggal_pks: detail.tanggal_pks || "",
         pasal: detail.pasal || "",
         periode: detail.periode || "",
-        nama_dokumen: detail.nama_dokumen || "",
+        jenis_dokumen: detail.nama_dokumen || "",
         tanggal_mulai: detail.tanggal_mulai || "",
         tanggal_akhir: detail.tanggal_akhir || "",
         tanggal_akhir_min: detail.tanggal_mulai || "",
@@ -99,22 +99,40 @@ const Edit = ({ detail, reminderHasUploadedFile }: EditForm) => {
         reminderHasUploadedFile: reminderHasUploadedFile || false,
     });
 
-    const [requiredState, setRequiredState] = useState<RequiredState>({
-        fields: [
-            "nama_covenant",
-            "tahun_penyaluran",
-            "nama_lembaga",
-            "lembaga_penyaluran_details_id",
-            "perjanjian_kerjasama_id",
-            "nomor_pks",
-            "tanggal_pks",
-            "pasal",
-            "periode",
-            "nama_dokumen",
-            "tanggal_mulai",
-            "tanggal_akhir",
-        ],
-    });
+    const [requiredState, setRequiredState] = useState<RequiredState>(
+        detail.periode === "Custom"
+            ? {
+                  fields: [
+                      "nama_covenant",
+                      "tahun_penyaluran",
+                      "nama_lembaga",
+                      "lembaga_penyaluran_details_id",
+                      "perjanjian_kerjasama_id",
+                      "nomor_pks",
+                      "tanggal_pks",
+                      "pasal",
+                      "periode",
+                      "nama_dokumen",
+                      "batas_waktu",
+                  ],
+              }
+            : {
+                  fields: [
+                      "nama_covenant",
+                      "tahun_penyaluran",
+                      "nama_lembaga",
+                      "lembaga_penyaluran_details_id",
+                      "perjanjian_kerjasama_id",
+                      "nomor_pks",
+                      "tanggal_pks",
+                      "pasal",
+                      "periode",
+                      "jenis_dokumen",
+                      "tanggal_mulai",
+                      "tanggal_akhir",
+                  ],
+              },
+    );
 
     const [errors, setErrors] = useState<{ [key: string]: string | null }>({
         nama_covenant: null,
@@ -126,7 +144,7 @@ const Edit = ({ detail, reminderHasUploadedFile }: EditForm) => {
         tanggal_pks: null,
         pasal: null,
         periode: null,
-        nama_dokumen: null,
+        jenis_dokumen: null,
         tanggal_mulai: null,
         tanggal_akhir: null,
         tanggal_akhir_min: null,
@@ -223,7 +241,7 @@ const Edit = ({ detail, reminderHasUploadedFile }: EditForm) => {
             {
                 id: 0,
                 active: false,
-                nama_dokumen: formState.nama_dokumen,
+                nama_dokumen: formState.nama_covenant,
                 batas_waktu: "",
             },
         ]);
@@ -277,7 +295,19 @@ const Edit = ({ detail, reminderHasUploadedFile }: EditForm) => {
     };
 
     const handleChange = (key: string) => (value: string | number | any) => {
-        if (key === "tahun_penyaluran") {
+        if (key === "nama_covenant") {
+            setFormState((prevState) => ({
+                ...prevState,
+                [key]: value,
+            }));
+
+            setRows(
+                rows.map((row) => ({
+                    ...row,
+                    ["nama_dokumen"]: value,
+                })),
+            );
+        } else if (key === "tahun_penyaluran") {
             setFormState((prevState) => ({
                 ...prevState,
                 tahun_penyaluran: value,
@@ -288,7 +318,7 @@ const Edit = ({ detail, reminderHasUploadedFile }: EditForm) => {
                 tanggal_pks: "",
                 pasal: "",
                 periode: "",
-                nama_dokumen: "",
+                jenis_dokumen: "",
                 tanggal_mulai: "",
                 tanggal_akhir: "",
                 tanggal_akhir_min: "",
@@ -375,13 +405,13 @@ const Edit = ({ detail, reminderHasUploadedFile }: EditForm) => {
                         "tanggal_pks",
                         "pasal",
                         "periode",
-                        "nama_dokumen",
+                        "jenis_dokumen",
                         "tanggal_mulai",
                         "tanggal_akhir",
                     ],
                 }));
             }
-        } else if (key === "nama_dokumen") {
+        } else if (key === "jenis_dokumen") {
             setFormState((prevState) => ({
                 ...prevState,
                 [key]: value,
@@ -516,11 +546,11 @@ const Edit = ({ detail, reminderHasUploadedFile }: EditForm) => {
                             <SelectForm
                                 label="Jenis Dokumen"
                                 items={namaDokumenOptions}
-                                onChange={handleChange("nama_dokumen")}
-                                placeholderOptions="Pilih Nama Dokumen"
+                                onChange={handleChange("jenis_dokumen")}
+                                placeholderOptions="Pilih Jenis Dokumen"
                                 required={true}
-                                value={formState.nama_dokumen}
-                                errorMessage={errors.nama_dokumen}
+                                value={formState.jenis_dokumen}
+                                errorMessage={errors.jenis_dokumen}
                                 addClassLabel="text-primary-pumk fs-8"
                                 addClassSelect="fs-9"
                             />
