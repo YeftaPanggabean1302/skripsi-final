@@ -32,6 +32,7 @@ interface EditForm {
         tanggal_mulai: string;
         tanggal_akhir: string;
         tanggal_akhir_min: string;
+        tanggal_jatuh_tempo: string;
         batas_waktu: string;
         status: string;
         covenant_details: any[];
@@ -76,8 +77,6 @@ const namaDokumenOptions = [
 ];
 
 const Edit = ({ detail, reminderHasUploadedFile }: EditForm) => {
-    console.log(detail);
-    console.log(detail.covenant_details);
     const [formState, setFormState] = useState({
         id: detail.id || "",
         nama_covenant: detail.nama_covenant || "",
@@ -94,9 +93,13 @@ const Edit = ({ detail, reminderHasUploadedFile }: EditForm) => {
         tanggal_mulai: detail.tanggal_mulai || "",
         tanggal_akhir: detail.tanggal_akhir || "",
         tanggal_akhir_min: detail.tanggal_mulai || "",
-        batas_waktu: detail.tanggal_akhir || "",
+        batas_waktu:
+            detail.tanggal_akhir ||
+            detail.covenant_details[0].tanggal_jatuh_tempo ||
+            "",
         status: detail.status || "",
         reminderHasUploadedFile: reminderHasUploadedFile || false,
+        nama_dokumen: detail.nama_dokumen || "",
     });
 
     const [requiredState, setRequiredState] = useState<RequiredState>(
@@ -112,6 +115,7 @@ const Edit = ({ detail, reminderHasUploadedFile }: EditForm) => {
                       "tanggal_pks",
                       "pasal",
                       "periode",
+                      "jenis_dokumen",
                       "nama_dokumen",
                       "batas_waktu",
                   ],
@@ -149,14 +153,37 @@ const Edit = ({ detail, reminderHasUploadedFile }: EditForm) => {
         tanggal_akhir: null,
         tanggal_akhir_min: null,
         batas_waktu: null,
+        nama_dokumen: null,
     });
 
     const setFieldError = (field: string, message: string) => {
-        setErrors((prevErrors) => ({
-            ...prevErrors,
-            [field]: message,
-        }));
+        if (field.includes("rows")) {
+            const match = field.match(/rows\[(\d+)\]\.(\w+)/);
+            if (match) {
+                const [_, rowIndex, fieldName] = match;
+
+                setReminderErrors((prevErrors) => ({
+                    rows: prevErrors.rows.map((row, index) =>
+                        index === parseInt(rowIndex)
+                            ? { ...row, [fieldName]: message }
+                            : row,
+                    ),
+                }));
+            }
+        } else {
+            setErrors((prevErrors) => ({
+                ...prevErrors,
+                [field]: message,
+            }));
+        }
     };
+
+    const [reminderErrors, setReminderErrors] = useState({
+        rows: detail.covenant_details.map(() => ({
+            nama_dokumen: null,
+            batas_waktu: null,
+        })),
+    });
 
     const [state, setState] = useState<State>({
         showReminderCustom: detail.periode === "Custom" || false,
@@ -249,6 +276,16 @@ const Edit = ({ detail, reminderHasUploadedFile }: EditForm) => {
         setFormState((prevState) => ({
             ...prevState,
             batas_waktu: "",
+        }));
+
+        setReminderErrors((prevErrors) => ({
+            rows: [
+                ...prevErrors.rows,
+                {
+                    nama_dokumen: null,
+                    batas_waktu: null,
+                },
+            ],
         }));
     };
 
@@ -364,13 +401,14 @@ const Edit = ({ detail, reminderHasUploadedFile }: EditForm) => {
                 tanggal_mulai: "",
                 tanggal_akhir: "",
                 tanggal_akhir_min: "",
+                nama_dokumen: formState.nama_covenant,
             }));
 
             setRows([
                 {
                     id: 0,
                     active: false,
-                    nama_dokumen: "",
+                    nama_dokumen: formState.nama_covenant,
                     batas_waktu: "",
                 },
             ]);
@@ -390,6 +428,25 @@ const Edit = ({ detail, reminderHasUploadedFile }: EditForm) => {
                         "periode",
                         "nama_dokumen",
                         "batas_waktu",
+                    ],
+                }));
+
+                setRows([
+                    {
+                        id: 0,
+                        active: false,
+                        nama_dokumen: formState.nama_covenant,
+                        batas_waktu: "",
+                    },
+                ]);
+
+                setReminderErrors((prevErrors) => ({
+                    rows: [
+                        ...prevErrors.rows,
+                        {
+                            nama_dokumen: null,
+                            batas_waktu: null,
+                        },
                     ],
                 }));
             } else {
@@ -719,7 +776,8 @@ const Edit = ({ detail, reminderHasUploadedFile }: EditForm) => {
                                                 )}
                                                 required={true}
                                                 errorMessage={
-                                                    errors.batas_waktu
+                                                    reminderErrors.rows[index]
+                                                        .batas_waktu
                                                 }
                                                 addClassLabel="text-primary-pumk fs-8"
                                                 className="fs-9"
