@@ -68,6 +68,8 @@ export const RoutePUMK = {
     DetailCovenant: "/pumk/covenant/detail",
     EditCovenant: "/pumk/covenant/edit",
 
+    Notifikasi: "/pumk/notifikasi",
+    NotifikasiCreate: "/pumk/notifikasi/create",
 
     SektorPenyalur : "/pumk/sektor-penyaluran",
     // CreateSektorPenyalur : "/pumk/sektor-penyalur/create",
@@ -216,6 +218,12 @@ export const EndPointRoutePumk = {
     CovenantReminderList: "/pumk/covenant/reminders",
     CovenantReminderDelete: "/pumk/covenant/reminders/delete",
     CovenantReminderApproval: "/pumk/covenant/reminders-approval",
+
+    NotifikasiList: "/pumk/notifikasi/list",
+    NotifikasiCreate: "/pumk/notifikasi/create",
+    NotifikasiEdit: "/pumk/notifikasi/edit",
+    NotifikasiDelete: "/pumk/notifikasi/delete",
+    NotifikasiDetail: "/pumk/notifikasi/detail",
 
     RekapList : "/pumk/rekap/list",
     RekapCreate : "/pumk/rekap/create",

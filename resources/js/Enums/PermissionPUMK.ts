@@ -83,4 +83,9 @@ export enum PermissionPUMK {
     // Rekap Penyaluran
     pumkRekapPenyaluranViewOnly = "pumk-rekap-penyaluran-view-only",
 
+    // Notifikasi
+    pumkNotifikasiView = "pumk-notifikasi-view",
+    pumkNotifikasiCreate = "pumk-notifikasi-create",
+    pumkNotifikasiEdit = "pumk-notifikasi-edit",
+    pumkNotifikasiDelete = "pumk-notifikasi-delete",
 }

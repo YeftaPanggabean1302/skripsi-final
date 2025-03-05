@@ -15,12 +15,13 @@ const Index = () => {
             hasSecondTitle={false}
         >
             <TablePUMK
-                linkAdd={``}
+                linkAdd={`${EndPointRoutePumk.NotifikasiCreate}`}
+                showYearFilter={false}
                 linkDetail={``}
                 columns={TableNotifikasi}
-                apiEndpoint={`${EndPointRoutePumk.MemoProposalList}`}
+                apiEndpoint={`${EndPointRoutePumk.NotifikasiList}`}
                 showButtonAdd={PermissionCheck([
-                    PermissionPUMK.pumkMemoPenyalurCreate.toString(),
+                    PermissionPUMK.pumkNotifikasiCreate.toString(),
                 ])}
             />
         </MainPUMK>

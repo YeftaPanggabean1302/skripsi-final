@@ -20,6 +20,7 @@ use App\Http\Controllers\PUMK\SektorPenyalur\IndexController as SektorPenyaluran
 use App\Http\Controllers\PUMK\MasterData\KartuAngsuran\IndexController as KartuAngsuranController;
 use App\Http\Controllers\PUMK\MasterData\Covenant\IndexController as CovenantController;
 use App\Http\Controllers\PUMK\RekapPenyaluran\IndexController as RekapController;
+use App\Http\Controllers\PUMK\MasterData\Notifikasi\IndexController as NotifikasiController;
 use App\Http\Controllers\PUMK\MainController;
 
 Route::middleware(['auth', 'reminderpumk'])->group(function () {
@@ -304,5 +305,11 @@ Route::middleware(['auth', 'reminderpumk'])->group(function () {
         Route::middleware('permissionpumk:' . PermissionConstant::PUMK_REKAP_PENYALURAN_VIEW_ONLY)->post("/downloadPDF", [RekapController::class, 'downloadPDF'])->name("rekap.downloadPDF");
         Route::middleware('permissionpumk:' . PermissionConstant::PUMK_REKAP_PENYALURAN_VIEW_ONLY)->get("/pdf-preview/{id}", [RekapController::class, 'pdf_preview'])->name("rekap.pdf_preview");
         Route::middleware('permissionpumk:' . PermissionConstant::PUMK_REKAP_PENYALURAN_VIEW_ONLY)->post("/generate-chart-image", [RekapController::class, 'generateChartImage'])->name("rekap.generateChartImage");
+    });
+
+    Route::prefix('notifikasi')->group(function () {
+        Route::middleware('permissionpumk:' . PermissionConstant::PUMK_NOTIFIKASI_VIEW)->get('/', [NotifikasiController::class, 'index'])->name('notifikasi.index');
+        Route::middleware('permissionpumk:' . PermissionConstant::PUMK_NOTIFIKASI_VIEW)->get('/list', [NotifikasiController::class, 'list'])->name('notifikasi.list');
+        Route::middleware('permissionpumk:' . PermissionConstant::PUMK_NOTIFIKASI_VIEW)->get('/create', [NotifikasiController::class, 'create'])->name('notifikasi.create');
     });
 });

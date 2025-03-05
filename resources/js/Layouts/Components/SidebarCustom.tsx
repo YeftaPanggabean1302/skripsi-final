@@ -39,6 +39,7 @@ const SidebarCustom = () => {
         "verifikasi",
         "fpkk",
         "spm-pum",
+        "notifikasi",
     ];
 
     const activeLembagaPenyalurMaster = [
@@ -232,6 +233,7 @@ const SidebarCustom = () => {
                                 PermissionPUMK.pumkMitraBinaanView.toString(),
                                 PermissionPUMK.pumkKartuAngsuranView.toString(),
                                 PermissionPUMK.pumkCovenantView.toString(),
+                                PermissionPUMK.pumkNotifikasiView.toString(),
                             ],
                             false,
                         ) && (
@@ -405,6 +407,14 @@ const SidebarCustom = () => {
                                         ),
                                         havePermission: PermissionCheck([
                                             PermissionPUMK.pumkKalkulatorEkonomiView.toString(),
+                                        ]),
+                                    },
+                                    {
+                                        text: "Notifikasi",
+                                        link: "/pumk/notifikasi",
+                                        isActive: currentRoutes == "notifikasi",
+                                        havePermission: PermissionCheck([
+                                            PermissionPUMK.pumkNotifikasiView.toString(),
                                         ]),
                                     },
                                     {
