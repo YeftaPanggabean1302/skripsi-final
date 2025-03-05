@@ -132,7 +132,7 @@ const Detail = ({ detail, can_be_deleted }: DetailProps) => {
                                         key: "periode",
                                     },
                                     {
-                                        label: "Dokumen",
+                                        label: "Jenis Dokumen",
                                         key: "nama_dokumen",
                                     },
                                 ]}
