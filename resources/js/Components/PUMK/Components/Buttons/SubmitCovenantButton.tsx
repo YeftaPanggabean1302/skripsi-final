@@ -28,7 +28,6 @@ export const SubmitCovenantButton = ({
     const [isSubmitting, setIsSubmitting] = useState(false);
     const validateData = () => {
         let errorFound = false;
-
         // Clear previous errors if setFieldError is provided
         if (setFieldError) {
             requiredFields.forEach((field) => setFieldError(field, null)); // Clear previous errors
@@ -42,7 +41,8 @@ export const SubmitCovenantButton = ({
             // Check for required field validation
             if (fieldValue == null || fieldValue === "") {
                 errorMessage = `"${field
-                    .replace(/nomor_pks/gi, "nomor_PKS")
+                    .replace(/pks/gi, "PKS")
+                    .replace(/pasal/gi, "Pasal / Nomor")
                     .replace(
                         /_./g,
                         (match) => " " + match.charAt(1).toUpperCase(),
@@ -55,6 +55,8 @@ export const SubmitCovenantButton = ({
                 fieldValue.length === 0
             ) {
                 errorMessage = `"${field
+                    .replace(/pks/gi, "PKS")
+                    .replace(/pasal/gi, "Pasal / Nomor")
                     .replace(
                         /_./g,
                         (match) => " " + match.charAt(1).toUpperCase(),
@@ -64,6 +66,8 @@ export const SubmitCovenantButton = ({
                     )}" dibutuhkan.`;
             } else if (typeof fieldValue === "string" && !fieldValue.trim()) {
                 errorMessage = `"${field
+                    .replace(/pks/gi, "PKS")
+                    .replace(/pasal/gi, "Pasal / Nomor")
                     .replace(
                         /_./g,
                         (match) => " " + match.charAt(1).toUpperCase(),
@@ -73,6 +77,8 @@ export const SubmitCovenantButton = ({
                     )}" dibutuhkan.`;
             } else if (Array.isArray(fieldValue) && fieldValue.length === 0) {
                 errorMessage = `"${field
+                    .replace(/pks/gi, "PKS")
+                    .replace(/pasal/gi, "Pasal / Nomor")
                     .replace(
                         /_./g,
                         (match) => " " + match.charAt(1).toUpperCase(),
@@ -85,6 +91,8 @@ export const SubmitCovenantButton = ({
                 fieldValue.length === 0
             ) {
                 errorMessage = `"${field
+                    .replace(/pks/gi, "PKS")
+                    .replace(/pasal/gi, "Pasal / Nomor")
                     .replace(
                         /_./g,
                         (match) => " " + match.charAt(1).toUpperCase(),
@@ -103,6 +111,88 @@ export const SubmitCovenantButton = ({
             }
         }
 
+        // Validate rows
+        data["rows"].forEach((row, index) => {
+            for (const field in row) {
+                const fieldValue = row[field];
+
+                let errorMessage = null;
+
+                // Check for required field validation
+                if (fieldValue == null || fieldValue === "") {
+                    errorMessage = `"${field
+                        .replace(/pks/gi, "PKS")
+                        .replace(
+                            /_./g,
+                            (match) => " " + match.charAt(1).toUpperCase(),
+                        )
+                        .replace(/^./, (match) =>
+                            match.toUpperCase(),
+                        )}" dibutuhkan.`;
+                } else if (
+                    fieldValue instanceof FileList &&
+                    fieldValue.length === 0
+                ) {
+                    errorMessage = `"${field
+                        .replace(/pks/gi, "PKS")
+                        .replace(
+                            /_./g,
+                            (match) => " " + match.charAt(1).toUpperCase(),
+                        )
+                        .replace(/^./, (match) =>
+                            match.toUpperCase(),
+                        )}" dibutuhkan.`;
+                } else if (
+                    typeof fieldValue === "string" &&
+                    !fieldValue.trim()
+                ) {
+                    errorMessage = `"${field
+                        .replace(/pks/gi, "PKS")
+                        .replace(
+                            /_./g,
+                            (match) => " " + match.charAt(1).toUpperCase(),
+                        )
+                        .replace(/^./, (match) =>
+                            match.toUpperCase(),
+                        )}" dibutuhkan.`;
+                } else if (
+                    Array.isArray(fieldValue) &&
+                    fieldValue.length === 0
+                ) {
+                    errorMessage = `"${field
+                        .replace(/pks/gi, "PKS")
+                        .replace(
+                            /_./g,
+                            (match) => " " + match.charAt(1).toUpperCase(),
+                        )
+                        .replace(/^./, (match) =>
+                            match.toUpperCase(),
+                        )}" dibutuhkan.`;
+                } else if (
+                    typeof fieldValue === "object" &&
+                    fieldValue.length === 0
+                ) {
+                    errorMessage = `"${field
+                        .replace(/pks/gi, "PKS")
+                        .replace(
+                            /_./g,
+                            (match) => " " + match.charAt(1).toUpperCase(),
+                        )
+                        .replace(/^./, (match) =>
+                            match.toUpperCase(),
+                        )}" dibutuhkan.`;
+                }
+
+                // If there's an error, trigger setFieldError to display it in InputForm (if setFieldError is provided)
+                if (errorMessage) {
+                    errorFound = true;
+                    if (setFieldError) {
+                        setFieldError(`rows[${index}].${field}`, errorMessage);
+                    }
+                }
+            }
+        });
+
         return !errorFound;
     };
 
@@ -114,7 +204,7 @@ export const SubmitCovenantButton = ({
     };
 
     const timedReminders = () => {
-        const documentName = data["form"]["nama_dokumen"];
+        const documentName = data["form"]["nama_covenant"];
         const start = moment(data["form"]["tanggal_mulai"]);
         const end = moment(data["form"]["tanggal_akhir"]);
 
@@ -178,7 +268,7 @@ export const SubmitCovenantButton = ({
             }
 
             let dueDate = moment(
-                `${month.format("YYYY-MM")}-${end.format("DD")}`,
+                `${month.format("YYYY-MM")}-${start.format("DD")}`,
                 "YYYY-MM-DD",
             ).add(1, "M");
             if (!dueDate.isValid()) {
@@ -202,7 +292,9 @@ export const SubmitCovenantButton = ({
         data.rows.map((element: any) => {
             const dueDate = moment(element.batas_waktu, "YYYY-MM-DD");
             const name =
-                element.nama_dokumen + " - " + dueDate.format("DD MMMM YYYY");
+                data["form"]["nama_covenant"] +
+                " - " +
+                dueDate.format("DD MMMM YYYY");
             data["form"]["reminders"].push({
                 name: name,
                 dueDate: element.batas_waktu,
@@ -227,6 +319,8 @@ export const SubmitCovenantButton = ({
     const handleSubmit = async (e: React.MouseEvent<HTMLButtonElement>) => {
         // Validate the form data
         const isValid = validateData();
+
+        // const isValidationReminders = validateReminders();
 
         if (!isValid) {
             return; // Stop the form submission process

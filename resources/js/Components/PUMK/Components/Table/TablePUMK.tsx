@@ -39,6 +39,7 @@ interface TableProps {
     modules?: string;
     modalHeader?: string;
     showExportButton?: boolean;
+    truncateColumns?: { accessorKey: string; maxLength: number }[];
 }
 
 const TablePUMK = ({
@@ -64,6 +65,7 @@ const TablePUMK = ({
     modules = "",
     modalHeader = "",
     showExportButton = false,
+    truncateColumns = [],
 }: TableProps) => {
     const [searchTerm, setSearchTerm] = useState("");
     const [yearFilter, setYearFilter] = useState<string | number>("");
@@ -329,6 +331,7 @@ const TablePUMK = ({
                     modalHeader={modalHeader}
                     showStatusTerkiniFilter={showStatusTerkiniFilter}
                     showLembagaFilter={showLembagaFilter}
+                    truncateColumns={truncateColumns}
                 />
             </div>
         </>

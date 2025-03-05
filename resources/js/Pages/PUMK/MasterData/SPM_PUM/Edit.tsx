@@ -33,7 +33,7 @@ interface EditForm {
         id: number;
         assessment_pumk_id: number;
         nama_file_assessment: string;
-        nama_lembaga: string;
+        nama_lembaga_penyalur: string;
         tahun_penyaluran: string;
         status: string;
         upload_file_invoice: File[] | null;
@@ -44,7 +44,7 @@ interface EditForm {
 interface FormState {
     nama_file_assessment: string;
     tahun_penyaluran: string;
-    nama_lembaga: string;
+    nama_lembaga_penyalur: string;
     upload_file_invoice: File[] | null;
     upload_file_kwitansi: File[] | null;
 }
@@ -72,7 +72,7 @@ const Edit = ({ details }: EditForm) => {
     const [loading, setLoading] = useState(false);
     const [formState, setFormState] = useState<FormState>({
         nama_file_assessment: "",
-        nama_lembaga: "",
+        nama_lembaga_penyalur: "",
         tahun_penyaluran: "",
         upload_file_invoice: null,
         upload_file_kwitansi: null,
@@ -80,8 +80,8 @@ const Edit = ({ details }: EditForm) => {
 
     const [errors, setErrors] = useState<{ [key: string]: string | null }>({
         nama_file_assessment: null,
-        // nama_lembaga:null,
-        // tahun_penyaluran: null,
+        nama_lembaga_penyalur: null,
+        tahun_penyaluran: null,
         upload_file_invoice: null,
         upload_file_kwitansi: null,
     });
@@ -144,7 +144,7 @@ const Edit = ({ details }: EditForm) => {
             ...prevState,
             nama_file_assessment: details.nama_file_assessment || "",
             tahun_penyaluran: details.tahun_penyaluran || "",
-            nama_lembaga: details.nama_lembaga || "",
+            nama_lembaga_penyalur: details.nama_lembaga_penyalur || "",
             upload_file_invoice: details.upload_file_invoice || null,
             upload_file_kwitansi: details.upload_file_kwitansi || null,
         }));
@@ -235,10 +235,10 @@ const Edit = ({ details }: EditForm) => {
                     <div className="col-6">
                         <InputForm
                             type="text"
-                            label="Nama Lembaga"
-                            name="nama_lembaga"
-                            onChange={handleChange("nama_lembaga")}
-                            value={formState.nama_lembaga}
+                            label="Nama Lembaga Penyalur"
+                            name="nama_lembaga_penyalur"
+                            onChange={handleChange("nama_lembaga_penyalur")}
+                            value={formState.nama_lembaga_penyalur}
                             required={true}
                             readOnly={true}
                         />
@@ -311,7 +311,7 @@ const Edit = ({ details }: EditForm) => {
                                 requiredFields={[
                                     "tahun_penyaluran",
                                     "nama_file_assessment",
-                                    "nama_lembaga",
+                                    "nama_lembaga_penyalur",
                                     "upload_file_invoice",
                                     "upload_file_kwitansi",
                                 ]}

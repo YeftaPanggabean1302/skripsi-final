@@ -22,7 +22,7 @@ interface DetailAsessment {
 interface FormState {
     nama_file_assessment: string;
     tahun_penyaluran: string | number;
-    lembaga_penyalur: string;
+    nama_lembaga_penyalur: string;
     upload_file_invoice: File[] | null;
     upload_file_kwitansi: File[] | null;
 }
@@ -38,7 +38,7 @@ const Create = () => {
     const [formState, setFormState] = useState<FormState>({
         nama_file_assessment: "",
         tahun_penyaluran: "",
-        lembaga_penyalur: "",
+        nama_lembaga_penyalur: "",
         upload_file_invoice: null,
         upload_file_kwitansi: null,
     });
@@ -47,7 +47,7 @@ const Create = () => {
         nama_file_assessment: null,
         upload_file_invoice: null,
         upload_file_kwitansi: null,
-        lembaga_penyalur: null,
+        nama_lembaga_penyalur: null,
     });
 
     const [selectedAssessment, setSelectedAssessment] = useState<any[]>([]);
@@ -71,19 +71,19 @@ const Create = () => {
                 tahun_penyaluran: value,
                 nama_assessment: null,
                 nama_file_assessment: null,
-                lembaga_penyalur: "",
+                nama_lembaga_penyalur: "",
             }));
         } else if (key === "nama_file_assessment" && value.length > 0) {
             setSelectedAssessment(value);
             setFormState((prevState) => ({
                 ...prevState,
                 nama_file_assessment: value[0].id,
-                lembaga_penyalur: value[0].nama_lembaga_penyalur, // Update the upload_files in the state
+                nama_lembaga_penyalur: value[0].nama_lembaga_penyalur, // Update the upload_files in the state
             }));
             setErrors((prevState) => ({
                 ...prevState,
                 nama_file_assessment: null,
-                lembaga_penyalur: null,
+                nama_lembaga_penyalur: null,
             }));
         } else {
             setFormState((prevState) => ({
@@ -217,12 +217,12 @@ const Create = () => {
                             type="text"
                             label="Nama Lembaga Penyalur"
                             placeholder="Masukkan nama lembaga penyalur"
-                            name="lembaga_penyalur"
-                            onChange={handleChange("lembaga_penyalur")}
-                            value={formState.lembaga_penyalur}
+                            name="nama_lembaga_penyalur"
+                            onChange={handleChange("nama_lembaga_penyalur")}
+                            value={formState.nama_lembaga_penyalur}
                             required={true}
                             readOnly={true}
-                            errorMessage={errors.lembaga_penyalur}
+                            errorMessage={errors.nama_lembaga_penyalur}
                         />
                     </div>
                     <div className="col-6">
@@ -271,7 +271,7 @@ const Create = () => {
                                 requiredFields={[
                                     "tahun_penyaluran",
                                     "nama_file_assessment",
-                                    "lembaga_penyalur",
+                                    "nama_lembaga_penyalur",
                                     "upload_file_invoice",
                                     "upload_file_kwitansi",
                                 ]}

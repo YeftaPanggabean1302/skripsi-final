@@ -23,6 +23,7 @@ interface FormState {
     tanggal_memo: string;
     upload_file: File[] | null;
     nama_assessment: "";
+    nama_lembaga_penyalur: string;
 }
 
 interface FormEditDetails {
@@ -35,6 +36,7 @@ interface FormEditDetails {
     tanggal_memo: string;
     status: string;
     upload_file: File[] | null;
+    nama_lembaga_penyaluran: string;
 }
 
 const Edit = () => {
@@ -47,6 +49,7 @@ const Edit = () => {
         tanggal_memo: "",
         upload_file: null,
         nama_assessment: "",
+        nama_lembaga_penyalur: "",
     });
 
     const [selectedAssessment, setSelectedAssessment] = useState<any[]>([]);
@@ -68,6 +71,7 @@ const Edit = () => {
         perihal: null,
         tanggal_memo: null,
         upload_file: null,
+        nama_lembaga_penyalur: "",
     });
 
     const setFieldError = (field: string, message: string) => {
@@ -91,11 +95,13 @@ const Edit = () => {
             setFormState((prevState) => ({
                 ...prevState,
                 nama_file_assessment: value[0].id,
+                nama_lembaga_penyalur: value[0].nama_lembaga_penyalur,
                 nama_assessment: value,
             }));
             setErrors((prevState) => ({
                 ...prevState,
                 nama_file_assessment: null,
+                nama_lembaga_penyalur: null,
                 nama_assessment: null,
             }));
         } else {
@@ -145,6 +151,7 @@ const Edit = () => {
             nomor_memo: formDetails.nomor_memo,
             perihal: formDetails.perihal,
             tanggal_memo: formDetails.tanggal_memo,
+            nama_lembaga_penyalur: formDetails.nama_lembaga_penyaluran,
         }));
 
         fetchAssessment(formDetails.tahun_penyaluran);
@@ -248,6 +255,21 @@ const Edit = () => {
                     </div>
                 </div>
                 <div className="row justify-content-center mt-3">
+                    <div className="col-12">
+                        <InputForm
+                            type="text"
+                            label="Nama lembaga Penyalur"
+                            name="nama_lembaga"
+                            placeholder="Masukkan Nama Lembaga Penyalur"
+                            onChange={handleChange("nama_lembaga_penyalur")}
+                            value={formState.nama_lembaga_penyalur}
+                            required={true}
+                            readOnly={true}
+                            errorMessage={errors.nama_lembaga_penyalur}
+                        />
+                    </div>
+                </div>
+                <div className="row justify-content-center mt-3">
                     <div className="col-6">
                         <InputForm
                             type="text"
@@ -290,6 +312,7 @@ const Edit = () => {
                             errorMessage={errors.perihal}
                             addClassLabel="text-primary-pumk fs-8"
                             addClass="fs-9"
+                            maxLength={500}
                         />
                     </div>
                 </div>

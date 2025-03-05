@@ -194,7 +194,7 @@ const Edit = () => {
                 `${RoutePUMK.DetailPks}/${formDetails.id}`,
             ]}
         >
-            <CardForm formTitle="Edit PKS">
+            <CardForm formTitle="Edit Perjanjian Kerjasama">
                 <div className="row justify-content-center">
                     <div className="col-6">
                         {formDetails.status == "draft" ? (
@@ -384,7 +384,11 @@ const Edit = () => {
                             />
                             {formDetails.status == "draft" && (
                                 <DraftButton
-                                    data={{ form: formState, status: "draft" }}
+                                    data={{
+                                        form: formState,
+                                        id: formDetails.id,
+                                        status: "draft",
+                                    }}
                                     url={EndPointRoutePumk.PksEdit}
                                     addClass="ml-2"
                                     requiredFields={[

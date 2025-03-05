@@ -178,7 +178,7 @@ const Edit = () => {
                     <div className="col-6">
                         <div className="form-group mb-0">
                             <label className="text-primary-pumk fs-8">
-                                <span>Nama Lembaga</span>
+                                <span>Nama Lembaga Penyalur</span>
                                 <span style={{ color: "red" }}> *</span>
                             </label>
                             {forms.status == "selesai" ? (

@@ -128,20 +128,24 @@ const Detail = ({ details }: DetailProps) => {
                                     nib: details.nib,
                                 }}
                             />
-                            <div className="col-12 px-0 py-3 text-center">
+                            <div
+                                className="col-12 px-0 py-3 text-center"
+                                style={{ overflow: "hidden" }}
+                            >
                                 <svg
-                                    width="1087"
-                                    height="1"
-                                    viewBox="0 0 1087 1"
+                                    width="100%"
+                                    height="1" // Adjust height if needed
+                                    viewBox="0 0 100 1" // Enhanced viewBox
+                                    preserveAspectRatio="none" // Ensures the line stretches to fit the container
                                     fill="none"
                                     xmlns="http://www.w3.org/2000/svg"
                                 >
                                     <line
                                         y1="0.5"
-                                        x2="1087"
+                                        x2="100"
                                         y2="0.5"
                                         stroke="#C6C6C9"
-                                        stroke-dasharray="10 10"
+                                        stroke-dasharray="1 1"
                                     />
                                 </svg>
                             </div>

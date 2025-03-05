@@ -88,11 +88,11 @@ const TextAreaForm = ({
                 maxLength={maxLength}
             />
             {error && <div className="invalid-feedback fs-10">{error}</div>}
-            {/* {maxLength && (
-                <div className="char-count">
-                    {charCount}/{maxLength} characters
+            {maxLength && (
+                <div className="char-count fs-9 text-right text-primary-pumk">
+                    {charCount}/{maxLength}
                 </div>
-            )} */}
+            )}
         </div>
     );
 };

@@ -2,12 +2,16 @@ import TablePUMK from "@/Components/PUMK/Components/Table/TablePUMK";
 import MainPUMK from "@/Layouts/MainPUMK";
 import React, { useMemo } from "react";
 import { RoutePUMK, EndPointRoutePumk } from "@/Enums/RoutePUMK";
-import { TableColumnCovenant } from "@/Modules/PUMK";
+import { TableColumnCovenant, TableColumnCovenantTL } from "@/Modules/PUMK";
 import { PermissionCheck } from "@/Utils/PermissionCheck";
 import { PermissionPUMK } from "@/Enums/PermissionPUMK";
-import Table from "@/Components/PUMK/Components/Table/Main/Table";
+import { usePage } from "@inertiajs/inertia-react";
 
 const Index = () => {
+    const permissionTL = PermissionCheck([
+        PermissionPUMK.pumkCovenantApprove.toString(),
+    ]);
+
     return (
         <MainPUMK
             header="Covenant"
@@ -18,7 +22,9 @@ const Index = () => {
             <TablePUMK
                 linkAdd={`${RoutePUMK.CreateCovenant}`}
                 linkDetail={`${RoutePUMK.DetailCovenant}`}
-                columns={TableColumnCovenant}
+                columns={
+                    permissionTL ? TableColumnCovenantTL : TableColumnCovenant
+                }
                 apiEndpoint={`${EndPointRoutePumk.CovenantList}`}
                 yearFormatColumn={["tahun_penyaluran"]}
                 showButtonAdd={PermissionCheck([

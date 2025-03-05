@@ -59,6 +59,8 @@ class IndexController extends Controller
             ["id" => $details->assessment_id, "nama_file_assessment" => $details->nama_file_assessment]
         ];
 
+        $details->nama_lembaga_penyaluran = $details->assessment?->lembaga_penyaluran_details_pumk?->lembaga_penyaluran?->nama_lembaga_penyalur ?? "-";
+
         // Create logs
         $this->auditCustomLog(MemoProposal::class, "Open Edit Tab", $id);
 
@@ -91,7 +93,7 @@ class IndexController extends Controller
     {
         $query = MemoProposal::query()
             ->join('assessment_pumk', 'assessment_pumk.id', '=', 'memo_penyaluran_pumk.assessment_pumk_id')
-            ->select('memo_penyaluran_pumk.*', 'assessment_pumk.tahun_penyaluran as tahun_penyaluran'); // Replace 'some_column' with actual columns you need
+            ->select('memo_penyaluran_pumk.*', 'assessment_pumk.tahun_penyaluran as tahun_penyaluran', 'assessment_pumk.nama_lembaga as nama_lembaga_penyalur'); // Replace 'some_column' with actual columns you need
 
         // Filter by search term if provided
         if ($request->has('search') && !empty($request->input('search'))) {

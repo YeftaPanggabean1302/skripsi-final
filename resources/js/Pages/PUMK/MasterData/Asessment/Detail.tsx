@@ -112,7 +112,7 @@ const Detail = ({ details }: DetailProps) => {
                                         key: "tahun_penyaluran",
                                     },
                                     {
-                                        label: "Nama Lembaga PUMK",
+                                        label: "Nama Lembaga Penyalur",
                                         key: "nama_lembaga",
                                     },
                                     {

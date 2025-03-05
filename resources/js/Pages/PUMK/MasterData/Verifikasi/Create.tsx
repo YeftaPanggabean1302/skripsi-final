@@ -21,6 +21,7 @@ interface FormState {
     nomor_perjanjian: string;
     tanggal_verifikasi: string;
     upload_file: File[] | null;
+    upload_file_pendukung: File[] | null;
     nama_assessment: string;
 }
 
@@ -40,6 +41,7 @@ const Create = () => {
         nomor_perjanjian: "",
         tanggal_verifikasi: "",
         upload_file: null,
+        upload_file_pendukung: null,
         nama_assessment: "",
     });
 
@@ -52,6 +54,7 @@ const Create = () => {
         nomor_perjanjian: null,
         tanggal_verifikasi: null,
         upload_file: null,
+        upload_file_pendukung: null,
     });
 
     const setFieldError = (field: string, message: string) => {
@@ -100,6 +103,13 @@ const Create = () => {
         setFormState((prevState) => ({
             ...prevState,
             upload_file: selectedFiles, // Update the upload_files in the state
+        }));
+    };
+
+    const handleFilePendukungChange = (selectedFiles: File[] | null) => {
+        setFormState((prevState) => ({
+            ...prevState,
+            upload_file_pendukung: selectedFiles, // Update the upload_files in the state
         }));
     };
 
@@ -240,12 +250,23 @@ const Create = () => {
                 <div className="row justify-content-start mt-3">
                     <div className="col-6">
                         <FileInputForms
-                            label="Upload File Verifikasi"
-                            placeholder={"Masukan File Verifikasi"}
+                            label="Upload Lembar Verifikasi"
+                            placeholder={"Masukan Lembar Verifikasi"}
                             onChange={handleFileChange}
                             required={true}
                             acceptTypes="pdf"
+                            multiple={false}
                             errorMessage={errors.upload_file}
+                        />
+                    </div>
+                    <div className="col-6">
+                        <FileInputForms
+                            label="Upload Dokumen Pendukung Verifikasi"
+                            placeholder={"Masukan Dokumen Pendukung Verifikasi"}
+                            onChange={handleFilePendukungChange}
+                            required={true}
+                            acceptTypes="both"
+                            errorMessage={errors.upload_file_pendukung}
                         />
                     </div>
                 </div>
@@ -275,6 +296,7 @@ const Create = () => {
                                     "tanggal_verifikasi",
                                     "nama_file",
                                     "upload_file",
+                                    "upload_file_pendukung",
                                 ]}
                             />
                         </div>
