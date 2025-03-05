@@ -22,4 +22,72 @@ class KartuAngsuranJadwal extends Model implements Auditable
         'tanggal_bayar' => 'date', // Cast to Carbon instance
         'jatuh_tempo' => 'date',      // Cast to Carbon instance
     ];
+
+    public function kartuAngsuran() {
+        return $this->belongsTo(KartuAngsuran::class, 'id_kartu_angsuran');
+    }
+
+    public function setJadwalKartuAngsuran($tabel_detail_angsuran, $periode_angsuran) {
+        $tabel_jadwal_angsuran = [];
+        // $detail_angsuran = $this->kartuAngsuran->detailAngsuran;
+        // $tabel_detail_angsuran = $detail_angsuran->setDetailKartuAngsuran($this->kartuAngsuran->jumlah_anggaran, $this->kartuAngsuran->suku_bunga, $this->kartuAngsuran->jangka_waktu);
+
+        $grouped_data = [];
+        $current_group = [];
+        $current_index = 0;
+
+        foreach ($tabel_detail_angsuran as $detail) {
+            $current_group[] = $detail;
+            $current_index++;
+
+            if ($current_index % $periode_angsuran == 0) {
+                $grouped_data[] = $current_group;
+                $current_group = [];
+            }
+        }
+
+        // Add any remaining items in the current group
+        if (!empty($current_group)) {
+            $grouped_data[] = $current_group;
+        }
+
+        foreach ($grouped_data as $key => $group) {
+            $bulan = [];
+            $pokok = 0;
+            $bunga = 0;
+            $nilai_angsuran_per_bulan = 0;
+            $jasa_admin_porsi_BUMN = 0;
+            $jasa_admin_porsi_BAV_PMVD = 0;
+            $total_bayar_ke_SMI = 0;
+            $sisa_pokok = 0;
+
+            foreach ($group as $key => $item) {
+                $bulan[] = $item['bulan'];
+                $pokok += $item['pokok'];
+                $bunga += $item['bunga'];
+                $nilai_angsuran_per_bulan += $item['nilai_angsuran_per_bulan'];
+                $jasa_admin_porsi_BUMN += $item['jasa_admin_porsi_BUMN'];
+                $jasa_admin_porsi_BAV_PMVD += $item['jasa_admin_porsi_BAV_PMVD'];
+                $total_bayar_ke_SMI += $item['total_bayar_ke_SMI'];
+                $sisa_pokok = $item['sisa_pokok'];
+            }
+
+            $tabel_jadwal_angsuran[] = [
+                "id" => $key,
+                "active" => false,
+                'angsuran_ke' => $key + 1,
+                'bulan' => implode(', ', $bulan),
+                'pokok' => $pokok,
+                'bunga' => $bunga,
+                'nilai_angsuran_per_bulan' => $nilai_angsuran_per_bulan,
+                'jasa_admin_porsi_BUMN' => $jasa_admin_porsi_BUMN,
+                'jasa_admin_porsi_BAV_PMVD' => $jasa_admin_porsi_BAV_PMVD,
+                'total_bayar_ke_SMI' => $total_bayar_ke_SMI,
+                'sisa_pokok' => $sisa_pokok,
+                "jatuh_tempo" => "",
+            ];
+        }
+
+        return $tabel_jadwal_angsuran;
+    }
 }

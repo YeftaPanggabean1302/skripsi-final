@@ -188,7 +188,7 @@ const Create = () => {
                     <div className="col-12">
                         <div className="form-group mb-0">
                             <label className="text-primary-pumk fs-8">
-                                <span>Nama Lembaga</span>
+                                <span>Nama Lembaga Penyalur</span>
                                 <span style={{ color: "red" }}> *</span>
                             </label>
                             <Select
@@ -219,7 +219,7 @@ const Create = () => {
                                         fontSize: "80%",
                                     }}
                                 >
-                                    "Nama Lembaga" dibutuhkan.
+                                    "Nama Lembaga Penyalur" dibutuhkan.
                                 </div>
                             )}
                         </div>
@@ -298,6 +298,7 @@ const Create = () => {
                             errorMessage={errors.upload_file}
                             addClassLabel="text-primary-pumk fs-8"
                             addClassFile="fs-9"
+                            multiple={false}
                         />
                     </div>
                 </div>

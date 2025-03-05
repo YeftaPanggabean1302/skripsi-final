@@ -190,6 +190,8 @@ export const EndPointRoutePumk = {
     MitraBinaanListDetailMitra : "/pumk/mitra-binaan/list-detail-mitra",
     MitraBinaanListDetail : "/pumk/mitra-binaan/list-table",
     MitraBinaanListMitra : "/pumk/mitra-binaan/list-mitra",
+    MitraBinaanImportDetailMitra : "/pumk/mitra-binaan/import-mitra-binaan-detail",
+    MitraBinaanDownloadTemplate : "/pumk/mitra-binaan/download-template",
 
     KartuAngsuranList : "/pumk/kartu-angsuran/list",
     KartuAngsuranCreate : "/pumk/kartu-angsuran/create",
@@ -204,6 +206,7 @@ export const EndPointRoutePumk = {
     KartuAngsuranGetHistory : "/pumk/kartu-angsuran/historyLogs",
     DownloadKartuAngsuran : "/pumk/kartu-angsuran/download",
     UploadBuktiBayar : "/pumk/kartu-angsuran/upload-bayar",
+    GenerateTableDetailAngsuran: "/pumk/kartu-angsuran/generate-table-detail-angsuran",
 
     CovenantList: "/pumk/covenant/list",
     CovenantCreate: "/pumk/covenant/create",
@@ -236,4 +239,6 @@ export const EndPointRoutePumk = {
     SektorPenyalurMitra : "/pumk/sektor-penyaluran/mitra-data",
     SektorPenyalurPembiayan : "/pumk/sektor-penyaluran/pembiayaan-data",
     LembagaPenyalurListData : "/pumk/sektor-penyaluran/lembaga-penyalur/list",
+
+    AuditTrailExport: "/pumk/audit-trail/export-audit-trail",
 };

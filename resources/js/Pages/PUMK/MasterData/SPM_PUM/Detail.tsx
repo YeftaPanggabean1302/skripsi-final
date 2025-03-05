@@ -2,6 +2,7 @@ import DeleteButton from "@/Components/PUMK/Components/Buttons/DeleteButton";
 import DownloadButton from "@/Components/PUMK/Components/Buttons/DownloadButton";
 import EditButton from "@/Components/PUMK/Components/Buttons/EditButton";
 import CardNoHeader from "@/Components/PUMK/Components/Cards/CardNoHeader";
+import PdfPreview from "@/Components/PUMK/Components/IFrame/PdfPreview";
 import WorkLogHistory from "@/Components/PUMK/Components/LogHistoryAno/WorkLogHistory";
 import VerticalTablePUMK from "@/Components/PUMK/Components/Table/VerticalTablePUMK";
 import { PermissionPUMK } from "@/Enums/PermissionPUMK";
@@ -25,6 +26,15 @@ interface DetailProps {
 }
 
 const Detail = ({ details }: DetailProps) => {
+    const firstFileNameInvoice = details.upload_file_invoice
+        .split(",")[0]
+        .trim();
+    const pdfSourceInvoice = `storage/uploads/spm_pum_pumk/${firstFileNameInvoice}`;
+    const firstFileNameKwitansi = details.upload_file_kwitansi
+        .split(",")[0]
+        .trim();
+    const pdfSourceKwitansi = `storage/uploads/spm_pum_pumk/${firstFileNameKwitansi}`;
+
     return (
         <MainPUMK
             header="SPM/PUM"
@@ -102,7 +112,7 @@ const Detail = ({ details }: DetailProps) => {
                                         key: "tahun_penyaluran",
                                     },
                                     {
-                                        label: "Nama Lembaga",
+                                        label: "Nama Lembaga Penyalur",
                                         key: "nama_lembaga",
                                     },
                                     {
@@ -124,6 +134,20 @@ const Detail = ({ details }: DetailProps) => {
                                     upload_file_kwitansi:
                                         details.upload_file_kwitansi,
                                 }}
+                            />
+                            <label className="mt-3 fs-9 fw-bold">
+                                Preview File Invoice:
+                            </label>
+                            <PdfPreview
+                                addClass="mt-0"
+                                sourceFile={pdfSourceInvoice}
+                            />
+                            <label className="mt-5 fs-9 fw-bold">
+                                Preview File Kwitansi:
+                            </label>
+                            <PdfPreview
+                                addClass="mt-0"
+                                sourceFile={pdfSourceKwitansi}
                             />
                         </CardNoHeader>
                     </div>

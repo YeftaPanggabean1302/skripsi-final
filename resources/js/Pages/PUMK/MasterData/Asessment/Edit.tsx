@@ -351,6 +351,7 @@ const Edit = ({ details }: EditForm) => {
                             value={details.upload_file}
                             addClassLabel="text-primary-pumk fs-8"
                             addClassFile="fs-9"
+                            multiple={false}
                         />
                     </div>
                 </div>

@@ -4,6 +4,7 @@ import SelectForm from "../../Table/LembagaPenyalur/SelectForm";
 import { EndPointRoutePumk } from "@/Enums/RoutePUMK";
 import Axios from "axios";
 import InputForm from "./InputForms";
+import ImportExcelButton from "../../Buttons/ImportExcelButton";
 
 const fetchSektor = async () => {
     try {
@@ -128,6 +129,10 @@ const Table = ({ data = [], onDataChange }: TableProps) => {
         setRows(updatedRows);
     };
 
+    const handleDownloadTemplate = () => {
+        window.open(EndPointRoutePumk.MitraBinaanDownloadTemplate); // Open the download link in a new tab
+    };
+
     // Call onDataChange when rows data changes
     useEffect(() => {
         onDataChange(rows); // Pass the updated rows to the parent
@@ -135,8 +140,45 @@ const Table = ({ data = [], onDataChange }: TableProps) => {
 
     return (
         <>
-            <div className="row mb-3 justify-content-end">
-                <div className="col-3 text-right">
+            <div className="d-flex mb-3 justify-content-end">
+                <div className="ml-2">
+                    <button
+                        type="button"
+                        className="btn btn-outline-primary-pumk"
+                        style={{
+                            margin: "0.3em",
+                            borderRadius: "8px",
+                            fontSize: "14px",
+                            padding: "0.56em",
+                        }}
+                        onClick={handleDownloadTemplate}
+                    >
+                        <svg
+                            width="12"
+                            height="15"
+                            viewBox="0 0 12 15"
+                            fill="none"
+                            xmlns="http://www.w3.org/2000/svg"
+                        >
+                            <path
+                                d="M9.8224 5.5H8.4974V1.33333C8.4974 0.875 8.1224 0.5 7.66406 0.5H4.33073C3.8724 0.5 3.4974 0.875 3.4974 1.33333V5.5H2.1724C1.43073 5.5 1.05573 6.4 1.58073 6.925L5.40573 10.75C5.73073 11.075 6.25573 11.075 6.58073 10.75L10.4057 6.925C10.9307 6.4 10.5641 5.5 9.8224 5.5ZM0.164062 13.8333C0.164062 14.2917 0.539062 14.6667 0.997396 14.6667H10.9974C11.4557 14.6667 11.8307 14.2917 11.8307 13.8333C11.8307 13.375 11.4557 13 10.9974 13H0.997396C0.539062 13 0.164062 13.375 0.164062 13.8333Z"
+                                fill="#016A4B"
+                            />
+                        </svg>{" "}
+                        Download Template
+                    </button>
+                </div>
+                <div className="ml-2">
+                    <ImportExcelButton
+                        importUrl={
+                            EndPointRoutePumk.MitraBinaanImportDetailMitra
+                        }
+                        onSuccess={(data) => {
+                            setRows(data);
+                        }}
+                    />
+                </div>
+                <div className="ml-2">
                     <button
                         type="button"
                         className="btn btn-outline-primary-pumk"

@@ -255,6 +255,34 @@ const Edit = ({ details }: EditForm) => {
                     <div className="col-6">
                         <InputForm
                             type="text"
+                            label="Nama Lembaga Penyalur"
+                            name="nama_lembaga_penyalur"
+                            placeholder="Nama lembaga penyalur"
+                            onChange={handleChange("nama_lembaga_penyalur")}
+                            value={formState.nama_lembaga_penyalur}
+                            required={true}
+                            readOnly
+                            errorMessage={errors.nama_lembaga_penyalur}
+                            maxLength={150}
+                        />
+                    </div>
+                    <div className="col-6">
+                        <InputDecimalNumber
+                            label="Nilai Penyaluran"
+                            placeholder="Masukan jumalh nilai penyaluran"
+                            name="estimasi_biaya"
+                            onChange={handleChange("estimasi_biaya")}
+                            value={formState.estimasi_biaya}
+                            required={true}
+                            readOnly={true}
+                            errorMessage={errors.estimasi_biaya}
+                        />
+                    </div>
+                </div>
+                <div className="row justify-content-center mt-3">
+                    <div className="col-6">
+                        <InputForm
+                            type="text"
                             label="Nama File FPKK"
                             name="nama_file_fpkk"
                             onChange={handleChange("nama_file_fpkk")}
@@ -302,39 +330,12 @@ const Edit = ({ details }: EditForm) => {
                         />
                     </div>
                 </div>
-                <div className="row justify-content-center mt-3">
-                    <div className="col-12">
-                        <InputForm
-                            type="text"
-                            label="Nama Lembaga Penyalur"
-                            name="nama_lembaga_penyalur"
-                            placeholder="Nama lembaga penyalur"
-                            onChange={handleChange("nama_lembaga_penyalur")}
-                            value={formState.nama_lembaga_penyalur}
-                            required={true}
-                            readOnly
-                            errorMessage={errors.nama_lembaga_penyalur}
-                            maxLength={150}
-                        />
-                    </div>
-                </div>
 
-                <div className="row justify-content-center mt-3">
-                    <div className="col-6">
-                        <InputDecimalNumber
-                            label="Nilai Penyaluran"
-                            placeholder="Masukan jumalh nilai penyaluran"
-                            name="estimasi_biaya"
-                            onChange={handleChange("estimasi_biaya")}
-                            value={formState.estimasi_biaya}
-                            required={true}
-                            errorMessage={errors.estimasi_biaya}
-                        />
-                    </div>
+                <div className="row justify-content-start mt-3">
                     <div className="col-6">
                         <FileInputForms
                             label="Upload File FPKK"
-                            placeholder={"Please upload a .pdf file"}
+                            placeholder={"Masukan file fpkk"}
                             onChange={handleFileChange}
                             required={true}
                             value={formState.upload_file}

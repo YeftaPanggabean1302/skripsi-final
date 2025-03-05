@@ -2,6 +2,7 @@ import DeleteButton from "@/Components/PUMK/Components/Buttons/DeleteButton";
 import DownloadButton from "@/Components/PUMK/Components/Buttons/DownloadButton";
 import EditButton from "@/Components/PUMK/Components/Buttons/EditButton";
 import CardNoHeader from "@/Components/PUMK/Components/Cards/CardNoHeader";
+import PdfPreview from "@/Components/PUMK/Components/IFrame/PdfPreview";
 import WorkLogHistory from "@/Components/PUMK/Components/LogHistoryAno/WorkLogHistory";
 import VerticalTablePUMK from "@/Components/PUMK/Components/Table/VerticalTablePUMK";
 import { PermissionPUMK } from "@/Enums/PermissionPUMK";
@@ -28,6 +29,9 @@ interface DetailProps {
 }
 
 const Detail = ({ details }: DetailProps) => {
+    const firstFileName = details.upload_file.split(",")[0].trim();
+    const pdfSource = `storage/uploads/assessment_pumk/${firstFileName}`;
+
     return (
         <MainPUMK
             header="Assessment"
@@ -108,7 +112,7 @@ const Detail = ({ details }: DetailProps) => {
                                         key: "tahun_penyaluran",
                                     },
                                     {
-                                        label: "Nama Lembaga PUMK",
+                                        label: "Nama Lembaga Penyalur",
                                         key: "nama_lembaga",
                                     },
                                     {
@@ -144,6 +148,10 @@ const Detail = ({ details }: DetailProps) => {
                                     "jumlah_anggaran_pumk",
                                     "total_bayar_ke_SMI",
                                 ]}
+                            />
+                            <PdfPreview
+                                addClass="mt-5"
+                                sourceFile={pdfSource}
                             />
                         </CardNoHeader>
                     </div>

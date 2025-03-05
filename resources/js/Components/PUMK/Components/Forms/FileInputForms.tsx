@@ -9,7 +9,7 @@ interface InputFormProperty {
     onChange?: (file: File[] | null) => void; // Changed type to allow null
     readOnly?: boolean;
     required?: boolean; // Added required prop
-    acceptTypes?: "pdf" | "image" | "both"; // Accept types (pdf, image, or both)
+    acceptTypes?: "pdf" | "image" | "both" | "excel"; // Accept types (pdf, image, or both)
     maxSize?: number; // Optional maximum file size in bytes
     errorMessage?: string; // Prop for error message
     multiple?: boolean;
@@ -75,6 +75,8 @@ const FileInputForms = ({
             ? ".jpg,.jpeg,.png"
             : acceptTypes === "both"
             ? ".pdf,.jpg,.jpeg,.png"
+            : acceptTypes === "excel"
+            ? ".xlsx,.xls,.csv"
             : "";
     // ? "image/*"
     // : ".pdf,image/*";

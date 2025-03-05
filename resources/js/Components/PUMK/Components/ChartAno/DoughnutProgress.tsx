@@ -23,7 +23,7 @@ interface DoughnutProgressProps {
 const DoughnutProgress: React.FC<DoughnutProgressProps> = ({
     percentage,
     label = " ",
-    color = "#0043CE", // Default green color
+    color = "#0FAE44", // Default green color
 }) => {
     const canvasRef = useRef(null);
 
@@ -64,8 +64,14 @@ const DoughnutProgress: React.FC<DoughnutProgressProps> = ({
                 category: "Progress",
                 value: clampedPercentage,
                 color: {
-                    fill: am5.color("#3E79B4"),
-                    stroke: am5.color("#3E79B4"),
+                    fill:
+                        clampedPercentage < 100
+                            ? am5.color("#FF9900")
+                            : am5.color("#0FAE44"),
+                    stroke:
+                        clampedPercentage < 100
+                            ? am5.color("#FF9900")
+                            : am5.color("#0FAE44"),
                     pulled: true,
                     cornerRadius: 10,
                     strokeOpacity: 0,
@@ -75,8 +81,8 @@ const DoughnutProgress: React.FC<DoughnutProgressProps> = ({
                 category: "Remaining",
                 value: 100 - clampedPercentage,
                 color: {
-                    fill: am5.color("#CEDFF1"),
-                    stroke: am5.color("#CEDFF1"),
+                    fill: am5.color("#f2f2f2"),
+                    stroke: am5.color("#f2f2f2"),
                     pulled: false,
                     // cornerRadius: 10,
                     // strokeOpacity: 0,

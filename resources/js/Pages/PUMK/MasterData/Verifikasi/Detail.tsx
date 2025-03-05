@@ -23,6 +23,7 @@ interface DetailProps {
         nomor_perjanjian: string;
         tanggal_verifikasi: string;
         upload_file: string;
+        upload_file_pendukung: string;
         nomor_pks: string;
     };
 }
@@ -121,8 +122,12 @@ const Detail = ({ details }: DetailProps) => {
                                         key: "tanggal_verifikasi",
                                     },
                                     {
-                                        label: "File Verifikasi",
+                                        label: "File Lembar Verifikasi",
                                         key: "upload_file",
+                                    },
+                                    {
+                                        label: "File Dokumen Pendukung Verifikasi",
+                                        key: "upload_file_pendukung",
                                     },
                                 ]}
                                 data={{
@@ -136,6 +141,8 @@ const Detail = ({ details }: DetailProps) => {
                                     tanggal_verifikasi:
                                         details.tanggal_verifikasi,
                                     upload_file: details.upload_file,
+                                    upload_file_pendukung:
+                                        details.upload_file_pendukung,
                                 }}
                                 dateFormatColumn={["tanggal_verifikasi"]}
                             />

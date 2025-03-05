@@ -51,7 +51,7 @@ export const SubmitButton = ({
                     )
                     .replace(/^./, (match) =>
                         match.toUpperCase(),
-                    )}" Di butuhkan.`;
+                    )}" dibutuhkan.`;
             } else if (
                 fieldValue instanceof FileList &&
                 fieldValue.length === 0
@@ -63,7 +63,7 @@ export const SubmitButton = ({
                     )
                     .replace(/^./, (match) =>
                         match.toUpperCase(),
-                    )}" Di butuhkan.`;
+                    )}" dibutuhkan.`;
             } else if (typeof fieldValue === "string" && !fieldValue.trim()) {
                 errorMessage = `"${field
                     .replace(
@@ -72,7 +72,7 @@ export const SubmitButton = ({
                     )
                     .replace(/^./, (match) =>
                         match.toUpperCase(),
-                    )}" Di butuhkan.`;
+                    )}" dibutuhkan.`;
             }
 
             // If there's an error, trigger setFieldError to display it in InputForm (if setFieldError is provided)
@@ -99,10 +99,10 @@ export const SubmitButton = ({
             if (!details["nama_mitra_binaan"]) {
                 return `Field Nama Mitra Binaan Baris ${
                     parseFloat(index) + 1
-                } Di butuhkan.`;
+                } dibutuhkan.`;
             }
             if (!details["nik"]) {
-                return `Field NIK Baris ${parseFloat(index) + 1} Di butuhkan.`;
+                return `Field NIK Baris ${parseFloat(index) + 1} dibutuhkan.`;
             }
             if (nikSet.has(details["nik"])) {
                 return `Field NIK Baris ${
@@ -113,22 +113,22 @@ export const SubmitButton = ({
             if (!details["alamat"]) {
                 return `Field Alamat Baris ${
                     parseFloat(index) + 1
-                } Di butuhkan.`;
+                } dibutuhkan.`;
             }
             if (!details["nomor_telepon"]) {
                 return `Field Nomor Telepon Baris ${
                     parseFloat(index) + 1
-                } Di butuhkan.`;
+                } dibutuhkan.`;
             }
             if (!details["jenis_usaha"]) {
                 return `Field Jenis Usaha Baris ${
                     parseFloat(index) + 1
-                } Di butuhkan.`;
+                } dibutuhkan.`;
             }
             if (!details["sektor_penyaluran"]) {
                 return `Field Sektor Penyaluran Baris ${
                     parseFloat(index) + 1
-                } Di butuhkan.`;
+                } dibutuhkan.`;
             }
             if (
                 !details["jumlah_pembiayaan"] ||
@@ -136,11 +136,14 @@ export const SubmitButton = ({
             ) {
                 return `Field Jumlah Pembiayaan Baris ${
                     parseFloat(index) + 1
-                } Di butuhkan.`;
+                } dibutuhkan.`;
             }
 
             // Add jumlah pembiayaan for next improvement
-            totalAnggaranSum += stringToFloat(details["jumlah_pembiayaan"]);
+            totalAnggaranSum +=
+                typeof details["jumlah_pembiayaan"] != "number"
+                    ? stringToFloat(details["jumlah_pembiayaan"])
+                    : details["jumlah_pembiayaan"];
         }
 
         const isSameAmount = currentJumlahAnggaran - totalAnggaranSum;

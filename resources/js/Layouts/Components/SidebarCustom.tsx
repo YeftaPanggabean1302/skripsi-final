@@ -233,6 +233,8 @@ const SidebarCustom = () => {
                                 PermissionPUMK.pumkMitraBinaanView.toString(),
                                 PermissionPUMK.pumkKartuAngsuranView.toString(),
                                 PermissionPUMK.pumkCovenantView.toString(),
+                                PermissionPUMK.pumkKalkulatorEkonomiView.toString(),
+                                PermissionPUMK.pumkAuditTrailView.toString(),
                             ],
                             false,
                         ) && (

@@ -29,6 +29,7 @@ interface FormState {
     tanggal_memo: string;
     upload_file: File[] | null;
     nama_assessment: string;
+    nama_lembaga_penyalur: string;
 }
 
 const Create = ({ detailAsessment }: DetailAsessment) => {
@@ -41,6 +42,7 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
         tanggal_memo: "",
         upload_file: null,
         nama_assessment: "",
+        nama_lembaga_penyalur: "",
     });
 
     const [errors, setErrors] = useState<{ [key: string]: string | null }>({
@@ -52,6 +54,7 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
         tanggal_memo: null,
         upload_file: null,
         nama_assessment: null,
+        nama_lembaga_penyalur: null,
     });
 
     const setFieldError = (field: string, message: string) => {
@@ -78,14 +81,18 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
             }));
         } else if (key === "nama_file_assessment" && value.length > 0) {
             setSelectedAssessment(value);
+            console.log(value);
+
             setFormState((prevState) => ({
                 ...prevState,
                 nama_file_assessment: value[0].id,
+                nama_lembaga_penyalur: value[0].nama_lembaga_penyalur,
                 nama_assessment: value,
             }));
             setErrors((prevState) => ({
                 ...prevState,
                 nama_file_assessment: null,
+                nama_lembaga_penyalur: null,
                 nama_assessment: null,
             }));
         } else {
@@ -128,7 +135,7 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
             secondTitle="Tambah Memo Penyaluran"
             titleLinks={[RoutePUMK.MemoPenyaluran]}
         >
-            <CardForm formTitle="Tambah Baru Memo Penyalur">
+            <CardForm formTitle="Tambah Baru Memo Penyaluran">
                 <div className="row justify-content-center">
                     <div className="col-6">
                         <SelectForm
@@ -185,6 +192,21 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
                                 </div>
                             )}
                         </div>
+                    </div>
+                </div>
+                <div className="row justify-content-center mt-3">
+                    <div className="col-12">
+                        <InputForm
+                            type="text"
+                            label="Nama Lembaga Penyalur"
+                            placeholder="Masukkan nama lembaga penyalur"
+                            name="nama_lembaga_penyalur"
+                            onChange={handleChange("nama_lembaga_penyalur")}
+                            value={formState.nama_lembaga_penyalur}
+                            required={true}
+                            readOnly={true}
+                            errorMessage={errors.nama_lembaga_penyalur}
+                        />
                     </div>
                 </div>
                 <div className="row justify-content-center mt-3">
@@ -259,6 +281,7 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
                             errorMessage={errors.upload_file}
                             addClassLabel="text-primary-pumk fs-8"
                             addClassFile="fs-9"
+                            multiple={false}
                         />
                     </div>
                 </div>
