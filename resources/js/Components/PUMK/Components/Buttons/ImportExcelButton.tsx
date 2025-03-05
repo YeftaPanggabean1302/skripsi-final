@@ -4,6 +4,7 @@ import Table from "../TableAno/MitraBinaan/Table";
 import Modal from "../Modal/Modal";
 import FileInputForms from "../Forms/FileInputForms";
 import { SubmitButton } from "./SubmitButton";
+import Swal from "sweetalert2";
 
 interface FormState {
     upload_file: File[] | null;
@@ -43,7 +44,22 @@ const ImportExcelButton = ({ importUrl, onSuccess = (imported) => {} }) => {
             onSuccess(response.data.data);
             setShowModal(false); // Close the modal after successful upload
         } catch (err) {
-            setError("Error uploading file");
+            setError("Data tidak sesuai dengan template");
+            Swal.fire({
+                title: "Data tidak sesuai dengan template",
+                imageUrl: "/images/alert/alert-delete.svg",
+                imageWidth: 195,
+                imageHeight: 195,
+                confirmButtonColor: "#0096F2",
+                showConfirmButton: true, // Remove the confirmation button
+                allowOutsideClick: false, // Disable closing by clicking outside
+                allowEscapeKey: false, // Disable closing with the ESC key
+                confirmButtonText: "Kembali",
+                customClass: {
+                    confirmButton: "border-radius-pumk fs-8",
+                    title: "fw-bolder fs-5",
+                },
+            });
         }
     };
 

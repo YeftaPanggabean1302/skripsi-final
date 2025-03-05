@@ -40,6 +40,10 @@ class MitraBinaanImport implements ToCollection
             ];
         }
 
+        if(empty($items)) {
+            throw new \Exception("Data tidak ditemukan.");
+        }
+
         return collect($items);
     }
 }
