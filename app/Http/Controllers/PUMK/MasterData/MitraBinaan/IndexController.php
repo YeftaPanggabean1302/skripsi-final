@@ -9,7 +9,9 @@ use App\Domain\PUMK\MasterData\Traits\LogHistoryTraits;
 use App\Domain\PUMK\MasterData\Traits\NumbersFormat;
 use App\Domain\PUMK\MasterData\Models\HistoryLogModels;
 use App\Domain\PUMK\MasterData\Models\SektorPenyalurModels;
+use App\Exports\MitraBinaanTemplateExport;
 use App\Http\Controllers\Controller;
+use App\Imports\MitraBinaanImport;
 use App\MitraBinaanPumk;
 use Database\Seeders\MitraBinaan;
 use Illuminate\Http\Request;
@@ -17,6 +19,7 @@ use Inertia\Inertia;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Maatwebsite\Excel\Facades\Excel;
 
 class IndexController extends Controller
 {
@@ -451,5 +454,30 @@ class IndexController extends Controller
         return [
             'data' => $query
         ];
+    }
+
+    public function importMitraBinaanDetail(Request $request)
+    {
+        // dd($request);
+        // $request->validate([
+        //     'file' => 'required|mimes:xlsx,xls,csv',
+        // ]);
+        // dd($request->file('file'));
+
+        $import = new MitraBinaanImport();
+        Excel::import($import, $request->file('file'));
+
+        $items = $import->collection(Excel::toCollection(new MitraBinaanImport(), $request->file('file'))->first());
+
+        return response()->json([
+            'message' => 'File imported successfully',
+            'data' => $items->toArray(),
+        ]);
+    }
+
+    public function exportMitraBinaanTemplate()
+    {
+        $export = new MitraBinaanTemplateExport();
+        return Excel::download($export, 'mitra_binaan_template.xlsx');
     }
 }

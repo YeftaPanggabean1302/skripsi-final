@@ -255,6 +255,7 @@ const Edit = ({ details }: EditForm) => {
                             acceptTypes="both"
                             value={formState.upload_file_invoice}
                             errorMessage={errors.upload_file_invoice}
+                            multiple={false}
                         />
                     </div>
                 </div>
@@ -271,6 +272,7 @@ const Edit = ({ details }: EditForm) => {
                             acceptTypes="both"
                             value={formState.upload_file_kwitansi}
                             errorMessage={errors.upload_file_kwitansi}
+                            multiple={false}
                         />
                     </div>
                 </div>

@@ -3,11 +3,13 @@
 namespace App\Http\Controllers\PUMK\AuditTrail;
 
 use App\Domain\PUMK\AuditTrail\AuditTrailModel;
+use App\Exports\AuditTrailExport;
 use App\Http\Controllers\Controller;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
+use Maatwebsite\Excel\Facades\Excel;
 
 class IndexController extends Controller
 {
@@ -59,5 +61,33 @@ class IndexController extends Controller
         return [
             'data' => $data
         ];
+    }
+
+    public function exportAuditTrail(Request $request)
+    {
+        $start_date = $request->get('start_date');
+        $end_date = $request->get('end_date');
+
+        $query = AuditTrailModel::query()
+            ->select([
+                "users.name",
+                "audits.event",
+                "audits.url",
+                "audits.ip_address",
+                DB::raw("FORMAT(audits.created_at, 'dd/MM/yyyy HH:mm:ss') as formated_dates"),
+            ])
+            ->join("users", "users.id", "=", "audits.user_id");
+
+        if (!empty($start_date)) {
+            $query->where("audits.created_at", ">=", Carbon::parse($start_date)->format("Y-m-d H:i:s"));
+        }
+
+        if (!empty($end_date)) {
+            $query->where("audits.created_at", "<=", Carbon::parse($end_date)->addDays(1)->format("Y-m-d H:i:s"));
+        }
+
+        $data = $query->orderBy('audits.updated_at', "DESC")->get();
+
+        return Excel::download(new AuditTrailExport($data), 'audit_trail.xlsx');
     }
 }

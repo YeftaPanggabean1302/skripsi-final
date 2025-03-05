@@ -219,6 +219,8 @@ Route::middleware(['auth', 'reminderpumk'])->group(function () {
         Route::get("/historyLogs/{id}", [MitraBinaanController::class, 'getHistoryLogs']);
         Route::post("/unique", [MitraBinaanController::class, 'checkunique']);
         Route::get("/details-lembaga", [MitraBinaanController::class, 'getListDetails']);
+        Route::post("/import-mitra-binaan-detail", [MitraBinaanController::class, 'importMitraBinaanDetail']);
+        Route::get("/download-template", [MitraBinaanController::class, 'exportMitraBinaanTemplate']);
     });
 
     Route::prefix("kartu-angsuran")->group(function () {
@@ -245,6 +247,7 @@ Route::middleware(['auth', 'reminderpumk'])->group(function () {
         Route::get("/details-angsuran/{id}", [KartuAngsuranController::class, 'detailAngsuran']);
         Route::get("/jadwal-angsuran/{id}", [KartuAngsuranController::class, 'jadwalAngsuran']);
         Route::post("/upload-bayar", [KartuAngsuranController::class, 'uploadPayment']);
+        Route::post("/generate-table-detail-angsuran", [KartuAngsuranController::class, 'generateTabelDetailAngsuran']);
     });
 
     Route::prefix("covenant")->group(function () {
@@ -271,6 +274,7 @@ Route::middleware(['auth', 'reminderpumk'])->group(function () {
     Route::prefix("audit-trail")->group(function () {
         Route::middleware('permissionpumk:' . PermissionConstant::PUMK_AUDIT_TRAIL_VIEW)->get("/", [AuditTrailController::class, 'index']);
         Route::get("/list", [AuditTrailController::class, 'list']);
+        Route::post("/export-audit-trail", [AuditTrailController::class, 'exportAuditTrail']);
     });
 
     Route::prefix("sektor-penyalur")->group(function () {

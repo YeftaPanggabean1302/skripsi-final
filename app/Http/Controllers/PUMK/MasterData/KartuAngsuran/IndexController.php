@@ -699,4 +699,25 @@ class IndexController extends Controller
             'data' => $query
         ];
     }
+
+    public function generateTabelDetailAngsuran(Request $request)
+    {
+        $jumlahAnggaran = (int)str_replace(".", "", $request->input("jumlah_anggaran"));
+        $sukuBunga = (int)$request->input("suku_bunga");
+        $jangkaWaktu = (int)$request->input("jangka_waktu");
+        $periodePembayaran = (int)$request->input("periode_pembayaran");
+
+        $kartuAngsuranDetail = new KartuAngsuranDetail;
+        $detailKartuAngsuran = $kartuAngsuranDetail->setDetailKartuAngsuran($jumlahAnggaran, $sukuBunga/100.0, $jangkaWaktu);
+        // $detailKartuAngsuran = $kartuAngsuran->setDetailKartuAngsuran(1000000000, 0.06, 36);
+        // dd($kartuAngsuran->setDetailKartuAngsuran(1000000000, 0.06, 36));
+        $kartuAngsuranJadwal = new KartuAngsuranJadwal;
+        $jadwalKartuAngsuran = $kartuAngsuranJadwal->setJadwalKartuAngsuran($detailKartuAngsuran,$periodePembayaran);
+
+        return [
+            "detail_kartu_angsuran" => $detailKartuAngsuran,
+            "jadwal_kartu_angsuran" => $jadwalKartuAngsuran,
+        ];
+
+    }
 }

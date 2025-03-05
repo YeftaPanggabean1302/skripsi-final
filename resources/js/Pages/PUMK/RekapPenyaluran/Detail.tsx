@@ -42,6 +42,12 @@ const Detail = (data) => {
     const [loading, setLoading] = useState(false);
     const [pdfScale, setPdfScale] = useState<number>(1);
 
+    const [activeTab, setActiveTab] = React.useState("detail_lembaga_penyalur");
+
+    const handleTabClick = (tabId) => {
+        setActiveTab(tabId);
+    };
+
     useEffect(() => {
         getDataHistoryPenyaluran();
         getDataDetailJadwalAngsuran();
@@ -277,365 +283,525 @@ const Detail = (data) => {
                         </button>
                     </div>
                     <CardNoHeader addClassCard="border-0" addClass="m-4">
-                        <div className="row">
-                            <div className="col-12 text-center">
-                                <div className="fs-6">Penyaluran Dana PUMK</div>
-                                <div className="fw-bolder fs-3">
-                                    {data.namaLembagaPenyalur} (
-                                    {data.tahunPenyaluran})
-                                </div>
-                            </div>
-                        </div>
-                        <div
-                            className="mt-3 border shadow px-4 py-2"
-                            style={{ borderRadius: "10px" }}
-                        >
-                            <div className="fs-6 text-primary-pumk m-3 fw-bold">
-                                Detail Lembaga Penyalur
-                            </div>
-                            <div className="m-3">
-                                <VerticalTablePUMK
-                                    addClass="rounded text-left"
-                                    labels={
-                                        data.detailLembagaPenyalur
-                                            .lembagaPenyalurLabels
+                        <div className="tabbable-line">
+                            <ul className="nav nav-tabs fs-9">
+                                <li
+                                    onClick={() =>
+                                        handleTabClick(
+                                            "detail_lembaga_penyalur",
+                                        )
                                     }
-                                    data={
-                                        data.detailLembagaPenyalur
-                                            .lembagaPenyalurData
+                                    className={
+                                        activeTab === "detail_lembaga_penyalur"
+                                            ? "active"
+                                            : ""
                                     }
-                                />
-                            </div>
-                            <div className="fs-7 m-3 fw-bold">
-                                History Penyaluran
-                            </div>
-                            <div className="m-3">
-                                <HorizontalTablePUMK
-                                    columns={TableLembagaPenyalurDetail}
-                                    data={dataHistoryPenyaluran}
-                                    linkDetail={``}
-                                    toCurrencyColumn={["jumlah_anggaran"]}
-                                    yearFormatColumn={["tahun_penyaluran"]}
-                                    addClassTable="table-bordered shadow-none"
-                                ></HorizontalTablePUMK>
-                            </div>
-                        </div>
-                        <div
-                            className="mt-3 border shadow px-4 py-2"
-                            style={{ borderRadius: "10px" }}
-                        >
-                            <div className="row">
-                                <div className="col-4">
-                                    <div className="fs-6 text-primary-pumk m-3 fw-bold text-center">
+                                >
+                                    <a href="#tab_default_1" data-toggle="tab">
+                                        Detail Lembaga Penyalur
+                                    </a>
+                                </li>
+                                <li
+                                    onClick={() =>
+                                        handleTabClick(
+                                            "progress_dokumentasi_penyaluran",
+                                        )
+                                    }
+                                    className={
+                                        activeTab ===
+                                        "progress_dokumentasi_penyaluran"
+                                            ? "active"
+                                            : ""
+                                    }
+                                >
+                                    <a href="#tab_default_2" data-toggle="tab">
                                         Progress Dokumentasi Penyaluran
-                                    </div>
-                                    <div className="d-flex justify-content-center align-items-center">
-                                        <DoughnutProgress
-                                            percentage={
-                                                data
-                                                    .progressDokumentasiPenyaluran
-                                                    .percentage
-                                            }
-                                            label=""
-                                        />
-                                    </div>
-                                </div>
-                                <div className="col-8">
-                                    <ProgressTracker
-                                        steps={
-                                            data.progressDokumentasiPenyaluran
-                                                .steps
-                                        }
-                                        handleCollapseButton={
-                                            handleCollapeButton
-                                        }
-                                    />
-                                    <div className="text-center">
-                                        <div style={{ width: "100%" }}>
-                                            <CollapseContent
-                                                isOpen={isCollapseOpen}
-                                                addClass="m-4"
-                                            >
-                                                <div className="mb-3 fs-6">
-                                                    {collapseTitle}
-                                                </div>
-                                                <VerticalTablePUMK
-                                                    addClass="table-bordered rounded-lg text-left"
-                                                    labels={detailDokumenLabels}
-                                                    data={detailDokumenData}
-                                                    toCurrencyColumn={
-                                                        detailDokumenToCurrencyColumn
-                                                    }
-                                                    dateFormatColumn={
-                                                        detailDokumenDateFormatColumn
-                                                    }
-                                                ></VerticalTablePUMK>
-                                                {detailDokumenData && (
-                                                    <DownloadButton
-                                                        addClass="btn-success btn-sm"
-                                                        url={
-                                                            collapseDownloadUrl
-                                                        }
-                                                    />
-                                                )}
-                                            </CollapseContent>
+                                    </a>
+                                </li>
+                                <li
+                                    onClick={() =>
+                                        handleTabClick("perhitungan_angsuran")
+                                    }
+                                    className={
+                                        activeTab === "perhitungan_angsuran"
+                                            ? "active"
+                                            : ""
+                                    }
+                                >
+                                    <a href="#tab_default_3" data-toggle="tab">
+                                        Perhitungan Angsuran
+                                    </a>
+                                </li>
+                            </ul>
+                            <div className="tab-content">
+                                <div
+                                    className="tab-pane active"
+                                    id="tab_default_1"
+                                >
+                                    <div className="row mt-5">
+                                        <div className="col-12 text-center">
+                                            <div className="fs-6">
+                                                Penyaluran Dana PUMK
+                                            </div>
+                                            <div className="fw-bolder fs-3">
+                                                {data.namaLembagaPenyalur} (
+                                                {data.tahunPenyaluran})
+                                            </div>
                                         </div>
-                                        {/* <div className="d-flex justify-content-center"> */}
                                     </div>
-                                    <InfoBoxes
-                                        updateTerakhir={
-                                            data.progressDokumentasiPenyaluran
-                                                .updateTerakhir
-                                        }
-                                        updateTerakhirBy={
-                                            data.progressDokumentasiPenyaluran
-                                                .updateTerakhirBy
-                                        }
-                                        tanggalMulai={
-                                            data.progressDokumentasiPenyaluran
-                                                .tanggalMulai
-                                        }
-                                        tanggalMulaiBy={
-                                            data.progressDokumentasiPenyaluran
-                                                .tanggalMulaiBy
-                                        }
-                                        tahapanTerkini={
-                                            data.progressDokumentasiPenyaluran
-                                                .tahapanTerkini
-                                        }
-                                        statusTerkini={
-                                            data.progressDokumentasiPenyaluran
-                                                .statusTerkini
-                                        }
-                                    />
-                                    {/* </div> */}
+                                    <div
+                                        className="mt-3 border shadow px-4 py-2"
+                                        style={{ borderRadius: "10px" }}
+                                    >
+                                        <div className="fs-6 text-primary-pumk m-3 fw-bold">
+                                            Detail Lembaga Penyalur
+                                        </div>
+                                        <div className="m-3">
+                                            <VerticalTablePUMK
+                                                addClass="rounded text-left"
+                                                labels={
+                                                    data.detailLembagaPenyalur
+                                                        .lembagaPenyalurLabels
+                                                }
+                                                data={
+                                                    data.detailLembagaPenyalur
+                                                        .lembagaPenyalurData
+                                                }
+                                            />
+                                        </div>
+                                        <div className="fs-7 m-3 fw-bold">
+                                            History Penyaluran
+                                        </div>
+                                        <div className="m-3">
+                                            <HorizontalTablePUMK
+                                                columns={
+                                                    TableLembagaPenyalurDetail
+                                                }
+                                                data={dataHistoryPenyaluran}
+                                                linkDetail={``}
+                                                toCurrencyColumn={[
+                                                    "jumlah_anggaran",
+                                                ]}
+                                                yearFormatColumn={[
+                                                    "tahun_penyaluran",
+                                                ]}
+                                                addClassTable="table-bordered shadow-none"
+                                            ></HorizontalTablePUMK>
+                                        </div>
+                                    </div>
                                 </div>
-                            </div>
-                        </div>
 
-                        <div
-                            className="mt-3 border shadow px-4 py-2"
-                            style={{ borderRadius: "10px" }}
-                        >
-                            <div className="fs-6 text-primary-pumk m-3 fw-bold">
-                                Perhitungan Angsuran
-                            </div>
-                            <div className="m-3">
-                                <VerticalTablePUMK
-                                    addClass="table-bordered rounded-lg text-left"
-                                    labels={
-                                        data.perhitunganAngsuran
-                                            .perhitunganLabels
-                                    }
-                                    data={
-                                        data.perhitunganAngsuran.perhitunganData
-                                    }
-                                    toCurrencyColumn={["jumlah_anggaran_pumk"]}
-                                />
-                            </div>
-                            <div className="my-3">
-                                <div
-                                    className="row pt-4 px-3 mx-3"
-                                    style={{ backgroundColor: "#f0f2f4" }}
-                                >
-                                    <div className="col-4 px-2">
-                                        <InfoBox
-                                            useWatermark={true}
-                                            // watermarkImage="https://static.promediateknologi.id/crop/0x0:0x0/x/photo/p2/92/2024/08/21/Ilustrasi-kupu-kupu-Freepik-858367928.jpg" // Replace with your image URL
-                                            watermarkImage="/images/watermark-cards/status-keterlambatan.png" // Replace with your image URL
-                                            title="Status Keterlambatan"
-                                            value={
-                                                data.perhitunganAngsuran
-                                                    .konklusiAngsuran
-                                                    .statusKeterlambatan
-                                            }
-                                            footer={`Rata-rata terlambat ${data?.perhitunganAngsuran?.konklusiAngsuran?.rataRataKeterlambatan} hari`}
-                                            addClassBox="p-2"
-                                            addStyleBox={{
-                                                height: "120px",
-                                                backgroundColor: "#5475D7",
-                                                color: "#FFFFFF",
-                                                borderRadius: "20px",
-                                            }}
-                                            addStyleIcon={{ color: "#FFFFFF" }}
-                                            addStyleTitle={{ color: "#FFFFFF" }}
-                                            addClassTitle="fs-8 fw-bold"
-                                            addClassValue="mb-0 fs-5 py-2 fw-bold"
-                                            addStyleValue={{ color: "#FFFFFF" }}
-                                            addClassFooter="fs-9"
-                                        />
-                                    </div>
-                                    <div className="col-4 px-2">
-                                        <InfoBox
-                                            useWatermark={true}
-                                            watermarkImage="/images/watermark-cards/total-dibayarkan.png" // Replace with your image URL
-                                            title="Total Telah Dibayarkan"
-                                            value={toCurrency(
-                                                data.perhitunganAngsuran
-                                                    .konklusiAngsuran
-                                                    .totalPembayaranSaatIni,
-                                            )}
-                                            footer={
-                                                data?.perhitunganAngsuran
-                                                    ?.konklusiAngsuran
-                                                    ?.tglBayarTerakhir
-                                                    ? `Per ${dateFormat(
-                                                          data
-                                                              ?.perhitunganAngsuran
-                                                              ?.konklusiAngsuran
-                                                              ?.tglBayarTerakhir,
-                                                      )}`
-                                                    : ``
-                                            }
-                                            addClassBox="p-2"
-                                            addStyleBox={{
-                                                height: "120px",
-                                                backgroundColor: "#5475D7",
-                                                color: "#FFFFFF",
-                                                borderRadius: "20px",
-                                            }}
-                                            addStyleIcon={{ color: "#FFFFFF" }}
-                                            addStyleTitle={{ color: "#FFFFFF" }}
-                                            addClassTitle="fs-8 fw-bold"
-                                            addClassValue="mb-0 fs-5 py-2 fw-bold"
-                                            addStyleValue={{ color: "#FFFFFF" }}
-                                            addClassFooter="fs-9"
-                                        />
-                                    </div>
-                                    <div className="col-4 px-2">
-                                        <InfoBox
-                                            useWatermark={true}
-                                            watermarkImage="/images/watermark-cards/persentase-pembayaran.png" // Replace with your image URL
-                                            title="Persentase Pembayaran"
-                                            value={
-                                                data.perhitunganAngsuran
-                                                    .konklusiAngsuran
-                                                    .persentasePembayaran + `%`
-                                            }
-                                            addClassBox="p-2"
-                                            addStyleBox={{
-                                                height: "120px",
-                                                backgroundColor: "#5475D7",
-                                                color: "#FFFFFF",
-                                                borderRadius: "20px",
-                                            }}
-                                            addStyleIcon={{ color: "#FFFFFF" }}
-                                            addStyleTitle={{ color: "#FFFFFF" }}
-                                            addClassTitle="fs-8 fw-bold"
-                                            addClassValue="mb-0 fs-5 py-2 fw-bold"
-                                            addStyleValue={{ color: "#FFFFFF" }}
-                                            addClassFooter="fs-9"
-                                        />
-                                    </div>
-                                </div>
-                                <div
-                                    className="row pt-4 px-3 mx-3 my-3"
-                                    style={{ backgroundColor: "#f0f2f4" }}
-                                >
-                                    <div className="col-4 px-2">
-                                        <InfoBox
-                                            useWatermark={true}
-                                            watermarkImage="/images/watermark-cards/periode-angsuran.png" // Replace with your image URL
-                                            title="Periode Angsuran (Terbayar)"
-                                            value={
-                                                data.perhitunganAngsuran
-                                                    .konklusiAngsuran
-                                                    .periodeAngsuranTerbayar
-                                            }
-                                            addClassBox="p-2"
-                                            addStyleBox={{
-                                                height: "120px",
-                                                backgroundColor: "#5475D7",
-                                                color: "#FFFFFF",
-                                                borderRadius: "20px",
-                                            }}
-                                            addStyleIcon={{ color: "#FFFFFF" }}
-                                            addStyleTitle={{ color: "#FFFFFF" }}
-                                            addClassTitle="fs-8 fw-bold"
-                                            addClassValue="mb-0 fs-5 py-2 fw-bold"
-                                            addStyleValue={{ color: "#FFFFFF" }}
-                                            addClassFooter="fs-9"
-                                        />
-                                    </div>
-                                    <div className="col-4 px-2">
-                                        <InfoBox
-                                            useWatermark={true}
-                                            watermarkImage="/images/watermark-cards/jadwal-pembayaran.png" // Replace with your image URL
-                                            title="Jadwal Pembayaran Berikutnya"
-                                            value={
-                                                data.perhitunganAngsuran
-                                                    .konklusiAngsuran
-                                                    .jadwalPembayaranBerikutnya
-                                                    ? dateFormatMonth(
-                                                          data
-                                                              .perhitunganAngsuran
-                                                              .konklusiAngsuran
-                                                              .jadwalPembayaranBerikutnya,
-                                                      )
-                                                    : "-"
-                                            }
-                                            addClassBox="p-2"
-                                            addStyleBox={{
-                                                height: "120px",
-                                                backgroundColor: "#5475D7",
-                                                color: "#FFFFFF",
-                                                borderRadius: "20px",
-                                            }}
-                                            addStyleIcon={{ color: "#FFFFFF" }}
-                                            addStyleTitle={{ color: "#FFFFFF" }}
-                                            addClassTitle="fs-8 fw-bold"
-                                            addClassValue="mb-0 fs-5 py-2 fw-bold"
-                                            addStyleValue={{ color: "#FFFFFF" }}
-                                            addClassFooter="fs-9"
-                                        />
-                                    </div>
-                                    <div className="col-4 px-2">
-                                        <InfoBox
-                                            useWatermark={true}
-                                            watermarkImage="/images/watermark-cards/nilai-pembayaran.png" // Replace with your image URL
-                                            title="Nilai Pembayaran Berikutnya"
-                                            value={toCurrency(
-                                                data.perhitunganAngsuran
-                                                    .konklusiAngsuran
-                                                    .nilaiPembayaranBerikutnya,
-                                            )}
-                                            addClassBox="p-2"
-                                            addStyleBox={{
-                                                height: "120px",
-                                                backgroundColor: "#F39C12",
-                                                color: "#FFFFFF",
-                                                borderRadius: "20px",
-                                            }}
-                                            addStyleIcon={{ color: "#FFFFFF" }}
-                                            addStyleTitle={{ color: "#FFFFFF" }}
-                                            addClassTitle="fs-8 fw-bold"
-                                            addClassValue="mb-0 fs-5 py-2 fw-bold"
-                                            addStyleValue={{ color: "#FFFFFF" }}
-                                            addClassFooter="fs-9"
-                                        />
+                                <div className="tab-pane" id="tab_default_2">
+                                    <div
+                                        className="mt-5 border shadow px-4 py-2"
+                                        style={{ borderRadius: "10px" }}
+                                    >
+                                        <div className="row">
+                                            <div className="col-4">
+                                                <div className="fs-6 text-primary-pumk m-3 fw-bold text-center">
+                                                    Progress Dokumentasi
+                                                    Penyaluran
+                                                </div>
+                                                <div
+                                                    className="d-flex justify-content-center align-items-center"
+                                                    style={{
+                                                        position: "relative",
+                                                    }}
+                                                >
+                                                    {activeTab ==
+                                                        "progress_dokumentasi_penyaluran" && (
+                                                        <DoughnutProgress
+                                                            percentage={
+                                                                data
+                                                                    .progressDokumentasiPenyaluran
+                                                                    .percentage
+                                                            }
+                                                            label=""
+                                                        />
+                                                    )}
+                                                </div>
+                                            </div>
+                                            <div className="col-8">
+                                                <ProgressTracker
+                                                    steps={
+                                                        data
+                                                            .progressDokumentasiPenyaluran
+                                                            .steps
+                                                    }
+                                                    handleCollapseButton={
+                                                        handleCollapeButton
+                                                    }
+                                                />
+                                                <div className="text-center">
+                                                    <div
+                                                        style={{
+                                                            width: "100%",
+                                                        }}
+                                                    >
+                                                        <CollapseContent
+                                                            isOpen={
+                                                                isCollapseOpen
+                                                            }
+                                                            addClass="m-4"
+                                                        >
+                                                            <div className="mb-3 fs-6">
+                                                                {collapseTitle}
+                                                            </div>
+                                                            <VerticalTablePUMK
+                                                                addClass="table-bordered rounded-lg text-left"
+                                                                labels={
+                                                                    detailDokumenLabels
+                                                                }
+                                                                data={
+                                                                    detailDokumenData
+                                                                }
+                                                                toCurrencyColumn={
+                                                                    detailDokumenToCurrencyColumn
+                                                                }
+                                                                dateFormatColumn={
+                                                                    detailDokumenDateFormatColumn
+                                                                }
+                                                            ></VerticalTablePUMK>
+                                                            {detailDokumenData && (
+                                                                <DownloadButton
+                                                                    addClass="btn-success btn-sm"
+                                                                    url={
+                                                                        collapseDownloadUrl
+                                                                    }
+                                                                />
+                                                            )}
+                                                        </CollapseContent>
+                                                    </div>
+                                                    {/* <div className="d-flex justify-content-center"> */}
+                                                </div>
+                                                <InfoBoxes
+                                                    updateTerakhir={
+                                                        data
+                                                            .progressDokumentasiPenyaluran
+                                                            .updateTerakhir
+                                                    }
+                                                    updateTerakhirBy={
+                                                        data
+                                                            .progressDokumentasiPenyaluran
+                                                            .updateTerakhirBy
+                                                    }
+                                                    tanggalMulai={
+                                                        data
+                                                            .progressDokumentasiPenyaluran
+                                                            .tanggalMulai
+                                                    }
+                                                    tanggalMulaiBy={
+                                                        data
+                                                            .progressDokumentasiPenyaluran
+                                                            .tanggalMulaiBy
+                                                    }
+                                                    tahapanTerkini={
+                                                        data
+                                                            .progressDokumentasiPenyaluran
+                                                            .tahapanTerkini
+                                                    }
+                                                    statusTerkini={
+                                                        data
+                                                            .progressDokumentasiPenyaluran
+                                                            .statusTerkini
+                                                    }
+                                                />
+                                                {/* </div> */}
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
-                            </div>
-                            <div className="m-3">
-                                <HorizontalTablePUMK
-                                    columns={
-                                        data.perhitunganAngsuran
-                                            .detailAngsuranLabels
-                                    }
-                                    data={dataDetailJadwalAngsuran}
-                                    linkDetail={``}
-                                    toCurrencyColumn={[
-                                        "pokok",
-                                        "bunga",
-                                        "nilai_angsuran_per_bulan",
-                                        "jasa_admin_porsi_BUMN",
-                                        "jasa_admin_porsi_BAV_PMVD",
-                                        "total_bayar_ke_SMI",
-                                        "sisa_pokok",
-                                    ]}
-                                    addClassTable="shadow-none"
-                                    headerBorder={false}
-                                />
+
+                                <div className="tab-pane" id="tab_default_3">
+                                    <div
+                                        className="mt-5 border shadow px-4 py-2"
+                                        style={{ borderRadius: "10px" }}
+                                    >
+                                        <div className="fs-6 text-primary-pumk m-3 fw-bold">
+                                            Perhitungan Angsuran
+                                        </div>
+                                        <div className="m-3">
+                                            <VerticalTablePUMK
+                                                addClass="table-bordered rounded-lg text-left"
+                                                labels={
+                                                    data.perhitunganAngsuran
+                                                        .perhitunganLabels
+                                                }
+                                                data={
+                                                    data.perhitunganAngsuran
+                                                        .perhitunganData
+                                                }
+                                                toCurrencyColumn={[
+                                                    "jumlah_anggaran_pumk",
+                                                ]}
+                                            />
+                                        </div>
+                                        <div className="my-3">
+                                            <div
+                                                className="row pt-4 px-3 mx-3"
+                                                style={{
+                                                    backgroundColor: "#f0f2f4",
+                                                }}
+                                            >
+                                                <div className="col-4 px-2">
+                                                    <InfoBox
+                                                        useWatermark={true}
+                                                        // watermarkImage="https://static.promediateknologi.id/crop/0x0:0x0/x/photo/p2/92/2024/08/21/Ilustrasi-kupu-kupu-Freepik-858367928.jpg" // Replace with your image URL
+                                                        watermarkImage="/images/watermark-cards/status-keterlambatan.png" // Replace with your image URL
+                                                        title="Status Keterlambatan"
+                                                        value={
+                                                            data
+                                                                .perhitunganAngsuran
+                                                                .konklusiAngsuran
+                                                                .statusKeterlambatan
+                                                        }
+                                                        footer={`Rata-rata terlambat ${data?.perhitunganAngsuran?.konklusiAngsuran?.rataRataKeterlambatan} hari`}
+                                                        addClassBox="p-2"
+                                                        addStyleBox={{
+                                                            height: "120px",
+                                                            backgroundColor:
+                                                                "#5475D7",
+                                                            color: "#FFFFFF",
+                                                            borderRadius:
+                                                                "20px",
+                                                        }}
+                                                        addStyleIcon={{
+                                                            color: "#FFFFFF",
+                                                        }}
+                                                        addStyleTitle={{
+                                                            color: "#FFFFFF",
+                                                        }}
+                                                        addClassTitle="fs-8 fw-bold"
+                                                        addClassValue="mb-0 fs-5 py-2 fw-bold"
+                                                        addStyleValue={{
+                                                            color: "#FFFFFF",
+                                                        }}
+                                                        addClassFooter="fs-9"
+                                                    />
+                                                </div>
+                                                <div className="col-4 px-2">
+                                                    <InfoBox
+                                                        useWatermark={true}
+                                                        watermarkImage="/images/watermark-cards/total-dibayarkan.png" // Replace with your image URL
+                                                        title="Total Telah Dibayarkan"
+                                                        value={toCurrency(
+                                                            data
+                                                                .perhitunganAngsuran
+                                                                .konklusiAngsuran
+                                                                .totalPembayaranSaatIni,
+                                                        )}
+                                                        footer={
+                                                            data
+                                                                ?.perhitunganAngsuran
+                                                                ?.konklusiAngsuran
+                                                                ?.tglBayarTerakhir
+                                                                ? `Per ${dateFormat(
+                                                                      data
+                                                                          ?.perhitunganAngsuran
+                                                                          ?.konklusiAngsuran
+                                                                          ?.tglBayarTerakhir,
+                                                                  )}`
+                                                                : ``
+                                                        }
+                                                        addClassBox="p-2"
+                                                        addStyleBox={{
+                                                            height: "120px",
+                                                            backgroundColor:
+                                                                "#5475D7",
+                                                            color: "#FFFFFF",
+                                                            borderRadius:
+                                                                "20px",
+                                                        }}
+                                                        addStyleIcon={{
+                                                            color: "#FFFFFF",
+                                                        }}
+                                                        addStyleTitle={{
+                                                            color: "#FFFFFF",
+                                                        }}
+                                                        addClassTitle="fs-8 fw-bold"
+                                                        addClassValue="mb-0 fs-5 py-2 fw-bold"
+                                                        addStyleValue={{
+                                                            color: "#FFFFFF",
+                                                        }}
+                                                        addClassFooter="fs-9"
+                                                    />
+                                                </div>
+                                                <div className="col-4 px-2">
+                                                    <InfoBox
+                                                        useWatermark={true}
+                                                        watermarkImage="/images/watermark-cards/persentase-pembayaran.png" // Replace with your image URL
+                                                        title="Persentase Pembayaran"
+                                                        value={
+                                                            data
+                                                                .perhitunganAngsuran
+                                                                .konklusiAngsuran
+                                                                .persentasePembayaran +
+                                                            `%`
+                                                        }
+                                                        addClassBox="p-2"
+                                                        addStyleBox={{
+                                                            height: "120px",
+                                                            backgroundColor:
+                                                                "#5475D7",
+                                                            color: "#FFFFFF",
+                                                            borderRadius:
+                                                                "20px",
+                                                        }}
+                                                        addStyleIcon={{
+                                                            color: "#FFFFFF",
+                                                        }}
+                                                        addStyleTitle={{
+                                                            color: "#FFFFFF",
+                                                        }}
+                                                        addClassTitle="fs-8 fw-bold"
+                                                        addClassValue="mb-0 fs-5 py-2 fw-bold"
+                                                        addStyleValue={{
+                                                            color: "#FFFFFF",
+                                                        }}
+                                                        addClassFooter="fs-9"
+                                                    />
+                                                </div>
+                                            </div>
+                                            <div
+                                                className="row pt-4 px-3 mx-3 my-3"
+                                                style={{
+                                                    backgroundColor: "#f0f2f4",
+                                                }}
+                                            >
+                                                <div className="col-4 px-2">
+                                                    <InfoBox
+                                                        useWatermark={true}
+                                                        watermarkImage="/images/watermark-cards/periode-angsuran.png" // Replace with your image URL
+                                                        title="Periode Angsuran (Terbayar)"
+                                                        value={
+                                                            data
+                                                                .perhitunganAngsuran
+                                                                .konklusiAngsuran
+                                                                .periodeAngsuranTerbayar
+                                                        }
+                                                        addClassBox="p-2"
+                                                        addStyleBox={{
+                                                            height: "120px",
+                                                            backgroundColor:
+                                                                "#5475D7",
+                                                            color: "#FFFFFF",
+                                                            borderRadius:
+                                                                "20px",
+                                                        }}
+                                                        addStyleIcon={{
+                                                            color: "#FFFFFF",
+                                                        }}
+                                                        addStyleTitle={{
+                                                            color: "#FFFFFF",
+                                                        }}
+                                                        addClassTitle="fs-8 fw-bold"
+                                                        addClassValue="mb-0 fs-5 py-2 fw-bold"
+                                                        addStyleValue={{
+                                                            color: "#FFFFFF",
+                                                        }}
+                                                        addClassFooter="fs-9"
+                                                    />
+                                                </div>
+                                                <div className="col-4 px-2">
+                                                    <InfoBox
+                                                        useWatermark={true}
+                                                        watermarkImage="/images/watermark-cards/jadwal-pembayaran.png" // Replace with your image URL
+                                                        title="Jadwal Pembayaran Berikutnya"
+                                                        value={
+                                                            data
+                                                                .perhitunganAngsuran
+                                                                .konklusiAngsuran
+                                                                .jadwalPembayaranBerikutnya
+                                                                ? dateFormatMonth(
+                                                                      data
+                                                                          .perhitunganAngsuran
+                                                                          .konklusiAngsuran
+                                                                          .jadwalPembayaranBerikutnya,
+                                                                  )
+                                                                : "-"
+                                                        }
+                                                        addClassBox="p-2"
+                                                        addStyleBox={{
+                                                            height: "120px",
+                                                            backgroundColor:
+                                                                "#5475D7",
+                                                            color: "#FFFFFF",
+                                                            borderRadius:
+                                                                "20px",
+                                                        }}
+                                                        addStyleIcon={{
+                                                            color: "#FFFFFF",
+                                                        }}
+                                                        addStyleTitle={{
+                                                            color: "#FFFFFF",
+                                                        }}
+                                                        addClassTitle="fs-8 fw-bold"
+                                                        addClassValue="mb-0 fs-5 py-2 fw-bold"
+                                                        addStyleValue={{
+                                                            color: "#FFFFFF",
+                                                        }}
+                                                        addClassFooter="fs-9"
+                                                    />
+                                                </div>
+                                                <div className="col-4 px-2">
+                                                    <InfoBox
+                                                        useWatermark={true}
+                                                        watermarkImage="/images/watermark-cards/nilai-pembayaran.png" // Replace with your image URL
+                                                        title="Nilai Pembayaran Berikutnya"
+                                                        value={toCurrency(
+                                                            data
+                                                                .perhitunganAngsuran
+                                                                .konklusiAngsuran
+                                                                .nilaiPembayaranBerikutnya,
+                                                        )}
+                                                        addClassBox="p-2"
+                                                        addStyleBox={{
+                                                            height: "120px",
+                                                            backgroundColor:
+                                                                "#F39C12",
+                                                            color: "#FFFFFF",
+                                                            borderRadius:
+                                                                "20px",
+                                                        }}
+                                                        addStyleIcon={{
+                                                            color: "#FFFFFF",
+                                                        }}
+                                                        addStyleTitle={{
+                                                            color: "#FFFFFF",
+                                                        }}
+                                                        addClassTitle="fs-8 fw-bold"
+                                                        addClassValue="mb-0 fs-5 py-2 fw-bold"
+                                                        addStyleValue={{
+                                                            color: "#FFFFFF",
+                                                        }}
+                                                        addClassFooter="fs-9"
+                                                    />
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div className="m-3">
+                                            <HorizontalTablePUMK
+                                                columns={
+                                                    data.perhitunganAngsuran
+                                                        .detailAngsuranLabels
+                                                }
+                                                data={dataDetailJadwalAngsuran}
+                                                linkDetail={``}
+                                                toCurrencyColumn={[
+                                                    "pokok",
+                                                    "bunga",
+                                                    "nilai_angsuran_per_bulan",
+                                                    "jasa_admin_porsi_BUMN",
+                                                    "jasa_admin_porsi_BAV_PMVD",
+                                                    "total_bayar_ke_SMI",
+                                                    "sisa_pokok",
+                                                ]}
+                                                addClassTable="shadow-none"
+                                                headerBorder={false}
+                                            />
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </CardNoHeader>

@@ -281,6 +281,7 @@ const Create = ({ detailAsessment }: DetailAsessment) => {
                             errorMessage={errors.upload_file}
                             addClassLabel="text-primary-pumk fs-8"
                             addClassFile="fs-9"
+                            multiple={false}
                         />
                     </div>
                 </div>
