@@ -24,11 +24,12 @@ interface FormState {
     tanggal_pks: string;
     pasal: string;
     periode: string;
-    nama_dokumen: string;
+    jenis_dokumen: string;
     tanggal_mulai: string;
     tanggal_akhir: string;
     tanggal_akhir_min: string;
     batas_waktu: string;
+    nama_dokumen: string;
 }
 
 interface RequiredState {
@@ -78,11 +79,12 @@ const Create = () => {
         tanggal_pks: "",
         pasal: "",
         periode: "",
-        nama_dokumen: "",
+        jenis_dokumen: "",
         tanggal_mulai: "",
         tanggal_akhir: "",
         tanggal_akhir_min: "",
         batas_waktu: "",
+        nama_dokumen: "",
     });
 
     const [requiredState, setRequiredState] = useState<RequiredState>({
@@ -96,7 +98,7 @@ const Create = () => {
             "tanggal_pks",
             "pasal",
             "periode",
-            "nama_dokumen",
+            "jenis_dokumen",
             "tanggal_mulai",
             "tanggal_akhir",
         ],
@@ -112,18 +114,44 @@ const Create = () => {
         tanggal_pks: null,
         pasal: null,
         periode: null,
-        nama_dokumen: null,
+        jenis_dokumen: null,
         tanggal_mulai: null,
         tanggal_akhir: null,
         tanggal_akhir_min: null,
-        batas_waktu: null,
+    });
+
+    const [reminderErrors, setReminderErrors] = useState<{
+        [key: string]: any;
+    }>({
+        rows: [
+            {
+                id: 0,
+                nama_dokumen: null, // "Nama Dokumen" dibutuhkan.
+                batas_waktu: null, // "Batas Waktu" dibutuhkan.
+            },
+        ],
     });
 
     const setFieldError = (field: string, message: string) => {
-        setErrors((prevErrors) => ({
-            ...prevErrors,
-            [field]: message,
-        }));
+        if (field.includes("rows")) {
+            const match = field.match(/rows\[(\d+)\]\.(\w+)/);
+            if (match) {
+                const [_, rowIndex, fieldName] = match;
+
+                setReminderErrors((prevErrors) => ({
+                    rows: prevErrors.rows.map((row, index) =>
+                        index === parseInt(rowIndex)
+                            ? { ...row, [fieldName]: message }
+                            : row,
+                    ),
+                }));
+            }
+        } else {
+            setErrors((prevErrors) => ({
+                ...prevErrors,
+                [field]: message,
+            }));
+        }
     };
 
     const [state, setState] = useState<State>({
@@ -199,7 +227,7 @@ const Create = () => {
             {
                 id: 0,
                 active: false,
-                nama_dokumen: formState.nama_dokumen,
+                nama_dokumen: formState.nama_covenant,
                 batas_waktu: "",
             },
         ]);
@@ -207,6 +235,17 @@ const Create = () => {
         setFormState((prevState) => ({
             ...prevState,
             batas_waktu: "",
+            nama_dokumen: formState.nama_covenant,
+        }));
+
+        setReminderErrors((prevErrors) => ({
+            rows: [
+                ...prevErrors.rows,
+                {
+                    nama_dokumen: null,
+                    batas_waktu: null,
+                },
+            ],
         }));
     };
 
@@ -253,7 +292,20 @@ const Create = () => {
     };
 
     const handleChange = (key: keyof FormState) => (value: any) => {
-        if (key === "tahun_penyaluran") {
+        if (key === "nama_covenant") {
+            setFormState((prevState) => ({
+                ...prevState,
+                [key]: value,
+                nama_dokumen: value,
+            }));
+
+            setRows(
+                rows.map((row) => ({
+                    ...row,
+                    ["nama_dokumen"]: value,
+                })),
+            );
+        } else if (key === "tahun_penyaluran") {
             setFormState((prevState) => ({
                 ...prevState,
                 tahun_penyaluran: value,
@@ -264,7 +316,7 @@ const Create = () => {
                 tanggal_pks: "",
                 pasal: "",
                 periode: "",
-                nama_dokumen: "",
+                jenis_dokumen: "",
                 tanggal_mulai: "",
                 tanggal_akhir: "",
                 tanggal_akhir_min: "",
@@ -310,13 +362,14 @@ const Create = () => {
                 tanggal_mulai: "",
                 tanggal_akhir: "",
                 tanggal_akhir_min: "",
+                nama_dokumen: formState.nama_covenant,
             }));
 
             setRows([
                 {
                     id: 0,
                     active: false,
-                    nama_dokumen: "",
+                    nama_dokumen: formState.nama_covenant,
                     batas_waktu: "",
                 },
             ]);
@@ -334,6 +387,7 @@ const Create = () => {
                         "tanggal_pks",
                         "pasal",
                         "periode",
+                        "jenis_dokumen",
                         "nama_dokumen",
                         "batas_waktu",
                     ],
@@ -351,24 +405,17 @@ const Create = () => {
                         "tanggal_pks",
                         "pasal",
                         "periode",
-                        "nama_dokumen",
+                        "jenis_dokumen",
                         "tanggal_mulai",
                         "tanggal_akhir",
                     ],
                 }));
             }
-        } else if (key === "nama_dokumen") {
+        } else if (key === "jenis_dokumen") {
             setFormState((prevState) => ({
                 ...prevState,
                 [key]: value,
             }));
-
-            setRows(
-                rows.map((row) => ({
-                    ...row,
-                    [key]: value,
-                })),
-            );
         } else if (key === "tanggal_mulai") {
             setFormState((prevState) => ({
                 ...prevState,
@@ -473,11 +520,11 @@ const Create = () => {
                             <SelectForm
                                 label="Jenis Dokumen"
                                 items={namaDokumenOptions}
-                                onChange={handleChange("nama_dokumen")}
-                                placeholderOptions="Pilih Nama Dokumen"
+                                onChange={handleChange("jenis_dokumen")}
+                                placeholderOptions="Pilih Jenis Dokumen"
                                 required={true}
-                                value={formState.nama_dokumen}
-                                errorMessage={errors.nama_dokumen}
+                                value={formState.jenis_dokumen}
+                                errorMessage={errors.jenis_dokumen}
                                 addClassLabel="text-primary-pumk fs-8"
                                 addClassSelect="fs-9"
                             />
@@ -643,7 +690,8 @@ const Create = () => {
                                                 )}
                                                 required={true}
                                                 errorMessage={
-                                                    errors.batas_waktu
+                                                    reminderErrors.rows[index]
+                                                        .batas_waktu
                                                 }
                                                 addClassLabel="text-primary-pumk fs-8"
                                                 className="fs-9"
