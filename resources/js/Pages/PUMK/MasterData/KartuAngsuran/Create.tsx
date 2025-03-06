@@ -17,6 +17,8 @@ import { PeriodePembayaran } from "@/Enums/PeriodePembayaran";
 import GenerateButton from "@/Components/PUMK/Components/ButtonsAno/GenerateButton";
 import InputDecimalNumber from "@/Components/PUMK/Components/Forms/InputDecimalNumber";
 import Swal from "sweetalert2";
+import { round } from "lodash";
+import { tan } from "@amcharts/amcharts5/.internal/core/util/Math";
 
 interface FormState {
     nama_lembaga: string;
@@ -24,6 +26,8 @@ interface FormState {
     wilayah_penyaluran: string;
     jangka_waktu: string;
     suku_bunga: string;
+    suku_bunga_per_bulan: string;
+    tanggal_mulai_angsuran: string;
     periode_pembayaran: string;
     grace_periode: string;
     jumlah_anggaran_pumk: string;
@@ -37,6 +41,8 @@ const Create = () => {
         wilayah_penyaluran: "",
         jangka_waktu: "",
         suku_bunga: "",
+        suku_bunga_per_bulan: "",
+        tanggal_mulai_angsuran: "",
         periode_pembayaran: "",
         grace_periode: "",
         jumlah_anggaran_pumk: "",
@@ -47,12 +53,15 @@ const Create = () => {
     const [selectedNamaLembaga, setSelectedNamaLembaga] = useState([]);
     const [lembagaOptions, setLembagaOptions] = useState<any[]>([]);
     const [loading, setLoading] = useState<boolean>(false);
+    const [bungaPerBulan, setBungaPerBulan] = useState<number | null>(null);
     const [errors, setErrors] = useState<{ [key: string]: string | null }>({
         nama_lembaga: null,
         tahun_penyaluran: null,
         wilayah_penyaluran: null,
         jangka_waktu: null,
         suku_bunga: null,
+        suku_bunga_per_bulan: null,
+        tanggal_mulai_angsuran: null,
         periode_pembayaran: null,
         grace_periode: null,
         jumlah_anggaran_pumk: null,
@@ -100,6 +109,16 @@ const Create = () => {
             setFieldError("nama_lembaga", null);
             setFieldError("jumlah_anggaran_pumk", null);
             setFieldError("alamat_lembaga_penyalur", null);
+        } else if (key === "suku_bunga") {
+            setBungaPerBulan(round(parseFloat(value) / 12, 2));
+            setFormState((prevState) => ({
+                ...prevState,
+                [key]: value,
+                suku_bunga_per_bulan: round(
+                    parseFloat(value) / 12,
+                    2,
+                ).toString(),
+            }));
         } else {
             setFormState((prevState) => ({
                 ...prevState,
@@ -194,11 +213,17 @@ const Create = () => {
                     suku_bunga: formState.suku_bunga,
                     jangka_waktu: formState.jangka_waktu,
                     periode_pembayaran: formState.periode_pembayaran,
+                    tanggal_mulai_angsuran: formState.tanggal_mulai_angsuran,
+                    grace_period: formState.grace_periode,
                 },
             );
 
             settableDetail(response.data.detail_kartu_angsuran);
             settableDetailJadwal(response.data.jadwal_kartu_angsuran);
+            setFormState((prevState) => ({
+                ...prevState,
+                total_bayar_ke_SMI: response.data.nilai_pembayaran_smi,
+            }));
             setGenerate(false);
         } catch (error) {
             // console.error("Error fetching data", error);
@@ -270,6 +295,7 @@ const Create = () => {
                             />
                             {errors.nama_lembaga && (
                                 <div
+                                    className="fs-10"
                                     style={{
                                         width: "100%",
                                         color: "#dc3545",
@@ -277,7 +303,7 @@ const Create = () => {
                                         fontSize: "80%",
                                     }}
                                 >
-                                    "Nama Lembaga" dibutuhkan.
+                                    "Nama Lembaga Penyalur" dibutuhkan.
                                 </div>
                             )}
                         </div>
@@ -287,8 +313,8 @@ const Create = () => {
                     <div className="col-6">
                         <InputForm
                             type="text"
-                            label="Suku Bunga (%)"
-                            placeholder="Masukkan suku bunga"
+                            label="Suku Bunga Efektif / Tahun (%)"
+                            placeholder="Masukkan suku bunga efektif per tahun"
                             name="suku_bunga"
                             onChange={handleChange("suku_bunga")}
                             value={formState.suku_bunga}
@@ -309,6 +335,36 @@ const Create = () => {
                             readOnly={true}
                             errorMessage={errors.jumlah_anggaran_pumk}
                             required
+                        />
+                    </div>
+                </div>
+                <div className="row justify-content-center mt-3">
+                    <div className="col-6">
+                        <InputForm
+                            type="text"
+                            label="Suku Bunga Efektif / Bulan (%)"
+                            placeholder="Masukkan suku bunga efektif per bulan"
+                            name="suku_bunga_per_bulan"
+                            onChange={handleChange("suku_bunga_per_bulan")}
+                            value={formState.suku_bunga_per_bulan}
+                            readOnly={true}
+                            errorMessage={errors.suku_bunga_per_bulan}
+                            minLength={1}
+                            required
+                        />
+                    </div>
+                    <div className="col-6">
+                        <InputForm
+                            type="date"
+                            label="Tanggal Mulai Angsuran"
+                            placeholder="Masukan tanggal mulai angsuran"
+                            name="tanggal_mulai_angsuran"
+                            onChange={handleChange("tanggal_mulai_angsuran")}
+                            value={formState.tanggal_mulai_angsuran}
+                            required={true}
+                            errorMessage={errors.tanggal_mulai_angsuran}
+                            addClassLabel="text-primary-pumk fs-8"
+                            className="fs-9"
                         />
                     </div>
                 </div>
@@ -357,6 +413,7 @@ const Create = () => {
                             onChange={handleChange("total_bayar_ke_SMI")}
                             value={formState.total_bayar_ke_SMI}
                             errorMessage={errors.total_bayar_ke_SMI}
+                            readOnly={true}
                             required
                         />
                     </div>
@@ -440,6 +497,7 @@ const Create = () => {
                                 onDataChange={handleTableDataJadwal}
                                 data={tableDetailJadwal}
                                 header={formState.suku_bunga}
+                                generate={generate}
                             />
                         </div>
                     </div>
@@ -500,6 +558,8 @@ const Create = () => {
                                         "jumlah_anggaran_pumk",
                                         "grace_periode",
                                         "suku_bunga",
+                                        "suku_bunga_per_bulan",
+                                        "tanggal_mulai_angsuran",
                                         "jangka_waktu",
                                         "total_bayar_ke_SMI",
                                     ]}

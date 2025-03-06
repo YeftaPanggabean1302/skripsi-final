@@ -22,6 +22,7 @@ interface TableProps {
     onDataChange: (data: Row[]) => void;
     header?: any;
     status?: string;
+    generate?: boolean;
 }
 
 const Table = ({
@@ -29,6 +30,7 @@ const Table = ({
     onDataChange,
     header,
     status = "draft",
+    generate,
 }: TableProps) => {
     const [rows, setRows] = useState<Row[]>(() =>
         data.length > 0
@@ -161,7 +163,7 @@ const Table = ({
                         placeholder="Masukkan Nama Bulan"
                         onChange={handleChange(index, "bulan")}
                         value={row.bulan}
-                        readOnly={status === "selesai" ? true : false}
+                        readOnly={true}
                     />
                 </td>
                 <td className="align-middle">
@@ -169,7 +171,7 @@ const Table = ({
                         name="pokok"
                         onChange={handleChange(index, "pokok")}
                         value={row.pokok}
-                        readOnly={status === "selesai" ? true : false}
+                        readOnly={true}
                     />
                 </td>
                 <td className="align-middle">
@@ -178,7 +180,7 @@ const Table = ({
                         name="bunga"
                         onChange={handleChange(index, "bunga")}
                         value={row.bunga}
-                        readOnly={status === "selesai" ? true : false}
+                        readOnly={true}
                     />
                 </td>
                 <td className="align-middle">
@@ -190,7 +192,7 @@ const Table = ({
                             "nilai_angsuran_per_bulan",
                         )}
                         value={row.nilai_angsuran_per_bulan}
-                        readOnly={status === "selesai" ? true : false}
+                        readOnly={true}
                     />
                 </td>
                 <td className="align-middle">
@@ -200,7 +202,7 @@ const Table = ({
                         onChange={handleChange(index, "jasa_admin_porsi_BUMN")}
                         placeholder="Masukkan jumlah pembiayaan"
                         required={true}
-                        readOnly={status === "selesai" ? true : false}
+                        readOnly={true}
                     />
                 </td>
                 <td className="align-middle">
@@ -213,7 +215,7 @@ const Table = ({
                         )}
                         placeholder="Masukkan jumlah pembiayaan"
                         required={true}
-                        readOnly={status === "selesai" ? true : false}
+                        readOnly={true}
                     />
                 </td>
                 <td className="align-middle">
@@ -223,7 +225,7 @@ const Table = ({
                         onChange={handleChange(index, "total_bayar_ke_SMI")}
                         placeholder="Masukkan jumlah pembiayaan"
                         required={true}
-                        readOnly={status === "selesai" ? true : false}
+                        readOnly={true}
                     />
                 </td>
                 <td className="align-middle">
@@ -233,7 +235,7 @@ const Table = ({
                         onChange={handleChange(index, "sisa_pokok")}
                         placeholder="Masukkan jumlah pembiayaan"
                         required={true}
-                        readOnly={status === "selesai" ? true : false}
+                        readOnly={true}
                     />
                 </td>
                 <td className="align-middle">
@@ -244,7 +246,7 @@ const Table = ({
                         onChange={handleChange(index, "jatuh_tempo")}
                         placeholder="Masukkan jatuh tempo"
                         required={true}
-                        readOnly={status === "selesai" ? true : false}
+                        readOnly={false}
                     />
                 </td>
                 <td className="text-center align-middle">
@@ -276,7 +278,7 @@ const Table = ({
         <>
             <div className="row mb-3 mt-3 justify-content-end">
                 <div className="col-4 text-right">
-                    <button
+                    {/* <button
                         type="button"
                         className="btn btn-outline-primary-pumk"
                         style={{
@@ -300,7 +302,7 @@ const Table = ({
                             />
                         </svg>{" "}
                         Tambah Data
-                    </button>
+                    </button> */}
                 </div>
             </div>
             <div className="row">

@@ -166,7 +166,7 @@ const Table = ({ data = [], onDataChange, header, generate }: TableProps) => {
                                                     "bulan",
                                                 )}
                                                 value={row.bulan || ""}
-                                                readOnly={generate}
+                                                readOnly={true}
                                             />
                                         </td>
                                         <td className="align-middle">
@@ -179,7 +179,7 @@ const Table = ({ data = [], onDataChange, header, generate }: TableProps) => {
                                                     "pokok",
                                                 )}
                                                 value={row.pokok || 0}
-                                                readOnly={generate}
+                                                readOnly={true}
                                             />
                                         </td>
                                         <td className="align-middle">
@@ -192,7 +192,7 @@ const Table = ({ data = [], onDataChange, header, generate }: TableProps) => {
                                                     "bunga",
                                                 )}
                                                 value={row.bunga || 0}
-                                                readOnly={generate}
+                                                readOnly={true}
                                             />
                                         </td>
                                         <td className="align-middle">
@@ -207,7 +207,7 @@ const Table = ({ data = [], onDataChange, header, generate }: TableProps) => {
                                                     row.nilai_angsuran_per_bulan ||
                                                     0
                                                 }
-                                                readOnly={generate}
+                                                readOnly={true}
                                             />
                                         </td>
                                         <td className="align-middle">
@@ -223,7 +223,7 @@ const Table = ({ data = [], onDataChange, header, generate }: TableProps) => {
                                                 )}
                                                 placeholder="Masukkan jumlah pembiayaan"
                                                 required={true}
-                                                readOnly={generate}
+                                                readOnly={true}
                                             />
                                         </td>
                                         <td className="align-middle">
@@ -239,7 +239,7 @@ const Table = ({ data = [], onDataChange, header, generate }: TableProps) => {
                                                 )}
                                                 placeholder="Masukkan jumlah pembiayaan"
                                                 required={true}
-                                                readOnly={generate}
+                                                readOnly={true}
                                             />
                                         </td>
                                         <td className="align-middle">
@@ -254,7 +254,7 @@ const Table = ({ data = [], onDataChange, header, generate }: TableProps) => {
                                                 )}
                                                 placeholder="Masukkan jumlah pembiayaan"
                                                 required={true}
-                                                readOnly={generate}
+                                                readOnly={true}
                                             />
                                         </td>
                                         <td className="align-middle">
@@ -267,7 +267,7 @@ const Table = ({ data = [], onDataChange, header, generate }: TableProps) => {
                                                 )}
                                                 placeholder="Masukkan jumlah pembiayaan"
                                                 required={true}
-                                                readOnly={generate}
+                                                readOnly={true}
                                             />
                                         </td>
                                         <td className="text-center align-middle">
