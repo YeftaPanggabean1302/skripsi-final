@@ -117,55 +117,43 @@ export const SubmitButton = ({
                 } on Table Detail Angsuran dibutuhkan.`;
             }
 
-            if (details["bulan"] === "" || details["bulan"] === "0") {
+            if (details["bulan"] === "") {
                 return `Bulan  Row ${
                     parseFloat(index) + 1
                 } on Table Detail Angsuran dibutuhkan.`;
             }
 
-            if (details["pokok"] === "" || details["pokok"] === "0") {
+            if (details["pokok"] === "") {
                 return `Pokok Row ${
                     parseFloat(index) + 1
                 } on Table Detail Angsuran dibutuhkan.`;
             }
 
-            if (details["bunga"] === "" || details["bunga"] === "0") {
+            if (details["bunga"] === "") {
                 return `Bunga Row ${
                     parseFloat(index) + 1
                 } on Table Detail Angsuran dibutuhkan.`;
             }
 
-            if (
-                details["nilai_angsuran_per_bulan"] === "" ||
-                details["nilai_angsuran_per_bulan"] === "0"
-            ) {
+            if (details["nilai_angsuran_per_bulan"] === "") {
                 return `Angsuran Row ${
                     parseFloat(index) + 1
                 } on Table Detail Angsuran dibutuhkan.`;
             }
 
-            if (
-                details["jasa_admin_porsi_BUMN"] === "" ||
-                details["jasa_admin_porsi_BUMN"] === "0"
-            ) {
+            if (details["jasa_admin_porsi_BUMN"] === "") {
                 return `Jasa Admin Porsi BUMN Row ${
                     parseFloat(index) + 1
                 } on Table Detail Angsuran dibutuhkan.`;
             }
 
-            if (
-                details["jasa_admin_porsi_BAV_PMVD"] === "" ||
-                details["jasa_admin_porsi_BAV_PMVD"] === "0"
-            ) {
+            if (details["jasa_admin_porsi_BAV_PMVD"] === "") {
                 return `Jasa Admin Porsi BAV/PMVD Row ${
                     parseFloat(index) + 1
                 } on Table Detail Angsuran dibutuhkan.`;
             }
 
-            if (
-                details["total_bayar_ke_SMI"] === "" ||
-                details["total_bayar_ke_SMI"] === "0"
-            ) {
+            if (details["total_bayar_ke_SMI"] === "") {
                 return `Nilai Bayar ke SMI Row ${
                     parseFloat(index) + 1
                 } on Table Detail Angsuran dibutuhkan.`;

@@ -2,6 +2,7 @@
 
 namespace App\Domain\PUMK\MasterData\Models;
 
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -22,12 +23,30 @@ class KartuAngsuranDetail extends Model implements Auditable
         return $this->belongsTo(KartuAngsuran::class, 'id_kartu_angsuran');
     }
 
-    public function setDetailKartuAngsuran($jumlah_anggaran, $suku_bunga, $jangka_waktu) {
+    public function setDetailKartuAngsuran($jumlah_anggaran, $suku_bunga, $jangka_waktu, $tanggal_mulai_angsuran, $grace_period=0) {
+        $_tanggal_mulai_angsuran = Carbon::parse($tanggal_mulai_angsuran);
         $suku_bunga_bulan = $suku_bunga / 12;
         $angsuran_per_bulan = ($this->pmt($suku_bunga_bulan, $jangka_waktu, $jumlah_anggaran));
 
         $tabel_detail_angsuran = [];
         $sisa_pokok = $jumlah_anggaran;
+
+        // Add grace period logic
+        for ($i=0; $i<$grace_period; $i++) {
+            $tabel_detail_angsuran[] = [
+                "id" => $i+1,
+                "active" => true,
+                "angsuran_ke" => "0",
+                "bulan" => $_tanggal_mulai_angsuran->addMonths(1)->format('F Y'),
+                "pokok" => "0",
+                "bunga" => "0",
+                "nilai_angsuran_per_bulan" => "0",
+                "jasa_admin_porsi_BUMN" => "0",
+                "jasa_admin_porsi_BAV_PMVD" => "0",
+                "total_bayar_ke_SMI" => "0",
+                "sisa_pokok" => $sisa_pokok,
+            ];
+        }
 
         // Calculate regular installments
         for ($i=1; $i<=$jangka_waktu; $i++) {
@@ -36,10 +55,10 @@ class KartuAngsuranDetail extends Model implements Auditable
             $sisa_pokok -= $pokok;
 
             $tabel_detail_angsuran[] = [
-                "id" => $i-1,
-                "active" => false,
+                "id" => $i+$grace_period-1,
+                "active" => true,
                 "angsuran_ke" => $i,
-                "bulan" => $i,
+                "bulan" => $_tanggal_mulai_angsuran->addMonths(1)->format('F Y'),
                 "pokok" => round($pokok),
                 "bunga" => round($bunga),
                 "nilai_angsuran_per_bulan" => round($angsuran_per_bulan),
