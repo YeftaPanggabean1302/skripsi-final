@@ -76,8 +76,6 @@ const GoogleMaps: React.FC<GoogleMapsProps> = ({
         }
     }, [activeProvince]);
 
-    console.log(infoWindowData);
-
     return (
         <div style={{ position: "relative" }}>
             <APIProvider apiKey={googleMapsApiKey}>
@@ -115,6 +113,7 @@ const GoogleMaps: React.FC<GoogleMapsProps> = ({
                                             ? "flex-start"
                                             : "center",
                                         backgroundColor: "#e6f0ff",
+                                        textAlign: "center",
                                     }}
                                     children={
                                         infoWindowData ? ( // Check if data is available
