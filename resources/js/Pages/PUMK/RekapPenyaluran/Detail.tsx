@@ -291,11 +291,14 @@ const Detail = (data) => {
                                             "detail_lembaga_penyalur",
                                         )
                                     }
-                                    className={
-                                        activeTab === "detail_lembaga_penyalur"
-                                            ? "active"
-                                            : ""
-                                    }
+                                    className={`mr-4
+                                        ${
+                                            activeTab ===
+                                            "detail_lembaga_penyalur"
+                                                ? "active"
+                                                : ""
+                                        }
+                                    `}
                                 >
                                     <a href="#tab_default_1" data-toggle="tab">
                                         Detail Lembaga Penyalur
@@ -307,12 +310,13 @@ const Detail = (data) => {
                                             "progress_dokumentasi_penyaluran",
                                         )
                                     }
-                                    className={
-                                        activeTab ===
-                                        "progress_dokumentasi_penyaluran"
-                                            ? "active"
-                                            : ""
-                                    }
+                                    className={`mr-4
+                                        ${
+                                            activeTab ===
+                                            "progress_dokumentasi_penyaluran"
+                                                ? "active"
+                                                : ""
+                                        }`}
                                 >
                                     <a href="#tab_default_2" data-toggle="tab">
                                         Progress Dokumentasi Penyaluran
@@ -322,11 +326,13 @@ const Detail = (data) => {
                                     onClick={() =>
                                         handleTabClick("perhitungan_angsuran")
                                     }
-                                    className={
-                                        activeTab === "perhitungan_angsuran"
-                                            ? "active"
-                                            : ""
-                                    }
+                                    className={`mr-4
+                                        ${
+                                            activeTab === "perhitungan_angsuran"
+                                                ? "active"
+                                                : ""
+                                        }
+                                    `}
                                 >
                                     <a href="#tab_default_3" data-toggle="tab">
                                         Perhitungan Angsuran

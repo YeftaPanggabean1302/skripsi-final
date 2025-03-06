@@ -112,6 +112,16 @@ const FileInputForms = ({
                     error = `Only PDF, JPG, and PNG files are accepted!`;
                     break;
                 }
+                if (
+                    acceptTypes == "excel" &&
+                    ![
+                        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                        "application/vnd.ms-excel",
+                    ].includes(file.type)
+                ) {
+                    error = `Only xlsx, xls, and csv files accepted!`;
+                    break;
+                }
 
                 const convertFileSize = file.size / (1024 * 1024); // into MB
 
