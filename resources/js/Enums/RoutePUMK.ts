@@ -70,6 +70,8 @@ export const RoutePUMK = {
 
     Notifikasi: "/pumk/notifikasi",
     NotifikasiCreate: "/pumk/notifikasi/create",
+    NotifikasiDetail: "/pumk/notifikasi/detail",
+    NotifikasiEdit: "/pumk/notifikasi/edit",
 
     SektorPenyalur : "/pumk/sektor-penyaluran",
     // CreateSektorPenyalur : "/pumk/sektor-penyalur/create",
@@ -227,6 +229,8 @@ export const EndPointRoutePumk = {
     NotifikasiEdit: "/pumk/notifikasi/edit",
     NotifikasiDelete: "/pumk/notifikasi/delete",
     NotifikasiDetail: "/pumk/notifikasi/detail",
+    NotifikasiGetHistory: "/pumk/notifikasi/historylog",
+    NotifikasiActivate : "/pumk/notifikasi/activate",
 
     RekapList : "/pumk/rekap/list",
     RekapCreate : "/pumk/rekap/create",

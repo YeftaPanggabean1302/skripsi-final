@@ -313,7 +313,15 @@ Route::middleware(['auth', 'reminderpumk'])->group(function () {
 
     Route::prefix('notifikasi')->group(function () {
         Route::middleware('permissionpumk:' . PermissionConstant::PUMK_NOTIFIKASI_VIEW)->get('/', [NotifikasiController::class, 'index'])->name('notifikasi.index');
-        Route::middleware('permissionpumk:' . PermissionConstant::PUMK_NOTIFIKASI_VIEW)->get('/list', [NotifikasiController::class, 'list'])->name('notifikasi.list');
-        Route::middleware('permissionpumk:' . PermissionConstant::PUMK_NOTIFIKASI_VIEW)->get('/create', [NotifikasiController::class, 'create'])->name('notifikasi.create');
+        Route::middleware('permissionpumk:' . PermissionConstant::PUMK_NOTIFIKASI_CREATE)->get('/create', [NotifikasiController::class, 'create'])->name('notifikasi.create');
+        Route::middleware('permissionpumk:' . PermissionConstant::PUMK_NOTIFIKASI_VIEW)->get('/detail/{id}', [NotifikasiController::class, 'detail'])->name('notifikasi.detail');
+        Route::middleware('permissionpumk:' . PermissionConstant::PUMK_NOTIFIKASI_EDIT)->get('/edit/{id}', [NotifikasiController::class, 'edit'])->name('notifikasi.edit');
+        Route::middleware('permissionpumk:' . PermissionConstant::PUMK_NOTIFIKASI_DELETE)->post('/delete/{id}', [NotifikasiController::class, 'delete']);
+
+        Route::get('/list', [NotifikasiController::class, 'list'])->name('notifikasi.list');
+        Route::post('/activate/{id}', [NotifikasiController::class, 'activate']);
+        Route::post("/create", [NotifikasiController::class, 'store']);
+        Route::get("/historylog/{id}", [NotifikasiController::class, 'getHistoryLogs']);
+        Route::post("/edit", [NotifikasiController::class, 'update']);
     });
 });

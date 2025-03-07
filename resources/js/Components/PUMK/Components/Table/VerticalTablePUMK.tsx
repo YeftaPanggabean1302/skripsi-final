@@ -8,10 +8,25 @@ const VerticalTablePUMK = ({
     addStyle = {},
     toCurrencyColumn = [],
     dateFormatColumn = [],
+    htmlColumn = [], // Add new prop for HTML columns
 }) => {
     if (!data || data.length === 0) {
         return <p>Tidak ada data yang tersedia.</p>;
     }
+
+    // Helper function to render cell content based on column type
+    const renderCellContent = (key, value) => {
+        if (!value) return "-";
+
+        if (htmlColumn.includes(key)) {
+            return <div dangerouslySetInnerHTML={{ __html: value }} />;
+        } else if (toCurrencyColumn.includes(key)) {
+            return toCurrency(value);
+        } else if (dateFormatColumn.includes(key)) {
+            return dateFormatMonth(value);
+        }
+        return value;
+    };
 
     return (
         <table className={`table ${addClass}`} style={addStyle}>
@@ -28,7 +43,6 @@ const VerticalTablePUMK = ({
                         >
                             {label.label}
                         </th>
-                        {/* {data.map((row, index) => ( */}
                         <td
                             style={{
                                 border: "1px solid #B9B9B9",
@@ -36,14 +50,9 @@ const VerticalTablePUMK = ({
                             className="fs-9"
                         >
                             {data[label.key]
-                                ? toCurrencyColumn.includes(label.key)
-                                    ? toCurrency(data[label.key])
-                                    : dateFormatColumn.includes(label.key)
-                                    ? dateFormatMonth(data[label.key])
-                                    : data[label.key]
+                                ? renderCellContent(label.key, data[label.key])
                                 : "-"}
                         </td>
-                        {/* ))} */}
                     </tr>
                 ))}
             </tbody>
