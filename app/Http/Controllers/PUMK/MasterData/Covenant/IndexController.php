@@ -557,7 +557,7 @@ class IndexController extends Controller
             );
 
             if ($emailSent) {
-                Log::info("Email notification sent for reminder approval: " . $covenantDetail->id);
+                Log::channel("email_log")->info("Email notification sent for reminder approval: " . $covenantDetail->id);
             }
 
             $saveLog = $this->saveLog(
@@ -625,6 +625,17 @@ class IndexController extends Controller
                 endforeach;
 
                 $reminderApproval = $this->setReminderApprovalCovenant($covenantDetail->id, "<strong>" . $curUser->name . "</strong>" . " telah mengunggah dokumen dan menunggu persetujuan untuk " . $covenantDetail->nama_dokumen, json_encode([7]));
+
+                // Send email notification using the new trait method
+                $emailSent = $this->sendReminderApprovalNotification(
+                    $covenantDetail,
+                    "upload_reminder",
+                    $curUser->name,
+                );
+
+                if ($emailSent) {
+                    Log::channel("email_log")->info("Email notification sent for reminder approval: " . $covenantDetail->id);
+                }
 
                 $saveLog = $this->saveLog(
                     'covenant_pumk',
