@@ -7063,44 +7063,42 @@ header .form-inline .search-form.close {
     font-weight: 400;
 }
 
-.badge-success-pumk {
-    padding: 1em;
-    border: 1px solid #06a656;
+.badge-success-pumk,
+.badge-warning-pumk,
+.badge-secondary-pumk,
+.badge-danger-pumk {
+    display: inline-block;
+    padding: 13px 19px;
+    border: 1px solid;
     font-size: 12px;
-    color: #06a656;
     background: #eaffe9;
     border-radius: 8px;
     font-weight: 400;
+    width: 100px; /* Set a fixed width */
+    text-align: center; /* Center the text */
+}
+
+.badge-success-pumk {
+    border-color: #06a656;
+    color: #06a656;
 }
 
 .badge-warning-pumk {
-    padding: 13px 19px;
-    border: 1px solid #FF9900;
-    font-size: 12px;
+    border-color: #FF9900;
     color: #FF9900;
     background: #fff8f0;
-    border-radius: 8px;
-    font-weight: 400;
 }
 
 .badge-secondary-pumk {
-    padding: 1em;
-    border: 1px solid #5D5E61;
-    font-size: 12px;
+    border-color: #5D5E61;
     color: #5D5E61;
     background: #F9F9FC;
-    border-radius: 8px;
-    font-weight: 400;
 }
 
 .badge-danger-pumk {
-    padding: 1em;
-    border: 1px solid #e7242a;
-    font-size: 12px;
+    border-color: #e7242a;
     color: #e7242a;
     background: #fff8f7;
-    border-radius: 8px;
-    font-weight: 400;
 }
 
 .card-header-pumk {

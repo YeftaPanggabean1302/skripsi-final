@@ -1,7 +1,7 @@
 import TablePUMK from "@/Components/PUMK/Components/Table/TablePUMK";
 import MainPUMK from "@/Layouts/MainPUMK";
 import React from "react";
-import { EndPointRoutePumk } from "@/Enums/RoutePUMK";
+import { EndPointRoutePumk, RoutePUMK } from "@/Enums/RoutePUMK";
 import { TableNotifikasi } from "@/Modules/PUMK";
 import { PermissionCheck } from "@/Utils/PermissionCheck";
 import { PermissionPUMK } from "@/Enums/PermissionPUMK";
@@ -17,12 +17,17 @@ const Index = () => {
             <TablePUMK
                 linkAdd={`${EndPointRoutePumk.NotifikasiCreate}`}
                 showYearFilter={false}
-                linkDetail={``}
+                showStatusFilter={false}
+                showStatusNotifikasiFilter={true}
+                linkDetail={`${RoutePUMK.NotifikasiDetail}`}
                 columns={TableNotifikasi}
                 apiEndpoint={`${EndPointRoutePumk.NotifikasiList}`}
                 showButtonAdd={PermissionCheck([
                     PermissionPUMK.pumkNotifikasiCreate.toString(),
                 ])}
+                centerTextColumns={["modul", "trigger", "media"]}
+                capitalizeColumns={["trigger", "media"]}
+                snakeCaseColumns={["modul", "trigger"]}
             />
         </MainPUMK>
     );

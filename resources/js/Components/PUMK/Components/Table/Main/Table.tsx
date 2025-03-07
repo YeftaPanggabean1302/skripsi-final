@@ -51,10 +51,14 @@ interface TableProps {
     showStatusFilter?: boolean;
     showStatusTerkiniFilter?: boolean;
     showLembagaFilter?: boolean;
+    showStatusNotifikasiFilter?: boolean;
     showEntries?: boolean;
     modules?: string;
     modalHeader?: string;
     truncateColumns?: { accessorKey: string; maxLength: number }[];
+    centerTextColumns?: string[]; // New property for centering text
+    capitalizeColumns?: string[]; // New property for capitalizing column values
+    snakeCaseColumns?: string[]; // New property for columns that need snake_case formatting
 }
 
 interface FormState {
@@ -92,12 +96,16 @@ const Table = ({
     showYearFilter,
     showStatusFilter,
     showStatusTerkiniFilter,
+    showStatusNotifikasiFilter,
     showLembagaFilter,
     showEntries = true,
     addStyle = {},
     modules = "",
     modalHeader = "List",
     truncateColumns = [],
+    centerTextColumns = [], // Add default empty array
+    capitalizeColumns = [], // Add default empty array
+    snakeCaseColumns = [], // Add default empty array for snake case columns
 }: TableProps) => {
     const [data, setData] = useState<any[]>([]);
     const [loading, setLoading] = useState(false);
@@ -162,12 +170,16 @@ const Table = ({
 
     const fetchData = async () => {
         setLoading(true);
+
         try {
             const response = await Axios.get(apiEndpoint, {
                 params: {
                     search: searchTerm,
                     year: showYearFilter ? yearFilter : undefined,
-                    status: showStatusFilter ? statusFilter : undefined,
+                    status:
+                        showStatusFilter || showStatusNotifikasiFilter
+                            ? statusFilter
+                            : undefined,
                     status_terkini: showStatusTerkiniFilter
                         ? statusTerkiniFilter
                         : undefined,
@@ -213,6 +225,16 @@ const Table = ({
 
     const capitalizeFirstLetter = (string) => {
         return string.charAt(0).toUpperCase() + string.slice(1);
+    };
+
+    // New function to format snake_case strings
+    const formatSnakeCase = (text: string) => {
+        if (!text) return "";
+
+        return text
+            .split("_")
+            .map((word) => capitalizeFirstLetter(word))
+            .join(" ");
     };
 
     const handleApproval = async (
@@ -538,12 +560,36 @@ const Table = ({
                                                     col.accessorKey,
                                             );
                                         const value = row[col.accessorKey];
-                                        const displayValue = truncateConfig
+                                        let displayValue = truncateConfig
                                             ? truncateValue(
                                                   value,
                                                   truncateConfig.maxLength,
                                               )
                                             : value;
+
+                                        // Apply capitalization if needed
+                                        if (
+                                            capitalizeColumns.includes(
+                                                col.accessorKey,
+                                            ) &&
+                                            typeof displayValue === "string"
+                                        ) {
+                                            displayValue =
+                                                capitalizeFirstLetter(
+                                                    displayValue,
+                                                );
+                                        }
+
+                                        // Apply snake_case formatting if configured for this column
+                                        if (
+                                            snakeCaseColumns.includes(
+                                                col.accessorKey,
+                                            ) &&
+                                            typeof displayValue === "string"
+                                        ) {
+                                            displayValue =
+                                                formatSnakeCase(displayValue);
+                                        }
 
                                         return (
                                             <td
@@ -559,7 +605,10 @@ const Table = ({
                                                     ) ||
                                                     dateFormatColumn.includes(
                                                         col.accessorKey,
-                                                    )
+                                                    ) ||
+                                                    centerTextColumns.includes(
+                                                        col.accessorKey,
+                                                    ) // Add centering check
                                                         ? "text-center align-middle"
                                                         : toCurrencyColumn.includes(
                                                               col.accessorKey,
@@ -813,6 +862,7 @@ const Table = ({
                                                             [
                                                                 "selesai",
                                                                 "tepat waktu",
+                                                                "active",
                                                             ].includes(
                                                                 row[
                                                                     col
@@ -822,6 +872,7 @@ const Table = ({
                                                                 ? "badge badge-success-pumk"
                                                                 : [
                                                                       "terlambat",
+                                                                      "inactive",
                                                                   ].includes(
                                                                       row[
                                                                           col
@@ -835,7 +886,18 @@ const Table = ({
                                                         {capitalizeFirstLetter(
                                                             row[
                                                                 col.accessorKey
-                                                            ],
+                                                            ] === "active"
+                                                                ? "Aktif"
+                                                                : row[
+                                                                      col
+                                                                          .accessorKey
+                                                                  ] ===
+                                                                  "inactive"
+                                                                ? "Non-Aktif"
+                                                                : row[
+                                                                      col
+                                                                          .accessorKey
+                                                                  ],
                                                         )}
                                                     </div>
                                                 ) : col.accessorKey ===

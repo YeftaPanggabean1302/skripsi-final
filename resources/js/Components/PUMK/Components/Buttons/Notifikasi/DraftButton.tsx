@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Inertia } from "@inertiajs/inertia";
 import Swal from "sweetalert2";
+import { Ucfirst } from "@/Utils/StringUtils";
 
 interface DraftButtonProps {
     addClass?: string;
@@ -16,59 +17,54 @@ export const DraftButton: React.FC<DraftButtonProps> = ({
     requiredFields = [],
 }) => {
     const [error, setError] = useState<string | null>(null);
-    const validateData = () => {
-        for (const field of requiredFields) {
-            if (data["form"][field] == null) {
-                return `Field "${field
-                    .replace(/pks/gi, "PKS")
-                    .replace(/fpkk/gi, "FPKK")
-                    .replace(
-                        /_./g,
-                        (match) => " " + match.charAt(1).toUpperCase(),
-                    )
-                    .replace(/^./, (match) =>
-                        match.toUpperCase(),
-                    )}" dibutuhkan.`;
-            } else {
-                if (data["form"][field] instanceof FileList) {
-                    // FileList contains files (check if the file list is empty)
-                    if (data["form"][field].length === 0) {
-                        return `Field "${field
-                            .replace(/pks/gi, "PKS")
-                            .replace(/fpkk/gi, "FPKK")
-                            .replace(
-                                /_./g,
-                                (match) => " " + match.charAt(1).toUpperCase(),
-                            )
-                            .replace(/^./, (match) =>
-                                match.toUpperCase(),
-                            )}" dibutuhkan.`;
-                    }
-                } else if (typeof data["form"][field] === "string") {
-                    // Handle text fields (strings)
-                    const trimmedField = data["form"][field].trim();
 
-                    // Check if the text input is empty or just whitespace
-                    if (!trimmedField || trimmedField == "") {
-                        return `Field "${field
-                            .replace(/pks/gi, "PKS")
-                            .replace(/fpkk/gi, "FPKK")
-                            .replace(
-                                /tahun_penyaluran/gi,
-                                "tahun_penyaluran_PUMK",
-                            )
-                            .replace(/nama_lembaga/gi, "nama_lembaga_penyalur")
-                            .replace(
-                                /_./g,
-                                (match) => " " + match.charAt(1).toUpperCase(),
-                            )
-                            .replace(/^./, (match) =>
-                                match.toUpperCase(),
-                            )}" dibutuhkan.`;
-                    }
+    const validateData = (): string | null => {
+        // If no required fields were specified, validation passes
+        if (!requiredFields || requiredFields.length === 0) {
+            return null;
+        }
+
+        // Check if data exists
+        if (!data || !data.form || !data.form.form) {
+            return "Form data is missing";
+        }
+
+        const formData = data.form.form;
+        const missingFields: string[] = [];
+
+        for (const field of requiredFields) {
+            console.log(field, requiredFields);
+
+            // Handle nested field paths (e.g., "email.modul")
+            if (field.includes(".")) {
+                const [section, subField] = field.split(".");
+
+                // Check if section exists in form
+                if (!formData[section] || formData[section].length === 0) {
+                    missingFields.push(field);
+                    continue;
+                }
+
+                // Check if the subField has a value in the first item of the section array
+                const value = formData[section][0][subField];
+                if (!value || (Array.isArray(value) && value.length === 0)) {
+                    missingFields.push(field);
+                }
+            } else {
+                // Handle top-level fields (e.g., "media")
+                const value = formData[field];
+                if (!value || (Array.isArray(value) && value.length === 0)) {
+                    missingFields.push(field);
                 }
             }
         }
+
+        if (missingFields.length > 0) {
+            return `Field ${Ucfirst(
+                missingFields.map((field) => field.split(".").pop()).join(", "),
+            )} harus di isi!`;
+        }
+
         return null;
     };
 

@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Link } from "@inertiajs/inertia-react";
 import { YearList } from "@/Enums/YearList";
-import { StatusList } from "@/Enums/StatusList";
+import { StatusList, StatusListNotifikasi } from "@/Enums/StatusList";
 import InputForm from "../Forms/InputForms";
 import FilterBox from "../Inputs/FilterBox";
 import Table from "./Main/Table";
@@ -27,6 +27,7 @@ interface TableProps {
     showRangedDateFilter?: boolean;
     showAllLembagaFilter?: boolean;
     showStatusTerkiniFilter?: boolean;
+    showStatusNotifikasiFilter?: boolean;
     toCurrencyColumn?: string[];
     replaceBrower?: boolean;
     dateFormatColumn?: string[];
@@ -40,6 +41,9 @@ interface TableProps {
     modalHeader?: string;
     showExportButton?: boolean;
     truncateColumns?: { accessorKey: string; maxLength: number }[];
+    centerTextColumns?: string[]; // New property for centering text in columns
+    capitalizeColumns?: string[]; // New property for capitalizing text in columns
+    snakeCaseColumns?: string[]; // Add new property
 }
 
 const TablePUMK = ({
@@ -56,6 +60,7 @@ const TablePUMK = ({
     showLembagaFilter = false,
     showStatusTerkiniFilter = false,
     showAllLembagaFilter = false,
+    showStatusNotifikasiFilter = false,
     toCurrencyColumn = [],
     dateFormatColumn = [],
     lembagaList = [],
@@ -66,6 +71,9 @@ const TablePUMK = ({
     modalHeader = "",
     showExportButton = false,
     truncateColumns = [],
+    centerTextColumns = [], // Add default empty array
+    capitalizeColumns = [], // Add default empty array
+    snakeCaseColumns = [], // Add with default empty array
 }: TableProps) => {
     const [searchTerm, setSearchTerm] = useState("");
     const [yearFilter, setYearFilter] = useState<string | number>("");
@@ -298,6 +306,20 @@ const TablePUMK = ({
                             />
                         </div>
                     )}
+
+                    {showStatusNotifikasiFilter && (
+                        <FilterBox
+                            items={StatusListNotifikasi}
+                            onChange={setStatusFilter}
+                            defaultValue={statusFilter}
+                            placeholderOptions={"Status"}
+                            selectAll={true}
+                            addStyle={{
+                                fontSize: "0.9rem",
+                                minWidth: "fit-content",
+                            }}
+                        />
+                    )}
                 </div>
             </div>
 
@@ -327,11 +349,15 @@ const TablePUMK = ({
                     setSortOrder={setSortOrder}
                     showYearFilter={showYearFilter}
                     showStatusFilter={showStatusFilter}
+                    showStatusNotifikasiFilter={showStatusNotifikasiFilter}
                     modules={modules}
                     modalHeader={modalHeader}
                     showStatusTerkiniFilter={showStatusTerkiniFilter}
                     showLembagaFilter={showLembagaFilter}
                     truncateColumns={truncateColumns}
+                    centerTextColumns={centerTextColumns} // Pass the new property
+                    capitalizeColumns={capitalizeColumns} // Pass the new property
+                    snakeCaseColumns={snakeCaseColumns} // Pass the new property
                 />
             </div>
         </>
