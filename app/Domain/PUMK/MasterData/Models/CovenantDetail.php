@@ -31,6 +31,10 @@ class CovenantDetail extends Model implements Auditable
         return $this->morphMany(Approval::class, 'requestable');
     }
 
+    public function created_by_user(){
+        return $this->belongsTo(User::class, 'created_by', 'id');
+    }
+
     public function attachments(): \Illuminate\Database\Eloquent\Relations\MorphMany
     {
         return $this->morphMany(Attachment::class, 'attachmentable', 'module_type', 'module_id')

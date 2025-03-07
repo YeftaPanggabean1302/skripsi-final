@@ -35,6 +35,9 @@ use Inertia\Inertia;
 use ZipArchive;
 
 use function PHPSTORM_META\type;
+use App\Mail\ReminderApprovalMail;
+use Illuminate\Support\Facades\Mail;
+use App\Domain\PUMK\Notification\Models\Notification;
 
 class IndexController extends Controller
 {
@@ -539,7 +542,23 @@ class IndexController extends Controller
             ]);
 
             $requester_user = User::find($covenant->updated_by);
-            $reminderApproval = $this->setReminderApprovalCovenant($covenantDetail->id, "<strong>" . $covenantDetail->nama_dokumen . "</strong>" . $message, json_encode([$requester_user->role_id]));
+            $reminderApproval = $this->setReminderApprovalCovenant(
+                $covenantDetail->id,
+                "<strong>" . $covenantDetail->nama_dokumen . "</strong>" . $message,
+                json_encode([$requester_user->role_id])
+            );
+
+            // Send email notification using the new trait method
+            $emailSent = $this->sendReminderApprovalNotification(
+                $covenantDetail,
+                $request->status,
+                $curUser->name,
+                $remarks
+            );
+
+            if ($emailSent) {
+                Log::info("Email notification sent for reminder approval: " . $covenantDetail->id);
+            }
 
             $saveLog = $this->saveLog(
                 'covenant_pumk',
@@ -552,7 +571,6 @@ class IndexController extends Controller
 
             return redirect()->route("pumk.covenant.detail", $covenant->id)->with('success', 'Data updated successfully!!');
         } catch (\Throwable $th) {
-
             DB::rollBack();
 
             Log::error('Error update Covenant: ' . $th->getMessage());

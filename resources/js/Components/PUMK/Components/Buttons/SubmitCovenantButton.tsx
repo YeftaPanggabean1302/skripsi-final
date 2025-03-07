@@ -112,86 +112,91 @@ export const SubmitCovenantButton = ({
         }
 
         // Validate rows
-        data["rows"].forEach((row, index) => {
-            for (const field in row) {
-                const fieldValue = row[field];
+        if (data["form"]["periode"] === "Custom") {
+            data["rows"].forEach((row, index) => {
+                for (const field in row) {
+                    const fieldValue = row[field];
 
-                let errorMessage = null;
+                    let errorMessage = null;
 
-                // Check for required field validation
-                if (fieldValue == null || fieldValue === "") {
-                    errorMessage = `"${field
-                        .replace(/pks/gi, "PKS")
-                        .replace(
-                            /_./g,
-                            (match) => " " + match.charAt(1).toUpperCase(),
-                        )
-                        .replace(/^./, (match) =>
-                            match.toUpperCase(),
-                        )}" dibutuhkan.`;
-                } else if (
-                    fieldValue instanceof FileList &&
-                    fieldValue.length === 0
-                ) {
-                    errorMessage = `"${field
-                        .replace(/pks/gi, "PKS")
-                        .replace(
-                            /_./g,
-                            (match) => " " + match.charAt(1).toUpperCase(),
-                        )
-                        .replace(/^./, (match) =>
-                            match.toUpperCase(),
-                        )}" dibutuhkan.`;
-                } else if (
-                    typeof fieldValue === "string" &&
-                    !fieldValue.trim()
-                ) {
-                    errorMessage = `"${field
-                        .replace(/pks/gi, "PKS")
-                        .replace(
-                            /_./g,
-                            (match) => " " + match.charAt(1).toUpperCase(),
-                        )
-                        .replace(/^./, (match) =>
-                            match.toUpperCase(),
-                        )}" dibutuhkan.`;
-                } else if (
-                    Array.isArray(fieldValue) &&
-                    fieldValue.length === 0
-                ) {
-                    errorMessage = `"${field
-                        .replace(/pks/gi, "PKS")
-                        .replace(
-                            /_./g,
-                            (match) => " " + match.charAt(1).toUpperCase(),
-                        )
-                        .replace(/^./, (match) =>
-                            match.toUpperCase(),
-                        )}" dibutuhkan.`;
-                } else if (
-                    typeof fieldValue === "object" &&
-                    fieldValue.length === 0
-                ) {
-                    errorMessage = `"${field
-                        .replace(/pks/gi, "PKS")
-                        .replace(
-                            /_./g,
-                            (match) => " " + match.charAt(1).toUpperCase(),
-                        )
-                        .replace(/^./, (match) =>
-                            match.toUpperCase(),
-                        )}" dibutuhkan.`;
-                }
+                    // Check for required field validation
+                    if (fieldValue == null || fieldValue === "") {
+                        errorMessage = `"${field
+                            .replace(/pks/gi, "PKS")
+                            .replace(
+                                /_./g,
+                                (match) => " " + match.charAt(1).toUpperCase(),
+                            )
+                            .replace(/^./, (match) =>
+                                match.toUpperCase(),
+                            )}" dibutuhkan.`;
+                    } else if (
+                        fieldValue instanceof FileList &&
+                        fieldValue.length === 0
+                    ) {
+                        errorMessage = `"${field
+                            .replace(/pks/gi, "PKS")
+                            .replace(
+                                /_./g,
+                                (match) => " " + match.charAt(1).toUpperCase(),
+                            )
+                            .replace(/^./, (match) =>
+                                match.toUpperCase(),
+                            )}" dibutuhkan.`;
+                    } else if (
+                        typeof fieldValue === "string" &&
+                        !fieldValue.trim()
+                    ) {
+                        errorMessage = `"${field
+                            .replace(/pks/gi, "PKS")
+                            .replace(
+                                /_./g,
+                                (match) => " " + match.charAt(1).toUpperCase(),
+                            )
+                            .replace(/^./, (match) =>
+                                match.toUpperCase(),
+                            )}" dibutuhkan.`;
+                    } else if (
+                        Array.isArray(fieldValue) &&
+                        fieldValue.length === 0
+                    ) {
+                        errorMessage = `"${field
+                            .replace(/pks/gi, "PKS")
+                            .replace(
+                                /_./g,
+                                (match) => " " + match.charAt(1).toUpperCase(),
+                            )
+                            .replace(/^./, (match) =>
+                                match.toUpperCase(),
+                            )}" dibutuhkan.`;
+                    } else if (
+                        typeof fieldValue === "object" &&
+                        fieldValue.length === 0
+                    ) {
+                        errorMessage = `"${field
+                            .replace(/pks/gi, "PKS")
+                            .replace(
+                                /_./g,
+                                (match) => " " + match.charAt(1).toUpperCase(),
+                            )
+                            .replace(/^./, (match) =>
+                                match.toUpperCase(),
+                            )}" dibutuhkan.`;
+                    }
 
-                // If there's an error, trigger setFieldError to display it in InputForm (if setFieldError is provided)
-                if (errorMessage) {
-                    errorFound = true;
-                    if (setFieldError) {
-                        setFieldError(`rows[${index}].${field}`, errorMessage);
+                    // If there's an error, trigger setFieldError to display it in InputForm (if setFieldError is provided)
+                    if (errorMessage) {
+                        errorFound = true;
+                        if (setFieldError) {
+                            setFieldError(
+                                `rows[${index}].${field}`,
+                                errorMessage,
+                            );
+                        }
                     }
                 }
-            }
-        });
+            });
+        }
 
         return !errorFound;
     };
