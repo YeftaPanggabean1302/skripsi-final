@@ -70,27 +70,43 @@ class CovenantDetail extends Model implements Auditable
     {
         $now = Carbon::now();
         $jatuh_tempo = Carbon::createFromFormat('Y-m-d', $this->tanggal_jatuh_tempo);
+
         $daysDifference = $now->diffInWeekdays($jatuh_tempo);
         $due = json_decode($notification->due, true);
         $due = $due ? $due[0] : 0;
 
-        if($notification->schedule === 'd+'){
-            if($now->startOfDay()->gt($jatuh_tempo->startOfDay())){
-                $user = User::find($this->updated_by);
-                if($daysDifference === $due){
-                    if($notification->media === "email"){
-                        $notification->sendEmail([]);
-                    } else {
-                        ReminderModel::create(
-                            ["ids_primary_module" => $this->id, "module" => "covenant", "messages" => $notification->message, "to_role" => json_encode([$user->role_id])]
-                        );
+        if($notification->trigger === "sebelum_jatuh_tempo"){
+            if($notification->schedule === 'd+'){
+                if($now->startOfDay()->gt($jatuh_tempo->startOfDay())){
+                    $user = User::find($this->updated_by);
+                    if($daysDifference == $due){
+                        if($notification->media === "email"){
+                            $notification->sendEmail([]);
+                        } else {
+                            ReminderModel::create(
+                                ["ids_primary_module" => $this->id, "module" => "covenant", "messages" => $notification->message, "to_role" => json_encode([$user->role_id])]
+                            );
+                        }
+                    }
+                }
+            } elseif($notification->schedule === 'd-'){
+                if($now->startOfDay()->lt($jatuh_tempo->startOfDay())){
+                    $user = User::find($this->updated_by);
+                    if($daysDifference == $due){
+                        if($notification->media === "email"){
+                            $notification->sendEmail([]);
+                        } else {
+                            ReminderModel::create(
+                                ["ids_primary_module" => $this->id, "module" => "covenant", "messages" => $notification->message, "to_role" => json_encode([$user->role_id])]
+                            );
+                        }
                     }
                 }
             }
-        } elseif($notification->schedule === 'd-'){
-            if($now->startOfDay()->lt($jatuh_tempo->startOfDay())){
+        } elseif($notification->trigger === "jatuh_tempo"){
+            if($now->startOfDay()->equalTo($jatuh_tempo->startOfDay())){
                 $user = User::find($this->updated_by);
-                if($daysDifference === $due){
+                if($daysDifference == 0){
                     if($notification->media === "email"){
                         $notification->sendEmail([]);
                     } else {
