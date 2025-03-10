@@ -55,7 +55,7 @@ class Kernel extends ConsoleKernel
         // $schedule->command("remindercovenantjatuhtempo:check")->weekdays()->at('07:00');
 
         // Process PUMK notifications every hour
-        $schedule->command('notifications:process-pumk')->hourly();
+        $schedule->command('notifications:process-pumk')->everyFourHours();
     }
 
     /**
