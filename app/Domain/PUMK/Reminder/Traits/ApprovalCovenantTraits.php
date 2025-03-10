@@ -12,12 +12,26 @@ use Illuminate\Support\Facades\Mail;
 
 trait ApprovalCovenantTraits
 {
-    public function setReminderApprovalCovenant($covenantDetailId, $message, $toRole = null){
+    public function setReminderApprovalCovenant($covenantDetailId, string $status, string $message, $toRole = null){
         try{
             DB::beginTransaction();
 
+            // Determine the email trigger based on status
+            if (strtolower($status) === 'upload_reminder') {
+                $emailTrigger = 'upload_reminder';
+            } else {
+                $emailTrigger = strtolower($status) === 'disetujui' ? 'disetujui' : 'ditolak';
+            }
+
+            // Get notification rule for covenant module with current trigger
+            $notificationRule = Notification::getNotificationRule('covenant', $emailTrigger, 'system');
+
+            $contentMessage = $message;
+            if($notificationRule){
+                $contentMessage = $notificationRule->message;
+            }
             ReminderModel::create(
-                ["ids_primary_module" => $covenantDetailId, "module" => "covenant", "messages" => $message, "to_role" => $toRole]
+                ["ids_primary_module" => $covenantDetailId, "module" => "covenant", "messages" => $contentMessage, "to_role" => $toRole]
             );
 
             DB::commit();
@@ -49,7 +63,7 @@ trait ApprovalCovenantTraits
             }
 
             // Get notification rule for covenant module with current trigger
-            $notificationRule = Notification::getEmailRule('covenant', $emailTrigger);
+            $notificationRule = Notification::getNotificationRule('covenant', $emailTrigger, 'email');
 
             // Prepare email data
             $emailData = [

@@ -10,6 +10,7 @@ import DetailPUMK from "@/Layouts/Components/DetailPUMK";
 import MainPUMK from "@/Layouts/MainPUMK";
 import { PermissionCheck } from "@/Utils/PermissionCheck";
 import { formatSnakeCase, Ucfirst } from "@/Utils/StringUtils";
+import { head } from "lodash";
 import React from "react";
 
 interface DetailProps {
@@ -28,6 +29,25 @@ interface DetailProps {
 }
 
 const Detail = ({ details }: DetailProps) => {
+    const detailTableColumn =
+        details.media === "system"
+            ? [
+                  { label: "Media", key: "media" },
+                  { label: "Modul", key: "modul" },
+                  { label: "Trigger", key: "trigger" },
+                  { label: "Subject", key: "subject" },
+                  { label: "Body", key: "body" },
+              ]
+            : [
+                  { label: "Media", key: "media" },
+                  { label: "Modul", key: "modul" },
+                  { label: "Trigger", key: "trigger" },
+                  { label: "Subject", key: "subject" },
+                  { label: "To", key: "to" },
+                  { label: "CC", key: "cc" },
+                  { label: "BCC", key: "bcc" },
+                  { label: "Body", key: "body" },
+              ];
     return (
         <MainPUMK
             header="Notifikasi"
@@ -127,40 +147,7 @@ const Detail = ({ details }: DetailProps) => {
                                             id="tab_default_1"
                                         >
                                             <VerticalTablePUMK
-                                                labels={[
-                                                    {
-                                                        label: "Media",
-                                                        key: "media",
-                                                    },
-                                                    {
-                                                        label: "Modul",
-                                                        key: "modul",
-                                                    },
-                                                    {
-                                                        label: "Subject",
-                                                        key: "subject",
-                                                    },
-                                                    {
-                                                        label: "Trigger",
-                                                        key: "trigger",
-                                                    },
-                                                    {
-                                                        label: "To",
-                                                        key: "to",
-                                                    },
-                                                    {
-                                                        label: "CC",
-                                                        key: "cc",
-                                                    },
-                                                    {
-                                                        label: "BCC",
-                                                        key: "bcc",
-                                                    },
-                                                    {
-                                                        label: "Body",
-                                                        key: "body",
-                                                    },
-                                                ]}
+                                                labels={detailTableColumn}
                                                 data={{
                                                     media: Ucfirst(
                                                         details.media,

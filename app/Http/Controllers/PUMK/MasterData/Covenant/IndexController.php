@@ -544,6 +544,7 @@ class IndexController extends Controller
             $requester_user = User::find($covenant->updated_by);
             $reminderApproval = $this->setReminderApprovalCovenant(
                 $covenantDetail->id,
+                $request->status,
                 "<strong>" . $covenantDetail->nama_dokumen . "</strong>" . $message,
                 json_encode([$requester_user->role_id])
             );
@@ -624,7 +625,12 @@ class IndexController extends Controller
 
                 endforeach;
 
-                $reminderApproval = $this->setReminderApprovalCovenant($covenantDetail->id, "<strong>" . $curUser->name . "</strong>" . " telah mengunggah dokumen dan menunggu persetujuan untuk " . $covenantDetail->nama_dokumen, json_encode([7]));
+                $reminderApproval = $this->setReminderApprovalCovenant(
+                    $covenantDetail->id,
+                    "upload_reminder",
+                    "<strong>" . $curUser->name . "</strong>" . " telah mengunggah dokumen dan menunggu persetujuan untuk " . $covenantDetail->nama_dokumen,
+                    json_encode([7])
+                );
 
                 // Send email notification using the new trait method
                 $emailSent = $this->sendReminderApprovalNotification(

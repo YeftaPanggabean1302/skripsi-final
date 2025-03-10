@@ -36,9 +36,9 @@ class Notification extends Model
      * @param string $trigger
      * @return self|null
      */
-    public static function getEmailRule($module, $trigger)
+    public static function getNotificationRule($module, $trigger, $media='email')
     {
-        return self::where('media', 'email')
+        return self::where('media', $media)
                   ->where('modul', $module)
                   ->where('trigger', $trigger)
                   ->where('is_active', 1)
@@ -70,8 +70,8 @@ class Notification extends Model
             }
 
             // Get CC and BCC
-            $cc = json_decode($this->cc, true) ?? [];
-            $bcc = json_decode($this->bcc, true) ?? [];
+            $cc = $this->cc ?  array_filter(array_map('trim', explode(';', $this?->cc))) : [];
+            $bcc = $this->bcc ?  array_filter(array_map('trim', explode(';', $this?->bcc))) : [];
 
             // Format message with variables from data
             $message = $this->message;

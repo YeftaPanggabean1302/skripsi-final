@@ -25,9 +25,9 @@ const Index = () => {
                 showButtonAdd={PermissionCheck([
                     PermissionPUMK.pumkNotifikasiCreate.toString(),
                 ])}
-                centerTextColumns={["modul", "trigger", "media"]}
+                centerTextColumns={["modul_formatted", "trigger", "media"]}
                 capitalizeColumns={["trigger", "media"]}
-                snakeCaseColumns={["modul", "trigger"]}
+                snakeCaseColumns={["modul_formatted", "trigger"]}
             />
         </MainPUMK>
     );
