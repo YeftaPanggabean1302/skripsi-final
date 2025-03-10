@@ -284,7 +284,7 @@ const Detail = (data) => {
                     </div>
                     <CardNoHeader addClassCard="border-0" addClass="m-4">
                         <div className="tabbable-line">
-                            <ul className="nav nav-tabs fs-9">
+                            <ul className="nav nav-tabs fs-8 fw-bold">
                                 <li
                                     onClick={() =>
                                         handleTabClick(

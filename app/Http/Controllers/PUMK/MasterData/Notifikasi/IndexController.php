@@ -59,6 +59,20 @@ class IndexController extends Controller
 
         $data = $query->paginate($request->get('per_page', 10));
 
+        // Format module names in the results
+        $data->through(function ($item) {
+            $moduleFormatMap = [
+                'fpkk' => 'FPKK',
+                'pks' => 'PKS',
+                'spm_pum' => 'SPM/PUM',
+                // Add more mappings as needed
+            ];
+
+            $item->modul_formatted = $moduleFormatMap[$item->modul] ?? $item->modul;
+
+            return $item;
+        });
+
         return [
             'data' => $data
         ];
