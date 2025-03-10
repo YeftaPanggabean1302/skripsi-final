@@ -7074,7 +7074,7 @@ header .form-inline .search-form.close {
     background: #eaffe9;
     border-radius: 8px;
     font-weight: 400;
-    width: 100px; /* Set a fixed width */
+    min-width: 100px; /* Set a fixed width */
     text-align: center; /* Center the text */
 }
 

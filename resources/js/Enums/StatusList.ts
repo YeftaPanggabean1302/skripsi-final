@@ -9,3 +9,9 @@ export const StatusListNotifikasi = [
     { value: "2", label: "Non-Aktif" },
     { value: "3", label: "Draft" },
 ];
+
+
+export const StatusMediaList = [
+    { value: "email", label: "Email" },
+    { value: "system", label: "System" },
+];

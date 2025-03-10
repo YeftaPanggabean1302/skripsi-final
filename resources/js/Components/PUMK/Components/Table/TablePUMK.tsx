@@ -1,7 +1,11 @@
 import React, { useState } from "react";
 import { Link } from "@inertiajs/inertia-react";
 import { YearList } from "@/Enums/YearList";
-import { StatusList, StatusListNotifikasi } from "@/Enums/StatusList";
+import {
+    StatusList,
+    StatusListNotifikasi,
+    StatusMediaList,
+} from "@/Enums/StatusList";
 import InputForm from "../Forms/InputForms";
 import FilterBox from "../Inputs/FilterBox";
 import Table from "./Main/Table";
@@ -28,6 +32,7 @@ interface TableProps {
     showAllLembagaFilter?: boolean;
     showStatusTerkiniFilter?: boolean;
     showStatusNotifikasiFilter?: boolean;
+    showFilterMedia?: boolean;
     toCurrencyColumn?: string[];
     replaceBrower?: boolean;
     dateFormatColumn?: string[];
@@ -61,6 +66,7 @@ const TablePUMK = ({
     showStatusTerkiniFilter = false,
     showAllLembagaFilter = false,
     showStatusNotifikasiFilter = false,
+    showFilterMedia = false,
     toCurrencyColumn = [],
     dateFormatColumn = [],
     lembagaList = [],
@@ -82,6 +88,7 @@ const TablePUMK = ({
         string | number
     >("");
     const [startDate, setStartDate] = useState<string | number>("");
+    const [mediaFilter, setMediaFilter] = useState<string | number>("");
     const [endDate, setEndDate] = useState<string | number>("");
     const [sortColumn, setSortColumn] = useState<string | null>(null);
     const [sortOrder, setSortOrder] = useState(null);
@@ -320,6 +327,20 @@ const TablePUMK = ({
                             }}
                         />
                     )}
+
+                    {showFilterMedia && (
+                        <FilterBox
+                            items={StatusMediaList}
+                            onChange={setMediaFilter}
+                            defaultValue={mediaFilter}
+                            placeholderOptions={"Media"}
+                            selectAll={true}
+                            addStyle={{
+                                fontSize: "0.9rem",
+                                minWidth: "fit-content",
+                            }}
+                        />
+                    )}
                 </div>
             </div>
 
@@ -339,6 +360,7 @@ const TablePUMK = ({
                     yearFilter={yearFilter}
                     statusFilter={statusFilter}
                     statusTerkiniFilter={statusTerkiniFilter}
+                    statusFilterMedia={mediaFilter}
                     lembagaFilter={lembagaFilter[0]?.value}
                     startDate={startDate}
                     endDate={endDate}

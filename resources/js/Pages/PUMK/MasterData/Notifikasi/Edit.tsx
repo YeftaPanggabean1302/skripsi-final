@@ -13,6 +13,7 @@ import { DraftButton } from "@/Components/PUMK/Components/Buttons/Notifikasi/Dra
 import { SubmitButton } from "@/Components/PUMK/Components/Buttons/Notifikasi/SubmitButton";
 import "../../../../../../resources/css/custom-dropdown.css";
 import { usePage } from "@inertiajs/inertia-react";
+import { set } from "lodash";
 
 // Update the Form interface to include all needed properties
 interface Form {
@@ -167,15 +168,25 @@ const Edit = () => {
                 }
 
                 // Handle due date for monthly schedule
-                else if (
-                    form.schedule === "monthly" &&
-                    Array.isArray(form.due)
-                ) {
+                if (form.schedule === "monthly" && Array.isArray(form.due)) {
                     const monthlyDueOptions = form.due.map((day) => ({
                         label: day,
                         value: day,
                     }));
                     setSelectedDueDateMonthlyEmail(monthlyDueOptions);
+                }
+
+                // Handle due date for daily schedule
+                if (form.schedule === "d+" || form.schedule === "d-") {
+                    setFormState((prev) => ({
+                        ...prev,
+                        email: [
+                            {
+                                ...prev.email[0],
+                                due_date: form.due[0] || "",
+                            },
+                        ],
+                    }));
                 }
             }
 
@@ -207,15 +218,25 @@ const Edit = () => {
                 }
 
                 // Handle due date for monthly schedule
-                else if (
-                    form.schedule === "monthly" &&
-                    Array.isArray(form.due)
-                ) {
+                if (form.schedule === "monthly" && Array.isArray(form.due)) {
                     const monthlyDueOptions = form.due.map((day) => ({
                         label: day,
                         value: day,
                     }));
                     setSelectedDueDateMonthlySystem(monthlyDueOptions);
+                }
+
+                // Handle due date for daily schedule
+                if (form.schedule === "d+" || form.schedule === "d-") {
+                    setFormState((prev) => ({
+                        ...prev,
+                        system: [
+                            {
+                                ...prev.system[0],
+                                due_date: form.due[0] || "",
+                            },
+                        ],
+                    }));
                 }
             }
         }

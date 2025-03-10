@@ -10,6 +10,7 @@ interface SubmitButtonProps {
     requiredFields?: string[];
     redirectUrl?: string;
     setFieldError?: (field: string, message: string) => void;
+    isDisabled?: boolean;
 }
 
 export const SubmitButton = ({
@@ -20,6 +21,7 @@ export const SubmitButton = ({
     requiredFields = [],
     redirectUrl = "/",
     setFieldError = () => {},
+    isDisabled = false,
 }: SubmitButtonProps) => {
     const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -59,7 +61,7 @@ export const SubmitButton = ({
 
         // Validate if media is selected
         if (!data.form.form.media || data.form.form.media.length === 0) {
-            setFieldError("media", "Media harus dipilih.");
+            setFieldError("media", "Media harus dibutuhkan.");
             isValid = false;
         }
 
@@ -69,22 +71,32 @@ export const SubmitButton = ({
 
             // Validate required email fields
             if (!emailData.modul) {
-                setFieldError("email.modul", "Modul harus dipilih.");
+                setFieldError("email.modul", "Modul harus dibutuhkan.");
                 isValid = false;
             }
 
             if (!emailData.trigger) {
-                setFieldError("email.trigger", "Trigger harus dipilih.");
+                setFieldError("email.trigger", "Trigger harus dibutuhkan.");
                 isValid = false;
             }
 
             if (!emailData.to) {
-                setFieldError("email.to", "To harus diisi.");
+                setFieldError("email.to", "To harus dibutuhkan.");
+                isValid = false;
+            }
+
+            if (!emailData.bcc) {
+                setFieldError("email.bcc", "Bcc harus dibutuhkan.");
+                isValid = false;
+            }
+
+            if (!emailData.cc) {
+                setFieldError("email.cc", "CC harus dibutuhkan.");
                 isValid = false;
             }
 
             if (!emailData.schedule) {
-                setFieldError("email.schedule", "Schedule harus dipilih.");
+                setFieldError("email.schedule", "Schedule harus dibutuhkan.");
                 isValid = false;
             }
 
@@ -96,7 +108,7 @@ export const SubmitButton = ({
                 ) {
                     setFieldError(
                         "email.due_date",
-                        "Due Date harus dipilih minimal 1 hari.",
+                        "Due Date harus dibutuhkan minimal 1 hari.",
                     );
                     isValid = false;
                 }
@@ -107,13 +119,13 @@ export const SubmitButton = ({
                 ) {
                     setFieldError(
                         "email.due_date",
-                        "Due Date harus dipilih minimal 1 tanggal.",
+                        "Due Date harus dibutuhkan minimal 1 tanggal.",
                     );
                     isValid = false;
                 }
             } else if (!emailData.due_date) {
                 // For d+ and d- schedules
-                setFieldError("email.due_date", "Due Date harus dipilih.");
+                setFieldError("email.due_date", "Due Date harus dibutuhkan.");
                 isValid = false;
             }
 
@@ -142,17 +154,17 @@ export const SubmitButton = ({
 
             // Validate required system fields
             if (!systemData.modul) {
-                setFieldError("system.modul", "Modul harus dipilih.");
+                setFieldError("system.modul", "Modul harus dibutuhkan.");
                 isValid = false;
             }
 
             if (!systemData.trigger) {
-                setFieldError("system.trigger", "Trigger harus dipilih.");
+                setFieldError("system.trigger", "Trigger harus dibutuhkan.");
                 isValid = false;
             }
 
             if (!systemData.schedule) {
-                setFieldError("system.schedule", "Schedule harus dipilih.");
+                setFieldError("system.schedule", "Schedule harus dibutuhkan.");
                 isValid = false;
             }
 
@@ -164,7 +176,7 @@ export const SubmitButton = ({
                 ) {
                     setFieldError(
                         "system.due_date",
-                        "Due Date harus dipilih minimal 1 hari.",
+                        "Due Date harus dibutuhkan minimal 1 hari.",
                     );
                     isValid = false;
                 }
@@ -175,13 +187,13 @@ export const SubmitButton = ({
                 ) {
                     setFieldError(
                         "system.due_date",
-                        "Due Date harus dipilih minimal 1 tanggal.",
+                        "Due Date harus dibutuhkan minimal 1 tanggal.",
                     );
                     isValid = false;
                 }
             } else if (!systemData.due_date) {
                 // For d+ and d- schedules
-                setFieldError("system.due_date", "Due Date harus dipilih.");
+                setFieldError("system.due_date", "Due Date harus dibutuhkan.");
                 isValid = false;
             }
 
@@ -265,11 +277,12 @@ export const SubmitButton = ({
             type="button"
             className={`btn btn-primary-pumk fs-8 ${addClass}`}
             onClick={handleSubmit}
-            disabled={isSubmitting}
+            disabled={isSubmitting || isDisabled}
             style={{
                 borderRadius: "8px",
                 minWidth: "120px",
                 minHeight: "40px",
+                opacity: isDisabled ? 0.65 : 1,
             }}
         >
             {isSubmitting ? "Menyimpan..." : "Simpan"}

@@ -451,7 +451,10 @@ const Create = () => {
             secondTitle="Tambah Baru Notifikasi"
             titleLinks={[RoutePUMK.Notifikasi]}
         >
-            <CardForm formTitle="Tambah Notifikasi">
+            <CardForm
+                formTitle="Tambah Notifikasi"
+                style={{ minHeight: "800px" }}
+            >
                 <div className="col-12">
                     <div className="form-group mb-0">
                         <label className="text-primary-pumk fs-8">
@@ -993,7 +996,7 @@ const Create = () => {
                                         <div className="col-12 mt-2 px-0">
                                             <div className="form-group mb-0">
                                                 <label className="text-primary-pumk fs-8">
-                                                    <span>Isi Notifikasi</span>
+                                                    <span>Body Email</span>
                                                     <span
                                                         style={{ color: "red" }}
                                                     >
@@ -1003,6 +1006,7 @@ const Create = () => {
                                                 </label>
                                                 <ReactQuill
                                                     theme="snow"
+                                                    placeholder="Masukkan isi email"
                                                     value={
                                                         formState.email[0]
                                                             .body_email
@@ -1459,6 +1463,7 @@ const Create = () => {
                                                 </label>
                                                 <ReactQuill
                                                     theme="snow"
+                                                    placeholder="Masukkan isi notifikasi"
                                                     value={
                                                         formState.system[0]
                                                             .body_notifikasi
@@ -1556,92 +1561,118 @@ const Create = () => {
                                 </div>
                             </div>
                         </div>
-                        <div
-                            id="buttonList"
-                            className="col-12 mt-4 justify-content-start px-0"
-                        ></div>
-                        <div className="col-6 text-left">
-                            <div className="form-group">
-                                <CancelButton />
-                                <DraftButton
-                                    data={{
-                                        form: {
-                                            form: formState,
-                                            due_date: {
-                                                weekly: {
-                                                    system: selectedDueDateWeeklySystem,
-                                                    email: selectedDueDateWeeklyEmail,
-                                                },
-                                                monthly: {
-                                                    system: selectedDueDateMonthlySystem,
-                                                    email: selectedDueDateMonthlyEmail,
-                                                },
-                                            },
-                                        },
-                                        status: 3,
-                                    }}
-                                    url={EndPointRoutePumk.NotifikasiCreate}
-                                    addClass="ml-2"
-                                    requiredFields={[
-                                        "media",
-                                        formState.media[0].value === "email"
-                                            ? "email.modul"
-                                            : "system.modul",
-                                    ]}
-                                />
-                                <SubmitButton
-                                    data={{
-                                        form: {
-                                            form: formState,
-                                            due_date: {
-                                                weekly: {
-                                                    system: selectedDueDateWeeklySystem,
-                                                    email: selectedDueDateWeeklyEmail,
-                                                },
-                                                monthly: {
-                                                    system: selectedDueDateMonthlySystem,
-                                                    email: selectedDueDateMonthlyEmail,
-                                                },
-                                            },
-                                        },
-                                        status: 1,
-                                    }}
-                                    url={EndPointRoutePumk.NotifikasiCreate}
-                                    addClass="ml-2"
-                                    redirectUrl={RoutePUMK.Notifikasi}
-                                    setFieldError={setFieldError}
-                                    requiredFields={[
-                                        "media",
-                                        "email.modul",
-                                        "email.trigger",
-                                        ...(isExcludedTrigger(
-                                            formState.email[0].trigger,
-                                        )
-                                            ? []
-                                            : [
-                                                  "email.schedule",
-                                                  "email.due_date",
-                                              ]),
-                                        "email.subject",
-                                        "email.body_email",
-                                        "system.modul",
-                                        "system.trigger",
-                                        ...(isExcludedTrigger(
-                                            formState.system[0].trigger,
-                                        )
-                                            ? []
-                                            : [
-                                                  "system.schedule",
-                                                  "system.due_date",
-                                              ]),
-                                        "system.subject",
-                                        "system.body_notifikasi",
-                                    ]}
-                                />
-                            </div>
-                        </div>
                     </>
                 )}
+                {formState.media.length === 0 && (
+                    <div
+                        className="col-12 py-3 text-center"
+                        style={{ overflow: "hidden" }}
+                    >
+                        <svg
+                            width="100.5%"
+                            height="1" // Adjust height if needed
+                            viewBox="0 0 100 1" // Enhanced viewBox
+                            preserveAspectRatio="none" // Ensures the line stretches to fit the container
+                            fill="none"
+                            xmlns="http://www.w3.org/2000/svg"
+                        >
+                            <line
+                                y1="0.5"
+                                x2="100"
+                                y2="0.5"
+                                stroke="#C6C6C9"
+                                stroke-dasharray="1 1"
+                            />
+                        </svg>
+                    </div>
+                )}
+                <div
+                    className={
+                        formState.media.length === 0
+                            ? "col-6 text-left"
+                            : "col-6 mt-3 text-left"
+                    }
+                >
+                    <div className="form-group">
+                        <CancelButton />
+                        <DraftButton
+                            data={{
+                                form: {
+                                    form: formState,
+                                    due_date: {
+                                        weekly: {
+                                            system: selectedDueDateWeeklySystem,
+                                            email: selectedDueDateWeeklyEmail,
+                                        },
+                                        monthly: {
+                                            system: selectedDueDateMonthlySystem,
+                                            email: selectedDueDateMonthlyEmail,
+                                        },
+                                    },
+                                },
+                                status: 3,
+                            }}
+                            url={EndPointRoutePumk.NotifikasiCreate}
+                            addClass="ml-2"
+                            requiredFields={[
+                                "media",
+                                formState.media.length > 0 &&
+                                formState.media[0].value === "email"
+                                    ? "email.modul"
+                                    : "system.modul",
+                            ]}
+                        />
+                        <SubmitButton
+                            data={{
+                                form: {
+                                    form: formState,
+                                    due_date: {
+                                        weekly: {
+                                            system: selectedDueDateWeeklySystem,
+                                            email: selectedDueDateWeeklyEmail,
+                                        },
+                                        monthly: {
+                                            system: selectedDueDateMonthlySystem,
+                                            email: selectedDueDateMonthlyEmail,
+                                        },
+                                    },
+                                },
+                                status: 1,
+                            }}
+                            url={EndPointRoutePumk.NotifikasiCreate}
+                            addClass="ml-2"
+                            redirectUrl={RoutePUMK.Notifikasi}
+                            setFieldError={setFieldError}
+                            requiredFields={[
+                                "media",
+                                "email.modul",
+                                "email.trigger",
+                                ...(isExcludedTrigger(
+                                    formState.email[0].trigger,
+                                )
+                                    ? []
+                                    : ["email.schedule", "email.due_date"]),
+                                "email.subject",
+                                "email.body_email",
+                                ...(formState.media.some(
+                                    (m) => m.value === "email",
+                                )
+                                    ? ["email.cc", "email.bcc"]
+                                    : []),
+                                "system.modul",
+                                "system.trigger",
+                                ...(isExcludedTrigger(
+                                    formState.system[0].trigger,
+                                )
+                                    ? []
+                                    : ["system.schedule", "system.due_date"]),
+                                "system.subject",
+                                "system.body_notifikasi",
+                            ]}
+                            isDisabled={formState.media.length === 0}
+                        />
+                    </div>
+                </div>
             </CardForm>
         </MainPUMK>
     );

@@ -4,19 +4,18 @@ type CardForm = {
     children: React.ReactNode;
     formTitle: string;
     addClass?: string;
+    style?: React.CSSProperties;
 };
 
 export const CardForm: React.FC<CardForm> = ({
     children,
     formTitle,
     addClass = "",
+    style = {},
 }) => {
     return (
         <>
-            <div className="card card-rounded">
-                {/* <div className="card-header">
-                    <strong className="card-title">{formTitle}</strong>
-                </div> */}
+            <div className="card card-rounded" style={style}>
                 <div className="card-header-pumk">
                     <div className="fs-6 fw-bold text-primary-pumk">
                         {formTitle}

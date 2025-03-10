@@ -50,6 +50,11 @@ class IndexController extends Controller
             $query->where('notification_status_pumk.id', $request->input('status'));
         }
 
+        // Filter by media if provided
+        if ($request->has('status_media') && !empty($request->input('status_media'))) {
+            $query->where('media', $request->input('status_media'));
+        }
+
         // Sort by request if exist
         if ($request->has('sortColumn') && !empty($request->input('sortColumn'))) {
             $query->orderBy($request->input('sortColumn'), $request->input("sortOrder"));
