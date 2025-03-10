@@ -18,6 +18,7 @@ const Index = () => {
                 linkAdd={`${EndPointRoutePumk.NotifikasiCreate}`}
                 showYearFilter={false}
                 showStatusFilter={false}
+                showFilterMedia={true}
                 showStatusNotifikasiFilter={true}
                 linkDetail={`${RoutePUMK.NotifikasiDetail}`}
                 columns={TableNotifikasi}

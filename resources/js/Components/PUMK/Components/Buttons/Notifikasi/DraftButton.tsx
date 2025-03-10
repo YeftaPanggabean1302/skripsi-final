@@ -33,8 +33,6 @@ export const DraftButton: React.FC<DraftButtonProps> = ({
         const missingFields: string[] = [];
 
         for (const field of requiredFields) {
-            console.log(field, requiredFields);
-
             // Handle nested field paths (e.g., "email.modul")
             if (field.includes(".")) {
                 const [section, subField] = field.split(".");
@@ -60,9 +58,9 @@ export const DraftButton: React.FC<DraftButtonProps> = ({
         }
 
         if (missingFields.length > 0) {
-            return `Field ${Ucfirst(
+            return `Field "${Ucfirst(
                 missingFields.map((field) => field.split(".").pop()).join(", "),
-            )} harus di isi!`;
+            )}" dibutuhkan!`;
         }
 
         return null;

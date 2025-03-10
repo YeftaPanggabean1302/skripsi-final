@@ -51,6 +51,7 @@ interface TableProps {
     showStatusFilter?: boolean;
     showStatusTerkiniFilter?: boolean;
     showLembagaFilter?: boolean;
+    statusFilterMedia?: string | number;
     showStatusNotifikasiFilter?: boolean;
     showEntries?: boolean;
     modules?: string;
@@ -86,6 +87,7 @@ const Table = ({
     yearFilter,
     statusFilter,
     statusTerkiniFilter,
+    statusFilterMedia,
     lembagaFilter,
     startDate,
     endDate,
@@ -144,6 +146,7 @@ const Table = ({
         dataPerPage,
         statusFilter,
         statusTerkiniFilter,
+        statusFilterMedia,
         lembagaFilter,
         startDate,
         endDate,
@@ -186,6 +189,7 @@ const Table = ({
                     lembaga: showLembagaFilter
                         ? lembagaFilter ?? undefined
                         : undefined,
+                    status_media: statusFilterMedia ?? undefined,
                     per_page: dataPerPage ?? 10,
                     start_date: startDate ? startDate : null,
                     end_date: endDate ? endDate : null,
