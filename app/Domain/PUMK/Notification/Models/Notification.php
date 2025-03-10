@@ -52,7 +52,7 @@ class Notification extends Model
      * @param mixed $data Data containing recipient information
      * @return bool
      */
-    public function sendEmail($data)
+    public function sendEmail($data=[])
     {
         try {
             // Get primary recipient email
@@ -78,7 +78,7 @@ class Notification extends Model
             $subject = $this->subject;
 
             // Send email using Laravel Mail facade
-            Mail::send('emails.raw', ['content' => $message], function ($mail) use ($to, $cc, $bcc, $subject) {
+            Mail::send('emails.notification', ['content' => $message, 'subject' => $subject], function ($mail) use ($to, $cc, $bcc, $subject) {
                 $mail->to($to);
 
                 if (!empty($cc)) {

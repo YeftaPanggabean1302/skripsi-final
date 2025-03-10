@@ -8,54 +8,42 @@
             font-family: Arial, sans-serif;
             line-height: 1.6;
             color: #333;
+        }
+        .container {
             max-width: 600px;
             margin: 0 auto;
+            padding: 20px;
         }
         .header {
-            background-color: #0056b3;
-            padding: 20px;
-            color: white;
+            background-color: #f8f9fa;
+            padding: 15px;
             text-align: center;
+            border-bottom: 2px solid #ddd;
         }
         .content {
-            padding: 20px;
-            background-color: #f9f9f9;
-            border: 1px solid #ddd;
+            padding: 20px 0;
         }
         .footer {
-            margin-top: 20px;
+            margin-top: 30px;
             text-align: center;
             font-size: 12px;
             color: #777;
-        }
-        .module-tag {
-            display: inline-block;
-            background-color: #e9ecef;
-            padding: 3px 8px;
-            border-radius: 4px;
-            font-size: 12px;
-            margin-bottom: 10px;
+            border-top: 1px solid #ddd;
+            padding-top: 20px;
         }
     </style>
 </head>
 <body>
-    <div class="header">
-        <h2>{{ $subject }}</h2>
-    </div>
-
-    <div class="content">
-        @if(isset($modul))
-            <div class="module-tag">{{ ucfirst(str_replace('_', ' ', $modul)) }}</div>
-        @endif
-
-        <div>
-            {!! $message !!}
+    <div class="container">
+        <div class="content">
+            <div>
+                {!! $content !!}
+            </div>
         </div>
-    </div>
 
-    <div class="footer">
-        <p>This is an automated notification from the PUMK System. Please do not reply to this email.</p>
-        <p>&copy; {{ date('Y') }} Your Organization Name</p>
+        <div class="footer">
+            <p>Ini adalah email notifikasi otomatis. Mohon tidak membalas email ini.</p>
+        </div>
     </div>
 </body>
 </html>
