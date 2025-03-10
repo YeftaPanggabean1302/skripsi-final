@@ -100,8 +100,6 @@ class CovenantDetail extends Model implements Auditable
                     }
                 }
             }
-        } else {
-
         }
     }
 }

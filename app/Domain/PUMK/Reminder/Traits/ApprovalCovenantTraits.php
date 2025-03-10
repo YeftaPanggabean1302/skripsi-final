@@ -70,8 +70,10 @@ trait ApprovalCovenantTraits
                 // For upload_reminder, send to leaders who need to approve
                 if (empty($toRecipients)) {
                     $toRecipients = [$this->getLeaderRecipients($covenantDetail)];
-                    Log::channel("email_log")->warning('No leader recipients found for upload reminder');
-                    return false;
+                    if (empty($toRecipients)) {
+                        Log::channel("email_log")->warning('No leader recipients found for upload reminder');
+                        return false;
+                    }
                 }
             } else {
                 // For approval status (disetujui/ditolak), use notification rule recipients
@@ -131,7 +133,7 @@ trait ApprovalCovenantTraits
                 ->where('role_id', 7)
                 ->first();
 
-            return $approver->email;
+                return $approver->email;
         } catch (\Exception $e) {
             Log::error('Error fetching leader recipients: ' . $e->getMessage());
             return [];
