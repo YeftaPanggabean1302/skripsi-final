@@ -141,7 +141,7 @@ class NotificationPumkService
      */
     private function shouldSendNotification(Notification $notification)
     {
-        if($notification->is_active == 0){
+        if($notification->is_active != 1){
             return false;
         }
 
