@@ -141,6 +141,10 @@ class NotificationPumkService
      */
     private function shouldSendNotification(Notification $notification)
     {
+        if($notification->is_active == 0){
+            return false;
+        }
+
         // For draft and selesai triggers, always return true
         if (in_array($notification->trigger, ['draft', 'selesai'])) {
             return true;

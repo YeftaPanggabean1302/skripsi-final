@@ -127,25 +127,40 @@ trait CheckPermission
 
         if($notification->modul == "assessment"){
             // Check Assessment
-            $notification_to_send = Assessment::where("status", "draft")->join("users", "users.id", "=", "assessment_pumk.created_by")->whereDate("assessment_pumk.created_at", "<=", $dateMinusFiveDays)->get(['assessment_pumk.*', 'users.name']);
-        }else if($notification->modul == "memo_penyalur"){
+            $notification_to_send = Assessment::where("status", "draft")
+                ->join("users", "users.id", "=", "assessment_pumk.created_by")
+                ->whereDate("assessment_pumk.created_at", "<=", $dateMinusFiveDays)
+                ->get(['assessment_pumk.*', 'users.name']);
+        }else if($notification->modul == "memo_penyaluran"){
             // Check Memo Penyalur
-            $notification_to_send = MemoProposal::where("status", "draft")->join("users", "users.id", "=", "memo_penyaluran_pumk.created_by")->where("memo_penyaluran_pumk.created_at", "<=", $dateMinusFiveDays)->get(['memo_penyaluran_pumk.*', 'users.name']);
-        }else if($notification->modul == "perjanjian_kerjasama"){
+            $notification_to_send = MemoProposal::where("status", "draft")
+                ->join("users", "users.id", "=", "memo_penyaluran_pumk.created_by")
+                ->whereDate("memo_penyaluran_pumk.created_at", "<=", $dateMinusFiveDays)
+                ->get(['memo_penyaluran_pumk.*', 'users.name']);
+        }else if($notification->modul == "pks"){
             // Check PKS
-            $notification_to_send = PKSModels::where("status", "draft")->join("users", "users.id", "=", "perjanjian_kerjasama_pumk.created_by")->where("perjanjian_kerjasama_pumk.created_at", "<=", $dateMinusFiveDays)->get(['perjanjian_kerjasama_pumk.*', 'users.name']);
+            $notification_to_send = PKSModels::where("status", "draft")
+                ->join("users", "users.id", "=", "perjanjian_kerjasama_pumk.created_by")
+                ->whereDate("perjanjian_kerjasama_pumk.created_at", "<=", $dateMinusFiveDays)
+                ->get(['perjanjian_kerjasama_pumk.*', 'users.name']);
         }else if($notification->modul == "verifikasi"){
             // Check verifikasi
-            $notification_to_send = VerifikasiModels::where("status", "draft")->join("users", "users.id", "=", "verifikasi_pumk.created_by")->where("verifikasi_pumk.created_at", "<=", $dateMinusFiveDays)->get(['verifikasi_pumk.*', 'users.name']);
+            $notification_to_send = VerifikasiModels::where("status", "draft")
+                ->join("users", "users.id", "=", "verifikasi_pumk.created_by")
+                ->whereDate("verifikasi_pumk.created_at", "<=", $dateMinusFiveDays)
+                ->get(['verifikasi_pumk.*', 'users.name']);
         }else if($notification->modul == "fpkk"){
             // Check fpkk
-            $notification_to_send = FpkkModels::where("status", "draft")->join("users", "users.id", "=", "fpkk_pumk.created_by")->where("fpkk_pumk.created_at", "<=", $dateMinusFiveDays)->get(['fpkk_pumk.*', 'users.name']);
+            $notification_to_send = FpkkModels::where("status", "draft")
+                ->join("users", "users.id", "=", "fpkk_pumk.created_by")
+                ->whereDate("fpkk_pumk.created_at", "<=", $dateMinusFiveDays)
+                ->get(['fpkk_pumk.*', 'users.name']);
         }else if($notification->modul == "spm_pum"){
             // Check SPM/PUM
             $notification_to_send = SpmPumModels::where("spm_pum_pumk.status", "draft")
                 ->join("users", "users.id", "=", "spm_pum_pumk.created_by")
                 ->join("assessment_pumk", "assessment_pumk.id", "=", "spm_pum_pumk.assessment_pumk_id")
-                ->where("spm_pum_pumk.created_at", "<=", $dateMinusFiveDays)->get(['spm_pum_pumk.*', 'users.name', 'assessment_pumk.nama_file_assessment']);
+                ->whereDate("spm_pum_pumk.created_at", "<=", $dateMinusFiveDays)->get(['spm_pum_pumk.*', 'users.name', 'assessment_pumk.nama_file_assessment']);
         }
 
         // Create Reminder
