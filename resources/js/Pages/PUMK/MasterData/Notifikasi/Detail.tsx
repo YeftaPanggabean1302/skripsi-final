@@ -107,12 +107,14 @@ const Detail = ({ details }: DetailProps) => {
                             />
                         )}
 
-                        <ActivateButton
-                            addClass="ml-2"
-                            apiUrl={`${EndPointRoutePumk.NotifikasiActivate}/${details.id}`}
-                            redirectUrl={`${RoutePUMK.NotifikasiDetail}/${details.id}`}
-                            currentStatus={details.status}
-                        />
+                        {details.status !== "draft" && (
+                            <ActivateButton
+                                addClass="ml-2"
+                                apiUrl={`${EndPointRoutePumk.NotifikasiActivate}/${details.id}`}
+                                redirectUrl={`${RoutePUMK.NotifikasiDetail}/${details.id}`}
+                                currentStatus={details.status}
+                            />
+                        )}
                     </div>
 
                     <div className="col-12 mt-3">
