@@ -120,8 +120,9 @@ trait CheckPermission
     public function sendReminderDraftDokumenPenyalur(Notification $notification)
     {
         $due = json_decode($notification->due, true);
+        $due = $due ? $due[0] : 0;
         // Now date
-        $dateMinusFiveDays = Carbon::now()->subDays($due[0])->format("Y-m-d");
+        $dateMinusFiveDays = Carbon::now()->subDays($due)->format("Y-m-d");
 
         $notification_to_send = [];
 
@@ -377,8 +378,9 @@ trait CheckPermission
             $updatedDate = date("Y-m-d", strtotime($details["updated_at"]));
 
             $due = json_decode($notification->due, true);
+            $due = $due ? $due[0] : 0;
 
-            if ($nowDate->diffInDays($updatedDate) >= $due[0]):
+            if ($nowDate->diffInDays($updatedDate) >= $due):
                 // ID Assessment
                 $idAssessment = ($directAssessment) ? $details["id"] : $details["assessment_pumk_id"];
 
@@ -390,7 +392,7 @@ trait CheckPermission
                 $reminderToReturn[] = [
                     "ids_primary_module" => $idAssessment,
                     "module" => "assessment_pumk",
-                    "messages" => "<strong>" . $detailsAssessment['name'] . "</strong>, Assessment File : <strong>" . $detailsAssessment["nama_file_assessment"] . "</strong> masih berada di <strong>" . $modules . "</strong> lebih dari 5 hari, segera lanjutkan ke tahap berikutnya!"
+                    "messages" => $notification->message,
                 ];
 
             endif;
