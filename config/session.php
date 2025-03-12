@@ -31,7 +31,7 @@ return [
     |
     */
 
-    'lifetime' => env('SESSION_LIFETIME', 120),
+    'lifetime' => env('SESSION_LIFETIME', 900), // Changed from 120 to 900 (15 hours)
 
     'expire_on_close' => true,
 

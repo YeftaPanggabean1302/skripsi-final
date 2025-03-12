@@ -61,7 +61,7 @@ export const SubmitButton = ({
 
         // Validate if media is selected
         if (!data.form.form.media || data.form.form.media.length === 0) {
-            setFieldError("media", "Media dibutuhkan.");
+            setFieldError("media", '"Media" dibutuhkan.');
             isValid = false;
         }
 
@@ -71,67 +71,99 @@ export const SubmitButton = ({
 
             // Validate required email fields
             if (!emailData.modul) {
-                setFieldError("email.modul", "Modul dibutuhkan.");
+                setFieldError("email.modul", '"Modul" dibutuhkan.');
                 isValid = false;
+                console.log("email", emailData.modul);
             }
 
             if (!emailData.trigger) {
-                setFieldError("email.trigger", "Trigger dibutuhkan.");
+                setFieldError("email.trigger", '"Trigger" dibutuhkan.');
                 isValid = false;
+                console.log("email", emailData.trigger);
             }
 
             if (!emailData.to) {
-                setFieldError("email.to", "To dibutuhkan.");
+                setFieldError("email.to", '"To" dibutuhkan.');
                 isValid = false;
+                console.log("to", emailData.to);
             }
 
             if (!emailData.bcc) {
-                setFieldError("email.bcc", "Bcc dibutuhkan.");
+                setFieldError("email.bcc", '"BCC" dibutuhkan.');
                 isValid = false;
+                console.log("bcc", emailData.bcc);
             }
 
             if (!emailData.cc) {
-                setFieldError("email.cc", "CC dibutuhkan.");
+                setFieldError("email.cc", '"CC" dibutuhkan.');
                 isValid = false;
+                console.log("cc", emailData.cc);
             }
 
-            if (!emailData.schedule) {
-                setFieldError("email.schedule", "Schedule dibutuhkan.");
-                isValid = false;
-            }
+            // Check if trigger type doesn't require schedule and due date
+            const exemptTriggers = [
+                "sebelum_jatuh_tempo",
+                "jatuh_tempo",
+                "disetujui",
+                "ditolak",
+                "upload_reminder",
+            ];
+            const isExemptTrigger = exemptTriggers.includes(emailData.trigger);
 
-            // Special validation for weekly and monthly schedules
-            if (emailData.schedule === "weekly") {
-                if (
-                    !data.form.due_date.weekly.email ||
-                    data.form.due_date.weekly.email.length === 0
-                ) {
-                    setFieldError(
-                        "email.due_date",
-                        "Due Date dibutuhkan minimal 1 hari.",
-                    );
+            console.log(emailData.trigger);
+
+            // Only validate schedule and due_date if not an exempt trigger
+            if (!isExemptTrigger) {
+                if (!emailData.schedule) {
+                    setFieldError("email.schedule", '"Schedule" dibutuhkan.');
                     isValid = false;
+                    console.log("schedule", emailData.schedule);
                 }
-            } else if (emailData.schedule === "monthly") {
-                if (
-                    !data.form.due_date.monthly.email ||
-                    data.form.due_date.monthly.email.length === 0
-                ) {
-                    setFieldError(
-                        "email.due_date",
-                        "Due Date  dibutuhkan minimal 1 tanggal.",
-                    );
+
+                // Special validation for weekly and monthly schedules
+                if (emailData.schedule === "weekly") {
+                    if (
+                        !data.form.due_date.weekly.email ||
+                        data.form.due_date.weekly.email.length === 0
+                    ) {
+                        setFieldError(
+                            "email.due_date",
+                            '"Due Date" dibutuhkan minimal 1 hari.',
+                        );
+                        isValid = false;
+
+                        console.log("weekly", data.form.due_date.weekly.email);
+                    }
+                } else if (emailData.schedule === "monthly") {
+                    if (
+                        !data.form.due_date.monthly.email ||
+                        data.form.due_date.monthly.email.length === 0
+                    ) {
+                        setFieldError(
+                            "email.due_date",
+                            '"Due Date" dibutuhkan minimal 1 tanggal.',
+                        );
+                        isValid = false;
+
+                        console.log(
+                            "monthly",
+                            data.form.due_date.monthly.email,
+                        );
+                    }
+                } else if (!emailData.due_date) {
+                    // For d+ and d- schedules
+                    setFieldError("email.due_date", '"Due Date" dibutuhkan.');
                     isValid = false;
+
+                    console.log("due_date", emailData.due_date);
                 }
-            } else if (!emailData.due_date) {
-                // For d+ and d- schedules
-                setFieldError("email.due_date", "Due Date dibutuhkan.");
-                isValid = false;
             }
 
             if (!emailData.subject) {
-                setFieldError("email.subject", "Subject dibutuhkan.");
+                setFieldError("email.subject", '"Subject" dibutuhkan.');
                 isValid = false;
+
+                console.log("subject", emailData.subject);
             }
 
             // Improved validation for body_email
@@ -142,6 +174,8 @@ export const SubmitButton = ({
             ) {
                 setFieldError("email.body_email", "Body Email dibutuhkan.");
                 isValid = false;
+
+                console.log("body_email", emailData.body_email);
             }
         }
 
@@ -151,51 +185,64 @@ export const SubmitButton = ({
 
             // Validate required system fields
             if (!systemData.modul) {
-                setFieldError("system.modul", "Modul dibutuhkan.");
+                setFieldError("system.modul", '"Modul" dibutuhkan.');
                 isValid = false;
             }
 
             if (!systemData.trigger) {
-                setFieldError("system.trigger", "Trigger dibutuhkan.");
+                setFieldError("system.trigger", '"Trigger" dibutuhkan.');
                 isValid = false;
             }
 
-            if (!systemData.schedule) {
-                setFieldError("system.schedule", "Schedule dibutuhkan.");
-                isValid = false;
-            }
+            // Check if trigger type doesn't require schedule and due date
+            const exemptTriggers = [
+                "sebelum_jatuh_tempo",
+                "jatuh_tempo",
+                "disetujui",
+                "ditolak",
+                "upload_reminder",
+            ];
+            const isExemptTrigger = exemptTriggers.includes(systemData.trigger);
 
-            // Special validation for weekly and monthly schedules
-            if (systemData.schedule === "weekly") {
-                if (
-                    !data.form.due_date.weekly.system ||
-                    data.form.due_date.weekly.system.length === 0
-                ) {
-                    setFieldError(
-                        "system.due_date",
-                        "Due Date dibutuhkan minimal 1 hari.",
-                    );
+            // Only validate schedule and due_date if not an exempt trigger
+            if (!isExemptTrigger) {
+                if (!systemData.schedule) {
+                    setFieldError("system.schedule", '"Schedule" dibutuhkan.');
                     isValid = false;
                 }
-            } else if (systemData.schedule === "monthly") {
-                if (
-                    !data.form.due_date.monthly.system ||
-                    data.form.due_date.monthly.system.length === 0
-                ) {
-                    setFieldError(
-                        "system.due_date",
-                        "Due Date dibutuhkan minimal 1 tanggal.",
-                    );
+
+                // Special validation for weekly and monthly schedules
+                if (systemData.schedule === "weekly") {
+                    if (
+                        !data.form.due_date.weekly.system ||
+                        data.form.due_date.weekly.system.length === 0
+                    ) {
+                        setFieldError(
+                            "system.due_date",
+                            '"Due Date" dibutuhkan minimal 1 hari.',
+                        );
+                        isValid = false;
+                    }
+                } else if (systemData.schedule === "monthly") {
+                    if (
+                        !data.form.due_date.monthly.system ||
+                        data.form.due_date.monthly.system.length === 0
+                    ) {
+                        setFieldError(
+                            "system.due_date",
+                            '"Due Date" dibutuhkan minimal 1 tanggal.',
+                        );
+                        isValid = false;
+                    }
+                } else if (!systemData.due_date) {
+                    // For d+ and d- schedules
+                    setFieldError("system.due_date", '"Due Date" dibutuhkan.');
                     isValid = false;
                 }
-            } else if (!systemData.due_date) {
-                // For d+ and d- schedules
-                setFieldError("system.due_date", "Due Date dibutuhkan.");
-                isValid = false;
             }
 
             if (!systemData.subject) {
-                setFieldError("system.subject", "Subject dibutuhkan.");
+                setFieldError("system.subject", '"Subject" dibutuhkan.');
                 isValid = false;
             }
 

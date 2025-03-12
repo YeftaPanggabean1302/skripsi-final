@@ -104,12 +104,18 @@ export const SubmitButton = ({
             if (!details["nik"]) {
                 return `Field NIK Baris ${parseFloat(index) + 1} dibutuhkan.`;
             }
-            if (nikSet.has(details["nik"])) {
+            const nikValue = details["nik"].toString().trim();
+            if (nikSet.has(nikValue)) {
                 return `Field NIK Baris ${
                     parseFloat(index) + 1
-                } Tidak boleh sama.`;
+                } tidak boleh sama.`;
             }
-            nikSet.add(details["nik"]);
+            if (!/^\d+$/.test(nikValue)) {
+                return `Field NIK Baris ${
+                    parseFloat(index) + 1
+                } harus berupa angka.`;
+            }
+            nikSet.add(nikValue);
             if (!details["alamat"]) {
                 return `Field Alamat Baris ${
                     parseFloat(index) + 1

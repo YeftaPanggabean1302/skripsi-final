@@ -30,8 +30,8 @@ export const DraftButton: React.FC<DraftButtonProps> = ({
         }
 
         const formData = data.form.form;
-        const missingFields: string[] = [];
 
+        // Check fields one at a time and return the first error encountered
         for (const field of requiredFields) {
             // Handle nested field paths (e.g., "email.modul")
             if (field.includes(".")) {
@@ -39,28 +39,23 @@ export const DraftButton: React.FC<DraftButtonProps> = ({
 
                 // Check if section exists in form
                 if (!formData[section] || formData[section].length === 0) {
-                    missingFields.push(field);
-                    continue;
+                    const fieldName = field.split(".").pop() || "";
+                    return `Field "${Ucfirst(fieldName)}" dibutuhkan!`;
                 }
 
                 // Check if the subField has a value in the first item of the section array
                 const value = formData[section][0][subField];
                 if (!value || (Array.isArray(value) && value.length === 0)) {
-                    missingFields.push(field);
+                    const fieldName = field.split(".").pop() || "";
+                    return `Field "${Ucfirst(fieldName)}" dibutuhkan!`;
                 }
             } else {
                 // Handle top-level fields (e.g., "media")
                 const value = formData[field];
                 if (!value || (Array.isArray(value) && value.length === 0)) {
-                    missingFields.push(field);
+                    return `Field "${Ucfirst(field)}" dibutuhkan!`;
                 }
             }
-        }
-
-        if (missingFields.length > 0) {
-            return `Field "${Ucfirst(
-                missingFields.map((field) => field.split(".").pop()).join(", "),
-            )}" dibutuhkan!`;
         }
 
         return null;

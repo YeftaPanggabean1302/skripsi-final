@@ -400,7 +400,8 @@ const Edit = () => {
         return (
             trigger === "disetujui" ||
             trigger === "ditolak" ||
-            trigger === "upload_reminder"
+            trigger === "upload_reminder" ||
+            trigger === "jatuh_tempo"
         );
     };
 
