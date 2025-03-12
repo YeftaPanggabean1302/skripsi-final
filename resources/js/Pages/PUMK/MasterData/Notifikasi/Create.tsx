@@ -242,7 +242,8 @@ const Create = () => {
         return (
             trigger === "disetujui" ||
             trigger === "ditolak" ||
-            trigger === "upload_reminder"
+            trigger === "upload_reminder" ||
+            trigger === "jatuh_tempo"
         );
     };
 
@@ -1093,8 +1094,7 @@ const Create = () => {
                                                         }}
                                                         className="fs-10"
                                                     >
-                                                        "Isi Body Email"
-                                                        dibutuhkan.
+                                                        "Body Email" dibutuhkan.
                                                     </div>
                                                 )}
                                             </div>
