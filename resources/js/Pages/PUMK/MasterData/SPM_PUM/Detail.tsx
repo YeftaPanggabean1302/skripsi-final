@@ -26,14 +26,19 @@ interface DetailProps {
 }
 
 const Detail = ({ details }: DetailProps) => {
+    // Initialize variables only if the file paths are not empty
     const firstFileNameInvoice = details.upload_file_invoice
-        .split(",")[0]
-        .trim();
-    const pdfSourceInvoice = `storage/uploads/spm_pum_pumk/${firstFileNameInvoice}`;
+        ? details.upload_file_invoice.split(",")[0].trim()
+        : "";
+    const pdfSourceInvoice = firstFileNameInvoice
+        ? `storage/uploads/spm_pum_pumk/${firstFileNameInvoice}`
+        : "";
     const firstFileNameKwitansi = details.upload_file_kwitansi
-        .split(",")[0]
-        .trim();
-    const pdfSourceKwitansi = `storage/uploads/spm_pum_pumk/${firstFileNameKwitansi}`;
+        ? details.upload_file_kwitansi.split(",")[0].trim()
+        : "";
+    const pdfSourceKwitansi = firstFileNameKwitansi
+        ? `storage/uploads/spm_pum_pumk/${firstFileNameKwitansi}`
+        : "";
 
     return (
         <MainPUMK
@@ -135,20 +140,28 @@ const Detail = ({ details }: DetailProps) => {
                                         details.upload_file_kwitansi,
                                 }}
                             />
-                            <label className="mt-3 fs-9 fw-bold">
-                                Preview File Invoice:
-                            </label>
-                            <PdfPreview
-                                addClass="mt-0"
-                                sourceFile={pdfSourceInvoice}
-                            />
-                            <label className="mt-5 fs-9 fw-bold">
-                                Preview File Kwitansi:
-                            </label>
-                            <PdfPreview
-                                addClass="mt-0"
-                                sourceFile={pdfSourceKwitansi}
-                            />
+                            {details.upload_file_invoice && (
+                                <>
+                                    <label className="mt-3 fs-9 fw-bold">
+                                        Preview File Invoice:
+                                    </label>
+                                    <PdfPreview
+                                        addClass="mt-0"
+                                        sourceFile={pdfSourceInvoice}
+                                    />
+                                </>
+                            )}
+                            {details.upload_file_kwitansi && (
+                                <>
+                                    <label className="mt-5 fs-9 fw-bold">
+                                        Preview File Kwitansi:
+                                    </label>
+                                    <PdfPreview
+                                        addClass="mt-0"
+                                        sourceFile={pdfSourceKwitansi}
+                                    />
+                                </>
+                            )}
                         </CardNoHeader>
                     </div>
                 </div>

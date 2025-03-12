@@ -158,10 +158,13 @@ const Detail = ({ details }: DetailProps) => {
                                     "tanggal_assessment",
                                 ]}
                             />
-                            <PdfPreview
-                                addClass="mt-5"
-                                sourceFile={pdfSource}
-                            />
+                            {details.upload_file &&
+                                details.upload_file.trim() !== "" && (
+                                    <PdfPreview
+                                        addClass="mt-5"
+                                        sourceFile={pdfSource}
+                                    />
+                                )}
                         </CardNoHeader>
                     </div>
                 </div>
