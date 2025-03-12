@@ -159,7 +159,9 @@ const Detail = ({ details }: DetailProps) => {
                                                     ),
                                                     subject: details.subject,
                                                     trigger: Ucfirst(
-                                                        details.trigger,
+                                                        formatSnakeCase(
+                                                            details.trigger,
+                                                        ),
                                                     ),
                                                     to: details.to,
                                                     cc: details.cc,
