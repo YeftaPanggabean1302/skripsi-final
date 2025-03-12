@@ -50,7 +50,6 @@ class NotificationPumkService
      */
     private function processModuleNotification(Notification $notification)
     {
-        // dd($notification->modul);
         switch ($notification->modul) {
             case 'assessment':
             case 'memo_penyaluran':
@@ -128,6 +127,7 @@ class NotificationPumkService
         } else {
             $covenantDetails = CovenantDetail::whereNull('tanggal_pemenuhan')->get();
             foreach ($covenantDetails as $covenantDetail):
+
                 $covenantDetail->setReminderJatuhTempo($notification);
             endforeach;
         }
@@ -150,16 +150,9 @@ class NotificationPumkService
             return true;
         }
 
-        if (empty($notification->due)) {
-            return false;
-        }
-
-        $due = json_decode($notification->due, true);
-        if (empty($due) || !is_array($due)) {
-            return false;
-        }
 
         $today = Carbon::now();
+
 
         switch ($notification->schedule) {
             case 'd+':
@@ -167,15 +160,23 @@ class NotificationPumkService
                 return true;
 
             case 'weekly':
+                $due = json_decode($notification->due, true);
+                if (empty($due) || !is_array($due)) {
+                    return false;
+                }
                 $dayNames = ['minggu', 'senin', 'selasa', 'rabu', 'kamis', 'jumat', 'sabtu'];
                 $todayName = strtolower($dayNames[$today->dayOfWeek]);
                 return in_array($todayName, array_map('strtolower', $due));
 
             case 'monthly':
+                $due = json_decode($notification->due, true);
+                if (empty($due) || !is_array($due)) {
+                    return false;
+                }
                 return in_array($today->day, $due);
 
             default:
-                return false;
+                return true;
         }
     }
 
