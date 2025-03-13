@@ -133,7 +133,7 @@ class LembagaPenyalurDetailsModels extends Model implements Auditable
             'drafted' => $spmPum ? (($spmPum->status == 'draft') ? true : false) : false,
             'active' => $spmPum ? (($spmPum->status == 'selesai') ? false : true) : true,
             'id' => $spmPum->id ?? 0,
-            'download_url' => "/pumk/spm-pum/download".($spmPum->id ?? 0),
+            'download_url' => "/pumk/spm-pum/download/".($spmPum->id ?? 0),
             'percentage' => 13
         ];
 
