@@ -34,6 +34,8 @@ const Detail = ({ details }: DetailProps) => {
     const firstFileName = details.upload_file.split(",")[0].trim();
     const pdfSource = `storage/uploads/fpkk_pumk/${firstFileName}`;
 
+    console.log(details.upload_file, details.upload_file == "-");
+
     return (
         <MainPUMK
             header="FPKK"
@@ -158,14 +160,13 @@ const Detail = ({ details }: DetailProps) => {
                                     "tanggal_assessment",
                                 ]}
                             />
-                            {((details.upload_file &&
-                                details.upload_file.trim() !== "") ||
-                                details.upload_file == "-") && (
-                                <PdfPreview
-                                    addClass="mt-5"
-                                    sourceFile={pdfSource}
-                                />
-                            )}
+                            {details.upload_file !== "-" &&
+                                details.upload_file.trim() !== "" && (
+                                    <PdfPreview
+                                        addClass="mt-5"
+                                        sourceFile={pdfSource}
+                                    />
+                                )}
                         </CardNoHeader>
                     </div>
                 </div>
