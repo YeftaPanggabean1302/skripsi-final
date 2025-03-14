@@ -34,8 +34,6 @@ const Detail = ({ details }: DetailProps) => {
     const firstFileName = details.upload_file.split(",")[0].trim();
     const pdfSource = `storage/uploads/fpkk_pumk/${firstFileName}`;
 
-    console.log(details.upload_file, details.upload_file == "-");
-
     return (
         <MainPUMK
             header="FPKK"
