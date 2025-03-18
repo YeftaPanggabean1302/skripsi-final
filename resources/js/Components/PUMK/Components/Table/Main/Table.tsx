@@ -480,51 +480,59 @@ const Table = ({
                                     }}
                                     onClick={() => handleSort(col.accessorKey)}
                                 >
-                                    {col.header == "Action"
-                                        ? "Aksi"
-                                        : col.header}{" "}
-                                    {col.header != "Action" &&
-                                        sorting &&
-                                        (sortOrder === null ? (
-                                            <svg
-                                                width="18"
-                                                height="18"
-                                                viewBox="0 0 21 21"
-                                                fill="none"
-                                                xmlns="http://www.w3.org/2000/svg"
-                                                style={{
-                                                    cursor: "pointer",
-                                                }}
-                                            >
-                                                <path
-                                                    d="M7.17188 17.1673V8.83398M7.17188 17.1673L4.67188 14.6673M7.17188 17.1673L9.67188 14.6673M13.8385 3.83398V12.1673M13.8385 3.83398L16.3385 6.33398M13.8385 3.83398L11.3385 6.33398"
-                                                    stroke="black"
-                                                    strokeWidth="2"
-                                                    strokeLinecap="round"
-                                                    strokeLinejoin="round"
-                                                />
-                                            </svg>
-                                        ) : (
-                                            sortColumn === col.accessorKey && (
-                                                <span
-                                                    style={{
-                                                        cursor: "pointer",
-                                                    }}
-                                                >
-                                                    {sortOrder === "asc" ? (
-                                                        <i
-                                                            className="fa fa-arrow-up fs-9"
-                                                            aria-hidden="true"
+                                    <div className="d-flex justify-content-center align-items-center">
+                                        <span>
+                                            {col.header == "Action"
+                                                ? "Aksi"
+                                                : col.header}
+                                        </span>
+                                        {col.header != "Action" && sorting && (
+                                            <span className="ml-1">
+                                                {sortOrder === null ? (
+                                                    <svg
+                                                        width="18"
+                                                        height="18"
+                                                        viewBox="0 0 21 21"
+                                                        fill="none"
+                                                        xmlns="http://www.w3.org/2000/svg"
+                                                        style={{
+                                                            cursor: "pointer",
+                                                        }}
+                                                    >
+                                                        <path
+                                                            d="M7.17188 17.1673V8.83398M7.17188 17.1673L4.67188 14.6673M7.17188 17.1673L9.67188 14.6673M13.8385 3.83398V12.1673M13.8385 3.83398L16.3385 6.33398M13.8385 3.83398L11.3385 6.33398"
+                                                            stroke="black"
+                                                            strokeWidth="2"
+                                                            strokeLinecap="round"
+                                                            strokeLinejoin="round"
                                                         />
-                                                    ) : (
-                                                        <i
-                                                            className="fa fa-arrow-down fs-9"
-                                                            aria-hidden="true"
-                                                        />
-                                                    )}
-                                                </span>
-                                            )
-                                        ))}
+                                                    </svg>
+                                                ) : (
+                                                    sortColumn ===
+                                                        col.accessorKey && (
+                                                        <span
+                                                            style={{
+                                                                cursor: "pointer",
+                                                            }}
+                                                        >
+                                                            {sortOrder ===
+                                                            "asc" ? (
+                                                                <i
+                                                                    className="fa fa-arrow-up fs-9"
+                                                                    aria-hidden="true"
+                                                                />
+                                                            ) : (
+                                                                <i
+                                                                    className="fa fa-arrow-down fs-9"
+                                                                    aria-hidden="true"
+                                                                />
+                                                            )}
+                                                        </span>
+                                                    )
+                                                )}
+                                            </span>
+                                        )}
+                                    </div>
                                 </th>
                             ))}
                         </tr>
