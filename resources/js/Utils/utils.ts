@@ -11,6 +11,9 @@ export const anyComma = /\$\s?|(\.*)/g;
 export const toCurrency = (num?: number | string) =>
     `Rp ${`${num || 0}`.replace(each3Digits, ".")}`;
 
+export const toCurrencyOnly = (num?: number | string) =>
+    `${`${num || 0}`.replace(each3Digits, ".")}`;
+
 export const dateFormat = (dateString) => {
     const [year, month, day] = dateString.split('-');
     return `${day}/${month}/${year}`;

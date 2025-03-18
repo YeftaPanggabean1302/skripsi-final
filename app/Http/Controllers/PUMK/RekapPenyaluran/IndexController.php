@@ -15,10 +15,12 @@ use App\Domain\PUMK\MasterData\Traits\NumbersFormat;
 use App\Domain\PUMK\MasterData\Models\KartuAngsuran;
 use App\Domain\PUMK\MasterData\Models\KartuAngsuranDetail;
 use App\Domain\PUMK\MasterData\Models\KartuAngsuranJadwal;
+use App\Domain\PUMK\RekapPenyaluran\Models\RekapPenyaluranModels;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Barryvdh\Snappy\Facades\SnappyPdf;
 use Carbon\Carbon;
 use Dompdf\Options;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Spatie\Browsershot\Browsershot;
@@ -27,6 +29,7 @@ use Mpdf\Mpdf;
 
 class IndexController extends Controller
 {
+    use LogHistoryTraits;
 
     public function index()
     {
@@ -166,10 +169,13 @@ class IndexController extends Controller
 
     public function pdf_preview($id)
     {
+        $curUser    = Auth::user();
         $lembagaPenyalurDetail = LembagaPenyalurDetailsModels::with('lembaga_penyaluran')->where("lembaga_penyaluran_details_pumk.id", $id)->first();
         $progressDokumentasiPenyaluran = $lembagaPenyalurDetail->getProgressDokumentasiPenyaluran();
         $detailLembagaPenyalur = $lembagaPenyalurDetail->getDetailLembagaPenyalur();
         $perhitunganAngsuran = $lembagaPenyalurDetail->getPerhitunganAngsuran();
+
+        $this->auditCustomLog(RekapPenyaluranModels::class, "Download PDF", $id);
 
         return view('pdf.download-rekap-penyaluran', compact('lembagaPenyalurDetail', 'progressDokumentasiPenyaluran', 'detailLembagaPenyalur', 'perhitunganAngsuran'));
     }

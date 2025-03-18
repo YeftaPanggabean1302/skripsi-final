@@ -423,15 +423,15 @@ class LembagaPenyalurDetailsModels extends Model implements Auditable
         ];
 
         $detailAngsuranLabels = [
-            ["header" => "Angsuran ke-", "accessorKey" => "angsuran_ke"],
+            ["header" => "Angsuran", "accessorKey" => "angsuran_ke"],
             ["header" => "Bulan", "accessorKey" => "bulan"],
-            ["header" => "Pokok (Rp)", "accessorKey" => "pokok"],
-            ["header" => "Bunga ".($this->kartu_angsuran ? (($this->kartu_angsuran->suku_bunga??"x")) : "x")."% (Rp)", "accessorKey" => "bunga"],
+            ["header" => "Pokok", "accessorKey" => "pokok"],
+            ["header" => "Bunga", "accessorKey" => "bunga"],
             ["header" => "Status", "accessorKey" => "status"],
-            ["header" => "Angsuran", "accessorKey" => "nilai_angsuran_per_bulan"],
-            ["header" => "Jasa Admin Porsi BUMN 5%", "accessorKey" => "jasa_admin_porsi_BUMN"],
-            ["header" => "Jasa Admin Porsi BAV-PMVD 95%", "accessorKey" => "jasa_admin_porsi_BAV_PMVD"],
-            ["header" => "Nilai Pembayaran ke SMI", "accessorKey" => "total_bayar_ke_SMI"],
+            ["header" => "Nilai Angsuran", "accessorKey" => "nilai_angsuran_per_bulan"],
+            ["header" => "Jasa Admin PT. SMI", "accessorKey" => "jasa_admin_porsi_BUMN"],
+            ["header" => "Jasa Admin Penyalur", "accessorKey" => "jasa_admin_porsi_BAV_PMVD"],
+            ["header" => "Nilai Pembayaran", "accessorKey" => "total_bayar_ke_SMI"],
             ["header" => "Sisa Pokok", "accessorKey" => "sisa_pokok"],
         ];
 

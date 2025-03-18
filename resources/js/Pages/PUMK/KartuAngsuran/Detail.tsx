@@ -96,11 +96,11 @@ const Detail = ({ details }: DetailProps) => {
                                         key: "jumlah_anggaran_pumk",
                                     },
                                     {
-                                        label: "Jangka Waktu (Bulan)",
+                                        label: "Jangka Waktu Pembayaran",
                                         key: "jangka_waktu_pembayaran",
                                     },
                                     {
-                                        label: "Periode Pembayaran Angsuran (Bulan)",
+                                        label: "Periode Pembayaran Angsuran",
                                         key: "angsuran",
                                     },
                                     {
@@ -188,6 +188,9 @@ const Detail = ({ details }: DetailProps) => {
                                             className="tab-pane active"
                                             id="tab_default_1"
                                         >
+                                            <div className="text-left fs-9 fw-bold">
+                                                <i>(Dalam rupiah)</i>
+                                            </div>
                                             <Table
                                                 linkDetail={``}
                                                 columns={
@@ -197,7 +200,8 @@ const Detail = ({ details }: DetailProps) => {
                                                 showYearFilter={false}
                                                 showEntries={false}
                                                 addClassTable="table-bordered shadow-none table-responsive"
-                                                toCurrencyColumn={[
+                                                toCurrencyColumn={[]}
+                                                toCurrencyOnlyColumn={[
                                                     "pokok",
                                                     "bunga",
                                                     "nilai_angsuran_per_bulan",
@@ -215,6 +219,9 @@ const Detail = ({ details }: DetailProps) => {
                                             className="tab-pane"
                                             id="tab_default_2"
                                         >
+                                            <div className="text-left fs-9 fw-bold">
+                                                <i>(Dalam rupiah)</i>
+                                            </div>
                                             <Table
                                                 linkDetail={""}
                                                 columns={
@@ -224,7 +231,8 @@ const Detail = ({ details }: DetailProps) => {
                                                 showYearFilter={false}
                                                 showEntries={false}
                                                 addClassTable="table-bordered shadow-none table-responsive"
-                                                toCurrencyColumn={[
+                                                toCurrencyColumn={[]}
+                                                toCurrencyOnlyColumn={[
                                                     "pokok",
                                                     "bunga",
                                                     "nilai_angsuran_per_bulan",
