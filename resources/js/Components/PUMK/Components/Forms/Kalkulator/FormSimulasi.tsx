@@ -524,6 +524,7 @@ const FormSimulasi = ({
                                                         : false
                                                     : false
                                             }
+                                            addStyle={{ cursor: "pointer" }}
                                         />
                                     ) : (
                                         <label className="m-1 small">
@@ -548,6 +549,7 @@ const FormSimulasi = ({
                                                     : false
                                                 : false
                                         }
+                                        addStyle={{ cursor: "pointer" }}
                                     />
                                     {index == 2 ? (
                                         <i

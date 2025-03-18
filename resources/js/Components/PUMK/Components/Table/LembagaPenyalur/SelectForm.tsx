@@ -50,7 +50,7 @@ const SelectForm: React.FC<SelectFormProps> = ({
                 }`} // Add invalid class if there's an error
                 value={value} // Controlled component
                 onChange={handleChange} // Handle change event
-                style={{ borderRadius: "8px" }}
+                style={{ borderRadius: "8px", cursor: "pointer" }}
                 disabled={disabled} // Disable the select element if the disabled prop is true
             >
                 <option value="">{placeholder}</option>{" "}

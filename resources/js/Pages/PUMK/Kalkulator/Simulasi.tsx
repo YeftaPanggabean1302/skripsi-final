@@ -141,7 +141,10 @@ const Simulasi = () => {
                                         "Pilih Lembaga Penyalur"
                                     }
                                     showError={errorMessageInstitution}
-                                    addStyle={{ borderRadius: "8px" }}
+                                    addStyle={{
+                                        borderRadius: "8px",
+                                        cursor: "pointer",
+                                    }}
                                 />
                             </div>
                         ) : (
