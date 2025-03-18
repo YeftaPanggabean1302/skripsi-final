@@ -12,6 +12,7 @@ import { TableColumnListMitraDetail } from "@/Modules/PUMK";
 import TablePUMK from "../Table/TablePUMK";
 import FilterBox from "../Inputs/FilterBox";
 import Table from "../Table/Main/Table";
+import { set } from "react-hook-form";
 
 // Register the datalabels plugin
 // ChartJS.register(ChartDataLabels);
@@ -48,6 +49,9 @@ const SectorDistribution: React.FC = () => {
     const [institutionList, setInstitutionList] = useState<DataItem[]>([]);
     const [validationYear, setValidationYear] = React.useState("");
     const [isModalOpen, setModalOpen] = useState(false);
+    const [sortColumn, setSortColumn] = useState<string | null>(null);
+    const [sortOrder, setSortOrder] = useState(null);
+    const [loadingData, setLoadingData] = useState(false);
 
     useEffect(() => {
         const fetchData = async () => {
@@ -63,6 +67,7 @@ const SectorDistribution: React.FC = () => {
                 }
                 // const mitraResponse = await axios.get(`${EndPointRoutePumk.SektorPenyalurMitra}`);
                 // const pembiayaanResponse = await axios.get(`${EndPointRoutePumk.SektorPenyalurPembiayan}`);
+                setLoadingData(true);
                 const sektorPenyaluranResponse = await axios.get(
                     `${EndPointRoutePumk.GetSektorPenyaluran}`,
                 );
@@ -128,6 +133,7 @@ const SectorDistribution: React.FC = () => {
                 setMitraData(mitraDataWithNumbers);
                 setPembiayaanData(pembiayaanDataWithNumbers);
                 setInstitutionList(institutionListData);
+                setLoadingData(false);
             } catch (error) {
                 console.error("Error fetching data:", error);
             }
@@ -175,8 +181,8 @@ const SectorDistribution: React.FC = () => {
 
             // set the label
             series.labels.template.setAll({
-                // text: "{label}: {valuePercentTotal.formatNumber('#.0')}%",
-                fontSize: 10,
+                text: "{label} {valuePercentTotal.formatNumber('#.0')}%",
+                fontSize: 12,
                 // fontWeight: "bold",
                 fontFamily: "Poppins",
                 fill: am5.color(0x000000), // Optional: Set text color
@@ -287,7 +293,29 @@ const SectorDistribution: React.FC = () => {
                                 <div className="fs-5 fw-bold">
                                     Persentase Mitra Binaan Per Sektor
                                 </div>
-                                {!mitraData.length ? (
+                                <div
+                                    ref={chartRef1}
+                                    style={{
+                                        width: "100%",
+                                        height: "300px",
+                                        display:
+                                            !loadingData && mitraData.length
+                                                ? "block"
+                                                : "none",
+                                    }}
+                                />
+                                {loadingData && (
+                                    <div
+                                        className="mx-auto my-2 d-flex justify-content-center align-items-center bg-light text-dark rounded-circle shadow"
+                                        style={{
+                                            width: "300px",
+                                            height: "300px",
+                                        }}
+                                    >
+                                        <i className="fa fa-spinner fa-pulse fa-3x fa-fw"></i>
+                                    </div>
+                                )}
+                                {!loadingData && !mitraData.length && (
                                     <div
                                         className="mx-auto my-2 d-flex justify-content-center align-items-center bg-light text-dark rounded-circle shadow"
                                         style={{
@@ -297,15 +325,8 @@ const SectorDistribution: React.FC = () => {
                                     >
                                         Data Tidak Tersedia
                                     </div>
-                                ) : (
-                                    <div
-                                        ref={chartRef1}
-                                        style={{
-                                            width: "100%",
-                                            height: "300px",
-                                        }}
-                                    />
                                 )}
+
                                 <div className="fs-6 mt-3">
                                     Rincian Jumlah Mitra Binaan Per Sektor
                                 </div>
@@ -383,6 +404,10 @@ const SectorDistribution: React.FC = () => {
                                 showStatusFilter={false}
                                 showYearFilter={false}
                                 addClassTable="p-0 border-0"
+                                sortColumn={sortColumn}
+                                sortOrder={sortOrder}
+                                setSortColumn={setSortColumn}
+                                setSortOrder={setSortOrder}
                             />
                         </div>
                     </Modal>
@@ -410,7 +435,30 @@ const SectorDistribution: React.FC = () => {
                                 <div className="fs-5 fw-bold">
                                     Persentase Pembiayaan Per Sektor
                                 </div>
-                                {!pembiayaanData.length ? (
+                                <div
+                                    ref={chartRef2}
+                                    style={{
+                                        width: "100%",
+                                        height: "300px",
+                                        display:
+                                            !loadingData &&
+                                            pembiayaanData.length
+                                                ? "block"
+                                                : "none",
+                                    }}
+                                />
+                                {loadingData && (
+                                    <div
+                                        className="mx-auto my-2 d-flex justify-content-center align-items-center bg-light text-dark rounded-circle shadow"
+                                        style={{
+                                            width: "300px",
+                                            height: "300px",
+                                        }}
+                                    >
+                                        <i className="fa fa-spinner fa-pulse fa-3x fa-fw"></i>
+                                    </div>
+                                )}
+                                {!loadingData && !pembiayaanData.length && (
                                     <div
                                         className="mx-auto my-2 d-flex justify-content-center align-items-center bg-light text-dark rounded-circle shadow"
                                         style={{
@@ -420,14 +468,6 @@ const SectorDistribution: React.FC = () => {
                                     >
                                         Data Tidak Tersedia
                                     </div>
-                                ) : (
-                                    <div
-                                        ref={chartRef2}
-                                        style={{
-                                            width: "100%",
-                                            height: "300px",
-                                        }}
-                                    />
                                 )}
                                 <div className="fs-6 mt-3">
                                     Rincian Jumlah Pembiayaan Per Sektor

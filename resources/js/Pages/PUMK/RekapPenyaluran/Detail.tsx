@@ -678,7 +678,7 @@ const Detail = (data) => {
                                                     <InfoBox
                                                         useWatermark={true}
                                                         watermarkImage="/images/watermark-cards/periode-angsuran.png" // Replace with your image URL
-                                                        title="Periode Angsuran (Terbayar)"
+                                                        title="Periode Angsuran Terbayar"
                                                         value={
                                                             data
                                                                 .perhitunganAngsuran
@@ -785,7 +785,12 @@ const Detail = (data) => {
                                                 </div>
                                             </div>
                                         </div>
-                                        <div className="m-3">
+                                        <div className="mx-3 mt-3">
+                                            <div className="text-left fs-9 fw-bold">
+                                                <i>(Dalam rupiah)</i>
+                                            </div>
+                                        </div>
+                                        <div className="mx-3 mb-3">
                                             <HorizontalTablePUMK
                                                 columns={
                                                     data.perhitunganAngsuran
@@ -793,7 +798,7 @@ const Detail = (data) => {
                                                 }
                                                 data={dataDetailJadwalAngsuran}
                                                 linkDetail={``}
-                                                toCurrencyColumn={[
+                                                toCurrencyOnlyColumn={[
                                                     "pokok",
                                                     "bunga",
                                                     "nilai_angsuran_per_bulan",

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "@inertiajs/inertia-react";
 import Axios from "axios";
-import { dateFormat, toCurrency } from "@/Utils/utils";
+import { dateFormat, toCurrency, toCurrencyOnly } from "@/Utils/utils";
 import SelectBox from "../../Inputs/SelectBox";
 import { DataPerPage } from "@/Enums/DataPerPage";
 import Modal from "../../Modal/Modal";
@@ -29,6 +29,7 @@ interface TableProps {
     apiEndpoint: string;
     linkDetail: string;
     toCurrencyColumn: string[];
+    toCurrencyOnlyColumn?: string[];
     dateFormatColumn: string[];
     yearFormatColumn: string[];
     apiModalEndpoint?: string;
@@ -78,6 +79,7 @@ const Table = ({
     apiModalEndpoint,
     linkDetail,
     toCurrencyColumn,
+    toCurrencyOnlyColumn = [],
     dateFormatColumn,
     yearFormatColumn,
     addClassTable = "",
@@ -130,6 +132,8 @@ const Table = ({
     });
     const [fromPages, setFromPages] = useState(0);
     const [toPages, setToPages] = useState(0);
+    const [sortColumnMitra, setSortColumnMitra] = useState<string | null>(null);
+    const [sortOrderMitra, setSortOrderMitra] = useState(null);
 
     const [rejectErrors, setRejectErrors] = useState<{
         [key: string]: string | null;
@@ -462,13 +466,17 @@ const Table = ({
                                     key={col.header}
                                     className={"text-center align-middle"}
                                     style={{
-                                        width: toCurrencyColumn.includes(
-                                            col.accessorKey,
-                                        )
-                                            ? "17%"
-                                            : col.header === "Alamat"
-                                            ? "30%"
-                                            : "",
+                                        width:
+                                            toCurrencyColumn.includes(
+                                                col.accessorKey,
+                                            ) ||
+                                            toCurrencyOnlyColumn.includes(
+                                                col.accessorKey,
+                                            )
+                                                ? "17%"
+                                                : col.header === "Alamat"
+                                                ? "30%"
+                                                : "",
                                     }}
                                     onClick={() => handleSort(col.accessorKey)}
                                 >
@@ -484,6 +492,9 @@ const Table = ({
                                                 viewBox="0 0 21 21"
                                                 fill="none"
                                                 xmlns="http://www.w3.org/2000/svg"
+                                                style={{
+                                                    cursor: "pointer",
+                                                }}
                                             >
                                                 <path
                                                     d="M7.17188 17.1673V8.83398M7.17188 17.1673L4.67188 14.6673M7.17188 17.1673L9.67188 14.6673M13.8385 3.83398V12.1673M13.8385 3.83398L16.3385 6.33398M13.8385 3.83398L11.3385 6.33398"
@@ -495,7 +506,11 @@ const Table = ({
                                             </svg>
                                         ) : (
                                             sortColumn === col.accessorKey && (
-                                                <span>
+                                                <span
+                                                    style={{
+                                                        cursor: "pointer",
+                                                    }}
+                                                >
                                                     {sortOrder === "asc" ? (
                                                         <i
                                                             className="fa fa-arrow-up fs-9"
@@ -520,12 +535,16 @@ const Table = ({
                         }}
                     >
                         {loading && (
-                            <tr>
+                            <tr style={{ height: "500px" }}>
+                                {" "}
+                                {/* Set a fixed height for the row to provide vertical space */}
                                 <td
                                     colSpan={columns.length}
-                                    className="text-center"
+                                    className="text-center align-middle"
                                 >
-                                    Loading...
+                                    <div className="d-flex justify-content-center align-items-center h-100">
+                                        <i className="fa fa-spinner fa-pulse fa-3x fa-fw"></i>
+                                    </div>
                                 </td>
                             </tr>
                         )}
@@ -554,6 +573,7 @@ const Table = ({
                                 </tr>
                             </>
                         ) : (
+                            !loading &&
                             data.map((row, index) => (
                                 <tr key={index}>
                                     {columns.map((col) => {
@@ -615,6 +635,9 @@ const Table = ({
                                                     ) // Add centering check
                                                         ? "text-center align-middle"
                                                         : toCurrencyColumn.includes(
+                                                              col.accessorKey,
+                                                          ) ||
+                                                          toCurrencyOnlyColumn.includes(
                                                               col.accessorKey,
                                                           )
                                                         ? "text-right align-middle"
@@ -959,6 +982,12 @@ const Table = ({
                                                     toCurrency(
                                                         row[col.accessorKey],
                                                     )
+                                                ) : toCurrencyOnlyColumn.includes(
+                                                      col.accessorKey,
+                                                  ) ? (
+                                                    toCurrencyOnly(
+                                                        row[col.accessorKey],
+                                                    )
                                                 ) : dateFormatColumn.includes(
                                                       col.accessorKey,
                                                   ) ? (
@@ -1162,6 +1191,10 @@ const Table = ({
                             toCurrencyColumn={["jumlah_pembiayaan"]}
                             dateFormatColumn={[""]}
                             yearFormatColumn={[""]}
+                            sortColumn={sortColumnMitra}
+                            sortOrder={sortOrderMitra}
+                            setSortColumn={setSortColumnMitra}
+                            setSortOrder={setSortOrderMitra}
                         />
                     )}
 

@@ -268,6 +268,7 @@
             border-radius: 12px;
             box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
             max-width: 100%;
+            z-index: -1;
         }
 
         .step-container {
@@ -484,7 +485,7 @@
                                     {{-- Line Connecting Step --}}
                                     @if ($index != "spm_pum")
                                     <div
-                                        class="line {{($step['completed'] || $step['completed']) ? "active-line" : "" }}"
+                                        style="z-index: -1" class="line {{($step['completed'] || $step['completed']) ? "active-line" : "" }}"
                                     ></div>
 
                                     @endif
@@ -762,7 +763,12 @@
                     </div>
                 </div>
             </div>
-            <div class="m-3">
+            <div class="mx-3 mt-3">
+                <div class="text-left fs-9 fw-bold">
+                    <i>(Dalam rupiah)</i>
+                </div>
+            </div>
+            <div class="mx-3 mb-3">
                 {{-- horizontal table --}}
                 <table class="table table-hover table-fixed">
                     <thead style="font-size: 0.9rem" class="table-secondary text-center align-middle">
@@ -778,9 +784,9 @@
                                 <tr class="table-bordered">
                                     <td class="text-center ">{{$data->angsuran_ke}}</td>
                                     <td class="text-center ">{{$data->bulan}}</td>
-                                    <td class="text-right ">Rp. {{number_format($data->bunga,0,",",".")}}</td>
-                                    <td class="text-right ">Rp. {{number_format($data->pokok,0,",",".")}}</td>
-                                    <td class="text-right ">Rp. {{number_format($data->nilai_angsuran_per_bulan,0,",",".")}}</td>
+                                    <td class="text-right ">{{number_format($data->bunga,0,",",".")}}</td>
+                                    <td class="text-right ">{{number_format($data->pokok,0,",",".")}}</td>
+                                    <td class="text-right ">{{number_format($data->nilai_angsuran_per_bulan,0,",",".")}}</td>
                                     <td class="text-center ">
                                         @if ($data->status != "pending")
                                             <div class="p-2 badge {{($data->status == "tepat waktu") ? "badge-success" : (($data->status == "terlambat") ? "badge-danger" : "badge-secondary")}}">
@@ -788,16 +794,16 @@
                                             </div>
                                         @endif
                                     </td>
-                                    <td class="text-right ">Rp. {{number_format($data->jasa_admin_porsi_BUMN,0,",",".")}}</td>
-                                    <td class="text-right ">Rp. {{number_format($data->jasa_admin_porsi_BAV_PMVD,0,",",".")}}</td>
-                                    <td class="text-right ">Rp. {{number_format($data->total_bayar_ke_SMI,0,",",".")}}</td>
-                                    <td class="text-right ">Rp. {{number_format($data->sisa_pokok,0,",",".")}}</td>
+                                    <td class="text-right ">{{number_format($data->jasa_admin_porsi_BUMN,0,",",".")}}</td>
+                                    <td class="text-right ">{{number_format($data->jasa_admin_porsi_BAV_PMVD,0,",",".")}}</td>
+                                    <td class="text-right ">{{number_format($data->total_bayar_ke_SMI,0,",",".")}}</td>
+                                    <td class="text-right ">{{number_format($data->sisa_pokok,0,",",".")}}</td>
                                 </tr>
                             @endforeach
                         @else
                             <tr>
                                 <td colSpan="{{count($perhitunganAngsuran['detailAngsuranLabels'])}}" class="text-center my-4">
-                                    No data available
+                                    Data Tidak Ditemukan
                                 </td>
                             </tr>
                         @endif

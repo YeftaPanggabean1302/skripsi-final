@@ -1,4 +1,9 @@
-import { dateFormat, dateFormatMonth, toCurrency } from "@/Utils/utils";
+import {
+    dateFormat,
+    dateFormatMonth,
+    toCurrency,
+    toCurrencyOnly,
+} from "@/Utils/utils";
 import { Link } from "@inertiajs/inertia-react";
 import React, { useState } from "react";
 
@@ -8,6 +13,7 @@ const HorizontalTablePUMK = ({
     linkDetail,
     addClassTable = "",
     toCurrencyColumn = [],
+    toCurrencyOnlyColumn = [],
     dateFormatColumn = [],
     yearFormatColumn = [],
     headerBorder = true,
@@ -33,13 +39,17 @@ const HorizontalTablePUMK = ({
                             key={col.header}
                             className={"text-center align-middle"}
                             style={{
-                                width: toCurrencyColumn.includes(
-                                    col.accessorKey,
-                                )
-                                    ? "15%"
-                                    : col.header === "Alamat"
-                                    ? "30%"
-                                    : "",
+                                width:
+                                    toCurrencyColumn.includes(
+                                        col.accessorKey,
+                                    ) ||
+                                    toCurrencyOnlyColumn.includes(
+                                        col.accessorKey,
+                                    )
+                                        ? "15%"
+                                        : col.header === "Alamat"
+                                        ? "30%"
+                                        : "",
                                 border: headerBorder ? "1px solid #B9B9B9" : "",
                             }}
                         >
@@ -59,7 +69,7 @@ const HorizontalTablePUMK = ({
                 {!loading && data.length == 0 ? (
                     <tr>
                         <td colSpan={columns.length} className="text-center">
-                            No data available
+                            Data Tidak Ditemukan
                         </td>
                     </tr>
                 ) : (
@@ -79,6 +89,9 @@ const HorizontalTablePUMK = ({
                                         )
                                             ? "text-center align-middle"
                                             : toCurrencyColumn.includes(
+                                                  col.accessorKey,
+                                              ) ||
+                                              toCurrencyOnlyColumn.includes(
                                                   col.accessorKey,
                                               )
                                             ? "text-right align-middle"
@@ -122,6 +135,11 @@ const HorizontalTablePUMK = ({
                                       ) ? (
                                         // If the column key is in `toCurrency` and the value is a number, format it
                                         toCurrency(row[col.accessorKey])
+                                    ) : toCurrencyOnlyColumn.includes(
+                                          col.accessorKey,
+                                      ) ? (
+                                        // If the column key is in `toCurrency` and the value is a number, format it
+                                        toCurrencyOnly(row[col.accessorKey])
                                     ) : dateFormatColumn.includes(
                                           col.accessorKey,
                                       ) ? (
