@@ -10,6 +10,7 @@ interface InputFormProperty {
     readOnly?: boolean;
     required?: boolean; // Added required prop
     acceptTypes?: "pdf" | "image" | "both" | "excel"; // Accept types (pdf, image, or both)
+    customAcceptedTypes?: string; // New prop for custom file extensions when using "both"
     maxSize?: number; // Optional maximum file size in bytes
     errorMessage?: string; // Prop for error message
     multiple?: boolean;
@@ -26,6 +27,7 @@ const FileInputForms = ({
     className,
     required,
     acceptTypes = "both",
+    customAcceptedTypes,
     maxSize = 10.3, // Default max size: no limit
     errorMessage, // Prop for error message
     multiple = true,
@@ -74,12 +76,10 @@ const FileInputForms = ({
             : acceptTypes === "image"
             ? ".jpg,.jpeg,.png"
             : acceptTypes === "both"
-            ? ".pdf,.jpg,.jpeg,.png"
+            ? customAcceptedTypes || ".pdf,.jpg,.jpeg,.png"
             : acceptTypes === "excel"
             ? ".xlsx,.xls,.csv"
             : "";
-    // ? "image/*"
-    // : ".pdf,image/*";
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         if (onChange && e.target.files) {
@@ -104,19 +104,61 @@ const FileInputForms = ({
                     error = `Only pdf files accepted!`;
                     break;
                 }
-                if (
-                    acceptTypes === "both" &&
-                    file.type !== "application/pdf" &&
-                    !["image/jpeg", "image/png"].includes(file.type)
-                ) {
-                    error = `Only PDF, JPG, and PNG files are accepted!`;
-                    break;
+
+                if (acceptTypes === "both") {
+                    // For "both" type with custom extensions, we need more flexible validation
+                    const allowedTypes = [];
+
+                    // Always check for PDF and images in "both" mode
+                    const defaultTypes = [
+                        "application/pdf",
+                        "image/jpeg",
+                        "image/png",
+                    ];
+
+                    console.log(customAcceptedTypes.includes(".xlsx"));
+
+                    // If customAcceptedTypes includes excel extensions, add Excel MIME types
+                    if (
+                        customAcceptedTypes?.includes(".xlsx") ||
+                        customAcceptedTypes?.includes(".xls") ||
+                        customAcceptedTypes?.includes(".csv")
+                    ) {
+                        allowedTypes.push(
+                            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                            "application/vnd.ms-excel",
+                            "text/csv",
+                        );
+                    }
+
+                    // Merge with default types if no custom types
+                    const typesToCheck = customAcceptedTypes
+                        ? [...allowedTypes, ...defaultTypes]
+                        : defaultTypes;
+
+                    if (
+                        !typesToCheck.some(
+                            (type) =>
+                                file.type === type ||
+                                (type.startsWith("image/") &&
+                                    file.type.startsWith("image/")),
+                        )
+                    ) {
+                        error = customAcceptedTypes
+                            ? `Only ${customAcceptedTypes
+                                  .replace(/\./g, "")
+                                  .toUpperCase()} files are accepted!`
+                            : `Only PDF, JPG, and PNG files are accepted!`;
+                        break;
+                    }
                 }
+
                 if (
                     acceptTypes == "excel" &&
                     ![
                         "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                         "application/vnd.ms-excel",
+                        "text/csv",
                     ].includes(file.type)
                 ) {
                     error = `Only xlsx, xls, and csv files accepted!`;
@@ -214,22 +256,6 @@ const FileInputForms = ({
                     {fileError}
                 </small>
             )}
-            {/* {placeholder && (
-                <small className="form-text text-muted">{placeholder}</small>
-            )} */}
-            {/* Display file names from the server with labels */}
-            {/* {fileNames.length > 0 && (
-                <div className="mt-2 fs-9">
-                    <strong>Existing Files:</strong>
-                    <div>
-                        {fileNames.map((fileName, index) => (
-                            <p className="fs-9" key={index}>
-                                {fileName}
-                            </p>
-                        ))}
-                    </div>
-                </div>
-            )} */}
         </div>
     );
 };

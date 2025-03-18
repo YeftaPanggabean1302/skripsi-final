@@ -311,18 +311,17 @@ const Edit = () => {
                 { label: "Monthly", value: "monthly" },
             ];
         }
+
         // Return only d+ and d- for specific triggers
-        if (
-            trigger === "sebelum_jatuh_tempo" ||
-            trigger === "jatuh_tempo" ||
-            trigger === "draft" ||
-            trigger === "selesai"
-        ) {
-            return [
-                { label: "D+", value: "d+" },
-                { label: "D-", value: "d-" },
-            ];
+        if (trigger === "sebelum_jatuh_tempo") {
+            return [{ label: "D-", value: "d-" }];
         }
+
+        // Return only d+ for specific triggers
+        if (trigger === "draft" || trigger === "selesai") {
+            return [{ label: "D+", value: "d+" }];
+        }
+
         // For other triggers, return all options
         return [
             { label: "D+", value: "d+" },

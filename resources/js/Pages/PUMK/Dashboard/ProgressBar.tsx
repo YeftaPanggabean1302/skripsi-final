@@ -16,7 +16,7 @@ const ProgressBar = ({ data }: ProgressBarData) => {
                         color: "white",
                     }}
                 >
-                    Progress Outstanding PUMK saat ini
+                    Progress Outstanding PUMK Terkini
                 </label>
                 <span
                     style={{

@@ -267,6 +267,15 @@ const Create = () => {
                             required={true}
                             acceptTypes="both"
                             errorMessage={errors.upload_file_pendukung}
+                            customAcceptedTypes={[
+                                ".pdf",
+                                ".xls",
+                                ".xlsx",
+                                ".csv",
+                                ".jpg",
+                                ".jpeg",
+                                ".png",
+                            ].join(",")}
                         />
                     </div>
                 </div>

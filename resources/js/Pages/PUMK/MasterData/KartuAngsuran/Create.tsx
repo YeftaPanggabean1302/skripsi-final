@@ -416,6 +416,11 @@ const Create = () => {
                             readOnly={true}
                             required
                         />
+                        <span className="fs-10">
+                            <b>
+                                <i>(*Note : Pembulatan sesuai ketentuan)</i>
+                            </b>
+                        </span>
                     </div>
                 </div>
                 <div className="row justify-content-center mt-3">
