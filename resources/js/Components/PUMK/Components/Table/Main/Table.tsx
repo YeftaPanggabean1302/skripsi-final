@@ -1140,6 +1140,7 @@ const Table = ({
                                             borderRadius: "9px",
                                             borderColor: "var(--primary-pumk)",
                                             paddingLeft: "14px",
+                                            cursor: "pointer",
                                         }}
                                     />
                                     <span

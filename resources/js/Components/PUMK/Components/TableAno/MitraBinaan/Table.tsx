@@ -283,7 +283,7 @@ const Table = ({ data = [], onDataChange }: TableProps) => {
                                                     "alamat",
                                                 )}
                                                 value={row.alamat}
-                                                maxLength={500}
+                                                maxLength={300}
                                             />
                                         </td>
                                         <td className="align-middle">
