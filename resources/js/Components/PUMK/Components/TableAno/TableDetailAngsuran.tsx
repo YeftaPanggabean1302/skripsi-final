@@ -10,7 +10,6 @@ interface TableProps {
 }
 
 const Table = ({ data = [], onDataChange, header, generate }: TableProps) => {
-    // console.log(data);
     const [rows, setRows] = useState([
         {
             id: 0,
@@ -90,8 +89,10 @@ const Table = ({ data = [], onDataChange, header, generate }: TableProps) => {
 
     return (
         <>
-            <div className="row mb-3 mt-3 justify-content-end">
-                <div className="col-6 text-right"></div>
+            <div className="mb-1">
+                <div className="text-left fs-9 fw-bold">
+                    <i>(Dalam rupiah)</i>
+                </div>
             </div>
             <div className="row">
                 <div className="col-12">
@@ -102,43 +103,42 @@ const Table = ({ data = [], onDataChange, header, generate }: TableProps) => {
                         >
                             <thead className="text-center text-primary-pumk fs-8">
                                 <tr>
-                                    <th style={{ minWidth: "100px" }}>
-                                        Angsuran Bulan ke-{" "}
+                                    <th>
+                                        Angsuran
                                         <span className="text-danger">*</span>
                                     </th>
                                     <th>
-                                        Bulan{" "}
+                                        Bulan
                                         <span className="text-danger">*</span>
                                     </th>
                                     <th>
-                                        Pokok (Rp){" "}
+                                        Pokok
                                         <span className="text-danger">*</span>
                                     </th>
                                     <th>
-                                        Bunga {header}% (Rp){" "}
+                                        Bunga
                                         <span className="text-danger">*</span>
                                     </th>
                                     <th>
-                                        Angsuran (Rp){" "}
+                                        Angsuran
                                         <span className="text-danger">*</span>
                                     </th>
                                     <th>
-                                        Jasa Admin Porsi BUMN 5%(Rp){" "}
+                                        Jasa Admin PT SMI
                                         <span className="text-danger">*</span>
                                     </th>
                                     <th>
-                                        Jasa Admin Porsi BAV-PMVD 95%(Rp){" "}
+                                        Jasa Admin Penyalur
                                         <span className="text-danger">*</span>
                                     </th>
                                     <th>
-                                        Nilai Pembayaran ke SMI (Rp){" "}
+                                        Nilai Pembayaran
                                         <span className="text-danger">*</span>
                                     </th>
                                     <th>
-                                        Sisa Pokok (Rp){" "}
+                                        Sisa Pokok
                                         <span className="text-danger">*</span>
                                     </th>
-                                    <th>Action</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -153,6 +153,7 @@ const Table = ({ data = [], onDataChange, header, generate }: TableProps) => {
                                                     "angsuran_ke",
                                                 )}
                                                 value={row.angsuran_ke || ""}
+                                                className="text-center"
                                                 readOnly
                                             />
                                         </td>
@@ -269,35 +270,6 @@ const Table = ({ data = [], onDataChange, header, generate }: TableProps) => {
                                                 required={true}
                                                 readOnly={true}
                                             />
-                                        </td>
-                                        <td className="text-center align-middle">
-                                            {rows.length === 1 &&
-                                            !row.active ? (
-                                                <i
-                                                    className="fa fa-trash-o"
-                                                    onClick={
-                                                        handleClearFirstRow
-                                                    }
-                                                    style={{
-                                                        color: "#C6C6C6",
-                                                    }}
-                                                ></i>
-                                            ) : (
-                                                row.active != true && (
-                                                    <i
-                                                        className="fa fa-trash-o"
-                                                        onClick={() =>
-                                                            handleRemoveRow(
-                                                                index,
-                                                            )
-                                                        }
-                                                        style={{
-                                                            cursor: "pointer",
-                                                            color: "#E7242A",
-                                                        }}
-                                                    ></i>
-                                                )
-                                            )}
                                         </td>
                                     </tr>
                                 ))}

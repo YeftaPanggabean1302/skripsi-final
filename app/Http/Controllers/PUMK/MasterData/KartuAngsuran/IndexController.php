@@ -473,13 +473,13 @@ class IndexController extends Controller
             $details[$key]["id_kartu_angsuran"]         = $value->id_kartu_angsuran;
             $details[$key]["angsuran_ke"]               = $value->angsuran_ke;
             $details[$key]["bulan"]                     = $value->bulan;
-            $details[$key]["bunga"]                     = $value->bunga;
-            $details[$key]["pokok"]                     = $value->pokok;
-            $details[$key]["nilai_angsuran_per_bulan"]  = $value->nilai_angsuran_per_bulan;
-            $details[$key]["jasa_admin_porsi_BUMN"]     = $value->jasa_admin_porsi_BUMN;
-            $details[$key]["jasa_admin_porsi_BAV_PMVD"] = $value->jasa_admin_porsi_BAV_PMVD;
-            $details[$key]["total_bayar_ke_SMI"]        = $value->total_bayar_ke_SMI;
-            $details[$key]["sisa_pokok"]                = $value->sisa_pokok;
+            $details[$key]["bunga"]                     = $this->formatThousand($value->bunga);
+            $details[$key]["pokok"]                     = $this->formatThousand($value->pokok);
+            $details[$key]["nilai_angsuran_per_bulan"]  = $this->formatThousand($value->nilai_angsuran_per_bulan);
+            $details[$key]["jasa_admin_porsi_BUMN"]     = $this->formatThousand($value->jasa_admin_porsi_BUMN);
+            $details[$key]["jasa_admin_porsi_BAV_PMVD"] = $this->formatThousand($value->jasa_admin_porsi_BAV_PMVD);
+            $details[$key]["total_bayar_ke_SMI"]        = $this->formatThousand($value->total_bayar_ke_SMI);
+            $details[$key]["sisa_pokok"]                = $this->formatThousand($value->sisa_pokok);
         endforeach;
 
         foreach ($parentsData->jadwal_kartu_angsuran_details_pumk as $key => $value) :
@@ -488,13 +488,13 @@ class IndexController extends Controller
             $jadwal[$key]["id_kartu_angsuran"]          = $value->id_kartu_angsuran;
             $jadwal[$key]["angsuran_ke"]                = $value->angsuran_ke;
             $jadwal[$key]["bulan"]                      = $value->bulan;
-            $jadwal[$key]["bunga"]                      = $value->bunga;
-            $jadwal[$key]["pokok"]                      = $value->pokok;
-            $jadwal[$key]["nilai_angsuran_per_bulan"]   = $value->nilai_angsuran_per_bulan;
-            $jadwal[$key]["jasa_admin_porsi_BUMN"]      = $value->jasa_admin_porsi_BUMN;
-            $jadwal[$key]["jasa_admin_porsi_BAV_PMVD"]  = $value->jasa_admin_porsi_BAV_PMVD;
-            $jadwal[$key]["total_bayar_ke_SMI"]         = $value->total_bayar_ke_SMI;
-            $jadwal[$key]["sisa_pokok"]                 = $value->sisa_pokok;
+            $jadwal[$key]["bunga"]                      = $this->formatThousand($value->bunga);
+            $jadwal[$key]["pokok"]                      = $this->formatThousand($value->pokok);
+            $jadwal[$key]["nilai_angsuran_per_bulan"]   = $this->formatThousand($value->nilai_angsuran_per_bulan);
+            $jadwal[$key]["jasa_admin_porsi_BUMN"]      = $this->formatThousand($value->jasa_admin_porsi_BUMN);
+            $jadwal[$key]["jasa_admin_porsi_BAV_PMVD"]  = $this->formatThousand($value->jasa_admin_porsi_BAV_PMVD);
+            $jadwal[$key]["total_bayar_ke_SMI"]         = $this->formatThousand($value->total_bayar_ke_SMI);
+            $jadwal[$key]["sisa_pokok"]                 = $this->formatThousand($value->sisa_pokok);
             $jadwal[$key]["jatuh_tempo"]                = Carbon::parse($value->jatuh_tempo)->format("Y-m-d");
         endforeach;
 
@@ -605,6 +605,9 @@ class IndexController extends Controller
                 break;
             }
         }
+
+
+        dd($saveData, $saveAngsuran, $saveAngsuranDetails, $isFieldChange);
 
         DB::beginTransaction();
 

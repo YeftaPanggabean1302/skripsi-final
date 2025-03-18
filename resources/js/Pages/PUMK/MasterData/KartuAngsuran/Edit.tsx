@@ -8,9 +8,8 @@ import Table from "@/Components/PUMK/Components/TableAno/TableDetailAngsuran";
 import TableJadwal from "@/Components/PUMK/Components/TableAno/TableJadwalAngsuran";
 import { EndPointRoutePumk, RoutePUMK } from "@/Enums/RoutePUMK";
 import MainPUMK from "@/Layouts/MainPUMK";
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import SelectForm from "@/Components/PUMK/Components/Forms/SelectForms";
-import Select from "react-dropdown-select";
 import Axios from "axios";
 import { GracePeriode } from "@/Enums/GracePeriode";
 import { PeriodePembayaran } from "@/Enums/PeriodePembayaran";
@@ -72,6 +71,7 @@ const Edit = () => {
     const [selectedNamaLembaga, setSelectedNamaLembaga] = useState([]);
     const [lembagaOptions, setLembagaOptions] = useState<any[]>([]);
     const [loading, setLoading] = useState<boolean>(false);
+    const [bungaPerBulan, setBungaPerBulan] = useState<number | null>(null);
     const [errors, setErrors] = useState<{ [key: string]: string | null }>({
         nama_lembaga: null,
         tahun_penyaluran: null,
@@ -88,9 +88,6 @@ const Edit = () => {
     const [generate, setGenerate] = useState(true);
 
     const forms = props.data as FormsData;
-
-    const details = props.details;
-    const jadwal = props.jadwal;
     const isEditable = props.isEditable as boolean;
 
     const setFieldError = (field: string, message: string) => {
@@ -99,14 +96,6 @@ const Edit = () => {
             [field]: message,
         }));
     };
-
-    // const handleTableData = useCallback((data: any[]) => {
-    //     settableDetail(data);
-    // }, []);
-
-    // const handleTableDataJadwal = (data: any[]) => {
-    //     settableDetailJadwal(data);
-    // };
 
     const handleChange = (key: keyof FormState) => (value: any) => {
         if (key === "tahun_penyaluran") {
@@ -132,6 +121,16 @@ const Edit = () => {
             setFieldError("nama_lembaga", null);
             setFieldError("jumlah_anggaran_pumk", null);
             setFieldError("alamat_lembaga_penyalur", null);
+        } else if (key === "suku_bunga") {
+            setBungaPerBulan(round(parseFloat(value) / 12, 2));
+            setFormState((prevState) => ({
+                ...prevState,
+                [key]: value,
+                suku_bunga_per_bulan: round(
+                    parseFloat(value) / 12,
+                    2,
+                ).toString(),
+            }));
         } else {
             setFormState((prevState) => ({
                 ...prevState,
@@ -176,11 +175,6 @@ const Edit = () => {
             alert("Please fill in Tabel Detail Angsuran before proceeding.");
         }
     };
-
-    // useEffect(() => {
-    //     settableDetail(props.details as []);
-    //     settableDetailJadwal(props.jadwal as []);
-    // }, []);
 
     useEffect(() => {
         if (formState.tahun_penyaluran) {
@@ -256,10 +250,6 @@ const Edit = () => {
         } finally {
             setLoading(false);
         }
-
-        // if (newRows.length > 0) {
-        //     settableDetail(newRows);
-        // }
     };
 
     return (
@@ -301,33 +291,11 @@ const Edit = () => {
                                 <span>Nama Lembaga Penyalur</span>
                                 <span style={{ color: "red" }}> *</span>
                             </label>
-                            {/* {forms.status == "draft" ? (
-                                <Select
-                                    multi={false}
-                                    placeholder="Pilih nama lembaga penyalur"
-                                    values={selectedNamaLembaga}
-                                    onChange={(selected) =>
-                                        handleChange("nama_lembaga")(selected)
-                                    }
-                                    options={lembagaOptions}
-                                    required={true}
-                                    loading={loading}
-                                    clearOnBlur={true}
-                                    style={{ borderRadius: "8px" }}
-                                    className={`fs-9 ${
-                                        errors.nama_lembaga
-                                            ? "form-control is-invalid"
-                                            : ""
-                                    }`}
-                                    // readOnly={true}
-                                />
-                            ) : ( */}
                             <InputForm
                                 name="nama_lembaga"
                                 readOnly
                                 value={formState.nama_lembaga}
                             />
-                            {/* )} */}
                             {errors.nama_lembaga && (
                                 <div
                                     style={{
@@ -459,6 +427,11 @@ const Edit = () => {
                             required
                             readOnly={true}
                         />
+                        <span className="fs-10">
+                            <b>
+                                <i>(*Note : Pembulatan sesuai ketentuan)</i>
+                            </b>
+                        </span>
                     </div>
                 </div>
                 <div className="row justify-content-center mt-3">
