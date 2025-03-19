@@ -317,7 +317,7 @@ const Table = ({ data = [], onDataChange }: TableProps) => {
                                                     index,
                                                     "sektor_penyaluran",
                                                 )}
-                                                required={true}
+                                                // required={true}
                                                 value={row.sektor_penyaluran}
                                                 placeholder="Pilih Sektor"
                                             />
@@ -331,7 +331,7 @@ const Table = ({ data = [], onDataChange }: TableProps) => {
                                                     "jumlah_pembiayaan",
                                                 )}
                                                 placeholder="Jumlah Pembiayaan"
-                                                required={true}
+                                                validateNumber={false}
                                             />
                                         </td>
                                         <td className="text-center align-middle">

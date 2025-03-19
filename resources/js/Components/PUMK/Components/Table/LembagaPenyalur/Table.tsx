@@ -276,7 +276,7 @@ const Table = ({ data = [], onDataChange }: TableProps) => {
                                                     "jumlahAnggaran",
                                                 )}
                                                 placeholder="Masukan jumlah anggaran"
-                                                required={true}
+                                                validateNumber={false}
                                                 addClass="m-0"
                                                 disabled={row.active}
                                             />

@@ -10,6 +10,7 @@ interface InputFormProperty {
     onChange?: (value: string | number) => void;
     readOnly?: boolean;
     required?: boolean; // New prop to indicate if the field is required
+    validateNumber?: boolean; // New prop to validate the input as a number
     addClass?: string;
     disabled?: boolean; // New prop to disable the input element
 }
@@ -23,6 +24,7 @@ const InputDecimalNumber: React.FC<InputFormProperty> = ({
     placeholder = "",
     readOnly = false,
     required = false, // Default to false
+    validateNumber = true,
     addClass = "",
     disabled = false, // Default to false
 }) => {
@@ -47,9 +49,13 @@ const InputDecimalNumber: React.FC<InputFormProperty> = ({
 
         // Validate for required fields
         if (required && !unformattedValue) {
-            setError("Input is required.");
-        } else if (unformattedValue && isNaN(Number(unformattedValue))) {
-            setError("Input must be a valid number.");
+            setError("Input dibutuhkan.");
+        } else if (
+            unformattedValue &&
+            isNaN(Number(unformattedValue)) &&
+            validateNumber
+        ) {
+            setError("Input harus angka yang valid.");
         } else {
             setError(null);
         }
