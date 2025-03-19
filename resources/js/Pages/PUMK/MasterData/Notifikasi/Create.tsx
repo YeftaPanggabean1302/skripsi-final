@@ -463,7 +463,7 @@ const Create = () => {
                         </label>
                         <Select
                             multi
-                            placeholder="Media"
+                            placeholder="Pilih Media"
                             values={selectedMedia}
                             onChange={(selected) =>
                                 handleChange("media")(selected)
