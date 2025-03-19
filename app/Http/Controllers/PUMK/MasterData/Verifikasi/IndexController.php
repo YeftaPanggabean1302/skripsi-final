@@ -345,6 +345,7 @@ class IndexController extends Controller
             return false;
         }
     }
+
     public function detailAssessment()
     {
         $query = Assessment::all();
@@ -362,6 +363,7 @@ class IndexController extends Controller
             'data' => $query
         ];
     }
+
     public function download($id)
     {
 
@@ -372,7 +374,9 @@ class IndexController extends Controller
         if (empty($search)) return redirect()->route("pumk.verifikasi.index")->with('error', 'Data not found!');
 
         // Check if file exist
-        $files = json_decode($search->upload_file);
+        $upload_file = (empty($search->upload_file)) ? [] : json_decode($search->upload_file);
+        $upload_file_pendukung = (empty($search->upload_file_pendukung)) ? [] : json_decode($search->upload_file_pendukung);
+        $files = array_unique(array_merge($upload_file, $upload_file_pendukung));
 
         if (empty($files)) return redirect()->route("pumk.verifikasi.index")->with('error', 'No file can be downloaded!');
 
