@@ -606,9 +606,6 @@ class IndexController extends Controller
             }
         }
 
-
-        dd($saveData, $saveAngsuran, $saveAngsuranDetails, $isFieldChange);
-
         DB::beginTransaction();
 
         try {
