@@ -116,8 +116,6 @@ const FileInputForms = ({
                         "image/png",
                     ];
 
-                    console.log(customAcceptedTypes.includes(".xlsx"));
-
                     // If customAcceptedTypes includes excel extensions, add Excel MIME types
                     if (
                         customAcceptedTypes?.includes(".xlsx") ||
