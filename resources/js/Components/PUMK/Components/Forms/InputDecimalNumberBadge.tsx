@@ -61,9 +61,9 @@ const InputDecimalNumberBadge: React.FC<InputFormProperty> = ({
 
         // Validate for required fields
         if (required && !unformattedValue) {
-            setError(`${label} is required.`);
+            setError(`${label} dibutuhkan.`);
         } else if (unformattedValue && isNaN(Number(unformattedValue))) {
-            setError(`${label} must be a valid number.`);
+            setError(`${label} harus angka yang valid.`);
         } else {
             setError(null);
         }

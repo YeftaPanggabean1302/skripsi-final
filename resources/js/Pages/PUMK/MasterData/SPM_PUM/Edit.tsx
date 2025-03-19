@@ -252,8 +252,8 @@ const Edit = ({ details }: EditForm) => {
                             placeholder="Masukan file invoice"
                             onChange={handleFileChangeInvoice}
                             required={true}
-                            acceptTypes="both"
-                            value={formState.upload_file_invoice}
+                            acceptTypes={"both"}
+                            value={details.upload_file_invoice}
                             errorMessage={errors.upload_file_invoice}
                             multiple={false}
                         />
@@ -269,8 +269,8 @@ const Edit = ({ details }: EditForm) => {
                             placeholder="Masukan file kwitansi"
                             onChange={handleFileChangeKwitansi}
                             required={true}
-                            acceptTypes="both"
-                            value={formState.upload_file_kwitansi}
+                            acceptTypes={"both"}
+                            value={details.upload_file_kwitansi}
                             errorMessage={errors.upload_file_kwitansi}
                             multiple={false}
                         />
