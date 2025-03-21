@@ -1,4 +1,4 @@
-import TablePUMK from "@/Components/PUMK/Components/TableAno/MitraBinaan/TablePUMK";
+import TablePUMK from "@/Components/PUMK/Components/Table/TablePUMK";
 import MainPUMK from "@/Layouts/MainPUMK";
 import React from "react";
 import { EndPointRoutePumk, RoutePUMK } from "@/Enums/RoutePUMK";
@@ -7,25 +7,28 @@ import { PermissionCheck } from "@/Utils/PermissionCheck";
 import { PermissionPUMK } from "@/Enums/PermissionPUMK";
 
 const Index = () => {
-    const formattedColumns = TableColumnMitraBinaan.map((col) => ({
-        key: col.accessorKey,
-        label: col.header,
-    }));
-
     return (
-        <MainPUMK title="Master Mitra Binaan" secondTitle="Dashboard">
+        <MainPUMK
+            header="Mitra Binaan"
+            title="Data Mitra Binaan"
+            secondTitle=""
+            hasSecondTitle={false}
+        >
             <TablePUMK
                 linkAdd={`${RoutePUMK.CreateMitraBinaan}`}
                 linkDetail={`${RoutePUMK.DetailMitraBinaan}`}
-                columns={formattedColumns}
+                columns={TableColumnMitraBinaan}
                 apiEndpoint={`${EndPointRoutePumk.MitraBinaanList}`}
+                apiModalEndpoint={`${EndPointRoutePumk.MitraBinaanListMitra}`}
                 showYearFilter={true}
                 showStatusFilter={true}
                 toCurrencyColumn={["jumlah_penyaluran_pumk"]}
-                yearFormatColumn={["tahun_penyaluran"]}
+                yearFormatColumn={["tahun_penyaluran", "jumlah_mitra_binaan"]}
                 showButtonAdd={PermissionCheck([
                     PermissionPUMK.pumkMitraBinaanCreate.toString(),
                 ])}
+                modules="mitra_binaan"
+                modalHeader="List Mitra Binaan"
             />
         </MainPUMK>
     );

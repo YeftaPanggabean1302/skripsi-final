@@ -52,7 +52,7 @@ export const SubmitButton = ({
                     )
                     .replace(/^./, (match) =>
                         match.toUpperCase(),
-                    )}" is required.`;
+                    )}" dibutuhkan.`;
             } else if (
                 fieldValue instanceof FileList &&
                 fieldValue.length === 0
@@ -64,7 +64,7 @@ export const SubmitButton = ({
                     )
                     .replace(/^./, (match) =>
                         match.toUpperCase(),
-                    )}" is required.`;
+                    )}" dibutuhkan.`;
             } else if (typeof fieldValue === "string" && !fieldValue.trim()) {
                 errorMessage = `"${field
                     .replace(
@@ -73,7 +73,7 @@ export const SubmitButton = ({
                     )
                     .replace(/^./, (match) =>
                         match.toUpperCase(),
-                    )}" is required.`;
+                    )}" dibutuhkan.`;
             }
 
             if (
@@ -87,7 +87,7 @@ export const SubmitButton = ({
                     )
                     .replace(/^./, (match) =>
                         match.toUpperCase(),
-                    )}" is required.`;
+                    )}" dibutuhkan.`;
             }
 
             // If there's an error, trigger setFieldError to display it in InputForm (if setFieldError is provided)
@@ -106,7 +106,7 @@ export const SubmitButton = ({
         const usedYears = [];
 
         if (data.generate) {
-            return `Table Detail Angsuran need to generated first!`;
+            return `Table Detail Angsuran harus diisi terlebih dahulu!`;
         }
 
         for (const [index, details] of Object.entries(data.detail)) {
@@ -114,67 +114,55 @@ export const SubmitButton = ({
             if (!details["angsuran_ke"]) {
                 return `Angsuran ke Row ${
                     parseFloat(index) + 1
-                } on Table Detail Angsuran is required.`;
+                } on Table Detail Angsuran dibutuhkan.`;
             }
 
-            if (details["bulan"] === "" || details["bulan"] === "0") {
+            if (details["bulan"] === "") {
                 return `Bulan  Row ${
                     parseFloat(index) + 1
-                } on Table Detail Angsuran is required.`;
+                } on Table Detail Angsuran dibutuhkan.`;
             }
 
-            if (details["pokok"] === "" || details["pokok"] === "0") {
+            if (details["pokok"] === "") {
                 return `Pokok Row ${
                     parseFloat(index) + 1
-                } on Table Detail Angsuran is required.`;
+                } on Table Detail Angsuran dibutuhkan.`;
             }
 
-            if (details["bunga"] === "" || details["bunga"] === "0") {
+            if (details["bunga"] === "") {
                 return `Bunga Row ${
                     parseFloat(index) + 1
-                } on Table Detail Angsuran is required.`;
+                } on Table Detail Angsuran dibutuhkan.`;
             }
 
-            if (
-                details["nilai_angsuran_per_bulan"] === "" ||
-                details["nilai_angsuran_per_bulan"] === "0"
-            ) {
+            if (details["nilai_angsuran_per_bulan"] === "") {
                 return `Angsuran Row ${
                     parseFloat(index) + 1
-                } on Table Detail Angsuran is required.`;
+                } on Table Detail Angsuran dibutuhkan.`;
             }
 
-            if (
-                details["jasa_admin_porsi_BUMN"] === "" ||
-                details["jasa_admin_porsi_BUMN"] === "0"
-            ) {
+            if (details["jasa_admin_porsi_BUMN"] === "") {
                 return `Jasa Admin Porsi BUMN Row ${
                     parseFloat(index) + 1
-                } on Table Detail Angsuran is required.`;
+                } on Table Detail Angsuran dibutuhkan.`;
             }
 
-            if (
-                details["jasa_admin_porsi_BAV_PMVD"] === "" ||
-                details["jasa_admin_porsi_BAV_PMVD"] === "0"
-            ) {
+            if (details["jasa_admin_porsi_BAV_PMVD"] === "") {
                 return `Jasa Admin Porsi BAV/PMVD Row ${
                     parseFloat(index) + 1
-                } on Table Detail Angsuran is required.`;
+                } on Table Detail Angsuran dibutuhkan.`;
             }
 
-            if (
-                details["total_bayar_ke_SMI"] === "" ||
-                details["total_bayar_ke_SMI"] === "0"
-            ) {
+            if (details["total_bayar_ke_SMI"] === "") {
                 return `Nilai Bayar ke SMI Row ${
                     parseFloat(index) + 1
-                } on Table Detail Angsuran is required.`;
+                } on Table Detail Angsuran dibutuhkan.`;
             }
 
             if (details["sisa_pokok"] === "") {
                 return `Sisa Pokok Row ${
                     parseFloat(index) + 1
-                } on Table Detail Angsuran is required.`;
+                } on Table Detail Angsuran dibutuhkan.`;
             }
         }
     };
@@ -201,60 +189,92 @@ export const SubmitButton = ({
         e.preventDefault();
         const isTotalBayarValid = validateTotalBayar(data);
 
+        const isValid = validateData();
+
+        const validationTables = validateDetail();
+
         // Validate the form data
         if (!isTotalBayarValid) {
             // If validation fails, show SweetAlert and stop submission
             Swal.fire({
-                title: "Data not valid!",
+                title: "Data tidak valid!",
+                imageUrl: "/images/alert/alert-delete.svg",
+                imageWidth: 195,
+                imageHeight: 195,
                 text: "Nilai Pembayaran ke SMI pada form tidak sama dengan jumlah Nilai Pembayaran ke SMI pada tabel Detail Angsuran.",
-                icon: "error",
-                confirmButtonText: "OK",
+                confirmButtonColor: "#0096F2",
+                showConfirmButton: true, // Remove the confirmation button
+                allowOutsideClick: false, // Disable closing by clicking outside
+                allowEscapeKey: false, // Disable closing with the ESC key
+                confirmButtonText: "Kembali",
+                customClass: {
+                    confirmButton: "border-radius-pumk fs-8",
+                    title: "fw-bolder fs-5",
+                },
             });
             return; // Stop the form submission process
         }
-
-        const isValid = validateData();
-
-        if (!isValid) {
-            // If validation fails, show SweetAlert and stop submission
-            Swal.fire({
-                title: "Required field!",
-                text: "Please fill in all required fields.",
-                icon: "error",
-                confirmButtonText: "OK",
-            });
-            return; // Stop the form submission process
-        }
-
-        const validationTables = validateDetail();
 
         if (validationTables) {
             // Show SweetAlert for validation error
             Swal.fire({
-                title: "Required field!",
+                title: "Field yang dibutuhkan!",
+                imageUrl: "/images/alert/alert-delete.svg",
+                imageWidth: 195,
+                imageHeight: 195,
                 text: validationTables,
-                icon: "error",
-                showConfirmButton: false, // Remove the confirmation button
+                confirmButtonColor: "#0096F2",
+                showConfirmButton: true, // Remove the confirmation button
                 allowOutsideClick: false, // Disable closing by clicking outside
                 allowEscapeKey: false, // Disable closing with the ESC key
-                timer: 2000, // 2 second timer
-                timerProgressBar: true, // Show the progress bar
+                confirmButtonText: "Kembali",
+                customClass: {
+                    confirmButton: "border-radius-pumk fs-8",
+                    title: "fw-bolder fs-5",
+                },
             });
             return; // Stop if validation fails
         }
 
+        if (!isValid) {
+            return; // Stop the form submission process
+        }
+
         setError(null); // Clear previous errors
 
-        // Set loading state
-        setIsSubmitting(true);
-
-        // Post the data
-        Inertia.post(url, data, {
-            onSuccess: (response) => {
-                if (onSuccess) {
-                    onSuccess(response);
-                }
+        Swal.fire({
+            title: "Apakah Anda Yakin Untuk Menyimpan Data Ini?",
+            imageUrl: "/images/alert/alert-simpan.svg", // Replace with your image URL
+            imageWidth: 250,
+            imageHeight: 250,
+            imageAlt: "Custom Image",
+            showCancelButton: true,
+            confirmButtonColor: "#0096F2",
+            cancelButtonColor: "#E7242A",
+            confirmButtonText: "Ya, Simpan!",
+            cancelButtonText: "Cancel",
+            reverseButtons: true,
+            customClass: {
+                confirmButton: "border-radius-pumk fs-8",
+                cancelButton: "border-radius-pumk fs-8",
+                title: "fw-bolder fs-5",
             },
+        }).then((result) => {
+            if (result.isConfirmed) {
+                e.preventDefault();
+
+                // Set loading state
+                setIsSubmitting(true);
+
+                // Post the data
+                Inertia.post(url, data, {
+                    onSuccess: (response) => {
+                        if (onSuccess) {
+                            onSuccess(response);
+                        }
+                    },
+                });
+            }
         });
     };
 
@@ -262,11 +282,16 @@ export const SubmitButton = ({
         <>
             <button
                 type="button"
-                className={`btn btn-success ${addClass}`}
+                className={`btn btn-primary-pumk fs-8 ${addClass}`}
                 onClick={handleSubmit}
+                style={{
+                    borderRadius: "8px",
+                    minWidth: "120px",
+                    minHeight: "40px",
+                }}
                 // disabled={disabled}
             >
-                <i className="fa fa-save"></i> Simpan
+                Simpan
             </button>
             {error && (
                 <div className="error-message" style={{ color: "red" }}>

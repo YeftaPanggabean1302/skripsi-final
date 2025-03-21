@@ -1,5 +1,4 @@
 export const TableColumnVerifikasi = [
-    { header: "Nama File Verifikasi", accessorKey: "nama_file_verifikasi" },
     { header: "Tahun Penyaluran", accessorKey: "tahun_penyaluran" },
     { header: "Nama Lembaga Penyalur", accessorKey: "nama_lembaga" },
     { header: "Tanggal Verifikasi ", accessorKey: "tanggal_verifikasi" },
@@ -8,9 +7,8 @@ export const TableColumnVerifikasi = [
 ];
 
 export const TableColumnFPKK = [
-    { header: "Nama File FPKK", accessorKey: "nama_file_fpkk" },
-    { header: "Nama Lembaga Penyalur", accessorKey: "nama_lembaga_penyalur" },
     { header: "Tahun Penyaluran", accessorKey: "tahun_penyaluran" },
+    { header: "Nama Lembaga Penyalur", accessorKey: "nama_lembaga_penyalur" },
     { header: "Nomor FPKK", accessorKey: "nomor_fpkk" },
     { header: "Tanggal FPKK ", accessorKey: "tanggal_fpkk" },
     { header: "Status ", accessorKey: "status" },
@@ -18,7 +16,7 @@ export const TableColumnFPKK = [
 ];
 export const TableColumnSPM_PUM = [
     { header: "Tahun Penyaluran", accessorKey: "tahun_penyaluran" },
-    { header: "Nama Lembaga", accessorKey: "nama_lembaga" },
+    { header: "Nama Lembaga Penyalur", accessorKey: "nama_lembaga" },
     { header: "Status ", accessorKey: "status" },
     { header: "Action", accessorKey: "id" }
 ];
@@ -49,39 +47,38 @@ export const TableColumnMitraBinaanDetail = [
     // { header: "Action", accessorKey: "id" }
 ];
 export const TableColumnKartuAngsuran = [
-
-    { header: "Nama Lembaga Penyalur", accessorKey: "nama_lembaga_penyalur" },
     { header: "Tahun Penyaluran", accessorKey: "tahun_penyaluran" },
+    { header: "Nama Lembaga Penyalur", accessorKey: "nama_lembaga_penyalur" },
     { header: "Jumlah Pinjaman", accessorKey: "jumlah_anggaran_pumk" },
     { header: "Jangka Waktu (Bulan)", accessorKey: "jangka_waktu_pembayaran" },
-    { header: "Periode Pembayaran Angsuran (Bulan) ", accessorKey: "angsuran" },
+    { header: "Pembayaran Angsuran (Bulan) ", accessorKey: "angsuran" },
     { header: "Status ", accessorKey: "status" },
     { header: "Action", accessorKey: "id" }
 ];
 
 export const TableColumnDetailAngsuran = [
-    { header: "Angsuran Bulan ke-", accessorKey: "angsuran_ke" },
+    { header: "Angsuran", accessorKey: "angsuran_ke" },
     { header: "Bulan", accessorKey: "bulan" },
-    { header: "Pokok (Rp)", accessorKey: "pokok" },
-    { header: "Bunga x% (Rp)", accessorKey: "bunga" },
+    { header: "Pokok", accessorKey: "pokok" },
+    { header: "Bunga", accessorKey: "bunga" },
     // { header: "Status ", accessorKey: "status" },
-    { header: "Angsuran ", accessorKey: "nilai_angsuran_per_bulan" },
-    { header: "Jasa Admin Porsi BUMN 5% ", accessorKey: "jasa_admin_porsi_BUMN" },
-    { header: "Jasa Admin Porsi BAV-PMVD 95% ", accessorKey: "jasa_admin_porsi_BAV_PMVD" },
-    { header: "Nilai Pembayaran ke SMI ", accessorKey: "total_bayar_ke_SMI" },
+    { header: "Nilai Angsuran ", accessorKey: "nilai_angsuran_per_bulan" },
+    { header: "Jasa Admin PT. SMI ", accessorKey: "jasa_admin_porsi_BUMN" },
+    { header: "Jasa Admin Penyalur ", accessorKey: "jasa_admin_porsi_BAV_PMVD" },
+    { header: "Nilai Pembayaran ", accessorKey: "total_bayar_ke_SMI" },
     { header: "Sisa Pokok ", accessorKey: "sisa_pokok" },
     // { header: "Action", accessorKey: "id" }
 ];
 
 export const TableColumnJadwalAngsuran = [
-    { header: "Angsuran Bulan ke-", accessorKey: "angsuran_ke" },
+    { header: "Angsuran", accessorKey: "angsuran_ke" },
     { header: "Bulan", accessorKey: "bulan" },
-    { header: "Pokok (Rp)", accessorKey: "pokok" },
-    { header: "Bunga x% (Rp)", accessorKey: "bunga" },
-    { header: "Angsuran (Bulan) ", accessorKey: "nilai_angsuran_per_bulan" },
-    { header: "Jasa Admin Porsi BUMN 5% (Rp) ", accessorKey: "jasa_admin_porsi_BUMN" },
-    { header: "Jasa Admin Porsi BAV-PMVD 95% (Rp) ", accessorKey: "jasa_admin_porsi_BAV_PMVD" },
-    { header: "Nilai Pembayaran ke SMI ", accessorKey: "total_bayar_ke_SMI" },
+    { header: "Pokok", accessorKey: "pokok" },
+    { header: "Bunga", accessorKey: "bunga" },
+    { header: "Nilai Angsuran", accessorKey: "nilai_angsuran_per_bulan" },
+    { header: "Jasa Admin PT. SMI", accessorKey: "jasa_admin_porsi_BUMN" },
+    { header: "Jasa Admin Penyalur", accessorKey: "jasa_admin_porsi_BAV_PMVD" },
+    { header: "Nilai Pembayaran", accessorKey: "total_bayar_ke_SMI" },
     { header: "Sisa Pokok ", accessorKey: "sisa_pokok" },
     { header: "Jatuh Tempo ", accessorKey: "format_jatuh_tempo" },
     { header: "Status ", accessorKey: "status" },
@@ -89,21 +86,21 @@ export const TableColumnJadwalAngsuran = [
 ];
 
 export const TableColumnJadwalAngsuranViewOnly = [
-    { header: "Angsuran Bulan ke-", accessorKey: "angsuran_ke" },
+    { header: "Angsuran", accessorKey: "angsuran_ke" },
     { header: "Bulan", accessorKey: "bulan" },
-    { header: "Pokok (Rp)", accessorKey: "pokok" },
-    { header: "Bunga x% (Rp)", accessorKey: "bunga" },
-    { header: "Angsuran (Bulan) ", accessorKey: "nilai_angsuran_per_bulan" },
-    { header: "Jasa Admin Porsi BUMN 5% (Rp) ", accessorKey: "jasa_admin_porsi_BUMN" },
-    { header: "Jasa Admin Porsi BAV-PMVD 95% (Rp) ", accessorKey: "jasa_admin_porsi_BAV_PMVD" },
-    { header: "Nilai Pembayaran ke SMI ", accessorKey: "total_bayar_ke_SMI" },
+    { header: "Pokok", accessorKey: "pokok" },
+    { header: "Bunga", accessorKey: "bunga" },
+    { header: "Nilai Angsuran", accessorKey: "nilai_angsuran_per_bulan" },
+    { header: "Jasa Admin PT. SMI", accessorKey: "jasa_admin_porsi_BUMN" },
+    { header: "Jasa Admin Penyalur", accessorKey: "jasa_admin_porsi_BAV_PMVD" },
+    { header: "Nilai Pembayaran", accessorKey: "total_bayar_ke_SMI" },
     { header: "Sisa Pokok ", accessorKey: "sisa_pokok" },
-    { header: "Jatuh Tempo ", accessorKey: "jatuh_tempo" },
+    { header: "Jatuh Tempo ", accessorKey: "format_jatuh_tempo" },
     { header: "Status ", accessorKey: "status" },
 ];
 
 export const TableColumnRekap = [
-    { header: "No", accessorKey: "no" },
+    // { header: "No", accessorKey: "no" },
     { header: "Nama Lembaga Penyalur", accessorKey: "nama_lembaga_penyalur" },
     { header: "Tahun Penyaluran", accessorKey: "tahun_penyaluran" },
     { header: "Jumlah Pinjaman", accessorKey: "jumlah_anggaran_pumk" },

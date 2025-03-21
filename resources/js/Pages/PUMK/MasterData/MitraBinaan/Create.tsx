@@ -1,11 +1,8 @@
 import { CancelButton } from "@/Components/PUMK/Components/Buttons/CancelButton";
 import { DraftButton } from "@/Components/PUMK/Components/TableAno/MitraBinaan/DraftButton";
-// import { DraftButton } from "@/Components/PUMK/Components/Buttons/LembagaPenyalur/DraftButton";
 import { SubmitButton } from "@/Components/PUMK/Components/TableAno/MitraBinaan/SubmitButton";
-// import { SubmitButton } from "@/Components/PUMK/Components/Buttons/LembagaPenyalur/SubmitButton";
 import { CardForm } from "@/Components/PUMK/Components/Cards/CardForm";
 import InputForm from "@/Components/PUMK/Components/Forms/InputForms";
-import TextAreaForm from "@/Components/PUMK/Components/Forms/TextAreaForm";
 import { YearList } from "@/Enums/YearList";
 import Table from "@/Components/PUMK/Components/TableAno/MitraBinaan/Table";
 import { EndPointRoutePumk, RoutePUMK } from "@/Enums/RoutePUMK";
@@ -16,7 +13,7 @@ import Select from "react-dropdown-select";
 import Axios from "axios";
 
 interface FormState {
-    nama_lembaga: string;
+    nama_lembaga_penyalur: string;
     tahun_penyaluran: string;
     wilayah_penyaluran: string;
     jumlah_anggaran_pumk: string;
@@ -24,7 +21,7 @@ interface FormState {
 
 const Create = () => {
     const [formState, setFormState] = useState<FormState>({
-        nama_lembaga: "",
+        nama_lembaga_penyalur: "",
         tahun_penyaluran: "",
         wilayah_penyaluran: "",
         jumlah_anggaran_pumk: "",
@@ -34,7 +31,7 @@ const Create = () => {
     const [lembagaOptions, setLembagaOptions] = useState<any[]>([]);
     const [loading, setLoading] = useState<boolean>(false);
     const [errors, setErrors] = useState<{ [key: string]: string | null }>({
-        nama_lembaga: null,
+        nama_lembaga_penyalur: null,
     });
 
     useEffect(() => {
@@ -60,26 +57,27 @@ const Create = () => {
                 ...prevState,
                 alamat_lembaga_penyalur: "",
                 jumlah_anggaran_pumk: "",
-                nama_lembaga: "",
+                nama_lembaga_penyalur: "",
                 lembaga_penyaluran_details_id: "",
                 wilayah_penyaluran: "",
                 tahun_penyaluran: value,
             }));
-        } else if (key === "nama_lembaga" && value.length > 0) {
+        } else if (key === "nama_lembaga_penyalur" && value.length > 0) {
             const selected = value[0];
             setSelectedNamaLembaga(value);
             setFormState((prevState) => ({
                 ...prevState,
                 alamat_lembaga_penyalur: selected.address,
                 jumlah_anggaran_pumk: selected.anggaran,
-                nama_lembaga: selected.label,
+                nama_lembaga_penyalur: selected.label,
                 lembaga_penyaluran_details_id: selected.value,
                 wilayah_penyaluran: selected.wilayah_penyaluran,
             }));
 
-            setFieldError("nama_lembaga", null);
+            setFieldError("nama_lembaga_penyalur", null);
             setFieldError("jumlah_anggaran_pumk", null);
             setFieldError("alamat_lembaga_penyalur", null);
+            setFieldError("wilayah_penyaluran", null);
         } else {
             setFormState((prevState) => ({
                 ...prevState,
@@ -108,8 +106,10 @@ const Create = () => {
 
     return (
         <MainPUMK
-            title="Tambah Mitra Binaan"
+            header="Mitra Binaan"
+            title="Data Mitra Binaan"
             secondTitle="Tambah Baru Mitra Binaan"
+            titleLinks={[RoutePUMK.MitraBinaan]}
         >
             <CardForm formTitle="Tambah Mitra Binaan">
                 <div className="row justify-content-center">
@@ -124,9 +124,9 @@ const Create = () => {
                         />
                     </div>
                     <div className="col-6">
-                        <div className="form-group">
-                            <label>
-                                <strong>Nama Lembaga</strong>
+                        <div className="form-group mb-0">
+                            <label className="text-primary-pumk fs-8">
+                                <span>Nama Lembaga Penyalur</span>
                                 <span style={{ color: "red" }}> *</span>
                             </label>
                             <Select
@@ -134,14 +134,22 @@ const Create = () => {
                                 placeholder="Pilih nama lembaga penyalur"
                                 values={selectedNamaLembaga}
                                 onChange={(selected) =>
-                                    handleChange("nama_lembaga")(selected)
+                                    handleChange("nama_lembaga_penyalur")(
+                                        selected,
+                                    )
                                 }
                                 options={lembagaOptions}
                                 required={true}
                                 loading={loading}
                                 clearOnBlur={true}
+                                style={{ borderRadius: "8px" }}
+                                className={`fs-9 ${
+                                    errors.nama_lembaga_penyalur
+                                        ? "form-control is-invalid"
+                                        : ""
+                                }`}
                             />
-                            {errors.nama_lembaga && (
+                            {errors.nama_lembaga_penyalur && (
                                 <div
                                     style={{
                                         width: "100%",
@@ -149,14 +157,15 @@ const Create = () => {
                                         marginTop: ".25rem",
                                         fontSize: "80%",
                                     }}
+                                    className="fs-10"
                                 >
-                                    "Nama Lembaga" is required.
+                                    "Nama Lembaga Penyalur" dibutuhkan.
                                 </div>
                             )}
                         </div>
                     </div>
                 </div>
-                <div className="row justify-content-center">
+                <div className="row justify-content-center mt-3">
                     <div className="col-6">
                         <InputForm
                             type="text"
@@ -186,8 +195,8 @@ const Create = () => {
                 </div>
                 <hr />
                 <Table onDataChange={handleTableData} />
-                <div className="row mt-4 justify-content-end">
-                    <div className="col-6 text-right">
+                <div className="row mt-4 justify-content-start">
+                    <div className="col-6 text-left">
                         <div className="form-group">
                             <CancelButton />
                             <DraftButton
@@ -199,7 +208,7 @@ const Create = () => {
                                 url={EndPointRoutePumk.MitraBinaanCreate}
                                 addClass="ml-2"
                                 requiredFields={[
-                                    "nama_lembaga",
+                                    "nama_lembaga_penyalur",
                                     "tahun_penyaluran",
                                 ]}
                             />
@@ -215,9 +224,10 @@ const Create = () => {
                                 setFieldError={setFieldError}
                                 mode={"create"}
                                 requiredFields={[
-                                    "nama_lembaga",
+                                    "nama_lembaga_penyalur",
                                     "tahun_penyaluran",
                                     "jumlah_anggaran_pumk",
+                                    "wilayah_penyaluran",
                                 ]}
                             />
                         </div>

@@ -68,8 +68,25 @@ class IndexController extends Controller
             $query->where('fpkk_pumk.status', $status);
         }
 
+        // Sort by request if exist
+        if ($request->has('sortColumn') && !empty($request->input('sortColumn'))) :
+
+            if (in_array($request->input('sortColumn'), ["nama_file_fpkk", "nomor_fpkk", "tanggal_fpkk"])):
+                $query->orderBy("fpkk_pumk." . $request->input('sortColumn'), $request->input("sortOrder"));
+            elseif (in_array($request->input('sortColumn'), ['tahun_penyaluran'])):
+                $query->orderBy("assessment_pumk." . $request->input('sortColumn'), $request->input("sortOrder"));
+            elseif (in_array($request->input('sortColumn'), ['nama_lembaga_penyalur'])):
+                $query->orderBy("lembaga_penyaluran_pumk." . $request->input('sortColumn'), $request->input("sortOrder"));
+            else :
+                $query->orderBy($request->input('sortColumn'), $request->input("sortOrder"));
+            endif;
+
+        else :
+            $query->orderBy('fpkk_pumk.updated_at', "DESC");
+        endif;
+
         // Order by id and paginate the results
-        $data = $query->orderBy('fpkk_pumk.updated_at', 'DESC')->paginate($request->get('per_page', 10));
+        $data = $query->paginate($request->get('per_page', 10));
 
         return [
             'data' => $data
@@ -89,7 +106,7 @@ class IndexController extends Controller
 
         $save_data = [
             'assessment_pumk_id'        => $formData['file_assessment'],
-            'nama_file_fpkk'            => $formData['nama_file'],
+            'nama_file_fpkk'            => $formData['nama_file_fpkk'],
             "nomor_fpkk"                => $formData["nomor_fpkk"],
             "nama_kegiatan"             => $formData["nama_kegiatan"],
             "tanggal_fpkk"              => Carbon::parse($formData['tanggal_fpkk'])->format("Y-m-d"),
@@ -203,7 +220,7 @@ class IndexController extends Controller
         $this->auditCustomLog(FpkkModels::class, "Open Detail Tab", $id);
 
         $details->nama_lembaga_penyalur = $details->assessment->lembaga_penyaluran_details_pumk->lembaga_penyaluran->nama_lembaga_penyalur;
-        $details->upload_file = implode(", ", json_decode($details->upload_file));
+        $details->upload_file = (!empty($details->upload_file)) ? implode(", ", json_decode($details->upload_file)) :  "-";
 
         return Inertia::render("PUMK/MasterData/FPKK/Detail", [
             "details" => $details
@@ -295,7 +312,7 @@ class IndexController extends Controller
             $fpkk = FpkkModels::find($id);
             $idLembagaPenyalurDetail = $fpkk->assessment->lembaga_penyaluran_details_pumk->id;
             $status_terkini = $this->getStatusTerkini($idLembagaPenyalurDetail);
-            if(str_contains($status_terkini, 'FPKK')):
+            if (str_contains($status_terkini, 'FPKK')):
                 $this->setStatusTerkini($idLembagaPenyalurDetail, ($status == 'draft' ? "Draft FPKK" : "FPKK"), $curUser->id);
                 $this->setTahapanSelanjutnya($idLembagaPenyalurDetail, ($status == 'draft' ? "FPKK" : "SPM/PUM"), $curUser->id);
                 $this->setUpdateTerakhir($idLembagaPenyalurDetail, date("Y-m-d"), $curUser->name, $curUser->id);
@@ -320,6 +337,7 @@ class IndexController extends Controller
     public function delete($id)
     {
         $checkExist = FPKKModels::where("id", $id)->first();
+        $curUser    = Auth::user();
 
         if (empty($checkExist)) return;
 
@@ -327,10 +345,16 @@ class IndexController extends Controller
 
         $checkSPMPUM = SpmPumModels::where("assessment_pumk_id", $checkExist->assessment_pumk_id)->first();
 
-        if (!empty($checkSPMPUM)) return response()->json(["messages" => "Must delete from SPM/PUM : " . $checkSPMPUM->assesment_pumk_id . " first!"], 400);
+        if (!empty($checkSPMPUM)) return response()->json(["messages" => "Data sudah digunakan di SPM/PUM!"], 400);
 
 
         try {
+            // Update Rekap Penyaluran
+            $idLembagaPenyalurDetail = $checkExist->assessment->lembaga_penyaluran_details_pumk->id;
+            $this->setUpdateTerakhir($idLembagaPenyalurDetail, date("Y-m-d"), $curUser->name, $curUser->id);
+            $this->setStatusTerkini($idLembagaPenyalurDetail, ("Verifikasi"), $curUser->id);
+            $this->setTahapanSelanjutnya($idLembagaPenyalurDetail, ("FPKK"), $curUser->id);
+
             FPKKModels::where("id", $id)->delete();
             DB::commit();
 

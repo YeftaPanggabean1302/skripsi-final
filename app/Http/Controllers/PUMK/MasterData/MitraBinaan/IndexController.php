@@ -9,7 +9,9 @@ use App\Domain\PUMK\MasterData\Traits\LogHistoryTraits;
 use App\Domain\PUMK\MasterData\Traits\NumbersFormat;
 use App\Domain\PUMK\MasterData\Models\HistoryLogModels;
 use App\Domain\PUMK\MasterData\Models\SektorPenyalurModels;
+use App\Exports\MitraBinaanTemplateExport;
 use App\Http\Controllers\Controller;
+use App\Imports\MitraBinaanImport;
 use App\MitraBinaanPumk;
 use Database\Seeders\MitraBinaan;
 use Illuminate\Http\Request;
@@ -17,6 +19,7 @@ use Inertia\Inertia;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Maatwebsite\Excel\Facades\Excel;
 
 class IndexController extends Controller
 {
@@ -33,7 +36,7 @@ class IndexController extends Controller
         $query = MitraBinaanModels::query()
             ->select([
                 "mitra_binaan_pumk.id",
-                DB::raw("COUNT(DISTINCT mitra_binaan_details_pumk.id) as jumlah_mitra_binaan"), // Use DISTINCT to avoid counting duplicates
+                DB::raw("COUNT(DISTINCT CASE WHEN mitra_binaan_details_pumk.deleted_at IS NULL THEN mitra_binaan_details_pumk.id END) as jumlah_mitra_binaan"), // Only count non-deleted records
                 DB::raw('STRING_AGG(locations.city, \',\') as wilayah'),
                 "mitra_binaan_pumk.updated_at",
                 "lembaga_penyaluran_pumk.nama_lembaga_penyalur",
@@ -73,11 +76,32 @@ class IndexController extends Controller
                     ->orWhere('lembaga_penyaluran_details_pumk.tahun_penyaluran', 'like', '%' . $searchTerm . '%')
                     ->orWhere('locations.city', 'like', '%' . $searchTerm . '%')
                     ->orWhere('mitra_binaan_details_pumk.nama_mitra_binaan', 'like',  '%' . $searchTerm . '%')
-                    ->orWhere('mitra_binaan_details_pumk.nomor_telepon', 'like',  '%' . $searchTerm . '%');
+                    ->orWhere('mitra_binaan_details_pumk.nomor_telepon', 'like',  '%' . $searchTerm . '%')
+                    ->orWhere('mitra_binaan_details_pumk.nik', 'like',  '%' . $searchTerm . '%');
             });
         }
 
-        $data = $query->orderBy("mitra_binaan_pumk.updated_at", "DESC")->paginate($request->get('per_page', 10));
+        // Sort by request if exist
+        if ($request->has('sortColumn') && !empty($request->input('sortColumn'))) :
+
+            if (in_array($request->input('sortColumn'), ['status'])) :
+                $query->orderBy("mitra_binaan_pumk." . $request->input('sortColumn'), $request->input("sortOrder"));
+
+            elseif (in_array($request->input('sortColumn'), ['nama_lembaga_penyalur'])) :
+                $query->orderBy("lembaga_penyaluran_pumk." . $request->input('sortColumn'), $request->input("sortOrder"));
+
+            elseif (in_array($request->input('sortColumn'), ['tahun_penyaluran'])) :
+                $query->orderBy("lembaga_penyaluran_details_pumk." . $request->input('sortColumn'), $request->input("sortOrder"));
+
+            else :
+                $query->orderBy($request->input('sortColumn'), $request->input("sortOrder"));
+            endif;
+
+        else :
+            $query->orderBy('mitra_binaan_pumk.updated_at', "DESC");
+        endif;
+
+        $data = $query->paginate($request->get('per_page', 10));
 
         // Reinitialize
         foreach ($data as $key => $value) :
@@ -217,18 +241,39 @@ class IndexController extends Controller
         ];
     }
 
-    public function list_mitra($id)
+    public function list_mitra($id, Request $request)
     {
         if (empty($id)) return;
 
-        // Fetch the details from mitra_binaan_pumk and join mitra_binaan_details_pumk
-        // Fetch the details using the provided lembaga_penyalur_details_id
+        $details = MitraBinaanDetailModels::where('id_mitra_binaan', $id)
+            ->leftJoin("sektor_penyaluran_pumk", "sektor_penyaluran_pumk.id", "=", "mitra_binaan_details_pumk.id_sektor_penyaluran")
+            ->leftJoin('mitra_binaan_pumk', 'mitra_binaan_pumk.id', '=', 'mitra_binaan_details_pumk.id_mitra_binaan')
+            ->leftJoin('lembaga_penyaluran_details_pumk', 'mitra_binaan_pumk.id_lembaga_penyalur_details', '=', 'lembaga_penyaluran_details_pumk.id')
+            ->select(["mitra_binaan_details_pumk.*", "sektor_penyaluran_pumk.nama_sektor_penyaluran as sektor_penyaluran"]);
 
-        $details = MitraBinaanDetailModels::where('id_mitra_binaan', $id)->leftJoin("sektor_penyaluran_pumk", "sektor_penyaluran_pumk.id", "=", "mitra_binaan_details_pumk.id_sektor_penyaluran")
-            ->select(["mitra_binaan_details_pumk.*", "sektor_penyaluran_pumk.nama_sektor_penyaluran as sektor_penyaluran"])->get();
+        if ($request->has('sortColumn') && !empty($request->input('sortColumn'))) :
+
+            if (in_array($request->input('sortColumn'), ['status'])) :
+                $details->orderBy("mitra_binaan_pumk." . $request->input('sortColumn'), $request->input("sortOrder"));
+
+            elseif (in_array($request->input('sortColumn'), ['nama_lembaga_penyalur'])) :
+                $details->orderBy("lembaga_penyaluran_pumk." . $request->input('sortColumn'), $request->input("sortOrder"));
+
+            elseif (in_array($request->input('sortColumn'), ['tahun_penyaluran'])) :
+                $details->orderBy("lembaga_penyaluran_details_pumk." . $request->input('sortColumn'), $request->input("sortOrder"));
+
+            else :
+                $details->orderBy($request->input('sortColumn'), $request->input("sortOrder"));
+            endif;
+
+        else :
+            $details->orderBy('mitra_binaan_details_pumk.updated_at', "DESC");
+        endif;
 
         // Return the data in a JSON response
-        return $details;
+        return [
+            "data" => $details->paginate($request->get('per_page', 10))
+        ];
     }
 
     public function list_detail_mitra(Request $request)
@@ -256,6 +301,25 @@ class IndexController extends Controller
         if ($request->has('institution') && !empty($request->input('institution'))) {
             $details->where('lembaga_penyaluran_details_pumk.lembaga_penyaluran_pumk_id', $request->input('institution'));
         }
+
+        if ($request->has('sortColumn') && !empty($request->input('sortColumn'))) :
+
+            if (in_array($request->input('sortColumn'), ['status'])) :
+                $details->orderBy("mitra_binaan_pumk." . $request->input('sortColumn'), $request->input("sortOrder"));
+
+            elseif (in_array($request->input('sortColumn'), ['nama_lembaga_penyalur'])) :
+                $details->orderBy("lembaga_penyaluran_pumk." . $request->input('sortColumn'), $request->input("sortOrder"));
+
+            elseif (in_array($request->input('sortColumn'), ['tahun_penyaluran'])) :
+                $details->orderBy("lembaga_penyaluran_details_pumk." . $request->input('sortColumn'), $request->input("sortOrder"));
+
+            else :
+                $details->orderBy($request->input('sortColumn'), $request->input("sortOrder"));
+            endif;
+
+        else :
+            $details->orderBy('mitra_binaan_pumk.updated_at', "DESC");
+        endif;
 
         // Check if the record exists
         if (empty($details)) return [];
@@ -431,5 +495,30 @@ class IndexController extends Controller
         return [
             'data' => $query
         ];
+    }
+
+    public function importMitraBinaanDetail(Request $request)
+    {
+        // dd($request);
+        // $request->validate([
+        //     'file' => 'required|mimes:xlsx,xls,csv',
+        // ]);
+        // dd($request->file('file'));
+
+        $import = new MitraBinaanImport();
+        Excel::import($import, $request->file('file'));
+
+        $items = $import->collection(Excel::toCollection(new MitraBinaanImport(), $request->file('file'))->first());
+
+        return response()->json([
+            'message' => 'File imported successfully',
+            'data' => $items->toArray(),
+        ]);
+    }
+
+    public function exportMitraBinaanTemplate()
+    {
+        $export = new MitraBinaanTemplateExport();
+        return Excel::download($export, 'mitra_binaan_template.xlsx');
     }
 }

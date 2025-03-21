@@ -1,5 +1,4 @@
 import { CancelButton } from "@/Components/PUMK/Components/Buttons/CancelButton";
-import { DraftButton } from "@/Components/PUMK/Components/Buttons/LembagaPenyalur/DraftButton";
 import { SubmitButton } from "@/Components/PUMK/Components/Buttons/LembagaPenyalur/SubmitButton";
 import { CardForm } from "@/Components/PUMK/Components/Cards/CardForm";
 import InputForm from "@/Components/PUMK/Components/Forms/InputForms";
@@ -70,8 +69,10 @@ const Create = () => {
 
     return (
         <MainPUMK
-            title="Tambah Lembaga Penyalur"
+            header="Lembaga Penyalur"
+            title="Data Lembaga Penyalur"
             secondTitle="Tambah Baru Lembaga Penyalur"
+            titleLinks={[RoutePUMK.ListLembagaPenyalurMasterData]}
         >
             <CardForm formTitle="Tambah Lembaga Penyalur">
                 <div className="row justify-content-center">
@@ -102,7 +103,7 @@ const Create = () => {
                         />
                     </div>
                 </div>
-                <div className="row justify-content-center">
+                <div className="row justify-content-center mt-3">
                     <div className="col-3">
                         <InputForm
                             type="text"
@@ -144,7 +145,7 @@ const Create = () => {
                         />
                     </div>
                 </div>
-                <div className="row justify-content-center">
+                <div className="row justify-content-center mt-3">
                     <div className="col-6">
                         <InputForm
                             type="text"
@@ -171,7 +172,7 @@ const Create = () => {
                         />
                     </div>
                 </div>
-                <div className="row">
+                <div className="row justify-content-center mt-3">
                     <div className="col-6">
                         <InputForm
                             type="text"
@@ -199,7 +200,7 @@ const Create = () => {
                         />
                     </div>
                 </div>
-                <div className="row">
+                <div className="row justify-content-center mt-3">
                     <div className="col-12">
                         <TextAreaForm
                             label="Deskripsi"
@@ -213,8 +214,8 @@ const Create = () => {
                 </div>
                 <hr />
                 <Table onDataChange={handleTableData} />
-                <div className="row mt-4 justify-content-end">
-                    <div className="col-3 text-right">
+                <div className="row mt-4 justify-content-start">
+                    <div className="col-3 text-left">
                         <div className="form-group">
                             <CancelButton />
                             <SubmitButton

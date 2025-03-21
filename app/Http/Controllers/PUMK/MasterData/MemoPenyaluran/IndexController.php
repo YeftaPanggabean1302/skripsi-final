@@ -59,6 +59,8 @@ class IndexController extends Controller
             ["id" => $details->assessment_id, "nama_file_assessment" => $details->nama_file_assessment]
         ];
 
+        $details->nama_lembaga_penyaluran = $details->assessment?->lembaga_penyaluran_details_pumk?->lembaga_penyaluran?->nama_lembaga_penyalur ?? "-";
+
         // Create logs
         $this->auditCustomLog(MemoProposal::class, "Open Edit Tab", $id);
 
@@ -91,7 +93,7 @@ class IndexController extends Controller
     {
         $query = MemoProposal::query()
             ->join('assessment_pumk', 'assessment_pumk.id', '=', 'memo_penyaluran_pumk.assessment_pumk_id')
-            ->select('memo_penyaluran_pumk.*', 'assessment_pumk.tahun_penyaluran as tahun_penyaluran'); // Replace 'some_column' with actual columns you need
+            ->select('memo_penyaluran_pumk.*', 'assessment_pumk.tahun_penyaluran as tahun_penyaluran', 'assessment_pumk.nama_lembaga as nama_lembaga_penyalur'); // Replace 'some_column' with actual columns you need
 
         // Filter by search term if provided
         if ($request->has('search') && !empty($request->input('search'))) {
@@ -111,7 +113,14 @@ class IndexController extends Controller
             $query->where('memo_penyaluran_pumk.status', $request->input('status'));
         }
 
-        $data = $query->orderBy("memo_penyaluran_pumk.updated_at", "DESC")->paginate($request->get('per_page', 10));
+        // Sort by request if exist
+        if($request->has('sortColumn') && !empty($request->input('sortColumn'))) :
+            $query->orderBy($request->input('sortColumn'), $request->input("sortOrder"));
+        else :
+            $query->orderBy('memo_penyaluran_pumk.updated_at', "DESC");
+        endif;
+
+        $data = $query->paginate($request->get('per_page', 10));
 
         return [
             'data' => $data
@@ -265,17 +274,24 @@ class IndexController extends Controller
     public function delete($id)
     {
         $checkExist = MemoProposal::find($id);
+        $curUser    = Auth::user();
 
         if (empty($checkExist)) return;
 
         // Check if any PKS data if exist alert to delete it from PKS first
         $checkPKS = PKSModels::where("assessment_pumk_id", $checkExist->assessment_pumk_id)->first();
 
-        if (!empty($checkPKS)) return response()->json(["messages" => "Must to delete from PKS : " . $checkPKS->nama_file_pks . " first!"], 400);
+        if (!empty($checkPKS)) return response()->json(["messages" => "Data sudah digunakan di PKS!"], 400);
 
         DB::beginTransaction();
 
         try {
+            // Update Rekap Penyaluran
+            $idLembagaPenyalurDetail = $checkExist->assessment->lembaga_penyaluran_details_pumk->id;
+            $this->setUpdateTerakhir($idLembagaPenyalurDetail, date("Y-m-d"), $curUser->name, $curUser->id);
+            $this->setStatusTerkini($idLembagaPenyalurDetail, ("Assessment"), $curUser->id);
+            $this->setTahapanSelanjutnya($idLembagaPenyalurDetail, ("Memo Penyaluran"), $curUser->id);
+
             $checkExist->delete();
             DB::commit();
 

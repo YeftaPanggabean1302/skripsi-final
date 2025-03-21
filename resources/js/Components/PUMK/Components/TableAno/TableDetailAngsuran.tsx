@@ -1,23 +1,6 @@
 import React, { useState, useEffect, useCallback, useRef } from "react";
 import InputDecimalNumber from "../Table/LembagaPenyalur/InputFormDecimal";
-import { EndPointRoutePumk } from "@/Enums/RoutePUMK";
-import Axios from "axios";
 import InputForm from "./MitraBinaan/InputForms";
-
-const fetchSektor = async () => {
-    try {
-        const response = await Axios.get(EndPointRoutePumk.SektorPenyalurList, {
-            // type: "province",
-        });
-
-        const data = response.data || [];
-
-        return data;
-    } catch (error) {
-        console.error("Error fetching data:", error);
-        return [];
-    }
-};
 
 interface TableProps {
     data?: any; // Optional prop to pass pre-existing data
@@ -27,45 +10,23 @@ interface TableProps {
 }
 
 const Table = ({ data = [], onDataChange, header, generate }: TableProps) => {
-    // console.log(data);
     const [rows, setRows] = useState([
         {
             id: 0,
             active: false,
-            angsuran_ke: "1",
+            angsuran_ke: 1,
             bulan: "",
-            pokok: "",
-            bunga: "",
-            nilai_angsuran_per_bulan: "",
-            jasa_admin_porsi_BUMN: "",
-            jasa_admin_porsi_BAV_PMVD: "",
-            total_bayar_ke_SMI: "",
-            sisa_pokok: "0",
+            pokok: 0,
+            bunga: 0,
+            nilai_angsuran_per_bulan: 0,
+            jasa_admin_porsi_BUMN: 0,
+            jasa_admin_porsi_BAV_PMVD: 0,
+            total_bayar_ke_SMI: 0,
+            sisa_pokok: 0,
         },
     ]);
 
-    const [sektors, setSektors] = useState<any[]>([]);
-    const [error, setError] = useState<string | null>(null);
     const [selectedYears, setSelectedYears] = useState<string[]>([]);
-
-    useEffect(() => {
-        const loadSektor = async () => {
-            try {
-                const response = await fetchSektor();
-                if (Array.isArray(response.data.data)) {
-                    const fetchedSektors = response.data.data.map((sektor) => ({
-                        value: sektor.id,
-                        label: sektor.nama_sektor_penyaluran,
-                    }));
-                    setSektors(fetchedSektors);
-                }
-            } catch (error) {
-                console.error("Error fetching sektors:", error);
-            }
-        };
-
-        loadSektor();
-    }, []);
 
     useEffect(() => {
         if (data && data.length > 0) {
@@ -108,15 +69,15 @@ const Table = ({ data = [], onDataChange, header, generate }: TableProps) => {
         updatedRows[0] = {
             id: 0,
             active: false,
-            angsuran_ke: "",
+            angsuran_ke: 1,
             bulan: "",
-            pokok: "",
-            bunga: "",
-            nilai_angsuran_per_bulan: "",
-            jasa_admin_porsi_BUMN: "",
-            jasa_admin_porsi_BAV_PMVD: "",
-            total_bayar_ke_SMI: "",
-            sisa_pokok: "",
+            pokok: 0,
+            bunga: 0,
+            nilai_angsuran_per_bulan: 0,
+            jasa_admin_porsi_BUMN: 0,
+            jasa_admin_porsi_BAV_PMVD: 0,
+            total_bayar_ke_SMI: 0,
+            sisa_pokok: 0,
         };
         setRows(updatedRows);
     };
@@ -128,8 +89,10 @@ const Table = ({ data = [], onDataChange, header, generate }: TableProps) => {
 
     return (
         <>
-            <div className="row mb-3 mt-3 justify-content-end">
-                <div className="col-6 text-right"></div>
+            <div className="mb-1">
+                <div className="text-left fs-9 fw-bold">
+                    <i>(Dalam rupiah)</i>
+                </div>
             </div>
             <div className="row">
                 <div className="col-12">
@@ -138,51 +101,50 @@ const Table = ({ data = [], onDataChange, header, generate }: TableProps) => {
                             className="table table-bordered mb-0"
                             style={{ tableLayout: "auto" }}
                         >
-                            <thead className="text-center">
+                            <thead className="text-center text-primary-pumk fs-8">
                                 <tr>
-                                    <th style={{ minWidth: "100px" }}>
-                                        Angsuran Bulan ke-{" "}
+                                    <th>
+                                        Angsuran
                                         <span className="text-danger">*</span>
                                     </th>
                                     <th>
-                                        Bulan{" "}
+                                        Bulan
                                         <span className="text-danger">*</span>
                                     </th>
                                     <th>
-                                        Pokok (Rp){" "}
+                                        Pokok
                                         <span className="text-danger">*</span>
                                     </th>
                                     <th>
-                                        Bunga {header}% (Rp){" "}
+                                        Bunga
                                         <span className="text-danger">*</span>
                                     </th>
                                     <th>
-                                        Angsuran (Rp){" "}
+                                        Angsuran
                                         <span className="text-danger">*</span>
                                     </th>
                                     <th>
-                                        Jasa Admin Porsi BUMN 5%(Rp){" "}
+                                        Jasa Admin PT SMI
                                         <span className="text-danger">*</span>
                                     </th>
                                     <th>
-                                        Jasa Admin Porsi BAV-PMVD 95%(Rp){" "}
+                                        Jasa Admin Penyalur
                                         <span className="text-danger">*</span>
                                     </th>
                                     <th>
-                                        Nilai Pembayaran ke SMI (Rp){" "}
+                                        Nilai Pembayaran
                                         <span className="text-danger">*</span>
                                     </th>
                                     <th>
-                                        Sisa Pokok (Rp){" "}
+                                        Sisa Pokok
                                         <span className="text-danger">*</span>
                                     </th>
-                                    <th>Action</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 {rows.map((row, index) => (
                                     <tr key={index}>
-                                        <td>
+                                        <td className="align-middle">
                                             <InputForm
                                                 type="text"
                                                 name="angsuran_ke"
@@ -191,24 +153,25 @@ const Table = ({ data = [], onDataChange, header, generate }: TableProps) => {
                                                     "angsuran_ke",
                                                 )}
                                                 value={row.angsuran_ke || ""}
+                                                className="text-center"
                                                 readOnly
                                             />
                                         </td>
-                                        <td>
+                                        <td className="align-middle">
                                             <InputForm
                                                 type="text"
-                                                placeholder="Masukkan Bulan"
+                                                placeholder="Masukkan Nama Bulan"
                                                 name="bulan"
                                                 onChange={handleChange(
                                                     index,
                                                     "bulan",
                                                 )}
                                                 value={row.bulan || ""}
-                                                readOnly={generate}
+                                                readOnly={true}
                                             />
                                         </td>
-                                        <td>
-                                            <InputForm
+                                        <td className="align-middle">
+                                            <InputDecimalNumber
                                                 type="text"
                                                 placeholder="Pokok"
                                                 name="pokok"
@@ -216,12 +179,12 @@ const Table = ({ data = [], onDataChange, header, generate }: TableProps) => {
                                                     index,
                                                     "pokok",
                                                 )}
-                                                value={row.pokok || ""}
-                                                readOnly={generate}
+                                                value={row.pokok || 0}
+                                                readOnly={true}
                                             />
                                         </td>
-                                        <td>
-                                            <InputForm
+                                        <td className="align-middle">
+                                            <InputDecimalNumber
                                                 type="text"
                                                 placeholder="Bunga"
                                                 name="bunga"
@@ -229,13 +192,12 @@ const Table = ({ data = [], onDataChange, header, generate }: TableProps) => {
                                                     index,
                                                     "bunga",
                                                 )}
-                                                value={row.bunga || ""}
-                                                readOnly={generate}
+                                                value={row.bunga || 0}
+                                                readOnly={true}
                                             />
                                         </td>
-                                        <td>
-                                            <InputForm
-                                                type="text"
+                                        <td className="align-middle">
+                                            <InputDecimalNumber
                                                 placeholder="Angsuran"
                                                 name="nilai_angsuran_per_bulan"
                                                 onChange={handleChange(
@@ -244,17 +206,17 @@ const Table = ({ data = [], onDataChange, header, generate }: TableProps) => {
                                                 )}
                                                 value={
                                                     row.nilai_angsuran_per_bulan ||
-                                                    ""
+                                                    0
                                                 }
-                                                readOnly={generate}
+                                                readOnly={true}
                                             />
                                         </td>
-                                        <td>
+                                        <td className="align-middle">
                                             <InputDecimalNumber
                                                 name="jasa_admin_porsi_BUMN"
                                                 value={
                                                     row.jasa_admin_porsi_BUMN ||
-                                                    "0"
+                                                    0
                                                 }
                                                 onChange={handleChange(
                                                     index,
@@ -262,15 +224,15 @@ const Table = ({ data = [], onDataChange, header, generate }: TableProps) => {
                                                 )}
                                                 placeholder="Masukkan jumlah pembiayaan"
                                                 required={true}
-                                                readOnly={generate}
+                                                readOnly={true}
                                             />
                                         </td>
-                                        <td>
+                                        <td className="align-middle">
                                             <InputDecimalNumber
                                                 name="jasa_admin_porsi_BAV_PMVD"
                                                 value={
                                                     row.jasa_admin_porsi_BAV_PMVD ||
-                                                    "0"
+                                                    0
                                                 }
                                                 onChange={handleChange(
                                                     index,
@@ -278,15 +240,14 @@ const Table = ({ data = [], onDataChange, header, generate }: TableProps) => {
                                                 )}
                                                 placeholder="Masukkan jumlah pembiayaan"
                                                 required={true}
-                                                readOnly={generate}
+                                                readOnly={true}
                                             />
                                         </td>
-                                        <td>
+                                        <td className="align-middle">
                                             <InputDecimalNumber
                                                 name="total_bayar_ke_SMI"
                                                 value={
-                                                    row.total_bayar_ke_SMI ||
-                                                    "0"
+                                                    row.total_bayar_ke_SMI || 0
                                                 }
                                                 onChange={handleChange(
                                                     index,
@@ -294,56 +255,21 @@ const Table = ({ data = [], onDataChange, header, generate }: TableProps) => {
                                                 )}
                                                 placeholder="Masukkan jumlah pembiayaan"
                                                 required={true}
-                                                readOnly={generate}
+                                                readOnly={true}
                                             />
                                         </td>
-                                        <td>
+                                        <td className="align-middle">
                                             <InputDecimalNumber
                                                 name="sisa_pokok"
-                                                value={row.sisa_pokok || "0"}
+                                                value={row.sisa_pokok || 0}
                                                 onChange={handleChange(
                                                     index,
                                                     "sisa_pokok",
                                                 )}
                                                 placeholder="Masukkan jumlah pembiayaan"
                                                 required={true}
-                                                readOnly={generate}
+                                                readOnly={true}
                                             />
-                                        </td>
-                                        <td className="text-center">
-                                            {index === 0 && !row.active ? (
-                                                <button
-                                                    type="button"
-                                                    className="btn btn-danger"
-                                                    onClick={
-                                                        handleClearFirstRow
-                                                    }
-                                                >
-                                                    <i className="fa fa-trash-o"></i>
-                                                </button>
-                                            ) : row.active == true ? (
-                                                // Show only the icon if the row is active
-
-                                                <button
-                                                    type="button"
-                                                    className="btn btn-secondary"
-                                                >
-                                                    <i
-                                                        className="fa fa-lock"
-                                                        title="This row is active and cannot be removed"
-                                                    ></i>
-                                                </button>
-                                            ) : (
-                                                <button
-                                                    type="button"
-                                                    className="btn btn-danger"
-                                                    onClick={() =>
-                                                        handleRemoveRow(index)
-                                                    }
-                                                >
-                                                    <i className="fa fa-trash-o"></i>
-                                                </button>
-                                            )}
                                         </td>
                                     </tr>
                                 ))}

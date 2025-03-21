@@ -25,6 +25,7 @@ export const DraftButton = ({
 
     const validateData = () => {
         let errorFound = false;
+        let errorMessage = null;
 
         // Clear previous errors if setFieldError is provided
         if (setFieldError) {
@@ -33,8 +34,6 @@ export const DraftButton = ({
 
         for (const field of requiredFields) {
             const fieldValue = data["form"][field];
-
-            let errorMessage = null;
 
             // Check for required field validation
             if (fieldValue == null || fieldValue === "") {
@@ -45,7 +44,7 @@ export const DraftButton = ({
                     )
                     .replace(/^./, (match) =>
                         match.toUpperCase(),
-                    )}" is required.`;
+                    )}" dibutuhkan.`;
             } else if (
                 fieldValue instanceof FileList &&
                 fieldValue.length === 0
@@ -57,7 +56,7 @@ export const DraftButton = ({
                     )
                     .replace(/^./, (match) =>
                         match.toUpperCase(),
-                    )}" is required.`;
+                    )}" dibutuhkan.`;
             } else if (typeof fieldValue === "string" && !fieldValue.trim()) {
                 errorMessage = `"${field
                     .replace(
@@ -66,7 +65,7 @@ export const DraftButton = ({
                     )
                     .replace(/^./, (match) =>
                         match.toUpperCase(),
-                    )}" is required.`;
+                    )}" dibutuhkan.`;
             } else if (Array.isArray(fieldValue) && fieldValue.length === 0) {
                 errorMessage = `"${field
                     .replace(
@@ -75,7 +74,7 @@ export const DraftButton = ({
                     )
                     .replace(/^./, (match) =>
                         match.toUpperCase(),
-                    )}" is required.`;
+                    )}" dibutuhkan.`;
             } else if (
                 typeof fieldValue === "object" &&
                 fieldValue.length === 0
@@ -87,19 +86,20 @@ export const DraftButton = ({
                     )
                     .replace(/^./, (match) =>
                         match.toUpperCase(),
-                    )}" is required.`;
+                    )}" dibutuhkan.`;
             }
 
             // If there's an error, trigger setFieldError to display it in InputForm (if setFieldError is provided)
             if (errorMessage) {
                 errorFound = true;
                 if (setFieldError) {
-                    setFieldError(field, errorMessage);
+                    // setFieldError(field, errorMessage);
                 }
             }
         }
 
-        return !errorFound;
+        // return !errorFound;
+        return errorMessage;
     };
 
     const handleSubmit = async (e: React.MouseEvent<HTMLButtonElement>) => {
@@ -108,37 +108,73 @@ export const DraftButton = ({
         // Validate the form data
         const isValid = validateData();
 
-        if (!isValid) {
+        if (isValid !== null) {
             // If validation fails, show SweetAlert and stop submission
             Swal.fire({
-                title: "Required field!",
-                text: "Please fill in all required fields.",
-                icon: "error",
-                confirmButtonText: "OK",
+                title: "Dibutuhkan!",
+                imageUrl: "/images/alert/alert-delete.svg",
+                imageWidth: 195,
+                imageHeight: 195,
+                text: `Field ${isValid}`,
+                confirmButtonColor: "#0096F2",
+                showConfirmButton: true,
+                allowOutsideClick: false,
+                allowEscapeKey: false,
+                confirmButtonText: "Kembali",
+                customClass: {
+                    confirmButton: "border-radius-pumk fs-8",
+                    title: "fw-bolder fs-5",
+                },
             });
             return; // Stop the form submission process
         }
 
-        // Set submitting state
-        setIsSubmitting(true);
-
-        // Post the data
-        Inertia.post(url, data, {
-            onSuccess: (response) => {
-                if (onSuccess) {
-                    onSuccess(response);
-                }
+        Swal.fire({
+            title: "Apakah Anda Yakin Untuk Masukkan ke Draft?",
+            imageUrl: "/images/alert/alert-draft.svg", // Replace with your image URL
+            imageWidth: 250,
+            imageHeight: 250,
+            imageAlt: "Custom Image",
+            showCancelButton: true,
+            confirmButtonColor: "#0096F2",
+            cancelButtonColor: "#E7242A",
+            confirmButtonText: "Ya, Simpan!",
+            cancelButtonText: "Cancel",
+            reverseButtons: true,
+            customClass: {
+                confirmButton: "border-radius-pumk fs-8",
+                cancelButton: "border-radius-pumk fs-8",
+                title: "fw-bolder fs-5",
             },
+        }).then((result) => {
+            if (result.isConfirmed) {
+                // Set submitting state
+                setIsSubmitting(true);
+
+                // Post the data
+                Inertia.post(url, data, {
+                    onSuccess: (response) => {
+                        if (onSuccess) {
+                            onSuccess(response);
+                        }
+                    },
+                });
+            }
         });
     };
 
     return (
         <button
             type="button"
-            className={`btn btn-info ${addClass}`}
+            className={`btn btn-secondary-pumk fs-8 ${addClass}`}
             onClick={handleSubmit}
+            style={{
+                borderRadius: "8px",
+                minWidth: "120px",
+                minHeight: "40px",
+            }}
         >
-            <i className="fa fa-archive"></i> Draft
+            Draft
         </button>
     );
 };

@@ -31,25 +31,66 @@ const ModalExport: React.FC<ModalExportProps> = ({
     const [validationYear, setValidationYear] = React.useState("");
     const [yearTypes, setYearTypes] = useState([]);
     const [loading, setLoading] = useState(false);
+    const [yearFilterList, setYearFilterList] = useState<[]>([]);
+
+    useEffect(() => {
+        const fetchData = async () => {
+            try {
+                const yearFilterListResponse = await Axios.get(
+                    `${EndPointRoutePumk.KalkulatorGetYearFilter}`,
+                    {
+                        params: {
+                            institution: selectedInstitution,
+                        },
+                    },
+                );
+
+                setYearFilterList(yearFilterListResponse.data);
+            } catch (error) {
+                console.error("Error fetching data:", error);
+            }
+        };
+        fetchData();
+    }, [selectedInstitution]);
 
     useEffect(() => {
         setSelectedStartYear(startYear ?? "");
         setSelectedEndYear(endYear ?? "");
     }, [isOpen]);
 
-    const handleGenerateTable = () => {
+    const handleGenerateTable = async () => {
         const start = parseInt(String(selectedStartYear), 10);
         const end = parseInt(String(selectedEndYear), 10);
 
         if (isOpen) {
             if (start && end && start <= end) {
-                const years = Array.from(
-                    { length: end - start + 1 },
-                    (_, i) => ({
-                        year: start + i,
-                        type: "Audit",
-                    }),
-                );
+                const years = [];
+                // const years = Array.from(
+                //     { length: end - start + 1 },
+                //     (_, i) => ({
+                //         year: start + i,
+                //         type: "Audit",
+                //     }),
+                // );
+                for (let i = 0; i <= end - start; i++) {
+                    const checkData = await Axios.get(
+                        `${EndPointRoutePumk.KalkulatorCheckExportData}`,
+                        {
+                            params: {
+                                institution: selectedInstitution,
+                                yearTypes: [{ year: start + i }],
+                            },
+                        },
+                    );
+                    console.log(checkData);
+
+                    if (checkData.data.status) {
+                        years.push({
+                            year: start + i,
+                            type: "Audit",
+                        });
+                    }
+                }
                 setYearTypes(years);
             } else {
                 Swal.fire({
@@ -163,9 +204,14 @@ const ModalExport: React.FC<ModalExportProps> = ({
                         id="ExportModal"
                         role="document"
                     >
-                        <div className="modal-content">
+                        <div
+                            className="modal-content"
+                            style={{ borderRadius: "30px" }}
+                        >
                             <div className="modal-header">
-                                <h5 className="modal-title">{title}</h5>
+                                <h5 className="modal-title fs-8 fw-bold">
+                                    {title}
+                                </h5>
                                 <button
                                     type="button"
                                     className="close"
@@ -179,8 +225,15 @@ const ModalExport: React.FC<ModalExportProps> = ({
                             <div className="modal-body">
                                 <div className="row py-2">
                                     <div className="col">
+                                        <label className="text-primary-pumk fs-8">
+                                            <span>Tahun Awal</span>
+                                            <span style={{ color: "red" }}>
+                                                {" "}
+                                                *
+                                            </span>
+                                        </label>
                                         <SelectBox
-                                            items={YearList}
+                                            items={yearFilterList}
                                             defaultValue={selectedStartYear}
                                             placeholderOptions={"Tahun Awal"}
                                             onChange={(value) => {
@@ -196,18 +249,22 @@ const ModalExport: React.FC<ModalExportProps> = ({
                                             // onChange={setSelectedStartYear}
                                         />
                                         {setValidationYear && (
-                                            <div
-                                                className="text-danger"
-                                                style={{ fontSize: "0.8rem" }}
-                                            >
+                                            <div className="text-danger fs-10">
                                                 {validationYear}
                                             </div>
                                         )}
                                     </div>
                                     &nbsp; - &nbsp;
                                     <div className="col">
+                                        <label className="text-primary-pumk fs-8">
+                                            <span>Tahun Akhir</span>
+                                            <span style={{ color: "red" }}>
+                                                {" "}
+                                                *
+                                            </span>
+                                        </label>
                                         <SelectBox
-                                            items={YearList}
+                                            items={yearFilterList}
                                             defaultValue={selectedEndYear}
                                             placeholderOptions={"Tahun Akhir"}
                                             onChange={(value) => {
@@ -227,7 +284,7 @@ const ModalExport: React.FC<ModalExportProps> = ({
                                 <div className="row py-2">
                                     <div className="col-12 text-right">
                                         <GenerateButton
-                                            btn_type="btn-primary"
+                                            btn_type="btn-outline-primary-pumk"
                                             onClick={handleGenerateTable}
                                         />
                                     </div>
@@ -235,13 +292,22 @@ const ModalExport: React.FC<ModalExportProps> = ({
                                 {yearTypes.length > 0 && (
                                     <div>
                                         <div
+                                            style={{
+                                                width: "100%",
+                                                border: "1px dashed #C6C6C9",
+                                            }}
+                                        ></div>
+                                        <div
                                             className="row p-2"
                                             style={{
                                                 maxHeight: "400px",
                                                 overflowY: "auto",
                                             }}
                                         >
-                                            <table className="table table-bordered m-2 my-4 text-center">
+                                            <label className="fw-bold fs-8 pl-2">
+                                                <span>Tabel Data Export</span>
+                                            </label>
+                                            <table className="table table-bordered m-2 text-center fs-8">
                                                 <thead>
                                                     <tr>
                                                         <th>Tahun</th>
@@ -301,9 +367,14 @@ const ModalExport: React.FC<ModalExportProps> = ({
                                                             );
                                                             return;
                                                         }
-                                                        checkExportData();
+                                                        exportSimulasi();
                                                     }}
-                                                    className="btn btn-success mb-3"
+                                                    className={`btn btn-outline-primary-pumk fs-8`}
+                                                    style={{
+                                                        borderRadius: "8px",
+                                                        minWidth: "120px",
+                                                        minHeight: "40px",
+                                                    }}
                                                     disabled={loading} // Disable during loading
                                                 >
                                                     {loading ? (

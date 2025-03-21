@@ -14,6 +14,7 @@ import Axios from "axios";
 import { usePage } from "@inertiajs/inertia-react";
 
 interface FormState {
+    id: string | number;
     nama_lembaga: string;
     tahun_penyaluran: string;
     wilayah_penyaluran: string;
@@ -34,6 +35,7 @@ const Edit = () => {
     const { props } = usePage();
 
     const [formState, setFormState] = useState<FormState>({
+        id: "",
         nama_lembaga: "",
         tahun_penyaluran: "",
         wilayah_penyaluran: "",
@@ -133,6 +135,7 @@ const Edit = () => {
     useEffect(() => {
         setFormState((prevState) => ({
             ...prevState,
+            id: forms.id,
             tahun_penyaluran: forms.tahun_penyaluran,
             nama_lembaga: forms.nama_lembaga,
             wilayah_penyaluran: forms.wilayah_penyaluran,
@@ -143,8 +146,13 @@ const Edit = () => {
 
     return (
         <MainPUMK
-            title="Edit Mitra Binaan"
-            secondTitle="Edit Baru Mitra Binaan"
+            header="Mitra Binaan"
+            title="Data Mitra Binaan"
+            secondTitle={["Lihat Detil Mitra Binaan", "Edit Mitra Binaan"]}
+            titleLinks={[
+                `${RoutePUMK.MitraBinaan}`,
+                `${RoutePUMK.DetailMitraBinaan}/${formState.id}`,
+            ]}
         >
             <CardForm formTitle="Edit Mitra Binaan">
                 <div className="row justify-content-center">
@@ -168,9 +176,9 @@ const Edit = () => {
                         )}
                     </div>
                     <div className="col-6">
-                        <div className="form-group">
-                            <label>
-                                <strong>Nama Lembaga</strong>
+                        <div className="form-group mb-0">
+                            <label className="text-primary-pumk fs-8">
+                                <span>Nama Lembaga Penyalur</span>
                                 <span style={{ color: "red" }}> *</span>
                             </label>
                             {forms.status == "selesai" ? (
@@ -202,13 +210,13 @@ const Edit = () => {
                                         fontSize: "80%",
                                     }}
                                 >
-                                    "Nama Lembaga" is required.
+                                    "Nama Lembaga" dibutuhkan.
                                 </div>
                             )}
                         </div>
                     </div>
                 </div>
-                <div className="row justify-content-center">
+                <div className="row justify-content-center mt-3">
                     <div className="col-6">
                         <InputForm
                             type="text"
@@ -238,8 +246,8 @@ const Edit = () => {
                 </div>
                 <hr />
                 <Table onDataChange={handleTableData} data={tables} />
-                <div className="row mt-4 justify-content-end">
-                    <div className="col-6 text-right">
+                <div className="row mt-4 justify-content-start">
+                    <div className="col-6 text-left">
                         <div className="form-group">
                             <CancelButton />
 

@@ -12,6 +12,7 @@ use App\Domain\PUMK\MasterData\Models\SpmPumModels;
 use App\Domain\PUMK\MasterData\Models\VerifikasiModels;
 use App\Domain\PUMK\MasterData\Traits\LogHistoryTraits;
 use App\Domain\PUMK\MasterData\Traits\NumbersFormat;
+use App\Domain\PUMK\RekapPenyaluran\Models\RekapPenyaluranModels;
 use App\Domain\PUMK\RekapPenyaluran\Traits\RekapPenyaluranTraits;
 use Illuminate\Support\Facades\File;
 use App\Http\Controllers\Controller;
@@ -62,7 +63,14 @@ class IndexController extends Controller
             $query->where('status', $request->input('status'));
         }
 
-        $data = $query->orderBy('updated_at', "DESC")->paginate($request->get('per_page', 10));
+        // Sort by request if exist
+        if ($request->has('sortColumn') && !empty($request->input('sortColumn'))) :
+            $query->orderBy($request->input('sortColumn'), $request->input("sortOrder"));
+        else :
+            $query->orderBy('updated_at', "DESC");
+        endif;
+
+        $data = $query->paginate($request->get('per_page', 10));
 
         return [
             'data' => $data
@@ -278,6 +286,7 @@ class IndexController extends Controller
         DB::beginTransaction();
 
         try {
+
             $checkExist->delete();
             $this->deleteLog("assessment_pumk", $id);
             DB::commit();
@@ -389,13 +398,28 @@ class IndexController extends Controller
 
     public function getListAssessmentByYear($year)
     {
+        // Get List Memo Penyaluran With Status Selesai
+        $memoPenyaluranSelesai = MemoProposal::pluck('assessment_pumk_id')->toArray();
+
+        if (empty($memoPenyaluranSelesai)) return [];
 
         // Get List
-        $listAssessment = Assessment::where("tahun_penyaluran", $year)->where("status", "selesai")->get(['id', 'nama_file_assessment', 'tanggal_assessment'])->toArray();
+        // $listAssessment = Assessment::where("tahun_penyaluran", $year)->whereNotIn("id", $memoPenyaluranSelesai)->where("status", "selesai")->get(['id', 'nama_file_assessment', 'tanggal_assessment'])->toArray();
+        $listAssessment = Assessment::where("tahun_penyaluran", $year)->whereNotIn("id", $memoPenyaluranSelesai)->where("status", "selesai")->get();
 
         if (empty($listAssessment)) return [];
 
-        return $listAssessment;
+        foreach ($listAssessment as $keyAssessment => $valueAssessment) :
+
+            $returnList[] = [
+                "id"                        => $valueAssessment->id,
+                "nama_file_assessment"      => $valueAssessment->nama_file_assessment,
+                "nama_lembaga_penyalur"     => $valueAssessment->lembaga_penyaluran_details_pumk->lembaga_penyaluran->nama_lembaga_penyalur,
+            ];
+
+        endforeach;
+
+        return $returnList;
     }
 
     public function getListAssessmentByYearPks($year)
@@ -407,7 +431,8 @@ class IndexController extends Controller
         $memoSelesai = MemoProposal::where("status", "selesai")->pluck('assessment_pumk_id')->toArray();
 
         // Get Already Selected and `selesai` status for PKS
-        $pksSelesai = PKSModels::where("status", "selesai")->pluck("assessment_pumk_id")->toArray();
+        // $pksSelesai = PKSModels::where("status", "selesai")->pluck("assessment_pumk_id")->toArray();
+        $pksSelesai = PKSModels::pluck("assessment_pumk_id")->toArray();
 
         // Get diffrent
         $availableAssessmentID = array_diff($memoSelesai, $pksSelesai);
@@ -415,7 +440,7 @@ class IndexController extends Controller
         // Get List
         $listAssessment = Assessment::where("tahun_penyaluran", $year)
             ->whereIn("assessment_pumk.id", $availableAssessmentID)
-        ->get();
+            ->get();
 
         // Serialize list Assessment
         foreach ($listAssessment as $keyAssessment => $valueAssessment) :
@@ -433,7 +458,8 @@ class IndexController extends Controller
         return $returnList;
     }
 
-    public function getListAssessmentByYearVerifikasi($year)  {
+    public function getListAssessmentByYearVerifikasi($year)
+    {
         // List to return
         $returnList = [];
 
@@ -441,7 +467,8 @@ class IndexController extends Controller
         $pksSelesai = PKSModels::where("status", "selesai")->pluck("assessment_pumk_id")->toArray();
 
         // Get Already Selected and `selesai` status for PKS
-        $verifikasiSelesai = VerifikasiModels::where("status", "selesai")->pluck("assessment_pumk_id")->toArray();
+        // $verifikasiSelesai = VerifikasiModels::where("status", "selesai")->pluck("assessment_pumk_id")->toArray();
+        $verifikasiSelesai = VerifikasiModels::pluck("assessment_pumk_id")->toArray();
 
         // Get diffrent
         $availableAssessmentID = array_diff($pksSelesai, $verifikasiSelesai);
@@ -449,7 +476,7 @@ class IndexController extends Controller
         // Get List
         $listAssessment = Assessment::where("tahun_penyaluran", $year)
             ->whereIn("assessment_pumk.id", $availableAssessmentID)
-        ->get();
+            ->get();
 
         // Serialize list Assessment
         foreach ($listAssessment as $keyAssessment => $valueAssessment) :
@@ -468,7 +495,8 @@ class IndexController extends Controller
         return $returnList;
     }
 
-    public function getListAssessmentByYearFpkk($year)  {
+    public function getListAssessmentByYearFpkk($year)
+    {
         // List to return
         $returnList = [];
 
@@ -476,7 +504,8 @@ class IndexController extends Controller
         $verifikasiSelesai = VerifikasiModels::where("status", "selesai")->pluck("assessment_pumk_id")->toArray();
 
         // Get Already Selected and `selesai` status for PKS
-        $fpkkSelesai = FpkkModels::where("status", "selesai")->pluck("assessment_pumk_id")->toArray();
+        // $fpkkSelesai = FpkkModels::where("status", "selesai")->pluck("assessment_pumk_id")->toArray();
+        $fpkkSelesai = FpkkModels::pluck("assessment_pumk_id")->toArray();
 
         // Get diffrent
         $availableAssessmentID = array_diff($verifikasiSelesai, $fpkkSelesai);
@@ -484,7 +513,7 @@ class IndexController extends Controller
         // Get List
         $listAssessment = Assessment::where("tahun_penyaluran", $year)
             ->whereIn("assessment_pumk.id", $availableAssessmentID)
-        ->get();
+            ->get();
 
         // Serialize list Assessment
         foreach ($listAssessment as $keyAssessment => $valueAssessment) :
@@ -503,7 +532,8 @@ class IndexController extends Controller
         return $returnList;
     }
 
-    public function getListAssessmentByYearSpmPum($year)  {
+    public function getListAssessmentByYearSpmPum($year)
+    {
         // List to return
         $returnList = [];
 
@@ -511,7 +541,8 @@ class IndexController extends Controller
         $fpkkSelesai = FpkkModels::where("status", "selesai")->pluck("assessment_pumk_id")->toArray();
 
         // Get Already Selected and `selesai` status for PKS
-        $spmPumSelesai = SpmPumModels::where("status", "selesai")->pluck("assessment_pumk_id")->toArray();
+        // $spmPumSelesai = SpmPumModels::where("status", "selesai")->pluck("assessment_pumk_id")->toArray();
+        $spmPumSelesai = SpmPumModels::pluck("assessment_pumk_id")->toArray();
 
         // Get diffrent
         $availableAssessmentID = array_diff($fpkkSelesai, $spmPumSelesai);
@@ -519,7 +550,7 @@ class IndexController extends Controller
         // Get List
         $listAssessment = Assessment::where("tahun_penyaluran", $year)
             ->whereIn("assessment_pumk.id", $availableAssessmentID)
-        ->get();
+            ->get();
 
         // Serialize list Assessment
         foreach ($listAssessment as $keyAssessment => $valueAssessment) :

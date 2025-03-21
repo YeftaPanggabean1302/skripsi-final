@@ -3,7 +3,6 @@ import { DraftButton } from "@/Components/PUMK/Components/Buttons/KartuAngsuran/
 import { SubmitButton } from "@/Components/PUMK/Components/Buttons/KartuAngsuran/SubmitButton";
 import { CardForm } from "@/Components/PUMK/Components/Cards/CardForm";
 import InputForm from "@/Components/PUMK/Components/Forms/InputForms";
-import TextAreaForm from "@/Components/PUMK/Components/Forms/TextAreaForm";
 import { YearList } from "@/Enums/YearList";
 import Table from "@/Components/PUMK/Components/TableAno/TableDetailAngsuran";
 import TableJadwal from "@/Components/PUMK/Components/TableAno/TableJadwalAngsuran";
@@ -18,6 +17,8 @@ import { PeriodePembayaran } from "@/Enums/PeriodePembayaran";
 import GenerateButton from "@/Components/PUMK/Components/ButtonsAno/GenerateButton";
 import InputDecimalNumber from "@/Components/PUMK/Components/Forms/InputDecimalNumber";
 import Swal from "sweetalert2";
+import { round } from "lodash";
+import { tan } from "@amcharts/amcharts5/.internal/core/util/Math";
 
 interface FormState {
     nama_lembaga: string;
@@ -25,6 +26,8 @@ interface FormState {
     wilayah_penyaluran: string;
     jangka_waktu: string;
     suku_bunga: string;
+    suku_bunga_per_bulan: string;
+    tanggal_mulai_angsuran: string;
     periode_pembayaran: string;
     grace_periode: string;
     jumlah_anggaran_pumk: string;
@@ -38,6 +41,8 @@ const Create = () => {
         wilayah_penyaluran: "",
         jangka_waktu: "",
         suku_bunga: "",
+        suku_bunga_per_bulan: "",
+        tanggal_mulai_angsuran: "",
         periode_pembayaran: "",
         grace_periode: "",
         jumlah_anggaran_pumk: "",
@@ -48,12 +53,15 @@ const Create = () => {
     const [selectedNamaLembaga, setSelectedNamaLembaga] = useState([]);
     const [lembagaOptions, setLembagaOptions] = useState<any[]>([]);
     const [loading, setLoading] = useState<boolean>(false);
+    const [bungaPerBulan, setBungaPerBulan] = useState<number | null>(null);
     const [errors, setErrors] = useState<{ [key: string]: string | null }>({
         nama_lembaga: null,
         tahun_penyaluran: null,
         wilayah_penyaluran: null,
         jangka_waktu: null,
         suku_bunga: null,
+        suku_bunga_per_bulan: null,
+        tanggal_mulai_angsuran: null,
         periode_pembayaran: null,
         grace_periode: null,
         jumlah_anggaran_pumk: null,
@@ -73,9 +81,9 @@ const Create = () => {
         settableDetail(data);
     }, []);
 
-    const handleTableDataJadwal = (data: any[]) => {
+    const handleTableDataJadwal = useCallback((data: any[]) => {
         settableDetailJadwal(data);
-    };
+    }, []);
 
     const handleChange = (key: keyof FormState) => (value: any) => {
         if (key === "tahun_penyaluran") {
@@ -101,6 +109,16 @@ const Create = () => {
             setFieldError("nama_lembaga", null);
             setFieldError("jumlah_anggaran_pumk", null);
             setFieldError("alamat_lembaga_penyalur", null);
+        } else if (key === "suku_bunga") {
+            setBungaPerBulan(round(parseFloat(value) / 12, 2));
+            setFormState((prevState) => ({
+                ...prevState,
+                [key]: value,
+                suku_bunga_per_bulan: round(
+                    parseFloat(value) / 12,
+                    2,
+                ).toString(),
+            }));
         } else {
             setFormState((prevState) => ({
                 ...prevState,
@@ -127,15 +145,25 @@ const Create = () => {
     };
 
     // Function to generate rows based on jangkaWaktu and periodePembayaran
-    const handleGenerate = () => {
-        const numRows = parseInt(formState.jangka_waktu);
+    const handleGenerate = async () => {
+        const numRows = parseInt(formState.jangka_waktu ?? "0");
 
-        if (numRows == 0) {
+        if (numRows == 0 || isNaN(numRows)) {
             Swal.fire({
-                title: "Required field!",
-                text: "Jangka Waktu Cannot Be Empty!",
-                icon: "error",
-                confirmButtonText: "OK",
+                title: "Field yang dibutuhkan!",
+                imageUrl: "/images/alert/alert-delete.svg",
+                imageWidth: 195,
+                imageHeight: 195,
+                text: 'Field "Jangka Waktu" dibutuhkan',
+                confirmButtonColor: "#0096F2",
+                showConfirmButton: true, // Remove the confirmation button
+                allowOutsideClick: false, // Disable closing by clicking outside
+                allowEscapeKey: false, // Disable closing with the ESC key
+                confirmButtonText: "Kembali",
+                customClass: {
+                    confirmButton: "border-radius-pumk fs-8",
+                    title: "fw-bolder fs-5",
+                },
             });
             return;
         }
@@ -143,44 +171,69 @@ const Create = () => {
         const newRows = [];
         let angsuran = 1;
 
-        if (numRows > 1) {
-            for (let i = 0; i < numRows; i++) {
-                newRows.push({
-                    id: i, // Unique row ID
-                    active: false, // Additional info
-                    angsuran_ke: angsuran,
-                    bulan: "",
-                    pokok: "",
-                    bunga: "",
-                    nilai_angsuran_per_bulan: "",
-                    jasa_admin_porsi_BUMN: "",
-                    jasa_admin_porsi_BAV_PMVD: "",
-                    total_bayar_ke_SMI: "",
-                    sisa_pokok: "0",
-                });
+        // if (numRows > 1) {
+        //     for (let i = 0; i < numRows; i++) {
+        //         newRows.push({
+        //             id: i, // Unique row ID
+        //             active: false, // Additional info
+        //             angsuran_ke: angsuran,
+        //             bulan: "",
+        //             pokok: 0,
+        //             bunga: 0,
+        //             nilai_angsuran_per_bulan: 0,
+        //             jasa_admin_porsi_BUMN: 0,
+        //             jasa_admin_porsi_BAV_PMVD: 0,
+        //             total_bayar_ke_SMI: 0,
+        //             sisa_pokok: 0,
+        //         });
 
-                angsuran++;
-            }
-        } else {
-            newRows.push({
-                id: 0, // Unique row ID
-                active: false, // Additional info
-                angsuran_ke: angsuran,
-                bulan: "",
-                pokok: "",
-                bunga: "",
-                nilai_angsuran_per_bulan: "",
-                jasa_admin_porsi_BUMN: "",
-                jasa_admin_porsi_BAV_PMVD: "",
-                total_bayar_ke_SMI: "",
-                sisa_pokok: "0",
-            });
-        }
+        //         angsuran++;
+        //     }
+        // } else {
+        //     newRows.push({
+        //         id: 0, // Unique row ID
+        //         active: false, // Additional info
+        //         angsuran_ke: angsuran,
+        //         bulan: "",
+        //         pokok: 0,
+        //         bunga: 0,
+        //         nilai_angsuran_per_bulan: 0,
+        //         jasa_admin_porsi_BUMN: 0,
+        //         jasa_admin_porsi_BAV_PMVD: 0,
+        //         total_bayar_ke_SMI: 0,
+        //         sisa_pokok: 0,
+        //     });
+        // }
 
-        if (newRows.length > 0) {
+        try {
+            const response = await Axios.post(
+                EndPointRoutePumk.GenerateTableDetailAngsuran,
+                {
+                    jumlah_anggaran: formState.jumlah_anggaran_pumk,
+                    suku_bunga: formState.suku_bunga,
+                    jangka_waktu: formState.jangka_waktu,
+                    periode_pembayaran: formState.periode_pembayaran,
+                    tanggal_mulai_angsuran: formState.tanggal_mulai_angsuran,
+                    grace_period: formState.grace_periode,
+                },
+            );
+
+            settableDetail(response.data.detail_kartu_angsuran);
+            settableDetailJadwal(response.data.jadwal_kartu_angsuran);
+            setFormState((prevState) => ({
+                ...prevState,
+                total_bayar_ke_SMI: response.data.nilai_pembayaran_smi,
+            }));
             setGenerate(false);
-            settableDetail(newRows);
+        } catch (error) {
+            // console.error("Error fetching data", error);
+        } finally {
+            setLoading(false);
         }
+
+        // if (newRows.length > 0) {
+        //     settableDetail(newRows);
+        // }
     };
 
     const handleLanjutClick = () => {
@@ -199,8 +252,10 @@ const Create = () => {
 
     return (
         <MainPUMK
-            title="Tambah Kartu Angsuran"
+            header="Kartu Angsuran"
+            title="Data Kartu Angsuran"
             secondTitle="Tambah Baru Kartu Angsuran"
+            titleLinks={[RoutePUMK.KartuAngsuran]}
         >
             <CardForm formTitle="Tambah Kartu Angsuran">
                 <div className="row justify-content-center">
@@ -215,9 +270,9 @@ const Create = () => {
                         />
                     </div>
                     <div className="col-6">
-                        <div className="form-group">
-                            <label>
-                                <strong>Nama Lembaga Penyalur</strong>
+                        <div className="form-group mb-0">
+                            <label className="text-primary-pumk fs-8">
+                                <span>Nama Lembaga Penyalur</span>
                                 <span style={{ color: "red" }}> *</span>
                             </label>
                             <Select
@@ -231,9 +286,16 @@ const Create = () => {
                                 required={true}
                                 loading={loading}
                                 clearOnBlur={true}
+                                style={{ borderRadius: "8px" }}
+                                className={`fs-9 ${
+                                    errors.nama_lembaga
+                                        ? "form-control is-invalid"
+                                        : ""
+                                }`}
                             />
                             {errors.nama_lembaga && (
                                 <div
+                                    className="fs-10"
                                     style={{
                                         width: "100%",
                                         color: "#dc3545",
@@ -241,18 +303,18 @@ const Create = () => {
                                         fontSize: "80%",
                                     }}
                                 >
-                                    "Nama Lembaga" is required.
+                                    "Nama Lembaga Penyalur" dibutuhkan.
                                 </div>
                             )}
                         </div>
                     </div>
                 </div>
-                <div className="row justify-content-center">
+                <div className="row justify-content-center mt-3">
                     <div className="col-6">
                         <InputForm
                             type="text"
-                            label="Suku Bunga (%)"
-                            placeholder="Masukkan suku bunga"
+                            label="Suku Bunga Efektif / Tahun (%)"
+                            placeholder="Masukkan suku bunga efektif per tahun"
                             name="suku_bunga"
                             onChange={handleChange("suku_bunga")}
                             value={formState.suku_bunga}
@@ -276,7 +338,37 @@ const Create = () => {
                         />
                     </div>
                 </div>
-                <div className="row justify-content-center">
+                <div className="row justify-content-center mt-3">
+                    <div className="col-6">
+                        <InputForm
+                            type="text"
+                            label="Suku Bunga Efektif / Bulan (%)"
+                            placeholder="Masukkan suku bunga efektif per bulan"
+                            name="suku_bunga_per_bulan"
+                            onChange={handleChange("suku_bunga_per_bulan")}
+                            value={formState.suku_bunga_per_bulan}
+                            readOnly={true}
+                            errorMessage={errors.suku_bunga_per_bulan}
+                            minLength={1}
+                            required
+                        />
+                    </div>
+                    <div className="col-6">
+                        <InputForm
+                            type="date"
+                            label="Tanggal Mulai Angsuran"
+                            placeholder="Masukan tanggal mulai angsuran"
+                            name="tanggal_mulai_angsuran"
+                            onChange={handleChange("tanggal_mulai_angsuran")}
+                            value={formState.tanggal_mulai_angsuran}
+                            required={true}
+                            errorMessage={errors.tanggal_mulai_angsuran}
+                            addClassLabel="text-primary-pumk fs-8"
+                            className="fs-9"
+                        />
+                    </div>
+                </div>
+                <div className="row justify-content-center mt-3">
                     <div className="col-6">
                         <InputForm
                             type="text"
@@ -301,7 +393,7 @@ const Create = () => {
                         />
                     </div>
                 </div>
-                <div className="row">
+                <div className="row justify-content-center mt-3">
                     <div className="col-6">
                         <SelectForm
                             label="Grace Periode Penyaluran"
@@ -321,22 +413,35 @@ const Create = () => {
                             onChange={handleChange("total_bayar_ke_SMI")}
                             value={formState.total_bayar_ke_SMI}
                             errorMessage={errors.total_bayar_ke_SMI}
+                            readOnly={true}
                             required
+                        />
+                        <span className="fs-10">
+                            <b>
+                                <i>(*Note : Pembulatan sesuai ketentuan)</i>
+                            </b>
+                        </span>
+                    </div>
+                </div>
+                <div className="row justify-content-center mt-3">
+                    <div className="col-12 text-right">
+                        <GenerateButton
+                            btn_type="btn-primary-pumk"
+                            onClick={handleGenerate}
                         />
                     </div>
                 </div>
-                <div className="row">
-                    <div className="col-12 text-right">
-                        <GenerateButton onClick={handleGenerate} />
-                    </div>
-                </div>
-                <div className="mt-4">
+                <div className="mt-4 tabbable-line">
                     <ul className="nav nav-tabs" id="myTab" role="tablist">
-                        <li className="nav-item">
+                        <li
+                            className={`nav-item ${
+                                activeTab === "detail"
+                                    ? "active show text-primary-pumk"
+                                    : ""
+                            }`}
+                        >
                             <a
-                                className={`nav-link ${
-                                    activeTab === "detail" ? "active show" : ""
-                                } font-weight-bold`}
+                                className={`fs-8`}
                                 id="detail-tab"
                                 data-toggle="tab"
                                 href="#detail"
@@ -348,11 +453,15 @@ const Create = () => {
                                 Tabel Detail Angsuran
                             </a>
                         </li>
-                        <li className="nav-item ">
+                        <li
+                            className={`nav-item ${
+                                activeTab === "jadwal"
+                                    ? "active show text-primary-pumk"
+                                    : ""
+                            }`}
+                        >
                             <a
-                                className={`nav-link ${
-                                    activeTab === "jadwal" ? "active show" : ""
-                                } font-weight-bold`}
+                                className={`fs-8`}
                                 id="jadwal-tab"
                                 data-toggle="tab"
                                 href="#jadwal"
@@ -365,7 +474,7 @@ const Create = () => {
                             </a>
                         </li>
                     </ul>
-                    <div className="tab-content pl-3 p-1" id="myTabContent">
+                    <div className="tab-content" id="myTabContent">
                         <div
                             className={`tab-pane fade ${
                                 activeTab === "detail" ? "active show" : ""
@@ -391,14 +500,16 @@ const Create = () => {
                         >
                             <TableJadwal
                                 onDataChange={handleTableDataJadwal}
+                                data={tableDetailJadwal}
                                 header={formState.suku_bunga}
+                                generate={generate}
                             />
                         </div>
                     </div>
                 </div>
 
-                <div className="row mt-4 justify-content-end">
-                    <div className="col-6 text-right">
+                <div className="row mt-4 justify-content-start">
+                    <div className="col-6 text-left">
                         <div className="form-group">
                             <CancelButton />
                             <DraftButton
@@ -412,17 +523,22 @@ const Create = () => {
                                 url={EndPointRoutePumk.KartuAngsuranCreate}
                                 addClass="ml-2"
                                 requiredFields={[
+                                    "jangka_waktu",
                                     "nama_lembaga",
                                     "tahun_penyaluran",
-                                    "jangka_waktu",
                                 ]}
                                 setFieldError={setFieldError}
                             />
                             {activeTab === "detail" ? (
                                 <button
-                                    className="btn btn-primary mx-2 my-3"
+                                    className="btn btn-primary-pumk mx-2 fs-8"
                                     onClick={handleLanjutClick}
                                     disabled={tableDetail.length === 0}
+                                    style={{
+                                        borderRadius: "8px",
+                                        minWidth: "120px",
+                                        minHeight: "40px",
+                                    }}
                                 >
                                     Lanjut
                                 </button>
@@ -447,7 +563,10 @@ const Create = () => {
                                         "jumlah_anggaran_pumk",
                                         "grace_periode",
                                         "suku_bunga",
+                                        "suku_bunga_per_bulan",
+                                        "tanggal_mulai_angsuran",
                                         "jangka_waktu",
+                                        "total_bayar_ke_SMI",
                                     ]}
                                     disabled={generate}
                                 />

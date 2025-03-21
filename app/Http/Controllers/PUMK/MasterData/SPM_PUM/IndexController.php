@@ -55,7 +55,20 @@ class IndexController extends Controller
             $query->where('spm_pum_pumk.status', $request->input('status'));
         }
 
-        $data = $query->orderBy('id', "DESC")->paginate($request->get('per_page', 10));
+        // Sort by request if exist
+        if ($request->has('sortColumn') && !empty($request->input('sortColumn'))) :
+
+            if (in_array($request->input('sortColumn'), ["nama_lembaga", "tahun_penyaluran"])):
+                $query->orderBy("assessment_pumk." . $request->input('sortColumn'), $request->input("sortOrder"));
+            else :
+                $query->orderBy($request->input('sortColumn'), $request->input("sortOrder"));
+            endif;
+
+        else :
+            $query->orderBy('spm_pum_pumk.updated_at', "DESC");
+        endif;
+
+        $data = $query->paginate($request->get('per_page', 10));
 
         return [
             'data' => $data
@@ -76,7 +89,7 @@ class IndexController extends Controller
         if (empty($formData) && empty($fileData)) return;
 
         $save_data = [
-            'assessment_pumk_id'        => $formData['file_assessment'],
+            'assessment_pumk_id'        => $formData['nama_file_assessment'],
             "status"                    => $status,
             "created_by"                => 1,
             "updated_by"                => 1,
@@ -207,8 +220,8 @@ class IndexController extends Controller
             return redirect()->route("pumk.spm-pum.index");
         endif;
 
-        $details->upload_file_invoice   = implode(", ", json_decode($details->upload_file_invoice));
-        $details->upload_file_kwitansi  = implode(", ", json_decode($details->upload_file_kwitansi));
+        $details->upload_file_invoice   = $details->upload_file_invoice ? implode(", ", json_decode($details->upload_file_invoice)) : "";
+        $details->upload_file_kwitansi  = $details->upload_file_kwitansi ? implode(", ", json_decode($details->upload_file_kwitansi)) : "";
 
         return Inertia::render("PUMK/MasterData/SPM_PUM/Detail", [
             "details" => $details
@@ -219,7 +232,7 @@ class IndexController extends Controller
     {
         // Details Memo Penyaluran
         $details = SpmPumModels::where("spm_pum_pumk.id", $id)
-            ->select(['spm_pum_pumk.*', 'assessment_pumk.id as assessment_id', 'assessment_pumk.nama_file_assessment', 'assessment_pumk.tahun_penyaluran', 'assessment_pumk.nama_lembaga'])
+            ->select(['spm_pum_pumk.*', 'assessment_pumk.id as assessment_id', 'assessment_pumk.nama_file_assessment', 'assessment_pumk.tahun_penyaluran', 'assessment_pumk.nama_lembaga as nama_lembaga_penyalur'])
             ->join("assessment_pumk", "assessment_pumk.id", "=", "spm_pum_pumk.assessment_pumk_id")
             ->first();
 
@@ -336,12 +349,19 @@ class IndexController extends Controller
     public function delete($id)
     {
         $checkExist = SPMPUMModels::where("id", $id)->first();
+        $curUser    = Auth::user();
 
         if (empty($checkExist)) return;
 
         DB::beginTransaction();
 
         try {
+            // Update Rekap Penyaluran
+            $idLembagaPenyalurDetail = $checkExist->assessment->lembaga_penyaluran_details_pumk->id;
+            $this->setUpdateTerakhir($idLembagaPenyalurDetail, date("Y-m-d"), $curUser->name, $curUser->id);
+            $this->setStatusTerkini($idLembagaPenyalurDetail, ("FPKK"), $curUser->id);
+            $this->setTahapanSelanjutnya($idLembagaPenyalurDetail, ("SPM/PUM"), $curUser->id);
+
             SPMPUMModels::where("id", $id)->delete();
             DB::commit();
 

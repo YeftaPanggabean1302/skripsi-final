@@ -68,6 +68,14 @@ export enum PermissionPUMK {
     pumkKartuAngsuranEdit = "pumk-kartu-angsuran-edit",
     pumkKartuAngsuranDelete = "pumk-kartu-angsuran-delete",
 
+    // Covenant
+    pumkCovenantApprove = "pumk-covenant-approve",
+    pumkCovenantView = "pumk-covenant-view",
+    pumkCovenantCreate = "pumk-covenant-create",
+    pumkCovenantEdit = "pumk-covenant-edit",
+    pumkCovenantDelete = "pumk-covenant-delete",
+    pumkCovenantViewOnly = "pumk-covenant-view-only",
+
     // Audit Trail
     pumkAuditTrailView = "pumk-audit-trail-view",
     pumkAuditTrailExport = "pumk-audit-trail-export",
@@ -75,4 +83,9 @@ export enum PermissionPUMK {
     // Rekap Penyaluran
     pumkRekapPenyaluranViewOnly = "pumk-rekap-penyaluran-view-only",
 
+    // Notifikasi
+    pumkNotifikasiView = "pumk-notifikasi-view",
+    pumkNotifikasiCreate = "pumk-notifikasi-create",
+    pumkNotifikasiEdit = "pumk-notifikasi-edit",
+    pumkNotifikasiDelete = "pumk-notifikasi-delete",
 }

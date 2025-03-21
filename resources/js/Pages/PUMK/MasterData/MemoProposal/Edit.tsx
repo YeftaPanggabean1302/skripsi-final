@@ -2,7 +2,7 @@ import { CancelButton } from "@/Components/PUMK/Components/Buttons/CancelButton"
 import { DraftButton } from "@/Components/PUMK/Components/Buttons/DraftButtons";
 import { SubmitButton } from "@/Components/PUMK/Components/Buttons/SubmitButton";
 import { CardForm } from "@/Components/PUMK/Components/Cards/CardForm";
-import FileInputForms from "@/Components/PUMK/Components/FormsAno/FileInputForms";
+import FileInputForms from "@/Components/PUMK/Components/Forms/FileInputForms";
 import InputForm from "@/Components/PUMK/Components/Forms/InputForms";
 import SelectForm from "@/Components/PUMK/Components/Forms/SelectForms";
 import TextAreaForm from "@/Components/PUMK/Components/Forms/TextAreaForm";
@@ -23,6 +23,7 @@ interface FormState {
     tanggal_memo: string;
     upload_file: File[] | null;
     nama_assessment: "";
+    nama_lembaga_penyalur: string;
 }
 
 interface FormEditDetails {
@@ -35,6 +36,7 @@ interface FormEditDetails {
     tanggal_memo: string;
     status: string;
     upload_file: File[] | null;
+    nama_lembaga_penyaluran: string;
 }
 
 const Edit = () => {
@@ -47,6 +49,7 @@ const Edit = () => {
         tanggal_memo: "",
         upload_file: null,
         nama_assessment: "",
+        nama_lembaga_penyalur: "",
     });
 
     const [selectedAssessment, setSelectedAssessment] = useState<any[]>([]);
@@ -68,6 +71,7 @@ const Edit = () => {
         perihal: null,
         tanggal_memo: null,
         upload_file: null,
+        nama_lembaga_penyalur: "",
     });
 
     const setFieldError = (field: string, message: string) => {
@@ -91,11 +95,13 @@ const Edit = () => {
             setFormState((prevState) => ({
                 ...prevState,
                 nama_file_assessment: value[0].id,
+                nama_lembaga_penyalur: value[0].nama_lembaga_penyalur,
                 nama_assessment: value,
             }));
             setErrors((prevState) => ({
                 ...prevState,
                 nama_file_assessment: null,
+                nama_lembaga_penyalur: null,
                 nama_assessment: null,
             }));
         } else {
@@ -145,16 +151,28 @@ const Edit = () => {
             nomor_memo: formDetails.nomor_memo,
             perihal: formDetails.perihal,
             tanggal_memo: formDetails.tanggal_memo,
+            nama_lembaga_penyalur: formDetails.nama_lembaga_penyaluran,
         }));
 
         fetchAssessment(formDetails.tahun_penyaluran);
     }, [formDetails]);
 
     return (
-        <MainPUMK title="Memo Penyalur" secondTitle="Edit Memo Penyalur">
+        <MainPUMK
+            header="Memo Penyaluran"
+            title="Daftar Memo Penyaluran"
+            secondTitle={[
+                "Lihat Detil Memo Penyaluran",
+                "Edit Memo Penyaluran",
+            ]}
+            titleLinks={[
+                `${RoutePUMK.MemoPenyaluran}`,
+                `${RoutePUMK.DetailMemoPenyaluran}/${formDetails.id}`,
+            ]}
+        >
             <CardForm formTitle="Edit Memo Penyalur">
                 <div className="row justify-content-center">
-                    <div className="col-4">
+                    <div className="col-6">
                         {formDetails.status == "draft" ? (
                             <SelectForm
                                 label="Tahun Penyaluran PUMK"
@@ -163,6 +181,8 @@ const Edit = () => {
                                 required={true}
                                 value={formState.tahun_penyaluran}
                                 errorMessage={errors.tahun_penyaluran}
+                                addClassLabel="text-primary-pumk fs-8"
+                                addClassSelect="fs-9"
                             />
                         ) : (
                             <InputForm
@@ -172,14 +192,16 @@ const Edit = () => {
                                 onChange={handleChange("tahun_penyaluran")}
                                 value={formState.tahun_penyaluran}
                                 readOnly
+                                addClassLabel="text-primary-pumk fs-8"
+                                className="fs-9"
                             />
                         )}
                     </div>
-                    <div className="col-4">
+                    <div className="col-6">
                         {formDetails.status == "draft" ? (
-                            <div className="form-group">
-                                <label>
-                                    <strong>Nama File Assessment</strong>
+                            <div className="form-group mb-0">
+                                <label className="text-primary-pumk fs-8">
+                                    <span>Nama File Assessment</span>
                                     <span style={{ color: "red" }}> *</span>
                                 </label>
                                 <Select
@@ -197,6 +219,12 @@ const Edit = () => {
                                     required={true}
                                     loading={loadingAssessment}
                                     clearOnBlur={true}
+                                    style={{ borderRadius: "8px" }}
+                                    className={`px-2 fs-9 ${
+                                        errors.nama_file_assessment
+                                            ? "form-control is-invalid"
+                                            : ""
+                                    }`}
                                 />
                                 {errors.nama_file_assessment && (
                                     <div
@@ -206,6 +234,7 @@ const Edit = () => {
                                             marginTop: ".25rem",
                                             fontSize: "80%",
                                         }}
+                                        className="fs-10"
                                     >
                                         "Nama File Assessment" is required.
                                     </div>
@@ -219,24 +248,44 @@ const Edit = () => {
                                 onChange={handleChange("nama_file_assessment")}
                                 value={detailAssessment[0].nama_file_assessment}
                                 readOnly
+                                addClassLabel="text-primary-pumk fs-8"
+                                className="fs-9"
                             />
                         )}
                     </div>
                 </div>
-                <div className="row justify-content-center">
-                    <div className="col-4">
+                <div className="row justify-content-center mt-3">
+                    <div className="col-12">
+                        <InputForm
+                            type="text"
+                            label="Nama lembaga Penyalur"
+                            name="nama_lembaga"
+                            placeholder="Masukkan Nama Lembaga Penyalur"
+                            onChange={handleChange("nama_lembaga_penyalur")}
+                            value={formState.nama_lembaga_penyalur}
+                            required={true}
+                            readOnly={true}
+                            errorMessage={errors.nama_lembaga_penyalur}
+                        />
+                    </div>
+                </div>
+                <div className="row justify-content-center mt-3">
+                    <div className="col-6">
                         <InputForm
                             type="text"
                             label="Nama File Memo Penyaluran"
                             name="nama_file_memo"
+                            placeholder="Masukkan Nama File Memo Penyaluran"
                             onChange={handleChange("nama_file_memo")}
                             value={formState.nama_file_memo}
                             required={true}
                             errorMessage={errors.nama_file_memo}
                             maxLength={150}
+                            addClassLabel="text-primary-pumk fs-8"
+                            className="fs-9"
                         />
                     </div>
-                    <div className="col-4">
+                    <div className="col-6">
                         <InputForm
                             type="text"
                             label="Nomor Memo"
@@ -246,11 +295,13 @@ const Edit = () => {
                             value={formState.nomor_memo}
                             required={true}
                             errorMessage={errors.nomor_memo}
+                            addClassLabel="text-primary-pumk fs-8"
+                            className="fs-9"
                         />
                     </div>
                 </div>
-                <div className="row justify-content-center">
-                    <div className="col-8">
+                <div className="row justify-content-center mt-3">
+                    <div className="col-12">
                         <TextAreaForm
                             label="Perihal"
                             placeholder="Masukkan Perihal"
@@ -259,11 +310,14 @@ const Edit = () => {
                             value={formState.perihal}
                             required={true}
                             errorMessage={errors.perihal}
+                            addClassLabel="text-primary-pumk fs-8"
+                            addClass="fs-9"
+                            maxLength={500}
                         />
                     </div>
                 </div>
-                <div className="row justify-content-center">
-                    <div className="col-4">
+                <div className="row justify-content-center mt-3">
+                    <div className="col-6">
                         <InputForm
                             type="date"
                             label="Tanggal Memo"
@@ -273,24 +327,32 @@ const Edit = () => {
                             value={formState.tanggal_memo}
                             required={true}
                             errorMessage={errors.tanggal_memo}
+                            addClassLabel="text-primary-pumk fs-8"
+                            className="fs-9"
                         />
                     </div>
-                    <div className="col-4">
+                    <div className="col-6">
                         <FileInputForms
                             label="Upload File Memo Penyaluran"
-                            placeholder="Please upload a .pdf file"
+                            placeholder="Masukan file memo penyaluran"
                             onChange={handleFileChange}
                             acceptTypes={"pdf"}
                             errorMessage={errors.upload_file}
                             required={true}
                             value={formDetails.upload_file}
+                            addClassLabel="text-primary-pumk fs-8"
+                            addClassFile="fs-9"
+                            multiple={false}
                         />
                     </div>
                 </div>
                 <div className="row justify-content-center mt-4">
-                    <div className="col-8">
+                    <div className="col-12">
                         <div className="form-group">
-                            <CancelButton redirect={RoutePUMK.MemoPenyaluran} />
+                            <CancelButton
+                                addClass="fs-8"
+                                redirect={`${RoutePUMK.DetailMemoPenyaluran}/${formDetails.id}`}
+                            />
                             {formDetails.status === "draft" && (
                                 <DraftButton
                                     data={{
@@ -299,7 +361,12 @@ const Edit = () => {
                                         status: "draft",
                                     }}
                                     url={EndPointRoutePumk.MemoProposalEdit}
-                                    addClass="ml-2"
+                                    addClass="ml-2 fs-8"
+                                    requiredFields={[
+                                        "tahun_penyaluran",
+                                        "nama_file_assessment",
+                                        "nama_file_memo",
+                                    ]}
                                 />
                             )}
                             <SubmitButton
@@ -309,7 +376,7 @@ const Edit = () => {
                                     id: formDetails.id,
                                 }}
                                 url={EndPointRoutePumk.MemoProposalEdit}
-                                addClass="ml-2"
+                                addClass="ml-2 fs-8"
                                 setFieldError={setFieldError}
                                 requiredFields={[
                                     "nama_file_assessment",

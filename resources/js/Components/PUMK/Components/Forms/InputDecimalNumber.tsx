@@ -10,8 +10,12 @@ interface InputFormProperty {
     type?: "text"; // Restrict type to 'text'
     onChange?: (value: string | number) => void;
     readOnly?: boolean;
-    required?: boolean; // New prop to indicate if the field is required
+    required?: boolean; // New prop to indicate if the field dibutuhkan
     errorMessage?: string; // Prop for error message
+    addClassLabel?: string;
+    badge?: string;
+    badgePosition?: string;
+    withBadge?: boolean;
 }
 
 const InputDecimalNumber: React.FC<InputFormProperty> = ({
@@ -25,6 +29,10 @@ const InputDecimalNumber: React.FC<InputFormProperty> = ({
     readOnly = false,
     required = false, // Default to false
     errorMessage,
+    addClassLabel = "",
+    badge = "Rp",
+    badgePosition = "front",
+    withBadge = false,
 }) => {
     const [error, setError] = useState<string | null>(null);
 
@@ -53,7 +61,7 @@ const InputDecimalNumber: React.FC<InputFormProperty> = ({
 
         // Validate for required fields
         if (required && !unformattedValue) {
-            setError(`${label} is required.`);
+            setError(`${label} dibutuhkan.`);
         } else if (unformattedValue && isNaN(Number(unformattedValue))) {
             setError(`${label} must be a valid number.`);
         } else {
@@ -73,32 +81,68 @@ const InputDecimalNumber: React.FC<InputFormProperty> = ({
     };
 
     return (
-        <div className="form-group">
-            <label htmlFor={name}>
-                <strong>{label}</strong>
-                {required && <span style={{ color: "red" }}> *</span>}{" "}
-                {/* Indicate required field */}
-            </label>
-            <input
-                type={type}
-                className={classNames("form-control", className, {
-                    "is-invalid": error,
-                })}
-                value={formatValue(value)}
-                onChange={handleChange}
-                onBlur={handleBlur}
-                placeholder={placeholder}
-                readOnly={readOnly}
-                name={name}
-                id={name} // Added for better accessibility
-            />
-            {error && (
-                <div className="invalid-feedback" style={{ color: "red" }}>
-                    {error}
-                </div>
-            )}{" "}
-            {/* Display error message */}
-        </div>
+        <>
+            {label && (
+                <label
+                    className={`text-primary-pumk fs-8 ${addClassLabel}`}
+                    htmlFor={name}
+                >
+                    <span>{label}</span>
+                    {required && <span style={{ color: "red" }}> *</span>}{" "}
+                    {/* Indicate required field */}
+                </label>
+            )}
+            <div className="input-group">
+                {withBadge &&
+                    (badgePosition === "front" ? (
+                        <div className="input-group-prepend fs-9">
+                            <span
+                                className="input-group-text fs-9"
+                                id="basic-addon1"
+                            >
+                                {badge}
+                            </span>
+                        </div>
+                    ) : (
+                        ""
+                    ))}
+                <input
+                    type={type}
+                    className={classNames("form-control fs-9", className, {
+                        "is-invalid": error,
+                    })}
+                    value={formatValue(value)}
+                    onChange={handleChange}
+                    onBlur={handleBlur}
+                    placeholder={placeholder}
+                    readOnly={readOnly}
+                    name={name}
+                    id={name} // Added for better accessibility
+                />
+                {withBadge &&
+                    (badgePosition === "back" ? (
+                        <div className="input-group-prepend fs-9">
+                            <span
+                                className="input-group-text fs-9"
+                                id="basic-addon1"
+                            >
+                                {badge}
+                            </span>
+                        </div>
+                    ) : (
+                        ""
+                    ))}
+                {error && (
+                    <div
+                        className="invalid-feedback fs-10"
+                        style={{ color: "red" }}
+                    >
+                        {error}
+                    </div>
+                )}{" "}
+                {/* Display error message */}
+            </div>
+        </>
     );
 };
 

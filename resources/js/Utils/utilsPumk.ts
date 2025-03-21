@@ -17,3 +17,11 @@ export const formatDateTimeID = (string: string) => {
     // Construct the formatted date string
     return `${day}/${month}/${year} ${hours}:${minutes}`;
 };
+
+export const ucfirst = (input) => {
+    if (typeof input !== 'string' || input.length === 0) {
+        return input; // Return the input if it's not a string or is an empty string
+    }
+
+    return input.charAt(0).toUpperCase() + input.slice(1);
+};

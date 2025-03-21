@@ -2,9 +2,11 @@ import DeleteButton from "@/Components/PUMK/Components/Buttons/DeleteButton";
 import EditButton from "@/Components/PUMK/Components/Buttons/EditButton";
 import CardNoHeader from "@/Components/PUMK/Components/Cards/CardNoHeader";
 import WorkLogHistory from "@/Components/PUMK/Components/LogHistoryAno/WorkLogHistory";
-import TablePUMK from "@/Components/PUMK/Components/Table/TablePUMK";
+import Table from "@/Components/PUMK/Components/Table/Main/Table";
+import VerticalTablePUMK from "@/Components/PUMK/Components/Table/VerticalTablePUMK";
 import { PermissionPUMK } from "@/Enums/PermissionPUMK";
 import { EndPointRoutePumk, RoutePUMK } from "@/Enums/RoutePUMK";
+import DetailPUMK from "@/Layouts/Components/DetailPUMK";
 import MainPUMK from "@/Layouts/MainPUMK";
 import { TableColumnMitraBinaanDetail } from "@/Modules/PUMK";
 import { PermissionCheck } from "@/Utils/PermissionCheck";
@@ -26,122 +28,123 @@ interface DetailProps {
 
 const Detail = ({ details }: DetailProps) => {
     return (
-        <MainPUMK title="Master Mitra Binaan" secondTitle="Detail Mitra Binaan">
-            <div className="col-10">
-                <div className="col-6">
-                    <label>Status Mitra Binaan : </label>
-                    {details.status == "draft" ? (
-                        <button
-                            type="button"
-                            className="btn btn-secondary btn-sm ml-2"
-                            style={{ pointerEvents: "none" }}
-                        >
-                            Draft Mitra Binaan
-                        </button>
-                    ) : (
-                        <button
-                            type="button"
-                            className="btn btn-success btn-sm ml-2"
-                            style={{ pointerEvents: "none" }}
-                        >
-                            Mitra Binaan Selesai
-                        </button>
-                    )}
-                </div>
-                <div className="col-6 d-flex justify-content-end">
-                    {PermissionCheck([
-                        PermissionPUMK.pumkMitraBinaanCreate.toString(),
-                    ]) && (
-                        <EditButton
-                            label={"Mitra Binaan"}
-                            addClass="ml-2"
-                            url={`${RoutePUMK.EditMitraBinaan}/${details.id}`}
-                        />
-                    )}
-
-                    {PermissionCheck([
-                        PermissionPUMK.pumkMitraBinaanDelete.toString(),
-                    ]) && (
-                        <DeleteButton
-                            addClass="ml-2"
-                            apiUrl={`${EndPointRoutePumk.MitraBinaanDelete}/${details.id}`}
-                            redirectUrl={`${RoutePUMK.MitraBinaan}`}
-                        />
-                    )}
-                </div>
-                <div className="col-12 mt-3">
-                    <CardNoHeader addClass="mt-3">
-                        <div className="col-6">
-                            <div className="form-group row">
-                                <div className="col-6">
-                                    <label>
-                                        <strong>Tahun Penyaluran</strong>
-                                    </label>
-                                </div>
-                                <div className="col-6">
-                                    <label>{details.tahun_penyaluran}</label>
-                                </div>
-                            </div>
-                            <div className="form-group row">
-                                <div className="col-6">
-                                    <label>
-                                        <strong>Nama Lembaga Penyalur</strong>
-                                    </label>
-                                </div>
-                                <div className="col-6">
-                                    <label>
-                                        {details.nama_lembaga_penyalur}
-                                    </label>
-                                </div>
-                            </div>
-                            <div className="form-group row">
-                                <div className="col-6">
-                                    <label>
-                                        <strong>Wilayah Penyaluran</strong>
-                                    </label>
-                                </div>
-                                <div className="col-6">
-                                    <label>{details.wilayah_penyaluran}</label>
-                                </div>
-                            </div>
-                            <div className="form-group row">
-                                <div className="col-6">
-                                    <label>
-                                        <strong>Jumlah Anggaran PUMK</strong>
-                                    </label>
-                                </div>
-                                <div className="col-6">
-                                    <label>
-                                        {toCurrency(
-                                            details.jumlah_anggaran_pumk,
-                                        )}
-                                    </label>
-                                </div>
-                            </div>
-                        </div>
-                        <div className="col-12">
-                            <TablePUMK
-                                linkAdd={``}
-                                linkDetail={``}
-                                columns={TableColumnMitraBinaanDetail}
-                                apiEndpoint={`${EndPointRoutePumk.MitraBinaanListDetail}/${details.id}`}
-                                showYearFilter={false}
-                                showStatusFilter={false}
-                                showButtonAdd={false}
-                                showSearch={false}
-                                toCurrencyColumn={["jumlah_pembiayaan"]}
+        <MainPUMK
+            header="Mitra Binaan"
+            title="Daftar Mitra Binaan"
+            secondTitle="Lihat Detil Mitra Binaan"
+            titleLinks={[`${RoutePUMK.MitraBinaan}`]}
+        >
+            <DetailPUMK>
+                <div className="col-10">
+                    <div className="col-6" style={{ fontSize: "14px" }}>
+                        <label>Status Mitra Binaan : </label>
+                        {details.status == "draft" ? (
+                            <button
+                                type="button"
+                                className="badge badge-warning-pumk ml-2"
+                                style={{ pointerEvents: "none" }}
+                            >
+                                Draft
+                            </button>
+                        ) : (
+                            <button
+                                type="button"
+                                className="badge badge-success-pumk ml-2"
+                                style={{ pointerEvents: "none" }}
+                            >
+                                Selesai
+                            </button>
+                        )}
+                    </div>
+                    <div className="col-6 d-flex justify-content-end">
+                        {PermissionCheck([
+                            PermissionPUMK.pumkMitraBinaanCreate.toString(),
+                        ]) && (
+                            <EditButton
+                                label={"Mitra Binaan"}
+                                addClass="ml-2"
+                                url={`${RoutePUMK.EditMitraBinaan}/${details.id}`}
                             />
-                        </div>
-                    </CardNoHeader>
+                        )}
+
+                        {PermissionCheck([
+                            PermissionPUMK.pumkMitraBinaanDelete.toString(),
+                        ]) && (
+                            <DeleteButton
+                                addClass="ml-2"
+                                apiUrl={`${EndPointRoutePumk.MitraBinaanDelete}/${details.id}`}
+                                redirectUrl={`${RoutePUMK.MitraBinaan}`}
+                            />
+                        )}
+                    </div>
+                    <div className="col-12 mt-3">
+                        <CardNoHeader addClass="mt-3">
+                            <div className="col-12 mb-4 pl-0">
+                                <label
+                                    style={{
+                                        color: "var(--primary-pumk)",
+                                        fontSize: "x-large",
+                                    }}
+                                >
+                                    <b>Detil Mitra Binaan</b>
+                                </label>
+                            </div>
+                            <VerticalTablePUMK
+                                labels={[
+                                    {
+                                        label: "Tahun Penyaluran",
+                                        key: "tahun_penyaluran",
+                                    },
+                                    {
+                                        label: "Nama Lembaga Penyalur",
+                                        key: "nama_lembaga_penyalur",
+                                    },
+                                    {
+                                        label: "Wilayah Penyaluran",
+                                        key: "wilayah_penyaluran",
+                                    },
+                                    {
+                                        label: "Jumlah Anggaran PUMK",
+                                        key: "jumlah_anggaran_pumk",
+                                    },
+                                ]}
+                                data={{
+                                    tahun_penyaluran: details.tahun_penyaluran,
+                                    nama_lembaga_penyalur:
+                                        details.nama_lembaga_penyalur,
+                                    wilayah_penyaluran:
+                                        details.wilayah_penyaluran,
+                                    jumlah_anggaran_pumk:
+                                        details.jumlah_anggaran_pumk,
+                                }}
+                                toCurrencyColumn={["jumlah_anggaran_pumk"]}
+                            />
+
+                            <div className="col-12 px-0 mt-4">
+                                <Table
+                                    addClassTable={"table-bordered"}
+                                    linkDetail={``}
+                                    columns={TableColumnMitraBinaanDetail}
+                                    apiEndpoint={`${EndPointRoutePumk.MitraBinaanListDetail}/${details.id}`}
+                                    showYearFilter={false}
+                                    showStatusFilter={false}
+                                    showEntries={false}
+                                    toCurrencyColumn={["jumlah_pembiayaan"]}
+                                    dateFormatColumn={[""]}
+                                    yearFormatColumn={[""]}
+                                />
+                            </div>
+                        </CardNoHeader>
+                    </div>
                 </div>
-            </div>
-            <div className="col-2 px-0">
-                <WorkLogHistory
-                    header={"Mitra Binaan"}
-                    message={"log history"}
-                    apiEndpoint={`${EndPointRoutePumk.MitraBinaanGetHistory}/${details.id}`}
-                />
-            </div>
+                <div className="col-2 px-0">
+                    <WorkLogHistory
+                        header={"Mitra Binaan"}
+                        message={"log history"}
+                        apiEndpoint={`${EndPointRoutePumk.MitraBinaanGetHistory}/${details.id}`}
+                    />
+                </div>
+            </DetailPUMK>
         </MainPUMK>
     );
 };

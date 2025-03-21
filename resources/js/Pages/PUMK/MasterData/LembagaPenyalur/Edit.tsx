@@ -1,5 +1,4 @@
 import { CancelButton } from "@/Components/PUMK/Components/Buttons/CancelButton";
-import { DraftButton } from "@/Components/PUMK/Components/Buttons/LembagaPenyalur/DraftButton";
 import { SubmitButton } from "@/Components/PUMK/Components/Buttons/LembagaPenyalur/SubmitButton";
 import { CardForm } from "@/Components/PUMK/Components/Cards/CardForm";
 import InputForm from "@/Components/PUMK/Components/Forms/InputForms";
@@ -11,6 +10,7 @@ import { usePage } from "@inertiajs/inertia-react";
 import React, { useEffect, useState } from "react";
 
 interface FormState {
+    id: string | number;
     nama_lembaga_penyalur: string;
     alamat_lembaga_penyalur: string;
     nama_pic: string;
@@ -39,6 +39,7 @@ interface FormsDetails {
 
 const Edit = () => {
     const [formState, setFormState] = useState<FormState>({
+        id: "",
         nama_lembaga_penyalur: "",
         alamat_lembaga_penyalur: "",
         nama_pic: "",
@@ -69,6 +70,7 @@ const Edit = () => {
     useEffect(() => {
         setFormState((prevState) => ({
             ...prevState,
+            id: forms.id || "",
             nama_lembaga_penyalur: forms.nama_lembaga_penyalur || "",
             alamat_lembaga_penyalur: forms.alamat_lembaga_penyalur || "",
             nama_pic: forms.nama_pic || "",
@@ -84,10 +86,18 @@ const Edit = () => {
 
     return (
         <MainPUMK
-            title="Tambah Lembaga Penyalur"
-            secondTitle="Tambah Baru Lembaga Penyalur"
+            header="Lembaga Penyalur"
+            title="Data Lembaga Penyalur"
+            secondTitle={[
+                "Lihat Detil Lembaga Penyalur",
+                "Edit Lembaga Penyalur",
+            ]}
+            titleLinks={[
+                `${RoutePUMK.ListLembagaPenyalurMasterData}`,
+                `${RoutePUMK.DetailLembagaPenyalurMasterData}/${formState.id}`,
+            ]}
         >
-            <CardForm formTitle="Tambah Lembaga Penyalur">
+            <CardForm formTitle="Edit Lembaga Penyalur">
                 <div className="row justify-content-center">
                     <div className="col-6">
                         <InputForm
@@ -114,7 +124,7 @@ const Edit = () => {
                         />
                     </div>
                 </div>
-                <div className="row justify-content-center">
+                <div className="row justify-content-center mt-3">
                     <div className="col-3">
                         <InputForm
                             type="text"
@@ -153,7 +163,7 @@ const Edit = () => {
                         />
                     </div>
                 </div>
-                <div className="row justify-content-center">
+                <div className="row justify-content-center mt-3">
                     <div className="col-6">
                         <InputForm
                             type="text"
@@ -178,7 +188,7 @@ const Edit = () => {
                         />
                     </div>
                 </div>
-                <div className="row">
+                <div className="row justify-content-center mt-3">
                     <div className="col-6">
                         <InputForm
                             type="text"
@@ -202,22 +212,22 @@ const Edit = () => {
                         />
                     </div>
                 </div>
-                <div className="row">
+                <div className="row justify-content-center mt-3">
                     <div className="col-12">
                         <TextAreaForm
                             label="Deskripsi"
                             placeholder="Masukkan Deskripsi"
                             name="perihal"
                             onChange={handleChange("perihal")}
-                            value={formState.perihal}
+                            value={formState.perihal ?? ""}
                             maxLength={500}
                         />
                     </div>
                 </div>
                 <hr />
                 <Table onDataChange={handleTableData} data={table} />
-                <div className="row mt-4 justify-content-end">
-                    <div className="col-2 text-right">
+                <div className="row mt-4 justify-content-start">
+                    <div className="col-4 text-left">
                         <div className="form-group">
                             <CancelButton />
                             <SubmitButton

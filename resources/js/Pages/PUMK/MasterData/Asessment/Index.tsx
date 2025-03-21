@@ -1,6 +1,6 @@
 import TablePUMK from "@/Components/PUMK/Components/Table/TablePUMK";
 import MainPUMK from "@/Layouts/MainPUMK";
-import React, { useMemo } from "react";
+import React from "react";
 import { RoutePUMK, EndPointRoutePumk } from "@/Enums/RoutePUMK";
 import { TableColumnAssessment } from "@/Modules/PUMK";
 import { PermissionCheck } from "@/Utils/PermissionCheck";
@@ -8,8 +8,12 @@ import { PermissionPUMK } from "@/Enums/PermissionPUMK";
 
 const Index = () => {
     return (
-        <MainPUMK title="Assessment" secondTitle="Dashboard">
-            {/* <></> */}
+        <MainPUMK
+            header="Assessment"
+            title="Daftar Assessment"
+            secondTitle=""
+            hasSecondTitle={false}
+        >
             <TablePUMK
                 linkAdd={`${RoutePUMK.CreateAsessment}`}
                 linkDetail={`${RoutePUMK.DetailAssessment}`}

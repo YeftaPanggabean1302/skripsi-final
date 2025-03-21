@@ -1,6 +1,5 @@
 import React from "react";
 import InputDecimalNumberBadge from "../InputDecimalNumberBadge";
-import "../../../../../../css/tab-pane.css";
 import InputForm from "../InputForms";
 import { roundToDecimal } from "@/Utils/utils";
 
@@ -300,9 +299,26 @@ const FormKalkulatorDetail = ({ formState }) => {
                                 />
                             </div>
                         </div>
-
+                        <div className="row px-0 pt-3 text-center">
+                            <svg
+                                width="100%"
+                                height="1" // Adjust height if needed
+                                viewBox="0 0 100 1" // Enhanced viewBox
+                                preserveAspectRatio="none" // Ensures the line stretches to fit the container
+                                fill="none"
+                                xmlns="http://www.w3.org/2000/svg"
+                            >
+                                <line
+                                    y1="0.5"
+                                    x2="100"
+                                    y2="0.5"
+                                    stroke="#C6C6C9"
+                                    stroke-dasharray="1 1"
+                                />
+                            </svg>
+                        </div>
                         {/* Kewajiban & Modal */}
-                        <div className="d-flex justify-content-between py-4">
+                        <div className="py-4">
                             <h5>Kewajiban & Modal</h5>
                         </div>
                         <div
@@ -603,9 +619,26 @@ const FormKalkulatorDetail = ({ formState }) => {
                                 />
                             </div>
                         </div>
-
+                        <div className="row px-0 pt-3 text-center">
+                            <svg
+                                width="100%"
+                                height="1" // Adjust height if needed
+                                viewBox="0 0 100 1" // Enhanced viewBox
+                                preserveAspectRatio="none" // Ensures the line stretches to fit the container
+                                fill="none"
+                                xmlns="http://www.w3.org/2000/svg"
+                            >
+                                <line
+                                    y1="0.5"
+                                    x2="100"
+                                    y2="0.5"
+                                    stroke="#C6C6C9"
+                                    stroke-dasharray="1 1"
+                                />
+                            </svg>
+                        </div>
                         {/* Laporan Laba & Rugi */}
-                        <div className="d-flex justify-content-between py-4">
+                        <div className="py-4">
                             <h5>Laporan Laba Rugi</h5>
                         </div>
                         <div

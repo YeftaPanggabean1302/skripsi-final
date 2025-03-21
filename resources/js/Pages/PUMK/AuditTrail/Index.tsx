@@ -6,7 +6,12 @@ import { TableAuditTrail, TableColumnAssessment } from "@/Modules/PUMK";
 
 const Index = () => {
     return (
-        <MainPUMK title="Audit Trail" secondTitle="Audit">
+        <MainPUMK
+            header="Audit Trail"
+            title="Audit Trail"
+            secondTitle=""
+            hasSecondTitle={false}
+        >
             {/* <></> */}
             <TablePUMK
                 linkAdd={``}
@@ -17,6 +22,7 @@ const Index = () => {
                 showYearFilter={false}
                 showStatusFilter={false}
                 showRangedDateFilter={true}
+                showExportButton={true}
             />
         </MainPUMK>
     );

@@ -4,6 +4,7 @@ namespace App\Domain\PUMK\MasterData\Models;
 
 use App\Domain\IAM\Models\User;
 use App\Domain\PUMK\LembagaPenyalur\Models\LembagaPenyalurDetailsModels;
+use App\Domain\PUMK\RekapPenyaluran\Models\RekapPenyaluranModels;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -22,6 +23,10 @@ class Assessment extends Model implements Auditable
 
     public function lembaga_penyaluran_details_pumk() {
         return $this->hasOne(LembagaPenyalurDetailsModels::class, 'id', 'lembaga_penyaluran_details_pumk_id');
+    }
+
+    public function rekap_penyaluran()  {
+        return $this->hasOne(RekapPenyaluranModels::class, 'id_lembaga_penyaluran_details_pumk', 'lembaga_penyaluran_details_pumk_id');
     }
 
     public function memo_penyaluran() {
@@ -66,6 +71,7 @@ class Assessment extends Model implements Auditable
             $post->fpkk()->delete();
             $post->spm_pum()->delete();
             $post->bast()->delete();
+            $post->rekap_penyaluran()->delete();
         });
     }
 

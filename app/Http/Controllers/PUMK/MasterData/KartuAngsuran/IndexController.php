@@ -77,7 +77,24 @@ class IndexController extends Controller
             $query->where('kartu_angsuran_pumk.status', $status);
         }
 
-        $data = $query->orderBy('kartu_angsuran_pumk.id', "DESC")->paginate($request->get('per_page', 10));
+        // Sort by request if exist
+        if ($request->has('sortColumn') && !empty($request->input('sortColumn'))) :
+
+            if (in_array($request->input('sortColumn'), ['tahun_penyaluran', 'jumlah_anggaran_pumk'])) :
+                $query->orderBy("details." . $request->input('sortColumn'), $request->input("sortOrder"));
+
+            elseif (in_array($request->input('sortColumn'), ['nama_lembaga_penyalur'])) :
+                $query->orderBy("lembaga." . $request->input('sortColumn'), $request->input("sortOrder"));
+            else :
+                $query->orderBy($request->input('sortColumn'), $request->input("sortOrder"));
+            endif;
+
+
+        else :
+            $query->orderBy('kartu_angsuran_pumk.id', "DESC");
+        endif;
+
+        $data = $query->paginate($request->get('per_page', 10));
 
         return response()->json([
             'data' => $data
@@ -113,6 +130,7 @@ class IndexController extends Controller
             "updated_by"                            => $curUser->id,
             "created_at"                            => date("Y-m-d H:i:s"),
             "updated_at"                            => date("Y-m-d H:i:s"),
+            "tanggal_mulai_angsuran"                => Carbon::parse($formsData['tanggal_mulai_angsuran'])->format("Y-m-d"),
         ];
 
         // Save rows for kartu_angsuran_pumk and kartu_angsuran_details_pumk
@@ -123,8 +141,8 @@ class IndexController extends Controller
             // Save the main kartu_angsuran_pumk
             $saveAngsuran[] = [
                 "angsuran_ke"                   => $detail["angsuran_ke"],
-                "bulan"                         => $detail["bulan"],
-                "bunga"                         => $detail["bunga"],
+                "bulan"                         => !empty($detail["bulan"]) ? $detail["bulan"] : "",
+                "bunga"                         => $this->parseToDecimal($detail["bunga"]),
                 "pokok"                         => $this->parseToDecimal($detail["pokok"]),
                 "nilai_angsuran_per_bulan"      => $this->parseToDecimal($detail["nilai_angsuran_per_bulan"]),
                 "jasa_admin_porsi_BUMN"         => $this->parseToDecimal($detail["jasa_admin_porsi_BUMN"]),
@@ -142,8 +160,8 @@ class IndexController extends Controller
             // Save kartu_angsuran_details_pumk
             $saveAngsuranDetails[] = [
                 "angsuran_ke"                   => (int)  $jadwal['angsuran_ke'],
-                "bulan"                         => (int)  $jadwal['bulan'],
-                "bunga"                         => (int)  $jadwal['bunga'],
+                "bulan"                         => !empty($detail["bulan"]) ? $detail["bulan"] : "",
+                "bunga"                         => $this->parseToDecimal($jadwal['bunga']),
                 "pokok"                         => $this->parseToDecimal($jadwal['pokok']),
                 "nilai_angsuran_per_bulan"      => $this->parseToDecimal($jadwal['nilai_angsuran_per_bulan']),
                 "jasa_admin_porsi_BUMN"         => $this->parseToDecimal($jadwal['jasa_admin_porsi_BUMN']),
@@ -250,7 +268,7 @@ class IndexController extends Controller
         endif;
 
         // Create logs
-        $this->auditCustomLog(KartuAngsuran::class, "Open ViewD etail Tab", $id);
+        $this->auditCustomLog(KartuAngsuran::class, "Open View detail Tab", $id);
 
         return Inertia::render("PUMK/KartuAngsuran/Detail", [
             "details" => $details
@@ -265,6 +283,7 @@ class IndexController extends Controller
 
         $angsuranDetails = DB::table('kartu_angsuran_details_pumk')
             ->where('id_kartu_angsuran', $id)
+            ->whereNull('deleted_at')
             ->paginate(10);
 
         if (empty($angsuranDetails)) :
@@ -282,11 +301,6 @@ class IndexController extends Controller
         if (empty($id)) :
             return redirect()->route("pumk.kartu-angsuran.index");
         endif;
-
-        // $angsuranDetails = KartuAngsuranJadwal::where('id_kartu_angsuran', $id)
-        //     ->leftJoin("kartu_angsuran_pumk", "kartu_angsuran_pumk.id", "=", "jadwal_angsuran_pumk.id_kartu_angsuran")
-        //     ->select(["jadwal_angsuran_pumk.*", "kartu_angsuran_pumk.status"])
-        //     ->paginate(10);
 
         $query = KartuAngsuranJadwal::where('id_kartu_angsuran', $id)
             ->select(["jadwal_angsuran_pumk.*"]);
@@ -438,6 +452,16 @@ class IndexController extends Controller
 
         if (empty($parentsData)) return redirect()->route("pumk.kartu-angsuran.index");
 
+        $jadwalKartuAngsuran = $parentsData->jadwal_kartu_angsuran_details_pumk()->orderBy('jatuh_tempo', 'asc')->get();
+        $angsuranSudahDibayar = $jadwalKartuAngsuran ? ($jadwalKartuAngsuran->filter(function ($item) {
+            return $item->upload_bukti_bayar;
+        })->count()) : 0;
+
+        $isEditable = true;
+        if($angsuranSudahDibayar > 0){
+            $isEditable = false;
+        }
+
         // Serialize forms
         $forms = [
             "id"                    => $parentsData->id,
@@ -450,38 +474,39 @@ class IndexController extends Controller
             "grace_periode"         => $parentsData->grace_periode,
             "jumlah_anggaran_pumk"  => $this->formatThousand($parentsData->lembaga_penyaluran_details->jumlah_anggaran_pumk),
             "total_bayar_ke_SMI"    => $parentsData->total_bayar_ke_SMI,
-            "status"                => $parentsData->status
+            "status"                => $parentsData->status,
+            "tanggal_mulai_angsuran" => $parentsData->tanggal_mulai_angsuran
         ];
 
         foreach ($parentsData->kartu_angsuran_details_pumk as $key => $value) :
-            $details[$key]["id"]                    = $value->id;
-            $details[$key]["active"]                = true;
-            $details[$key]["id_kartu_angsuran"]     = $value->id_kartu_angsuran;
-            $details[$key]["angsuran_ke"]           = $value->angsuran_ke;
-            $details[$key]["bulan"]                 = $value->bulan;
-            $details[$key]["bunga"]                 = $value->bunga;
-            $details[$key]["pokok"]                 = $value->pokok;
-            $details[$key]["nilai_angsuran_per_bulan"]  = $value->nilai_angsuran_per_bulan;
-            $details[$key]["jasa_admin_porsi_BUMN"] = $value->jasa_admin_porsi_BUMN;
-            $details[$key]["jasa_admin_porsi_BAV_PMVD"] = $value->jasa_admin_porsi_BAV_PMVD;
-            $details[$key]["total_bayar_ke_SMI"]    = $value->total_bayar_ke_SMI;
-            $details[$key]["sisa_pokok"]    = $value->sisa_pokok;
+            $details[$key]["id"]                        = $value->id;
+            $details[$key]["active"]                    = true;
+            $details[$key]["id_kartu_angsuran"]         = $value->id_kartu_angsuran;
+            $details[$key]["angsuran_ke"]               = $value->angsuran_ke;
+            $details[$key]["bulan"]                     = $value->bulan;
+            $details[$key]["bunga"]                     = $this->formatThousand($value->bunga);
+            $details[$key]["pokok"]                     = $this->formatThousand($value->pokok);
+            $details[$key]["nilai_angsuran_per_bulan"]  = $this->formatThousand($value->nilai_angsuran_per_bulan);
+            $details[$key]["jasa_admin_porsi_BUMN"]     = $this->formatThousand($value->jasa_admin_porsi_BUMN);
+            $details[$key]["jasa_admin_porsi_BAV_PMVD"] = $this->formatThousand($value->jasa_admin_porsi_BAV_PMVD);
+            $details[$key]["total_bayar_ke_SMI"]        = $this->formatThousand($value->total_bayar_ke_SMI);
+            $details[$key]["sisa_pokok"]                = $this->formatThousand($value->sisa_pokok);
         endforeach;
 
         foreach ($parentsData->jadwal_kartu_angsuran_details_pumk as $key => $value) :
-            $jadwal[$key]["id"]                    = $value->id;
-            $jadwal[$key]["active"]                = (empty($value->upload_bukti_bayar)) ? false : true;
-            $jadwal[$key]["id_kartu_angsuran"]     = $value->id_kartu_angsuran;
-            $jadwal[$key]["angsuran_ke"]           = $value->angsuran_ke;
-            $jadwal[$key]["bulan"]                 = $value->bulan;
-            $jadwal[$key]["bunga"]                 = $value->bunga;
-            $jadwal[$key]["pokok"]                 = $value->pokok;
-            $jadwal[$key]["nilai_angsuran_per_bulan"]  = $value->nilai_angsuran_per_bulan;
-            $jadwal[$key]["jasa_admin_porsi_BUMN"] = $value->jasa_admin_porsi_BUMN;
-            $jadwal[$key]["jasa_admin_porsi_BAV_PMVD"] = $value->jasa_admin_porsi_BAV_PMVD;
-            $jadwal[$key]["total_bayar_ke_SMI"]    = $value->total_bayar_ke_SMI;
-            $jadwal[$key]["sisa_pokok"]    = $value->sisa_pokok;
-            $jadwal[$key]["jatuh_tempo"]   = Carbon::parse($value->jatuh_tempo)->format("Y-m-d");
+            $jadwal[$key]["id"]                         = $value->id;
+            $jadwal[$key]["active"]                     = true;
+            $jadwal[$key]["id_kartu_angsuran"]          = $value->id_kartu_angsuran;
+            $jadwal[$key]["angsuran_ke"]                = $value->angsuran_ke;
+            $jadwal[$key]["bulan"]                      = $value->bulan;
+            $jadwal[$key]["bunga"]                      = $this->formatThousand($value->bunga);
+            $jadwal[$key]["pokok"]                      = $this->formatThousand($value->pokok);
+            $jadwal[$key]["nilai_angsuran_per_bulan"]   = $this->formatThousand($value->nilai_angsuran_per_bulan);
+            $jadwal[$key]["jasa_admin_porsi_BUMN"]      = $this->formatThousand($value->jasa_admin_porsi_BUMN);
+            $jadwal[$key]["jasa_admin_porsi_BAV_PMVD"]  = $this->formatThousand($value->jasa_admin_porsi_BAV_PMVD);
+            $jadwal[$key]["total_bayar_ke_SMI"]         = $this->formatThousand($value->total_bayar_ke_SMI);
+            $jadwal[$key]["sisa_pokok"]                 = $this->formatThousand($value->sisa_pokok);
+            $jadwal[$key]["jatuh_tempo"]                = Carbon::parse($value->jatuh_tempo)->format("Y-m-d");
         endforeach;
 
         // Create logs
@@ -493,18 +518,8 @@ class IndexController extends Controller
             "details"                       => $details,
             "jadwal"                        => $jadwal,
             "id"                            => $id,
+            "isEditable"                    => $isEditable,
         ]);
-    }
-
-    private function processParentData($parentsData)
-    {
-        // Example of processing or modifying parent data
-
-        // $parentsData->totalDetails = count($details); // Add a field for the total number of details
-        // $parentsData->totalJadwal = count($jadwal);   // Add a field for the total number of jadwal
-
-        // Further processing can be done here...
-        dd($parentsData); // Return the modified parent data
     }
 
     public function update(Request $request)
@@ -532,6 +547,7 @@ class IndexController extends Controller
             "status"                                => $status,
             "updated_by"                            => $curUser->id,
             "updated_at"                            => date("Y-m-d H:i:s"),
+            "tanggal_mulai_angsuran"                => Carbon::parse($formsData['tanggal_mulai_angsuran'])->format("Y-m-d"),
         ];
 
         // Save rows for kartu_angsuran_pumk and kartu_angsuran_details_pumk
@@ -542,18 +558,20 @@ class IndexController extends Controller
 
             // Save the main kartu_angsuran_pumk
             $saveAngsuran[] = [
-                "id"                            => $detail["id"],
-                "active"                        => $detail["active"],
+                // "id"                            => $detail["id"],
+                // "active"                        => $detail["active"],
                 "angsuran_ke"                   => $detail["angsuran_ke"],
-                "bulan"                         => $detail["bulan"],
-                "bunga"                         => $detail["bunga"],
+                "bulan"                         => !empty($detail["bulan"]) ? $detail["bulan"] : "",
+                "bunga"                         => $this->parseToDecimal($detail["bunga"]),
                 "pokok"                         => $this->parseToDecimal($detail["pokok"]),
                 "nilai_angsuran_per_bulan"      => $this->parseToDecimal($detail["nilai_angsuran_per_bulan"]),
                 "jasa_admin_porsi_BUMN"         => $this->parseToDecimal($detail["jasa_admin_porsi_BUMN"]),
                 "jasa_admin_porsi_BAV_PMVD"     => $this->parseToDecimal($detail["jasa_admin_porsi_BAV_PMVD"]),
                 "total_bayar_ke_SMI"            => $this->parseToDecimal($detail["total_bayar_ke_SMI"]),
                 "sisa_pokok"                    => $this->parseToDecimal($detail["sisa_pokok"]),
+                "created_by"                    => $curUser->id,
                 "updated_by"                    => $curUser->id,
+                "created_at"                    => date("Y-m-d H:i:s"),
                 "updated_at"                    => date("Y-m-d H:i:s")
             ];
         }
@@ -562,11 +580,11 @@ class IndexController extends Controller
             // Save kartu_angsuran_details_pumk
             $currentIdJadwal[] = $jadwal["id"];
             $saveAngsuranDetails[] = [
-                "id"                            => $jadwal["id"],
-                "active"                        => $jadwal["active"],
+                // "id"                            => $jadwal["id"],
+                // "active"                        => $jadwal["active"],
                 "angsuran_ke"                   => (int)  $jadwal['angsuran_ke'],
-                "bulan"                         => (int)  $jadwal['bulan'],
-                "bunga"                         => (int)  $jadwal['bunga'],
+                "bulan"                         => !empty($jadwal['bulan']) ? $jadwal['bulan'] : "",
+                "bunga"                         => $this->parseToDecimal($jadwal['bunga']),
                 "pokok"                         => $this->parseToDecimal($jadwal['pokok']),
                 "nilai_angsuran_per_bulan"      => $this->parseToDecimal($jadwal['nilai_angsuran_per_bulan']),
                 "jasa_admin_porsi_BUMN"         => $this->parseToDecimal($jadwal['jasa_admin_porsi_BUMN']),
@@ -574,9 +592,29 @@ class IndexController extends Controller
                 "total_bayar_ke_SMI"            => $this->parseToDecimal($jadwal['total_bayar_ke_SMI']),
                 "sisa_pokok"                    => $this->parseToDecimal($jadwal['sisa_pokok']),
                 "jatuh_tempo"                   => (empty($jadwal['jatuh_tempo'])) ? date("Y-m-d") : Carbon::parse($jadwal['jatuh_tempo'])->format("Y-m-d"),
+                "created_by"                    => $curUser->id,
                 "updated_by"                    => $curUser->id,
-                "updated_at"                    => date("Y-m-d H:i:s"),
+                "created_at"                    => date("Y-m-d H:i:s"),
+                "updated_at"                    => date("Y-m-d H:i:s")
             ];
+        }
+
+        // Fields to check for changes
+        $requiredFields = [
+            "suku_bunga"              => $formsData["suku_bunga"],
+            "tanggal_mulai_angsuran"  => Carbon::parse($formsData['tanggal_mulai_angsuran'])->format("Y-m-d"),
+            "jangka_waktu_pembayaran" => $formsData["jangka_waktu"],
+            "angsuran"                => $formsData["periode_pembayaran"],
+            "grace_periode"           => (int) $formsData["grace_periode"],
+        ];
+
+        // Check if any critical fields have changed
+        $isFieldChange = false;
+        foreach ($requiredFields as $field => $newValue) {
+            if ($kartuAngsuran->$field != $newValue) {
+                $isFieldChange = true;
+                break;
+            }
         }
 
         DB::beginTransaction();
@@ -585,84 +623,28 @@ class IndexController extends Controller
             // Save the main data
             $update = $kartuAngsuran->update($saveData);
 
-            // Create or update on kartu angsuran details!
-            foreach ($saveAngsuran as $keySa => $valueSa) :
-                if (!empty($valueSa["id"])):
-                    KartuAngsuranDetail::where("id", $valueSa["id"])->update([
-                        "angsuran_ke"                   => $valueSa["angsuran_ke"],
-                        "bulan"                         => $valueSa["bulan"],
-                        "bunga"                         => $valueSa["bunga"],
-                        "pokok"                         => $this->parseToDecimal($valueSa["pokok"]),
-                        "nilai_angsuran_per_bulan"      => $this->parseToDecimal($valueSa["nilai_angsuran_per_bulan"]),
-                        "jasa_admin_porsi_BUMN"         => $this->parseToDecimal($valueSa["jasa_admin_porsi_BUMN"]),
-                        "jasa_admin_porsi_BAV_PMVD"     => $this->parseToDecimal($valueSa["jasa_admin_porsi_BAV_PMVD"]),
-                        "total_bayar_ke_SMI"            => $this->parseToDecimal($valueSa["total_bayar_ke_SMI"]),
-                        "sisa_pokok"                    => $this->parseToDecimal($valueSa["sisa_pokok"]),
-                        "updated_by"                    => $curUser->id,
-                        "updated_at"                    => date("Y-m-d H:i:s")
-                    ]);
-                else:
-                    KartuAngsuranDetail::create([
-                        "id_kartu_angsuran"             => $id,
-                        "bulan"                         => $valueSa["bulan"],
-                        "bunga"                         => $valueSa["bunga"],
-                        "pokok"                         => $this->parseToDecimal($valueSa["pokok"]),
-                        "nilai_angsuran_per_bulan"      => $this->parseToDecimal($valueSa["nilai_angsuran_per_bulan"]),
-                        "jasa_admin_porsi_BUMN"         => $this->parseToDecimal($valueSa["jasa_admin_porsi_BUMN"]),
-                        "jasa_admin_porsi_BAV_PMVD"     => $this->parseToDecimal($valueSa["jasa_admin_porsi_BAV_PMVD"]),
-                        "total_bayar_ke_SMI"            => $this->parseToDecimal($valueSa["total_bayar_ke_SMI"]),
-                        "sisa_pokok"                    => $this->parseToDecimal($valueSa["sisa_pokok"]),
-                        "created_by"                    => $curUser->id,
-                        "updated_by"                    => $curUser->id,
-                        "created_at"                    => date("Y-m-d H:i:s"),
-                        "updated_at"                    => date("Y-m-d H:i:s")
-                    ]);
-                endif;
-            endforeach;
+            if($isFieldChange){
+                // Delete all data in kartu angsuran detail
+                $kartuAngsuran->kartu_angsuran_details_pumk()->delete();
 
-            // Get index need to delete on Jadwal Angsuran
-            $needToDelete = array_values(array_diff($idActJadwal, $currentIdJadwal));
-            KartuAngsuranJadwal::whereIn("id", $needToDelete)->delete();
+                // Delete all data in jadwal kartu angsuran
+                $kartuAngsuran->jadwal_kartu_angsuran_details_pumk()->delete();
 
-            // Create or update on jadwal kartu angsuran!
-            foreach ($saveAngsuranDetails as $keyJad => $valueJad) :
+                $idAngsuran = $kartuAngsuran->id; // Get the ID of the created record
+                foreach ($saveAngsuran as &$angsuran) {
+                    $angsuran['id_kartu_angsuran'] = $idAngsuran;
+                }
 
-                if (!empty($valueJad["id"])):
-                    KartuAngsuranJadwal::where("id", $valueJad["id"])->update([
-                        "angsuran_ke"                   => (int)  $valueJad['angsuran_ke'],
-                        "bulan"                         => (int)  $valueJad['bulan'],
-                        "bunga"                         => (int)  $valueJad['bunga'],
-                        "pokok"                         => $this->parseToDecimal($valueJad['pokok']),
-                        "nilai_angsuran_per_bulan"      => $this->parseToDecimal($valueJad['nilai_angsuran_per_bulan']),
-                        "jasa_admin_porsi_BUMN"         => $this->parseToDecimal($valueJad['jasa_admin_porsi_BUMN']),
-                        "jasa_admin_porsi_BAV_PMVD"     => $this->parseToDecimal($valueJad['jasa_admin_porsi_BAV_PMVD']),
-                        "total_bayar_ke_SMI"            => $this->parseToDecimal($valueJad['total_bayar_ke_SMI']),
-                        "sisa_pokok"                    => $this->parseToDecimal($valueJad['sisa_pokok']),
-                        "jatuh_tempo"                   => (empty($valueJad['jatuh_tempo'])) ? date("Y-m-d") : Carbon::parse($valueJad['jatuh_tempo'])->format("Y-m-d"),
-                        "updated_by"                    => $curUser->id,
-                        "updated_at"                    => date("Y-m-d H:i:s"),
-                    ]);
-                else :
-                    KartuAngsuranJadwal::create([
-                        "id_kartu_angsuran"             => $id,
-                        "angsuran_ke"                   => (int)  $valueJad['angsuran_ke'],
-                        "bulan"                         => (int)  $valueJad['bulan'],
-                        "bunga"                         => (int)  $valueJad['bunga'],
-                        "pokok"                         => $this->parseToDecimal($valueJad['pokok']),
-                        "nilai_angsuran_per_bulan"      => $this->parseToDecimal($valueJad['nilai_angsuran_per_bulan']),
-                        "jasa_admin_porsi_BUMN"         => $this->parseToDecimal($valueJad['jasa_admin_porsi_BUMN']),
-                        "jasa_admin_porsi_BAV_PMVD"     => $this->parseToDecimal($valueJad['jasa_admin_porsi_BAV_PMVD']),
-                        "total_bayar_ke_SMI"            => $this->parseToDecimal($valueJad['total_bayar_ke_SMI']),
-                        "sisa_pokok"                    => $this->parseToDecimal($valueJad['sisa_pokok']),
-                        "jatuh_tempo"                   => (empty($valueJad['jatuh_tempo'])) ? date("Y-m-d") : Carbon::parse($valueJad['jatuh_tempo'])->format("Y-m-d"),
-                        "created_by"                    => $curUser->id,
-                        "updated_by"                    => $curUser->id,
-                        "created_at"                    => date("Y-m-d H:i:s"),
-                        "updated_at"                    => date("Y-m-d H:i:s")
-                    ]);
-                endif;
+                foreach ($saveAngsuranDetails as &$angsuran) {
+                    $angsuran['id_kartu_angsuran'] = $idAngsuran;
+                }
 
-            endforeach;
+                // Insert into kartu_angsuran_pumk
+                KartuAngsuranDetail::insert($saveAngsuran);
+
+                // Insert into kartu_angsuran_details_pumk
+                KartuAngsuranJadwal::insert($saveAngsuranDetails);
+            }
 
             // Log the action
             $saveLog = $this->saveLog('kartu_angsuran_pumk', $id, "Update record", $curUser->id);
@@ -688,7 +670,7 @@ class IndexController extends Controller
 
         try {
             $kartuAngsuran->delete();
-
+            $this->deleteLog("kartu_angsuran_pumk", $id);
             DB::commit();
 
             return true;
@@ -708,5 +690,33 @@ class IndexController extends Controller
         return [
             'data' => $query
         ];
+    }
+
+    public function generateTabelDetailAngsuran(Request $request)
+    {
+        $jumlahAnggaran = (int)str_replace(".", "", $request->input("jumlah_anggaran"));
+        $sukuBunga = (int)$request->input("suku_bunga");
+        $jangkaWaktu = (int)$request->input("jangka_waktu");
+        $periodePembayaran = (int)$request->input("periode_pembayaran");
+        $tanggalMulaiAngsuran = $request->input('tanggal_mulai_angsuran');
+        $gracePeriod = (int)$request->input('grace_period');
+
+        $kartuAngsuranDetail = new KartuAngsuranDetail;
+        $detailKartuAngsuran = $kartuAngsuranDetail->setDetailKartuAngsuran($jumlahAnggaran, $sukuBunga/100.0, $jangkaWaktu, $tanggalMulaiAngsuran, $gracePeriod);
+
+        $kartuAngsuranJadwal = new KartuAngsuranJadwal;
+        $jadwalKartuAngsuran = $kartuAngsuranJadwal->setJadwalKartuAngsuran($detailKartuAngsuran,$periodePembayaran, $tanggalMulaiAngsuran, $gracePeriod);
+
+        $nilaiPembayaranSMI = 0;
+        foreach ($jadwalKartuAngsuran as $jadwal) {
+            $nilaiPembayaranSMI += (int)$jadwal['total_bayar_ke_SMI'];
+        }
+
+        return [
+            "detail_kartu_angsuran" => $detailKartuAngsuran,
+            "jadwal_kartu_angsuran" => $jadwalKartuAngsuran,
+            "nilai_pembayaran_smi" => $nilaiPembayaranSMI,
+        ];
+
     }
 }

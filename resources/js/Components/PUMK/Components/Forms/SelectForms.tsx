@@ -11,10 +11,13 @@ interface SelectFormProps {
     items: SelectBoxItem[];
     onChange?: (value: string) => void; // Callback to handle value change
     value?: string | number; // Selected value
-    required?: boolean; // New prop to indicate if the field is required
+    required?: boolean; // New prop to indicate if the field dibutuhkan
     showErrorByDefault?: boolean;
     errorMessage?: string; // Prop for error message
     placeholderOptions?: string;
+    addClassLabel?: string;
+    addClassSelect?: string;
+    disabled?: boolean;
 }
 
 const SelectForm: React.FC<SelectFormProps> = ({
@@ -26,6 +29,9 @@ const SelectForm: React.FC<SelectFormProps> = ({
     required = false, // Default to false
     errorMessage,
     placeholderOptions = "Select Options",
+    addClassLabel = "",
+    addClassSelect = "",
+    disabled = false,
 }) => {
     const [error, setError] = useState<string | null>(null);
 
@@ -40,23 +46,29 @@ const SelectForm: React.FC<SelectFormProps> = ({
 
         // Clear the error if a valid selection is made
         if (required && selectedValue === "") {
-            setError(`${label} is required.`);
+            setError(`${label} dibutuhkan.`);
         } else {
             setError(null);
         }
     };
 
     return (
-        <div className={`form-group ${addClass}`}>
-            <label>
-                <strong>{label}</strong>
-                {required && <span style={{ color: "red" }}> *</span>}{" "}
-                {/* Indicate required field */}
-            </label>
+        <div className={`form-group mb-0 ${addClass}`}>
+            {label && (
+                <label className={`text-primary-pumk fs-8 ${addClassLabel}`}>
+                    <span>{label}</span>
+                    {required && <span style={{ color: "red" }}> *</span>}{" "}
+                    {/* Indicate required field */}
+                </label>
+            )}
             <select
-                className={`form-control ${error ? "is-invalid" : ""}`} // Add invalid class if there's an error
+                className={`form-control fs-9 ${addClassSelect} ${
+                    error ? "is-invalid" : ""
+                }`} // Add invalid class if there's an error
                 value={value} // Controlled component
                 onChange={handleChange} // Handle change event
+                style={{ borderRadius: "8px", cursor: "pointer" }}
+                disabled={disabled}
             >
                 <option value="" disabled>
                     {placeholderOptions}
@@ -69,7 +81,10 @@ const SelectForm: React.FC<SelectFormProps> = ({
                 ))}
             </select>
             {error && (
-                <div className="invalid-feedback" style={{ color: "red" }}>
+                <div
+                    className="invalid-feedback fs-10"
+                    style={{ color: "red" }}
+                >
                     {error}
                 </div>
             )}{" "}

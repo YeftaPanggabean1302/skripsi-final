@@ -1,6 +1,6 @@
 .progress-tracker {
     display: flex;
-    align-items: center;
+    align-items: start;
     justify-content: space-between;
     /* background: #f9f9f9; */
     padding: 16px 24px;
@@ -21,28 +21,29 @@
     cursor: pointer;
     width: 24px;
     height: 24px;
-    border: 2px solid #ddd;
+    border: 2px solid #F3363C;
     border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
     font-size: 14px;
-    color: #ddd;
-    background: #fff;
+    color: #F3363C;
+    background: #FFD6D7;
     transition: all 0.3s ease;
     z-index: 1;
   }
 
   .circle.completed {
-    border-color: #0043ce;
-    background: #0043ce;
+    border-color: #0FAE44;
+    background: #0FAE44;
     color: #fff !important;;
   }
 
   .circle.active {
-    border-color: #0043ce;
+    border-color: #F3363C;
+    background-color: #F3363C;
     padding-bottom: 3px;
-    color: #0043ce; /* Blue text or symbol */
+    color: #FFFFFF; /* Blue text or symbol */
     /* background: #fff; */
   }
 
@@ -64,5 +65,5 @@
   }
 
   .line.active-line {
-    background: #0043ce;
+    background: #213951;
   }

@@ -1,11 +1,11 @@
 ## Tech Stack
 
--   PHP >= 8.1
+-   PHP >= 8.2
 -   SQL-Server 2019
 -   Laravel 8
 -   InertiaJS
 -   Ant Design (Template Engine)
--   NodeJS >= 14 or Yarn
+-   NodeJS >= 18 or Yarn
 -   React + Typescript
 
 ## Project Structure

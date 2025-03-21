@@ -45,7 +45,7 @@ export const SubmitButton = ({
                     )
                     .replace(/^./, (match) =>
                         match.toUpperCase(),
-                    )}" is required.`;
+                    )}" dibutuhkan.`;
             } else if (
                 fieldValue instanceof FileList &&
                 fieldValue.length === 0
@@ -57,7 +57,7 @@ export const SubmitButton = ({
                     )
                     .replace(/^./, (match) =>
                         match.toUpperCase(),
-                    )}" is required.`;
+                    )}" dibutuhkan.`;
             } else if (typeof fieldValue === "string" && !fieldValue.trim()) {
                 errorMessage = `"${field
                     .replace(
@@ -66,7 +66,7 @@ export const SubmitButton = ({
                     )
                     .replace(/^./, (match) =>
                         match.toUpperCase(),
-                    )}" is required.`;
+                    )}" dibutuhkan.`;
             } else if (Array.isArray(fieldValue) && fieldValue.length === 0) {
                 errorMessage = `"${field
                     .replace(
@@ -75,7 +75,7 @@ export const SubmitButton = ({
                     )
                     .replace(/^./, (match) =>
                         match.toUpperCase(),
-                    )}" is required.`;
+                    )}" dibutuhkan.`;
             } else if (
                 typeof fieldValue === "object" &&
                 fieldValue.length === 0
@@ -87,7 +87,7 @@ export const SubmitButton = ({
                     )
                     .replace(/^./, (match) =>
                         match.toUpperCase(),
-                    )}" is required.`;
+                    )}" dibutuhkan.`;
             }
 
             // If there's an error, trigger setFieldError to display it in InputForm (if setFieldError is provided)
@@ -110,36 +110,64 @@ export const SubmitButton = ({
 
         if (!isValid) {
             // If validation fails, show SweetAlert and stop submission
-            Swal.fire({
-                title: "Required field!",
-                text: "Please fill in all required fields.",
-                icon: "error",
-                confirmButtonText: "OK",
-            });
+            // Swal.fire({
+            //     title: "Required field!",
+            //     text: "Please fill in all required fields.",
+            //     icon: "error",
+            //     confirmButtonText: "OK",
+            // });
             return; // Stop the form submission process
         }
 
-        // Set submitting state
-        setIsSubmitting(true);
-
-        // Post the data
-        Inertia.post(url, data, {
-            onSuccess: (response) => {
-                if (onSuccess) {
-                    onSuccess(response);
-                }
+        Swal.fire({
+            title: "Apakah Anda Yakin Untuk Menyimpan Data Ini?",
+            imageUrl: "/images/alert/alert-simpan.svg", // Replace with your image URL
+            imageWidth: 250,
+            imageHeight: 250,
+            imageAlt: "Custom Image",
+            showCancelButton: true,
+            confirmButtonColor: "#0096F2",
+            cancelButtonColor: "#E7242A",
+            confirmButtonText: "Ya, Simpan!",
+            cancelButtonText: "Cancel",
+            reverseButtons: true,
+            customClass: {
+                confirmButton: "border-radius-pumk fs-8",
+                cancelButton: "border-radius-pumk fs-8",
+                title: "fw-bolder fs-5",
             },
+        }).then((result) => {
+            if (result.isConfirmed) {
+                e.preventDefault();
+
+                // Set submitting state
+                setIsSubmitting(true);
+
+                // Post the data
+                Inertia.post(url, data, {
+                    onSuccess: (response) => {
+                        if (onSuccess) {
+                            onSuccess(response);
+                        }
+                    },
+                });
+            }
         });
     };
 
     return (
         <button
             type="button"
-            className={`btn btn-success ${addClass}`}
+            className={`btn btn-primary-pumk fs-8 ${addClass}`}
             onClick={handleSubmit}
             disabled={isSubmitting}
+            style={{
+                borderRadius: "8px",
+                minWidth: "120px",
+                minHeight: "40px",
+            }}
         >
-            <i className="fa fa-save"></i> Simpan
+            Simpan
         </button>
     );
 };

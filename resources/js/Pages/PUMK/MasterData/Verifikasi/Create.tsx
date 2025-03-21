@@ -1,11 +1,11 @@
 import { CancelButton } from "@/Components/PUMK/Components/Buttons/CancelButton";
-import { DraftButton } from "@/Components/PUMK/Components/ButtonsAno/DraftButtons";
+import { DraftButton } from "@/Components/PUMK/Components/Buttons/DraftButtons";
 import { SubmitButton } from "@/Components/PUMK/Components/Buttons/SubmitButton";
 import { CardForm } from "@/Components/PUMK/Components/Cards/CardForm";
 import FileInputForms from "@/Components/PUMK/Components/Forms/FileInputForms";
 import InputForm from "@/Components/PUMK/Components/Forms/InputForms";
 import SelectForm from "@/Components/PUMK/Components/Forms/SelectForms";
-import { EndPointRoutePumk } from "@/Enums/RoutePUMK";
+import { EndPointRoutePumk, RoutePUMK } from "@/Enums/RoutePUMK";
 import MainPUMK from "@/Layouts/MainPUMK";
 import Axios from "axios";
 import React, { useState } from "react";
@@ -21,6 +21,7 @@ interface FormState {
     nomor_perjanjian: string;
     tanggal_verifikasi: string;
     upload_file: File[] | null;
+    upload_file_pendukung: File[] | null;
     nama_assessment: string;
 }
 
@@ -40,6 +41,7 @@ const Create = () => {
         nomor_perjanjian: "",
         tanggal_verifikasi: "",
         upload_file: null,
+        upload_file_pendukung: null,
         nama_assessment: "",
     });
 
@@ -52,6 +54,7 @@ const Create = () => {
         nomor_perjanjian: null,
         tanggal_verifikasi: null,
         upload_file: null,
+        upload_file_pendukung: null,
     });
 
     const setFieldError = (field: string, message: string) => {
@@ -103,6 +106,13 @@ const Create = () => {
         }));
     };
 
+    const handleFilePendukungChange = (selectedFiles: File[] | null) => {
+        setFormState((prevState) => ({
+            ...prevState,
+            upload_file_pendukung: selectedFiles, // Update the upload_files in the state
+        }));
+    };
+
     const fetchAssessment = async (tahun: string | number) => {
         if (!tahun) return;
 
@@ -123,12 +133,14 @@ const Create = () => {
 
     return (
         <MainPUMK
-            title="Tambah Verifikasi"
+            header="Verifikasi"
+            title="Daftar Verifikasi"
             secondTitle="Tambah Baru Verifikasi"
+            titleLinks={[RoutePUMK.Verifikasi]}
         >
             <CardForm formTitle="Tambah Verifikasi">
                 <div className="row justify-content-center">
-                    <div className="col-4">
+                    <div className="col-6">
                         <SelectForm
                             label="Tahun Penyaluran PUMK"
                             items={YearList}
@@ -138,10 +150,10 @@ const Create = () => {
                             errorMessage={errors.tahun_penyaluran}
                         />
                     </div>
-                    <div className="col-4">
-                        <div className="form-group">
-                            <label>
-                                <strong>Nama File Assessment</strong>
+                    <div className="col-6">
+                        <div className="form-group mb-0">
+                            <label className="text-primary-pumk fs-8">
+                                <span>Nama File Assessment</span>
                                 <span style={{ color: "red" }}> *</span>
                             </label>
                             <Select
@@ -157,6 +169,12 @@ const Create = () => {
                                 required={true}
                                 loading={loadingAssessment}
                                 clearOnBlur={true}
+                                style={{ borderRadius: "8px" }}
+                                className={`px-2 fs-9 ${
+                                    errors.nama_file_assessment
+                                        ? "form-control is-invalid"
+                                        : ""
+                                }`}
                             />
                             {errors.nama_file_assessment && (
                                 <div
@@ -166,30 +184,16 @@ const Create = () => {
                                         marginTop: ".25rem",
                                         fontSize: "80%",
                                     }}
+                                    className="fs-10"
                                 >
-                                    "Nama File Assessment" is required.
+                                    "Nama File Assessment" dibutuhkan.
                                 </div>
                             )}
                         </div>
                     </div>
                 </div>
-                <div className="row justify-content-center">
-                    <div className="col-8">
-                        <InputForm
-                            type="text"
-                            label="Nama File Verifikasi"
-                            placeholder="Masukkan Nama File Verifikasi"
-                            name="nama_file"
-                            onChange={handleChange("nama_file")}
-                            value={formState.nama_file}
-                            required={true}
-                            errorMessage={errors.nama_file}
-                            maxLength={150}
-                        />
-                    </div>
-                </div>
-                <div className="row justify-content-center">
-                    <div className="col-8">
+                <div className="row justify-content-center mt-3">
+                    <div className="col-6">
                         <InputForm
                             type="text"
                             label="Nama Lembaga Penyalur"
@@ -202,9 +206,7 @@ const Create = () => {
                             errorMessage={errors.nama_lembaga_penyalur}
                         />
                     </div>
-                </div>
-                <div className="row justify-content-center">
-                    <div className="col-4">
+                    <div className="col-6">
                         <InputForm
                             type="text"
                             label="Nomor Perjanjian"
@@ -217,7 +219,22 @@ const Create = () => {
                             errorMessage={errors.nomor_perjanjian}
                         />
                     </div>
-                    <div className="col-4">
+                </div>
+                <div className="row justify-content-center mt-3">
+                    <div className="col-6">
+                        <InputForm
+                            type="text"
+                            label="Nama File Verifikasi"
+                            placeholder="Masukkan Nama File Verifikasi"
+                            name="nama_file"
+                            onChange={handleChange("nama_file")}
+                            value={formState.nama_file}
+                            required={true}
+                            errorMessage={errors.nama_file}
+                            maxLength={150}
+                        />
+                    </div>
+                    <div className="col-6">
                         <InputForm
                             type="date"
                             label="Tanggal Verifikasi"
@@ -230,27 +247,50 @@ const Create = () => {
                         />
                     </div>
                 </div>
-                <div className="row justify-content-center">
-                    <div className="col-8">
+                <div className="row justify-content-start mt-3">
+                    <div className="col-6">
                         <FileInputForms
-                            label="Upload File Verifikasi"
-                            placeholder={"Please upload a .pdf file"}
+                            label="Upload Lembar Verifikasi"
+                            placeholder={"Masukan Lembar Verifikasi"}
                             onChange={handleFileChange}
                             required={true}
                             acceptTypes="pdf"
+                            multiple={false}
                             errorMessage={errors.upload_file}
+                        />
+                    </div>
+                    <div className="col-6">
+                        <FileInputForms
+                            label="Upload Dokumen Pendukung Verifikasi"
+                            placeholder={"Masukan Dokumen Pendukung Verifikasi"}
+                            onChange={handleFilePendukungChange}
+                            required={true}
+                            acceptTypes="both"
+                            errorMessage={errors.upload_file_pendukung}
+                            customAcceptedTypes={[
+                                ".pdf",
+                                ".xls",
+                                ".xlsx",
+                                ".csv",
+                                ".jpg",
+                                ".jpeg",
+                                ".png",
+                            ].join(",")}
                         />
                     </div>
                 </div>
                 <div className="row justify-content-center mt-4">
-                    <div className="col-8">
+                    <div className="col-12">
                         <div className="form-group">
                             <CancelButton />
                             <DraftButton
                                 data={{ form: formState, status: "draft" }}
                                 url={EndPointRoutePumk.VerifikasiCreate}
                                 addClass="ml-2"
-                                requiredFields={["nama_file_assessment"]}
+                                requiredFields={[
+                                    "tahun_penyaluran",
+                                    "nama_file_assessment",
+                                ]}
                             />
                             <SubmitButton
                                 data={{ form: formState, status: "selesai" }}
@@ -265,6 +305,7 @@ const Create = () => {
                                     "tanggal_verifikasi",
                                     "nama_file",
                                     "upload_file",
+                                    "upload_file_pendukung",
                                 ]}
                             />
                         </div>

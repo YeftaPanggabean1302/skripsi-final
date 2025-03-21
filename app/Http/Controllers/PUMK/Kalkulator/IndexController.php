@@ -122,7 +122,20 @@ class IndexController extends Controller
             $query->where('kalkulator_ekonomi_pumk.status', $request->input('status'));
         }
 
-        $data = $query->orderBy('kalkulator_ekonomi_pumk.updated_at', "DESC")->paginate($request->get('per_page', 10));
+        // Sort by request if exist
+        if ($request->has('sortColumn') && !empty($request->input('sortColumn'))) :
+
+            if (in_array($request->input('sortColumn'), ["nama_lembaga_penyalur"])):
+                $query->orderBy("lembaga_penyaluran_pumk." . $request->input('sortColumn'), $request->input("sortOrder"));
+            else :
+                $query->orderBy($request->input('sortColumn'), $request->input("sortOrder"));
+            endif;
+
+        else :
+            $query->orderBy('kalkulator_ekonomi_pumk.updated_at', "DESC");
+        endif;
+
+        $data = $query->paginate($request->get('per_page', 10));
 
         return [
             'data' => $data
@@ -370,6 +383,10 @@ class IndexController extends Controller
             endif;
             $kalkulator = new KalkulatorModel();
             $kalkulatorData = $kalkulator->getKalkulatorData($institution, $yearType["year"]);
+            if(empty($kalkulatorData))
+            {
+                continue;
+            }
             $ikhtisarData = $kalkulator->calculateIkhtisarTable($institution, $colIndex, $yearType["year"] ?? 0, $previousYear ?? 0);
             $data = array_merge($kalkulatorData, $ikhtisarData);
             $column = [
@@ -389,5 +406,16 @@ class IndexController extends Controller
         ];
 
         return Excel::download(new KalkulatorSimulasiExport($data), 'filename.xlsx');
+    }
+
+    public function getFilterYearList()
+    {
+        $institution = request()->get('institution');
+        $years = KalkulatorModel::selectRaw('DISTINCT YEAR(kalkulator_date) as year')->where('lembaga_penyaluran_pumk_id', $institution)->pluck('year');
+        $yearsFilter = [];
+        foreach($years as $year){
+            array_push($yearsFilter, ["value" => $year, "label" => $year]);
+        }
+        return response()->json($yearsFilter);
     }
 }

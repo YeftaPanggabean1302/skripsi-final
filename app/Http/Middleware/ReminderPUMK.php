@@ -7,6 +7,7 @@ use App\Domain\PUMK\Reminder\Traits\CheckPermission;
 use Carbon\Carbon;
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
 
 class ReminderPUMK
@@ -23,7 +24,16 @@ class ReminderPUMK
     public function handle(Request $request, Closure $next)
     {
         // Get reminder list!
-        $listReminder = ReminderModel::orderBy("created_at", "DESC")->limit(10)->get(['id', 'ids_primary_module', 'messages', "created_at"])->toArray();
+        $cUser = Auth::user();
+        $listReminder = ReminderModel::where(function ($query) use ($cUser) {
+            $query->whereRaw('EXISTS (
+                SELECT 1
+                FROM OPENJSON(to_role)
+                WHERE value = ?
+            )', [$cUser->role_id])
+            ->orWhereNull('to_role');
+        })
+        ->orderBy("created_at", "DESC")->limit(10)->get(['id', 'ids_primary_module', 'messages', "created_at"])->toArray();
         $reminders = [];
 
         if (!empty($listReminder)):

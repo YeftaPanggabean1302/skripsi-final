@@ -1,4 +1,4 @@
-import TablePUMK from "@/Components/PUMK/Components/TableAno/TablePUMK";
+import TablePUMK from "@/Components/PUMK/Components/Table/TablePUMK";
 import MainPUMK from "@/Layouts/MainPUMK";
 import React from "react";
 import { RoutePUMK, EndPointRoutePumk } from "@/Enums/RoutePUMK";
@@ -7,17 +7,17 @@ import { PermissionCheck } from "@/Utils/PermissionCheck";
 import { PermissionPUMK } from "@/Enums/PermissionPUMK";
 
 const Index = () => {
-    const formattedColumns = TableColumnVerifikasi.map((col) => ({
-        key: col.accessorKey,
-        label: col.header,
-    }));
-
     return (
-        <MainPUMK title="Verifikasi" secondTitle="Dashboard">
+        <MainPUMK
+            header="Verifikasi"
+            title="Daftar Verifikasi"
+            secondTitle=""
+            hasSecondTitle={false}
+        >
             <TablePUMK
                 linkAdd={`${RoutePUMK.CreateVerifikasi}`}
                 linkDetail={`${RoutePUMK.DetailVerifikasi}`}
-                columns={formattedColumns}
+                columns={TableColumnVerifikasi}
                 apiEndpoint={`${EndPointRoutePumk.VerifikasiList}`}
                 yearFormatColumn={["tahun_penyaluran"]}
                 dateFormatColumn={["tanggal_verifikasi"]}

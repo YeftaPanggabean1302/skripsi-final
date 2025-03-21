@@ -123,6 +123,12 @@ return [
             'path' => storage_path('logs/transactions/transaction-' . date('Y-m-d') . '.log'),
             'level' => 'info',
         ],
+
+        'email_log' => [
+            'driver' => 'single',
+            'path' => storage_path('logs/email.log'),
+            'level' => 'debug',
+        ],
     ],
 
 ];

@@ -1,10 +1,9 @@
-import DeleteButton from "@/Components/PUMK/Components/Buttons/DeleteButton";
-import DownloadButton from "@/Components/PUMK/Components/Buttons/DownloadButton";
-import EditButton from "@/Components/PUMK/Components/Buttons/EditButton";
 import CardNoHeader from "@/Components/PUMK/Components/Cards/CardNoHeader";
 import WorkLogHistory from "@/Components/PUMK/Components/LogHistoryAno/WorkLogHistory";
-import TablePUMK from "@/Components/PUMK/Components/Table/TablePUMK";
+import Table from "@/Components/PUMK/Components/Table/Main/Table";
+import VerticalTablePUMK from "@/Components/PUMK/Components/Table/VerticalTablePUMK";
 import { EndPointRoutePumk, RoutePUMK } from "@/Enums/RoutePUMK";
+import DetailPUMK from "@/Layouts/Components/DetailPUMK";
 import MainPUMK from "@/Layouts/MainPUMK";
 import { TableLembagaPenyalurDetail } from "@/Modules/PUMK";
 import React from "react";
@@ -28,135 +27,123 @@ interface DetailProps {
 const Detail = ({ details }: DetailProps) => {
     return (
         <MainPUMK
-            title="Lembaga Penyalur"
-            secondTitle="Detail Lembaga Penyalur"
+            header="Lembaga Penyalur"
+            title="Daftar Lembaga Penyalur"
+            secondTitle="Lihat Detil Lembaga Penyalur"
+            titleLinks={[`${RoutePUMK.LembagaPenyalur}`]}
         >
-            <div className="col-10">
-                <div className="col-6"></div>
-                <div className="col-6 d-flex justify-content-end"></div>
-                <div className="col-12 mt-3">
-                    <CardNoHeader addClass="mt-3">
-                        <div className="col-6">
-                            <div className="form-group row">
-                                <div className="col-6">
-                                    <label>
-                                        <strong>Nama Lembaga Penyalur</strong>
-                                    </label>
-                                </div>
-                                <div className="col-6">
-                                    <label>
-                                        {details.nama_lembaga_penyalur}
-                                    </label>
-                                </div>
+            <DetailPUMK>
+                <div className="col-10">
+                    <div className="col-12 mt-3">
+                        <CardNoHeader addClass="mt-3">
+                            <div className="col-12 mb-4">
+                                <label
+                                    style={{
+                                        color: "var(--primary-pumk)",
+                                        fontSize: "x-large",
+                                    }}
+                                >
+                                    <b>Detil Lembaga Penyalur</b>
+                                </label>
                             </div>
-                            <div className="form-group row">
-                                <div className="col-6">
-                                    <label>
-                                        <strong>Alamat Lembaga Penyalur</strong>
-                                    </label>
-                                </div>
-                                <div className="col-6">
-                                    <label>
-                                        {details.alamat_lembaga_penyalur}
-                                    </label>
-                                </div>
-                            </div>
-                            <div className="form-group row">
-                                <div className="col-6">
-                                    <label>
-                                        <strong>Nama PIC</strong>
-                                    </label>
-                                </div>
-                                <div className="col-6">
-                                    <label>{details.nama_pic}</label>
-                                </div>
-                            </div>
-                            <div className="form-group row">
-                                <div className="col-6">
-                                    <label>
-                                        <strong>Nomor Kontak PIC</strong>
-                                    </label>
-                                </div>
-                                <div className="col-6">
-                                    <label>{details.nomor_telepone}</label>
-                                </div>
-                            </div>
-                            <div className="form-group row">
-                                <div className="col-6">
-                                    <label>
-                                        <strong>Nama Akun Rekening</strong>
-                                    </label>
-                                </div>
-                                <div className="col-6">
-                                    <label>{details.nama_akun_rekening}</label>
-                                </div>
-                            </div>
-                            <div className="form-group row">
-                                <div className="col-6">
-                                    <label>
-                                        <strong>Nama Bank</strong>
-                                    </label>
-                                </div>
-                                <div className="col-6">
-                                    <label>{details.nama_bank}</label>
-                                </div>
-                            </div>
-                            <div className="form-group row">
-                                <div className="col-6">
-                                    <label>
-                                        <strong>Deskripsi</strong>
-                                    </label>
-                                </div>
-                                <div className="col-6">
-                                    <label>{details.prihal}</label>
-                                </div>
-                            </div>
-                        </div>
-                        <div className="col-6">
-                            <div className="form-group row">
-                                <div className="col-6">
-                                    <label>
-                                        <strong>NPWP</strong>
-                                    </label>
-                                </div>
-                                <div className="col-6">
-                                    <label>{details.npwp}</label>
-                                </div>
-                            </div>
-                            <div className="form-group row">
-                                <div className="col-6">
-                                    <label>
-                                        <strong>NIB</strong>
-                                    </label>
-                                </div>
-                                <div className="col-6">
-                                    <label>{details.nib}</label>
-                                </div>
-                            </div>
-                        </div>
-                        <div className="col-12">
-                            <TablePUMK
-                                linkAdd={``}
-                                linkDetail={``}
-                                columns={TableLembagaPenyalurDetail}
-                                apiEndpoint={`${EndPointRoutePumk.LembagaPenyalurDetailTable}/${details.id}`}
-                                showYearFilter={false}
-                                showButtonAdd={false}
-                                showStatusFilter={false}
-                                showSearch={false}
-                                toCurrencyColumn={["jumlah_anggaran"]}
+                            <VerticalTablePUMK
+                                labels={[
+                                    {
+                                        label: "Nama Lembaga Penyalur",
+                                        key: "nama_lembaga_penyalur",
+                                    },
+                                    {
+                                        label: "Alamat Lembaga",
+                                        key: "alamat_lembaga",
+                                    },
+                                    {
+                                        label: "Nama PIC",
+                                        key: "nama_pic",
+                                    },
+                                    {
+                                        label: "Nomor Kontak PIC",
+                                        key: "nomor_telepone",
+                                    },
+                                    {
+                                        label: "Nama Akun Rekening",
+                                        key: "nama_akun_rekening",
+                                    },
+                                    {
+                                        label: "Nama Bank",
+                                        key: "nama_bank",
+                                    },
+                                    {
+                                        label: "NPWP",
+                                        key: "npwp",
+                                    },
+                                    {
+                                        label: "NIB",
+                                        key: "nib",
+                                    },
+                                    {
+                                        label: "Deskripsi",
+                                        key: "prihal",
+                                    },
+                                ]}
+                                data={{
+                                    nama_lembaga_penyalur:
+                                        details.nama_lembaga_penyalur,
+                                    alamat_lembaga:
+                                        details.alamat_lembaga_penyalur,
+                                    nama_pic: details.nama_pic,
+                                    nomor_telepone: details.nomor_telepone,
+                                    nama_akun_rekening:
+                                        details.nama_akun_rekening,
+                                    nama_bank: details.nama_bank,
+                                    prihal: details.prihal,
+                                    npwp: details.npwp,
+                                    nib: details.nib,
+                                }}
                             />
-                        </div>
-                    </CardNoHeader>
+                            <div
+                                className="col-12 px-0 py-3 text-center"
+                                style={{ overflow: "hidden" }}
+                            >
+                                <svg
+                                    width="100%"
+                                    height="1" // Adjust height if needed
+                                    viewBox="0 0 100 1" // Enhanced viewBox
+                                    preserveAspectRatio="none" // Ensures the line stretches to fit the container
+                                    fill="none"
+                                    xmlns="http://www.w3.org/2000/svg"
+                                >
+                                    <line
+                                        y1="0.5"
+                                        x2="100"
+                                        y2="0.5"
+                                        stroke="#C6C6C9"
+                                        stroke-dasharray="1 1"
+                                    />
+                                </svg>
+                            </div>
+                            <div className="col-12 px-0">
+                                <Table
+                                    addClassTable={"table-bordered"}
+                                    linkDetail={``}
+                                    columns={TableLembagaPenyalurDetail}
+                                    apiEndpoint={`${EndPointRoutePumk.LembagaPenyalurDetailTable}/${details.id}`}
+                                    toCurrencyColumn={["jumlah_anggaran"]}
+                                    dateFormatColumn={[""]}
+                                    yearFormatColumn={["tahun_penyaluran"]}
+                                    showEntries={false}
+                                />
+                            </div>
+                        </CardNoHeader>
+                    </div>
                 </div>
-            </div>
-            <div className="col-2 px-0">
-                <WorkLogHistory
-                    header={"Assessment"}
-                    message={"log history"}
-                    apiEndpoint={`${EndPointRoutePumk.LembagaPenyalurGetHistory}/${details.id}`}
-                />
-            </div>
+                <div className="col-2 px-0">
+                    <WorkLogHistory
+                        header={"Lembaga Penyalur"}
+                        message={"log history"}
+                        apiEndpoint={`${EndPointRoutePumk.LembagaPenyalurGetHistory}/${details.id}`}
+                    />
+                </div>
+            </DetailPUMK>
         </MainPUMK>
     );
 };

@@ -1,8 +1,8 @@
-import { CancelButton } from "@/Components/PUMK/Components/ButtonsAno/CancelButton";
-import { DraftButton } from "@/Components/PUMK/Components/ButtonsAno/DraftButtons";
+import { CancelButton } from "@/Components/PUMK/Components/Buttons/CancelButton";
+import { DraftButton } from "@/Components/PUMK/Components/Buttons/DraftButtons";
 import { SubmitButton } from "@/Components/PUMK/Components/Buttons/SubmitButton";
 import { CardForm } from "@/Components/PUMK/Components/Cards/CardForm";
-import FileInputForms from "@/Components/PUMK/Components/FormsAno/FileInputForms";
+import FileInputForms from "@/Components/PUMK/Components/Forms/FileInputForms";
 import InputForm from "@/Components/PUMK/Components/Forms/InputForms";
 import SelectForm from "@/Components/PUMK/Components/Forms/SelectForms";
 import { EndPointRoutePumk, RoutePUMK } from "@/Enums/RoutePUMK";
@@ -10,6 +10,7 @@ import MainPUMK from "@/Layouts/MainPUMK";
 import Axios from "axios";
 import React, { useState, useEffect } from "react";
 import { usePage } from "@inertiajs/inertia-react";
+import { Route } from "@/Enums/Route";
 
 interface DetailAssessment {
     id: string | number;
@@ -32,7 +33,7 @@ interface EditForm {
         id: number;
         assessment_pumk_id: number;
         nama_file_assessment: string;
-        nama_lembaga: string;
+        nama_lembaga_penyalur: string;
         tahun_penyaluran: string;
         status: string;
         upload_file_invoice: File[] | null;
@@ -43,7 +44,7 @@ interface EditForm {
 interface FormState {
     nama_file_assessment: string;
     tahun_penyaluran: string;
-    nama_lembaga: string;
+    nama_lembaga_penyalur: string;
     upload_file_invoice: File[] | null;
     upload_file_kwitansi: File[] | null;
 }
@@ -71,7 +72,7 @@ const Edit = ({ details }: EditForm) => {
     const [loading, setLoading] = useState(false);
     const [formState, setFormState] = useState<FormState>({
         nama_file_assessment: "",
-        nama_lembaga: "",
+        nama_lembaga_penyalur: "",
         tahun_penyaluran: "",
         upload_file_invoice: null,
         upload_file_kwitansi: null,
@@ -79,8 +80,8 @@ const Edit = ({ details }: EditForm) => {
 
     const [errors, setErrors] = useState<{ [key: string]: string | null }>({
         nama_file_assessment: null,
-        // nama_lembaga:null,
-        // tahun_penyaluran: null,
+        nama_lembaga_penyalur: null,
+        tahun_penyaluran: null,
         upload_file_invoice: null,
         upload_file_kwitansi: null,
     });
@@ -143,7 +144,7 @@ const Edit = ({ details }: EditForm) => {
             ...prevState,
             nama_file_assessment: details.nama_file_assessment || "",
             tahun_penyaluran: details.tahun_penyaluran || "",
-            nama_lembaga: details.nama_lembaga || "",
+            nama_lembaga_penyalur: details.nama_lembaga_penyalur || "",
             upload_file_invoice: details.upload_file_invoice || null,
             upload_file_kwitansi: details.upload_file_kwitansi || null,
         }));
@@ -193,12 +194,20 @@ const Edit = ({ details }: EditForm) => {
     };
 
     return (
-        <MainPUMK title="Edit SPM/PUM" secondTitle="Edit Baru SPM/PUM">
+        <MainPUMK
+            header="SPM/PUM"
+            title="Daftar SPM/PUM"
+            secondTitle={["Lihat Detil SPM/PUM", "Edit SPM/PUM"]}
+            titleLinks={[
+                `${RoutePUMK.SPM_PUM}`,
+                `${RoutePUMK.DetailSPM_PUM}/${formDetails.id}`,
+            ]}
+        >
             <CardForm formTitle="Edit SPM/PUM">
                 <div className="row justify-content-center">
-                    <div className="col-4">
+                    <div className="col-6">
                         <InputForm
-                            label="Tahun Penyaluran"
+                            label="Tahun Penyaluran PUMK"
                             name="tahun_penyaluran"
                             onChange={handleChange("tahun_penyaluran")}
                             value={formState.tahun_penyaluran}
@@ -206,62 +215,73 @@ const Edit = ({ details }: EditForm) => {
                             readOnly={true}
                         />
                     </div>
-                    <div className="col-4">
+                    <div className="col-6">
                         <SelectForm
-                            label="File Assessment"
+                            label="Nama File Assessment"
                             items={items}
                             onChange={handleChange("nama_file_assessment")}
                             value={formState.nama_file_assessment}
                             required={true}
                             errorMessage={errors.nama_file_assessment}
+                            addClassSelect={`px-2 fs-9 ${
+                                errors.nama_file_assessment
+                                    ? "form-control is-invalid"
+                                    : ""
+                            }`}
                         />
                     </div>
                 </div>
-                <div className="row justify-content-center">
-                    <div className="col-8">
+                <div className="row justify-content-center mt-3">
+                    <div className="col-6">
                         <InputForm
                             type="text"
-                            label="Nama Lembaga"
-                            name="nama_lembaga"
-                            onChange={handleChange("nama_lembaga")}
-                            value={formState.nama_lembaga}
+                            label="Nama Lembaga Penyalur"
+                            name="nama_lembaga_penyalur"
+                            onChange={handleChange("nama_lembaga_penyalur")}
+                            value={formState.nama_lembaga_penyalur}
                             required={true}
                             readOnly={true}
                         />
                     </div>
-                </div>
-                <div className="row justify-content-center">
-                    <div className="col-4">
+                    <div className="col-6">
                         <FileInputForms
                             label="Upload File Invoice"
-                            placeholder={
-                                "Please upload a .pdf / .jpg / .png / .jpg / .gif images file"
-                            }
+                            // placeholder={
+                            //     "Please upload a .pdf / .jpg / .png / .jpg / .gif images file"
+                            // }
+                            placeholder="Masukan file invoice"
                             onChange={handleFileChangeInvoice}
                             required={true}
-                            acceptTypes="both"
-                            value={formState.upload_file_invoice}
+                            acceptTypes={"both"}
+                            value={details.upload_file_invoice}
                             errorMessage={errors.upload_file_invoice}
+                            multiple={false}
                         />
                     </div>
-                    <div className="col-4">
+                </div>
+                <div className="row justify-content-start mt-3">
+                    <div className="col-6">
                         <FileInputForms
                             label="Upload File Kwitansi"
-                            placeholder={
-                                "Please upload a .pdf / .jpg / .png / .jpg / .gif images file"
-                            }
+                            // placeholder={
+                            //     "Please upload a .pdf / .jpg / .png / .jpg / .gif images file"
+                            // }
+                            placeholder="Masukan file kwitansi"
                             onChange={handleFileChangeKwitansi}
                             required={true}
-                            acceptTypes="both"
-                            value={formState.upload_file_kwitansi}
+                            acceptTypes={"both"}
+                            value={details.upload_file_kwitansi}
                             errorMessage={errors.upload_file_kwitansi}
+                            multiple={false}
                         />
                     </div>
                 </div>
                 <div className="row justify-content-center mt-4">
-                    <div className="col-8">
+                    <div className="col-12">
                         <div className="form-group">
-                            <CancelButton url={RoutePUMK.SPM_PUM} />
+                            <CancelButton
+                                redirect={`${RoutePUMK.DetailSPM_PUM}/${formDetails.id}`}
+                            />
                             {details.status !== "selesai" ? (
                                 <DraftButton
                                     data={{
@@ -271,7 +291,10 @@ const Edit = ({ details }: EditForm) => {
                                     }}
                                     url={EndPointRoutePumk.SPM_PUMEdit}
                                     addClass="ml-2"
-                                    requiredFields={["nama_file_assessment"]}
+                                    requiredFields={[
+                                        "tahun_penyaluran",
+                                        "nama_file_assessment",
+                                    ]}
                                 />
                             ) : (
                                 ""
@@ -288,7 +311,7 @@ const Edit = ({ details }: EditForm) => {
                                 requiredFields={[
                                     "tahun_penyaluran",
                                     "nama_file_assessment",
-                                    "nama_lembaga",
+                                    "nama_lembaga_penyalur",
                                     "upload_file_invoice",
                                     "upload_file_kwitansi",
                                 ]}

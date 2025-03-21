@@ -8,14 +8,16 @@ import Table from "@/Components/PUMK/Components/TableAno/TableDetailAngsuran";
 import TableJadwal from "@/Components/PUMK/Components/TableAno/TableJadwalAngsuran";
 import { EndPointRoutePumk, RoutePUMK } from "@/Enums/RoutePUMK";
 import MainPUMK from "@/Layouts/MainPUMK";
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import SelectForm from "@/Components/PUMK/Components/Forms/SelectForms";
-import Select from "react-dropdown-select";
 import Axios from "axios";
 import { GracePeriode } from "@/Enums/GracePeriode";
 import { PeriodePembayaran } from "@/Enums/PeriodePembayaran";
 import InputDecimalNumber from "@/Components/PUMK/Components/Forms/InputDecimalNumber";
 import { usePage } from "@inertiajs/inertia-react";
+import { round } from "lodash";
+import GenerateButton from "@/Components/PUMK/Components/ButtonsAno/GenerateButton";
+import Swal from "sweetalert2";
 
 interface FormsData {
     id: string;
@@ -24,6 +26,7 @@ interface FormsData {
     nama_lembaga: string;
     jangka_waktu: string;
     suku_bunga: string;
+    tanggal_mulai_angsuran: string;
     periode_pembayaran: string;
     grace_periode: string;
     jumlah_anggaran_pumk: string;
@@ -32,10 +35,13 @@ interface FormsData {
 }
 
 interface FormState {
+    id: string | number;
     nama_lembaga: string;
     tahun_penyaluran: string;
     jangka_waktu: string;
     suku_bunga: string;
+    suku_bunga_per_bulan: string;
+    tanggal_mulai_angsuran: string;
     periode_pembayaran: string;
     grace_periode: string;
     jumlah_anggaran_pumk: string;
@@ -46,49 +52,49 @@ const Edit = () => {
     const { props } = usePage();
 
     const [formState, setFormState] = useState<FormState>({
+        id: "",
         nama_lembaga: "",
         tahun_penyaluran: "",
         jangka_waktu: "",
         suku_bunga: "",
+        suku_bunga_per_bulan: "",
+        tanggal_mulai_angsuran: "",
         periode_pembayaran: "",
         grace_periode: "",
         jumlah_anggaran_pumk: "",
         total_bayar_ke_SMI: "",
     });
-    const [tableDetail, settableDetail] = useState([]);
-    const [tableDetailJadwal, settableDetailJadwal] = useState([]);
+    const [tableDetail, settableDetail] = useState(props.details as []);
+    const [tableDetailJadwal, settableDetailJadwal] = useState(
+        props.jadwal as [],
+    );
     const [selectedNamaLembaga, setSelectedNamaLembaga] = useState([]);
     const [lembagaOptions, setLembagaOptions] = useState<any[]>([]);
     const [loading, setLoading] = useState<boolean>(false);
+    const [bungaPerBulan, setBungaPerBulan] = useState<number | null>(null);
     const [errors, setErrors] = useState<{ [key: string]: string | null }>({
         nama_lembaga: null,
         tahun_penyaluran: null,
         jangka_waktu: null,
         suku_bunga: null,
+        suku_bunga_per_bulan: null,
+        tanggal_mulai_angsuran: null,
         periode_pembayaran: null,
         grace_periode: null,
         jumlah_anggaran_pumk: null,
         total_bayar_ke_SMI: null,
     });
     const [activeTab, setActiveTab] = useState("detail");
+    const [generate, setGenerate] = useState(true);
 
     const forms = props.data as FormsData;
-    const details = props.details;
-    const jadwal = props.jadwal;
+    const isEditable = props.isEditable as boolean;
 
     const setFieldError = (field: string, message: string) => {
         setErrors((prevErrors) => ({
             ...prevErrors,
             [field]: message,
         }));
-    };
-
-    const handleTableData = useCallback((data: any[]) => {
-        settableDetail(data);
-    }, []);
-
-    const handleTableDataJadwal = (data: any[]) => {
-        settableDetailJadwal(data);
     };
 
     const handleChange = (key: keyof FormState) => (value: any) => {
@@ -115,6 +121,16 @@ const Edit = () => {
             setFieldError("nama_lembaga", null);
             setFieldError("jumlah_anggaran_pumk", null);
             setFieldError("alamat_lembaga_penyalur", null);
+        } else if (key === "suku_bunga") {
+            setBungaPerBulan(round(parseFloat(value) / 12, 2));
+            setFormState((prevState) => ({
+                ...prevState,
+                [key]: value,
+                suku_bunga_per_bulan: round(
+                    parseFloat(value) / 12,
+                    2,
+                ).toString(),
+            }));
         } else {
             setFormState((prevState) => ({
                 ...prevState,
@@ -169,10 +185,15 @@ const Edit = () => {
     useEffect(() => {
         setFormState((prevState) => ({
             ...prevState,
+            id: forms.id || "",
             tahun_penyaluran: forms.tahun || "",
             nama_lembaga: forms.nama_lembaga || "",
             jangka_waktu: forms.jangka_waktu || "",
             suku_bunga: forms.suku_bunga || "",
+            suku_bunga_per_bulan: forms.suku_bunga
+                ? round(parseFloat(forms.suku_bunga) / 12, 2).toString()
+                : "",
+            tanggal_mulai_angsuran: forms.tanggal_mulai_angsuran,
             periode_pembayaran: forms.periode_pembayaran || "",
             grace_periode: forms.grace_periode || "",
             jumlah_anggaran_pumk: forms.jumlah_anggaran_pumk || "",
@@ -180,10 +201,66 @@ const Edit = () => {
         }));
     }, [forms]);
 
+    // Function to generate rows based on jangkaWaktu and periodePembayaran
+    const handleGenerate = async () => {
+        const numRows = parseInt(formState.jangka_waktu ?? "0");
+
+        if (numRows == 0 || isNaN(numRows)) {
+            Swal.fire({
+                title: "Field yang dibutuhkan!",
+                imageUrl: "/images/alert/alert-delete.svg",
+                imageWidth: 195,
+                imageHeight: 195,
+                text: 'Field "Jangka Waktu" dibutuhkan',
+                confirmButtonColor: "#0096F2",
+                showConfirmButton: true, // Remove the confirmation button
+                allowOutsideClick: false, // Disable closing by clicking outside
+                allowEscapeKey: false, // Disable closing with the ESC key
+                confirmButtonText: "Kembali",
+                customClass: {
+                    confirmButton: "border-radius-pumk fs-8",
+                    title: "fw-bolder fs-5",
+                },
+            });
+            return;
+        }
+
+        try {
+            const response = await Axios.post(
+                EndPointRoutePumk.GenerateTableDetailAngsuran,
+                {
+                    jumlah_anggaran: formState.jumlah_anggaran_pumk,
+                    suku_bunga: formState.suku_bunga,
+                    jangka_waktu: formState.jangka_waktu,
+                    periode_pembayaran: formState.periode_pembayaran,
+                    tanggal_mulai_angsuran: formState.tanggal_mulai_angsuran,
+                    grace_period: formState.grace_periode,
+                },
+            );
+
+            settableDetail(response.data.detail_kartu_angsuran);
+            settableDetailJadwal(response.data.jadwal_kartu_angsuran);
+            setFormState((prevState) => ({
+                ...prevState,
+                total_bayar_ke_SMI: response.data.nilai_pembayaran_smi,
+            }));
+            setGenerate(false);
+        } catch (error) {
+            // console.error("Error fetching data", error);
+        } finally {
+            setLoading(false);
+        }
+    };
+
     return (
         <MainPUMK
-            title="Edit Kartu Angsuran"
-            secondTitle="Edit Baru Kartu Angsuran"
+            header="Kartu Angsuran"
+            title="Data Kartu Angsuran"
+            secondTitle={["Lihat Detil Kartu Angsuran", "Edit Kartu Angsuran"]}
+            titleLinks={[
+                `${RoutePUMK.KartuAngsuran}`,
+                `${RoutePUMK.DetailKartuAngsuran}/${formState.id}`,
+            ]}
         >
             <CardForm formTitle="Edit Kartu Angsuran">
                 <div className="row justify-content-center">
@@ -196,6 +273,7 @@ const Edit = () => {
                                 required={true}
                                 value={formState.tahun_penyaluran}
                                 errorMessage={errors.tahun_penyaluran}
+                                disabled={true}
                             />
                         ) : (
                             <InputForm
@@ -208,31 +286,16 @@ const Edit = () => {
                         )}
                     </div>
                     <div className="col-6">
-                        <div className="form-group">
-                            <label>
-                                <strong>Nama Lembaga Penyalur</strong>
+                        <div className="form-group mb-0">
+                            <label className="text-primary-pumk fs-8">
+                                <span>Nama Lembaga Penyalur</span>
                                 <span style={{ color: "red" }}> *</span>
                             </label>
-                            {forms.status == "draft" ? (
-                                <Select
-                                    multi={false}
-                                    placeholder="Pilih nama lembaga penyalur"
-                                    values={selectedNamaLembaga}
-                                    onChange={(selected) =>
-                                        handleChange("nama_lembaga")(selected)
-                                    }
-                                    options={lembagaOptions}
-                                    required={true}
-                                    loading={loading}
-                                    clearOnBlur={true}
-                                />
-                            ) : (
-                                <InputForm
-                                    name="nama_lembaga"
-                                    readOnly
-                                    value={formState.nama_lembaga}
-                                />
-                            )}
+                            <InputForm
+                                name="nama_lembaga"
+                                readOnly
+                                value={formState.nama_lembaga}
+                            />
                             {errors.nama_lembaga && (
                                 <div
                                     style={{
@@ -241,14 +304,19 @@ const Edit = () => {
                                         marginTop: ".25rem",
                                         fontSize: "80%",
                                     }}
+                                    className={`fs-10 ${
+                                        errors.nama_lembaga
+                                            ? "form-control is-invalid"
+                                            : ""
+                                    }`}
                                 >
-                                    "Nama Lembaga" is required.
+                                    "Nama Lembaga" dibutuhkan.
                                 </div>
                             )}
                         </div>
                     </div>
                 </div>
-                <div className="row justify-content-center">
+                <div className="row justify-content-center mt-3">
                     <div className="col-6">
                         <InputForm
                             type="text"
@@ -257,7 +325,7 @@ const Edit = () => {
                             name="suku_bunga"
                             onChange={handleChange("suku_bunga")}
                             value={formState.suku_bunga}
-                            // readOnly={true}
+                            readOnly={!isEditable}
                             errorMessage={errors.suku_bunga}
                             minLength={1}
                             required
@@ -277,7 +345,38 @@ const Edit = () => {
                         />
                     </div>
                 </div>
-                <div className="row justify-content-center">
+                <div className="row justify-content-center mt-3">
+                    <div className="col-6">
+                        <InputForm
+                            type="text"
+                            label="Suku Bunga Efektif / Bulan (%)"
+                            placeholder="Masukkan suku bunga efektif per bulan"
+                            name="suku_bunga_per_bulan"
+                            onChange={handleChange("suku_bunga_per_bulan")}
+                            value={formState.suku_bunga_per_bulan}
+                            readOnly={true}
+                            errorMessage={errors.suku_bunga_per_bulan}
+                            minLength={1}
+                            required
+                        />
+                    </div>
+                    <div className="col-6">
+                        <InputForm
+                            type="date"
+                            label="Tanggal Mulai Angsuran"
+                            placeholder="Masukan tanggal mulai angsuran"
+                            name="tanggal_mulai_angsuran"
+                            onChange={handleChange("tanggal_mulai_angsuran")}
+                            value={formState.tanggal_mulai_angsuran}
+                            required={true}
+                            errorMessage={errors.tanggal_mulai_angsuran}
+                            addClassLabel="text-primary-pumk fs-8"
+                            className="fs-9"
+                            readOnly={!isEditable}
+                        />
+                    </div>
+                </div>
+                <div className="row justify-content-center mt-3">
                     <div className="col-6">
                         <InputForm
                             type="text"
@@ -289,7 +388,7 @@ const Edit = () => {
                             errorMessage={errors.jangka_waktu}
                             required
                             minLength={1}
-                            readOnly
+                            readOnly={!isEditable}
                         />
                     </div>
                     <div className="col-6">
@@ -300,10 +399,11 @@ const Edit = () => {
                             required={true}
                             value={formState.periode_pembayaran}
                             errorMessage={errors.periode_pembayaran}
+                            disabled={!isEditable}
                         />
                     </div>
                 </div>
-                <div className="row">
+                <div className="row justify-content-center mt-3">
                     <div className="col-6">
                         <SelectForm
                             label="Grace Periode Penyaluran"
@@ -312,6 +412,7 @@ const Edit = () => {
                             required={true}
                             value={formState.grace_periode}
                             errorMessage={errors.grace_periode}
+                            disabled={!isEditable}
                         />
                     </div>
                     <div className="col-6">
@@ -324,21 +425,36 @@ const Edit = () => {
                             value={formState.total_bayar_ke_SMI}
                             errorMessage={errors.total_bayar_ke_SMI}
                             required
+                            readOnly={true}
                         />
+                        <span className="fs-10">
+                            <b>
+                                <i>(*Note : Pembulatan sesuai ketentuan)</i>
+                            </b>
+                        </span>
                     </div>
                 </div>
-                <div className="row">
+                <div className="row justify-content-center mt-3">
                     <div className="col-12 text-right">
-                        {/* <GenerateButton onClick={handleGenerate} /> */}
+                        {isEditable && (
+                            <GenerateButton
+                                btn_type="btn-primary-pumk"
+                                onClick={handleGenerate}
+                            />
+                        )}
                     </div>
                 </div>
-                <div className="mt-4">
+                <div className="mt-4 tabbable-line">
                     <ul className="nav nav-tabs" id="myTab" role="tablist">
-                        <li className="nav-item">
+                        <li
+                            className={`nav-item ${
+                                activeTab === "detail"
+                                    ? "active show text-primary-pumk"
+                                    : ""
+                            }`}
+                        >
                             <a
-                                className={`nav-link ${
-                                    activeTab === "detail" ? "active show" : ""
-                                } font-weight-bold`}
+                                className={`fs-8`}
                                 id="detail-tab"
                                 data-toggle="tab"
                                 href="#detail"
@@ -350,11 +466,15 @@ const Edit = () => {
                                 Tabel Detail Angsuran
                             </a>
                         </li>
-                        <li className="nav-item ">
+                        <li
+                            className={`nav-item ${
+                                activeTab === "jadwal"
+                                    ? "active show text-primary-pumk"
+                                    : ""
+                            }`}
+                        >
                             <a
-                                className={`nav-link ${
-                                    activeTab === "jadwal" ? "active show" : ""
-                                } font-weight-bold`}
+                                className={`fs-8`}
                                 id="jadwal-tab"
                                 data-toggle="tab"
                                 href="#jadwal"
@@ -367,7 +487,7 @@ const Edit = () => {
                             </a>
                         </li>
                     </ul>
-                    <div className="tab-content pl-3 p-1" id="myTabContent">
+                    <div className="tab-content" id="myTabContent">
                         <div
                             className={`tab-pane fade ${
                                 activeTab === "detail" ? "active show" : ""
@@ -377,10 +497,10 @@ const Edit = () => {
                             aria-labelledby="detail-tab"
                         >
                             <Table
-                                onDataChange={handleTableData}
-                                data={details}
+                                onDataChange={() => {}}
+                                data={tableDetail}
                                 header={formState.suku_bunga}
-                                generate={false}
+                                generate={generate}
                             />
                         </div>
                         <div
@@ -392,18 +512,22 @@ const Edit = () => {
                             aria-labelledby="jadwal-tab"
                         >
                             <TableJadwal
-                                onDataChange={handleTableDataJadwal}
+                                onDataChange={() => {}}
                                 header={formState.suku_bunga}
-                                data={jadwal}
+                                data={tableDetailJadwal}
+                                status={forms.status}
+                                generate={generate}
                             />
                         </div>
                     </div>
                 </div>
 
-                <div className="row mt-4 justify-content-end">
-                    <div className="col-6 text-right">
+                <div className="row mt-4 justify-content-start">
+                    <div className="col-6 text-left">
                         <div className="form-group">
-                            <CancelButton />
+                            <CancelButton
+                                redirect={`${RoutePUMK.DetailKartuAngsuran}/${formState.id}`}
+                            />
                             {forms.status == "draft" && (
                                 <DraftButton
                                     data={{
@@ -425,9 +549,14 @@ const Edit = () => {
 
                             {activeTab === "detail" ? (
                                 <button
-                                    className="btn btn-primary mx-2 my-3"
+                                    className="btn btn-primary-pumk mx-2 fs-8"
                                     onClick={handleLanjutClick}
                                     disabled={tableDetail.length === 0}
+                                    style={{
+                                        borderRadius: "8px",
+                                        minWidth: "120px",
+                                        minHeight: "40px",
+                                    }}
                                 >
                                     Lanjut
                                 </button>

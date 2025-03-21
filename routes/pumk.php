@@ -18,13 +18,16 @@ use App\Http\Controllers\PUMK\ExcelController\IndexController as ExcelController
 use App\Http\Controllers\PUMK\MasterData\SektorPenyalur\IndexController as SektorPenyalurController;
 use App\Http\Controllers\PUMK\SektorPenyalur\IndexController as SektorPenyaluranController;
 use App\Http\Controllers\PUMK\MasterData\KartuAngsuran\IndexController as KartuAngsuranController;
+use App\Http\Controllers\PUMK\MasterData\Covenant\IndexController as CovenantController;
 use App\Http\Controllers\PUMK\RekapPenyaluran\IndexController as RekapController;
+use App\Http\Controllers\PUMK\MasterData\Notifikasi\IndexController as NotifikasiController;
 use App\Http\Controllers\PUMK\MainController;
 
 Route::middleware(['auth', 'reminderpumk'])->group(function () {
 
     Route::get("/", [DashboardController::class, 'index'])->name("index");
     Route::post("/locations", [MainController::class, 'getLocation']);
+    Route::get("/getuser", [MainController::class, 'getUser']);
     Route::get("/topoindonesia.json", [DashboardController::class, 'getTopoJsonIndonesia']);
 
     Route::prefix('dashboard')->group(function () {
@@ -71,11 +74,11 @@ Route::middleware(['auth', 'reminderpumk'])->group(function () {
     });
 
     Route::prefix("verifikasi")->group(function () {
-        Route::middleware('permissionpumk:'. PermissionConstant::PUMK_VERIFIKASI_VIEW)->get("/", [VerifikasiController::class, 'index'])->name("verifikasi.index");
-        Route::middleware('permissionpumk:'. PermissionConstant::PUMK_VERIFIKASI_CREATE)->get("/create", [VerifikasiController::class, 'create'])->name("verifikasi.create");
-        Route::middleware('permissionpumk:'. PermissionConstant::PUMK_VERIFIKASI_VIEW)->get("/detail/{id}", [VerifikasiController::class, 'detail'])->name("verifikasi.detail");
-        Route::middleware('permissionpumk:'. PermissionConstant::PUMK_VERIFIKASI_EDIT)->get("/edit/{id}", [VerifikasiController::class, 'edit'])->name("verifikasi.edit");
-        Route::middleware('permissionpumk:'. PermissionConstant::PUMK_VERIFIKASI_DELETE)->post("/delete/{id}", [VerifikasiController::class, 'delete']);
+        Route::middleware('permissionpumk:' . PermissionConstant::PUMK_VERIFIKASI_VIEW)->get("/", [VerifikasiController::class, 'index'])->name("verifikasi.index");
+        Route::middleware('permissionpumk:' . PermissionConstant::PUMK_VERIFIKASI_CREATE)->get("/create", [VerifikasiController::class, 'create'])->name("verifikasi.create");
+        Route::middleware('permissionpumk:' . PermissionConstant::PUMK_VERIFIKASI_VIEW)->get("/detail/{id}", [VerifikasiController::class, 'detail'])->name("verifikasi.detail");
+        Route::middleware('permissionpumk:' . PermissionConstant::PUMK_VERIFIKASI_EDIT)->get("/edit/{id}", [VerifikasiController::class, 'edit'])->name("verifikasi.edit");
+        Route::middleware('permissionpumk:' . PermissionConstant::PUMK_VERIFIKASI_DELETE)->post("/delete/{id}", [VerifikasiController::class, 'delete']);
 
         Route::get("/list", [VerifikasiController::class, 'list'])->name("verifikasi.list");
 
@@ -137,11 +140,11 @@ Route::middleware(['auth', 'reminderpumk'])->group(function () {
 
     Route::prefix('pks')->group(function () {
 
-        Route::middleware('permissionpumk:'. PermissionConstant::PUMK_PERJANJIAN_KERJASAMA_VIEW)->get("/", [PKSController::class, 'index'])->name("pks.index");
-        Route::middleware('permissionpumk:'. PermissionConstant::PUMK_PERJANJIAN_KERJASAMA_CREATE)->get("/create", [PKSController::class, 'create'])->name("pks.create");
-        Route::middleware('permissionpumk:'. PermissionConstant::PUMK_PERJANJIAN_KERJASAMA_VIEW)->get("/detail/{id}", [PKSController::class, 'detail'])->name("pks.detail");
-        Route::middleware('permissionpumk:'. PermissionConstant::PUMK_PERJANJIAN_KERJASAMA_EDIT)->get("/edit/{id}", [PKSController::class, 'edit'])->name("pks.edit");
-        Route::middleware('permissionpumk:'. PermissionConstant::PUMK_PERJANJIAN_KERJASAMA_DELETE)->post("/delete/{id}", [PKSController::class, 'delete']);
+        Route::middleware('permissionpumk:' . PermissionConstant::PUMK_PERJANJIAN_KERJASAMA_VIEW)->get("/", [PKSController::class, 'index'])->name("pks.index");
+        Route::middleware('permissionpumk:' . PermissionConstant::PUMK_PERJANJIAN_KERJASAMA_CREATE)->get("/create", [PKSController::class, 'create'])->name("pks.create");
+        Route::middleware('permissionpumk:' . PermissionConstant::PUMK_PERJANJIAN_KERJASAMA_VIEW)->get("/detail/{id}", [PKSController::class, 'detail'])->name("pks.detail");
+        Route::middleware('permissionpumk:' . PermissionConstant::PUMK_PERJANJIAN_KERJASAMA_EDIT)->get("/edit/{id}", [PKSController::class, 'edit'])->name("pks.edit");
+        Route::middleware('permissionpumk:' . PermissionConstant::PUMK_PERJANJIAN_KERJASAMA_DELETE)->post("/delete/{id}", [PKSController::class, 'delete']);
 
         Route::get("/list", [PKSController::class, 'list'])->name("pks.list");
 
@@ -170,6 +173,7 @@ Route::middleware(['auth', 'reminderpumk'])->group(function () {
         Route::get("/historylog/{id}", [LembagaPenyalurController::class, 'getHistoryLogs']);
         Route::post("/unique", [LembagaPenyalurController::class, 'checkunique']);
         Route::get("/details-lembaga", [LembagaPenyalurController::class, 'getListDetails']);
+        Route::get("/details-lembaga-covenant", [LembagaPenyalurController::class, 'getListDetailsCovenant']);
         Route::get("/list-details-lembaga", [LembagaPenyalurController::class, 'getListDetailsLembaga']);
         Route::get("/list-details-lembaga-mitra", [LembagaPenyalurController::class, 'getListDetailsLembagaMitra']);
         Route::get("/list-lembaga-penyalur", [LembagaPenyalurController::class, 'getListLembagaPenyalur']);
@@ -189,6 +193,7 @@ Route::middleware(['auth', 'reminderpumk'])->group(function () {
         Route::get("/historylog/{id}", [KalkulatorController::class, 'getHistoryLogs']);
         Route::get("/simulasi", [KalkulatorController::class, 'simulasi']);
         Route::get("/simulasi/get-simulasi-data", [KalkulatorController::class, 'getSimulasiData']);
+        Route::get("/simulasi/get-year-filter", [KalkulatorController::class, 'getFilterYearList']);
         Route::get("/simulasi/lembaga-penyalur/{id}", [KalkulatorController::class, 'simulasi']);
         Route::get("/simulasi/check-export-data", [KalkulatorController::class, 'checkExportData']);
         Route::post("/simulasi/export-simulasi-data", [KalkulatorController::class, 'exportSimulasiData']);
@@ -214,6 +219,8 @@ Route::middleware(['auth', 'reminderpumk'])->group(function () {
         Route::get("/historyLogs/{id}", [MitraBinaanController::class, 'getHistoryLogs']);
         Route::post("/unique", [MitraBinaanController::class, 'checkunique']);
         Route::get("/details-lembaga", [MitraBinaanController::class, 'getListDetails']);
+        Route::post("/import-mitra-binaan-detail", [MitraBinaanController::class, 'importMitraBinaanDetail']);
+        Route::get("/download-template", [MitraBinaanController::class, 'exportMitraBinaanTemplate']);
     });
 
     Route::prefix("kartu-angsuran")->group(function () {
@@ -240,11 +247,34 @@ Route::middleware(['auth', 'reminderpumk'])->group(function () {
         Route::get("/details-angsuran/{id}", [KartuAngsuranController::class, 'detailAngsuran']);
         Route::get("/jadwal-angsuran/{id}", [KartuAngsuranController::class, 'jadwalAngsuran']);
         Route::post("/upload-bayar", [KartuAngsuranController::class, 'uploadPayment']);
+        Route::post("/generate-table-detail-angsuran", [KartuAngsuranController::class, 'generateTabelDetailAngsuran']);
+    });
+
+    Route::prefix("covenant")->group(function () {
+
+        Route::middleware('permissionpumk:' . PermissionConstant::PUMK_COVENANT_VIEW . '|' . PermissionConstant::PUMK_COVENANT_VIEW_ONLY)->get("/", [CovenantController::class, 'index'])->name("covenant.index");
+        Route::middleware('permissionpumk:' . PermissionConstant::PUMK_COVENANT_CREATE)->get("/create", [CovenantController::class, 'create'])->name("covenant.create");
+        Route::middleware('permissionpumk:' . PermissionConstant::PUMK_COVENANT_VIEW . '|' . PermissionConstant::PUMK_COVENANT_VIEW_ONLY)->get("/detail/{id}", [CovenantController::class, 'detail'])->name("covenant.detail");
+        Route::middleware('permissionpumk:' . PermissionConstant::PUMK_COVENANT_EDIT)->get("/edit/{id}", [CovenantController::class, 'edit'])->name("covenant.edit");
+        Route::middleware('permissionpumk:' . PermissionConstant::PUMK_COVENANT_DELETE)->post("/delete/{id}", [CovenantController::class, 'delete']);
+
+        Route::get("/list", [CovenantController::class, 'list'])->name("covenant.list");
+        Route::post("/create", [CovenantController::class, 'store']);
+        Route::post("/edit", [CovenantController::class, 'update']);
+        Route::get("/detail-assessment", [CovenantController::class, 'detailAssessment']);
+        Route::post("/upload_file", [CovenantController::class, 'uploadFileCovenant']);
+
+        Route::get("/pks-lembaga-penyaluran-detail/{lembagaPenyaluranDetailId}", [CovenantController::class, 'getPksByLembagaPenyaluranDetail']);
+        Route::get("/historylog/{id}", [CovenantController::class, 'getHistoryLogs']);
+        Route::get("/reminders/{covenantId}", [CovenantController::class, 'reminders']);
+        Route::post("/reminders/delete/{covenantDetailId}", [CovenantController::class, 'deleteReminderCovenant']);
+        Route::post("/reminders-approval/{covenantDetailId}", [CovenantController::class, 'remindersApproval']);
     });
 
     Route::prefix("audit-trail")->group(function () {
-        Route::middleware('permissionpumk:'.PermissionConstant::PUMK_AUDIT_TRAIL_VIEW)->get("/", [AuditTrailController::class, 'index']);
+        Route::middleware('permissionpumk:' . PermissionConstant::PUMK_AUDIT_TRAIL_VIEW)->get("/", [AuditTrailController::class, 'index']);
         Route::get("/list", [AuditTrailController::class, 'list']);
+        Route::post("/export-audit-trail", [AuditTrailController::class, 'exportAuditTrail']);
     });
 
     Route::prefix("sektor-penyalur")->group(function () {
@@ -256,7 +286,8 @@ Route::middleware(['auth', 'reminderpumk'])->group(function () {
 
     Route::prefix("sektor-penyaluran")->group(function () {
 
-        Route::middleware('permissionpumk:'.PermissionConstant::PUMK_SEKTOR_PENYALURAN_VIEW_ONLY)->get("/", [SektorPenyaluranController::class, 'index'])->name("sektor-penyaluran.index");
+        Route::middleware('permissionpumk:' . PermissionConstant::PUMK_SEKTOR_PENYALURAN_VIEW_ONLY)->get("/", [SektorPenyaluranController::class, 'index'])->name("sektor-penyaluran.index");
+        Route::get('/sektor-penyaluran', [SektorPenyaluranController::class, 'getSektorPenyaluran']);
         Route::get('/mitra-data', [SektorPenyaluranController::class, 'getMitraData']);
         Route::get('/pembiayaan-data', [SektorPenyaluranController::class, 'getPembiayaanData']);
         Route::get('/lembaga-penyalur/list', [SektorPenyaluranController::class, 'getLembagaPenyalurList']);
@@ -271,12 +302,26 @@ Route::middleware(['auth', 'reminderpumk'])->group(function () {
 
     Route::prefix("rekap")->group(function () {
 
-        Route::middleware('permissionpumk:'.PermissionConstant::PUMK_REKAP_PENYALURAN_VIEW_ONLY)->get("/", [RekapController::class, 'index'])->name("rekap.index");
-        Route::middleware('permissionpumk:'.PermissionConstant::PUMK_REKAP_PENYALURAN_VIEW_ONLY)->get("/detail/{id}", [RekapController::class, 'detail'])->name("rekap.detail");
-        Route::middleware('permissionpumk:'.PermissionConstant::PUMK_REKAP_PENYALURAN_VIEW_ONLY)->get("/list", [RekapController::class, 'list'])->name("rekap.list");
-        Route::middleware('permissionpumk:'.PermissionConstant::PUMK_REKAP_PENYALURAN_VIEW_ONLY)->post("/getDetailDokumenPenyaluran", [RekapController::class, 'getDetailDokumenPenyaluran'])->name("rekap.getDetailDokumenPenyaluran");
-        Route::middleware('permissionpumk:'.PermissionConstant::PUMK_REKAP_PENYALURAN_VIEW_ONLY)->post("/downloadPDF", [RekapController::class, 'downloadPDF'])->name("rekap.downloadPDF");
-        Route::middleware('permissionpumk:'.PermissionConstant::PUMK_REKAP_PENYALURAN_VIEW_ONLY)->get("/pdf-preview/{id}", [RekapController::class, 'pdf_preview'])->name("rekap.pdf_preview");
-        Route::middleware('permissionpumk:'.PermissionConstant::PUMK_REKAP_PENYALURAN_VIEW_ONLY)->post("/generate-chart-image", [RekapController::class, 'generateChartImage'])->name("rekap.generateChartImage");
+        Route::middleware('permissionpumk:' . PermissionConstant::PUMK_REKAP_PENYALURAN_VIEW_ONLY)->get("/", [RekapController::class, 'index'])->name("rekap.index");
+        Route::middleware('permissionpumk:' . PermissionConstant::PUMK_REKAP_PENYALURAN_VIEW_ONLY)->get("/detail/{id}", [RekapController::class, 'detail'])->name("rekap.detail");
+        Route::middleware('permissionpumk:' . PermissionConstant::PUMK_REKAP_PENYALURAN_VIEW_ONLY)->get("/list", [RekapController::class, 'list'])->name("rekap.list");
+        Route::middleware('permissionpumk:' . PermissionConstant::PUMK_REKAP_PENYALURAN_VIEW_ONLY)->post("/getDetailDokumenPenyaluran", [RekapController::class, 'getDetailDokumenPenyaluran'])->name("rekap.getDetailDokumenPenyaluran");
+        Route::middleware('permissionpumk:' . PermissionConstant::PUMK_REKAP_PENYALURAN_VIEW_ONLY)->post("/downloadPDF", [RekapController::class, 'downloadPDF'])->name("rekap.downloadPDF");
+        Route::middleware('permissionpumk:' . PermissionConstant::PUMK_REKAP_PENYALURAN_VIEW_ONLY)->get("/pdf-preview/{id}", [RekapController::class, 'pdf_preview'])->name("rekap.pdf_preview");
+        Route::middleware('permissionpumk:' . PermissionConstant::PUMK_REKAP_PENYALURAN_VIEW_ONLY)->post("/generate-chart-image", [RekapController::class, 'generateChartImage'])->name("rekap.generateChartImage");
+    });
+
+    Route::prefix('notifikasi')->group(function () {
+        Route::middleware('permissionpumk:' . PermissionConstant::PUMK_NOTIFIKASI_VIEW)->get('/', [NotifikasiController::class, 'index'])->name('notifikasi.index');
+        Route::middleware('permissionpumk:' . PermissionConstant::PUMK_NOTIFIKASI_CREATE)->get('/create', [NotifikasiController::class, 'create'])->name('notifikasi.create');
+        Route::middleware('permissionpumk:' . PermissionConstant::PUMK_NOTIFIKASI_VIEW)->get('/detail/{id}', [NotifikasiController::class, 'detail'])->name('notifikasi.detail');
+        Route::middleware('permissionpumk:' . PermissionConstant::PUMK_NOTIFIKASI_EDIT)->get('/edit/{id}', [NotifikasiController::class, 'edit'])->name('notifikasi.edit');
+        Route::middleware('permissionpumk:' . PermissionConstant::PUMK_NOTIFIKASI_DELETE)->post('/delete/{id}', [NotifikasiController::class, 'delete']);
+
+        Route::get('/list', [NotifikasiController::class, 'list'])->name('notifikasi.list');
+        Route::post('/activate/{id}', [NotifikasiController::class, 'activate']);
+        Route::post("/create", [NotifikasiController::class, 'store']);
+        Route::get("/historylog/{id}", [NotifikasiController::class, 'getHistoryLogs']);
+        Route::post("/edit", [NotifikasiController::class, 'update']);
     });
 });

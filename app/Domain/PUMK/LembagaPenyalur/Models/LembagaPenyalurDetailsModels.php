@@ -4,6 +4,7 @@ namespace App\Domain\PUMK\LembagaPenyalur\Models;
 
 use App\Domain\PUMK\MasterData\Models\Assessment;
 use App\Domain\PUMK\MasterData\Models\BastModels;
+use App\Domain\PUMK\MasterData\Models\Covenant;
 use App\Domain\PUMK\MasterData\Models\KartuAngsuran;
 use App\Domain\PUMK\MasterData\Models\MitraBinaanModels;
 use App\Domain\PUMK\MasterData\Models\SpmPumModels;
@@ -59,6 +60,11 @@ class LembagaPenyalurDetailsModels extends Model implements Auditable
     public function rekap_penyaluran()
     {
         return $this->hasOne(RekapPenyaluranModels::class, 'id_lembaga_penyaluran_details_pumk', 'id');
+    }
+
+    public function covenant()
+    {
+        return $this->hasOne(Covenant::class, 'lembaga_penyaluran_details_pumk_id', 'id');
     }
 
     public function getStepProgressDokumentasiPenyaluran()
@@ -127,7 +133,7 @@ class LembagaPenyalurDetailsModels extends Model implements Auditable
             'drafted' => $spmPum ? (($spmPum->status == 'draft') ? true : false) : false,
             'active' => $spmPum ? (($spmPum->status == 'selesai') ? false : true) : true,
             'id' => $spmPum->id ?? 0,
-            'download_url' => "/pumk/spm-pum/download".($spmPum->id ?? 0),
+            'download_url' => "/pumk/spm-pum/download/".($spmPum->id ?? 0),
             'percentage' => 13
         ];
 
@@ -417,15 +423,15 @@ class LembagaPenyalurDetailsModels extends Model implements Auditable
         ];
 
         $detailAngsuranLabels = [
-            ["header" => "Angsuran ke-", "accessorKey" => "angsuran_ke"],
+            ["header" => "Angsuran", "accessorKey" => "angsuran_ke"],
             ["header" => "Bulan", "accessorKey" => "bulan"],
-            ["header" => "Pokok (Rp)", "accessorKey" => "pokok"],
-            ["header" => "Bunga ".($this->kartu_angsuran ? (($this->kartu_angsuran->suku_bunga??"x")) : "x")."% (Rp)", "accessorKey" => "bunga"],
-            ["header" => "Angsuran", "accessorKey" => "nilai_angsuran_per_bulan"],
+            ["header" => "Pokok", "accessorKey" => "pokok"],
+            ["header" => "Bunga", "accessorKey" => "bunga"],
             ["header" => "Status", "accessorKey" => "status"],
-            ["header" => "Jasa Admin Porsi BUMN 5%", "accessorKey" => "jasa_admin_porsi_BUMN"],
-            ["header" => "Jasa Admin Porsi BAV-PMVD 95%", "accessorKey" => "jasa_admin_porsi_BAV_PMVD"],
-            ["header" => "Nilai Pembayaran ke SMI", "accessorKey" => "total_bayar_ke_SMI"],
+            ["header" => "Nilai Angsuran", "accessorKey" => "nilai_angsuran_per_bulan"],
+            ["header" => "Jasa Admin PT. SMI", "accessorKey" => "jasa_admin_porsi_BUMN"],
+            ["header" => "Jasa Admin Penyalur", "accessorKey" => "jasa_admin_porsi_BAV_PMVD"],
+            ["header" => "Nilai Pembayaran", "accessorKey" => "total_bayar_ke_SMI"],
             ["header" => "Sisa Pokok", "accessorKey" => "sisa_pokok"],
         ];
 

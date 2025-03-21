@@ -5,9 +5,9 @@
     <meta charset="utf-8">
     <!-- Bootstrap CSS -->
     {{-- <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css" integrity="sha384-xOolHFLEh07PJGoPkLv1IbcEPTNtaed2xpHsD9ESMhqIYd0nLMwNLD69Npy4HI+N" crossorigin="anonymous">
-    <link rel="stylesheet" href="{{ asset('pumk_resource/vendors/themify-icons/css/themify-icons.css') }}">
     <script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.slim.min.js" integrity="sha384-DfXdz2htPH0lsSSs5nCTpuj/zy4C+OGpamoFVy38MVBnE+IbbVYUew+OrCXaRkfj" crossorigin="anonymous"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-Fy6S3B9q64WdZWQUiU+q4/2Lc9npb8tCaSX9FK7E8HnRr0Jz8D6OP9dO5Vg3Q9ct" crossorigin="anonymous"></script> --}}
+    <link rel="stylesheet" href="{{ asset('pumk_resource/vendors/themify-icons/css/themify-icons.css') }}">
 
     <title>Export PDF</title>
     {{-- bootstrap style --}}
@@ -197,6 +197,11 @@
         padding-bottom: 0.75rem;
         }
 
+        .py-1 {
+        padding-top: 0.5rem;
+        padding-bottom: 0.5rem;
+        }
+
         /* Margin Left */
         .ml-2 {
         margin-left: 0.5rem;
@@ -208,6 +213,23 @@
 
         .text-right {
         text-align: right;
+        }
+
+        .px-4 {
+            padding-right: 1.5rem !important;
+            padding-left: 1.5rem !important;
+        }
+
+        .h-100{
+            height: 100% !important;
+        }
+
+        .w-100{
+            width: 100% !important;
+        }
+
+        .position-absolute{
+            position: absolute !important;
         }
     </style>
     <style>
@@ -239,13 +261,14 @@
     <style>
         .progress-tracker {
             display: flex;
-            align-items: center;
+            align-items: start;
             justify-content: space-between;
             /* background: #f9f9f9; */
             padding: 16px 24px;
             border-radius: 12px;
             box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
             max-width: 100%;
+            z-index: -1;
         }
 
         .step-container {
@@ -260,28 +283,29 @@
             cursor: pointer;
             width: 24px;
             height: 24px;
-            border: 2px solid #ddd;
+            border: 2px solid #F3363C;
             border-radius: 50%;
             display: flex;
             align-items: center;
             justify-content: center;
             font-size: 14px;
-            color: #ddd;
-            background: #fff;
+            color: #F3363C;
+            background: #FFD6D7;
             transition: all 0.3s ease;
             z-index: 1;
         }
 
         .circle.completed {
-            border-color: #0043ce;
-            background: #0043ce;
+            border-color: #0FAE44;
+            background: #0FAE44;
             color: #fff !important;;
         }
 
         .circle.active {
-            border-color: #0043ce;
+            border-color: #F3363C;
+            background-color: #F3363C;
             padding-bottom: 3px;
-            color: #0043ce; /* Blue text or symbol */
+            color: #FFFFFF; /* Blue text or symbol */
             /* background: #fff; */
         }
 
@@ -303,7 +327,74 @@
         }
 
         .line.active-line {
-            background: #0043ce;
+            background: #213951;
+        }
+
+
+        </style>
+    {{-- text --}}
+    <style>
+        .text-primary-pumk {
+            color: #016a4b;
+        }
+        .fs-1 {
+            font-size: 3rem !important;
+        } /* h1 equivalent */
+        .fs-2 {
+            font-size: 2.5rem !important;
+        } /* h2 equivalent */
+        .fs-3 {
+            font-size: 2rem !important;
+        }
+        .fs-4 {
+            font-size: 1.75rem !important;
+        }
+        .fs-5 {
+            font-size: 1.5rem !important;
+        }
+        .fs-6 {
+            font-size: 1.25rem !important;
+        }
+        .fs-7 {
+            font-size: 1rem !important;
+        }
+        .fs-8 {
+            font-size: 0.875rem !important;
+        }
+        .fs-9 {
+            font-size: 0.75rem !important;
+        }
+        .fs-10 {
+            font-size: 0.625rem !important;
+        } /* Smallest size */
+
+        /* Font weight classes */
+        .fw-bolder {
+            font-weight: 900 !important;
+        } /* Extra bold */
+        .fw-bold {
+            font-weight: 700 !important;
+        } /* Bold */
+        .fw-medium {
+            font-weight: 500 !important;
+        } /* Medium */
+        .fw-regular {
+            font-weight: 400 !important;
+        } /* Regular/Normal */
+        .fw-light {
+            font-weight: 300 !important;
+        } /* Light */
+        .fw-lighter {
+            font-weight: 200 !important;
+        } /* Extra light */
+        .fw-thin {
+            font-weight: 100 !important;
+        } /* Thin */
+    </style>
+    {{-- box --}}
+    <style>
+        .shadow {
+        box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15) !important;
         }
     </style>
   </head>
@@ -314,149 +405,36 @@
         <br>
         <div class="row">
             <div class="col-12 text-center">
-                <h5>
+                <div class="fs-6">
                     Penyaluran Dana PUMK
-                </h5>
-                <h3 class="font-weight-bold">
+                </div>
+                <div class="fw-bolder fs-3">
                     {{$lembagaPenyalurDetail->lembaga_penyaluran->nama_lembaga_penyalur}} ({{$lembagaPenyalurDetail->tahun_penyaluran}})
-                </h3>
-            </div>
-        </div>
-        <div class="mt-3 text-center border rounded">
-            <h5 class="m-3">
-                Progress Dokumentasi Penyaluran
-            </h5>
-            <div class="d-flex justify-content-center align-items-center">
-                {{-- chart --}}
-                <img src="{{asset('storage/images/pdf/chart.png')}}" id="exportedImage" style="display: blok; width: 300px; height: 300px; margin-top: 20px;" />
-
-                {{-- progress tracker --}}
-                <div class="p-3" style="width: 80%">
-                    <div class="progress-tracker">
-                        @php
-                            $keys = array_keys($progressDokumentasiPenyaluran['steps']);
-                        @endphp
-                        @foreach ($progressDokumentasiPenyaluran['steps'] as $index => $step)
-                            <div class="step-container">
-                                {{-- Circle --}}
-                                <button class="circle {{$step['completed'] ? "completed" : ($step['active'] ? "active" : "")}}">
-                                    {{$step['completed'] ? "✓" : ($step['active'] ? "●" : "")}}
-                                </button>
-                                {{-- Label --}}
-                                <span class="label">{{$step['label']}}</span>
-                                {{-- Line Connecting Step --}}
-                                @if ($index != "spm_pum")
-                                <div
-                                    class="line {{($step['completed'] || $step['completed']) ? "active-line" : "" }}"
-                                ></div>
-
-                                @endif
-                            </div>
-                        @endforeach
-
-                    </div>
-                </div>
-            </div>
-            <div class="my-4">
-                <div class="row m-3 d-flex flex-nowrap overflow-auto">
-                    <div class="col-3">
-                        <div class="card border-light shadow-sm text-center bg-light rounded" style="height: 20vh">
-                            <div class="card-body d-flex flex-column justify-content-center align-items-center">
-                                <div class="d-flex justify-content-center align-items-center">
-                                    <i class="ti-bookmark-alt"></i>
-                                    <h6 class="font-weight-normal text-dark ml-2">
-                                        Tanggal Mulai
-                                    </h6>
-                                </div>
-                                <div class="font-weight-bold mb-0 text-dark font-weight-bold py-2" style="font-size: 1.25rem">
-                                    @php
-                                        $date=$progressDokumentasiPenyaluran['tanggalMulai'] ? date_create($progressDokumentasiPenyaluran['tanggalMulai']) : null;
-                                    @endphp
-                                    {{$date ? date_format($date,"d F Y") : '-'}}
-                                </div>
-                                <div class="mb-0 text-dark" style="font-size: 0.8 rem">
-                                    {{$date=$progressDokumentasiPenyaluran['tanggalMulaiBy'] ? "By ".$date=$progressDokumentasiPenyaluran['tanggalMulaiBy'] : ""}}
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-3">
-                        <div class="card border-light shadow-sm text-center p-3 bg-light rounded" style="height: 20vh">
-                            <div class="card-body d-flex flex-column justify-content-center align-items-center">
-                                <div class="d-flex justify-content-center align-items-center">
-                                    <i class="ti-bookmark-alt"></i>
-                                    <h6 class="font-weight-normal text-dark ml-2">
-                                        Update Terakhir
-                                    </h6>
-                                </div>
-                                <div class="font-weight-bold mb-0 text-dark font-weight-bold py-2" style="font-size: 1.25rem">
-                                    @php
-                                        $date=$progressDokumentasiPenyaluran['updateTerakhir'] ? date_create($progressDokumentasiPenyaluran['updateTerakhir']) : null;
-                                    @endphp
-                                    {{$date ? date_format($date,"d F Y") : '-'}}
-                                </div>
-                                <div class="mb-0 text-dark" style="font-size: 0.8 rem">
-                                    {{$date=$progressDokumentasiPenyaluran['updateTerakhirBy'] ? "By ".$date=$progressDokumentasiPenyaluran['updateTerakhirBy'] : ""}}
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-3">
-                        <div class="card border-light shadow-sm text-center p-3 bg-light rounded" style="height: 20vh">
-                            <div class="card-body d-flex flex-column justify-content-center align-items-center">
-                                <div class="d-flex justify-content-center align-items-center">
-                                    <i class="ti-bookmark-alt"></i>
-                                    <h6 class="font-weight-normal text-dark ml-2">
-                                        Status Terkini
-                                    </h6>
-                                </div>
-                                <div class="font-weight-bold mb-0 text-dark font-weight-bold" style="font-size: 1.25rem">
-                                    {{$progressDokumentasiPenyaluran['statusTerkini'] ? $progressDokumentasiPenyaluran['statusTerkini'] : '-'}}
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-3" >
-                        <div class="card border-light shadow-sm text-center p-3 bg-light rounded" style="height: 20vh">
-                            <div class="card-body d-flex flex-column justify-content-center align-items-center">
-                                <div class="d-flex justify-content-center align-items-center">
-                                    <i class="ti-bookmark-alt"></i>
-                                    <h6 class="font-weight-normal text-dark ml-2">
-                                        Tahapan Selanjutnya
-                                    </h6>
-                                </div>
-                                <div class="font-weight-bold mb-0 text-dark font-weight-bold" style="font-size: 1.25rem">
-                                    {{$progressDokumentasiPenyaluran['tahapanTerkini'] ? $progressDokumentasiPenyaluran['tahapanTerkini'] : '-'}}
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
                 </div>
             </div>
         </div>
-        <div class="mt-3 border rounded">
-            <h5 class="m-3">
+        <div class="mt-3 border shadow px-4 py-2" style="border-radius: 10px">
+            <div class="fs-6 text-primary-pumk m-3 fw-bold">
                 Detail Lembaga Penyalur
-            </h4>
+            </div>
             <div class="m-3">
                 {{-- vertikal table --}}
                 <table class="table table-bordered">
                     <tbody>
                         @foreach ($detailLembagaPenyalur['lembagaPenyalurLabels'] as $label)
                             <tr>
-                                <th class="table-secondary table-bordered text-left" style="width: 40vw; font-size: 0.9rem;">{{$label['label']}}</th>
-                                <td class="table-bordered" style="font-size: 0.8rem;">{{$detailLembagaPenyalur["lembagaPenyalurData"][$label['key']]}}</td>
+                                <th class="table-secondary table-bordered text-left" style="width: 40vw; font-size: 0.9rem; backgound-color: #F0F0F4; border: 1px solid #B9B9B9">{{$label['label']}}</th>
+                                <td class="table-bordered" style="font-size: 0.8rem; 1px solid #B9B9B9">{{$detailLembagaPenyalur["lembagaPenyalurData"][$label['key']]}}</td>
                             </tr>
                         @endforeach
                     </tbody>
                 </table>
             </div>
-            <h5 class="m-3">History Penyaluran</h5>
+            <div class="fs-7 m-3 fw-bold">History Penyaluran</div>
             <div class="m-3">
                 {{-- horizontal table --}}
                 <table class="table table-hover table-fixed table-bordered">
-                    <thead style="font-size: 0.9rem" class="table-secondary text-center align-middle">
+                    <thead style="font-size: 0.9rem; background-color: #F0F0F4" class="table-secondary text-center align-middle">
                         <tr>
                             <th class="table-bordered">Tahun Penyaluran</th>
                             <th class="table-bordered">Jumlah Penyaluran</th>
@@ -477,19 +455,141 @@
                 </table>
             </div>
         </div>
+        <div class="mt-3 border shadow px-4 py-2" style="border-radius: 10px">
+            <div class="row">
+                <div class="col-4">
+                    <div class="fs-6 text-primary-pumk m-3 fw-bold text-center">
+                        Progress Dokumentasi Penyaluran
+                    </div>
+                    <div class="d-flex justify-content-center align-items-center">
+                        {{-- chart --}}
+                        <img src="{{asset('storage/images/pdf/chart.png')}}" id="exportedImage" style="display: blok; width: 300px; height: 300px; margin-top: 20px;" />
+
+                    </div>
+                </div>
+                <div class="col-8">
+                    {{-- progress tracker --}}
+                    <div class="p-3" style="width: 100%">
+                        <div class="progress-tracker">
+                            @php
+                                $keys = array_keys($progressDokumentasiPenyaluran['steps']);
+                            @endphp
+                            @foreach ($progressDokumentasiPenyaluran['steps'] as $index => $step)
+                                <div class="step-container">
+                                    {{-- Circle --}}
+                                    <button class="circle {{$step['completed'] ? "completed" : ($step['active'] ? "active" : "")}}">
+                                        {{$step['completed'] ? "✓" : ($step['active'] ? "●" : "")}}
+                                    </button>
+                                    {{-- Label --}}
+                                    <span class="label">{{$step['label']}}</span>
+                                    {{-- Line Connecting Step --}}
+                                    @if ($index != "spm_pum")
+                                    <div
+                                        style="z-index: -1" class="line {{($step['completed'] || $step['completed']) ? "active-line" : "" }}"
+                                    ></div>
+
+                                    @endif
+                                </div>
+                            @endforeach
+
+                        </div>
+                    </div>
+                    <div class="my-4">
+                        <div class="row d-flex flex-nowrap overflow-auto">
+                            <div class="col-6">
+                                <div class="card border-light shadow-sm text-center" style="height: 120px; background-color: #29639D; color: #FFFFFF; border-radius: 8px">
+                                    <div class="card-body d-flex flex-column justify-content-center align-items-center">
+                                        <div class="d-flex justify-content-center align-items-center">
+                                            <i class="ti-bookmark-alt"></i>
+                                            <div class="font-weight-normal ml-2 fs-9" style="color: #FFFFFF">
+                                                Tanggal Mulai
+                                            </div>
+                                        </div>
+                                        <div class="font-weight-bold mb-0 py-1 fs-7 fw-bold" style="color: #FFFFFF">
+                                            @php
+                                                $date=$progressDokumentasiPenyaluran['tanggalMulai'] ? date_create($progressDokumentasiPenyaluran['tanggalMulai']) : null;
+                                            @endphp
+                                            {{$date ? date_format($date,"d F Y") : '-'}}
+                                        </div>
+                                        <div class="mb-0 fs-9" style="style: #FFFFFF">
+                                            {{$date=$progressDokumentasiPenyaluran['tanggalMulaiBy'] ? "By ".$date=$progressDokumentasiPenyaluran['tanggalMulaiBy'] : ""}}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="card border-light shadow-sm text-center" style="height: 120px; background-color: #29639D; color: #FFFFFF; border-radius: 8px">
+                                    <div class="card-body d-flex flex-column justify-content-center align-items-center">
+                                        <div class="d-flex justify-content-center align-items-center">
+                                            <i class="ti-bookmark-alt"></i>
+                                            <div class="font-weight-normal ml-2 fs-9" style="color: #FFFFFF">
+                                                Update Terakhir
+                                            </div>
+                                        </div>
+                                        <div class="font-weight-bold mb-0 py-1 fs-7 fw-bold" style="color: #FFFFFF">
+                                            @php
+                                                $date=$progressDokumentasiPenyaluran['updateTerakhir'] ? date_create($progressDokumentasiPenyaluran['updateTerakhir']) : null;
+                                            @endphp
+                                            {{$date ? date_format($date,"d F Y") : '-'}}
+                                        </div>
+                                        <div class="mb-0 fs-9" style="style: #FFFFFF">
+                                            {{$date=$progressDokumentasiPenyaluran['updateTerakhirBy'] ? "By ".$date=$progressDokumentasiPenyaluran['updateTerakhirBy'] : ""}}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row d-flex flex-nowrap overflow-auto">
+                            <div class="col-6">
+                                <div class="card border-light shadow-sm text-center" style="height: 120px; background-color: #29639D; color: #FFFFFF; border-radius: 8px">
+                                    <div class="card-body d-flex flex-column justify-content-center align-items-center">
+                                        <div class="d-flex justify-content-center align-items-center">
+                                            <i class="ti-bookmark-alt"></i>
+                                            <div class="font-weight-normal ml-2 fs-9" style="color: #FFFFFF">
+                                                Status Terkini
+                                            </div>
+                                        </div>
+                                        <div class="font-weight-bold mb-0 py-1 fs-7 fw-bold" style="color: #FFFFFF">
+                                            {{$progressDokumentasiPenyaluran['statusTerkini'] ? $progressDokumentasiPenyaluran['statusTerkini'] : '-'}}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-6" >
+                                <div class="card border-light shadow-sm text-center" style="height: 120px; background-color: #29639D; color: #FFFFFF; border-radius: 8px">
+                                    <div class="card-body d-flex flex-column justify-content-center align-items-center">
+                                        <div class="d-flex justify-content-center align-items-center">
+                                            <i class="ti-bookmark-alt"></i>
+                                            <div class="font-weight-normal ml-2 fs-9" style="color: #FFFFFF">
+                                                Tahapan Selanjutnya
+                                            </div>
+                                        </div>
+                                        <div class="font-weight-bold mb-0 py-1 fs-7 fw-bold" style="color: #FFFFFF">
+                                            {{$progressDokumentasiPenyaluran['tahapanTerkini'] ? $progressDokumentasiPenyaluran['tahapanTerkini'] : '-'}}
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <div class="page-break"></div>
-        <div class="mt-3 border rounded">
-            <h5 class="m-3">
+        <div class="mt-3 border shadow px-4 py-2" style="border-radius: 10px">
+            <div class="fs-6 text-primary-pumk m-3 fw-bold">
                 Perhitungan Angsuran
-            </h4>
+            </div>
             <div class="m-3">
                 {{-- vertikal table --}}
-                <table class="table table-bordered">
+                <table class="table table-bordered text-left">
                     <tbody>
                         @foreach ($perhitunganAngsuran['perhitunganLabels'] as $label)
                             <tr>
-                                <th class="table-secondary table-bordered text-left" style="width: 40vw; font-size: 0.9rem;">{{$label['label']}}</th>
-                                <td class="table-bordered" style="font-size: 0.8rem;">{{($label['key'] == 'jumlah_anggaran_pumk') ? "Rp. ". number_format($perhitunganAngsuran["perhitunganData"][$label['key']],0,",",".") :$perhitunganAngsuran["perhitunganData"][$label['key']]}}</td>
+                                <th class="table-secondary table-bordered text-left" style="width: 40vw; font-size: 0.9rem; background-color: #F0F0F4; border: 1px solid #B9B9B9">{{$label['label']}}</th>
+                                <td class="table-bordered" style="font-size: 0.8rem; border: 1px solid #B9B9B9">{{($label['key'] == 'jumlah_anggaran_pumk') ? "Rp. ". number_format($perhitunganAngsuran["perhitunganData"][$label['key']],0,",",".") :$perhitunganAngsuran["perhitunganData"][$label['key']]}}</td>
                             </tr>
                         @endforeach
                     </tbody>
@@ -498,38 +598,57 @@
             <div class="my-3">
                 <div class="row p-3 mx-3" style="background-color: #f0f2f4">
                     <div class="col-4">
-                        <div class="card border-light shadow-sm text-center p-3 bg-light rounded" style="height: 20vh">
+                        <div class="card border-light shadow-sm text-center p-3" style="height: 150px; background-color: #5475D7; color: #FFFFFF; border-radius: 20px">
+                            <div
+                                class="watermark position-absolute top-0 start-0 w-100 h-100"
+                                style="background-image: url('{{asset('images/watermark-cards/status-keterlambatan.png')}}');
+                                    background-repeat: no-repeat;
+                                    background-position: left top;
+                                    pointer-events: none;
+                                    z-index: 1;
+                                "
+                            ></div>
                             <div class="card-body d-flex flex-column justify-content-center align-items-center">
                                 <div class="d-flex justify-content-center align-items-center">
                                     <i class=""></i>
-                                    <h6 class="font-weight-normal text-dark ml-2">
+                                    <div class="font-weight-normal ml-2 fs-8 fw-bold" style="color: #FFFFFF">
                                         Status Keterlambatan
-                                    </h6>
+                                    </div>
                                 </div>
-                                <p class="font-weight-bold mb-0 text-dark font-weight-bold h4 py-2">
+                                <div class="font-weight-bold mb-0 py-1 fs-4 fw-bold" style="color: #FFFFFF">
                                     {{$perhitunganAngsuran['konklusiAngsuran']['statusKeterlambatan']}}
-                                </p>
-                                <div class="mb-0 text-dark">
+
+                                </div>
+                                <div class="mb-0 fs-9">
                                     Rata-rata terlambat {{$perhitunganAngsuran['konklusiAngsuran']['rataRataKeterlambatan']}} hari
                                 </div>
                             </div>
                         </div>
                     </div>
                     <div class="col-4">
-                        <div class="card border-light shadow-sm text-center p-3 bg-light rounded" style="height: 20vh">
+                        <div class="card border-light shadow-sm text-center p-3" style="height: 150px; background-color: #5475D7; color: #FFFFFF; border-radius: 20px">
+                            <div
+                                class="watermark position-absolute top-0 start-0 w-100 h-100"
+                                style="background-image: url('{{asset('images/watermark-cards/total-dibayarkan.png')}}');
+                                    background-repeat: no-repeat;
+                                    background-position: left top;
+                                    pointer-events: none;
+                                    z-index: 1;
+                                "
+                            ></div>
                             <div class="card-body d-flex flex-column justify-content-center align-items-center">
                                 <div class="d-flex justify-content-center align-items-center">
                                     <i class=""></i>
-                                    <h6 class="font-weight-normal text-dark ml-2">
+                                    <div class="font-weight-normal ml-2 fs-8 fw-bold" style="color: #FFFFFF">
                                         Total Telah Dibayarkan
-                                    </h6>
+                                    </div>
                                 </div>
-                                <p class="font-weight-bold mb-0 text-dark font-weight-bold h4 py-2">
+                                <div class="font-weight-bold mb-0 py-1 fs-4 fw-bold" style="color: #FFFFFF">
                                     Rp. {{number_format($perhitunganAngsuran['konklusiAngsuran']['totalPembayaranSaatIni'],0,",",".")}}
-                                </p>
-                                <div class="mb-0 text-dark">
+                                </div>
+                                <div class="mb-0 fs-9">
                                     @php
-                                        $date=$perhitunganAngsuran['konklusiAngsuran']['tglBayarTerakhir'] ? date_create($perhitunganAngsuran['konklusiAngsuran']['tglBayarTerakhir']) : null;
+                                    $date=$perhitunganAngsuran['konklusiAngsuran']['tglBayarTerakhir'] ? date_create($perhitunganAngsuran['konklusiAngsuran']['tglBayarTerakhir']) : null;
                                     @endphp
 
                                     {{$date ? "Per ".date_format($date,"d/m/Y") : ""}}
@@ -538,108 +657,153 @@
                         </div>
                     </div>
                     <div class="col-4">
-                        <div class="card border-light shadow-sm text-center p-3 bg-light rounded" style="height: 20vh">
+                        <div class="card border-light shadow-sm text-center p-3" style="height: 150px; background-color: #5475D7; color: #FFFFFF; border-radius: 20px">
+                            <div
+                                class="watermark position-absolute top-0 start-0 w-100 h-100"
+                                style="background-image: url('{{asset('images/watermark-cards/persentase-pembayaran.png')}}');
+                                    background-repeat: no-repeat;
+                                    background-position: left top;
+                                    pointer-events: none;
+                                    z-index: 1;
+                                "
+                            ></div>
                             <div class="card-body d-flex flex-column justify-content-center align-items-center">
                                 <div class="d-flex justify-content-center align-items-center">
                                     <i class=""></i>
-                                    <h6 class="font-weight-normal text-dark ml-2">
-                                        Jadwal Pembayaran Berikutnya
-                                    </h6>
+                                    <div class="font-weight-normal ml-2 fs-8 fw-bold" style="color: #FFFFFF">
+                                        Persentase Pembayaran
+                                    </div>
                                 </div>
-                                <p class="font-weight-bold mb-0 text-dark font-weight-bold h4 py-2">
-                                    @php
-                                        $date=date_create($perhitunganAngsuran['konklusiAngsuran']['jadwalPembayaranBerikutnya'])
-                                    @endphp
-                                    {{date_format($date,"d F Y")}}
-                                </p>
+                                <div class="font-weight-bold mb-0 py-1 fs-4 fw-bold" style="color: #FFFFFF">
+                                    {{$perhitunganAngsuran['konklusiAngsuran']['persentasePembayaran']}}%
+                                </div>
+
                             </div>
                         </div>
                     </div>
                 </div>
                 <div class="row p-3 mx-3 my-3" style="background-color: #f0f2f4">
                     <div class="col-4">
-                        <div class="card border-light shadow-sm text-center p-3 bg-light rounded" style="height: 20vh">
+                        <div class="card border-light shadow-sm text-center p-3" style="height: 150px; background-color: #5475D7; color: #FFFFFF; border-radius: 20px">
+                            <div
+                                class="watermark position-absolute top-0 start-0 w-100 h-100"
+                                style="background-image: url('{{asset('images/watermark-cards/periode-angsuran.png')}}');
+                                    background-repeat: no-repeat;
+                                    background-position: left top;
+                                    pointer-events: none;
+                                    z-index: 1;
+                                "
+                            ></div>
                             <div class="card-body d-flex flex-column justify-content-center align-items-center">
                                 <div class="d-flex justify-content-center align-items-center">
                                     <i class=""></i>
-                                    <h6 class="font-weight-normal text-dark ml-2">
-                                        Persentase Pembayaran
-                                    </h6>
-                                </div>
-                                <p class="font-weight-bold mb-0 text-dark font-weight-bold h4 py-2">
-                                    {{$perhitunganAngsuran['konklusiAngsuran']['persentasePembayaran']}}%
-                                </p>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-4">
-                        <div class="card border-light shadow-sm text-center p-3 bg-light rounded" style="height: 20vh">
-                            <div class="card-body d-flex flex-column justify-content-center align-items-center">
-                                <div class="d-flex justify-content-center align-items-center">
-                                    <i class=""></i>
-                                    <h6 class="font-weight-normal text-dark ml-2">
+                                    <div class="font-weight-normal ml-2 fs-8 fw-bold" style="color: #FFFFFF">
                                         Periode Angsuran (Terbayar)
-                                    </h6>
+                                    </div>
                                 </div>
-                                <p class="font-weight-bold mb-0 text-dark font-weight-bold h4 py-2">
+                                <div class="font-weight-bold mb-0 py-1 fs-4 fw-bold" style="color: #FFFFFF">
                                     {{$perhitunganAngsuran['konklusiAngsuran']['periodeAngsuranTerbayar']}}
-                                </p>
+                                </div>
+
                             </div>
                         </div>
                     </div>
                     <div class="col-4">
-                        <div class="card border-light shadow-sm text-center p-3 bg-light rounded" style="height: 20vh">
+                        <div class="card border-light shadow-sm text-center p-3" style="height: 150px; background-color: #5475D7; color: #FFFFFF; border-radius: 20px">
+                            <div
+                                class="watermark position-absolute top-0 start-0 w-100 h-100"
+                                style="background-image: url('{{asset('images/watermark-cards/jadwal-pembayaran.png')}}');
+                                    background-repeat: no-repeat;
+                                    background-position: left top;
+                                    pointer-events: none;
+                                    z-index: 1;
+                                "
+                            ></div>
                             <div class="card-body d-flex flex-column justify-content-center align-items-center">
                                 <div class="d-flex justify-content-center align-items-center">
                                     <i class=""></i>
-                                    <h6 class="font-weight-normal text-dark ml-2">
-                                        Nilai Pembayaran Berikutnya
-                                    </h6>
+                                    <div class="font-weight-normal ml-2 fs-8 fw-bold" style="color: #FFFFFF">
+                                        Jadwal Pembayaran Berikutnya
+                                    </div>
                                 </div>
-                                <p class="font-weight-bold mb-0 text-dark font-weight-bold h4 py-2">
+                                <div class="font-weight-bold mb-0 py-1 fs-4 fw-bold" style="color: #FFFFFF">
+                                    @php
+                                        $date=date_create($perhitunganAngsuran['konklusiAngsuran']['jadwalPembayaranBerikutnya'])
+                                    @endphp
+                                    {{date_format($date,"d F Y")}}
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="card border-light shadow-sm text-center p-3" style="height: 150px; background-color: #F39C12; color: #FFFFFF; border-radius: 20px">
+                            <div
+                                class="watermark position-absolute top-0 start-0 w-100 h-100"
+                                style="background-image: url('{{asset('images/watermark-cards/nilai-pembayaran.png')}}');
+                                    background-repeat: no-repeat;
+                                    background-position: left top;
+                                    pointer-events: none;
+                                    z-index: 1;
+                                "
+                            ></div>
+                            <div class="card-body d-flex flex-column justify-content-center align-items-center">
+                                <div class="d-flex justify-content-center align-items-center">
+                                    <i class=""></i>
+                                    <div class="font-weight-normal ml-2 fs-8 fw-bold" style="color: #FFFFFF">
+                                        Nilai Pembayaran Berikutnya
+                                    </div>
+                                </div>
+                                <div class="font-weight-bold mb-0 py-1 fs-4 fw-bold" style="color: #FFFFFF">
                                     Rp. {{number_format($perhitunganAngsuran['konklusiAngsuran']['nilaiPembayaranBerikutnya'],0,",",".")}}
-                                </p>
+                                </div>
+
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
-            <div class="m-3">
+            <div class="mx-3 mt-3">
+                <div class="text-left fs-9 fw-bold">
+                    <i>(Dalam rupiah)</i>
+                </div>
+            </div>
+            <div class="mx-3 mb-3">
                 {{-- horizontal table --}}
-                <table class="table table-hover table-fixed table-bordered">
+                <table class="table table-hover table-fixed">
                     <thead style="font-size: 0.9rem" class="table-secondary text-center align-middle">
-                        <tr>
+                        <tr class="table-bordered">
                             @foreach ($perhitunganAngsuran['detailAngsuranLabels'] as $label)
-                                <th class="table-bordered">{{$label['header']}}</th>
+                                <th class="">{{$label['header']}}</th>
                             @endforeach
                         </tr>
                     </thead>
                     <tbody style="font-size: 0.8rem">
                         @if ($lembagaPenyalurDetail?->kartu_angsuran?->jadwal_kartu_angsuran_details_pumk)
                             @foreach ($lembagaPenyalurDetail?->kartu_angsuran?->jadwal_kartu_angsuran_details_pumk ?? [] as $data)
-                                <tr>
-                                    <td class="text-center table-bordered">{{$data->angsuran_ke}}</td>
-                                    <td class="text-center table-bordered">{{$data->bulan}}</td>
-                                    <td class="text-right table-bordered">Rp. {{number_format($data->bunga,0,",",".")}}</td>
-                                    <td class="text-right table-bordered">Rp. {{number_format($data->pokok,0,",",".")}}</td>
-                                    <td class="text-right table-bordered">Rp. {{number_format($data->nilai_angsuran_per_bulan,0,",",".")}}</td>
-                                    <td class="text-center table-bordered">
+                                <tr class="table-bordered">
+                                    <td class="text-center ">{{$data->angsuran_ke}}</td>
+                                    <td class="text-center ">{{$data->bulan}}</td>
+                                    <td class="text-right ">{{number_format($data->bunga,0,",",".")}}</td>
+                                    <td class="text-right ">{{number_format($data->pokok,0,",",".")}}</td>
+                                    <td class="text-right ">{{number_format($data->nilai_angsuran_per_bulan,0,",",".")}}</td>
+                                    <td class="text-center ">
                                         @if ($data->status != "pending")
                                             <div class="p-2 badge {{($data->status == "tepat waktu") ? "badge-success" : (($data->status == "terlambat") ? "badge-danger" : "badge-secondary")}}">
                                                 {{$data->status}}
                                             </div>
                                         @endif
                                     </td>
-                                    <td class="text-right table-bordered">Rp. {{number_format($data->jasa_admin_porsi_BUMN,0,",",".")}}</td>
-                                    <td class="text-right table-bordered">Rp. {{number_format($data->jasa_admin_porsi_BAV_PMVD,0,",",".")}}</td>
-                                    <td class="text-right table-bordered">Rp. {{number_format($data->total_bayar_ke_SMI,0,",",".")}}</td>
-                                    <td class="text-right table-bordered">Rp. {{number_format($data->sisa_pokok,0,",",".")}}</td>
+                                    <td class="text-right ">{{number_format($data->jasa_admin_porsi_BUMN,0,",",".")}}</td>
+                                    <td class="text-right ">{{number_format($data->jasa_admin_porsi_BAV_PMVD,0,",",".")}}</td>
+                                    <td class="text-right ">{{number_format($data->total_bayar_ke_SMI,0,",",".")}}</td>
+                                    <td class="text-right ">{{number_format($data->sisa_pokok,0,",",".")}}</td>
                                 </tr>
                             @endforeach
                         @else
                             <tr>
                                 <td colSpan="{{count($perhitunganAngsuran['detailAngsuranLabels'])}}" class="text-center my-4">
-                                    No data available
+                                    Data Tidak Ditemukan
                                 </td>
                             </tr>
                         @endif

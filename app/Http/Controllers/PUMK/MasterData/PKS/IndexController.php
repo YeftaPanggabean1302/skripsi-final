@@ -147,7 +147,7 @@ class IndexController extends Controller
     {
         $query = PKSModels::query()
             ->join('assessment_pumk', 'assessment_pumk.id', '=', 'perjanjian_kerjasama_pumk.assessment_pumk_id')
-            ->select('perjanjian_kerjasama_pumk.*', 'assessment_pumk.tahun_penyaluran as tahun_penyaluran'); // Replace 'some_column' with actual columns you need
+            ->select('perjanjian_kerjasama_pumk.*', 'assessment_pumk.tahun_penyaluran as tahun_penyaluran', 'assessment_pumk.nama_lembaga as nama_lembaga_penyalur'); // Replace 'some_column' with actual columns you need
 
         // Filter by search term if provided
         if ($request->has('search') && !empty($request->input("search"))) {
@@ -168,7 +168,14 @@ class IndexController extends Controller
             $query->where('perjanjian_kerjasama_pumk.status', $request->input('status'));
         }
 
-        $data = $query->orderBy('perjanjian_kerjasama_pumk.id', "DESC")->paginate($request->get('per_page', 10));
+        // Sort by request if exist
+        if($request->has('sortColumn') && !empty($request->input('sortColumn'))) :
+            $query->orderBy($request->input('sortColumn'), $request->input("sortOrder"));
+        else :
+            $query->orderBy('perjanjian_kerjasama_pumk.id', "DESC");
+        endif;
+
+        $data = $query->paginate($request->get('per_page', 10));
 
         return [
             'data' => $data
@@ -183,7 +190,7 @@ class IndexController extends Controller
 
         $details->upload_file_pks           = (!empty($details->upload_file_pks)) ? implode(", ", json_decode($details->upload_file_pks))  : "";
         $details->upload_file_legal_review  = (!empty($details->upload_file_legal_review)) ? implode(", ", json_decode($details->upload_file_legal_review)) : "";
-        $details->tanggal_pks               = Carbon::parse($details->tanggal_pks)->format("d-m-Y");
+        // $details->tanggal_pks               = Carbon::parse($details->tanggal_pks)->format("d-m-Y");
         $details->nama_lembaga_penyalur     = $details->assessment->lembaga_penyaluran_details_pumk->lembaga_penyaluran->nama_lembaga_penyalur;
 
         return Inertia::render('PUMK/MasterData/PKS/Detail', [
@@ -195,6 +202,7 @@ class IndexController extends Controller
     public function delete($id)
     {
         $checkExist = PKSModels::find($id);
+        $curUser    = Auth::user();
 
         if (empty($checkExist)) return;
 
@@ -202,9 +210,15 @@ class IndexController extends Controller
 
         $checkVerifikasi = VerifikasiModels::where("assessment_pumk_id", $checkExist->assessment_pumk_id)->first();
 
-        if (!empty($checkVerifikasi)) return response()->json(["messages" => "Must delete from Verifikasi : " . $checkVerifikasi->nama_file_verifikasi . " first!"], 400);
+        if (!empty($checkVerifikasi)) return response()->json(["messages" => "Data sudah digunakan di Verifikasi!"], 400);
 
         try {
+            // Update Rekap Penyaluran
+            $idLembagaPenyalurDetail = $checkExist->assessment->lembaga_penyaluran_details_pumk->id;
+            $this->setUpdateTerakhir($idLembagaPenyalurDetail, date("Y-m-d"), $curUser->name, $curUser->id);
+            $this->setStatusTerkini($idLembagaPenyalurDetail, ("Memo Penyaluran"), $curUser->id);
+            $this->setTahapanSelanjutnya($idLembagaPenyalurDetail, ("PKS"), $curUser->id);
+
             $checkExist->delete();
             DB::commit();
 

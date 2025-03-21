@@ -10,6 +10,9 @@ interface InputFormProperty {
     onChange?: (value: string | number) => void;
     readOnly?: boolean;
     required?: boolean; // New prop to indicate if the field is required
+    validateNumber?: boolean; // New prop to validate the input as a number
+    addClass?: string;
+    disabled?: boolean; // New prop to disable the input element
 }
 
 const InputDecimalNumber: React.FC<InputFormProperty> = ({
@@ -21,6 +24,9 @@ const InputDecimalNumber: React.FC<InputFormProperty> = ({
     placeholder = "",
     readOnly = false,
     required = false, // Default to false
+    validateNumber = true,
+    addClass = "",
+    disabled = false, // Default to false
 }) => {
     const [error, setError] = useState<string | null>(null);
 
@@ -43,9 +49,13 @@ const InputDecimalNumber: React.FC<InputFormProperty> = ({
 
         // Validate for required fields
         if (required && !unformattedValue) {
-            setError("Input is required.");
-        } else if (unformattedValue && isNaN(Number(unformattedValue))) {
-            setError("Input must be a valid number.");
+            setError("Input dibutuhkan.");
+        } else if (
+            unformattedValue &&
+            isNaN(Number(unformattedValue)) &&
+            validateNumber
+        ) {
+            setError("Input harus angka yang valid.");
         } else {
             setError(null);
         }
@@ -65,10 +75,10 @@ const InputDecimalNumber: React.FC<InputFormProperty> = ({
     };
 
     return (
-        <div className="form-group">
+        <div className={`form-group ${addClass}`}>
             <input
                 type={type}
-                className={classNames("form-control", className, {
+                className={classNames("form-control fs-9", className, {
                     "is-invalid": error,
                 })}
                 value={formatValue(value)} // Show formatted value for display
@@ -78,9 +88,11 @@ const InputDecimalNumber: React.FC<InputFormProperty> = ({
                 readOnly={readOnly}
                 name={name}
                 id={name} // Added for better accessibility
+                style={{ borderRadius: "8px" }}
+                disabled={disabled} // Disable the input element if the disabled prop is true
             />
             {error && (
-                <div className="error-message" style={{ color: "red" }}>
+                <div className="error-message fs-10" style={{ color: "red" }}>
                     {error}
                 </div>
             )}

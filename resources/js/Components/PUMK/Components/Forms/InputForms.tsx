@@ -10,10 +10,12 @@ interface InputFormProperty {
     type?: "text" | "number" | "date"; // Restrict type to 'text' or 'number'
     onChange?: (value: string | number) => void;
     readOnly?: boolean;
-    required?: boolean; // New prop to indicate if the field is required
+    required?: boolean; // New prop to indicate if the field dibutuhkan
     minLength?: number;
     maxLength?: number;
     errorMessage?: string; // Prop for error message
+    addClassLabel?: string;
+    min?: string;
 }
 
 const InputForm: React.FC<InputFormProperty> = ({
@@ -29,6 +31,8 @@ const InputForm: React.FC<InputFormProperty> = ({
     maxLength = 20,
     minLength = 3,
     errorMessage,
+    addClassLabel = "",
+    min = "",
 }) => {
     const [error, setError] = useState<string | null>(null);
 
@@ -54,7 +58,7 @@ const InputForm: React.FC<InputFormProperty> = ({
 
         // Validate for required fields
         if (required && !newValue) {
-            setError(`${label} is required.`);
+            setError(`${label} dibutuhkan.`);
         } else if (
             minLength &&
             typeof newValue === "string" &&
@@ -71,17 +75,20 @@ const InputForm: React.FC<InputFormProperty> = ({
         : placeholder;
 
     return (
-        <div className="form-group">
+        <div className="form-group m-0">
             {label && (
-                <label htmlFor={name}>
-                    <strong>{label}</strong>
+                <label
+                    className={`text-primary-pumk fs-8 ${addClassLabel}`}
+                    htmlFor={name}
+                >
+                    <span>{label}</span>
                     {required && <span style={{ color: "red" }}> *</span>}{" "}
                     {/* Indicate required field */}
                 </label>
             )}
             <input
                 type={type}
-                className={classNames("form-control", className, {
+                className={classNames("form-control fs-9", className, {
                     "is-invalid": error,
                 })}
                 value={value}
@@ -90,9 +97,14 @@ const InputForm: React.FC<InputFormProperty> = ({
                 readOnly={readOnly}
                 name={name}
                 id={name} // Added for better accessibility
+                style={{ borderRadius: "8px" }}
+                {...(min !== "" ? { min: min } : "")}
             />
             {error && (
-                <div className="invalid-feedback" style={{ color: "red" }}>
+                <div
+                    className="invalid-feedback fs-10"
+                    style={{ color: "red" }}
+                >
                     {error}
                 </div>
             )}{" "}

@@ -11,6 +11,8 @@ interface TextAreaProps {
     required?: boolean;
     errorMessage?: string; // Prop for error message
     maxLength?: number; // New prop for maximum character limit
+    addClassLabel?: string;
+    rows?: number;
 }
 
 const TextAreaForm = ({
@@ -24,9 +26,11 @@ const TextAreaForm = ({
     required = false,
     errorMessage,
     maxLength,
+    addClassLabel = "",
+    rows = 3,
 }: TextAreaProps) => {
     const [error, setError] = useState<string | null>(null);
-    const [charCount, setCharCount] = useState<number>(value.length);
+    const [charCount, setCharCount] = useState<number>((value || "").length);
 
     // Whenever errorMessage prop changes, update local state
     useEffect(() => {
@@ -48,7 +52,7 @@ const TextAreaForm = ({
 
         // Validate for required fields
         if (required && !newValue) {
-            setError(`${label} is required.`);
+            setError(`${label} dibutuhkan.`);
         } else {
             setError(null);
         }
@@ -60,17 +64,20 @@ const TextAreaForm = ({
         : placeholder;
 
     return (
-        <div className="form-group">
-            <label htmlFor={name}>
-                <strong>{label}</strong>
+        <div className="form-group mb-0">
+            <label
+                className={`text-primary-pumk fs-8 ${addClassLabel}`}
+                htmlFor={name}
+            >
+                <span>{label}</span>
                 {required && <span style={{ color: "red" }}> *</span>}{" "}
                 {/* Indicate required field */}
             </label>
             <textarea
-                className={`form-control ${addClass} ${
+                className={`form-control fs-9 ${addClass} ${
                     error ? "is-invalid" : ""
                 }`}
-                rows={3}
+                rows={rows}
                 placeholder={updatedPlaceholder}
                 value={value}
                 onChange={handleChange}
@@ -80,12 +87,12 @@ const TextAreaForm = ({
                 required={required}
                 maxLength={maxLength}
             />
-            {error && <div className="invalid-feedback">{error}</div>}
-            {/* {maxLength && (
-                <div className="char-count">
-                    {charCount}/{maxLength} characters
+            {error && <div className="invalid-feedback fs-10">{error}</div>}
+            {maxLength && (
+                <div className="char-count fs-9 text-right text-primary-pumk">
+                    {charCount}/{maxLength}
                 </div>
-            )} */}
+            )}
         </div>
     );
 };

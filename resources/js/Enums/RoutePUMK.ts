@@ -13,6 +13,7 @@ export const RoutePUMK = {
     EditAssessment: "/pumk/assessment/edit",
 
     LembagaPenyalur: "/pumk/lembaga-penyalur",
+    lembagaPenyalurMasterData : "/pumk/lembaga-penyalur/masterdata",
     CreateLembagaPenyalur: "/pumk/lembaga-penyalur/create",
     DetailLembagaPenyalur: "/pumk/lembaga-penyalur/detail",
     EditLembagaPenyalur: "/pumk/lembaga-penyalur/edit",
@@ -56,11 +57,21 @@ export const RoutePUMK = {
     EditMitraBinaan : "/pumk/mitra-binaan/edit",
 
     KartuAngsuran : "/pumk/kartu-angsuran",
+    KartuAngsuranView : "/pumk/kartu-angsuran/kartu-angsuran-view",
     CreateKartuAngsuran : "/pumk/kartu-angsuran/create",
     DetailKartuAngsuran : "/pumk/kartu-angsuran/detail",
     DetailKartuAngsuranView : "/pumk/kartu-angsuran/kartu-angsuran-view/detail",
     EditKartuAngsuran : "/pumk/kartu-angsuran/edit",
 
+    Covenant: "/pumk/covenant",
+    CreateCovenant: "/pumk/covenant/create",
+    DetailCovenant: "/pumk/covenant/detail",
+    EditCovenant: "/pumk/covenant/edit",
+
+    Notifikasi: "/pumk/notifikasi",
+    NotifikasiCreate: "/pumk/notifikasi/create",
+    NotifikasiDetail: "/pumk/notifikasi/detail",
+    NotifikasiEdit: "/pumk/notifikasi/edit",
 
     SektorPenyalur : "/pumk/sektor-penyaluran",
     // CreateSektorPenyalur : "/pumk/sektor-penyalur/create",
@@ -76,6 +87,7 @@ export const RoutePUMK = {
 export const EndPointRoutePumk = {
 
     DasboardData : "/pumk/dashboard/datas",
+    GetUser : "/pumk/getuser",
 
     AuditTrailList: "/pumk/audit-trail/list",
 
@@ -107,6 +119,7 @@ export const EndPointRoutePumk = {
     LembagaPenyalurGetHistory: "/pumk/lembaga-penyalur/historylog",
     LembagaPenyalurUniq: "/pumk/lembaga-penyalur/unique",
     LembagaPenyalurDetails: "/pumk/lembaga-penyalur/details-lembaga",
+    LembagaPenyalurDetailsCovenant: "/pumk/lembaga-penyalur/details-lembaga-covenant",
     ListLembagaPenyalurDetails: "/pumk/lembaga-penyalur/list-details-lembaga",
     ListLembagaPenyalurDetailsMitra:"/pumk/lembaga-penyalur/list-details-lembaga-mitra",
     DetailLembagaPenyaluranByAsessment : "/pumk/assessment/details-lembaga-penyalur-as-assessment",
@@ -164,6 +177,7 @@ export const EndPointRoutePumk = {
     KalkulatorDetail: "/pumk/kalkulator/detail",
     KalkulatorGetHistory: "/pumk/kalkulator/historylog",
     KalkulatorLembagaPenyalur : "/pumk/kalkulator/lembaga-penyalur-list",
+    KalkulatorGetYearFilter : "/pumk/kalkulator/simulasi/get-year-filter",
     KalkulatorGetSimulasiData: "/pumk/kalkulator/simulasi/get-simulasi-data",
     KalkulatorCheckExportData: "/pumk/kalkulator/simulasi/check-export-data",
     KalkulatorExportSimulasiData: "/pumk/kalkulator/simulasi/export-simulasi-data",
@@ -180,6 +194,8 @@ export const EndPointRoutePumk = {
     MitraBinaanListDetailMitra : "/pumk/mitra-binaan/list-detail-mitra",
     MitraBinaanListDetail : "/pumk/mitra-binaan/list-table",
     MitraBinaanListMitra : "/pumk/mitra-binaan/list-mitra",
+    MitraBinaanImportDetailMitra : "/pumk/mitra-binaan/import-mitra-binaan-detail",
+    MitraBinaanDownloadTemplate : "/pumk/mitra-binaan/download-template",
 
     KartuAngsuranList : "/pumk/kartu-angsuran/list",
     KartuAngsuranCreate : "/pumk/kartu-angsuran/create",
@@ -194,6 +210,27 @@ export const EndPointRoutePumk = {
     KartuAngsuranGetHistory : "/pumk/kartu-angsuran/historyLogs",
     DownloadKartuAngsuran : "/pumk/kartu-angsuran/download",
     UploadBuktiBayar : "/pumk/kartu-angsuran/upload-bayar",
+    GenerateTableDetailAngsuran: "/pumk/kartu-angsuran/generate-table-detail-angsuran",
+
+    CovenantList: "/pumk/covenant/list",
+    CovenantCreate: "/pumk/covenant/create",
+    CovenantEdit: "/pumk/covenant/edit",
+    CovenantDelete: "/pumk/covenant/delete",
+    CovenantDetail: "/pumk/covenant/detail-covenant",
+    CovenantUpload: "/pumk/covenant/upload_file",
+    CovenantPks: "/pumk/covenant/pks-lembaga-penyaluran-detail",
+    CovenantGetHistory: "/pumk/covenant/historylog",
+    CovenantReminderList: "/pumk/covenant/reminders",
+    CovenantReminderDelete: "/pumk/covenant/reminders/delete",
+    CovenantReminderApproval: "/pumk/covenant/reminders-approval",
+
+    NotifikasiList: "/pumk/notifikasi/list",
+    NotifikasiCreate: "/pumk/notifikasi/create",
+    NotifikasiEdit: "/pumk/notifikasi/edit",
+    NotifikasiDelete: "/pumk/notifikasi/delete",
+    NotifikasiDetail: "/pumk/notifikasi/detail",
+    NotifikasiGetHistory: "/pumk/notifikasi/historylog",
+    NotifikasiActivate : "/pumk/notifikasi/activate",
 
     RekapList : "/pumk/rekap/list",
     RekapCreate : "/pumk/rekap/create",
@@ -210,7 +247,10 @@ export const EndPointRoutePumk = {
 
     MapsIndonesia : "/pumk/topoindonesia.json",
     SektorPenyalurList2 : "/pumk/sektor-penyalur/list2",
+    GetSektorPenyaluran : "/pumk/sektor-penyaluran/sektor-penyaluran",
     SektorPenyalurMitra : "/pumk/sektor-penyaluran/mitra-data",
     SektorPenyalurPembiayan : "/pumk/sektor-penyaluran/pembiayaan-data",
     LembagaPenyalurListData : "/pumk/sektor-penyaluran/lembaga-penyalur/list",
+
+    AuditTrailExport: "/pumk/audit-trail/export-audit-trail",
 };

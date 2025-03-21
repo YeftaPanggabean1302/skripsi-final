@@ -6,7 +6,7 @@ import FormKalkulator from "@/Components/PUMK/Components/Forms/Kalkulator/FormKa
 import InputForm from "@/Components/PUMK/Components/Forms/InputForms";
 import { CancelButton } from "@/Components/PUMK/Components/Buttons/CancelButton";
 import { DraftButton } from "@/Components/PUMK/Components/Buttons/KalkulatorEkonomi/DraftButton";
-import { EndPointRoutePumk } from "@/Enums/RoutePUMK";
+import { EndPointRoutePumk, RoutePUMK } from "@/Enums/RoutePUMK";
 import { SubmitButton } from "@/Components/PUMK/Components/Buttons/KalkulatorEkonomi/SubmitButton";
 import Axios from "axios";
 import { extractDateComponents } from "@/Utils/Date";
@@ -113,12 +113,14 @@ const Create = () => {
 
     return (
         <MainPUMK
-            title="Kalkulator Ekonomi"
+            header="Kalkulator Ekonomi"
+            title="Data Kalkulator Ekonomi"
             secondTitle="Tambah Baru Kalkulator Ekonomi"
+            titleLinks={[RoutePUMK.Kalkulator]}
         >
             <CardForm formTitle="Tambah Baru Kalkulator Ekonomi">
                 <div className="row">
-                    <div className="col-3 pl-3">
+                    <div className="col-6 pl-3">
                         <SelectForm
                             label="Tahun Penyaluran PUMK"
                             items={YearList}
@@ -128,10 +130,10 @@ const Create = () => {
                             errorMessage={errors.tahun_penyaluran}
                         />
                     </div>
-                    <div className="col-5 pl-3">
+                    <div className="col-6 pl-3">
                         <div className="form-group">
-                            <label>
-                                <strong>Nama Lembaga Penyalur</strong>
+                            <label className="text-primary-pumk fs-8">
+                                <span>Nama Lembaga Penyalur</span>
                                 <span style={{ color: "red" }}> *</span>
                             </label>
                             <Select
@@ -145,6 +147,12 @@ const Create = () => {
                                 required={true}
                                 loading={loadingNamaLembaga}
                                 clearOnBlur={true}
+                                style={{ borderRadius: "8px" }}
+                                className={`fs-9 ${
+                                    errors.nama_lembaga
+                                        ? "form-control is-invalid"
+                                        : ""
+                                }`}
                             />
                             {errors.nama_lembaga && (
                                 <div
@@ -154,15 +162,16 @@ const Create = () => {
                                         marginTop: ".25rem",
                                         fontSize: "80%",
                                     }}
+                                    className="fs-10"
                                 >
-                                    "Nama Lembaga" is required.
+                                    "Nama Lembaga Penyalur" dibutuhkan.
                                 </div>
                             )}
                         </div>
                     </div>
                 </div>
                 <div className="row">
-                    <div className="col-3">
+                    <div className="col-6">
                         <InputForm
                             name="tanggal"
                             type="date"
@@ -185,7 +194,7 @@ const Create = () => {
                         />
                     </div>
                 </div>
-                <div className="d-flex justify-content-end">
+                <div className="d-flex justify-content-start">
                     <CancelButton />
                     <DraftButton
                         data={{
@@ -213,11 +222,15 @@ const Create = () => {
                         />
                     ) : (
                         <button
-                            type="button"
-                            className={`btn btn-primary ml-2`}
+                            className="btn btn-primary-pumk mx-2 fs-8"
                             onClick={() => setActiveTab("tabel_output")}
+                            style={{
+                                borderRadius: "8px",
+                                minWidth: "120px",
+                                minHeight: "40px",
+                            }}
                         >
-                            <i className="fa fa-arrow-right"></i> Lanjut
+                            Lanjut
                         </button>
                     )}
                 </div>

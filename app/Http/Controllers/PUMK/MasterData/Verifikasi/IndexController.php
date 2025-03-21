@@ -57,8 +57,21 @@ class IndexController extends Controller
             $query->where('verifikasi_pumk.status', $request->input('status'));
         }
 
+        // Sort by request if exist
+        if($request->has('sortColumn') && !empty($request->input('sortColumn'))) :
 
-        $data = $query->orderBy('id', "DESC")->paginate($request->get('per_page', 10));
+            if (in_array($request->input('sortColumn'), ["nama_lembaga", "tahun_penyaluran"])):
+                $query->orderBy("assessment_pumk." . $request->input('sortColumn'), $request->input("sortOrder"));
+            else :
+                $query->orderBy("verifikasi_pumk.".$request->input('sortColumn'), $request->input("sortOrder"));
+            endif;
+
+        else :
+            $query->orderBy("verifikasi_pumk.updated_at", "DESC");
+        endif;
+
+
+        $data = $query->paginate($request->get('per_page', 10));
 
         return [
             'data' => $data
@@ -86,7 +99,7 @@ class IndexController extends Controller
             "created_at"                => date("Y-m-d H:i:s"),
         ];
 
-        if (!empty($fileData)):
+        if (!empty($fileData["upload_file"])):
 
             // foreach ($fileData["upload_file"] as $key => $value) :
             //     $fileNames[] = $value->getClientOriginalName();
@@ -105,6 +118,17 @@ class IndexController extends Controller
             endforeach;
 
             $save_data["upload_file"] = json_encode($fileNames);
+
+        endif;
+
+        if (!empty($fileData["upload_file_pendukung"])):
+
+            foreach ($fileData["upload_file_pendukung"] as $key => $value) :
+                $filePendukungNames[] = $value->getClientOriginalName();
+                $path = $value->storeAs('uploads/verifikasi_pumk', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
+            endforeach;
+
+            $save_data["upload_file_pendukung"] = json_encode($filePendukungNames);
         endif;
 
         DB::beginTransaction();
@@ -192,7 +216,9 @@ class IndexController extends Controller
             return redirect()->route("pumk.verifikasi.index");
         endif;
 
-        $details->nomor_pks = $details->assessment->pks->nomor_pks;
+        $details->nomor_pks     = $details->assessment->pks->nomor_pks;
+        $details->upload_file   = (!empty($details->upload_file)) ? implode(", ",  json_decode($details->upload_file)) : "";
+        $details->upload_file_pendukung   = (!empty($details->upload_file_pendukung)) ? implode(", ",  json_decode($details->upload_file_pendukung)) : "";
 
         return Inertia::render("PUMK/MasterData/Verifikasi/Detail", [
             "details" => $details
@@ -246,7 +272,7 @@ class IndexController extends Controller
 
         // dd($save_data);
 
-        if (!empty($fileData)):
+        if (!empty($fileData["upload_file"])):
 
             // foreach ($fileData["upload_file"] as $key => $value) :
             //     $fileNames[] = $value->getClientOriginalName();
@@ -265,6 +291,16 @@ class IndexController extends Controller
             endforeach;
 
             $save_data["upload_file"] = json_encode($fileNames);
+        endif;
+
+        if (!empty($fileData["upload_file_pendukung"])):
+
+            foreach ($fileData["upload_file_pendukung"] as $key => $value) :
+                $filePendukungNames[] = $value->getClientOriginalName();
+                $path = $value->storeAs('uploads/verifikasi_pumk', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
+            endforeach;
+
+            $save_data["upload_file_pendukung"] = json_encode($filePendukungNames);
         endif;
 
         DB::beginTransaction();
@@ -303,6 +339,7 @@ class IndexController extends Controller
     public function delete($id)
     {
         $checkExist = VerifikasiModels::where("id", $id)->first();
+        $curUser    = Auth::user();
 
         if (empty($checkExist)) return;
 
@@ -310,9 +347,15 @@ class IndexController extends Controller
 
         $checkFPKK = FpkkModels::where("assessment_pumk_id", $checkExist->assessment_pumk_id)->first();
 
-        if (!empty($checkFPKK)) return response()->json(["messages" => "Must delete from FPKK : " . $checkFPKK->nama_file_fpkk . " first!"], 400);
+        if (!empty($checkFPKK)) return response()->json(["messages" => "Data sudah digunakan di FPKK!"], 400);
 
         try {
+            // Update Rekap Penyaluran
+            $idLembagaPenyalurDetail = $checkExist->assessment->lembaga_penyaluran_details_pumk->id;
+            $this->setUpdateTerakhir($idLembagaPenyalurDetail, date("Y-m-d"), $curUser->name, $curUser->id);
+            $this->setStatusTerkini($idLembagaPenyalurDetail, ("PKS"), $curUser->id);
+            $this->setTahapanSelanjutnya($idLembagaPenyalurDetail, ("Verifikasi"), $curUser->id);
+
             VerifikasiModels::where("id", $id)->delete();
 
             DB::commit();
@@ -324,6 +367,7 @@ class IndexController extends Controller
             return false;
         }
     }
+
     public function detailAssessment()
     {
         $query = Assessment::all();
@@ -341,6 +385,7 @@ class IndexController extends Controller
             'data' => $query
         ];
     }
+
     public function download($id)
     {
 
@@ -351,7 +396,9 @@ class IndexController extends Controller
         if (empty($search)) return redirect()->route("pumk.verifikasi.index")->with('error', 'Data not found!');
 
         // Check if file exist
-        $files = json_decode($search->upload_file);
+        $upload_file = (empty($search->upload_file)) ? [] : json_decode($search->upload_file);
+        $upload_file_pendukung = (empty($search->upload_file_pendukung)) ? [] : json_decode($search->upload_file_pendukung);
+        $files = array_unique(array_merge($upload_file, $upload_file_pendukung));
 
         if (empty($files)) return redirect()->route("pumk.verifikasi.index")->with('error', 'No file can be downloaded!');
 
