@@ -32,9 +32,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/landing', [DashboardController::class, 'landing'])->name('landing');
     Route::get('/dashboard', [DashboardController::class, 'landing'])->name('dashboard');
     // TJSL dashboard page
-    Route::get('/tjsl', [DashboardController::class, 'index'])->name('tjsl');
-
-
+    // Route::get('/tjsl', [DashboardController::class, 'index'])->name('tjsl');
+    Route::get('/tjsl', [DashboardController::class, 'landing'])->name('landing');
     Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
 
     Route::group(['prefix' => '/users', 'namespace' => 'App\Http\Controllers\IAM'], function () {
