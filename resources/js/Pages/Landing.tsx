@@ -13,6 +13,10 @@ type TLandingProps = {
     dash_data: [];
 };
 
+type DashDataItem = {
+    province: string;
+};
+
 const Landing = (props: TLandingProps): JSX.Element => {
     const { dash_data, permissions } = props;
     const [selectedProvince, setSelectedProvince] = useState(null);
@@ -24,7 +28,7 @@ const Landing = (props: TLandingProps): JSX.Element => {
     let totalApprovedBudget = 0;
 
     const provinceData = dash_data.reduce(
-        (acc, curr) => {
+        (acc, curr : DashDataItem) => {
             const province: string = curr.province;
 
             if (!acc[province]) {
@@ -202,7 +206,7 @@ const Landing = (props: TLandingProps): JSX.Element => {
                                     size="large"
                                     style={{ width: "8em", height: "3em" }}
                                 >
-                                    <a href="/tjslnew">TJSL</a>
+                                    <a href="/tjsl">TJSL</a>
                                 </Button>
                             </div>
                             <div className="pumk_loc">
