@@ -3,7 +3,12 @@
 
 <?php
 $currentUrl = parse_url(url()->current());
-$segment = explode('/', $currentUrl['path']);
+$path = $currentUrl['path'] ?? '';
+if(empty($path)){
+    $segment = explode('/', $path);
+} else {
+    $segment = explode('/', $path);
+}
 ?>
 
 <head>
@@ -15,11 +20,7 @@ $segment = explode('/', $currentUrl['path']);
     <script src="{{ mix('/js/vendor.js') }}" defer></script>
     <script src="{{ mix('/js/manifest.js') }}" defer></script>
 
-    @if ($segment[1] != 'pumk')
-        <link href="{{ mix('/css/app.css') }}" rel="stylesheet" />
-    @endif
-
-    @if ($segment[1] == 'pumk')
+    @if (isset($segment[1]) && $segment[1] == 'pumk')
         <meta name="last_activity" content="{{ session()->has('lastActivityTime') ? session('lastActivityTime') : 1 }}">
 
         {{-- Commented and move the configuration on app.js for fix sometimes the css not reload properly --}}
@@ -53,9 +54,9 @@ $segment = explode('/', $currentUrl['path']);
                 setInterval(checkSession, {{ config('expired.session.auto_logout_second') * 1000 }});
             }
         </script>
+        @else
+        <link href="{{ mix('/css/app.css') }}" rel="stylesheet" />
     @endif
-
-
 
     @inertiaHead
 </head>
