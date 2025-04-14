@@ -442,7 +442,7 @@ export const Main: React.FC<MainProps> = ({ children, title }) => {
                         size={8}
                         align="center"
                         style={{
-                            color: "white",
+                            color: "black",
                         }}
                     >
                         <img
@@ -593,33 +593,34 @@ export const Main: React.FC<MainProps> = ({ children, title }) => {
                                     className="hidden-lg"
                                     size={28}
                                     style={{
-                                        background: "#007aa9",
+                                        background: "#ffffff",
                                         borderRadius: 0,
                                     }}
-                                    icon={<img src="/images/smi-putih.svg" />}
+                                    icon={<img src="/images/smi-logo.svg" />}
                                 />
                                 <Avatar
                                     className="visible-lg"
                                     size={50}
                                     style={{
-                                        background: "#007aa9",
+                                        background: "#ffffff",
                                         display: "none",
                                         borderRadius: 0,
+                                        fill: "black",
                                     }}
-                                    icon={<img src="/images/smi-putih.svg" />}
+                                    icon={<img src="/images/smi-logo.svg" />}
                                 />
                                 <Space
                                     className="profile-navigation__identity"
                                     direction="vertical"
                                     size={0}
                                 >
-                                    <Text style={{ color: "white" }}>
+                                    <Text style={{ color: "black" }}>
                                         {userInfo?.name || "N/A"}
                                     </Text>
                                     <Text
                                         type="secondary"
                                         style={{
-                                            color: "white",
+                                            color: "black",
                                             fontSize: "12px",
                                             marginTop: "-4px",
                                         }}

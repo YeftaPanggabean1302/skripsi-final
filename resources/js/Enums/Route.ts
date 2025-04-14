@@ -1,5 +1,5 @@
 export const Route = {
-  Dashboard: "/dashboard",
+  Dashboard: "/tjsl",
   Logout: "/logout",
   Login: "/login",
   Landing: "/landing",

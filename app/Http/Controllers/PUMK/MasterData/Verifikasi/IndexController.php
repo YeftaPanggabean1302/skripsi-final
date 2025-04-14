@@ -101,9 +101,20 @@ class IndexController extends Controller
 
         if (!empty($fileData["upload_file"])):
 
+            // foreach ($fileData["upload_file"] as $key => $value) :
+            //     $fileNames[] = $value->getClientOriginalName();
+            //     $path = $value->storeAs('uploads/verifikasi_pumk', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
+            // endforeach;
+            $uploadDir = 'public/uploads/verifikasi_pumk';
+            
+            if(!file_exists($uploadDir)){
+                mkdir($uploadDir, 0777, true);
+            }
+
             foreach ($fileData["upload_file"] as $key => $value) :
-                $fileNames[] = $value->getClientOriginalName();
-                $path = $value->storeAs('uploads/verifikasi_pumk', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
+                $fileName       = $value->getClientOriginalName();
+                $targetPath     = $uploadDir . $fileName;
+                $fileNames[]    = $fileName;
             endforeach;
 
             $save_data["upload_file"] = json_encode($fileNames);
@@ -263,9 +274,20 @@ class IndexController extends Controller
 
         if (!empty($fileData["upload_file"])):
 
+            // foreach ($fileData["upload_file"] as $key => $value) :
+            //     $fileNames[] = $value->getClientOriginalName();
+            //     $path = $value->storeAs('uploads/verifikasi_pumk', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
+            // endforeach;
+            $uploadDir = 'public/uploads/verifikasi_pumk';
+            
+            if(!file_exists($uploadDir)){
+                mkdir($uploadDir, 0777, true);
+            }
+
             foreach ($fileData["upload_file"] as $key => $value) :
-                $fileNames[] = $value->getClientOriginalName();
-                $path = $value->storeAs('uploads/verifikasi_pumk', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
+                $fileName       = $value->getClientOriginalName();
+                $targetPath     = $uploadDir . $fileName;
+                $fileNames[]    = $fileName;
             endforeach;
 
             $save_data["upload_file"] = json_encode($fileNames);

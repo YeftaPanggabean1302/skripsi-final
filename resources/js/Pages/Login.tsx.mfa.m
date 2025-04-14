@@ -71,12 +71,13 @@ const Login = (): JSX.Element => {
                     level={4}
                     style={{
                       fontSize: "24",
-                      margin: "0.1rem",
+                      margin: "0.05rem",
                       padding: "0.25rem",
-                      align: "center",
+                      marginTop: "-0.25rem",
+                      textAlign: "center",
                     }}
                   >
-                    di Sistem Manajemen Tanggung Jawab {"\n"}Sosial dan
+                    di Sistem Manajemen Tanggung Jawab Sosial dan
                     Lingkungan
                   </Typography.Title>
                 </Row>

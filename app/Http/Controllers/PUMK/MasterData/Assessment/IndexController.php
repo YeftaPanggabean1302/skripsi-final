@@ -89,9 +89,20 @@ class IndexController extends Controller
 
         if (!empty($fileData)):
 
+            // foreach ($fileData["upload_file"] as $key => $value) :
+            //     $fileNames[] = $value->getClientOriginalName();
+            //     $path = $value->storeAs('uploads/assessment_pumk', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
+            // endforeach;
+            $uploadDir = 'public/uploads/assessment_pumk';
+            
+            if(!file_exists($uploadDir)){
+                mkdir($uploadDir, 0777, true);
+            }
+
             foreach ($fileData["upload_file"] as $key => $value) :
-                $fileNames[] = $value->getClientOriginalName();
-                $path = $value->storeAs('uploads/assessment_pumk', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
+                $fileName       = $value->getClientOriginalName();
+                $targetPath     = $uploadDir . $fileName;
+                $fileNames[]    = $fileName;
             endforeach;
 
         endif;
@@ -99,18 +110,18 @@ class IndexController extends Controller
         $save_data = [
             'lembaga_penyaluran_details_pumk_id'    => $formData["lembaga_penyaluran_details_id"],
             'nama_file_assessment'                  => $formData['nama_file_assessment'],
-            "tanggal_assessment"        => Carbon::parse($formData['tanggal_assessment'])->format("Y-m-d"),
-            "tahun_penyaluran"          => $formData["tahun_penyaluran"],
-            "sektor_bantuan"            => "PUMK",
-            "jumlah_anggaran"           => $this->parseToDecimal($formData["jumlah_anggaran_pumk"]),
-            "jumlah_mitra_binaan"       => $formData["jumlah_mitra_binaan"],
-            "upload_file"               => json_encode($fileNames),
-            "created_by"                => $curUser->id,
-            "updated_by"                => $curUser->id,
-            "created_at"                => date("Y-m-d H:i:s"),
-            "status"                    => $status,
-            "nama_lembaga"              => $formData["nama_lembaga"],
-            "alamat_lembaga"            => $formData["alamat_lembaga_penyalur"]
+            "tanggal_assessment"                    => Carbon::parse($formData['tanggal_assessment'])->format("Y-m-d"),
+            "tahun_penyaluran"                      => $formData["tahun_penyaluran"],
+            "sektor_bantuan"                        => "PUMK",
+            "jumlah_anggaran"                       => $this->parseToDecimal($formData["jumlah_anggaran_pumk"]),
+            "jumlah_mitra_binaan"                   => $formData["jumlah_mitra_binaan"],
+            "upload_file"                           => json_encode($fileNames),
+            "created_by"                            => $curUser->id,
+            "updated_by"                            => $curUser->id,
+            "created_at"                            => date("Y-m-d H:i:s"),
+            "status"                                => $status,
+            "nama_lembaga"                          => $formData["nama_lembaga"],
+            "alamat_lembaga"                        => $formData["alamat_lembaga_penyalur"]
         ];
 
         DB::beginTransaction();
@@ -221,9 +232,16 @@ class IndexController extends Controller
 
         if (!empty($fileData)):
 
+            $uploadDir = 'public/uploads/assessment_pumk';
+            
+            if(!file_exists($uploadDir)){
+                mkdir($uploadDir, 0777, true);
+            }
+
             foreach ($fileData["upload_file"] as $key => $value) :
-                $fileNames[] = $value->getClientOriginalName();
-                $path = $value->storeAs('uploads/assessment_pumk', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
+                $fileName       = $value->getClientOriginalName();
+                $targetPath     = $uploadDir . $fileName;
+                $fileNames[]    = $fileName;
             endforeach;
 
             $save_data["upload_file"] = json_encode($fileNames);
