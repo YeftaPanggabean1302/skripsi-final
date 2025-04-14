@@ -89,20 +89,9 @@ class IndexController extends Controller
 
         if (!empty($fileData)):
 
-            // foreach ($fileData["upload_file"] as $key => $value) :
-            //     $fileNames[] = $value->getClientOriginalName();
-            //     $path = $value->storeAs('uploads/assessment_pumk', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
-            // endforeach;
-            $uploadDir = 'public/uploads/assessment_pumk';
-            
-            if(!file_exists($uploadDir)){
-                mkdir($uploadDir, 0777, true);
-            }
-
             foreach ($fileData["upload_file"] as $key => $value) :
-                $fileName       = $value->getClientOriginalName();
-                $targetPath     = $uploadDir . $fileName;
-                $fileNames[]    = $fileName;
+                $fileNames[] = $value->getClientOriginalName();
+                $path = $value->storeAs('uploads/assessment_pumk', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
             endforeach;
 
         endif;
@@ -232,16 +221,9 @@ class IndexController extends Controller
 
         if (!empty($fileData)):
 
-            $uploadDir = 'public/uploads/assessment_pumk';
-            
-            if(!file_exists($uploadDir)){
-                mkdir($uploadDir, 0777, true);
-            }
-
             foreach ($fileData["upload_file"] as $key => $value) :
-                $fileName       = $value->getClientOriginalName();
-                $targetPath     = $uploadDir . $fileName;
-                $fileNames[]    = $fileName;
+                $fileNames[] = $value->getClientOriginalName();
+                $path = $value->storeAs('uploads/assessment_pumk', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
             endforeach;
 
             $save_data["upload_file"] = json_encode($fileNames);

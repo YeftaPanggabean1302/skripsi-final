@@ -77,8 +77,6 @@ class IndexController extends Controller
 
     public function store(Request $request)
     {
-
-        // dd($request->input('form'), $request->file('form'));
         $formData   = $request->input('form');
         $fileData   = $request->file('form');
         $status     = $request->input("status");
@@ -99,20 +97,9 @@ class IndexController extends Controller
 
         // Process files for `upload_file_invoice`
         if (!empty($fileData) && isset($fileData['upload_file_invoice'])) {
-            // foreach ($fileData["upload_file_invoice"] as $key => $value) :
-            //     $fileNamesInvoice[] = $value->getClientOriginalName();
-            //     $path = $value->storeAs('uploads/spm_pum_pumk', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
-            // endforeach;
-            $uploadDir = 'public/uploads/spm_pum_pumk';
-            
-            if(!file_exists($uploadDir)){
-                mkdir($uploadDir, 0777, true);
-            }
-
             foreach ($fileData["upload_file_invoice"] as $key => $value) :
-                $fileName              = $value->getClientOriginalName();
-                $targetPath            = $uploadDir . $fileName;
-                $fileNamesInvoice[]    = $fileName;
+                $fileNamesInvoice[] = $value->getClientOriginalName();
+                $path = $value->storeAs('uploads/spm_pum_pumk', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
             endforeach;
 
             $save_data["upload_file_invoice"] = json_encode($fileNamesInvoice);
@@ -120,20 +107,9 @@ class IndexController extends Controller
 
         // Process files for `upload_file_kwitansi`
         if (!empty($fileData) && isset($fileData['upload_file_kwitansi'])) {
-            // foreach ($fileData["upload_file_kwitansi"] as $key => $value) :
-            //     $fileNamesKwitansi[] = $value->getClientOriginalName();
-            //     $path = $value->storeAs('uploads/spm_pum_pumk', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
-            // endforeach;
-            $uploadDir = 'public/uploads/spm_pum_pumk';
-            
-            if(!file_exists($uploadDir)){
-                mkdir($uploadDir, 0777, true);
-            }
-
             foreach ($fileData["upload_file_kwitansi"] as $key => $value) :
-                $fileName               = $value->getClientOriginalName();
-                $targetPath             = $uploadDir . $fileName;
-                $fileNamesKwitansi[]    = $fileName;
+                $fileNamesKwitansi[] = $value->getClientOriginalName();
+                $path = $value->storeAs('uploads/spm_pum_pumk', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
             endforeach;
 
             $save_data["upload_file_kwitansi"] = json_encode($fileNamesKwitansi);
@@ -275,20 +251,9 @@ class IndexController extends Controller
 
         // Process files for `upload_file_invoice`
         if (!empty($fileData) && isset($fileData['upload_file_invoice'])) {
-            // foreach ($fileData["upload_file_invoice"] as $key => $value) :
-            //     $fileNamesInvoice[] = $value->getClientOriginalName();
-            //     $path = $value->storeAs('uploads/spm_pum_pumk', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
-            // endforeach;
-            $uploadDir = 'public/uploads/spm_pum_pumk';
-            
-            if(!file_exists($uploadDir)){
-                mkdir($uploadDir, 0777, true);
-            }
-
             foreach ($fileData["upload_file_invoice"] as $key => $value) :
-                $fileName               = $value->getClientOriginalName();
-                $targetPath             = $uploadDir . $fileName;
-                $fileNamesInvoice[]     = $fileName;
+                $fileNamesInvoice[] = $value->getClientOriginalName();
+                $path = $value->storeAs('uploads/spm_pum_pumk', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
             endforeach;
 
             $save_data["upload_file_invoice"] = json_encode($fileNamesInvoice);
@@ -296,20 +261,9 @@ class IndexController extends Controller
 
         // Process files for `upload_file_kwitansi`
         if (!empty($fileData) && isset($fileData['upload_file_kwitansi'])) {
-            // foreach ($fileData["upload_file_kwitansi"] as $key => $value) :
-            //     $fileNamesKwitansi[] = $value->getClientOriginalName();
-            //     $path = $value->storeAs('uploads/spm_pum_pumk', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
-            // endforeach;
-            $uploadDir = 'public/uploads/spm_pum_pumk';
-            
-            if(!file_exists($uploadDir)){
-                mkdir($uploadDir, 0777, true);
-            }
-
             foreach ($fileData["upload_file_kwitansi"] as $key => $value) :
-                $fileName       = $value->getClientOriginalName();
-                $targetPath     = $uploadDir . $fileName;
-                $fileNames[]    = $fileName;
+                $fileNamesKwitansi[] = $value->getClientOriginalName();
+                $path = $value->storeAs('uploads/spm_pum_pumk', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
             endforeach;
 
             $save_data["upload_file_kwitansi"] = json_encode($fileNamesKwitansi);

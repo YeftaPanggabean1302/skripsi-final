@@ -101,20 +101,9 @@ class IndexController extends Controller
 
         if (!empty($fileData["upload_file"])):
 
-            // foreach ($fileData["upload_file"] as $key => $value) :
-            //     $fileNames[] = $value->getClientOriginalName();
-            //     $path = $value->storeAs('uploads/verifikasi_pumk', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
-            // endforeach;
-            $uploadDir = 'public/uploads/verifikasi_pumk';
-            
-            if(!file_exists($uploadDir)){
-                mkdir($uploadDir, 0777, true);
-            }
-
             foreach ($fileData["upload_file"] as $key => $value) :
-                $fileName       = $value->getClientOriginalName();
-                $targetPath     = $uploadDir . $fileName;
-                $fileNames[]    = $fileName;
+                $fileNames[] = $value->getClientOriginalName();
+                $path = $value->storeAs('uploads/verifikasi_pumk', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
             endforeach;
 
             $save_data["upload_file"] = json_encode($fileNames);
@@ -172,12 +161,9 @@ class IndexController extends Controller
         // Get Assessment base on memo penyalur that has been done / status ( Selesai )
         $alreadyUsed = VerifikasiModels::pluck("assessment_pumk_id")->toArray();
         $validAssessmentId = PKSModels::where("status", "!=", "draft")->pluck("assessment_pumk_id")->toArray();
-        // dd($validAssessmentId);
 
         // Merge
         $canUsedId = array_diff($validAssessmentId, $alreadyUsed);
-        // $canUsedId = array_values(array_unique(array_diff($alreadyUsed, $validAssessmentId)));
-        // dd($canUsedId);
 
         $availAssesment = Assessment::whereIn("id", $canUsedId)->get(['id', 'nama_file_assessment']);
 
@@ -274,20 +260,9 @@ class IndexController extends Controller
 
         if (!empty($fileData["upload_file"])):
 
-            // foreach ($fileData["upload_file"] as $key => $value) :
-            //     $fileNames[] = $value->getClientOriginalName();
-            //     $path = $value->storeAs('uploads/verifikasi_pumk', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
-            // endforeach;
-            $uploadDir = 'public/uploads/verifikasi_pumk';
-            
-            if(!file_exists($uploadDir)){
-                mkdir($uploadDir, 0777, true);
-            }
-
             foreach ($fileData["upload_file"] as $key => $value) :
-                $fileName       = $value->getClientOriginalName();
-                $targetPath     = $uploadDir . $fileName;
-                $fileNames[]    = $fileName;
+                $fileNames[] = $value->getClientOriginalName();
+                $path = $value->storeAs('uploads/verifikasi_pumk', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
             endforeach;
 
             $save_data["upload_file"] = json_encode($fileNames);
