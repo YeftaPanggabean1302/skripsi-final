@@ -54,8 +54,6 @@ class IndexController extends Controller
 
     public function store(Request $request)
     {
-
-        // dd($request->input('form'), $request->file('form'));
         $formData   = $request->input('form');
         $fileData   = $request->file('form');
         $status     = $request->input("status");
@@ -69,31 +67,17 @@ class IndexController extends Controller
             'pihak_pertama'             => $formData['pihak_pertama'],
             'pihak_kedua'               => $formData['pihak_kedua'],
             "jumlah_anggaran_pumk"      => (int)$formData["jumlah_anggaran_pumk"],
-            // "upload_file"               => json_encode($fileNames),
             "status"                    => $status,
             "created_by"                => 1,
             "updated_by"                => 1,
             "created_at"                => date("Y-m-d H:i:s"),
-            // "updated_at"                => date("Y-m-d H:i:s")
         ];
 
-
         if (!empty($fileData)):
-            $uploadDir = 'public/uploads/bast_pumk';
 
-            if(!file_exists($uploadDir)){
-                mkdir($uploadDir, 0777, true);
-            }
-
-            // foreach ($fileData["upload_file"] as $key => $value) :
-            //     $fileNames[] = $value->getClientOriginalName();
-            //     $path = $value->storeAs('uploads/bast_pumk', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
-            // // dd( $path);
-            // endforeach;
             foreach ($fileData["upload_file"] as $key => $value) :
-                $fileName       = $value->getClientOriginalName();
-                $targetPath     = $uploadDir . $fileName;
-                $fileNames[]    = $fileName;
+                $fileNames[] = $value->getClientOriginalName();
+                $path = $value->storeAs('uploads/bast_pumk', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
             endforeach;
 
             $save_data["upload_file"] = json_encode($fileNames);
@@ -225,46 +209,17 @@ class IndexController extends Controller
             'pihak_pertama'             => $formData['pihak_pertama'],
             'pihak_kedua'               => $formData['pihak_kedua'],
             "jumlah_anggaran_pumk"      => (int)$formData["jumlah_anggaran_pumk"],
-            // "upload_file"               => json_encode($fileNames),
             "status"                    => $status,
-            // "created_by"                => 1,
             "updated_by"                => 1,
-            // "created_at"                => date("Y-m-d H:i:s"),
             "updated_at"                => date("Y-m-d H:i:s")
         ];
 
-        // $save_data = [
-        //     'assessment_pumk_id'        => $formData['nama_file_assessment'],
-        //     'nama_file_bast'            => $formData['nama_file_bast'],
-        //     "nomor_bast"                => $formData["nomor_bast"],
-        //     "nama_kegiatan"             => $formData["nama_kegiatan"],
-        //     // "jumlah_anggaran"           => $this->parseToDecimal($formData["jumlah_anggaran_pumk"]),
-        //     "tanggal_fpkk"              => Carbon::parse($formData['tanggal_fpkk'])->format("Y-m-d"),
-        //     "estimasi_biaya"            => $this->parseToDecimal($formData["estimasi_biaya"]),
-        //     "waktu_pelaksanaan"         => Carbon::parse($formData['waktu_pelaksanaan'])->format("Y-m-d"),
-        //     "upload_file"               => json_encode($fileNames),
-        //     "status"                    => $status,
-        //     "updated_by"                => 1,
-        //     "updated_at"                => date("Y-m-d H:i:s")
-        // ];
         if (!empty($fileData)):
 
-            // foreach ($fileData["upload_file"] as $key => $value) :
-            //     $fileNames[] = $value->getClientOriginalName();
-            //     $path = $value->storeAs('uploads/bast_pumk', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
-            // endforeach;
-            $uploadDir = 'public/uploads/bast_pumk';
-
-            if(!file_exists($uploadDir)){
-                mkdir($uploadDir, 0777, true);
-            }
-
             foreach ($fileData["upload_file"] as $key => $value) :
-                $fileName       = $value->getClientOriginalName();
-                $targetPath     = $uploadDir . $fileName;
-                $fileNames[]    = $fileName;
+                $fileNames[] = $value->getClientOriginalName();
+                $path = $value->storeAs('uploads/bast_pumk', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
             endforeach;
-
 
             $save_data["upload_file"] = json_encode($fileNames);
         endif;

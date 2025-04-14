@@ -342,22 +342,12 @@ class IndexController extends Controller
         DB::beginTransaction();
 
         try {
-            // foreach ($fileData["upload_bukti_bayar"] as $key => $value) :
-            //     $fileNames[] = $value->getClientOriginalName();
-            //     $path = $value->storeAs('uploads/kartu_angsuran', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
-            // endforeach;
-            $uploadDir = 'public/uploads/kartu_angsuran';
-            
-            if(!file_exists($uploadDir)){
-                mkdir($uploadDir, 0777, true);
-            }
-
             foreach ($fileData["upload_bukti_bayar"] as $key => $value) :
-                $fileName       = $value->getClientOriginalName();
-                $targetPath     = $uploadDir . $fileName;
-                $fileNames[]    = $fileName;
+                $fileNames[] = $value->getClientOriginalName();
+                $path = $value->storeAs('uploads/kartu_angsuran', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
             endforeach;
 
+            // Check if the file is uploaded successfully
             $jadwal = KartuAngsuranJadwal::find($idForms);
 
             if ($jadwal) {
