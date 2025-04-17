@@ -38,6 +38,14 @@ class IndexController extends Controller
         $query = KartuAngsuran::query()
             ->select(
                 'kartu_angsuran_pumk.*',
+                DB::raw('CASE
+                    WHEN kartu_angsuran_pumk.angsuran = 0 THEN \'Full Payment\'
+                    WHEN kartu_angsuran_pumk.angsuran = 1 THEN \'Bulanan\'
+                    WHEN kartu_angsuran_pumk.angsuran = 3 THEN \'Triwulan\'
+                    WHEN kartu_angsuran_pumk.angsuran = 6 THEN \'Semester\'
+                    WHEN kartu_angsuran_pumk.angsuran = 12 THEN \'Tahunan\'
+                    ELSE CAST(kartu_angsuran_pumk.angsuran AS VARCHAR)
+                END as pembayaran_angsuran'),
                 'details.tahun_penyaluran',
                 'details.jumlah_anggaran_pumk',
                 'lembaga.nama_lembaga_penyalur'
@@ -123,6 +131,8 @@ class IndexController extends Controller
             "tahun"                                 => $formsData["tahun_penyaluran"],
             "jangka_waktu_pembayaran"               => $formsData["jangka_waktu"],
             "angsuran"                              => $formsData["periode_pembayaran"],
+            "persentase_jasa_admin_porsi_BUMN"      => $formsData["persentase_jasa_admin_porsi_BUMN"],
+            "persentase_jasa_admin_porsi_BAV_PMVD"  => $formsData["persentase_jasa_admin_porsi_BAV_PMVD"],
             "grace_periode"                         => (int) $formsData["grace_periode"],
             "total_bayar_ke_SMI"                    => $this->parseToDecimal($formsData["total_bayar_ke_SMI"]),
             "status"                                => $status,
@@ -454,19 +464,22 @@ class IndexController extends Controller
 
         // Serialize forms
         $forms = [
-            "id"                    => $parentsData->id,
-            "id_lembaga_penyaluran_details_pumk" => $parentsData->id_lembaga_penyaluran_details_pumk,
-            "tahun"                 => $parentsData->tahun,
-            "nama_lembaga"          => $parentsData->lembaga_penyaluran_details->lembaga_penyaluran->nama_lembaga_penyalur,
-            "jangka_waktu"          => $parentsData->jangka_waktu_pembayaran,
-            "suku_bunga"            => $parentsData->suku_bunga,
-            "periode_pembayaran"    => $parentsData->angsuran,
-            "grace_periode"         => $parentsData->grace_periode,
-            "jumlah_anggaran_pumk"  => $this->formatThousand($parentsData->lembaga_penyaluran_details->jumlah_anggaran_pumk),
-            "total_bayar_ke_SMI"    => $parentsData->total_bayar_ke_SMI,
-            "status"                => $parentsData->status,
-            "tanggal_mulai_angsuran" => $parentsData->tanggal_mulai_angsuran
+            "id"                                    => $parentsData->id,
+            "id_lembaga_penyaluran_details_pumk"    => $parentsData->id_lembaga_penyaluran_details_pumk,
+            "tahun"                                 => $parentsData->tahun,
+            "nama_lembaga"                          => $parentsData->lembaga_penyaluran_details->lembaga_penyaluran->nama_lembaga_penyalur,
+            "jangka_waktu"                          => $parentsData->jangka_waktu_pembayaran,
+            "suku_bunga"                            => $parentsData->suku_bunga,
+            "persentase_jasa_admin_porsi_BUMN"      => $parentsData->persentase_jasa_admin_porsi_BUMN,
+            "persentase_jasa_admin_porsi_BAV_PMVD"  => $parentsData->persentase_jasa_admin_porsi_BAV_PMVD,
+            "periode_pembayaran"                    => $parentsData->angsuran,
+            "grace_periode"                         => $parentsData->grace_periode,
+            "jumlah_anggaran_pumk"                  => $this->formatThousand($parentsData->lembaga_penyaluran_details->jumlah_anggaran_pumk),
+            "total_bayar_ke_SMI"                    => $parentsData->total_bayar_ke_SMI,
+            "status"                                => $parentsData->status,
+            "tanggal_mulai_angsuran"                => $parentsData->tanggal_mulai_angsuran
         ];
+
 
         foreach ($parentsData->kartu_angsuran_details_pumk as $key => $value) :
             $details[$key]["id"]                        = $value->id;
@@ -532,6 +545,8 @@ class IndexController extends Controller
             "tahun"                                 => $formsData["tahun_penyaluran"],
             "jangka_waktu_pembayaran"               => $formsData["jangka_waktu"],
             "angsuran"                              => $formsData["periode_pembayaran"],
+            "persentase_jasa_admin_porsi_BUMN"      => $formsData["persentase_jasa_admin_porsi_BUMN"],
+            "persentase_jasa_admin_porsi_BAV_PMVD"  => $formsData["persentase_jasa_admin_porsi_BAV_PMVD"],
             "grace_periode"                         => (int) $formsData["grace_periode"],
             "total_bayar_ke_SMI"                    => $this->parseToDecimal($formsData["total_bayar_ke_SMI"]),
             "status"                                => $status,
@@ -539,6 +554,7 @@ class IndexController extends Controller
             "updated_at"                            => date("Y-m-d H:i:s"),
             "tanggal_mulai_angsuran"                => Carbon::parse($formsData['tanggal_mulai_angsuran'])->format("Y-m-d"),
         ];
+
 
         // Save rows for kartu_angsuran_pumk and kartu_angsuran_details_pumk
         $saveAngsuran = [];
@@ -686,13 +702,15 @@ class IndexController extends Controller
     {
         $jumlahAnggaran = (int)str_replace(".", "", $request->input("jumlah_anggaran"));
         $sukuBunga = (int)$request->input("suku_bunga");
+        $persentaseJasaAdminPorsiBUMN = (int)$request->input("persentase_jasa_admin_porsi_BUMN");
+        $persentaseJasaAdminPorsiBAVPMVD = (int)$request->input("persentase_jasa_admin_porsi_BAV_PMVD");
         $jangkaWaktu = (int)$request->input("jangka_waktu");
         $periodePembayaran = (int)$request->input("periode_pembayaran");
         $tanggalMulaiAngsuran = $request->input('tanggal_mulai_angsuran');
         $gracePeriod = (int)$request->input('grace_period');
 
         $kartuAngsuranDetail = new KartuAngsuranDetail;
-        $detailKartuAngsuran = $kartuAngsuranDetail->setDetailKartuAngsuran($jumlahAnggaran, $sukuBunga/100.0, $jangkaWaktu, $tanggalMulaiAngsuran, $gracePeriod);
+        $detailKartuAngsuran = $kartuAngsuranDetail->setDetailKartuAngsuran($jumlahAnggaran, $sukuBunga/100.0, $jangkaWaktu, $tanggalMulaiAngsuran, $gracePeriod, $persentaseJasaAdminPorsiBUMN, $persentaseJasaAdminPorsiBAVPMVD);
 
         $kartuAngsuranJadwal = new KartuAngsuranJadwal;
         $jadwalKartuAngsuran = $kartuAngsuranJadwal->setJadwalKartuAngsuran($detailKartuAngsuran,$periodePembayaran, $tanggalMulaiAngsuran, $gracePeriod);
@@ -708,5 +726,54 @@ class IndexController extends Controller
             "nilai_pembayaran_smi" => $nilaiPembayaranSMI,
         ];
 
+    }
+
+
+    public function pdf_preview($id)
+    {
+        $kartuAngsuran = new KartuAngsuran;
+
+        // Detail Kartu Angsuran
+        $kartuAngsuranLabels = $kartuAngsuran->kartuAngsuranLabels();
+
+        $kartuAngsuranData = KartuAngsuran::query()
+            ->select(
+                'kartu_angsuran_pumk.*',
+                DB::raw('CASE
+                    WHEN kartu_angsuran_pumk.angsuran = 0 THEN \'Full Payment\'
+                    WHEN kartu_angsuran_pumk.angsuran = 1 THEN \'Bulanan\'
+                    WHEN kartu_angsuran_pumk.angsuran = 3 THEN \'Triwulan\'
+                    WHEN kartu_angsuran_pumk.angsuran = 6 THEN \'Semester\'
+                    WHEN kartu_angsuran_pumk.angsuran = 12 THEN \'Tahunan\'
+                    ELSE CAST(kartu_angsuran_pumk.angsuran AS VARCHAR)
+                END as pembayaran_angsuran'),
+                DB::raw("CAST(kartu_angsuran_pumk.persentase_jasa_admin_porsi_BUMN AS VARCHAR) + '%' as persentase_jasa_admin_porsi_BUMN_formated"),
+                DB::raw("CAST(kartu_angsuran_pumk.persentase_jasa_admin_porsi_BAV_PMVD AS VARCHAR) + '%' as persentase_jasa_admin_porsi_BAV_PMVD_formated"),
+                'details.tahun_penyaluran',
+                DB::raw("'Rp ' +FORMAT(details.jumlah_anggaran_pumk, '#,0.##', 'id-ID') as jumlah_anggaran_pumk"),
+                'lembaga.nama_lembaga_penyalur',
+                'lembaga.alamat_lembaga_penyalur',
+                DB::raw("'Rp ' +FORMAT(kartu_angsuran_pumk.total_bayar_ke_SMI, '#,0.##', 'id-ID') as total_bayar_ke_SMI_formated"),
+            )
+            ->leftJoin('lembaga_penyaluran_details_pumk as details', 'kartu_angsuran_pumk.id_lembaga_penyaluran_details_pumk', '=', 'details.id')
+            ->leftJoin('lembaga_penyaluran_pumk as lembaga', 'details.lembaga_penyaluran_pumk_id', '=', 'lembaga.id')
+            ->where('kartu_angsuran_pumk.id', $id)
+            ->first();
+
+        // tabel detail angsuran
+        $detailKartuAngsuranLabels = $kartuAngsuran->detailKartuAngsuranLabels();
+        $detailKartuAngsuranData = DB::table('kartu_angsuran_details_pumk')
+                        ->where('id_kartu_angsuran', $id)
+                        ->whereNull('deleted_at')
+                        ->get();
+
+        // tabel jadwal angsuran
+        $jadwalKartuAngsuranLabels = $kartuAngsuran->jadwalKartuAngsuranLabels();
+        $jadwalKartuAngsuranData = KartuAngsuranJadwal::where('id_kartu_angsuran', $id)
+                        ->select(["jadwal_angsuran_pumk.*"])->get();
+        // dd($jadwalKartuAngsuranData);
+        // $this->auditCustomLog(KartuAngsuran::class, "Download PDF", $id);
+
+        return view('pdf.download-detail-kartu-angsuran', compact('kartuAngsuranLabels','kartuAngsuranData','detailKartuAngsuranLabels','detailKartuAngsuranData','jadwalKartuAngsuranLabels','jadwalKartuAngsuranData'));
     }
 }

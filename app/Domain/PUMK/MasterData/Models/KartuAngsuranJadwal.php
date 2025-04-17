@@ -108,4 +108,21 @@ class KartuAngsuranJadwal extends Model implements Auditable
 
         return $tabel_jadwal_angsuran;
     }
+
+    public function setStatusJadwalAngsuran(){
+        $now = Carbon::now();
+        $daysDifference = $now->diffInWeekdays($this->jatuh_tempo);
+
+        if(!$this->upload_bukti_bayar){
+            if($now->startOfDay()->lte($this->jatuh_tempo->startOfDay()) && $daysDifference >= 0){
+                $this->update([
+                    "status" => "belum jatuh tempo"
+                ]);
+            } else {
+                $this->update([
+                    "status" => "jatuh tempo"
+                ]);
+            }
+        }
+    }
 }

@@ -51,7 +51,7 @@ export const TableColumnKartuAngsuran = [
     { header: "Nama Lembaga Penyalur", accessorKey: "nama_lembaga_penyalur" },
     { header: "Jumlah Pinjaman", accessorKey: "jumlah_anggaran_pumk" },
     { header: "Jangka Waktu (Bulan)", accessorKey: "jangka_waktu_pembayaran" },
-    { header: "Pembayaran Angsuran (Bulan) ", accessorKey: "angsuran" },
+    { header: "Pembayaran Angsuran", accessorKey: "pembayaran_angsuran" },
     { header: "Status ", accessorKey: "status" },
     { header: "Action", accessorKey: "id" }
 ];

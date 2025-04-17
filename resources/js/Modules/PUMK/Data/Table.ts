@@ -54,6 +54,7 @@ export const TableKalkulator = [
 
 export const TableAuditTrail = [
     {header : "Username", accessorKey : "name"},
+    {header : "Modul", accessorKey : "module"},
     {header : "Events", accessorKey : "event"},
     {header : "Urls", accessorKey : "url"},
     { header: "IP Address", accessorKey: "ip_address" },

@@ -231,6 +231,18 @@
         .position-absolute{
             position: absolute !important;
         }
+
+        .footer {
+            /* position: fixed; */
+            bottom: 10px;
+            left: 0;
+            right: 0;
+            text-align: right;
+            font-size: 0.8rem;
+            font-weight: bold;
+            font-style: italic;
+            color: #666;
+        }
     </style>
     <style>
         @page {
@@ -810,6 +822,9 @@
                     </tbody>
                 </table>
             </div>
+        </div>
+        <div class="footer m-3">
+            Diunduh oleh {{ Auth::user()->name }} pada {{ \Carbon\Carbon::now()->format('d F Y H:i:s') }}
         </div>
     </div>
   </body>

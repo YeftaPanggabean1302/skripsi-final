@@ -5,6 +5,7 @@ import WorkLogHistory from "@/Components/PUMK/Components/LogHistoryAno/WorkLogHi
 // import Table from "@/Components/PUMK/Components/TableAno/KartuAngsuran/Table";
 import Table from "@/Components/PUMK/Components/Table/Main/Table";
 import VerticalTablePUMK from "@/Components/PUMK/Components/Table/VerticalTablePUMK";
+import { PeriodePembayaran } from "@/Enums/PeriodePembayaran";
 import { PermissionPUMK } from "@/Enums/PermissionPUMK";
 import { EndPointRoutePumk, RoutePUMK } from "@/Enums/RoutePUMK";
 import DetailPUMK from "@/Layouts/Components/DetailPUMK";
@@ -24,6 +25,8 @@ interface DetailProps {
         tahun_penyaluran: string;
         nama_lembaga_penyalur: string;
         suku_bunga: string;
+        persentase_jasa_admin_porsi_BUMN: number;
+        persentase_jasa_admin_porsi_BAV_PMVD: number;
         jumlah_anggaran_pumk: string;
         jangka_waktu_pembayaran: string;
         angsuran: string;
@@ -121,6 +124,14 @@ const Detail = ({ details }: DetailProps) => {
                                         label: "Jumlah Anggaran PUMK",
                                     },
                                     {
+                                        key: "persentase_jasa_admin_porsi_BUMN",
+                                        label: "Persentase Jasa Admin PT SMI",
+                                    },
+                                    {
+                                        key: "persentase_jasa_admin_porsi_BAV_PMVD",
+                                        label: "Persentase Jasa Admin Penyalur",
+                                    },
+                                    {
                                         key: "jangka_waktu_pembayaran",
                                         label: "Jangka Waktu Pembayaran",
                                     },
@@ -142,12 +153,22 @@ const Detail = ({ details }: DetailProps) => {
                                     nama_lembaga_penyalur:
                                         details.nama_lembaga_penyalur,
                                     suku_bunga: details.suku_bunga,
+                                    persentase_jasa_admin_porsi_BUMN:
+                                        details.persentase_jasa_admin_porsi_BUMN +
+                                        "%",
+                                    persentase_jasa_admin_porsi_BAV_PMVD:
+                                        details.persentase_jasa_admin_porsi_BAV_PMVD +
+                                        "%",
                                     jumlah_anggaran_pumk: toCurrency(
                                         details.jumlah_anggaran_pumk,
                                     ),
                                     jangka_waktu_pembayaran:
                                         details.jangka_waktu_pembayaran,
-                                    angsuran: details.angsuran,
+                                    angsuran:
+                                        Object.values(PeriodePembayaran).find(
+                                            (p: any) =>
+                                                p.value === details.angsuran,
+                                        )?.label || details.angsuran,
                                     grace_periode: details.grace_periode,
                                     total_bayar_ke_SMI: toCurrency(
                                         details.total_bayar_ke_SMI,
@@ -211,7 +232,7 @@ const Detail = ({ details }: DetailProps) => {
                                             className="tab-pane active"
                                             id="tab_default_1"
                                         >
-                                            <div className="text-left fs-9 fw-bold">
+                                            <div className="text-left fs-10 mb-2">
                                                 <i>(Dalam rupiah)</i>
                                             </div>
                                             <Table
@@ -242,7 +263,7 @@ const Detail = ({ details }: DetailProps) => {
                                             className="tab-pane"
                                             id="tab_default_2"
                                         >
-                                            <div className="text-left fs-9 fw-bold">
+                                            <div className="text-left fs-10 mb-2">
                                                 <i>(Dalam rupiah)</i>
                                             </div>
                                             <Table
