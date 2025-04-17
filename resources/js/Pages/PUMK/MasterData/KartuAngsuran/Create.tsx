@@ -27,6 +27,8 @@ interface FormState {
     jangka_waktu: string;
     suku_bunga: string;
     suku_bunga_per_bulan: string;
+    persentase_jasa_admin_porsi_BUMN: number;
+    persentase_jasa_admin_porsi_BAV_PMVD: number;
     tanggal_mulai_angsuran: string;
     periode_pembayaran: string;
     grace_periode: string;
@@ -42,6 +44,8 @@ const Create = () => {
         jangka_waktu: "",
         suku_bunga: "",
         suku_bunga_per_bulan: "",
+        persentase_jasa_admin_porsi_BUMN: null,
+        persentase_jasa_admin_porsi_BAV_PMVD: null,
         tanggal_mulai_angsuran: "",
         periode_pembayaran: "",
         grace_periode: "",
@@ -61,6 +65,8 @@ const Create = () => {
         jangka_waktu: null,
         suku_bunga: null,
         suku_bunga_per_bulan: null,
+        persentase_jasa_admin_porsi_BUMN: null,
+        persentase_jasa_admin_porsi_BAV_PMVD: null,
         tanggal_mulai_angsuran: null,
         periode_pembayaran: null,
         grace_periode: null,
@@ -212,9 +218,16 @@ const Create = () => {
                     jumlah_anggaran: formState.jumlah_anggaran_pumk,
                     suku_bunga: formState.suku_bunga,
                     jangka_waktu: formState.jangka_waktu,
-                    periode_pembayaran: formState.periode_pembayaran,
+                    periode_pembayaran:
+                        formState.periode_pembayaran == "0"
+                            ? formState.jangka_waktu
+                            : formState.periode_pembayaran,
                     tanggal_mulai_angsuran: formState.tanggal_mulai_angsuran,
                     grace_period: formState.grace_periode,
+                    persentase_jasa_admin_porsi_BUMN:
+                        formState.persentase_jasa_admin_porsi_BUMN,
+                    persentase_jasa_admin_porsi_BAV_PMVD:
+                        formState.persentase_jasa_admin_porsi_BAV_PMVD,
                 },
             );
 
@@ -365,6 +378,44 @@ const Create = () => {
                             errorMessage={errors.tanggal_mulai_angsuran}
                             addClassLabel="text-primary-pumk fs-8"
                             className="fs-9"
+                        />
+                    </div>
+                </div>
+                <div className="row justify-content-center mt-3">
+                    <div className="col-6">
+                        <InputForm
+                            type="text"
+                            label="Persentase Jasa Admin PT SMI (%)"
+                            placeholder="Masukkan persentase jada admin PT SMI"
+                            name="persentase_jasa_admin_porsi_BUMN"
+                            onChange={handleChange(
+                                "persentase_jasa_admin_porsi_BUMN",
+                            )}
+                            value={formState.persentase_jasa_admin_porsi_BUMN}
+                            errorMessage={
+                                errors.persentase_jasa_admin_porsi_BUMN
+                            }
+                            minLength={1}
+                            required
+                        />
+                    </div>
+                    <div className="col-6">
+                        <InputForm
+                            type="text"
+                            label="Persentase Jasa Admin Penyalur (%)"
+                            placeholder=" Masukkan persentase jasa admin penyalur"
+                            name="persentase_jasa_admin_porsi_BAV_PMVD"
+                            onChange={handleChange(
+                                "persentase_jasa_admin_porsi_BAV_PMVD",
+                            )}
+                            value={
+                                formState.persentase_jasa_admin_porsi_BAV_PMVD
+                            }
+                            errorMessage={
+                                errors.persentase_jasa_admin_porsi_BAV_PMVD
+                            }
+                            minLength={1}
+                            required
                         />
                     </div>
                 </div>

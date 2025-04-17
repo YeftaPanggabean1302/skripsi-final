@@ -208,6 +208,7 @@ export const EndPointRoutePumk = {
     KartuAngsuranListDetail : "/pumk/kartu-angsuran/list-table",
     KartuAngsuranListMitra : "/pumk/kartu-angsuran/list-mitra",
     KartuAngsuranGetHistory : "/pumk/kartu-angsuran/historyLogs",
+    KartuAngsuranPreviewPDF : "/pumk/kartu-angsuran/pdf-preview",
     DownloadKartuAngsuran : "/pumk/kartu-angsuran/download",
     UploadBuktiBayar : "/pumk/kartu-angsuran/upload-bayar",
     GenerateTableDetailAngsuran: "/pumk/kartu-angsuran/generate-table-detail-angsuran",

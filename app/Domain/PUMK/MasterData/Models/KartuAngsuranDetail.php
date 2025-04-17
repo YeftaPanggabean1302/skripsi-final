@@ -23,7 +23,7 @@ class KartuAngsuranDetail extends Model implements Auditable
         return $this->belongsTo(KartuAngsuran::class, 'id_kartu_angsuran');
     }
 
-    public function setDetailKartuAngsuran($jumlah_anggaran, $suku_bunga, $jangka_waktu, $tanggal_mulai_angsuran, $grace_period=0) {
+    public function setDetailKartuAngsuran($jumlah_anggaran, $suku_bunga, $jangka_waktu, $tanggal_mulai_angsuran, $grace_period=0, $persentase_jasa_admin_porsi_BUMN=5, $persentase_jasa_admin_porsi_BAV_PMVD=95) {
         $_tanggal_mulai_angsuran = Carbon::parse($tanggal_mulai_angsuran);
         $suku_bunga_bulan = $suku_bunga / 12;
         $angsuran_per_bulan = ($this->pmt($suku_bunga_bulan, $jangka_waktu, $jumlah_anggaran));
@@ -62,13 +62,13 @@ class KartuAngsuranDetail extends Model implements Auditable
                 "pokok" => round($pokok),
                 "bunga" => round($bunga),
                 "nilai_angsuran_per_bulan" => round($angsuran_per_bulan),
-                "jasa_admin_porsi_BUMN" => round($bunga * 0.05),
-                "jasa_admin_porsi_BAV_PMVD" => round($bunga * 0.95),
-                "total_bayar_ke_SMI" => round($pokok + ($bunga * 0.05)),
+                "jasa_admin_porsi_BUMN" => round($bunga * ($persentase_jasa_admin_porsi_BUMN/100.0)),
+                "jasa_admin_porsi_BAV_PMVD" => round($bunga * ($persentase_jasa_admin_porsi_BAV_PMVD/100.0)),
+                "total_bayar_ke_SMI" => round($pokok + ($bunga * ($persentase_jasa_admin_porsi_BUMN/100.0))),
                 "sisa_pokok" => round($sisa_pokok),
             ];
         }
-
+        // dd(round($bunga * ($persentase_jasa_admin_porsi_BUMN/100.0)), $persentase_jasa_admin_porsi_BUMN/100.0, $persentase_jasa_admin_porsi_BAV_PMVD, $tabel_detail_angsuran);
         return $tabel_detail_angsuran;
     }
 

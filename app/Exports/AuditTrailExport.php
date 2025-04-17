@@ -13,7 +13,16 @@ class AuditTrailExport implements FromCollection, WithHeadings, ShouldAutoSize
 
     public function __construct(Collection $data)
     {
-        $this->data = $data;
+        $this->data = $data->map(function ($item) {
+            return [
+            'username' => $item['name'] ?? null,
+            'module' => $item['module'] ?? null,
+            'event' => $item['event'] ?? null,
+            'url' => $item['url'] ?? null,
+            'ip_address' => $item['ip_address'] ?? null,
+            'created_at' => $item['formated_dates'] ?? null,
+            ];
+        });
     }
 
     /**
@@ -28,6 +37,7 @@ class AuditTrailExport implements FromCollection, WithHeadings, ShouldAutoSize
     {
         return [
             'Username',
+            'Modul',
             'Event',
             'URL',
             'IP Address',

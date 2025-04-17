@@ -56,6 +56,7 @@ class Kernel extends ConsoleKernel
 
         // Process PUMK notifications every hour
         $schedule->command('notifications:process-pumk')->everyFourHours();
+        $schedule->command('statusJadwalAngsuran:set')->dailyAt('07:00');
     }
 
     /**

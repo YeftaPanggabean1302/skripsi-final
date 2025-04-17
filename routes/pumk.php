@@ -22,6 +22,10 @@ use App\Http\Controllers\PUMK\MasterData\Covenant\IndexController as CovenantCon
 use App\Http\Controllers\PUMK\RekapPenyaluran\IndexController as RekapController;
 use App\Http\Controllers\PUMK\MasterData\Notifikasi\IndexController as NotifikasiController;
 use App\Http\Controllers\PUMK\MainController;
+use Webklex\PHPIMAP\Client;
+use Webklex\PHPIMAP\ClientManager;
+use Webklex\PHPIMAP\Config;
+use Webklex\PHPIMAP\IMAP;
 
 Route::middleware(['auth', 'reminderpumk'])->group(function () {
 
@@ -248,6 +252,7 @@ Route::middleware(['auth', 'reminderpumk'])->group(function () {
         Route::get("/jadwal-angsuran/{id}", [KartuAngsuranController::class, 'jadwalAngsuran']);
         Route::post("/upload-bayar", [KartuAngsuranController::class, 'uploadPayment']);
         Route::post("/generate-table-detail-angsuran", [KartuAngsuranController::class, 'generateTabelDetailAngsuran']);
+        Route::middleware('permissionpumk:' . PermissionConstant::PUMK_KARTU_ANGSURAN_VIEW_ONLY)->get("/pdf-preview/{id}", [KartuAngsuranController::class, 'pdf_preview'])->name("kartu-angsuran.pdf_preview");
     });
 
     Route::prefix("covenant")->group(function () {
@@ -323,5 +328,42 @@ Route::middleware(['auth', 'reminderpumk'])->group(function () {
         Route::post("/create", [NotifikasiController::class, 'store']);
         Route::get("/historylog/{id}", [NotifikasiController::class, 'getHistoryLogs']);
         Route::post("/edit", [NotifikasiController::class, 'update']);
+    });
+
+    Route::get('/fetch-emails', function () {
+        // try {
+            // Create a configuration object
+            // Initialize ClientManager
+            $clientManager = new ClientManager();
+
+            // Create client instance from config
+            $client = $clientManager->make([
+                'host'          => env('IMAP_HOST', 'outlook.office365.com'),
+                'port'          => env('IMAP_PORT', 993),
+                'encryption'    => env('IMAP_ENCRYPTION', 'ssl'),
+                'validate_cert' => env('IMAP_VALIDATE_CERT', true),
+                'username'      => env('IMAP_USERNAME'),
+                'password'      => env('IMAP_PASSWORD'),
+                'protocol'      => 'imap'
+            ]);
+            // dd($client);
+            $client->connect();
+
+            $folder = $client->getFolder('INBOX');
+            // Fetch unseen emails with a valid mask
+            $messages = $folder->query()
+                ->unseen()
+                ->setFetchOptions(IMAP::ST_MSGN) // ✅ Set the correct message mask
+                ->limit(5)
+                ->get();
+
+            foreach ($messages as $message) {
+                echo "Subject: " . $message->getSubject() . "<br>";
+            }
+
+            $client->disconnect();
+        // } catch (\Exception $e) {
+        //     return "IMAP error: " . $e->getMessage();
+        // }
     });
 });

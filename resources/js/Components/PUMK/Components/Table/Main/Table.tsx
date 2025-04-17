@@ -44,6 +44,7 @@ interface TableProps {
     lembagaFilter?: string | number;
     startDate?: string | number;
     endDate?: string | number;
+    modulFilter?: string | number;
     sortColumn?: string | null;
     sortOrder?: "asc" | "desc" | null;
     setSortColumn?: (column: string | null) => void;
@@ -93,6 +94,7 @@ const Table = ({
     lembagaFilter,
     startDate,
     endDate,
+    modulFilter,
     sortColumn,
     sortOrder,
     setSortColumn,
@@ -154,6 +156,7 @@ const Table = ({
         lembagaFilter,
         startDate,
         endDate,
+        modulFilter,
         sortColumn,
         sortOrder,
         isModalUploadOpen == false,
@@ -170,6 +173,7 @@ const Table = ({
         lembagaFilter,
         startDate,
         endDate,
+        modulFilter,
         dataPerPage,
         sortColumn,
         sortOrder,
@@ -197,12 +201,14 @@ const Table = ({
                     per_page: dataPerPage ?? 10,
                     start_date: startDate ? startDate : null,
                     end_date: endDate ? endDate : null,
+                    modul: modulFilter ? modulFilter : null,
                     page,
                     isPagination,
                     sortColumn: sortColumn ?? null,
                     sortOrder: sortOrder ?? "asc",
                 },
             });
+
             setData(response.data.data.data);
             setTotalPages(response.data.data.last_page ?? "1");
             setTotalData(response.data.data.total);
@@ -583,7 +589,21 @@ const Table = ({
                         ) : (
                             !loading &&
                             data.map((row, index) => (
-                                <tr key={index}>
+                                <tr
+                                    key={index}
+                                    style={{
+                                        backgroundColor: row.angsuran_ke
+                                            ? row.angsuran_ke == 0
+                                                ? "#e6fef7"
+                                                : "transparent"
+                                            : "transparent",
+                                        color: row.angsuran_ke
+                                            ? row.angsuran_ke == 0
+                                                ? "black"
+                                                : "black"
+                                            : "black",
+                                    }}
+                                >
                                     {columns.map((col) => {
                                         const truncateConfig =
                                             truncateColumns.find(
@@ -915,7 +935,16 @@ const Table = ({
                                                                       ],
                                                                   )
                                                                 ? "badge badge-danger-pumk"
-                                                                : "badge badge-warning-pumk"
+                                                                : [
+                                                                      "jatuh tempo",
+                                                                  ].includes(
+                                                                      row[
+                                                                          col
+                                                                              .accessorKey
+                                                                      ],
+                                                                  )
+                                                                ? "badge badge-info-pumk"
+                                                                : "badge badge-secondary-pumk"
                                                         }
                                                     >
                                                         {capitalizeFirstLetter(

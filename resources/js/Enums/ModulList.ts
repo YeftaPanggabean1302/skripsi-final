@@ -1,0 +1,15 @@
+export const ModulList = [
+    { value: "Lembaga Penyalur", label: "Lembaga Penyalur" },
+    { value: "Rekap Penyaluran", label: "Rekap Penyaluran" },
+    { value: "Kartu Angsuran", label: "Kartu Angsuran" },
+    { value: "Assessment", label: "Assessment" },
+    { value: "Memo Penyaluran", label: "Memo Penyaluran" },
+    { value: "PKS", label: "PKS" },
+    { value: "Verifikasi", label: "Verifikasi" },
+    { value: "FPKK", label: "FPKK" },
+    { value: "SPM PUM", label: "SPM PUM" },
+    { value: "Mitra Binaan", label: "Mitra Binaan" },
+    { value: "Covenant", label: "Covenant" },
+    { value: "Kalkulator Ekonomi", label: "Kalkulator Ekonomi" },
+    { value: "Notifikasi", label: "Notifikasi" },
+];
