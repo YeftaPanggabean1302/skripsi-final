@@ -965,73 +965,92 @@ const Detail = (data) => {
                                         <div className="fs-6 text-primary-pumk m-3 fw-bold">
                                             Covenant
                                         </div>
-                                        <div className="m-3">
-                                            <VerticalTablePUMK
-                                                labels={[
-                                                    {
-                                                        label: "Nama Covenant",
-                                                        key: "nama_covenant",
-                                                    },
-                                                    {
-                                                        label: "Tahun Penyaluran",
-                                                        key: "tahun_penyaluran",
-                                                    },
-                                                    {
-                                                        label: "Nama Lembaga Penyalur",
-                                                        key: "nama_lembaga",
-                                                    },
-                                                    {
-                                                        label: "Nomor PKS / Surat Pernyataan",
-                                                        key: "nomor_pks",
-                                                    },
-                                                    {
-                                                        label: "Tanggal PKS",
-                                                        key: "tanggal_pks",
-                                                    },
-                                                    {
-                                                        label: "Pasal / Nomor",
-                                                        key: "pasal",
-                                                    },
-                                                    {
-                                                        label: "Periode",
-                                                        key: "periode",
-                                                    },
-                                                    {
-                                                        label: "Jenis Dokumen",
-                                                        key: "nama_dokumen",
-                                                    },
-                                                ]}
-                                                data={
-                                                    data.covenant.covenantData
-                                                }
-                                            />
-                                        </div>
+                                        {data.covenant?.covenantData ? (
+                                            <>
+                                                <div className="m-3">
+                                                    <VerticalTablePUMK
+                                                        labels={[
+                                                            {
+                                                                label: "Nama Covenant",
+                                                                key: "nama_covenant",
+                                                            },
+                                                            {
+                                                                label: "Tahun Penyaluran",
+                                                                key: "tahun_penyaluran",
+                                                            },
+                                                            {
+                                                                label: "Nama Lembaga Penyalur",
+                                                                key: "nama_lembaga",
+                                                            },
+                                                            {
+                                                                label: "Nomor PKS / Surat Pernyataan",
+                                                                key: "nomor_pks",
+                                                            },
+                                                            {
+                                                                label: "Tanggal PKS",
+                                                                key: "tanggal_pks",
+                                                            },
+                                                            {
+                                                                label: "Pasal / Nomor",
+                                                                key: "pasal",
+                                                            },
+                                                            {
+                                                                label: "Periode",
+                                                                key: "periode",
+                                                            },
+                                                            {
+                                                                label: "Jenis Dokumen",
+                                                                key: "nama_dokumen",
+                                                            },
+                                                        ]}
+                                                        data={
+                                                            data.covenant
+                                                                ?.covenantData
+                                                        }
+                                                    />
+                                                </div>
 
-                                        <div className="m-3">
-                                            <CardNested
-                                                formTitle="Reminder"
-                                                addClass="shadow-sm"
-                                            >
-                                                <TableReminderCovenantPUMK
-                                                    linkDetail=""
-                                                    columns={
-                                                        TableColumnReminderCovenantRekap
-                                                    }
-                                                    apiEndpoint={
-                                                        `${EndPointRoutePumk.CovenantReminderList}` +
-                                                        `/${data.covenant.covenantData.id}`
-                                                    }
-                                                    yearFormatColumn={[
-                                                        "tahun_penyaluran",
-                                                    ]}
-                                                    showSearch={false}
-                                                    showYearFilter={false}
-                                                    showStatusFilter={false}
-                                                    showButtonAdd={false}
-                                                    isPagination={false}
-                                                />
-                                            </CardNested>
-                                        </div>
+                                                <div className="m-3">
+                                                    <CardNested
+                                                        formTitle="Reminder"
+                                                        addClass="shadow-sm"
+                                                    >
+                                                        <TableReminderCovenantPUMK
+                                                            linkDetail=""
+                                                            columns={
+                                                                TableColumnReminderCovenantRekap
+                                                            }
+                                                            apiEndpoint={
+                                                                `${EndPointRoutePumk.CovenantReminderList}` +
+                                                                `/${data.covenant?.covenantData?.id}`
+                                                            }
+                                                            yearFormatColumn={[
+                                                                "tahun_penyaluran",
+                                                            ]}
+                                                            showSearch={false}
+                                                            showYearFilter={
+                                                                false
+                                                            }
+                                                            showStatusFilter={
+                                                                false
+                                                            }
+                                                            showButtonAdd={
+                                                                false
+                                                            }
+                                                            isPagination={false}
+                                                        />
+                                                    </CardNested>
+                                                </div>
+                                            </>
+                                        ) : (
+                                            <div className="m-3">
+                                                <div className="text-center">
+                                                    <i className="fs-8 text-secondary-pumk">
+                                                        Data tidak ditemukan
+                                                    </i>
+                                                </div>
+                                            </div>
+                                        )}
                                     </div>
                                 </div>
                             </div>

@@ -827,6 +827,7 @@
             <div class="fs-6 text-primary-pumk m-3 fw-bold">
                 Covenant
             </div>
+            @if($covenant['covenantData'])
             <div class="m-3">
                 {{-- vertikal table --}}
                 <table class="table table-bordered text-left">
@@ -901,6 +902,13 @@
                     </div>
                 </div>
             </div>
+            @else
+                <div class="m-3">
+                    <div class="text-center fs-8 my-4">
+                        Data Tidak Ditemukan
+                    </div>
+                </div>
+            @endif
         </div>
         <div class="footer m-3">
             Diunduh oleh {{ Auth::user()->name }} pada {{ \Carbon\Carbon::now()->format('d F Y H:i:s') }}
