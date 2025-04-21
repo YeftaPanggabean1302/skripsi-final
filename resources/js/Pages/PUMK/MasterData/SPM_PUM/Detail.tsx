@@ -140,28 +140,6 @@ const Detail = ({ details }: DetailProps) => {
                                         details.upload_file_kwitansi,
                                 }}
                             />
-                            {details.upload_file_invoice && (
-                                <>
-                                    <label className="mt-3 fs-9 fw-bold">
-                                        Preview File Invoice:
-                                    </label>
-                                    <PdfPreview
-                                        addClass="mt-0"
-                                        sourceFile={pdfSourceInvoice}
-                                    />
-                                </>
-                            )}
-                            {details.upload_file_kwitansi && (
-                                <>
-                                    <label className="mt-5 fs-9 fw-bold">
-                                        Preview File Kwitansi:
-                                    </label>
-                                    <PdfPreview
-                                        addClass="mt-0"
-                                        sourceFile={pdfSourceKwitansi}
-                                    />
-                                </>
-                            )}
                         </CardNoHeader>
                     </div>
                 </div>

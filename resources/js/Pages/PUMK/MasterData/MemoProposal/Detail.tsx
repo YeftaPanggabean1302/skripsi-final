@@ -141,13 +141,6 @@ const Detail = ({ details }: DetailProps) => {
                                     "total_bayar_ke_SMI",
                                 ]}
                             />
-                            {details.upload_file &&
-                                details.upload_file.trim() !== "" && (
-                                    <PdfPreview
-                                        addClass="mt-5"
-                                        sourceFile={pdfSource}
-                                    />
-                                )}
                         </CardNoHeader>
                     </div>
                 </div>
