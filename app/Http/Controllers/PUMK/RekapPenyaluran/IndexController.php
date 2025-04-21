@@ -122,6 +122,7 @@ class IndexController extends Controller
         $progressDokumentasiPenyaluran = $lembagaPenyalurDetail->getProgressDokumentasiPenyaluran();
         $detailLembagaPenyalur = $lembagaPenyalurDetail->getDetailLembagaPenyalur();
         $perhitunganAngsuran = $lembagaPenyalurDetail->getPerhitunganAngsuran();
+        $covenant = $lembagaPenyalurDetail->getDetailCovenant();
 
         return Inertia::render("PUMK/RekapPenyaluran/Detail", [
             'idLembagaPenyalurDetail' => $id,
@@ -132,6 +133,7 @@ class IndexController extends Controller
             'progressDokumentasiPenyaluran' => $progressDokumentasiPenyaluran,
             'detailLembagaPenyalur' => $detailLembagaPenyalur,
             'perhitunganAngsuran' => $perhitunganAngsuran,
+            'covenant' => $covenant,
         ]);
     }
 
@@ -174,10 +176,11 @@ class IndexController extends Controller
         $progressDokumentasiPenyaluran = $lembagaPenyalurDetail->getProgressDokumentasiPenyaluran();
         $detailLembagaPenyalur = $lembagaPenyalurDetail->getDetailLembagaPenyalur();
         $perhitunganAngsuran = $lembagaPenyalurDetail->getPerhitunganAngsuran();
+        $covenant = $lembagaPenyalurDetail->getDetailCovenant();
 
         $this->auditCustomLog(RekapPenyaluranModels::class, "Download PDF", $id);
 
-        return view('pdf.download-rekap-penyaluran', compact('lembagaPenyalurDetail', 'progressDokumentasiPenyaluran', 'detailLembagaPenyalur', 'perhitunganAngsuran'));
+        return view('pdf.download-rekap-penyaluran', compact('lembagaPenyalurDetail', 'progressDokumentasiPenyaluran', 'detailLembagaPenyalur', 'perhitunganAngsuran', 'covenant'));
     }
 
     public function generateChartImage(Request $request)

@@ -383,7 +383,9 @@ class IndexController extends Controller
         // Get List Memo Penyaluran With Status Selesai
         $memoPenyaluranSelesai = MemoProposal::pluck('assessment_pumk_id')->toArray();
 
-        if (empty($memoPenyaluranSelesai)) return [];
+        if (empty($memoPenyaluranSelesai)) {
+            $memoPenyaluranSelesai = [];
+        }
 
         // Get List
         // $listAssessment = Assessment::where("tahun_penyaluran", $year)->whereNotIn("id", $memoPenyaluranSelesai)->where("status", "selesai")->get(['id', 'nama_file_assessment', 'tanggal_assessment'])->toArray();

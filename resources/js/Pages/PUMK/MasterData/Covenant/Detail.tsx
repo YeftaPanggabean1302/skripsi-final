@@ -151,7 +151,7 @@ const Detail = ({ detail, can_be_deleted }: DetailProps) => {
                     </div>
 
                     <div className="col-12">
-                        <CardNested formTitle="Reminder">
+                        <CardNested formTitle="Reminder" addClass="shadow">
                             <TableReminderCovenantPUMK
                                 linkDetail=""
                                 columns={TableColumnReminderCovenant}

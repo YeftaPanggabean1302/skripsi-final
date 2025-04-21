@@ -118,4 +118,19 @@ class CovenantDetail extends Model implements Auditable
             }
         }
     }
+
+    public function detailCovenantLabels()
+    {
+        $labels = [
+            [ "header" => "Nama Dokumen", "accessorKey" => "nama_dokumen" ],
+            [ "header" => "Tanggal Jatuh Tempo", "accessorKey" => "tanggal_jatuh_tempo" ],
+            [ "header" => "Tanggal Pemenuhan", "accessorKey" => "tanggal_pemenuhan" ],
+            [ "header" => "Dokumen", "accessorKey" => "dokumen" ],
+            [ "header" => "Status", "accessorKey" => "request_status" ],
+            [ "header" => "Alasan", "accessorKey" => "alasan" ],
+            [ "header" => "Action", "accessorKey" => "id" ]
+        ];
+
+        return $labels;
+    }
 }
