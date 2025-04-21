@@ -11,6 +11,7 @@ interface InfoBoxProps {
     tanggalMulaiBy?: string;
     tahapanTerkini: string;
     statusTerkini: string;
+    isCollapseOpen?: boolean;
 }
 
 const InfoBoxes: React.FC<InfoBoxProps> = ({
@@ -20,11 +21,12 @@ const InfoBoxes: React.FC<InfoBoxProps> = ({
     tanggalMulaiBy = "",
     tahapanTerkini,
     statusTerkini,
+    isCollapseOpen = false,
 }) => {
     return (
         <div className="m-4">
-            <div className="row d-flex flex-nowrap overflow-auto">
-                <div className="col-6">
+            <div className="row overflow-auto">
+                <div className={isCollapseOpen ? `col-3` : `col-6`}>
                     <InfoBox
                         icon="ti-bookmark-alt"
                         title="Tanggal Mulai"
@@ -46,7 +48,7 @@ const InfoBoxes: React.FC<InfoBoxProps> = ({
                         addClassFooter="fs-9"
                     />
                 </div>
-                <div className="col-6">
+                <div className={isCollapseOpen ? `col-3` : `col-6`}>
                     <InfoBox
                         icon="ti-bookmark-alt"
                         title="Update Terakhir"
@@ -72,9 +74,9 @@ const InfoBoxes: React.FC<InfoBoxProps> = ({
                         addClassFooter="fs-9"
                     />
                 </div>
-            </div>
-            <div className="row d-flex flex-nowrap overflow-auto">
-                <div className="col-6">
+                {/* </div> */}
+                {/* <div className="row d-flex flex-nowrap overflow-auto"> */}
+                <div className={isCollapseOpen ? `col-3` : `col-6`}>
                     <InfoBox
                         icon="ti-bookmark-alt"
                         title="Status Terkini"
@@ -93,7 +95,7 @@ const InfoBoxes: React.FC<InfoBoxProps> = ({
                         addClassFooter="fs-9"
                     />
                 </div>
-                <div className="col-6">
+                <div className={isCollapseOpen ? `col-3` : `col-6`}>
                     <InfoBox
                         icon="ti-bookmark-alt"
                         title="Tahapan Selanjutnya"

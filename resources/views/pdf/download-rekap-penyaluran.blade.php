@@ -823,6 +823,85 @@
                 </table>
             </div>
         </div>
+        <div class="mt-3 border shadow px-4 py-2" style="border-radius: 10px">
+            <div class="fs-6 text-primary-pumk m-3 fw-bold">
+                Covenant
+            </div>
+            <div class="m-3">
+                {{-- vertikal table --}}
+                <table class="table table-bordered text-left">
+                    <tbody>
+                        @foreach ($covenant['covenantLabels'] as $label)
+                            <tr>
+                                <th class="table-secondary table-bordered text-left" style="width: 40vw; font-size: 0.9rem; background-color: #F0F0F4; border: 1px solid #B9B9B9">{{$label['label']}}</th>
+                                <td class="table-bordered" style="font-size: 0.8rem; border: 1px solid #B9B9B9">{{($label['key'] == 'jumlah_anggaran_pumk') ? "Rp. ". number_format($covenant["covenantData"][$label['key']],0,",",".") :$covenant["covenantData"][$label['key']]}}</td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+            <div class="m-3">
+                <div class="card card-rounded shadow-sm">
+                    <div class="card-header bg-transparent d-flex justify-content-between align-items-center">
+                        <div class="card-title font-weight-bold mb-0">
+                            Reminder
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        {{-- horizontal table --}}
+                        <table class="table table-hover table-fixed">
+                            <thead style="font-size: 0.9rem" class="table-secondary text-center align-middle">
+                                <tr class="table-bordered">
+                                    @foreach ($covenant['covenantReminderLabels'] as $label)
+                                        <th class="">{{$label['header']}}</th>
+                                    @endforeach
+                                </tr>
+                            </thead>
+                            <tbody class="align-middle" style="font-size: 0.8rem">
+                                @if ($covenant['covenantReminderData'])
+                                    @foreach ($covenant['covenantReminderData'] ?? [] as $data)
+                                        <tr class="table-bordered">
+                                            <td class="text-left ">{{$data->nama_dokumen}}</td>
+                                            <td class="text-center ">{{ $data->tanggal_jatuh_tempo ? date('d-m-Y', strtotime($data->tanggal_jatuh_tempo)) : '-' }}</td>
+                                            <td class="text-center ">{{ $data->tanggal_pemenuhan ? date('d-m-Y', strtotime($data->tanggal_pemenuhan)) : '-' }}</td>
+                                            <td class="text-left ">{{$data->dokumen}}</td>
+                                            <td class="text-center ">
+                                                @if ($data->request_status)
+                                                    <div class="p-2 badge
+                                                        @if ($data->request_status == "Terpenuhi")
+                                                            badge-success
+                                                        @elseif ($data->request_status == "Ditolak")
+                                                            badge-danger
+                                                        @elseif ($data->request_status == "Menunggu Persetujuan")
+                                                            badge-info
+                                                        @elseif ($data->request_status == "Jatuh tempo")
+                                                            badge-info
+                                                        @else
+                                                            badge-secondary
+                                                        @endif
+                                                    ">
+                                                        {{$data->request_status}}
+                                                    </div>
+                                                @else
+                                                    <span class="text-muted">-</span>
+                                                @endif
+                                            </td>
+                                            <td class="text-left ">{{$data->alasan}}</td>
+                                        </tr>
+                                    @endforeach
+                                @else
+                                    <tr>
+                                        <td colSpan="{{count($perhitunganAngsuran['detailAngsuranLabels'])}}" class="text-center my-4">
+                                            Data Tidak Ditemukan
+                                        </td>
+                                    </tr>
+                                @endif
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
         <div class="footer m-3">
             Diunduh oleh {{ Auth::user()->name }} pada {{ \Carbon\Carbon::now()->format('d F Y H:i:s') }}
         </div>

@@ -12,6 +12,8 @@ import DownloadButton from "@/Components/PUMK/Components/Buttons/DownloadButton"
 import TablePUMK from "@/Components/PUMK/Components/Table/TablePUMK";
 import {
     TableColumnDetailAngsuran,
+    TableColumnReminderCovenant,
+    TableColumnReminderCovenantRekap,
     TableLembagaPenyalurDetail,
 } from "@/Modules/PUMK";
 import InfoBox from "@/Components/PUMK/Components/ChartAno/InfoBox";
@@ -22,6 +24,9 @@ import jsPDF from "jspdf";
 import html2canvas from "html2canvas";
 import DetailPUMK from "@/Layouts/Components/DetailPUMK";
 import StatusCard from "@/Components/PUMK/Components/ChartAno/StatusBox";
+import PdfPreview from "@/Components/PUMK/Components/IFrame/PdfPreview";
+import { CardNested } from "@/Components/PUMK/Components/Cards/CardNested";
+import TableReminderCovenantPUMK from "@/Components/PUMK/Components/Table/TableReminderCovenantPUMK";
 
 const Detail = (data) => {
     const [isCollapseOpen, setCollapseOpen] = useState(false);
@@ -43,6 +48,8 @@ const Detail = (data) => {
     const [pdfScale, setPdfScale] = useState<number>(1);
 
     const [activeTab, setActiveTab] = React.useState("detail_lembaga_penyalur");
+
+    const [pdfSource, setPdfSource] = useState("");
 
     const handleTabClick = (tabId) => {
         setActiveTab(tabId);
@@ -94,6 +101,7 @@ const Detail = (data) => {
             setCollapseTitle(title);
             setCollapseDownloadUrl(downloadUrl);
             setDetailDokumenType(type);
+
             try {
                 const response = await Axios.post(
                     `${EndPointRoutePumk.RekapGetDetailDokumenPenyaluran}`,
@@ -111,6 +119,14 @@ const Detail = (data) => {
                 setDetailDokumenDateFormatColumn(
                     response.data.dateFormatColumn,
                 );
+
+                var fileName = response.data.detailData.upload_file;
+                if (type == "spm_pum") {
+                    fileName = response.data.detailData.upload_file_invoice;
+                }
+                const firstFileName = JSON.parse(fileName)[0];
+
+                setPdfSource(`storage/uploads/${type}_pumk/${firstFileName}`);
             } catch (error) {
                 console.error("Error fetching collapse data:", error);
             }
@@ -283,15 +299,15 @@ const Detail = (data) => {
                         </button>
                     </div>
                     <CardNoHeader addClassCard="border-0" addClass="m-4">
-                        <div className="tabbable-line">
-                            <ul className="nav nav-tabs fs-8 fw-bold">
+                        <div className="custom-tabs-pumk">
+                            <ul className="nav nav-tabs">
                                 <li
                                     onClick={() =>
                                         handleTabClick(
                                             "detail_lembaga_penyalur",
                                         )
                                     }
-                                    className={`mr-4
+                                    className={`
                                         ${
                                             activeTab ===
                                             "detail_lembaga_penyalur"
@@ -300,7 +316,11 @@ const Detail = (data) => {
                                         }
                                     `}
                                 >
-                                    <a href="#tab_default_1" data-toggle="tab">
+                                    <a
+                                        className="fs-8"
+                                        href="#tab_default_1"
+                                        data-toggle="tab"
+                                    >
                                         Detail Lembaga Penyalur
                                     </a>
                                 </li>
@@ -310,7 +330,7 @@ const Detail = (data) => {
                                             "progress_dokumentasi_penyaluran",
                                         )
                                     }
-                                    className={`mr-4
+                                    className={`
                                         ${
                                             activeTab ===
                                             "progress_dokumentasi_penyaluran"
@@ -318,7 +338,11 @@ const Detail = (data) => {
                                                 : ""
                                         }`}
                                 >
-                                    <a href="#tab_default_2" data-toggle="tab">
+                                    <a
+                                        className="fs-8"
+                                        href="#tab_default_2"
+                                        data-toggle="tab"
+                                    >
                                         Progress Dokumentasi Penyaluran
                                     </a>
                                 </li>
@@ -326,7 +350,7 @@ const Detail = (data) => {
                                     onClick={() =>
                                         handleTabClick("perhitungan_angsuran")
                                     }
-                                    className={`mr-4
+                                    className={`
                                         ${
                                             activeTab === "perhitungan_angsuran"
                                                 ? "active"
@@ -334,8 +358,30 @@ const Detail = (data) => {
                                         }
                                     `}
                                 >
-                                    <a href="#tab_default_3" data-toggle="tab">
+                                    <a
+                                        className="fs-8"
+                                        href="#tab_default_3"
+                                        data-toggle="tab"
+                                    >
                                         Perhitungan Angsuran
+                                    </a>
+                                </li>
+                                <li
+                                    onClick={() => handleTabClick("covenant")}
+                                    className={`
+                                        ${
+                                            activeTab === "covenant"
+                                                ? "active"
+                                                : ""
+                                        }
+                                    `}
+                                >
+                                    <a
+                                        className="fs-8"
+                                        href="#tab_default_4"
+                                        data-toggle="tab"
+                                    >
+                                        Covenant
                                     </a>
                                 </li>
                             </ul>
@@ -360,7 +406,7 @@ const Detail = (data) => {
                                         style={{ borderRadius: "10px" }}
                                     >
                                         <div className="fs-6 text-primary-pumk m-3 fw-bold">
-                                            Detail Lembaga Penyalur
+                                            Detil Lembaga Penyalur
                                         </div>
                                         <div className="m-3">
                                             <VerticalTablePUMK
@@ -448,7 +494,7 @@ const Detail = (data) => {
                                                             isOpen={
                                                                 isCollapseOpen
                                                             }
-                                                            addClass="m-4"
+                                                            addClass="mx-4"
                                                         >
                                                             <div className="mb-3 fs-6">
                                                                 {collapseTitle}
@@ -468,52 +514,149 @@ const Detail = (data) => {
                                                                     detailDokumenDateFormatColumn
                                                                 }
                                                             ></VerticalTablePUMK>
-                                                            {detailDokumenData && (
-                                                                <DownloadButton
-                                                                    addClass="btn-success btn-sm"
-                                                                    url={
-                                                                        collapseDownloadUrl
-                                                                    }
-                                                                />
-                                                            )}
                                                         </CollapseContent>
                                                     </div>
                                                     {/* <div className="d-flex justify-content-center"> */}
                                                 </div>
-                                                <InfoBoxes
-                                                    updateTerakhir={
-                                                        data
-                                                            .progressDokumentasiPenyaluran
-                                                            .updateTerakhir
-                                                    }
-                                                    updateTerakhirBy={
-                                                        data
-                                                            .progressDokumentasiPenyaluran
-                                                            .updateTerakhirBy
-                                                    }
-                                                    tanggalMulai={
-                                                        data
-                                                            .progressDokumentasiPenyaluran
-                                                            .tanggalMulai
-                                                    }
-                                                    tanggalMulaiBy={
-                                                        data
-                                                            .progressDokumentasiPenyaluran
-                                                            .tanggalMulaiBy
-                                                    }
-                                                    tahapanTerkini={
-                                                        data
-                                                            .progressDokumentasiPenyaluran
-                                                            .tahapanTerkini
-                                                    }
-                                                    statusTerkini={
-                                                        data
-                                                            .progressDokumentasiPenyaluran
-                                                            .statusTerkini
-                                                    }
-                                                />
+                                                {!isCollapseOpen ? (
+                                                    <InfoBoxes
+                                                        updateTerakhir={
+                                                            data
+                                                                .progressDokumentasiPenyaluran
+                                                                .updateTerakhir
+                                                        }
+                                                        updateTerakhirBy={
+                                                            data
+                                                                .progressDokumentasiPenyaluran
+                                                                .updateTerakhirBy
+                                                        }
+                                                        tanggalMulai={
+                                                            data
+                                                                .progressDokumentasiPenyaluran
+                                                                .tanggalMulai
+                                                        }
+                                                        tanggalMulaiBy={
+                                                            data
+                                                                .progressDokumentasiPenyaluran
+                                                                .tanggalMulaiBy
+                                                        }
+                                                        tahapanTerkini={
+                                                            data
+                                                                .progressDokumentasiPenyaluran
+                                                                .tahapanTerkini
+                                                        }
+                                                        statusTerkini={
+                                                            data
+                                                                .progressDokumentasiPenyaluran
+                                                                .statusTerkini
+                                                        }
+                                                    />
+                                                ) : (
+                                                    !detailDokumenData && (
+                                                        <InfoBoxes
+                                                            updateTerakhir={
+                                                                data
+                                                                    .progressDokumentasiPenyaluran
+                                                                    .updateTerakhir
+                                                            }
+                                                            updateTerakhirBy={
+                                                                data
+                                                                    .progressDokumentasiPenyaluran
+                                                                    .updateTerakhirBy
+                                                            }
+                                                            tanggalMulai={
+                                                                data
+                                                                    .progressDokumentasiPenyaluran
+                                                                    .tanggalMulai
+                                                            }
+                                                            tanggalMulaiBy={
+                                                                data
+                                                                    .progressDokumentasiPenyaluran
+                                                                    .tanggalMulaiBy
+                                                            }
+                                                            tahapanTerkini={
+                                                                data
+                                                                    .progressDokumentasiPenyaluran
+                                                                    .tahapanTerkini
+                                                            }
+                                                            statusTerkini={
+                                                                data
+                                                                    .progressDokumentasiPenyaluran
+                                                                    .statusTerkini
+                                                            }
+                                                        />
+                                                    )
+                                                )}
+
                                                 {/* </div> */}
                                             </div>
+                                            <div className="col-12 text-center">
+                                                {isCollapseOpen &&
+                                                    detailDokumenData && (
+                                                        <>
+                                                            <DownloadButton
+                                                                addClass="btn-success btn-sm"
+                                                                url={
+                                                                    collapseDownloadUrl
+                                                                }
+                                                            />
+                                                            <InfoBoxes
+                                                                updateTerakhir={
+                                                                    data
+                                                                        .progressDokumentasiPenyaluran
+                                                                        .updateTerakhir
+                                                                }
+                                                                updateTerakhirBy={
+                                                                    data
+                                                                        .progressDokumentasiPenyaluran
+                                                                        .updateTerakhirBy
+                                                                }
+                                                                tanggalMulai={
+                                                                    data
+                                                                        .progressDokumentasiPenyaluran
+                                                                        .tanggalMulai
+                                                                }
+                                                                tanggalMulaiBy={
+                                                                    data
+                                                                        .progressDokumentasiPenyaluran
+                                                                        .tanggalMulaiBy
+                                                                }
+                                                                tahapanTerkini={
+                                                                    data
+                                                                        .progressDokumentasiPenyaluran
+                                                                        .tahapanTerkini
+                                                                }
+                                                                statusTerkini={
+                                                                    data
+                                                                        .progressDokumentasiPenyaluran
+                                                                        .statusTerkini
+                                                                }
+                                                                isCollapseOpen={
+                                                                    isCollapseOpen
+                                                                }
+                                                            />
+                                                        </>
+                                                    )}
+                                            </div>
+                                            {detailDokumenData &&
+                                                [
+                                                    "assessment",
+                                                    "memo_penyaluran",
+                                                    "fpkk",
+                                                    "spm_pum",
+                                                ].includes(
+                                                    detailDokumenType,
+                                                ) && (
+                                                    <div className="col-12">
+                                                        <PdfPreview
+                                                            addClass="mx-4 mb-2"
+                                                            width="95%"
+                                                            sourceFile={
+                                                                pdfSource
+                                                            }
+                                                        />
+                                                    </div>
+                                                )}
                                         </div>
                                     </div>
                                 </div>
@@ -810,6 +953,84 @@ const Detail = (data) => {
                                                 addClassTable="shadow-none"
                                                 headerBorder={false}
                                             />
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div className="tab-pane" id="tab_default_4">
+                                    <div
+                                        className="mt-5 border shadow px-4 py-2"
+                                        style={{ borderRadius: "10px" }}
+                                    >
+                                        <div className="fs-6 text-primary-pumk m-3 fw-bold">
+                                            Covenant
+                                        </div>
+                                        <div className="m-3">
+                                            <VerticalTablePUMK
+                                                labels={[
+                                                    {
+                                                        label: "Nama Covenant",
+                                                        key: "nama_covenant",
+                                                    },
+                                                    {
+                                                        label: "Tahun Penyaluran",
+                                                        key: "tahun_penyaluran",
+                                                    },
+                                                    {
+                                                        label: "Nama Lembaga Penyalur",
+                                                        key: "nama_lembaga",
+                                                    },
+                                                    {
+                                                        label: "Nomor PKS / Surat Pernyataan",
+                                                        key: "nomor_pks",
+                                                    },
+                                                    {
+                                                        label: "Tanggal PKS",
+                                                        key: "tanggal_pks",
+                                                    },
+                                                    {
+                                                        label: "Pasal / Nomor",
+                                                        key: "pasal",
+                                                    },
+                                                    {
+                                                        label: "Periode",
+                                                        key: "periode",
+                                                    },
+                                                    {
+                                                        label: "Jenis Dokumen",
+                                                        key: "nama_dokumen",
+                                                    },
+                                                ]}
+                                                data={
+                                                    data.covenant.covenantData
+                                                }
+                                            />
+                                        </div>
+
+                                        <div className="m-3">
+                                            <CardNested
+                                                formTitle="Reminder"
+                                                addClass="shadow-sm"
+                                            >
+                                                <TableReminderCovenantPUMK
+                                                    linkDetail=""
+                                                    columns={
+                                                        TableColumnReminderCovenantRekap
+                                                    }
+                                                    apiEndpoint={
+                                                        `${EndPointRoutePumk.CovenantReminderList}` +
+                                                        `/${data.covenant.covenantData.id}`
+                                                    }
+                                                    yearFormatColumn={[
+                                                        "tahun_penyaluran",
+                                                    ]}
+                                                    showSearch={false}
+                                                    showYearFilter={false}
+                                                    showStatusFilter={false}
+                                                    showButtonAdd={false}
+                                                    isPagination={false}
+                                                />
+                                            </CardNested>
                                         </div>
                                     </div>
                                 </div>

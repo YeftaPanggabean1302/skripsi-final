@@ -56,4 +56,44 @@ class Covenant extends Model implements Auditable
     {
         return $this->hasMany(CovenantDetail::class, 'covenant_pumk_id', 'id');
     }
+
+    public function detailCovenantLabels()
+    {
+        $labels = [
+            [
+                "label" => "Nama Covenant",
+                "key" => "nama_covenant",
+            ],
+            [
+                "label" => "Tahun Penyaluran",
+                "key" => "tahun_penyaluran",
+            ],
+            [
+                "label" => "Nama Lembaga Penyalur",
+                "key" => "nama_lembaga",
+            ],
+            [
+                "label" => "Nomor PKS / Surat Pernyataan",
+                "key" => "nomor_pks",
+            ],
+            [
+                "label" => "Tanggal PKS",
+                "key" => "tanggal_pks",
+            ],
+            [
+                "label" => "Pasal / Nomor",
+                "key" => "pasal",
+            ],
+            [
+                "label" => "Periode",
+                "key" => "periode",
+            ],
+            [
+                "label" => "Jenis Dokumen",
+                "key" => "nama_dokumen",
+            ],
+        ];
+
+        return $labels;
+    }
 }
