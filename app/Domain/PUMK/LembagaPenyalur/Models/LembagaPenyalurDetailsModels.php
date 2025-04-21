@@ -448,15 +448,16 @@ class LembagaPenyalurDetailsModels extends Model implements Auditable
 
     public function getDetailCovenant()
     {
-        $covenantLabels = $this->covenant->detailCovenantLabels();
+        $covenantLabels = $this->covenant?->detailCovenantLabels();
         $covenantData = $this->covenant;
-        $covenantData->nama_lembaga      = $this->covenant->lembaga_penyaluran_details_pumk->lembaga_penyaluran->nama_lembaga_penyalur;
-        $covenantData->sektor_penyaluran = $this->covenant->sektor_penyaluran_pumk?->nama_sektor_penyaluran;
-        $covenantData->nomor_pks         = $this->covenant->perjanjian_kerjasama_pumk?->nomor_pks;
-        $covenantData->tanggal_pks       = isset($this->covenant->perjanjian_kerjasama_pumk->tanggal_pks)
-            ? Carbon::parse($this->covenant->perjanjian_kerjasama_pumk->tanggal_pks)->format('d-m-Y')
-            : null;
-
+        if($covenantData){
+            $covenantData->nama_lembaga      = $this->covenant?->lembaga_penyaluran_details_pumk?->lembaga_penyaluran?->nama_lembaga_penyalur;
+            $covenantData->sektor_penyaluran = $this->covenant?->sektor_penyaluran_pumk?->nama_sektor_penyaluran;
+            $covenantData->nomor_pks         = $this->covenant?->perjanjian_kerjasama_pumk?->nomor_pks;
+            $covenantData->tanggal_pks       = isset($this->covenant?->perjanjian_kerjasama_pumk?->tanggal_pks)
+                ? Carbon::parse($this->covenant?->perjanjian_kerjasama_pumk?->tanggal_pks)->format('d-m-Y')
+                : null;
+        }
         $covenantReminderLabels = [
             [ "header" => "Nama Dokumen", "accessorKey" => "nama_dokumen" ],
             [ "header" => "Tanggal Jatuh Tempo", "accessorKey" => "tanggal_jatuh_tempo" ],
@@ -465,7 +466,7 @@ class LembagaPenyalurDetailsModels extends Model implements Auditable
             [ "header" => "Status", "accessorKey" => "request_status" ],
             [ "header" => "Alasan", "accessorKey" => "alasan" ],
         ];
-        $covenantReminderData = $this->covenant->covenantDetails()
+        $covenantReminderData = $this->covenant?->covenantDetails()
                                 ->select(
                                     'covenant_details_pumk.id as id',
                                     'nama_dokumen',
