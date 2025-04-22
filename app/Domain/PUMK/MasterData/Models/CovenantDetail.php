@@ -104,7 +104,7 @@ class CovenantDetail extends Model implements Auditable
                 }
             }
         } elseif($notification->trigger === "jatuh_tempo"){
-            if($now->startOfDay()->equalTo($jatuh_tempo->startOfDay())){
+            if($now->startOfDay()->gte($jatuh_tempo->startOfDay()) && $now->isTuesday()){
                 $user = User::find($this->updated_by);
                 if($daysDifference == 0){
                     if($notification->media === "email"){
