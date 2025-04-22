@@ -194,8 +194,17 @@ const Detail = (data) => {
 
         // Create a temporary div to hold the fetched HTML
         const tempDiv = document.createElement("div");
-        tempDiv.innerHTML = htmlContent;
+        tempDiv.style.position = "fixed";
+        tempDiv.style.top = "-10000px";
+        tempDiv.style.zIndex = "-9999";
+
+        const shadowRoot = tempDiv.attachShadow({ mode: "open" });
+        shadowRoot.innerHTML = htmlContent;
+
         document.body.appendChild(tempDiv);
+
+        // Wait for fonts and resources to load
+        await new Promise((resolve) => setTimeout(resolve, 100)); // Slight delay helps render
 
         // Use html2canvas to capture the content
         const pdf = new jsPDF("p", "mm", "a4");
@@ -205,7 +214,7 @@ const Detail = (data) => {
 
         // Calculate the height of the image based on the scaled width
         const imgHeight = (contentHeight * imgWidth) / tempDiv.clientWidth; // Original height based on width
-        const scaledImgHeight = imgHeight * pdfScale; // Apply height scaling
+        const scaledImgHeight = imgHeight * 0.8; // Apply height scaling
 
         let heightLeft = scaledImgHeight;
 
