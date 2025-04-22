@@ -49,7 +49,8 @@ interface FormState {
     periode_pembayaran: string;
     grace_periode: string;
     jumlah_anggaran_pumk: string;
-    total_bayar_ke_SMI: string;
+    nilai_pembayaran_ke_SMI: string;
+    isEditable?: boolean;
 }
 
 const Edit = () => {
@@ -68,11 +69,14 @@ const Edit = () => {
         periode_pembayaran: "",
         grace_periode: "",
         jumlah_anggaran_pumk: "",
-        total_bayar_ke_SMI: "",
+        nilai_pembayaran_ke_SMI: "",
+        isEditable: props.isEditable as boolean,
     });
-    const [tableDetail, settableDetail] = useState(props.details as []);
-    const [tableDetailJadwal, settableDetailJadwal] = useState(
-        props.jadwal as [],
+    const [tableDetail, settableDetail] = useState<any[]>(
+        props.details as any[],
+    );
+    const [tableDetailJadwal, settableDetailJadwal] = useState<any[]>(
+        props.jadwal as any[],
     );
     const [selectedNamaLembaga, setSelectedNamaLembaga] = useState([]);
     const [lembagaOptions, setLembagaOptions] = useState<any[]>([]);
@@ -90,7 +94,7 @@ const Edit = () => {
         periode_pembayaran: null,
         grace_periode: null,
         jumlah_anggaran_pumk: null,
-        total_bayar_ke_SMI: null,
+        nilai_pembayaran_ke_SMI: null,
     });
     const [activeTab, setActiveTab] = useState("detail");
     const [generate, setGenerate] = useState(true);
@@ -209,7 +213,7 @@ const Edit = () => {
             periode_pembayaran: forms.periode_pembayaran || "",
             grace_periode: forms.grace_periode || "",
             jumlah_anggaran_pumk: forms.jumlah_anggaran_pumk || "",
-            total_bayar_ke_SMI: forms.total_bayar_ke_SMI || "",
+            nilai_pembayaran_ke_SMI: forms.total_bayar_ke_SMI || "",
         }));
     }, [forms]);
 
@@ -261,7 +265,7 @@ const Edit = () => {
             settableDetailJadwal(response.data.jadwal_kartu_angsuran);
             setFormState((prevState) => ({
                 ...prevState,
-                total_bayar_ke_SMI: response.data.nilai_pembayaran_smi,
+                nilai_pembayaran_ke_SMI: response.data.nilai_pembayaran_smi,
             }));
             setGenerate(false);
         } catch (error) {
@@ -269,6 +273,19 @@ const Edit = () => {
         } finally {
             setLoading(false);
         }
+    };
+
+    const handleJatuhTempoChange = (index: number, newJatuhTempo: string) => {
+        settableDetailJadwal((prev: any[]) => {
+            const updated = [...prev];
+            if (updated[index]) {
+                updated[index] = {
+                    ...updated[index],
+                    jatuh_tempo: newJatuhTempo,
+                };
+            }
+            return updated;
+        });
     };
 
     return (
@@ -353,7 +370,7 @@ const Edit = () => {
                     <div className="col-6">
                         <InputForm
                             type="text"
-                            label="Jumlah Anggaran PUMK"
+                            label="Jumlah Anggaran PUMK (Rp)"
                             placeholder=" Masukkan jumlah anggaran PUMK"
                             name="jumlah_anggaran_pumk"
                             onChange={handleChange("jumlah_anggaran_pumk")}
@@ -410,6 +427,7 @@ const Edit = () => {
                                 errors.persentase_jasa_admin_porsi_BUMN
                             }
                             minLength={1}
+                            readOnly={!isEditable}
                             required
                         />
                     </div>
@@ -429,6 +447,7 @@ const Edit = () => {
                                 errors.persentase_jasa_admin_porsi_BAV_PMVD
                             }
                             minLength={1}
+                            readOnly={!isEditable}
                             required
                         />
                     </div>
@@ -475,12 +494,12 @@ const Edit = () => {
                     <div className="col-6">
                         <InputDecimalNumber
                             type="text"
-                            label="Nilai Pembayaran ke SMI"
+                            label="Nilai Pembayaran ke SMI (Rp)"
                             placeholder="Masukkan Nilai Pembayaran ke SMI"
-                            name="total_bayar_ke_SMI"
-                            onChange={handleChange("total_bayar_ke_SMI")}
-                            value={formState.total_bayar_ke_SMI}
-                            errorMessage={errors.total_bayar_ke_SMI}
+                            name="nilai_pembayaran_ke_SMI"
+                            onChange={handleChange("nilai_pembayaran_ke_SMI")}
+                            value={formState.nilai_pembayaran_ke_SMI}
+                            errorMessage={errors.nilai_pembayaran_ke_SMI}
                             required
                             readOnly={true}
                         />
@@ -569,11 +588,12 @@ const Edit = () => {
                             aria-labelledby="jadwal-tab"
                         >
                             <TableJadwal
-                                onDataChange={() => {}}
+                                onDataChange={() => settableDetailJadwal}
                                 header={formState.suku_bunga}
                                 data={tableDetailJadwal}
                                 status={forms.status}
                                 generate={generate}
+                                onJatuhTempoChange={handleJatuhTempoChange} // <-- add this prop
                             />
                         </div>
                     </div>
@@ -639,7 +659,7 @@ const Edit = () => {
                                         "grace_periode",
                                         "suku_bunga",
                                         "jangka_waktu",
-                                        "total_bayar_ke_SMI",
+                                        "nilai_pembayaran_ke_SMI",
                                     ]}
                                     disabled={false}
                                 />
