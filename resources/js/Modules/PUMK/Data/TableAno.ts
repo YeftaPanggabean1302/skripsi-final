@@ -42,14 +42,14 @@ export const TableColumnMitraBinaanDetail = [
     { header: "Alamat", accessorKey: "alamat_mitra_binaan" },
     { header: "No Telepon ", accessorKey: "nomor_telepon" },
     { header: "Jenis Usaha ", accessorKey: "jenis_usaha" },
-    { header: "Sektor Penyaluran ", accessorKey: "sektor_penyaluran" },
-    { header: "Jumlah Pembiayaan ", accessorKey: "jumlah_pembiayaan" },
+    { header: "Sektor Penyaluran", accessorKey: "sektor_penyaluran" },
+    { header: "Jumlah Pembiayaan (Rp)", accessorKey: "jumlah_pembiayaan" },
     // { header: "Action", accessorKey: "id" }
 ];
 export const TableColumnKartuAngsuran = [
     { header: "Tahun Penyaluran", accessorKey: "tahun_penyaluran" },
     { header: "Nama Lembaga Penyalur", accessorKey: "nama_lembaga_penyalur" },
-    { header: "Jumlah Pinjaman", accessorKey: "jumlah_anggaran_pumk" },
+    { header: "Jumlah Pinjaman (Rp)", accessorKey: "jumlah_anggaran_pumk" },
     { header: "Jangka Waktu (Bulan)", accessorKey: "jangka_waktu_pembayaran" },
     { header: "Pembayaran Angsuran", accessorKey: "pembayaran_angsuran" },
     { header: "Status ", accessorKey: "status" },
@@ -103,7 +103,7 @@ export const TableColumnRekap = [
     // { header: "No", accessorKey: "no" },
     { header: "Nama Lembaga Penyalur", accessorKey: "nama_lembaga_penyalur" },
     { header: "Tahun Penyaluran", accessorKey: "tahun_penyaluran" },
-    { header: "Jumlah Pinjaman", accessorKey: "jumlah_anggaran_pumk" },
+    { header: "Jumlah Pinjaman (Rp)", accessorKey: "jumlah_anggaran_pumk" },
     { header: "Jangka Waktu Pembiayaan (bulan) ", accessorKey: "jangka_waktu_pembayaran" },
     { header: "Status Terkini ", accessorKey: "status_terkini" },
     // { header: "Status ", accessorKey: "status" },

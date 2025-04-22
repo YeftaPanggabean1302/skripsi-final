@@ -331,6 +331,13 @@ const Edit = () => {
         ];
     };
 
+    // Custom due date options for covenant + sebelum_jatuh_tempo
+    const covenantSebelumJatuhTempoDueDateOptions = [
+        { label: "30", value: "30" },
+        { label: "15", value: "15" },
+        { label: "7", value: "7" },
+    ];
+
     const dueDateDailyOptions = [
         { label: "1", value: "1" },
         { label: "2", value: "2" },
@@ -837,7 +844,14 @@ const Edit = () => {
                                                     <SelectForm
                                                         label="Due Date"
                                                         items={
-                                                            dueDateDailyOptions
+                                                            formState.email[0]
+                                                                .modul ===
+                                                                "covenant" &&
+                                                            formState.email[0]
+                                                                .trigger ===
+                                                                "sebelum_jatuh_tempo"
+                                                                ? covenantSebelumJatuhTempoDueDateOptions
+                                                                : dueDateDailyOptions
                                                         }
                                                         onChange={handleChange(
                                                             "email.due_date",
@@ -1351,7 +1365,14 @@ const Edit = () => {
                                                     <SelectForm
                                                         label="Due Date"
                                                         items={
-                                                            dueDateDailyOptions
+                                                            formState.system[0]
+                                                                .modul ===
+                                                                "covenant" &&
+                                                            formState.system[0]
+                                                                .trigger ===
+                                                                "sebelum_jatuh_tempo"
+                                                                ? covenantSebelumJatuhTempoDueDateOptions
+                                                                : dueDateDailyOptions
                                                         }
                                                         onChange={handleChange(
                                                             "system.due_date",

@@ -44,6 +44,9 @@ class MitraBinaanTemplateExport implements FromCollection, WithHeadings, ShouldA
                 $validation->setPromptTitle('Pilih data dari list');
                 $validation->setPrompt('Pilih data dari drop-down list.');
                 $validation->setFormula1('"' . implode(',', $sektorPenyaluran) . '"');
+
+                // Set only the notes row (A9) font color to red
+                $sheet->getDelegate()->getStyle('I1')->getFont()->getColor()->setRGB('FF0000');
             }
         ];
     }
@@ -58,6 +61,8 @@ class MitraBinaanTemplateExport implements FromCollection, WithHeadings, ShouldA
             'Jenis Usaha',
             'Sektor Penyaluran',
             'Jumlah Pembiayaan',
+            '',
+            '*Notes: Mohon tidak merubah format yang sudah disesuaikan dengan template ini.',
         ];
     }
 }
