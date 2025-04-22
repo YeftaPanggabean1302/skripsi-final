@@ -178,7 +178,7 @@ class IndexController extends Controller
             // Save kartu_angsuran_details_pumk
             $saveAngsuranDetails[] = [
                 "angsuran_ke"                   => (int)  $jadwal['angsuran_ke'],
-                "bulan"                         => !empty($detail["bulan"]) ? $detail["bulan"] : "",
+                "bulan"                         => !empty($jadwal["bulan"]) ? $jadwal["bulan"] : "",
                 "bunga"                         => $this->parseToDecimal($jadwal['bunga']),
                 "pokok"                         => $this->parseToDecimal($jadwal['pokok']),
                 "nilai_angsuran_per_bulan"      => $this->parseToDecimal($jadwal['nilai_angsuran_per_bulan']),
