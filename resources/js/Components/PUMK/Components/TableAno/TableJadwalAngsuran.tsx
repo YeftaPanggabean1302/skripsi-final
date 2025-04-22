@@ -23,6 +23,7 @@ interface TableProps {
     header?: any;
     status?: string;
     generate?: boolean;
+    onJatuhTempoChange?: (index: number, value: string) => void; // add this
 }
 
 const Table = ({
@@ -31,6 +32,7 @@ const Table = ({
     header,
     status = "draft",
     generate,
+    onJatuhTempoChange, // add this
 }: TableProps) => {
     const [rows, setRows] = useState<Row[]>(() =>
         data.length > 0
@@ -89,9 +91,12 @@ const Table = ({
                         i === index ? value.toString().split("-")[0] : year,
                     ),
                 );
+                if (onJatuhTempoChange) {
+                    onJatuhTempoChange(index, value.toString());
+                }
             }
         },
-        [],
+        [onJatuhTempoChange],
     );
 
     const handleAddRow = useCallback(() => {

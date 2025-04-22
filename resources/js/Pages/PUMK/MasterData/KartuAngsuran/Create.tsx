@@ -33,7 +33,7 @@ interface FormState {
     periode_pembayaran: string;
     grace_periode: string;
     jumlah_anggaran_pumk: string;
-    total_bayar_ke_SMI: string;
+    nilai_pembayaran_ke_SMI: string;
 }
 
 const Create = () => {
@@ -50,7 +50,7 @@ const Create = () => {
         periode_pembayaran: "",
         grace_periode: "",
         jumlah_anggaran_pumk: "",
-        total_bayar_ke_SMI: "",
+        nilai_pembayaran_ke_SMI: "",
     });
     const [tableDetail, settableDetail] = useState([]);
     const [tableDetailJadwal, settableDetailJadwal] = useState([]);
@@ -71,7 +71,7 @@ const Create = () => {
         periode_pembayaran: null,
         grace_periode: null,
         jumlah_anggaran_pumk: null,
-        total_bayar_ke_SMI: null,
+        nilai_pembayaran_ke_SMI: null,
     });
     const [activeTab, setActiveTab] = useState("detail");
     const [generate, setGenerate] = useState(true);
@@ -189,7 +189,7 @@ const Create = () => {
         //             nilai_angsuran_per_bulan: 0,
         //             jasa_admin_porsi_BUMN: 0,
         //             jasa_admin_porsi_BAV_PMVD: 0,
-        //             total_bayar_ke_SMI: 0,
+        //             nilai_pembayaran_ke_SMI: 0,
         //             sisa_pokok: 0,
         //         });
 
@@ -206,7 +206,7 @@ const Create = () => {
         //         nilai_angsuran_per_bulan: 0,
         //         jasa_admin_porsi_BUMN: 0,
         //         jasa_admin_porsi_BAV_PMVD: 0,
-        //         total_bayar_ke_SMI: 0,
+        //         nilai_pembayaran_ke_SMI: 0,
         //         sisa_pokok: 0,
         //     });
         // }
@@ -235,7 +235,7 @@ const Create = () => {
             settableDetailJadwal(response.data.jadwal_kartu_angsuran);
             setFormState((prevState) => ({
                 ...prevState,
-                total_bayar_ke_SMI: response.data.nilai_pembayaran_smi,
+                nilai_pembayaran_ke_SMI: response.data.nilai_pembayaran_smi,
             }));
             setGenerate(false);
         } catch (error) {
@@ -340,7 +340,7 @@ const Create = () => {
                     <div className="col-6">
                         <InputForm
                             type="text"
-                            label="Jumlah Anggaran PUMK"
+                            label="Jumlah Anggaran PUMK (Rp)"
                             placeholder=" Masukkan jumlah anggaran PUMK"
                             name="jumlah_anggaran_pumk"
                             onChange={handleChange("jumlah_anggaran_pumk")}
@@ -458,12 +458,12 @@ const Create = () => {
                     <div className="col-6">
                         <InputDecimalNumber
                             type="text"
-                            label="Nilai Pembayaran ke SMI"
+                            label="Nilai Pembayaran ke SMI (Rp)"
                             placeholder="Masukkan Nilai Pembayaran ke SMI"
-                            name="total_bayar_ke_SMI"
-                            onChange={handleChange("total_bayar_ke_SMI")}
-                            value={formState.total_bayar_ke_SMI}
-                            errorMessage={errors.total_bayar_ke_SMI}
+                            name="nilai_pembayaran_ke_SMI"
+                            onChange={handleChange("nilai_pembayaran_ke_SMI")}
+                            value={formState.nilai_pembayaran_ke_SMI}
+                            errorMessage={errors.nilai_pembayaran_ke_SMI}
                             readOnly={true}
                             required
                         />
@@ -615,9 +615,11 @@ const Create = () => {
                                         "grace_periode",
                                         "suku_bunga",
                                         "suku_bunga_per_bulan",
+                                        "persentase_jasa_admin_porsi_BUMN",
+                                        "persentase_jasa_admin_porsi_BAV_PMVD",
                                         "tanggal_mulai_angsuran",
                                         "jangka_waktu",
-                                        "total_bayar_ke_SMI",
+                                        "nilai_pembayaran_ke_SMI",
                                     ]}
                                     disabled={generate}
                                 />

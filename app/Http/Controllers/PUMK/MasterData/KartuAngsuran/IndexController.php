@@ -134,7 +134,7 @@ class IndexController extends Controller
             "persentase_jasa_admin_porsi_BUMN"      => $formsData["persentase_jasa_admin_porsi_BUMN"],
             "persentase_jasa_admin_porsi_BAV_PMVD"  => $formsData["persentase_jasa_admin_porsi_BAV_PMVD"],
             "grace_periode"                         => (int) $formsData["grace_periode"],
-            "total_bayar_ke_SMI"                    => $this->parseToDecimal($formsData["total_bayar_ke_SMI"]),
+            "total_bayar_ke_SMI"                    => $this->parseToDecimal($formsData["nilai_pembayaran_ke_SMI"]),
             "status"                                => $status,
             "created_by"                            => $curUser->id,
             "updated_by"                            => $curUser->id,
@@ -167,6 +167,14 @@ class IndexController extends Controller
         }
 
         foreach ($tableDetailsJadwal as $keyJadwal => $jadwal) {
+            $jatuh_tempo = (empty($jadwal['jatuh_tempo'])) ? date("Y-m-d") : Carbon::parse($jadwal['jatuh_tempo']);
+            $now = Carbon::now();
+            $daysDifference = $now->diffInWeekdays($jatuh_tempo);
+            $status = "jatuh tempo";
+            if($now->startOfDay()->lte($jatuh_tempo->startOfDay()) && $daysDifference >= 0){
+                $status = "belum jatuh tempo";
+            }
+
             // Save kartu_angsuran_details_pumk
             $saveAngsuranDetails[] = [
                 "angsuran_ke"                   => (int)  $jadwal['angsuran_ke'],
@@ -178,7 +186,8 @@ class IndexController extends Controller
                 "jasa_admin_porsi_BAV_PMVD"     => $this->parseToDecimal($jadwal['jasa_admin_porsi_BAV_PMVD']),
                 "total_bayar_ke_SMI"            => $this->parseToDecimal($jadwal['total_bayar_ke_SMI']),
                 "sisa_pokok"                    => $this->parseToDecimal($jadwal['sisa_pokok']),
-                "jatuh_tempo"                   => (empty($jadwal['jatuh_tempo'])) ? date("Y-m-d") : Carbon::parse($jadwal['jatuh_tempo'])->format("Y-m-d"),
+                "jatuh_tempo"                   => $jatuh_tempo,
+                "status"                        => $status,
                 "created_by"                    => $curUser->id,
                 "updated_by"                    => $curUser->id,
                 "created_at"                    => date("Y-m-d H:i:s"),
@@ -548,7 +557,7 @@ class IndexController extends Controller
             "persentase_jasa_admin_porsi_BUMN"      => $formsData["persentase_jasa_admin_porsi_BUMN"],
             "persentase_jasa_admin_porsi_BAV_PMVD"  => $formsData["persentase_jasa_admin_porsi_BAV_PMVD"],
             "grace_periode"                         => (int) $formsData["grace_periode"],
-            "total_bayar_ke_SMI"                    => $this->parseToDecimal($formsData["total_bayar_ke_SMI"]),
+            "total_bayar_ke_SMI"                    => $this->parseToDecimal($formsData["nilai_pembayaran_ke_SMI"]),
             "status"                                => $status,
             "updated_by"                            => $curUser->id,
             "updated_at"                            => date("Y-m-d H:i:s"),
@@ -583,6 +592,14 @@ class IndexController extends Controller
         }
 
         foreach ($tableDetailsJadwal as $keyJadwal => $jadwal) {
+            $jatuh_tempo = (empty($jadwal['jatuh_tempo'])) ? date("Y-m-d") : Carbon::parse($jadwal['jatuh_tempo']);
+            $now = Carbon::now();
+            $daysDifference = $now->diffInWeekdays($jatuh_tempo);
+            $status = "jatuh tempo";
+            if($now->startOfDay()->lte($jatuh_tempo->startOfDay()) && $daysDifference >= 0){
+                $status = "belum jatuh tempo";
+            }
+
             // Save kartu_angsuran_details_pumk
             $currentIdJadwal[] = $jadwal["id"];
             $saveAngsuranDetails[] = [
@@ -597,12 +614,18 @@ class IndexController extends Controller
                 "jasa_admin_porsi_BAV_PMVD"     => $this->parseToDecimal($jadwal['jasa_admin_porsi_BAV_PMVD']),
                 "total_bayar_ke_SMI"            => $this->parseToDecimal($jadwal['total_bayar_ke_SMI']),
                 "sisa_pokok"                    => $this->parseToDecimal($jadwal['sisa_pokok']),
-                "jatuh_tempo"                   => (empty($jadwal['jatuh_tempo'])) ? date("Y-m-d") : Carbon::parse($jadwal['jatuh_tempo'])->format("Y-m-d"),
+                "jatuh_tempo"                   => $jatuh_tempo,
+                "status"                        => $status,
                 "created_by"                    => $curUser->id,
                 "updated_by"                    => $curUser->id,
                 "created_at"                    => date("Y-m-d H:i:s"),
                 "updated_at"                    => date("Y-m-d H:i:s")
             ];
+
+            if(!$formsData["isEditable"]){
+                $listJatuhTempo[] = $jadwal['jatuh_tempo'];
+                $listStatus[] = $status;
+            }
         }
 
         // Fields to check for changes
@@ -615,13 +638,13 @@ class IndexController extends Controller
         ];
 
         // Check if any critical fields have changed
-        $isFieldChange = false;
-        foreach ($requiredFields as $field => $newValue) {
-            if ($kartuAngsuran->$field != $newValue) {
-                $isFieldChange = true;
-                break;
-            }
-        }
+        // $isFieldChange = false;
+        // foreach ($requiredFields as $field => $newValue) {
+        //     if ($kartuAngsuran->$field != $newValue) {
+        //         $isFieldChange = true;
+        //         break;
+        //     }
+        // }
 
         DB::beginTransaction();
 
@@ -629,7 +652,7 @@ class IndexController extends Controller
             // Save the main data
             $update = $kartuAngsuran->update($saveData);
 
-            if($isFieldChange){
+            if($formsData["isEditable"]){
                 // Delete all data in kartu angsuran detail
                 $kartuAngsuran->kartu_angsuran_details_pumk()->delete();
 
@@ -650,6 +673,19 @@ class IndexController extends Controller
 
                 // Insert into kartu_angsuran_details_pumk
                 KartuAngsuranJadwal::insert($saveAngsuranDetails);
+            } else {
+                $kartuAngsuranJadwals = $kartuAngsuran->jadwal_kartu_angsuran_details_pumk;
+
+                foreach ($kartuAngsuranJadwals as $key => $kartuAngsuranJadwal) {
+                    $kartuAngsuranJadwal->update([
+                        "jatuh_tempo" => $listJatuhTempo[$key],
+                    ]);
+                    if(in_array($kartuAngsuranJadwal->status, ['jatuh tempo', 'belum jatuh tempo'])){
+                        $kartuAngsuranJadwal->update([
+                            "status" => $listStatus[$key],
+                        ]);
+                    }
+                }
             }
 
             // Log the action

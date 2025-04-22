@@ -238,7 +238,7 @@ const Detail = ({ details }: DetailProps) => {
                                         key: "grace_periode",
                                     },
                                     {
-                                        label: "Total Pembayaran ke SMI",
+                                        label: "Total Pembayaran ke SMI (Rp)",
                                         key: "total_bayar_ke_SMI",
                                     },
                                 ]}
