@@ -235,7 +235,7 @@ const Table = ({ data = [], onDataChange }: TableProps) => {
                                         <span className="text-danger">*</span>
                                     </th>
                                     <th>
-                                        Jumlah Anggaran{" "}
+                                        Jumlah Anggaran (Rp){" "}
                                         <span className="text-danger">*</span>
                                     </th>
                                     <th>

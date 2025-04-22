@@ -260,7 +260,7 @@ const Create = () => {
                     </div>
                     <div className="col-6">
                         <InputDecimalNumber
-                            label="Jumlah Anggaran PUMK"
+                            label="Jumlah Anggaran PUMK (Rp)"
                             placeholder="Masukan Jumlah Anggaran PUMK"
                             name="jumlah_anggaran_pumk"
                             onChange={handleChange("jumlah_anggaran_pumk")}

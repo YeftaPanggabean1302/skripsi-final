@@ -354,7 +354,7 @@ class LembagaPenyalurDetailsModels extends Model implements Auditable
         $perhitunganLabels = [
             ["label" => "Tahun Penyaluran", "key" => "tahun_penyaluran"],
             ["label" => "Suku Bunga", "key" => "suku_bunga"],
-            ["label" => "Jumlah Pinjaman PUMK", "key" => "jumlah_anggaran_pumk"],
+            ["label" => "Jumlah Pinjaman PUMK (Rp)", "key" => "jumlah_anggaran_pumk"],
             ["label" => "Janga Waktu (Bulan)", "key" => "jangka_waktu_pembayaran"],
         ];
 

@@ -233,7 +233,7 @@ const Edit = () => {
                     <div className="col-6">
                         <InputForm
                             type="text"
-                            label="Jumlah Anggaran PUMK"
+                            label="Jumlah Anggaran PUMK (Rp)"
                             placeholder=""
                             name="jumlah_anggaran_pumk"
                             onChange={handleChange("jumlah_anggaran_pumk")}
