@@ -313,7 +313,7 @@ const Edit = ({ details }: EditForm) => {
                     <div className="col-6">
                         <InputDecimalNumber
                             name={"jumlah_anggaran"}
-                            label="Jumlah Anggaran PUMK (Rp)"
+                            label="Jumlah Anggaran PUMK"
                             placeholder={"Masukan Jumlah Anggaran PUMK"}
                             value={formState.jumlah_anggaran_pumk}
                             readOnly={true}
