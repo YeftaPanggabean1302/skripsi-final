@@ -239,6 +239,7 @@ const Create = () => {
         { label: "General", value: "general" },
         { label: "Sebelum Jatuh Tempo", value: "sebelum_jatuh_tempo" },
         { label: "Jatuh Tempo", value: "jatuh_tempo" },
+        { label: "Sudah Jatuh Tempo", value: "sudah_jatuh_tempo" },
         { label: "Disetujui", value: "disetujui" },
         { label: "Ditolak", value: "ditolak" },
         { label: "Upload Reminder", value: "upload_reminder" },
@@ -249,7 +250,8 @@ const Create = () => {
             trigger === "disetujui" ||
             trigger === "ditolak" ||
             trigger === "upload_reminder" ||
-            trigger === "jatuh_tempo"
+            trigger === "jatuh_tempo" ||
+            trigger === "sudah_jatuh_tempo"
         );
     };
 

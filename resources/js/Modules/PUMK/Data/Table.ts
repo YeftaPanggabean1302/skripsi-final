@@ -3,7 +3,7 @@ export const TableColumnAssessment = [
     { header: "Nama Lembaga Penyalur", accessorKey: "nama_lembaga" },
     { header: "Alamat Lembaga Penyalur", accessorKey: "alamat_lembaga" },
     { header: "Tanggal Assessment", accessorKey: "tanggal_assessment" },
-    { header: "Jumlah Anggaran (Rp)", accessorKey: "jumlah_anggaran" },
+    { header: "Jumlah Anggaran", accessorKey: "jumlah_anggaran" },
     { header: "Status", accessorKey : "status" },
     { header: "Action", accessorKey: "id" }
 ];
@@ -32,13 +32,13 @@ export const TableLembagaPenyalur = [
     {header : "Nama Lembaga Penyalur", accessorKey : "nama_lembaga_penyalur"},
     {header : "Nama PIC", accessorKey : "nama_pic"},
     {header : "Alamat", accessorKey : "alamat_lembaga_penyalur"},
-    {header : "Jumlah Penyaluran PUMK (Rp)", accessorKey : "jumlah_penyaluran_pumk"},
+    {header : "Jumlah Penyaluran PUMK", accessorKey : "jumlah_penyaluran_pumk"},
     { header: "Action", accessorKey: "id" },
 ];
 
 export const TableLembagaPenyalurDetail = [
     {header : "Tahun Penyaluran", accessorKey : "tahun_penyaluran"},
-    {header : "Jumlah Penyaluran (Rp)", accessorKey : "jumlah_anggaran"},
+    {header : "Jumlah Penyaluran", accessorKey : "jumlah_anggaran"},
     {header : "Provinsi Penyaluran", accessorKey : "province"},
     {header : "Wilayah Penyaluran", accessorKey : "city"},
 ];
@@ -68,7 +68,7 @@ export const TableColumnListMitraDetail = [
     { header: "No Telepon", accessorKey: "nomor_telepon" },
     { header: "Jenis Usaha", accessorKey: "jenis_usaha" },
     { header: "Sektor Penyalur", accessorKey : "sektor_penyaluran" },
-    { header: "Jumlah Pembiayaan (Rp)", accessorKey: "jumlah_pembiayaan" },
+    { header: "Jumlah Pembiayaan", accessorKey: "jumlah_pembiayaan" },
 ];
 
 export const TableListMitraBinaan = [

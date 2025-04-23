@@ -32,7 +32,8 @@ class CovenantDetail extends Model implements Auditable
         return $this->morphMany(Approval::class, 'requestable');
     }
 
-    public function created_by_user(){
+    public function created_by_user()
+    {
         return $this->belongsTo(User::class, 'created_by', 'id');
     }
 
@@ -48,19 +49,19 @@ class CovenantDetail extends Model implements Auditable
         $jatuh_tempo = Carbon::createFromFormat('Y-m-d', $this->tanggal_jatuh_tempo);
         $daysDifference = $now->diffInWeekdays($jatuh_tempo);
 
-        if($now->startOfDay()->lte($jatuh_tempo->startOfDay())){
+        if ($now->startOfDay()->lte($jatuh_tempo->startOfDay())) {
             $user = User::find($this->updated_by);
-            if($daysDifference == 0){
+            if ($daysDifference == 0) {
                 ReminderModel::create(
                     ["ids_primary_module" => $this->id, "module" => "covenant", "messages" => "<strong>" . $this->nama_dokumen . "</strong> telah jatuh tempo pada hari ini, mohon untuk segera mengumpulkan dokumen.", "to_role" => json_encode([$user->role_id])]
                 );
-            } elseif ($daysDifference == 1){
+            } elseif ($daysDifference == 1) {
                 ReminderModel::create(
-                    ["ids_primary_module" => $this->id, "module" => "covenant", "messages" => "<strong>" . $this->nama_dokumen . "</strong>, akan jatuh tempo besok pada tanggal ". date_format($jatuh_tempo, "d F Y") . ", mohon untuk segera mengumpulkan dokumen.", "to_role" => json_encode([$user->role_id])]
+                    ["ids_primary_module" => $this->id, "module" => "covenant", "messages" => "<strong>" . $this->nama_dokumen . "</strong>, akan jatuh tempo besok pada tanggal " . date_format($jatuh_tempo, "d F Y") . ", mohon untuk segera mengumpulkan dokumen.", "to_role" => json_encode([$user->role_id])]
                 );
-            } elseif (in_array($daysDifference, [2,3])){
+            } elseif (in_array($daysDifference, [2, 3])) {
                 ReminderModel::create(
-                    ["ids_primary_module" => $this->id, "module" => "covenant", "messages" => "<strong>" . $this->nama_dokumen . "</strong>, akan jatuh tempo ".$daysDifference." hari lagi pada tangal ". date_format($jatuh_tempo, "d F Y") . ", mohon untuk segera mengumpulkan dokumen.", "to_role" => json_encode([$user->role_id])]
+                    ["ids_primary_module" => $this->id, "module" => "covenant", "messages" => "<strong>" . $this->nama_dokumen . "</strong>, akan jatuh tempo " . $daysDifference . " hari lagi pada tangal " . date_format($jatuh_tempo, "d F Y") . ", mohon untuk segera mengumpulkan dokumen.", "to_role" => json_encode([$user->role_id])]
                 );
             }
         }
@@ -75,12 +76,12 @@ class CovenantDetail extends Model implements Auditable
         $due = json_decode($notification->due, true);
         $due = $due ? $due[0] : 0;
 
-        if($notification->trigger === "sebelum_jatuh_tempo"){
-            if($notification->schedule === 'd+'){
-                if($now->startOfDay()->gt($jatuh_tempo->startOfDay())){
+        if ($notification->trigger === "sebelum_jatuh_tempo") {
+            if ($notification->schedule === 'd+') {
+                if ($now->startOfDay()->gt($jatuh_tempo->startOfDay())) {
                     $user = User::find($this->updated_by);
-                    if($daysDifference == $due){
-                        if($notification->media === "email"){
+                    if ($daysDifference == $due) {
+                        if ($notification->media === "email") {
                             $notification->sendEmail([]);
                         } else {
                             ReminderModel::create(
@@ -89,11 +90,11 @@ class CovenantDetail extends Model implements Auditable
                         }
                     }
                 }
-            } elseif($notification->schedule === 'd-'){
-                if($now->startOfDay()->lt($jatuh_tempo->startOfDay())){
+            } elseif ($notification->schedule === 'd-') {
+                if ($now->startOfDay()->lt($jatuh_tempo->startOfDay())) {
                     $user = User::find($this->updated_by);
-                    if($daysDifference == $due){
-                        if($notification->media === "email"){
+                    if ($daysDifference == $due) {
+                        if ($notification->media === "email") {
                             $notification->sendEmail([]);
                         } else {
                             ReminderModel::create(
@@ -103,11 +104,22 @@ class CovenantDetail extends Model implements Auditable
                     }
                 }
             }
-        } elseif($notification->trigger === "jatuh_tempo"){
-            if($now->startOfDay()->gte($jatuh_tempo->startOfDay()) && $now->isMonday()){
+        } elseif ($notification->trigger === "jatuh_tempo") {
+            if ($now->startOfDay()->equalTo($jatuh_tempo->startOfDay())) {
                 $user = User::find($this->updated_by);
-                if($daysDifference >= 0){
-                    if($notification->media === "email"){
+                if ($notification->media === "email") {
+                    $notification->sendEmail([]);
+                } else {
+                    ReminderModel::create(
+                        ["ids_primary_module" => $this->id, "module" => "covenant", "messages" => $notification->message, "to_role" => json_encode([$user->role_id])]
+                    );
+                }
+            }
+        } elseif ($notification->trigger === "sudah_jatuh_tempo") {
+            if ($now->startOfDay()->gte($jatuh_tempo->startOfDay()) && $now->isMonday()) {
+                $user = User::find($this->updated_by);
+                if ($daysDifference >= 0) {
+                    if ($notification->media === "email") {
                         $notification->sendEmail([]);
                     } else {
                         ReminderModel::create(
@@ -122,13 +134,13 @@ class CovenantDetail extends Model implements Auditable
     public function detailCovenantLabels()
     {
         $labels = [
-            [ "header" => "Nama Dokumen", "accessorKey" => "nama_dokumen" ],
-            [ "header" => "Tanggal Jatuh Tempo", "accessorKey" => "tanggal_jatuh_tempo" ],
-            [ "header" => "Tanggal Pemenuhan", "accessorKey" => "tanggal_pemenuhan" ],
-            [ "header" => "Dokumen", "accessorKey" => "dokumen" ],
-            [ "header" => "Status", "accessorKey" => "request_status" ],
-            [ "header" => "Alasan", "accessorKey" => "alasan" ],
-            [ "header" => "Action", "accessorKey" => "id" ]
+            ["header" => "Nama Dokumen", "accessorKey" => "nama_dokumen"],
+            ["header" => "Tanggal Jatuh Tempo", "accessorKey" => "tanggal_jatuh_tempo"],
+            ["header" => "Tanggal Pemenuhan", "accessorKey" => "tanggal_pemenuhan"],
+            ["header" => "Dokumen", "accessorKey" => "dokumen"],
+            ["header" => "Status", "accessorKey" => "request_status"],
+            ["header" => "Alasan", "accessorKey" => "alasan"],
+            ["header" => "Action", "accessorKey" => "id"]
         ];
 
         return $labels;
