@@ -104,6 +104,7 @@ export const SubmitButton = ({
             const exemptTriggers = [
                 "sebelum_jatuh_tempo",
                 "jatuh_tempo",
+                "sudah_jatuh_tempo", // add this line
                 "disetujui",
                 "ditolak",
                 "upload_reminder",
@@ -198,6 +199,7 @@ export const SubmitButton = ({
             const exemptTriggers = [
                 "sebelum_jatuh_tempo",
                 "jatuh_tempo",
+                "sudah_jatuh_tempo", // add this line
                 "disetujui",
                 "ditolak",
                 "upload_reminder",

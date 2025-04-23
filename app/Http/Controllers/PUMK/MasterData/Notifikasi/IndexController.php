@@ -248,6 +248,10 @@ class IndexController extends Controller
             if ($formData["form"][$value][0]["schedule"] == "monthly") {
                 $dataToSave[$key]["due"] = json_encode(array_column($formData["due_date"]["monthly"][$value], "value"));
             };
+
+            if ($formData["form"][$value][0]["schedule"] == "d+" || $formData["form"][$value][0]["schedule"] == "d-") {
+                $dataToSave[$key]["due"] = json_encode([$formData["form"][$value][0]["due_date"]]);
+            }
         endforeach;
 
         DB::beginTransaction();

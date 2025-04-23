@@ -49,7 +49,7 @@ export const TableColumnMitraBinaanDetail = [
 export const TableColumnKartuAngsuran = [
     { header: "Tahun Penyaluran", accessorKey: "tahun_penyaluran" },
     { header: "Nama Lembaga Penyalur", accessorKey: "nama_lembaga_penyalur" },
-    { header: "Jumlah Pinjaman (Rp)", accessorKey: "jumlah_anggaran_pumk" },
+    { header: "Jumlah Pinjaman", accessorKey: "jumlah_anggaran_pumk" },
     { header: "Jangka Waktu (Bulan)", accessorKey: "jangka_waktu_pembayaran" },
     { header: "Pembayaran Angsuran", accessorKey: "pembayaran_angsuran" },
     { header: "Status ", accessorKey: "status" },
@@ -103,7 +103,7 @@ export const TableColumnRekap = [
     // { header: "No", accessorKey: "no" },
     { header: "Nama Lembaga Penyalur", accessorKey: "nama_lembaga_penyalur" },
     { header: "Tahun Penyaluran", accessorKey: "tahun_penyaluran" },
-    { header: "Jumlah Pinjaman (Rp)", accessorKey: "jumlah_anggaran_pumk" },
+    { header: "Jumlah Pinjaman", accessorKey: "jumlah_anggaran_pumk" },
     { header: "Jangka Waktu Pembiayaan (bulan) ", accessorKey: "jangka_waktu_pembayaran" },
     { header: "Status Terkini ", accessorKey: "status_terkini" },
     // { header: "Status ", accessorKey: "status" },

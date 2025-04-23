@@ -266,6 +266,8 @@ const Edit = () => {
             }
             return newState;
         });
+
+        console.log("Form State:", formState);
     };
 
     const StyledItem = styled.div`
@@ -397,6 +399,7 @@ const Edit = () => {
         { label: "General", value: "general" },
         { label: "Sebelum Jatuh Tempo", value: "sebelum_jatuh_tempo" },
         { label: "Jatuh Tempo", value: "jatuh_tempo" },
+        { label: "Sudah Jatuh Tempo", value: "sudah_jatuh_tempo" }, // added
         { label: "Disetujui", value: "disetujui" },
         { label: "Ditolak", value: "ditolak" },
         { label: "Upload Reminder", value: "upload_reminder" },
@@ -407,7 +410,8 @@ const Edit = () => {
             trigger === "disetujui" ||
             trigger === "ditolak" ||
             trigger === "upload_reminder" ||
-            trigger === "jatuh_tempo"
+            trigger === "jatuh_tempo" ||
+            trigger === "sudah_jatuh_tempo" // treat same as jatuh_tempo
         );
     };
 
