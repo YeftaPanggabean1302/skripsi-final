@@ -1,4 +1,5 @@
 import classNames from "classnames";
+import { isNull } from "lodash";
 import React, { useEffect, useState } from "react";
 
 interface InputFormProperty {
@@ -58,7 +59,65 @@ const InputForm: React.FC<InputFormProperty> = ({
 
         // Validate for required fields
         if (required && !newValue) {
-            setError(`${label} dibutuhkan.`);
+            let errorMessage = null;
+
+            // Check for required field validation
+            if (newValue == null || newValue === "") {
+                errorMessage = `"${name
+                    .replace(/pks/gi, "PKS")
+                    .replace(/fpkk/gi, "FPKK")
+                    .replace(/pumk/gi, "PUMK")
+                    .replace(/pic/gi, "PIC")
+                    .replace(
+                        /_./g,
+                        (match) => " " + match.charAt(1).toUpperCase(),
+                    )
+                    .replace(/^./, (match) =>
+                        match.toUpperCase(),
+                    )}" dibutuhkan.`;
+            } else if (typeof newValue === "string" && !newValue.trim()) {
+                errorMessage = `"${name
+                    .replace(/pks/gi, "PKS")
+                    .replace(/fpkk/gi, "FPKK")
+                    .replace(/pumk/gi, "PUMK")
+                    .replace(/pic/gi, "PIC")
+                    .replace(
+                        /_./g,
+                        (match) => " " + match.charAt(1).toUpperCase(),
+                    )
+                    .replace(/^./, (match) =>
+                        match.toUpperCase(),
+                    )}" dibutuhkan.`;
+            }
+
+            if (
+                name == "total_bayar_ke_SMI" &&
+                (newValue == "" || newValue == "0")
+            ) {
+                errorMessage = `"${name
+                    .replace(
+                        /_./g,
+                        (match) => " " + match.charAt(1).toUpperCase(),
+                    )
+                    .replace(/^./, (match) =>
+                        match.toUpperCase(),
+                    )}" dibutuhkan.`;
+            }
+
+            if (
+                name == "persentase_jasa_admin_porsi_BUMN" &&
+                (newValue == "" || newValue == "0" || isNull(newValue))
+            ) {
+                errorMessage = `"Persentase Jasa Admin PT SMI" dibutuhkan.`;
+            }
+
+            if (
+                name == "persentase_jasa_admin_porsi_BAV_PMVD" &&
+                (newValue == "" || newValue == "0" || isNull(newValue))
+            ) {
+                errorMessage = `"Persentase Jasa Admin Penyalur" dibutuhkan.`;
+            }
+            setError(errorMessage);
         } else if (
             minLength &&
             typeof newValue === "string" &&

@@ -124,7 +124,7 @@ const Detail = ({ details }: DetailProps) => {
                                         key: "sektor_bantuan",
                                     },
                                     {
-                                        label: "Jumlah Anggaran PUMK (Rp)",
+                                        label: "Jumlah Anggaran PUMK",
                                         key: "jumlah_anggaran",
                                     },
                                     {

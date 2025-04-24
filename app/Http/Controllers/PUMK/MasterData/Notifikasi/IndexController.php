@@ -57,7 +57,11 @@ class IndexController extends Controller
 
         // Sort by request if exist
         if ($request->has('sortColumn') && !empty($request->input('sortColumn'))) {
-            $query->orderBy($request->input('sortColumn'), $request->input("sortOrder"));
+            $sortColumn = $request->input('sortColumn');
+            if($sortColumn == "modul_formatted") {
+                $sortColumn = "modul";
+            }
+            $query->orderBy($sortColumn, $request->input("sortOrder"));
         } else {
             $query->orderBy('notification_pumk.updated_at', "DESC");
         }
@@ -70,7 +74,6 @@ class IndexController extends Controller
                 'fpkk' => 'FPKK',
                 'pks' => 'PKS',
                 'spm_pum' => 'SPM/PUM',
-                // Add more mappings as needed
             ];
 
             $item->modul_formatted = $moduleFormatMap[$item->modul] ?? $item->modul;

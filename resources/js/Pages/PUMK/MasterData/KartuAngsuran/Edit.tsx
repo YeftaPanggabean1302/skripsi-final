@@ -658,6 +658,10 @@ const Edit = () => {
                                         "jumlah_anggaran_pumk",
                                         "grace_periode",
                                         "suku_bunga",
+                                        "suku_bunga_per_bulan",
+                                        "persentase_jasa_admin_porsi_BUMN",
+                                        "persentase_jasa_admin_porsi_BAV_PMVD",
+                                        "tanggal_mulai_angsuran",
                                         "jangka_waktu",
                                         "nilai_pembayaran_ke_SMI",
                                     ]}

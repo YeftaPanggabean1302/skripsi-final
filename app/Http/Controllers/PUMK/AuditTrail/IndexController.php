@@ -90,9 +90,12 @@ class IndexController extends Controller
             } else {
                 // Prevent SQL injection by allowing only known columns
                 $allowedColumns = [
-                    'name', 'url', 'event', 'ip_address', 'created_at', 'updated_at', 'auditable_type'
+                    'name', 'url', 'event', 'ip_address', 'created_at', 'formated_dates', 'auditable_type'
                 ];
                 if (in_array($sortColumn, $allowedColumns)) {
+                    if($sortColumn == "formated_dates"):
+                        $sortColumn = "audits.created_at";
+                    endif;
                     $query->orderBy($sortColumn, $sortOrder);
                 } else {
                     $query->orderBy('audits.updated_at', 'DESC');
