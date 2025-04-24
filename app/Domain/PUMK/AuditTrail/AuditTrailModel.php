@@ -16,6 +16,7 @@ class AuditTrailModel extends Model
         $map = [
             'App\Domain\PUMK\LembagaPenyalur\Models\LembagaPenyalurModels' => 'Lembaga Penyalur',
             'App\Domain\PUMK\LembagaPenyalur\Models\LembagaPenyalurDetailsModels' => 'Lembaga Penyalur',
+            'App\Domain\PUMK\LembagaPenyalur\Models\LembagaPenyalurDetailsLocationsModels' => 'Lembaga Penyalur',
             'App\Domain\PUMK\RekapPenyaluran\Models\RekapPenyaluranModels' => 'Rekap Penyaluran',
             'App\Domain\PUMK\MasterData\Models\KartuAngsuran' => 'Kartu Angsuran',
             'App\Domain\PUMK\MasterData\Models\KartuAngsuranDetail' => 'Kartu Angsuran',
@@ -46,6 +47,7 @@ class AuditTrailModel extends Model
         return [
             'App\Domain\PUMK\LembagaPenyalur\Models\LembagaPenyalurModels' => 'Lembaga Penyalur',
             'App\Domain\PUMK\LembagaPenyalur\Models\LembagaPenyalurDetailsModels' => 'Lembaga Penyalur',
+            'App\Domain\PUMK\LembagaPenyalur\Models\LembagaPenyalurDetailsLocationsModels' => 'Lembaga Penyalur',
             'App\Domain\PUMK\RekapPenyaluran\Models\RekapPenyaluranModels' => 'Rekap Penyaluran',
             'App\Domain\PUMK\MasterData\Models\KartuAngsuran' => 'Kartu Angsuran',
             'App\Domain\PUMK\MasterData\Models\KartuAngsuranDetail' => 'Kartu Angsuran',
