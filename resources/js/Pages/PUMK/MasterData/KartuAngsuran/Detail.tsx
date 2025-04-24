@@ -121,7 +121,7 @@ const Detail = ({ details }: DetailProps) => {
                                     },
                                     {
                                         key: "jumlah_anggaran_pumk",
-                                        label: "Jumlah Anggaran PUMK (Rp)",
+                                        label: "Jumlah Anggaran PUMK",
                                     },
                                     {
                                         key: "persentase_jasa_admin_porsi_BUMN",
@@ -145,7 +145,7 @@ const Detail = ({ details }: DetailProps) => {
                                     },
                                     {
                                         key: "total_bayar_ke_SMI",
-                                        label: "Total Bayar ke SMI (Rp)",
+                                        label: "Total Bayar ke SMI",
                                     },
                                 ]}
                                 data={{

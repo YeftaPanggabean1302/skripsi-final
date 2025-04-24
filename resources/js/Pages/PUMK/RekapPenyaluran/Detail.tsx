@@ -27,6 +27,7 @@ import StatusCard from "@/Components/PUMK/Components/ChartAno/StatusBox";
 import PdfPreview from "@/Components/PUMK/Components/IFrame/PdfPreview";
 import { CardNested } from "@/Components/PUMK/Components/Cards/CardNested";
 import TableReminderCovenantPUMK from "@/Components/PUMK/Components/Table/TableReminderCovenantPUMK";
+import DoughnutProgressShadow from "@/Components/PUMK/Components/ChartAno/DoughnutProgressShadow";
 
 const Detail = (data) => {
     const [isCollapseOpen, setCollapseOpen] = useState(false);
@@ -214,7 +215,7 @@ const Detail = (data) => {
 
         // Calculate the height of the image based on the scaled width
         const imgHeight = (contentHeight * imgWidth) / tempDiv.clientWidth; // Original height based on width
-        const scaledImgHeight = imgHeight * 0.8; // Apply height scaling
+        const scaledImgHeight = imgHeight * 0.7; // Apply height scaling
 
         let heightLeft = scaledImgHeight;
 
@@ -307,6 +308,12 @@ const Detail = (data) => {
                             )}
                         </button>
                     </div>
+                    <DoughnutProgressShadow
+                        percentage={
+                            data.progressDokumentasiPenyaluran.percentage
+                        }
+                        label=""
+                    />
                     <CardNoHeader addClassCard="border-0" addClass="m-4">
                         <div className="custom-tabs-pumk">
                             <ul className="nav nav-tabs">

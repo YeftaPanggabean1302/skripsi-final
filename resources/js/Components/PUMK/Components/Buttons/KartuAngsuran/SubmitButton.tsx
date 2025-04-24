@@ -1,6 +1,7 @@
 import { EndPointRoutePumk } from "@/Enums/RoutePUMK";
 import { Inertia } from "@inertiajs/inertia";
 import Axios from "axios";
+import { isNull } from "lodash";
 import React, { useState } from "react";
 import Swal from "sweetalert2";
 
@@ -46,6 +47,7 @@ export const SubmitButton = ({
             // Check for required field validation
             if (fieldValue == null || fieldValue === "") {
                 errorMessage = `"${field
+                    .replace(/pumk/gi, "PUMK")
                     .replace(
                         /_./g,
                         (match) => " " + match.charAt(1).toUpperCase(),
@@ -58,6 +60,7 @@ export const SubmitButton = ({
                 fieldValue.length === 0
             ) {
                 errorMessage = `"${field
+                    .replace(/pumk/gi, "PUMK")
                     .replace(
                         /_./g,
                         (match) => " " + match.charAt(1).toUpperCase(),
@@ -67,6 +70,7 @@ export const SubmitButton = ({
                     )}" dibutuhkan.`;
             } else if (typeof fieldValue === "string" && !fieldValue.trim()) {
                 errorMessage = `"${field
+                    .replace(/pumk/gi, "PUMK")
                     .replace(
                         /_./g,
                         (match) => " " + match.charAt(1).toUpperCase(),
@@ -88,6 +92,20 @@ export const SubmitButton = ({
                     .replace(/^./, (match) =>
                         match.toUpperCase(),
                     )}" dibutuhkan.`;
+            }
+
+            if (
+                field == "persentase_jasa_admin_porsi_BUMN" &&
+                (fieldValue == "" || fieldValue == "0" || isNull(fieldValue))
+            ) {
+                errorMessage = `"Persentase Jasa Admin PT SMI" dibutuhkan.`;
+            }
+
+            if (
+                field == "persentase_jasa_admin_porsi_BAV_PMVD" &&
+                (fieldValue == "" || fieldValue == "0" || isNull(fieldValue))
+            ) {
+                errorMessage = `"Persentase Jasa Admin Penyalur" dibutuhkan.`;
             }
 
             // If there's an error, trigger setFieldError to display it in InputForm (if setFieldError is provided)

@@ -217,7 +217,7 @@ const Detail = ({ details }: DetailProps) => {
                                         key: "suku_bunga",
                                     },
                                     {
-                                        label: "Jumlah Anggaran PUMK (Rp)",
+                                        label: "Jumlah Anggaran PUMK",
                                         key: "jumlah_anggaran_pumk",
                                     },
                                     {
@@ -241,7 +241,7 @@ const Detail = ({ details }: DetailProps) => {
                                         key: "grace_periode",
                                     },
                                     {
-                                        label: "Total Pembayaran ke SMI (Rp)",
+                                        label: "Total Pembayaran ke SMI",
                                         key: "total_bayar_ke_SMI",
                                     },
                                 ]}
