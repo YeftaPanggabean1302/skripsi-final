@@ -37,6 +37,7 @@ class IndexController extends Controller
 
         // Filter by search term if provided
         if ($request->has('search') || !empty($request->input("search"))) {
+
             $search = $request->input('search');
             $query->where(function ($q) use ($search) {
                 $q->where('name', 'like', '%' . $search . '%')
@@ -71,8 +72,38 @@ class IndexController extends Controller
             }
         }
 
+        // Sort by request if exist
+        // Handle sorting, including by 'modul'
+        if ($request->has('sortColumn') && !empty($request->input('sortColumn'))) {
+            $sortColumn = $request->input('sortColumn');
+            $sortOrder = $request->input('sortOrder', 'asc');
+
+            if ($sortColumn === 'module') {
+                // Order by module name using FIELD to map auditable_type to module name
+                $moduleMapping = AuditTrailModel::getModuleMapping();
+                $cases = [];
+                foreach ($moduleMapping as $type => $name) {
+                    $cases[] = "WHEN '{$type}' THEN '{$name}'";
+                }
+                $caseSql = implode(' ', $cases);
+                $query->orderByRaw("(CASE audits.auditable_type {$caseSql} ELSE '' END) {$sortOrder}");
+            } else {
+                // Prevent SQL injection by allowing only known columns
+                $allowedColumns = [
+                    'name', 'url', 'event', 'ip_address', 'created_at', 'updated_at', 'auditable_type'
+                ];
+                if (in_array($sortColumn, $allowedColumns)) {
+                    $query->orderBy($sortColumn, $sortOrder);
+                } else {
+                    $query->orderBy('audits.updated_at', 'DESC');
+                }
+            }
+        } else {
+            $query->orderBy('audits.updated_at', "DESC");
+        }
+
         // Execute the query and return the paginated data
-        $data = $query->orderBy('updated_at', "DESC")->paginate($request->get('per_page', 10));
+        $data = $query->paginate($request->get('per_page', 10));
 
         // Transform the collection to add module information
         $data->getCollection()->transform(function ($item) {
