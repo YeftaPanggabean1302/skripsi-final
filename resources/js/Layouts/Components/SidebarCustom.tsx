@@ -3,6 +3,7 @@ import { PermissionCheck } from "@/Utils/PermissionCheck";
 import React, { useState } from "react";
 import MenuItem from "./MenuItem";
 import { RouteActiveCheck } from "@/Utils/RouteActiveCheck";
+import { RoutePUMK } from "@/Enums/RoutePUMK";
 
 const SidebarCustom = () => {
     const segment = window.location.pathname.split("/");
@@ -115,7 +116,7 @@ const SidebarCustom = () => {
                 <div className="logo">
                     <a
                         className="navbar-brand pumk-navbar-brand d-flex align-items-end"
-                        href="./"
+                        href={RoutePUMK.Dashboard}
                     >
                         <img
                             className="sider__logo hidden-lg mx-1"
