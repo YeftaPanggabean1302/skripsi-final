@@ -4,7 +4,7 @@
 <?php
 $currentUrl = parse_url(url()->current());
 $path = $currentUrl['path'] ?? '';
-if(empty($path)){
+if (empty($path)) {
     $segment = explode('/', $path);
 } else {
     $segment = explode('/', $path);
@@ -20,7 +20,7 @@ if(empty($path)){
     <script src="{{ mix('/js/vendor.js') }}" defer></script>
     <script src="{{ mix('/js/manifest.js') }}" defer></script>
 
-    @if (isset($segment[1]) && $segment[1] == 'pumk')
+    @if (isset($segment[1]) && ($segment[1] == 'pumk' || $segment[1] == 'tjsl'))
         <meta name="last_activity" content="{{ session()->has('lastActivityTime') ? session('lastActivityTime') : 1 }}">
 
         {{-- Commented and move the configuration on app.js for fix sometimes the css not reload properly --}}
@@ -32,7 +32,13 @@ if(empty($path)){
         <link rel="stylesheet" href="{{ asset('pumk_resource/vendors/selectFX/css/cs-skin-elastic.css') }}">
         <link rel="stylesheet" href="{{ asset('pumk_resource/vendors/jqvmap/dist/jqvmap.min.css') }}">
 
-        <link rel="stylesheet" href="{{ asset('pumk_resource/assets/css/style-pumk.css') }}">
+        @if ($segment[1] == 'pumk')
+            <link rel="stylesheet" href="{{ asset('pumk_resource/assets/css/style-pumk.css') }}">
+        @endif
+
+        @if ($segment[1] == 'tjsl')
+        <link rel="stylesheet" href="{{ asset('pumk_resource/assets/css/style-tjsl.css') }}">
+        @endif
 
         {{-- <link href='https://fonts.googleapis.com/css?family=Open+Sans:400,600,700,800' rel='stylesheet' type='text/css'> --}}
         <link href='https://fonts.googleapis.com/css?family=Poppins' type="text/css">
@@ -54,7 +60,7 @@ if(empty($path)){
                 setInterval(checkSession, {{ config('expired.session.auto_logout_second') * 1000 }});
             }
         </script>
-        @else
+    @else
         <link href="{{ mix('/css/app.css') }}" rel="stylesheet" />
     @endif
 

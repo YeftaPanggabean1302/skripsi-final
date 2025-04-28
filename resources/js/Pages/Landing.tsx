@@ -28,7 +28,7 @@ const Landing = (props: TLandingProps): JSX.Element => {
     let totalApprovedBudget = 0;
 
     const provinceData = dash_data.reduce(
-        (acc, curr : DashDataItem) => {
+        (acc, curr: DashDataItem) => {
             const province: string = curr.province;
 
             if (!acc[province]) {
