@@ -43,7 +43,7 @@ export const TableColumnMitraBinaanDetail = [
     { header: "No Telepon ", accessorKey: "nomor_telepon" },
     { header: "Jenis Usaha ", accessorKey: "jenis_usaha" },
     { header: "Sektor Penyaluran", accessorKey: "sektor_penyaluran" },
-    { header: "Jumlah Pembiayaan (Rp)", accessorKey: "jumlah_pembiayaan" },
+    { header: "Jumlah Pembiayaan", accessorKey: "jumlah_pembiayaan" },
     // { header: "Action", accessorKey: "id" }
 ];
 export const TableColumnKartuAngsuran = [
