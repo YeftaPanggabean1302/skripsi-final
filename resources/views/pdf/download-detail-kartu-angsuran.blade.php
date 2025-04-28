@@ -81,6 +81,11 @@
         margin-right: 1rem;
         }
 
+        .px-2 {
+        padding-left: 0.75rem;
+        padding-right: 0.75rem;
+        }
+
         .px-3 {
         padding-left: 1rem;
         padding-right: 1rem;
@@ -243,6 +248,7 @@
         .badge-success-pumk,
         .badge-warning-pumk,
         .badge-secondary-pumk,
+        .badge-info-pumk,
         .badge-danger-pumk {
             display: inline-block;
             padding: 8px 0px;
@@ -271,6 +277,17 @@
             border-color: #e7242a;
             color: #e7242a;
             background: #fff8f7;
+        }
+
+        .badge-secondary-pumk {
+            border-color: #5D5E61;
+            color: #5D5E61;
+            background: #F9F9FC;
+        }
+        .badge-info-pumk {
+            border-color: #439ad0;
+            color: #439ad0;
+            background: #e9f1fe;
         }
     </style>
     <style>
@@ -546,13 +563,23 @@
                                             {{date('d/m/Y', strtotime($jadwalAngsuran->$key))}}
                                         </td>
                                     @elseif($key == 'status')
-                                        <td class="table-bordered text-center">
+                                        <td class="table-bordered text-center" style="white-space: nowrap; min-width: 150px;">
                                             @if($jadwalAngsuran->$key == 'tepat waktu')
-                                                <span class="badge badge-success-pumk">Tepat Waktu</span>
+                                                <span class="badge badge-success-pumk px-2" style="width: 70px; display: inline-block; font-size: 9px;">
+                                                    Tepat Waktu
+                                                </span>
                                             @elseif($jadwalAngsuran->$key == 'terlambat')
-                                                <span class="badge badge-danger-pumk">Terlambat</span>
-                                            @elseif($jadwalAngsuran->$key == 'pending')
-                                                <span class="badge badge-warning-pumk">Pending</span>
+                                                <span class="badge badge-danger-pumk px-2" style="width: 60px; display: inline-block; font-size: 9px;">
+                                                    Terlambat
+                                                </span>
+                                            @elseif($jadwalAngsuran->$key == 'belum jatuh tempo')
+                                                <span class="badge badge-secondary-pumk px-2" style="min-width: 100px; display: inline-block; font-size: 9px ">
+                                                    Belum Jatuh Tempo
+                                                </span>
+                                            @elseif($jadwalAngsuran->$key == 'jatuh tempo')
+                                                <span class="badge badge-info-pumk px-2" style="width: 80px; display: inline-block; font-size: 9px">
+                                                    Jatuh Tempo
+                                                </span>
                                             @endif
                                         </td>
                                     @else
