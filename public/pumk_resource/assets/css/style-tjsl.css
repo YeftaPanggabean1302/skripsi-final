@@ -6922,7 +6922,7 @@ header .form-inline .search-form.close {
 .search-icon {
     margin-right: 7px;
     margin-left: 7px;
-    color: #016a4b;
+    color: var(--primary-tjsl);
 }
 
 .search-bar input {
@@ -6977,17 +6977,17 @@ header .form-inline .search-form.close {
 }
 
 .pagination .page-item.active .page-link {
-    background-color: #016a4b;
+    background-color: var(--primary-tjsl);
     color: #fff;
-    border-color: #016a4b;
+    border-color: var(--primary-tjsl);
 }
 
 .pagination .page-item.active .next-page {
-    color: #016a4b;
+    color: var(--primary-tjsl);
 }
 
 .pagination .page-item.active .prev-page {
-    color: #016a4b;
+    color: var(--primary-tjsl);
 }
 
 .pagination .page-item.disabled .page-link {

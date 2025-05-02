@@ -1,0 +1,31 @@
+import React from "react";
+import TableTJSL from "@/Components/TJSL/Components/Table/TableTJSL";
+import { EndPointRouteTJSL, RouteTJSL } from "@/Enums/TJSL/RouteTJSL";
+import MainTJSL from "@/Layouts/MainTJSL";
+import { TableMemoPayungColumns } from "@/Modules/TJSL/Data/Table";
+
+const Index = () => {
+    return (
+        <MainTJSL
+            header="Memo Payung"
+            title="Data Memo Payung"
+            secondTitle=""
+            hasSecondTitle={false}
+        >
+            <TableTJSL
+                linkAdd={`${RouteTJSL.CreateMemoPayung}`}
+                linkDetail={`${RouteTJSL.DetailMemoPayung}`}
+                columns={TableMemoPayungColumns}
+                apiEndpoint={`${EndPointRouteTJSL.MemoPayungList}`}
+                yearFormatColumn={["tahun"]}
+                dateFormatColumn={["tanggal_memo"]}
+                // showButtonAdd={PermissionCheck([
+                //     PermissionPUMK.pumkKalkulatorEkonomiCreate.toString(),
+                // ])}
+                showButtonAdd={true}
+            />
+        </MainTJSL>
+    );
+};
+
+export default Index;
