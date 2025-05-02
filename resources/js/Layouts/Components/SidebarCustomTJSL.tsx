@@ -3,6 +3,7 @@ import { PermissionCheck } from "@/Utils/PermissionCheck";
 import React, { useState } from "react";
 import MenuItem from "./MenuItem";
 import { RouteActiveCheck } from "@/Utils/RouteActiveCheck";
+import { RouteTJSL } from "@/Enums/TJSL/RouteTJSL";
 
 const SidebarCustomTJSL = () => {
     const segment = window.location.pathname.split("/");
@@ -50,7 +51,7 @@ const SidebarCustomTJSL = () => {
                         <img
                             className="sider__logo hidden-lg mx-1"
                             alt="logo"
-                            src="/images/sidebar/pumk.png"
+                            src="/images/sidebar/tjsl.png"
                             style={{
                                 margin: "0px 18px 16px 0px",
                                 height: "20px",
@@ -69,7 +70,7 @@ const SidebarCustomTJSL = () => {
                         <MenuItem
                             icon="ti ti-briefcase"
                             text="Memo Payung"
-                            link="#"
+                            link="/tjsl/memo-payung"
                             isActive={RouteActiveCheck(urlAfterTjsl, [
                                 "memo-payung",
                             ])}

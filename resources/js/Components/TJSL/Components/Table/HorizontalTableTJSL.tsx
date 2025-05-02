@@ -7,7 +7,7 @@ import {
 import { Link } from "@inertiajs/inertia-react";
 import React, { useState } from "react";
 
-const HorizontalTablePUMK = ({
+const HorizontalTableTJSL = ({
     columns,
     data,
     linkDetail,
@@ -162,4 +162,4 @@ const HorizontalTablePUMK = ({
     );
 };
 
-export default HorizontalTablePUMK;
+export default HorizontalTableTJSL;

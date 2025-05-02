@@ -1,7 +1,7 @@
 import { dateFormatMonth, toCurrency } from "@/Utils/utils";
 import React from "react";
 
-const VerticalTablePUMK = ({
+const VerticalTableTJSL = ({
     labels,
     data,
     addClass = "",
@@ -60,4 +60,4 @@ const VerticalTablePUMK = ({
     );
 };
 
-export default VerticalTablePUMK;
+export default VerticalTableTJSL;

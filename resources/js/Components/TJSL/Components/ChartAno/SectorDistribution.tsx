@@ -9,7 +9,7 @@ import * as am5percent from "@amcharts/amcharts5/percent";
 import am5themes_Animated from "@amcharts/amcharts5/themes/Animated";
 import Modal from "../Modal/Modal";
 import { TableColumnListMitraDetail } from "@/Modules/PUMK";
-import TablePUMK from "../Table/TablePUMK";
+import TableTJSL from "../Table/TableTJSL";
 import FilterBox from "../Inputs/FilterBox";
 import Table from "../Table/Main/Table";
 import { set } from "react-hook-form";

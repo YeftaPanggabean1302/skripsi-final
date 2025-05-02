@@ -4,25 +4,10 @@ import Axios from "axios";
 import { dateFormat, toCurrency, toCurrencyOnly } from "@/Utils/utils";
 import SelectBox from "../../Inputs/SelectBox";
 import { DataPerPage } from "@/Enums/DataPerPage";
-import Modal from "../../Modal/Modal";
-import { TableListMitraBinaan } from "@/Modules/PUMK";
-import PaymentProof from "../../Modal/PaymentProof";
-import EllipsisIcon from "@/Components/PUMK/Icons/ellipsis";
-import ApproveIcon from "@/Components/PUMK/Icons/approve";
-import RejectIcon from "@/Components/PUMK/Icons/reject";
 import Swal from "sweetalert2";
 import { Inertia } from "@inertiajs/inertia";
 import { EndPointRoutePumk } from "@/Enums/RoutePUMK";
-import { PermissionCheck } from "@/Utils/PermissionCheck";
-import { PermissionPUMK } from "@/Enums/PermissionPUMK";
-import UploadIcon from "@/Components/PUMK/Icons/upload";
-import DeleteIcon from "@/Components/PUMK/Icons/delete";
-import InputForm from "../../Forms/InputForms";
-import FileInputForms from "../../Forms/FileInputForms";
-import { SubmitButton } from "../../Buttons/SubmitButton";
 import { EndpointRoute } from "@/Enums/Route";
-import TextAreaForm from "../../Forms/TextAreaForm";
-import { SubmitRejectButton } from "../../Buttons/SubmitRejectButton";
 
 interface TableProps {
     columns: { header: string; accessorKey: string }[];
@@ -89,29 +74,14 @@ const Table = ({
     searchTerm,
     yearFilter,
     statusFilter,
-    statusTerkiniFilter,
-    statusFilterMedia,
-    lembagaFilter,
-    startDate,
-    endDate,
-    modulFilter,
     sortColumn,
     sortOrder,
     setSortColumn,
     setSortOrder,
     showYearFilter,
     showStatusFilter,
-    showStatusTerkiniFilter,
-    showStatusNotifikasiFilter,
-    showLembagaFilter,
     showEntries = true,
     addStyle = {},
-    modules = "",
-    modalHeader = "List",
-    truncateColumns = [],
-    centerTextColumns = [], // Add default empty array
-    capitalizeColumns = [], // Add default empty array
-    snakeCaseColumns = [], // Add default empty array for snake case columns
 }: TableProps) => {
     const [data, setData] = useState<any[]>([]);
     const [loading, setLoading] = useState(false);
@@ -151,12 +121,6 @@ const Table = ({
         page,
         dataPerPage,
         statusFilter,
-        statusTerkiniFilter,
-        statusFilterMedia,
-        lembagaFilter,
-        startDate,
-        endDate,
-        modulFilter,
         sortColumn,
         sortOrder,
         isModalUploadOpen == false,
@@ -169,11 +133,6 @@ const Table = ({
         searchTerm,
         yearFilter,
         statusFilter,
-        statusTerkiniFilter,
-        lembagaFilter,
-        startDate,
-        endDate,
-        modulFilter,
         dataPerPage,
         sortColumn,
         sortOrder,
@@ -187,21 +146,7 @@ const Table = ({
                 params: {
                     search: searchTerm,
                     year: showYearFilter ? yearFilter : undefined,
-                    status:
-                        showStatusFilter || showStatusNotifikasiFilter
-                            ? statusFilter
-                            : undefined,
-                    status_terkini: showStatusTerkiniFilter
-                        ? statusTerkiniFilter
-                        : undefined,
-                    lembaga: showLembagaFilter
-                        ? lembagaFilter ?? undefined
-                        : undefined,
-                    status_media: statusFilterMedia ?? undefined,
                     per_page: dataPerPage ?? 10,
-                    start_date: startDate ? startDate : null,
-                    end_date: endDate ? endDate : null,
-                    modul: modulFilter ? modulFilter : null,
                     page,
                     isPagination,
                     sortColumn: sortColumn ?? null,
@@ -272,10 +217,10 @@ const Table = ({
                 cancelButtonText: "Batal",
                 reverseButtons: true,
                 customClass: {
-                    confirmButton: "border-radius-pumk fs-8",
-                    cancelButton: "border-radius-pumk fs-8",
+                    confirmButton: "border-radius-tjsl fs-8",
+                    cancelButton: "border-radius-tjsl fs-8",
                     title: "fw-bolder fs-5",
-                    inputLabel: "text-primary-pumk label-required",
+                    inputLabel: "text-primary-tjsl label-required",
                 },
             };
         } else if (status === "Ditolak") {
@@ -298,10 +243,10 @@ const Table = ({
                 cancelButtonText: "Batal",
                 reverseButtons: true,
                 customClass: {
-                    confirmButton: "border-radius-pumk fs-8",
-                    cancelButton: "border-radius-pumk fs-8",
+                    confirmButton: "border-radius-tjsl fs-8",
+                    cancelButton: "border-radius-tjsl fs-8",
                     title: "fw-bolder fs-5",
-                    inputLabel: "text-primary-pumk label-required",
+                    inputLabel: "text-primary-tjsl label-required",
                     validationMessage: "text-left",
                     actions: "text-right",
                 },
@@ -406,8 +351,8 @@ const Table = ({
             cancelButtonText: "Batal",
             reverseButtons: true,
             customClass: {
-                confirmButton: "border-radius-pumk fs-8",
-                cancelButton: "border-radius-pumk fs-8",
+                confirmButton: "border-radius-tjsl fs-8",
+                cancelButton: "border-radius-tjsl fs-8",
                 title: "fw-bolder fs-5",
             },
         });
@@ -605,43 +550,13 @@ const Table = ({
                                     }}
                                 >
                                     {columns.map((col) => {
-                                        const truncateConfig =
-                                            truncateColumns.find(
-                                                (tc) =>
-                                                    tc.accessorKey ===
-                                                    col.accessorKey,
-                                            );
                                         const value = row[col.accessorKey];
-                                        let displayValue = truncateConfig
-                                            ? truncateValue(
-                                                  value,
-                                                  truncateConfig.maxLength,
-                                              )
-                                            : value;
-
-                                        // Apply capitalization if needed
-                                        if (
-                                            capitalizeColumns.includes(
-                                                col.accessorKey,
-                                            ) &&
-                                            typeof displayValue === "string"
-                                        ) {
-                                            displayValue =
-                                                capitalizeFirstLetter(
-                                                    displayValue,
-                                                );
-                                        }
-
-                                        // Apply snake_case formatting if configured for this column
-                                        if (
-                                            snakeCaseColumns.includes(
-                                                col.accessorKey,
-                                            ) &&
-                                            typeof displayValue === "string"
-                                        ) {
-                                            displayValue =
-                                                formatSnakeCase(displayValue);
-                                        }
+                                        // let displayValue = truncateConfig
+                                        //     ? truncateValue(
+                                        //           value,
+                                        //           truncateConfig.maxLength,
+                                        //       )
+                                        //     : value;
 
                                         return (
                                             <td
@@ -657,10 +572,7 @@ const Table = ({
                                                     ) ||
                                                     dateFormatColumn.includes(
                                                         col.accessorKey,
-                                                    ) ||
-                                                    centerTextColumns.includes(
-                                                        col.accessorKey,
-                                                    ) // Add centering check
+                                                    )
                                                         ? "text-center align-middle"
                                                         : toCurrencyColumn.includes(
                                                               col.accessorKey,
@@ -675,31 +587,10 @@ const Table = ({
                                                         : "align-middle"
                                                 }
                                             >
-                                                {modules ===
-                                                    "kartu_angsuran_jadwal" &&
-                                                col.accessorKey === "id" ? (
+                                                {col.accessorKey ===
+                                                "list_mitra_binaan" ? (
                                                     <button
-                                                        className="btn btn-light"
-                                                        onClick={() => {
-                                                            setModalOpen(true);
-                                                            setAngsuranDetail({
-                                                                id_jadwal_angsuran:
-                                                                    row.id,
-                                                                tanggal_bayar:
-                                                                    row.tanggal_bayar,
-                                                                upload_bukti_bayar:
-                                                                    row.upload_bukti_bayar,
-                                                                id_kartu_angsuran:
-                                                                    row.id_kartu_angsuran,
-                                                            });
-                                                        }}
-                                                    >
-                                                        <i className="fa fa-arrow-right"></i>
-                                                    </button>
-                                                ) : col.accessorKey ===
-                                                  "list_mitra_binaan" ? (
-                                                    <button
-                                                        className="btn btn-outline-primary-pumk active"
+                                                        className="btn btn-outline-primary-tjsl active"
                                                         style={{
                                                             borderRadius: "8px",
                                                             fontSize: "14px",
@@ -712,204 +603,6 @@ const Table = ({
                                                     >
                                                         Lihat List Mitra Binaan
                                                     </button>
-                                                ) : (modules === "" ||
-                                                      modules ===
-                                                          "mitra_binaan") &&
-                                                  col.accessorKey === "id" ? (
-                                                    <Link
-                                                        href={`${linkDetail}/${
-                                                            row[col.accessorKey]
-                                                        }`}
-                                                    >
-                                                        <i
-                                                            className="fa fa-arrow-right"
-                                                            style={{
-                                                                color: "var(--primary-pumk)",
-                                                            }}
-                                                        ></i>
-                                                    </Link>
-                                                ) : modules ===
-                                                      "covenant_reminder" &&
-                                                  col.accessorKey === "id" &&
-                                                  [
-                                                      "Terpenuhi",
-                                                      "Ditolak",
-                                                      "Belum Jatuh Tempo",
-                                                      "Jatuh Tempo",
-                                                  ].includes(
-                                                      row["request_status"],
-                                                  ) &&
-                                                  PermissionCheck([
-                                                      PermissionPUMK.pumkCovenantApprove.toString(),
-                                                  ]) ? (
-                                                    <div></div>
-                                                ) : modules ===
-                                                      "covenant_reminder" &&
-                                                  col.accessorKey === "id" &&
-                                                  [
-                                                      "Ditolak",
-                                                      "Belum Jatuh Tempo",
-                                                      "Jatuh Tempo",
-                                                  ].includes(
-                                                      row["request_status"],
-                                                  ) &&
-                                                  !PermissionCheck([
-                                                      PermissionPUMK.pumkCovenantApprove.toString(),
-                                                  ]) ? (
-                                                    <div className="dropdown dropright">
-                                                        <button
-                                                            type="button"
-                                                            className="btn bg-transparent"
-                                                            data-toggle="dropdown"
-                                                            aria-expanded="false"
-                                                            data-boundary="window"
-                                                        >
-                                                            <EllipsisIcon />
-                                                        </button>
-                                                        <div className="dropdown-menu rounded-lg">
-                                                            <button
-                                                                type="button"
-                                                                className="dropdown-item cursor-pointer"
-                                                                onClick={() =>
-                                                                    handleModalUpload(
-                                                                        row[
-                                                                            "nama_dokumen"
-                                                                        ],
-                                                                        row[
-                                                                            "id"
-                                                                        ],
-                                                                    )
-                                                                }
-                                                            >
-                                                                <UploadIcon />
-                                                                <span className="ml-2">
-                                                                    Upload
-                                                                </span>
-                                                            </button>
-                                                            {row["dokumen"] ===
-                                                                "-" && (
-                                                                <>
-                                                                    <div className="dropdown-divider"></div>
-                                                                    <button
-                                                                        type="button"
-                                                                        className="dropdown-item cursor-pointer"
-                                                                        onClick={() =>
-                                                                            handleDeleteReminder(
-                                                                                row[
-                                                                                    "id"
-                                                                                ],
-                                                                            )
-                                                                        }
-                                                                    >
-                                                                        <DeleteIcon />
-                                                                        <span className="ml-2">
-                                                                            Hapus
-                                                                        </span>
-                                                                    </button>
-                                                                </>
-                                                            )}
-                                                        </div>
-                                                    </div>
-                                                ) : modules ===
-                                                      "covenant_reminder" &&
-                                                  col.accessorKey === "id" &&
-                                                  row["request_status"] ===
-                                                      "Menunggu Persetujuan" &&
-                                                  PermissionCheck([
-                                                      PermissionPUMK.pumkCovenantApprove.toString(),
-                                                  ]) ? (
-                                                    <div className="dropdown dropright">
-                                                        <button
-                                                            type="button"
-                                                            className="btn bg-transparent"
-                                                            data-toggle="dropdown"
-                                                            aria-expanded="false"
-                                                            data-boundary="window"
-                                                        >
-                                                            <EllipsisIcon />
-                                                        </button>
-                                                        <div className="dropdown-menu rounded-lg">
-                                                            <button
-                                                                type="button"
-                                                                className="dropdown-item cursor-pointer"
-                                                                onClick={(e) =>
-                                                                    handleApproval(
-                                                                        e,
-                                                                        row[
-                                                                            col
-                                                                                .accessorKey
-                                                                        ],
-                                                                        "Disetujui",
-                                                                    )
-                                                                }
-                                                            >
-                                                                <ApproveIcon />
-                                                                <span className="ml-2">
-                                                                    Setuju
-                                                                </span>
-                                                            </button>
-                                                            <div className="dropdown-divider"></div>
-                                                            <button
-                                                                type="button"
-                                                                className="dropdown-item cursor-pointer"
-                                                                onClick={() =>
-                                                                    handleModalReject(
-                                                                        row[
-                                                                            "id"
-                                                                        ],
-                                                                    )
-                                                                }
-                                                                /* onClick={(e) =>
-                                                                    handleApproval(
-                                                                        e,
-                                                                        row[
-                                                                            col
-                                                                                .accessorKey
-                                                                        ],
-                                                                        "Ditolak",
-                                                                    )
-                                                                } */
-                                                            >
-                                                                <RejectIcon />
-                                                                <span className="ml-2">
-                                                                    Tolak
-                                                                </span>
-                                                            </button>
-                                                        </div>
-                                                    </div>
-                                                ) : modules ===
-                                                      "covenant_reminder" &&
-                                                  col.accessorKey === "id" &&
-                                                  [
-                                                      "Menunggu Persetujuan",
-                                                      "Terpenuhi",
-                                                  ].includes(
-                                                      row["request_status"],
-                                                  ) &&
-                                                  !PermissionCheck([
-                                                      PermissionPUMK.pumkCovenantApprove.toString(),
-                                                  ]) ? (
-                                                    <div></div>
-                                                ) : modules ===
-                                                      "covenant_reminder" &&
-                                                  col.accessorKey ===
-                                                      "dokumen" &&
-                                                  [
-                                                      "Menunggu Persetujuan",
-                                                      "Terpenuhi",
-                                                      "Ditolak",
-                                                  ].includes(
-                                                      row["request_status"],
-                                                  ) ? (
-                                                    <a
-                                                        href={`/storage/uploads/covenant_pumk/${
-                                                            row[col.accessorKey]
-                                                        }`}
-                                                        target="_blank"
-                                                        className="text-underline text-dark"
-                                                    >
-                                                        {row[col.accessorKey]}
-                                                    </a>
                                                 ) : col.accessorKey ===
                                                   "status" ? (
                                                     <div
@@ -924,7 +617,7 @@ const Table = ({
                                                                         .accessorKey
                                                                 ],
                                                             )
-                                                                ? "badge badge-success-pumk"
+                                                                ? "badge badge-success-tjsl"
                                                                 : [
                                                                       "terlambat",
                                                                       "inactive",
@@ -934,7 +627,7 @@ const Table = ({
                                                                               .accessorKey
                                                                       ],
                                                                   )
-                                                                ? "badge badge-danger-pumk"
+                                                                ? "badge badge-danger-tjsl"
                                                                 : [
                                                                       "jatuh tempo",
                                                                   ].includes(
@@ -943,8 +636,17 @@ const Table = ({
                                                                               .accessorKey
                                                                       ],
                                                                   )
-                                                                ? "badge badge-info-pumk"
-                                                                : "badge badge-secondary-pumk"
+                                                                ? "badge badge-info-tjsl"
+                                                                : [
+                                                                      "draft",
+                                                                  ].includes(
+                                                                      row[
+                                                                          col
+                                                                              .accessorKey
+                                                                      ],
+                                                                  )
+                                                                ? "badge badge-warning-tjsl"
+                                                                : "badge badge-secondary-tjsl"
                                                         }
                                                     >
                                                         {capitalizeFirstLetter(
@@ -976,7 +678,7 @@ const Table = ({
                                                                         .accessorKey
                                                                 ],
                                                             )
-                                                                ? "badge badge-success-pumk"
+                                                                ? "badge badge-success-tjsl"
                                                                 : [
                                                                       "Ditolak",
                                                                   ].includes(
@@ -985,7 +687,7 @@ const Table = ({
                                                                               .accessorKey
                                                                       ],
                                                                   )
-                                                                ? "badge badge-danger-pumk"
+                                                                ? "badge badge-danger-tjsl"
                                                                 : [
                                                                       "Belum Jatuh Tempo",
                                                                   ].includes(
@@ -994,7 +696,7 @@ const Table = ({
                                                                               .accessorKey
                                                                       ],
                                                                   )
-                                                                ? "badge badge-secondary-pumk"
+                                                                ? "badge badge-secondary-tjsl"
                                                                 : [
                                                                       "Jatuh Tempo",
                                                                   ].includes(
@@ -1003,8 +705,8 @@ const Table = ({
                                                                               .accessorKey
                                                                       ],
                                                                   )
-                                                                ? "badge badge-info-pumk"
-                                                                : "badge badge-warning-pumk"
+                                                                ? "badge badge-info-tjsl"
+                                                                : "badge badge-warning-tjsl"
                                                         }
                                                     >
                                                         {capitalizeFirstLetter(
@@ -1037,8 +739,21 @@ const Table = ({
                                                     ) : (
                                                         ""
                                                     )
+                                                ) : col.accessorKey === "id" ? (
+                                                    <Link
+                                                        href={`${linkDetail}/${
+                                                            row[col.accessorKey]
+                                                        }`}
+                                                    >
+                                                        <i
+                                                            className="fa fa-arrow-right"
+                                                            style={{
+                                                                color: "var(--primary-tjsl)",
+                                                            }}
+                                                        ></i>
+                                                    </Link>
                                                 ) : (
-                                                    displayValue
+                                                    value
                                                 )}
                                             </td>
                                         );
@@ -1175,7 +890,7 @@ const Table = ({
                                         addStyle={{
                                             width: "34%",
                                             borderRadius: "9px",
-                                            borderColor: "var(--primary-pumk)",
+                                            borderColor: "var(--primary-tjsl)",
                                             paddingLeft: "14px",
                                             cursor: "pointer",
                                         }}
@@ -1201,162 +916,6 @@ const Table = ({
                     </div>
                 </>
             )}
-
-            {/* Modal Section */}
-            <Modal
-                isOpen={isModalOpen}
-                title={`${modalHeader}`}
-                addClass="modal-lg"
-                addStyle={{
-                    maxWidth:
-                        modules != "kartu_angsuran_jadwal" ? "80%" : "30%",
-                }}
-                onClose={() => setModalOpen(false)}
-            >
-                <div
-                    style={{
-                        height:
-                            modules != "kartu_angsuran_jadwal" ? "600px" : "",
-                        display: "flex",
-                        flexDirection: "column",
-                    }}
-                >
-                    {modules == "mitra_binaan" && (
-                        <Table
-                            linkDetail={""}
-                            apiEndpoint={`${apiModalEndpoint}/${modalid}`}
-                            columns={TableListMitraBinaan}
-                            toCurrencyColumn={["jumlah_pembiayaan"]}
-                            dateFormatColumn={[""]}
-                            yearFormatColumn={[""]}
-                            sortColumn={sortColumnMitra}
-                            sortOrder={sortOrderMitra}
-                            setSortColumn={setSortColumnMitra}
-                            setSortOrder={setSortOrderMitra}
-                        />
-                    )}
-
-                    {modules == "kartu_angsuran_jadwal" && (
-                        <PaymentProof
-                            data={angsuranDetail}
-                            onClose={() => setModalOpen(false)}
-                        />
-                    )}
-                </div>
-            </Modal>
-            <Modal
-                title={uploadModalTitle}
-                isOpen={isModalUploadOpen}
-                addClass="modal-dialog-centered"
-                onClose={() => setModalUploadOpen(false)}
-            >
-                <div
-                    style={{
-                        display: "flex",
-                        flexDirection: "column",
-                    }}
-                >
-                    <InputForm
-                        type="text"
-                        label="Tanggal Pemenuhan"
-                        placeholder="Tanggal Pemenuhan"
-                        name="tanggal_pemenuhan"
-                        value={uploadDate}
-                        readOnly={true}
-                        required={true}
-                        errorMessage={errors.tanggal_pemenuhan}
-                        addClassLabel="text-primary-pumk fs-8"
-                        className="fs-9"
-                    />
-                    <FileInputForms
-                        label="Upload File"
-                        placeholder={"Masukkan file"}
-                        onChange={handleFileChange}
-                        acceptTypes={"pdf"}
-                        required={true}
-                        errorMessage={errors.upload_file}
-                        addClassLabel="text-primary-pumk fs-8 mt-2"
-                        addClassFile="fs-9"
-                        multiple={false}
-                    />
-                    <div className="dropdown-divider"></div>
-                    <div className="row justify-content-center mt-4">
-                        <div className="col-12">
-                            <div className="form-group text-right">
-                                <button
-                                    type="button"
-                                    className={`btn btn-danger fs-8`}
-                                    onClick={() => setModalUploadOpen(false)}
-                                    style={{
-                                        borderRadius: "8px",
-                                        minWidth: "120px",
-                                        minHeight: "40px",
-                                    }}
-                                >
-                                    Batal
-                                </button>
-                                <SubmitButton
-                                    data={{
-                                        form: formState,
-                                        status: "selesai",
-                                    }}
-                                    url={EndPointRoutePumk.CovenantUpload}
-                                    addClass="ml-2 fs-8"
-                                    setFieldError={setFieldError}
-                                    requiredFields={["upload_file"]}
-                                    onSuccess={() => setModalUploadOpen(false)}
-                                />
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </Modal>
-            <Modal
-                title="Beri alasan penolakan dokumen"
-                isOpen={isModalRejectOpen}
-                addClass="modal-dialog-centered modal-lg"
-                onClose={() => setModalRejectOpen(false)}
-            >
-                <TextAreaForm
-                    label="Alasan"
-                    placeholder="Masukan alasan penolakan"
-                    name="alasan"
-                    value={formRejectState.alasan}
-                    required={true}
-                    errorMessage={rejectErrors.alasan}
-                    addClass="rounded-lg"
-                    addClassLabel="text-primary-pumk fs-8"
-                    rows={6}
-                    onChange={handleRejectChange("alasan")}
-                    maxLength={150}
-                />
-                <div className="modal-footer px-0 pb-0">
-                    <button
-                        type="button"
-                        className={`btn btn-danger fs-8`}
-                        onClick={() => setModalRejectOpen(false)}
-                        style={{
-                            borderRadius: "8px",
-                            minWidth: "120px",
-                            minHeight: "40px",
-                        }}
-                    >
-                        Batal
-                    </button>
-                    <SubmitRejectButton
-                        data={{
-                            form: formRejectState,
-                            status: "Ditolak",
-                            remarks: formRejectState.alasan,
-                        }}
-                        url={`${EndPointRoutePumk.CovenantReminderApproval}/${dokumenId}`}
-                        addClass="ml-2 fs-8"
-                        setFieldError={setFieldRejectError}
-                        requiredFields={["alasan"]}
-                        onSuccess={() => setModalRejectOpen(false)}
-                    />
-                </div>
-            </Modal>
         </>
     );
 };

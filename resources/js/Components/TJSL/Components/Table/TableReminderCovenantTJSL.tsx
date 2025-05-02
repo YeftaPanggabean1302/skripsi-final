@@ -29,7 +29,7 @@ interface TableProps {
     showLembagaFilter?: boolean;
 }
 
-const TableReminderCovenantPUMK = ({
+const TableReminderCovenantTJSL = ({
     columns,
     apiEndpoint,
     apiModalEndpoint,
@@ -90,4 +90,4 @@ const TableReminderCovenantPUMK = ({
     );
 };
 
-export default TableReminderCovenantPUMK;
+export default TableReminderCovenantTJSL;
