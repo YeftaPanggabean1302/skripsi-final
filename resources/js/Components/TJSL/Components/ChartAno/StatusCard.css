@@ -1,0 +1,40 @@
+/* src/ImageWatermarkcard-x.css */
+.card-x {
+    position: relative;
+    width: 300px;
+    padding: 20px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    background-color: #fff;
+    overflow: hidden;
+  }
+
+  .watermark {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-size: 50%; /* Adjust the size of the watermark image */
+    background-repeat: no-repeat;
+    background-position: center;
+    opacity: 0.2; /* Adjust the transparency of the watermark */
+    pointer-events: none; /* Ensure the watermark doesn't interfere with clicks */
+    z-index: 1; /* Place the watermark behind the content */
+  }
+
+  .card-x h2 {
+    margin-top: 0;
+    font-size: 24px;
+    color: #333;
+    z-index: 2; /* Ensure the title is above the watermark */
+    position: relative;
+  }
+
+  .card-x p {
+    font-size: 16px;
+    color: #666;
+    z-index: 2; /* Ensure the content is above the watermark */
+    position: relative;
+  }
