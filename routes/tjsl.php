@@ -17,7 +17,9 @@ Route::middleware('auth')->group(function () {
         Route::post("/delete/{id}", [MemoPayungController::class, 'delete']);
 
         Route::get("/list", [MemoPayungController::class, 'list'])->name("memo-payung.list");
-
+        Route::post("/create", [MemoPayungController::class, 'store'])->name("memo-payung.store");
+        Route::post("/edit", [MemoPayungController::class, 'update'])->name("memo-payung.update");
+        Route::get("/historylog/{id}", [MemoPayungController::class, 'getHistoryLogs']);
 
     });
 });

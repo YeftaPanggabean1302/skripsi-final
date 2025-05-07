@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import InputDecimalNumberBadge from "../InputDecimalNumberBadge";
+import InputDecimalNumberBadge from "../InputDecimalNumberBadgeNoBorder";
 import "../../../../../../css/tab-pane.css";
 import { YearList } from "@/Enums/YearList";
 import SelectBox from "../../Inputs/SelectBox";

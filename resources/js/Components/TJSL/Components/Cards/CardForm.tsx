@@ -16,8 +16,8 @@ export const CardForm: React.FC<CardForm> = ({
     return (
         <>
             <div className="card card-rounded" style={style}>
-                <div className="card-header-pumk">
-                    <div className="fs-6 fw-bold text-primary-pumk">
+                <div className="card-header-tjsl">
+                    <div className="fs-6 fw-bold text-primary-tjsl">
                         {formTitle}
                     </div>
                 </div>

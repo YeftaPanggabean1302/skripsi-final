@@ -141,8 +141,8 @@ export const SubmitButton = ({
                 cancelButtonText: "Cancel",
                 reverseButtons: true,
                 customClass: {
-                    confirmButton: "border-radius-pumk fs-8",
-                    cancelButton: "border-radius-pumk fs-8",
+                    confirmButton: "border-radius-tjsl fs-8",
+                    cancelButton: "border-radius-tjsl fs-8",
                     title: "fw-bolder fs-5",
                 },
             }).then((result) => {
@@ -168,7 +168,7 @@ export const SubmitButton = ({
     return (
         <button
             type="button"
-            className={`btn btn-primary-pumk fs-8 ${addClass}`}
+            className={`btn btn-primary-tjsl fs-8 ${addClass}`}
             onClick={handleSubmit}
             disabled={isSubmitting}
             style={{
