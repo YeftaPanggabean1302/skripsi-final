@@ -2,49 +2,230 @@
 
 namespace App\Http\Controllers\TJSL\MemoPayung;
 
+use App\Domain\TJSL\LogHistory\Models\LogHistoryTjsl;
+use App\Domain\TJSL\LogHistory\Traits\LogHistoryTjslTraits;
+use App\Domain\TJSL\MasterData\Models\MemoPayung;
 use App\Http\Controllers\Controller;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
 
 class IndexController extends Controller
 {
+    use LogHistoryTjslTraits;
+
     public function Index()
     {
-        return Inertia::render('TJSL/MemoPayung/Index');
+        return Inertia::render('TJSL/MasterData/MemoPayung/Index');
     }
 
     public function list(Request $request)
     {
-        // Generate dummy data with the same structure as Eloquent pagination
-        $perPage = $request->input('per_page', 10);
-        $page = $request->input('page', 1);
+        $query = MemoPayung::query();
 
-        $dummyData = [];
-        for ($i = 1; $i <= 50; $i++) {
-            $dummyData[] = [
-            'id' => $i,
-            'tahun' => 2020 + ($i % 5),
-            'nomor_memo' => 'MP-' . str_pad($i, 4, '0', STR_PAD_LEFT),
-            'perihal_memo' => 'Perihal Memo ' . $i,
-            'tanggal_memo' => date('Y-m-d', strtotime("-$i days")),
-            'status' => $i % 2 === 0 ? 'selesai' : 'draft',
-            ];
+        // Filter by search term if provided
+        if ($request->has('search') || !empty($request->input("search"))) {
+
+            $search = $request->input('search');
+            $query->where(function ($q) use ($search) {
+                $q->where('tahun', 'like', '%' . $search . '%')
+                    ->orWhere('nomor_memo', 'like', '%' . $search . '%')
+                    ->orWhere('perihal_memo', 'like', '%' . $search . '%')
+                    ->orWhere('tanggal_memo', 'like', '%' . $search . '%')
+                    ->orWhere('status', 'like', '%' . $search . '%');
+            });
         }
 
-        $offset = ($page - 1) * $perPage;
-        $paginatedData = array_slice($dummyData, $offset, $perPage);
+        // Filter by year if provided
+        if ($request->has('year') && !empty($request->input('year'))) {
+            $query->where('tahun', $request->input('year'));
+        }
 
-        $data = [
-            'current_page' => $page,
-            'data' => $paginatedData,
-            'per_page' => $perPage,
-            'total' => count($dummyData),
-            'last_page' => ceil(count($dummyData) / $perPage),
-        ];
+        // Filter by status if provided
+        if ($request->has('status') && !empty($request->input('status'))) {
+            $query->where('status', $request->input('status'));
+        }
 
+        // Sort by request if exist
+        if ($request->has('sortColumn') && !empty($request->input('sortColumn'))) :
+            $query->orderBy($request->input('sortColumn'), $request->input("sortOrder"));
+        else :
+            $query->orderBy('updated_at', "DESC");
+        endif;
+
+        $data = $query->paginate($request->get('per_page', 10));
 
         return [
             'data' => $data
+        ];
+    }
+
+    public function create()
+    {
+        return Inertia::render('TJSL/MasterData/MemoPayung/Create');
+    }
+
+    public function store(Request $request)
+    {
+        $formData   = $request->input('form');
+        $fileData   = $request->file('form');
+        $status     = $request->input("status");
+        $fileNames  = [];
+        $curUser    = Auth::user();
+
+        if (empty($formData) && empty($fileData)) return;
+
+        if (!empty($fileData)):
+
+            foreach ($fileData["dokumen_memo"] as $key => $value) :
+                $fileNames[] = $value->getClientOriginalName();
+                $path = $value->storeAs('tjsl/uploads/memo_payung_tjsl', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
+            endforeach;
+
+        endif;
+
+        $save_data = [
+            'tahun'         => $formData["tahun_memo_payung"],
+            'nomor_memo'    => $formData["nomor_memo"],
+            'perihal_memo'  => $formData["perihal_memo"],
+            'tanggal_memo'  => Carbon::parse($formData["tanggal_memo"])->format('Y-m-d'),
+            'dokument'      => json_encode($fileNames),
+            'anggaran_program_tjsl' => (int) str_replace('.', '', $formData["anggaran_program_tjsl"]),
+            'anggaran_program_bantuan_pumk' => (int) str_replace('.', '', $formData["anggaran_program_bantuan_pumk"]),
+            'anggaran_program_bantuan_smi_berbagi' => (int) str_replace('.', '', $formData["anggaran_program_bantuan_smi_berbagi"]),
+            'created_by'    => $curUser->id,
+            'updated_by'    => $curUser->id,
+            'status'        => $status,
+            'created_at'    => Carbon::now(),
+            'updated_at'    => Carbon::now(),
+        ];
+
+        DB::beginTransaction();
+
+        try {
+            // Save data
+            $create = MemoPayung::create($save_data);
+
+            // Save Log
+            $saveLog = $this->saveLog('memo_payung_tjsl', $create->id, "create new record status : " . $status, 1);
+
+            DB::commit();
+
+            return redirect()->route("tjsl.memo-payung.index")->with('success', 'Data saved successfully!!');
+        } catch (\Throwable $th) {
+            DB::rollBack();
+
+            Log::error('Error create Memo Payung: ' . $th->getMessage());
+
+            return redirect()->route("tjsl.memo-payung.index")->with('error', 'Something went wrong!');
+        }
+    }
+
+    public function detail($id)
+    {
+        if (empty($id)) :
+            return redirect()->route("tjsl.memo-payung.index");
+        endif;
+
+        // Get Detail PUMK
+        $details = MemoPayung::where("id", $id)->first();
+
+        if (empty($details)) :
+            return redirect()->route("tjsl.memo-payung.index");
+        endif;
+
+        // Create logs
+        $this->auditCustomLog(MemoPayung::class, "Open Detail Tab", $id);
+
+        return Inertia::render("TJSL/MasterData/MemoPayung/Detail", [
+            "details" => $details
+        ]);
+    }
+
+    public function edit($id)
+    {
+        if (empty($id)) return;
+
+        // Get Detail PUMK
+        $details = MemoPayung::find($id);
+
+        if (empty($details)) return;
+
+        // Create logs
+        $this->auditCustomLog(MemoPayung::class, "Open Edit Tab", $id);
+
+        return Inertia::render("TJSL/MasterData/MemoPayung/Edit", [
+            "details" => $details
+        ]);
+    }
+
+    public function update(Request $request)
+    {
+        $formData   = $request->input('form');
+        $fileData   = $request->file('form');
+        $status     = $request->input("status");
+        $id         = $request->input("id");
+        $curUser    = Auth::user();
+        $fileNames = [];
+
+        if (empty($formData) && empty($fileData)) return;
+
+        $save_data = [
+            'tahun'         => $formData["tahun_memo_payung"],
+            'nomor_memo'    => $formData["nomor_memo"],
+            'perihal_memo'  => $formData["perihal_memo"],
+            'tanggal_memo'  => Carbon::parse($formData["tanggal_memo"])->format('Y-m-d'),
+            'anggaran_program_tjsl' => (int) str_replace('.', '', $formData["anggaran_program_tjsl"]),
+            'anggaran_program_bantuan_pumk' => (int) str_replace('.', '', $formData["anggaran_program_bantuan_pumk"]),
+            'anggaran_program_bantuan_smi_berbagi' => (int) str_replace('.', '', $formData["anggaran_program_bantuan_smi_berbagi"]),
+            'created_by'    => $curUser->id,
+            'updated_by'    => $curUser->id,
+            'status'        => $status,
+            'created_at'    => Carbon::now(),
+            'updated_at'    => Carbon::now(),
+        ];
+
+        if (!empty($fileData)):
+
+            foreach ($fileData["dokumen_memo"] as $key => $value) :
+                $fileNames[] = $value->getClientOriginalName();
+                $path = $value->storeAs('tjsl/uploads/memo_payung_tjsl', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
+            endforeach;
+
+            $save_data["dokument"] = json_encode($fileNames);
+
+        endif;
+
+        DB::beginTransaction();
+
+        try {
+            // update data
+            $update = MemoPayung::where('id', $id)->update($save_data);
+
+            $saveLog = $this->saveLog('memo_payung_tjsl', $id, "update record status : " . $status, $curUser->id);
+
+            DB::commit();
+
+            return redirect()->route("tjsl.memo-payung.index")->with('success', 'Data updated successfully!!');
+        } catch (\Throwable $th) {
+
+            DB::rollBack();
+
+            Log::error('Error update Assessment: ' . $th->getMessage());
+
+            return redirect()->route("tjsl.memo-payung.index")->with('error', 'Something went wrong!');
+        }
+    }
+
+    public function getHistoryLogs($id)
+    {
+        $query = LogHistoryTjsl::where('ids_primary_module', $id)->where("modules", "memo_payung_tjsl")->orderBy("created_at", "DESC")->get();
+
+        return [
+            'data' => $query
         ];
     }
 }

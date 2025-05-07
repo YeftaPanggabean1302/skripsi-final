@@ -47,6 +47,7 @@
         "@ant-design/charts": "^1.4.2",
         "@ant-design/icons": "^4.7.0",
         "@babel/plugin-syntax-dynamic-import": "^7.8.3",
+        "@develoka/angka-terbilang-js": "^1.4.2",
         "@emotion/cache": "^11.13.1",
         "@emotion/react": "^11.13.3",
         "@emotion/styled": "^11.13.0",

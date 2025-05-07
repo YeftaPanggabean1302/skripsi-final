@@ -6785,8 +6785,8 @@ header .form-inline .search-form.close {
 
 .btn-primary-tjsl:hover {
     color: #fff;
-    background-color: #00543b;
-    border-color: #00543b;
+    background-color: #002754;
+    border-color: #002754;
 }
 
 .btn-primary-tjsl:focus,
@@ -6816,15 +6816,16 @@ header .form-inline .search-form.close {
 }
 
 .btn-secondary-tjsl {
-    color: var(--primary-tjsl);
+    /* color: var(--primary-tjsl); */
+    color: #C6C6C9;
     background-color: var(--secondary-tjsl);
-    border-color: var(--secondary-tjsl);
+    border-color: var(--primary-tjsl);
 }
 
 .btn-secondary-tjsl:hover {
     color: var(--primary-tjsl);
-    background-color: #cefaee;
-    border-color: #cefaee;
+    background-color: #c2d6ff;
+    border-color: #c2d6ff;
 }
 
 .btn-secondary-tjsl:focus,

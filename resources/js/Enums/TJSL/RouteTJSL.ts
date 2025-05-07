@@ -1,14 +1,17 @@
 export const RouteTJSL = {
-    Dashboard: "/pumk",
+    Dashboard: "/tjsl",
 
-    MemoPayung: "/pumk/memo-payung",
-    CreateMemoPayung: "/pumk/memo-payung/create",
-    DetailMemoPayung: "/pumk/memo-payung/detail",
-    EditMemoPayung: "/pumk/memo-payung/edit",
+    MemoPayung: "/tjsl/memo-payung",
+    CreateMemoPayung: "/tjsl/memo-payung/create",
+    DetailMemoPayung: "/tjsl/memo-payung/detail",
+    EditMemoPayung: "/tjsl/memo-payung/edit",
 
 
 };
 
 export const EndPointRouteTJSL = {
     MemoPayungList: "/tjsl/memo-payung/list",
+    MemoPayungStore: "/tjsl/memo-payung/create",
+    MemoPayungUpdate: "/tjsl/memo-payung/edit",
+    MemoPayungHistoryLog: "/tjsl/memo-payung/historylog",
 };

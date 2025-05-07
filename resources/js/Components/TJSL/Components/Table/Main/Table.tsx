@@ -145,6 +145,7 @@ const Table = ({
             const response = await Axios.get(apiEndpoint, {
                 params: {
                     search: searchTerm,
+                    status: showStatusFilter ? statusFilter : undefined,
                     year: showYearFilter ? yearFilter : undefined,
                     per_page: dataPerPage ?? 10,
                     page,

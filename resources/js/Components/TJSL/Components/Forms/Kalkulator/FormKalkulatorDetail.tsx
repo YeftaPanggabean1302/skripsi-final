@@ -1,5 +1,5 @@
 import React from "react";
-import InputDecimalNumberBadge from "../InputDecimalNumberBadge";
+import InputDecimalNumberBadge from "../InputDecimalNumberBadgeNoBorder";
 import InputForm from "../InputForms";
 import { roundToDecimal } from "@/Utils/utils";
 

@@ -1,0 +1,156 @@
+import DeleteButton from "@/Components/PUMK/Components/Buttons/DeleteButton";
+import DownloadButton from "@/Components/PUMK/Components/Buttons/DownloadButton";
+import EditButton from "@/Components/PUMK/Components/Buttons/EditButton";
+import CardNoHeader from "@/Components/PUMK/Components/Cards/CardNoHeader";
+import PdfPreview from "@/Components/PUMK/Components/IFrame/PdfPreview";
+import WorkLogHistory from "@/Components/PUMK/Components/LogHistoryAno/WorkLogHistory";
+import VerticalTablePUMK from "@/Components/PUMK/Components/Table/VerticalTablePUMK";
+import TableDetailAnggaranMemoPayung from "@/Components/TJSL/Components/Table/TableDetailAnggaranMemoPayung";
+import { PermissionPUMK } from "@/Enums/PermissionPUMK";
+import { EndPointRoutePumk, RoutePUMK } from "@/Enums/RoutePUMK";
+import { EndPointRouteTJSL, RouteTJSL } from "@/Enums/TJSL/RouteTJSL";
+import DetailPUMK from "@/Layouts/Components/DetailPUMK";
+import MainTJSL from "@/Layouts/MainTJSL";
+import { PermissionCheck } from "@/Utils/PermissionCheck";
+import { toCapitalCase } from "@/Utils/string";
+import { dateFormat } from "@/Utils/utils";
+import React from "react";
+
+interface DetailProps {
+    details: {
+        id: number;
+        tahun: string;
+        nomor_memo: string;
+        perihal_memo: string;
+        tanggal_memo: string;
+        dokument: string;
+        anggaran_program_tjsl: string | number;
+        anggaran_program_bantuan_pumk: string | number;
+        anggaran_program_bantuan_smi_berbagi: string | number;
+        status: string;
+    };
+}
+
+const Detail = ({ details }: DetailProps) => {
+    const dokument = JSON.parse(details.dokument);
+    const firstFileName = dokument[0];
+
+    const pdfSource = `storage/tjsl/uploads/memo_payung_tjsl/${firstFileName}`;
+
+    return (
+        <MainTJSL
+            header="Memo Payung"
+            title="Daftar Memo Payung"
+            secondTitle="Lihat Detil Memo Payung"
+            titleLinks={[`${RouteTJSL.MemoPayung}`]}
+        >
+            <DetailPUMK>
+                <div className="col-10 pl-0">
+                    <div className="col-6" style={{ fontSize: "14px" }}>
+                        <label>Status Memo Payung : </label>
+                        {details.status == "draft" ? (
+                            <button
+                                type="button"
+                                className="badge badge-warning-tjsl ml-2"
+                                style={{ pointerEvents: "none" }}
+                            >
+                                Draft
+                            </button>
+                        ) : (
+                            <button
+                                type="button"
+                                className="badge badge-success-tjsl ml-2"
+                                style={{ pointerEvents: "none" }}
+                            >
+                                Selesai
+                            </button>
+                        )}
+                    </div>
+                    <div className="col-6 d-flex justify-content-end">
+                        <EditButton
+                            label={" Memo Payung"}
+                            addClass="ml-2"
+                            url={`${RouteTJSL.EditMemoPayung}/${details.id}`}
+                        />
+
+                        <DeleteButton
+                            addClass="ml-2"
+                            apiUrl={`#`}
+                            redirectUrl={`#`}
+                        />
+                    </div>
+                    <div className="col-12 mt-3">
+                        <CardNoHeader>
+                            <div className="col-12 mb-4 pl-0">
+                                <label
+                                    style={{
+                                        color: "var(--primary-pumk)",
+                                        fontSize: "x-large",
+                                    }}
+                                >
+                                    <b>Detil Memo Payung</b>
+                                </label>
+                            </div>
+                            <VerticalTablePUMK
+                                labels={[
+                                    {
+                                        label: "Tahun Penyaluran",
+                                        key: "tahun",
+                                    },
+                                    {
+                                        label: "Nomor Memo",
+                                        key: "nomor_memo",
+                                    },
+                                    {
+                                        label: "Perihal Memo",
+                                        key: "perihal_memo",
+                                    },
+                                    {
+                                        label: "Tanggal Memo",
+                                        key: "tanggal_memo",
+                                    },
+                                    {
+                                        label: "File Memo",
+                                        key: "dokument",
+                                    },
+                                ]}
+                                data={{
+                                    tahun: details.tahun,
+                                    nomor_memo: details.nomor_memo,
+                                    perihal_memo: details.perihal_memo,
+                                    tanggal_memo: dateFormat(
+                                        details.tanggal_memo,
+                                    ),
+                                    dokument: details.dokument,
+                                }}
+                            />
+                            <CardNoHeader
+                                addClassCard="shadow"
+                                addStyle={{ backgroundColor: "#F9FBFE" }}
+                            >
+                                <TableDetailAnggaranMemoPayung
+                                    formState={details}
+                                    isDetail={true}
+                                    addStyle={{
+                                        tableLayout: "fixed",
+                                    }}
+                                ></TableDetailAnggaranMemoPayung>
+                            </CardNoHeader>
+                            <PdfPreview sourceFile={pdfSource} />
+                        </CardNoHeader>
+                    </div>
+                </div>
+
+                <div className="col-2 px-0">
+                    <WorkLogHistory
+                        header={"Memo Payung"}
+                        message={"log history"}
+                        apiEndpoint={`${EndPointRouteTJSL.MemoPayungHistoryLog}/${details.id}`}
+                    />
+                </div>
+            </DetailPUMK>
+        </MainTJSL>
+    );
+};
+
+export default Detail;

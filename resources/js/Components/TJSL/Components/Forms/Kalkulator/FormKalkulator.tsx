@@ -1,5 +1,5 @@
 import React, { useEffect } from "react";
-import InputDecimalNumberBadge from "../InputDecimalNumberBadge";
+import InputDecimalNumberBadge from "../InputDecimalNumberBadgeNoBorder";
 import "../../../../../../css/tab-pane.css";
 import InputForm from "../InputForms";
 import {

@@ -52,7 +52,7 @@ const TextAreaForm = ({
 
         // Validate for required fields
         if (required && !newValue) {
-            setError(`${label} dibutuhkan.`);
+            setError(`"${label}" dibutuhkan.`);
         } else {
             setError(null);
         }
