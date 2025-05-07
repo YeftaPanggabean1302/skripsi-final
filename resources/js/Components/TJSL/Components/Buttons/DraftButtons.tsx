@@ -1,6 +1,8 @@
 import React, { useState } from "react";
 import { Inertia } from "@inertiajs/inertia";
 import Swal from "sweetalert2";
+import Axios from "axios";
+import { EndPointRouteTJSL } from "@/Enums/TJSL/RouteTJSL";
 
 interface DraftButtonProps {
     addClass?: string;
@@ -109,34 +111,63 @@ export const DraftButton: React.FC<DraftButtonProps> = ({
         return !errorFound;
     };
 
+    const validateNomorMemoUnique = async (): Promise<boolean> => {
+        // Assume you have an API endpoint to check uniqueness, e.g., /api/check-nomor-memo
+        // and nomor_memo is in data.form.nomor_memo
+        const nomorMemo = data.form?.nomor_memo;
+        if (!nomorMemo) return true; // Skip if not present
+
+        try {
+            const response = await Axios.post(
+                `${EndPointRouteTJSL.MemoPayungCheckNomorMemo}`,
+                { nomor_memo: nomorMemo },
+            );
+
+            const result = await response.data.unique;
+            // Assume result.exists is true if nomor_memo already exists
+            return result;
+        } catch (error) {
+            setFieldError("nomor_memo", "Gagal memeriksa Nomor Memo.");
+            return false;
+        }
+    };
+
     const handleSubmit = async (e: React.MouseEvent<HTMLButtonElement>) => {
         // Validate the form data
         const isValid = validateData();
 
-        if (isValid) {
-            Swal.fire({
-                title: "Apakah Anda Yakin Untuk Masukkan ke Draft?",
-                imageUrl: "/images/alert/alert-draft.svg", // Replace with your image URL
-                imageWidth: 250,
-                imageHeight: 250,
-                imageAlt: "Custom Image",
-                showCancelButton: true,
-                confirmButtonColor: "#0096F2",
-                cancelButtonColor: "#E7242A",
-                confirmButtonText: "Ya, Simpan!",
-                cancelButtonText: "Cancel",
-                reverseButtons: true,
-                customClass: {
-                    confirmButton: "border-radius-tjsl fs-8",
-                    cancelButton: "border-radius-tjsl fs-8",
-                    title: "fw-bolder fs-5",
-                },
-            }).then((result) => {
-                if (result.isConfirmed) {
-                    // Use Inertia to send data as a POST request
-                    Inertia.post(url, data);
-                }
-            });
+        if (!isValid) {
+            return; // Stop if validation fails
+        } else {
+            const isNomorMemoValid = await validateNomorMemoUnique();
+            if (!isNomorMemoValid) {
+                // If nomor_memo is not unique, show an error message
+                setFieldError("nomor_memo", "Nomor Memo sudah ada.");
+            } else {
+                Swal.fire({
+                    title: "Apakah Anda Yakin Untuk Masukkan ke Draft?",
+                    imageUrl: "/images/alert/alert-draft.svg", // Replace with your image URL
+                    imageWidth: 250,
+                    imageHeight: 250,
+                    imageAlt: "Custom Image",
+                    showCancelButton: true,
+                    confirmButtonColor: "#0096F2",
+                    cancelButtonColor: "#E7242A",
+                    confirmButtonText: "Ya, Simpan!",
+                    cancelButtonText: "Cancel",
+                    reverseButtons: true,
+                    customClass: {
+                        confirmButton: "border-radius-tjsl fs-8",
+                        cancelButton: "border-radius-tjsl fs-8",
+                        title: "fw-bolder fs-5",
+                    },
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        // Use Inertia to send data as a POST request
+                        Inertia.post(url, data);
+                    }
+                });
+            }
         }
     };
 

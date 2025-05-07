@@ -75,8 +75,8 @@ const Detail = ({ details }: DetailProps) => {
 
                         <DeleteButton
                             addClass="ml-2"
-                            apiUrl={`#`}
-                            redirectUrl={`#`}
+                            apiUrl={`${RouteTJSL.DeleteMemoPayung}/${details.id}`}
+                            redirectUrl={RouteTJSL.MemoPayung}
                         />
                     </div>
                     <div className="col-12 mt-3">
@@ -136,7 +136,9 @@ const Detail = ({ details }: DetailProps) => {
                                     }}
                                 ></TableDetailAnggaranMemoPayung>
                             </CardNoHeader>
-                            <PdfPreview sourceFile={pdfSource} />
+                            {firstFileName && (
+                                <PdfPreview sourceFile={pdfSource} />
+                            )}
                         </CardNoHeader>
                     </div>
                 </div>

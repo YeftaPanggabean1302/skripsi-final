@@ -228,4 +228,43 @@ class IndexController extends Controller
             'data' => $query
         ];
     }
+
+    public function checkNomorMemoUnique(Request $request)
+    {
+        $nomorMemo = $request->input('nomor_memo');
+        $id = $request->input('id'); // For edit case
+
+        $query = MemoPayung::where('nomor_memo', $nomorMemo);
+
+        if ($id) {
+            $query->where('id', '!=', $id);
+        }
+
+        $exists = $query->exists();
+
+        return response()->json(['unique' => !$exists]);
+    }
+
+    public function delete($id)
+    {
+        $checkExist = MemoPayung::find($id);
+
+        if (empty($checkExist)) return;
+
+        DB::beginTransaction();
+
+        try {
+
+            $checkExist->delete();
+            $this->deleteLog("memo_payung_tjsl", $id);
+            DB::commit();
+
+            return true;
+        } catch (\Throwable $th) {
+            DB::rollBack();
+
+            Log::error('Error delete Memo Payung: ' . $th->getMessage());
+            return false;
+        }
+    }
 }

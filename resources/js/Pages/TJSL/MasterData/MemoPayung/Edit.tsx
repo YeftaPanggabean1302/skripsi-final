@@ -43,6 +43,7 @@ interface EditForm {
 }
 
 const Edit = ({ details }: EditForm) => {
+    const currentYear = new Date().getFullYear();
     const [formState, setFormState] = useState<FormState>({
         id: details.id || "",
         tahun_memo_payung: details.tahun || "",
@@ -106,16 +107,19 @@ const Edit = ({ details }: EditForm) => {
             <CardForm formTitle="Edit Memo Payung">
                 <div className="row justify-content-center">
                     <div className="col-6">
-                        <SelectForm
+                        <InputForm
+                            type="text"
                             label="Tahun Memo Payung"
-                            items={YearList}
+                            placeholder={"Masukan Tahun Memo Payung"}
+                            name="tahun_memo_payung"
                             onChange={handleChange("tahun_memo_payung")}
-                            placeholderOptions="Pilih tahun memo payung"
+                            value={formState.tahun_memo_payung || currentYear}
                             required={true}
-                            value={formState.tahun_memo_payung}
                             errorMessage={errors.tahun_memo_payung}
+                            maxLength={4}
                             addClassLabel="text-primary-tjsl fs-8"
-                            addClassSelect="fs-9"
+                            className="fs-9"
+                            readOnly={true}
                         />
                     </div>
                     <div className="col-6">
@@ -163,6 +167,7 @@ const Edit = ({ details }: EditForm) => {
                             errorMessage={errors.tanggal_memo}
                             addClassLabel="text-primary-tjsl fs-8"
                             className="fs-9"
+                            min={`${currentYear}-01-01`}
                         />
                     </div>
                     <div className="col-6">

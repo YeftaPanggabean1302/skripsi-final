@@ -21,7 +21,7 @@ Route::middleware('auth')->group(function () {
         Route::post("/create", [MemoPayungController::class, 'store'])->name("memo-payung.store");
         Route::post("/edit", [MemoPayungController::class, 'update'])->name("memo-payung.update");
         Route::get("/historylog/{id}", [MemoPayungController::class, 'getHistoryLogs']);
-
+        Route::post("/check-nomor-memo", [MemoPayungController::class, 'checkNomorMemoUnique'])->name("memo-payung.check-nomor-memo");
     });
 
     Route::prefix('proposal')->group(function () {

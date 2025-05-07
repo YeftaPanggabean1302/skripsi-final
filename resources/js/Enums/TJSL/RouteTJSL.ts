@@ -5,6 +5,7 @@ export const RouteTJSL = {
     CreateMemoPayung: "/tjsl/memo-payung/create",
     DetailMemoPayung: "/tjsl/memo-payung/detail",
     EditMemoPayung: "/tjsl/memo-payung/edit",
+    DeleteMemoPayung: "/tjsl/memo-payung/delete",
 
     Proposal: "/tjsl/proposal",
     CreateProposal: "/tjsl/proposal/create",
@@ -18,6 +19,7 @@ export const EndPointRouteTJSL = {
     MemoPayungStore: "/tjsl/memo-payung/create",
     MemoPayungUpdate: "/tjsl/memo-payung/edit",
     MemoPayungHistoryLog: "/tjsl/memo-payung/historylog",
+    MemoPayungCheckNomorMemo: "/tjsl/memo-payung/check-nomor-memo",
 
 
     ProposalList: "/tjsl/proposal/list",
