@@ -33,6 +33,8 @@
     --info-tjsl: #00a1a5;
     --danger-tjsl: #e7242a;
     --blue-tjsl: #007bc8;
+    --blue-navtabs: #00558D;
+
 }
 
 @-webkit-keyframes bounce {
@@ -7361,11 +7363,11 @@ Licensed under MIT
 .custom-tabs-tjsl > .nav-tabs {
     border: none;
     margin: 0;
-    background: #f8f8f8;
+    /* background: #f8f8f8; */
     border-radius: 12px 12px 0 0;
-    /* padding: 0 0.5rem; */
     display: flex;
     overflow-x: auto;
+    border-bottom: 4px solid #C6C6C9;
 }
 .custom-tabs-tjsl > .nav-tabs > li {
     margin-right: 0rem;
@@ -7376,9 +7378,8 @@ Licensed under MIT
 .custom-tabs-tjsl > .nav-tabs > li > a {
     border: none;
     background: none;
-    color: var(--primary-tjsl);
-    font-weight: 600;
-    font-size: 1rem;
+    color: black;
+    font-size: 13px;
     padding: 0.75rem 2rem;
     border-radius: 12px 12px 0 0;
     transition: background 0.2s, color 0.2s;
@@ -7393,20 +7394,27 @@ Licensed under MIT
 .custom-tabs-tjsl > .nav-tabs > li.active > a,
 .custom-tabs-tjsl > .nav-tabs > li > a.active {
     background: #fff;
-    color: var(--primary-tjsl);
-    border: 1px solid #b2c5bf;
-    border-bottom: 2px solid var(--primary-tjsl);
+    color: var(--blue-navtabs);
+    border: 1px solid #C6C6C9;
+    border-bottom: 2px solid var(--blue-navtabs);
     box-shadow: 0 -2px 8px rgba(1, 106, 75, 0.04);
-    background-color: #e6fef7;
+    background-color: white;
     z-index: 2;
 }
 
-.custom-tabs-tjsl > .nav-tabs > li:not(.active) {
-    border-bottom: 1px solid #b2c5bf;
+
+.custom-tabs-tjsl > .nav-tabs > li.not-active > a,
+.custom-tabs-tjsl > .nav-tabs > li > a.not-active {
+    background: #fff;
+    border: 1px solid #b2c5bf;
+    border-bottom: 1px solid #C6C6C9;
+    box-shadow: 0 -2px 8px rgba(1, 106, 75, 0.04);
+    background-color: white;
+    z-index: 2;
 }
 
 .custom-tabs-tjsl > .nav-tabs > li:not(.active) > a:hover {
-    background: #e6f7f1;
+    background: white;
     color: var(--primary-tjsl);
 }
 .custom-tabs-tjsl > .nav-tabs > li.active > a > i,

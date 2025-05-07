@@ -29,10 +29,6 @@ const WorkLogHistory = ({ header, message, apiEndpoint }: LogEntry) => {
         fetchLogs();
     }, []);
 
-    // const toggleCollapse = () => {
-    //     setIsCollapsed(!isCollapsed);
-    // };
-
     return (
         <div className="card h-100 workflow">
             <div className="d-flex flex-column">
@@ -68,19 +64,19 @@ const WorkLogHistory = ({ header, message, apiEndpoint }: LogEntry) => {
                         </div>
                         <div
                             id="collapseOne"
-                            // className={`collapse ${!isCollapsed ? "show" : ""}`}
                             className="collapse show"
                             aria-labelledby="headingOne"
                             data-parent="#accordion"
                         >
                             <div
-                                className="card-body px-0"
+                                className={`card-body px-0${
+                                    logs?.length === 0 ? " text-center" : ""
+                                }`}
                                 style={{
                                     minHeight: "80vh",
                                     maxHeight: "80vh",
                                     overflowY: "auto",
                                 }}
-                                // style={{ height: "inherit", overflowY: "auto" }}
                             >
                                 {logs?.length > 0 ? (
                                     logs?.map((log, index) => {
@@ -92,11 +88,8 @@ const WorkLogHistory = ({ header, message, apiEndpoint }: LogEntry) => {
                                             );
 
                                         return (
-                                            <>
-                                                <div
-                                                    key={index}
-                                                    className="d-flex px-3"
-                                                >
+                                            <React.Fragment key={index}>
+                                                <div className="d-flex px-3">
                                                     <div className="mr-2 text-primary">
                                                         <Circle />
                                                     </div>
@@ -152,7 +145,7 @@ const WorkLogHistory = ({ header, message, apiEndpoint }: LogEntry) => {
                                                         width: "100%",
                                                     }}
                                                 ></div>
-                                            </>
+                                            </React.Fragment>
                                         );
                                     })
                                 ) : (

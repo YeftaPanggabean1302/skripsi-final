@@ -6,6 +6,10 @@ export const RouteTJSL = {
     DetailMemoPayung: "/tjsl/memo-payung/detail",
     EditMemoPayung: "/tjsl/memo-payung/edit",
 
+    Proposal: "/tjsl/proposal",
+    CreateProposal: "/tjsl/proposal/create",
+    DetailProposal: "/tjsl/proposal/detail",
+    EditProposal: "/tjsl/proposal/edit",
 
 };
 
@@ -14,4 +18,10 @@ export const EndPointRouteTJSL = {
     MemoPayungStore: "/tjsl/memo-payung/create",
     MemoPayungUpdate: "/tjsl/memo-payung/edit",
     MemoPayungHistoryLog: "/tjsl/memo-payung/historylog",
+
+
+    ProposalList: "/tjsl/proposal/list",
+    ProposalDetail: "/tjsl/proposal/detail",
+    ProposalDownload : "/tjsl/proposal/download",
+    ProposalDelete : "/tjsl/proposal/delete",
 };

@@ -55,7 +55,7 @@ const SelectForm: React.FC<SelectFormProps> = ({
     return (
         <div className={`form-group mb-0 ${addClass}`}>
             {label && (
-                <label className={`text-primary-pumk fs-8 ${addClassLabel}`}>
+                <label className={`text-primary-tjsl fs-8 ${addClassLabel}`}>
                     <span>{label}</span>
                     {required && <span style={{ color: "red" }}> *</span>}{" "}
                     {/* Indicate required field */}

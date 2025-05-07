@@ -47,6 +47,7 @@ interface TableProps {
     centerTextColumns?: string[]; // New property for centering text
     capitalizeColumns?: string[]; // New property for capitalizing column values
     snakeCaseColumns?: string[]; // New property for columns that need snake_case formatting
+    minHeight?: string | number; // Add this prop
 }
 
 interface FormState {
@@ -82,6 +83,7 @@ const Table = ({
     showStatusFilter,
     showEntries = true,
     addStyle = {},
+    minHeight = "600px", // Default value, can be overridden
 }: TableProps) => {
     const [data, setData] = useState<any[]>([]);
     const [loading, setLoading] = useState(false);
@@ -408,515 +410,575 @@ const Table = ({
 
     return (
         <>
-            {/* Table Section */}
-            <div className="table-container">
-                <table className={`table ${addClassTable}`} style={addStyle}>
-                    <thead className="fs-9">
-                        <tr>
-                            {columns.map((col) => (
-                                <th
-                                    key={col.header}
-                                    className={"text-center align-middle"}
-                                    style={{
-                                        width:
-                                            toCurrencyColumn.includes(
-                                                col.accessorKey,
-                                            ) ||
-                                            toCurrencyOnlyColumn.includes(
-                                                col.accessorKey,
-                                            )
-                                                ? "17%"
-                                                : col.header === "Alamat"
-                                                ? "30%"
-                                                : "",
-                                    }}
-                                    onClick={() => handleSort(col.accessorKey)}
-                                >
-                                    <div className="d-flex justify-content-center align-items-center">
-                                        <span>
-                                            {col.header == "Action"
-                                                ? "Aksi"
-                                                : col.header}
-                                        </span>
-                                        {col.header != "Action" && sorting && (
-                                            <span className="ml-1">
-                                                {sortOrder === null ? (
-                                                    <svg
-                                                        width="18"
-                                                        height="18"
-                                                        viewBox="0 0 21 21"
-                                                        fill="none"
-                                                        xmlns="http://www.w3.org/2000/svg"
-                                                        style={{
-                                                            cursor: "pointer",
-                                                        }}
-                                                    >
-                                                        <path
-                                                            d="M7.17188 17.1673V8.83398M7.17188 17.1673L4.67188 14.6673M7.17188 17.1673L9.67188 14.6673M13.8385 3.83398V12.1673M13.8385 3.83398L16.3385 6.33398M13.8385 3.83398L11.3385 6.33398"
-                                                            stroke="black"
-                                                            strokeWidth="2"
-                                                            strokeLinecap="round"
-                                                            strokeLinejoin="round"
-                                                        />
-                                                    </svg>
-                                                ) : (
-                                                    sortColumn ===
-                                                        col.accessorKey && (
-                                                        <span
-                                                            style={{
-                                                                cursor: "pointer",
-                                                            }}
-                                                        >
-                                                            {sortOrder ===
-                                                            "asc" ? (
-                                                                <i
-                                                                    className="fa fa-arrow-up fs-9"
-                                                                    aria-hidden="true"
-                                                                />
-                                                            ) : (
-                                                                <i
-                                                                    className="fa fa-arrow-down fs-9"
-                                                                    aria-hidden="true"
-                                                                />
-                                                            )}
-                                                        </span>
-                                                    )
-                                                )}
-                                            </span>
-                                        )}
-                                    </div>
-                                </th>
-                            ))}
-                        </tr>
-                    </thead>
-                    <tbody
-                        style={{
-                            fontSize: "0.8rem",
-                        }}
+            {/* Table & Pagination Wrapper */}
+            <div
+                style={{
+                    display: "flex",
+                    flexDirection: "column",
+                    minHeight: minHeight,
+                    height: "100%",
+                }}
+            >
+                <div className="table-container" style={{ flex: 1 }}>
+                    <table
+                        className={`table ${addClassTable}`}
+                        style={addStyle}
                     >
-                        {loading && (
-                            <tr style={{ height: "500px" }}>
-                                {" "}
-                                {/* Set a fixed height for the row to provide vertical space */}
-                                <td
-                                    colSpan={columns.length}
-                                    className="text-center align-middle"
-                                >
-                                    <div className="d-flex justify-content-center align-items-center h-100">
-                                        <i className="fa fa-spinner fa-pulse fa-3x fa-fw"></i>
-                                    </div>
-                                </td>
+                        <thead className="fs-9">
+                            <tr>
+                                {columns.map((col) => (
+                                    <th
+                                        key={col.header}
+                                        className={"text-center align-middle"}
+                                        style={{
+                                            width:
+                                                toCurrencyColumn.includes(
+                                                    col.accessorKey,
+                                                ) ||
+                                                toCurrencyOnlyColumn.includes(
+                                                    col.accessorKey,
+                                                )
+                                                    ? "17%"
+                                                    : col.header === "Alamat"
+                                                    ? "30%"
+                                                    : "",
+                                        }}
+                                        onClick={() =>
+                                            handleSort(col.accessorKey)
+                                        }
+                                    >
+                                        <div className="d-flex justify-content-center align-items-center">
+                                            <span>
+                                                {col.header == "Action"
+                                                    ? "Aksi"
+                                                    : col.header}
+                                            </span>
+                                            {col.header != "Action" &&
+                                                sorting && (
+                                                    <span className="ml-1">
+                                                        {sortOrder === null ? (
+                                                            <svg
+                                                                width="18"
+                                                                height="18"
+                                                                viewBox="0 0 21 21"
+                                                                fill="none"
+                                                                xmlns="http://www.w3.org/2000/svg"
+                                                                style={{
+                                                                    cursor: "pointer",
+                                                                }}
+                                                            >
+                                                                <path
+                                                                    d="M7.17188 17.1673V8.83398M7.17188 17.1673L4.67188 14.6673M7.17188 17.1673L9.67188 14.6673M13.8385 3.83398V12.1673M13.8385 3.83398L16.3385 6.33398M13.8385 3.83398L11.3385 6.33398"
+                                                                    stroke="black"
+                                                                    strokeWidth="2"
+                                                                    strokeLinecap="round"
+                                                                    strokeLinejoin="round"
+                                                                />
+                                                            </svg>
+                                                        ) : (
+                                                            sortColumn ===
+                                                                col.accessorKey && (
+                                                                <span
+                                                                    style={{
+                                                                        cursor: "pointer",
+                                                                    }}
+                                                                >
+                                                                    {sortOrder ===
+                                                                    "asc" ? (
+                                                                        <i
+                                                                            className="fa fa-arrow-up fs-9"
+                                                                            aria-hidden="true"
+                                                                        />
+                                                                    ) : (
+                                                                        <i
+                                                                            className="fa fa-arrow-down fs-9"
+                                                                            aria-hidden="true"
+                                                                        />
+                                                                    )}
+                                                                </span>
+                                                            )
+                                                        )}
+                                                    </span>
+                                                )}
+                                        </div>
+                                    </th>
+                                ))}
                             </tr>
-                        )}
-                        {!loading && data.length == 0 ? (
-                            <>
-                                <tr>
+                        </thead>
+                        <tbody
+                            style={{
+                                fontSize: "0.8rem",
+                            }}
+                        >
+                            {loading && (
+                                <tr
+                                    style={{
+                                        height:
+                                            typeof minHeight === "number"
+                                                ? `${minHeight - 50}px`
+                                                : minHeight
+                                                ? `calc(${minHeight} - 50px)`
+                                                : "500px",
+                                    }}
+                                >
                                     <td
                                         colSpan={columns.length}
-                                        className="text-center"
+                                        className="text-center align-middle"
                                     >
-                                        {/* <Nodata /> */}
+                                        <div className="d-flex justify-content-center align-items-center h-100">
+                                            <i className="fa fa-spinner fa-pulse fa-3x fa-fw"></i>
+                                        </div>
                                     </td>
                                 </tr>
+                            )}
+                            {!loading && data.length == 0 ? (
                                 <tr>
                                     <td
-                                        className="text-center"
                                         colSpan={columns.length}
+                                        className="text-center align-middle"
                                         style={{
+                                            height: "300px", // Adjust as needed for vertical centering
+                                            verticalAlign: "middle",
                                             borderStyle: "none",
                                             fontSize: "1.3rem",
                                             fontWeight: "bold",
+                                            padding: 0,
                                         }}
                                     >
-                                        Data Tidak Ditemukan
+                                        <div
+                                            style={{
+                                                display: "flex",
+                                                alignItems: "center",
+                                                justifyContent: "center",
+                                                height: "100%",
+                                                width: "100%",
+                                            }}
+                                        >
+                                            Data Tidak Ditemukan
+                                        </div>
                                     </td>
                                 </tr>
-                            </>
-                        ) : (
-                            !loading &&
-                            data.map((row, index) => (
-                                <tr
-                                    key={index}
-                                    style={{
-                                        backgroundColor: row.angsuran_ke
-                                            ? row.angsuran_ke == 0
-                                                ? "#e6fef7"
-                                                : "transparent"
-                                            : "transparent",
-                                        color: row.angsuran_ke
-                                            ? row.angsuran_ke == 0
-                                                ? "black"
-                                                : "black"
-                                            : "black",
-                                    }}
-                                >
-                                    {columns.map((col) => {
-                                        const value = row[col.accessorKey];
-                                        // let displayValue = truncateConfig
-                                        //     ? truncateValue(
-                                        //           value,
-                                        //           truncateConfig.maxLength,
-                                        //       )
-                                        //     : value;
+                            ) : (
+                                !loading &&
+                                data.map((row, index) => (
+                                    <tr
+                                        key={index}
+                                        style={{
+                                            backgroundColor: row.angsuran_ke
+                                                ? row.angsuran_ke == 0
+                                                    ? "#e6fef7"
+                                                    : "transparent"
+                                                : "transparent",
+                                            color: row.angsuran_ke
+                                                ? row.angsuran_ke == 0
+                                                    ? "black"
+                                                    : "black"
+                                                : "black",
+                                        }}
+                                    >
+                                        {columns.map((col) => {
+                                            const value = row[col.accessorKey];
+                                            // let displayValue = truncateConfig
+                                            //     ? truncateValue(
+                                            //           value,
+                                            //           truncateConfig.maxLength,
+                                            //       )
+                                            //     : value;
 
-                                        return (
-                                            <td
-                                                key={col.accessorKey}
-                                                className={
-                                                    col.accessorKey === "id" ||
-                                                    col.accessorKey ===
-                                                        "status" ||
-                                                    col.accessorKey ===
-                                                        "request_status" ||
-                                                    yearFormatColumn.includes(
-                                                        col.accessorKey,
-                                                    ) ||
-                                                    dateFormatColumn.includes(
-                                                        col.accessorKey,
-                                                    )
-                                                        ? "text-center align-middle"
-                                                        : toCurrencyColumn.includes(
-                                                              col.accessorKey,
-                                                          ) ||
-                                                          toCurrencyOnlyColumn.includes(
-                                                              col.accessorKey,
-                                                          )
-                                                        ? "text-right align-middle"
-                                                        : col.accessorKey ===
-                                                          "alasan"
-                                                        ? "align-middle break-word"
-                                                        : "align-middle"
-                                                }
-                                            >
-                                                {col.accessorKey ===
-                                                "list_mitra_binaan" ? (
-                                                    <button
-                                                        className="btn btn-outline-primary-tjsl active"
-                                                        style={{
-                                                            borderRadius: "8px",
-                                                            fontSize: "14px",
-                                                            fontWeight: "100",
-                                                        }}
-                                                        onClick={() => {
-                                                            setModalOpen(true);
-                                                            setModalId(row.id);
-                                                        }}
-                                                    >
-                                                        Lihat List Mitra Binaan
-                                                    </button>
-                                                ) : col.accessorKey ===
-                                                  "status" ? (
-                                                    <div
-                                                        className={
-                                                            [
-                                                                "selesai",
-                                                                "tepat waktu",
-                                                                "active",
-                                                            ].includes(
+                                            return (
+                                                <td
+                                                    key={col.accessorKey}
+                                                    className={
+                                                        col.accessorKey ===
+                                                            "id" ||
+                                                        col.accessorKey ===
+                                                            "status" ||
+                                                        col.accessorKey ===
+                                                            "request_status" ||
+                                                        yearFormatColumn.includes(
+                                                            col.accessorKey,
+                                                        ) ||
+                                                        dateFormatColumn.includes(
+                                                            col.accessorKey,
+                                                        )
+                                                            ? "text-center align-middle"
+                                                            : toCurrencyColumn.includes(
+                                                                  col.accessorKey,
+                                                              ) ||
+                                                              toCurrencyOnlyColumn.includes(
+                                                                  col.accessorKey,
+                                                              )
+                                                            ? "text-right align-middle"
+                                                            : col.accessorKey ===
+                                                              "alasan"
+                                                            ? "align-middle break-word"
+                                                            : "align-middle"
+                                                    }
+                                                >
+                                                    {col.accessorKey ===
+                                                    "list_mitra_binaan" ? (
+                                                        <button
+                                                            className="btn btn-outline-primary-tjsl active"
+                                                            style={{
+                                                                borderRadius:
+                                                                    "8px",
+                                                                fontSize:
+                                                                    "14px",
+                                                                fontWeight:
+                                                                    "100",
+                                                            }}
+                                                            onClick={() => {
+                                                                setModalOpen(
+                                                                    true,
+                                                                );
+                                                                setModalId(
+                                                                    row.id,
+                                                                );
+                                                            }}
+                                                        >
+                                                            Lihat List Mitra
+                                                            Binaan
+                                                        </button>
+                                                    ) : col.accessorKey ===
+                                                      "status" ? (
+                                                        <div
+                                                            className={
+                                                                [
+                                                                    "selesai",
+                                                                    "tepat waktu",
+                                                                    "active",
+                                                                ].includes(
+                                                                    row[
+                                                                        col
+                                                                            .accessorKey
+                                                                    ],
+                                                                )
+                                                                    ? "badge badge-success-tjsl"
+                                                                    : [
+                                                                          "terlambat",
+                                                                          "inactive",
+                                                                      ].includes(
+                                                                          row[
+                                                                              col
+                                                                                  .accessorKey
+                                                                          ],
+                                                                      )
+                                                                    ? "badge badge-danger-tjsl"
+                                                                    : [
+                                                                          "jatuh tempo",
+                                                                      ].includes(
+                                                                          row[
+                                                                              col
+                                                                                  .accessorKey
+                                                                          ],
+                                                                      )
+                                                                    ? "badge badge-info-tjsl"
+                                                                    : [
+                                                                          "draft",
+                                                                      ].includes(
+                                                                          row[
+                                                                              col
+                                                                                  .accessorKey
+                                                                          ],
+                                                                      )
+                                                                    ? "badge badge-warning-tjsl"
+                                                                    : "badge badge-secondary-tjsl"
+                                                            }
+                                                        >
+                                                            {capitalizeFirstLetter(
+                                                                row[
+                                                                    col
+                                                                        .accessorKey
+                                                                ] === "active"
+                                                                    ? "Aktif"
+                                                                    : row[
+                                                                          col
+                                                                              .accessorKey
+                                                                      ] ===
+                                                                      "inactive"
+                                                                    ? "Non-Aktif"
+                                                                    : row[
+                                                                          col
+                                                                              .accessorKey
+                                                                      ],
+                                                            )}
+                                                        </div>
+                                                    ) : col.accessorKey ===
+                                                      "request_status" ? (
+                                                        <div
+                                                            className={
+                                                                [
+                                                                    "Terpenuhi",
+                                                                ].includes(
+                                                                    row[
+                                                                        col
+                                                                            .accessorKey
+                                                                    ],
+                                                                )
+                                                                    ? "badge badge-success-tjsl"
+                                                                    : [
+                                                                          "Ditolak",
+                                                                      ].includes(
+                                                                          row[
+                                                                              col
+                                                                                  .accessorKey
+                                                                          ],
+                                                                      )
+                                                                    ? "badge badge-danger-tjsl"
+                                                                    : [
+                                                                          "Belum Jatuh Tempo",
+                                                                      ].includes(
+                                                                          row[
+                                                                              col
+                                                                                  .accessorKey
+                                                                          ],
+                                                                      )
+                                                                    ? "badge badge-secondary-tjsl"
+                                                                    : [
+                                                                          "Jatuh Tempo",
+                                                                      ].includes(
+                                                                          row[
+                                                                              col
+                                                                                  .accessorKey
+                                                                          ],
+                                                                      )
+                                                                    ? "badge badge-info-tjsl"
+                                                                    : "badge badge-warning-tjsl"
+                                                            }
+                                                        >
+                                                            {capitalizeFirstLetter(
                                                                 row[
                                                                     col
                                                                         .accessorKey
                                                                 ],
-                                                            )
-                                                                ? "badge badge-success-tjsl"
-                                                                : [
-                                                                      "terlambat",
-                                                                      "inactive",
-                                                                  ].includes(
-                                                                      row[
-                                                                          col
-                                                                              .accessorKey
-                                                                      ],
-                                                                  )
-                                                                ? "badge badge-danger-tjsl"
-                                                                : [
-                                                                      "jatuh tempo",
-                                                                  ].includes(
-                                                                      row[
-                                                                          col
-                                                                              .accessorKey
-                                                                      ],
-                                                                  )
-                                                                ? "badge badge-info-tjsl"
-                                                                : [
-                                                                      "draft",
-                                                                  ].includes(
-                                                                      row[
-                                                                          col
-                                                                              .accessorKey
-                                                                      ],
-                                                                  )
-                                                                ? "badge badge-warning-tjsl"
-                                                                : "badge badge-secondary-tjsl"
-                                                        }
-                                                    >
-                                                        {capitalizeFirstLetter(
-                                                            row[
-                                                                col.accessorKey
-                                                            ] === "active"
-                                                                ? "Aktif"
-                                                                : row[
-                                                                      col
-                                                                          .accessorKey
-                                                                  ] ===
-                                                                  "inactive"
-                                                                ? "Non-Aktif"
-                                                                : row[
-                                                                      col
-                                                                          .accessorKey
-                                                                  ],
-                                                        )}
-                                                    </div>
-                                                ) : col.accessorKey ===
-                                                  "request_status" ? (
-                                                    <div
-                                                        className={
-                                                            [
-                                                                "Terpenuhi",
-                                                            ].includes(
-                                                                row[
-                                                                    col
-                                                                        .accessorKey
-                                                                ],
-                                                            )
-                                                                ? "badge badge-success-tjsl"
-                                                                : [
-                                                                      "Ditolak",
-                                                                  ].includes(
-                                                                      row[
-                                                                          col
-                                                                              .accessorKey
-                                                                      ],
-                                                                  )
-                                                                ? "badge badge-danger-tjsl"
-                                                                : [
-                                                                      "Belum Jatuh Tempo",
-                                                                  ].includes(
-                                                                      row[
-                                                                          col
-                                                                              .accessorKey
-                                                                      ],
-                                                                  )
-                                                                ? "badge badge-secondary-tjsl"
-                                                                : [
-                                                                      "Jatuh Tempo",
-                                                                  ].includes(
-                                                                      row[
-                                                                          col
-                                                                              .accessorKey
-                                                                      ],
-                                                                  )
-                                                                ? "badge badge-info-tjsl"
-                                                                : "badge badge-warning-tjsl"
-                                                        }
-                                                    >
-                                                        {capitalizeFirstLetter(
-                                                            row[
-                                                                col.accessorKey
-                                                            ],
-                                                        )}
-                                                    </div>
-                                                ) : toCurrencyColumn.includes(
-                                                      col.accessorKey,
-                                                  ) ? (
-                                                    toCurrency(
-                                                        row[col.accessorKey],
-                                                    )
-                                                ) : toCurrencyOnlyColumn.includes(
-                                                      col.accessorKey,
-                                                  ) ? (
-                                                    toCurrencyOnly(
-                                                        row[col.accessorKey],
-                                                    )
-                                                ) : dateFormatColumn.includes(
-                                                      col.accessorKey,
-                                                  ) ? (
-                                                    row[col.accessorKey] ? (
-                                                        dateFormat(
+                                                            )}
+                                                        </div>
+                                                    ) : toCurrencyColumn.includes(
+                                                          col.accessorKey,
+                                                      ) ? (
+                                                        toCurrency(
                                                             row[
                                                                 col.accessorKey
                                                             ],
                                                         )
+                                                    ) : toCurrencyOnlyColumn.includes(
+                                                          col.accessorKey,
+                                                      ) ? (
+                                                        toCurrencyOnly(
+                                                            row[
+                                                                col.accessorKey
+                                                            ],
+                                                        )
+                                                    ) : dateFormatColumn.includes(
+                                                          col.accessorKey,
+                                                      ) ? (
+                                                        row[col.accessorKey] ? (
+                                                            dateFormat(
+                                                                row[
+                                                                    col
+                                                                        .accessorKey
+                                                                ],
+                                                            )
+                                                        ) : (
+                                                            ""
+                                                        )
+                                                    ) : col.accessorKey ===
+                                                      "id" ? (
+                                                        <Link
+                                                            href={`${linkDetail}/${
+                                                                row[
+                                                                    col
+                                                                        .accessorKey
+                                                                ]
+                                                            }`}
+                                                        >
+                                                            <i
+                                                                className="fa fa-arrow-right"
+                                                                style={{
+                                                                    color: "var(--primary-tjsl)",
+                                                                }}
+                                                            ></i>
+                                                        </Link>
                                                     ) : (
-                                                        ""
-                                                    )
-                                                ) : col.accessorKey === "id" ? (
-                                                    <Link
-                                                        href={`${linkDetail}/${
-                                                            row[col.accessorKey]
-                                                        }`}
-                                                    >
-                                                        <i
-                                                            className="fa fa-arrow-right"
-                                                            style={{
-                                                                color: "var(--primary-tjsl)",
-                                                            }}
-                                                        ></i>
-                                                    </Link>
-                                                ) : (
-                                                    value
-                                                )}
-                                            </td>
-                                        );
-                                    })}
-                                </tr>
-                            ))
-                        )}
-                    </tbody>
-                </table>
-            </div>
-
-            {/* Pagination */}
-            {isPagination && (
-                <>
-                    <div className="d-flex justify-content-between mt-4 flex-wrap">
-                        <nav style={{ fontSize: "0.8rem" }}>
-                            <ul className="pagination">
-                                <li
-                                    className={`page-item mt-1 fs-9 ${
-                                        page > 1 ? "active" : ""
-                                    }`}
-                                >
-                                    <span
-                                        className="prev-page"
-                                        onClick={() =>
-                                            setPage((prev) =>
-                                                Math.max(prev - 1, 1),
-                                            )
-                                        }
-                                    >
-                                        Prev
-                                    </span>
-                                </li>
-                                {(() => {
-                                    const paginationItems = [];
-                                    let startPage = Math.max(1, page - 2);
-                                    const endPage = Math.min(
-                                        totalPages,
-                                        startPage + 4,
-                                    );
-
-                                    // Adjust start page if we're near the end
-                                    if (endPage - startPage < 4) {
-                                        startPage = Math.max(1, endPage - 4);
-                                    }
-
-                                    // Generate page numbers
-                                    for (let i = startPage; i <= endPage; i++) {
-                                        paginationItems.push(
-                                            <li
-                                                key={i}
-                                                className={`page-item ${
-                                                    page === i ? "active" : ""
-                                                }`}
-                                            >
-                                                <button
-                                                    className="page-link fs-9 "
-                                                    onClick={() => setPage(i)}
-                                                >
-                                                    {i}
-                                                </button>
-                                            </li>,
-                                        );
-                                    }
-
-                                    // Add ellipsis and the last page if needed
-                                    if (endPage < totalPages) {
-                                        paginationItems.push(
-                                            <li
-                                                className="page-item disabled"
-                                                key="ellipsis"
-                                            >
-                                                <span className="page-link">
-                                                    ...
-                                                </span>
-                                            </li>,
-                                        );
-                                        paginationItems.push(
-                                            <li className="page-item">
-                                                <button
-                                                    className="page-link"
-                                                    onClick={() =>
-                                                        setPage(totalPages)
-                                                    }
-                                                >
-                                                    {totalPages}
-                                                </button>
-                                            </li>,
-                                        );
-                                    }
-
-                                    return paginationItems;
-                                })()}
-                                <li
-                                    className={`page-item mt-1 ${
-                                        (page > 1 && page < totalPages) ||
-                                        page === 1
-                                            ? "active"
-                                            : ""
-                                    }`}
-                                >
-                                    <span
-                                        className="next-page"
-                                        onClick={() =>
-                                            setPage((prev) =>
-                                                Math.min(prev + 1, totalPages),
-                                            )
-                                        }
-                                    >
-                                        Next
-                                    </span>
-                                </li>
-                            </ul>
-                        </nav>
-                        <div className="d-flex">
-                            {showEntries && (
-                                <>
-                                    <span
-                                        className="p-2"
-                                        style={{
-                                            fontSize: "0.8rem",
-                                        }}
-                                    >
-                                        Show
-                                    </span>
-                                    <SelectBox
-                                        items={DataPerPage}
-                                        onChange={(value) =>
-                                            setDataPerPage(value)
-                                        }
-                                        defaultValue={dataPerPage}
-                                        placeholderOptions={""}
-                                        showPlaceHolder={false}
-                                        addStyle={{
-                                            width: "34%",
-                                            borderRadius: "9px",
-                                            borderColor: "var(--primary-tjsl)",
-                                            paddingLeft: "14px",
-                                            cursor: "pointer",
-                                        }}
-                                    />
-                                    <span
-                                        className="p-2"
-                                        style={{
-                                            fontSize: "0.8rem",
-                                        }}
-                                    >
-                                        Entries
-                                    </span>
-                                </>
+                                                        value
+                                                    )}
+                                                </td>
+                                            );
+                                        })}
+                                    </tr>
+                                ))
                             )}
-                            <span
-                                style={{
-                                    fontSize: "0.8rem",
-                                    padding: ".5rem",
-                                    whiteSpace: "nowrap",
-                                }}
-                            >{`Menampilkan ${fromPages} - ${toPages} dari ${totalData}`}</span>
+                        </tbody>
+                    </table>
+                </div>
+
+                {/* Pagination */}
+                {isPagination && (
+                    <div style={{ marginTop: "auto" }}>
+                        <div className="d-flex justify-content-between mt-4 flex-wrap">
+                            <nav style={{ fontSize: "0.8rem" }}>
+                                <ul className="pagination">
+                                    <li
+                                        className={`page-item mt-1 fs-9 ${
+                                            page > 1 ? "active" : ""
+                                        }`}
+                                    >
+                                        <span
+                                            className="prev-page"
+                                            onClick={() =>
+                                                setPage((prev) =>
+                                                    Math.max(prev - 1, 1),
+                                                )
+                                            }
+                                        >
+                                            Prev
+                                        </span>
+                                    </li>
+                                    {(() => {
+                                        const paginationItems = [];
+                                        let startPage = Math.max(1, page - 2);
+                                        const endPage = Math.min(
+                                            totalPages,
+                                            startPage + 4,
+                                        );
+
+                                        // Adjust start page if we're near the end
+                                        if (endPage - startPage < 4) {
+                                            startPage = Math.max(
+                                                1,
+                                                endPage - 4,
+                                            );
+                                        }
+
+                                        // Generate page numbers
+                                        for (
+                                            let i = startPage;
+                                            i <= endPage;
+                                            i++
+                                        ) {
+                                            paginationItems.push(
+                                                <li
+                                                    key={i}
+                                                    className={`page-item ${
+                                                        page === i
+                                                            ? "active"
+                                                            : ""
+                                                    }`}
+                                                >
+                                                    <button
+                                                        className="page-link fs-9 "
+                                                        onClick={() =>
+                                                            setPage(i)
+                                                        }
+                                                    >
+                                                        {i}
+                                                    </button>
+                                                </li>,
+                                            );
+                                        }
+
+                                        // Add ellipsis and the last page if needed
+                                        if (endPage < totalPages) {
+                                            paginationItems.push(
+                                                <li
+                                                    className="page-item disabled"
+                                                    key="ellipsis"
+                                                >
+                                                    <span className="page-link">
+                                                        ...
+                                                    </span>
+                                                </li>,
+                                            );
+                                            paginationItems.push(
+                                                <li className="page-item">
+                                                    <button
+                                                        className="page-link"
+                                                        onClick={() =>
+                                                            setPage(totalPages)
+                                                        }
+                                                    >
+                                                        {totalPages}
+                                                    </button>
+                                                </li>,
+                                            );
+                                        }
+
+                                        return paginationItems;
+                                    })()}
+                                    <li
+                                        className={`page-item mt-1 ${
+                                            (page > 1 && page < totalPages) ||
+                                            page === 1
+                                                ? "active"
+                                                : ""
+                                        }`}
+                                    >
+                                        <span
+                                            className="next-page"
+                                            onClick={() =>
+                                                setPage((prev) =>
+                                                    Math.min(
+                                                        prev + 1,
+                                                        totalPages,
+                                                    ),
+                                                )
+                                            }
+                                        >
+                                            Next
+                                        </span>
+                                    </li>
+                                </ul>
+                            </nav>
+                            <div className="d-flex">
+                                {showEntries && (
+                                    <>
+                                        <span
+                                            className="p-2"
+                                            style={{
+                                                fontSize: "0.8rem",
+                                            }}
+                                        >
+                                            Show
+                                        </span>
+                                        <SelectBox
+                                            items={DataPerPage}
+                                            onChange={(value) =>
+                                                setDataPerPage(value)
+                                            }
+                                            defaultValue={dataPerPage}
+                                            placeholderOptions={""}
+                                            showPlaceHolder={false}
+                                            addStyle={{
+                                                width: "34%",
+                                                borderRadius: "9px",
+                                                borderColor:
+                                                    "var(--primary-tjsl)",
+                                                paddingLeft: "14px",
+                                                cursor: "pointer",
+                                            }}
+                                        />
+                                        <span
+                                            className="p-2"
+                                            style={{
+                                                fontSize: "0.8rem",
+                                            }}
+                                        >
+                                            Entries
+                                        </span>
+                                    </>
+                                )}
+                                <span
+                                    style={{
+                                        fontSize: "0.8rem",
+                                        padding: ".5rem",
+                                        whiteSpace: "nowrap",
+                                    }}
+                                >{`Menampilkan ${fromPages} - ${toPages} dari ${totalData}`}</span>
+                            </div>
                         </div>
                     </div>
-                </>
-            )}
+                )}
+            </div>
         </>
     );
 };
