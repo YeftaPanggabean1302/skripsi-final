@@ -113,26 +113,7 @@ export const DraftButton: React.FC<DraftButtonProps> = ({
         // Validate the form data
         const isValid = validateData();
 
-        if (!isValid) {
-            // Show SweetAlert for validation error
-            // Swal.fire({
-            //     title: "Field yang dibutuhkan!",
-            //     imageUrl: "/images/alert/alert-delete.svg",
-            //     imageWidth: 195,
-            //     imageHeight: 195,
-            //     text: validationError,
-            //     confirmButtonColor: "#0096F2",
-            //     showConfirmButton: true, // Remove the confirmation button
-            //     allowOutsideClick: false, // Disable closing by clicking outside
-            //     allowEscapeKey: false, // Disable closing with the ESC key
-            //     confirmButtonText: "Kembali",
-            //     customClass: {
-            //         confirmButton: "border-radius-tjsl fs-8",
-            //         title: "fw-bolder fs-5",
-            //     },
-            // });
-            return; // Stop if validation fails
-        } else {
+        if (isValid) {
             Swal.fire({
                 title: "Apakah Anda Yakin Untuk Masukkan ke Draft?",
                 imageUrl: "/images/alert/alert-draft.svg", // Replace with your image URL

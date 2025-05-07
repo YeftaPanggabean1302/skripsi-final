@@ -137,7 +137,7 @@ const InputForm: React.FC<InputFormProperty> = ({
         <div className="form-group m-0">
             {label && (
                 <label
-                    className={`text-primary-pumk fs-8 ${addClassLabel}`}
+                    className={`text-primary-tjsl fs-8 ${addClassLabel}`}
                     htmlFor={name}
                 >
                     <span>{label}</span>

@@ -78,7 +78,7 @@ const SidebarCustomTJSL = () => {
                         <MenuItem
                             icon="ti ti-briefcase"
                             text="Proposal"
-                            link="#"
+                            link="/tjsl/proposal"
                             isActive={RouteActiveCheck(urlAfterTjsl, [
                                 "proposal",
                             ])}

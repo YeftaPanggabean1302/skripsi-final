@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use App\Domain\IAM\Constants\PermissionConstant;
 use App\Http\Controllers\TJSL\DashboardController;
 use App\Http\Controllers\TJSL\MemoPayung\IndexController as MemoPayungController;
+use App\Http\Controllers\TJSL\Proposal\IndexController as Proposal;
 
 Route::middleware('auth')->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
@@ -22,4 +23,17 @@ Route::middleware('auth')->group(function () {
         Route::get("/historylog/{id}", [MemoPayungController::class, 'getHistoryLogs']);
 
     });
+
+    Route::prefix('proposal')->group(function () {
+        Route::get('/', [Proposal::class, 'index'])->name('proposal.index');
+        Route::get('/create', [Proposal::class, 'create'])->name('proposal.create');
+        Route::get('/edit/{id}', [Proposal::class, 'edit'])->name('proposal.edit');
+        Route::get('/detail/{id}', [Proposal::class, 'detail'])->name('proposal.detail');
+    });
+
+    Route::prefix('lembaga-penyalur-bantuan')->group(function () {
+
+    });
+
+
 });

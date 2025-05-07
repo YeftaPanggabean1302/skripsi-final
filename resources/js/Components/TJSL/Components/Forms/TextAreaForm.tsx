@@ -66,7 +66,7 @@ const TextAreaForm = ({
     return (
         <div className="form-group mb-0">
             <label
-                className={`text-primary-pumk fs-8 ${addClassLabel}`}
+                className={`text-primary-tjsl fs-8 ${addClassLabel}`}
                 htmlFor={name}
             >
                 <span>{label}</span>
@@ -89,7 +89,7 @@ const TextAreaForm = ({
             />
             {error && <div className="invalid-feedback fs-10">{error}</div>}
             {maxLength && (
-                <div className="char-count fs-9 text-right text-primary-pumk">
+                <div className="char-count fs-9 text-right text-primary-tjsl">
                     {charCount}/{maxLength}
                 </div>
             )}
