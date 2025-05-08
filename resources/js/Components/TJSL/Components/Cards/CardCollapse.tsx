@@ -16,7 +16,7 @@ const CardCollapse = ({
                 onClick={() => setOpen((prev) => !prev)}
                 style={{ userSelect: "none" }}
             >
-                <div className="fs-6 fw-bold text-primary-tjsl">{title}</div>
+                <div className="fw-bold text-primary-tjsl">{title}</div>
                 <span
                     style={{
                         transition: "transform 0.3s",
