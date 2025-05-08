@@ -18,6 +18,8 @@ interface LembagaPenerimaBantuanListItemProps {
     min?: string;
     index: number;
     onDelete?: () => void;
+    apiSuggestionUrl?: string;
+    apiSuggestionReturnUrl?: string;
 }
 
 const LembagaPenerimaBantuanListItem: React.FC<
@@ -38,12 +40,47 @@ const LembagaPenerimaBantuanListItem: React.FC<
     min = "",
     index,
     onDelete,
+    apiSuggestionUrl,
+    apiSuggestionReturnUrl,
 }) => {
     const [error, setError] = useState<string | null>(null);
+    const [suggestions, setSuggestions] = useState<
+        { id: string | number; name: string }[]
+    >([]);
+    const [showSuggestions, setShowSuggestions] = useState(false);
+    const [loading, setLoading] = useState(false);
 
     useEffect(() => {
         setError(errorMessage || null);
     }, [errorMessage]);
+
+    const fetchSuggestions = async (query: string) => {
+        if (!apiSuggestionUrl || !query) {
+            setSuggestions([]);
+            return;
+        }
+        setLoading(true);
+        try {
+            const res = await fetch(
+                `${apiSuggestionUrl}?q=${encodeURIComponent(query)}`,
+            );
+            const data = await res.json();
+            // Expecting array of {id, name}
+            setSuggestions(Array.isArray(data) ? data : []);
+        } catch {
+            setSuggestions([]);
+        }
+        setLoading(false);
+    };
+
+    const fetchSuggestionDetail = async (selected: string) => {
+        if (!apiSuggestionReturnUrl) return;
+        try {
+            await fetch(
+                `${apiSuggestionReturnUrl}?q=${encodeURIComponent(selected)}`,
+            );
+        } catch {}
+    };
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         let newValue = e.target.value;
@@ -55,6 +92,26 @@ const LembagaPenerimaBantuanListItem: React.FC<
             newValue = newValue.slice(0, maxLength);
         }
         onChange?.(newValue);
+        if (apiSuggestionUrl) {
+            fetchSuggestions(newValue);
+            setShowSuggestions(true);
+        }
+    };
+
+    const handleSuggestionClick = (suggestion: {
+        id: string | number;
+        name: string;
+    }) => {
+        onChange?.(suggestion.name);
+        setShowSuggestions(false);
+        setSuggestions([]);
+        if (apiSuggestionReturnUrl) {
+            fetchSuggestionDetail(suggestion.name);
+        }
+    };
+
+    const handleBlur = () => {
+        setTimeout(() => setShowSuggestions(false), 100);
     };
 
     const updatedPlaceholder = maxLength
@@ -117,8 +174,52 @@ const LembagaPenerimaBantuanListItem: React.FC<
                         paddingLeft: "40px",
                         paddingRight: "40px",
                     }}
+                    onBlur={handleBlur}
+                    autoComplete="off"
                     {...(min !== "" ? { min: min } : "")}
                 />
+                {/* Suggestion dropdown */}
+                {apiSuggestionUrl &&
+                    showSuggestions &&
+                    suggestions.length > 0 && (
+                        <div
+                            style={{
+                                position: "absolute",
+                                left: 0,
+                                right: 0,
+                                top: "100%",
+                                background: "#fff",
+                                border: "1px solid #ccc",
+                                borderRadius: "0 0 8px 8px",
+                                zIndex: 10,
+                                maxHeight: 180,
+                                overflowY: "auto",
+                            }}
+                        >
+                            {loading && (
+                                <div style={{ padding: 8, fontSize: 12 }}>
+                                    Loading...
+                                </div>
+                            )}
+                            {suggestions.map((s, idx) => (
+                                <div
+                                    key={s.id ?? idx}
+                                    style={{
+                                        padding: "8px 16px",
+                                        cursor: "pointer",
+                                        borderBottom:
+                                            idx === suggestions.length - 1
+                                                ? "none"
+                                                : "1px solid #eee",
+                                        fontSize: 13,
+                                    }}
+                                    onMouseDown={() => handleSuggestionClick(s)}
+                                >
+                                    {s.name}
+                                </div>
+                            ))}
+                        </div>
+                    )}
                 {/* Trash icon button inside input, right side */}
                 <button
                     type="button"
@@ -171,6 +272,11 @@ interface LembagaPenerimaBantuanListProps {
     minLength?: number;
     maxLength?: number;
     min?: string;
+    apiSuggestionUrl?: string;
+    apiSuggestionReturnUrl?: string;
+    value?: string[]; // new
+    onChange?: (items: string[]) => void; // new
+    errorMessage?: string; // new
 }
 
 const LembagaPenerimaBantuanList: React.FC<LembagaPenerimaBantuanListProps> = ({
@@ -181,23 +287,39 @@ const LembagaPenerimaBantuanList: React.FC<LembagaPenerimaBantuanListProps> = ({
     minLength = 3,
     maxLength = 20,
     min = "",
+    apiSuggestionUrl,
+    apiSuggestionReturnUrl,
+    value,
+    onChange,
+    errorMessage,
 }) => {
     const [items, setItems] = useState<{ value: string }[]>([{ value: "" }]);
 
-    const handleChange = (idx: number, value: string | number) => {
-        setItems((items) =>
-            items.map((item, i) =>
-                i === idx ? { ...item, value: value as string } : item,
-            ),
+    // Sync with parent value
+    useEffect(() => {
+        if (Array.isArray(value)) {
+            setItems(value.map((v) => ({ value: v })));
+        }
+    }, [value]);
+
+    const handleChange = (idx: number, val: string | number) => {
+        const newItems = items.map((item, i) =>
+            i === idx ? { ...item, value: val as string } : item,
         );
+        setItems(newItems);
+        onChange?.(newItems.map((item) => item.value));
     };
 
     const handleAdd = () => {
-        setItems((items) => [...items, { value: "" }]);
+        const newItems = [...items, { value: "" }];
+        setItems(newItems);
+        onChange?.(newItems.map((item) => item.value));
     };
 
     const handleDelete = (idx: number) => {
-        setItems((items) => items.filter((_, i) => i !== idx));
+        const newItems = items.filter((_, i) => i !== idx);
+        setItems(newItems);
+        onChange?.(newItems.map((item) => item.value));
     };
 
     return (
@@ -243,8 +365,13 @@ const LembagaPenerimaBantuanList: React.FC<LembagaPenerimaBantuanListProps> = ({
                     index={idx + 1}
                     onChange={(val) => handleChange(idx, val)}
                     onDelete={() => handleDelete(idx)}
+                    apiSuggestionUrl={apiSuggestionUrl}
+                    apiSuggestionReturnUrl={apiSuggestionReturnUrl}
                 />
             ))}
+            {errorMessage && (
+                <div className="invalid-feedback d-block">{errorMessage}</div>
+            )}
         </div>
     );
 };

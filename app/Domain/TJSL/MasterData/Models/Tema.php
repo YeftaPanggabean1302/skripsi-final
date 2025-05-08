@@ -1,0 +1,12 @@
+<?php
+
+namespace App\Domain\TJSL\MasterData\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+
+class Tema extends Model
+{
+    use HasFactory;
+    protected $table = 'tema_tjsl';
+}

@@ -88,6 +88,7 @@
         "react-quill": "^2.0.0",
         "react-simple-maps": "^3.0.0",
         "react-svg-map": "^2.2.0",
+        "react-window": "^1.8.11",
         "reflect-metadata": "^0.1.13",
         "sweetalert2": "^11.14.4",
         "yup": "^0.32.11"

@@ -515,9 +515,9 @@ const Table = ({
                                     style={{
                                         height:
                                             typeof minHeight === "number"
-                                                ? `${minHeight - 50}px`
+                                                ? `${minHeight - 200}px`
                                                 : minHeight
-                                                ? `calc(${minHeight} - 50px)`
+                                                ? `calc(${minHeight} - 200px)`
                                                 : "500px",
                                     }}
                                 >

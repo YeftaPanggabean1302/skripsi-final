@@ -26,4 +26,9 @@ export const EndPointRouteTJSL = {
     ProposalDetail: "/tjsl/proposal/detail",
     ProposalDownload : "/tjsl/proposal/download",
     ProposalDelete : "/tjsl/proposal/delete",
+    ProposalStore: "/tjsl/proposal/store",
+
+
+    StakeholderList: "/tjsl/stakeholder/get-list-stakeholder",
+
 };
