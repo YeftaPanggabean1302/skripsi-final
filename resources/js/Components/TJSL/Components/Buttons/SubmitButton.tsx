@@ -192,7 +192,7 @@ export const SubmitButton = ({
             type="button"
             className={`btn btn-primary-tjsl fs-8 ${addClass}`}
             onClick={handleSubmit}
-            disabled={isSubmitting}
+            // disabled={isSubmitting}
             style={{
                 borderRadius: "8px",
                 minWidth: "120px",

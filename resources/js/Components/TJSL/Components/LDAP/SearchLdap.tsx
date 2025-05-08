@@ -17,6 +17,9 @@ interface SearchLdapProperty {
     errorMessage?: string; // Prop for error message
     addClassLabel?: string;
     min?: string;
+    onSync?: () => Promise<any>; // Function to call API
+    onSyncSuccess?: (data: any) => void; // Callback when data is found
+    syncApiUrl?: string; // API URL as string
 }
 
 const SearchLdap: React.FC<SearchLdapProperty> = ({
@@ -34,8 +37,12 @@ const SearchLdap: React.FC<SearchLdapProperty> = ({
     errorMessage,
     addClassLabel = "",
     min = "",
+    onSync,
+    onSyncSuccess,
+    syncApiUrl,
 }) => {
     const [error, setError] = useState<string | null>(null);
+    const [syncError, setSyncError] = useState<string | null>(null);
 
     // Whenever errorMessage prop changes, update local state
     useEffect(() => {
@@ -55,6 +62,31 @@ const SearchLdap: React.FC<SearchLdapProperty> = ({
         }
 
         onChange?.(newValue);
+    };
+
+    const handleSync = async () => {
+        setSyncError(null);
+        let fetcher = onSync;
+        if (!fetcher && syncApiUrl) {
+            fetcher = async () => {
+                const res = await fetch(syncApiUrl);
+                if (!res.ok) throw new Error("API error");
+                return res.json();
+            };
+        }
+        if (fetcher) {
+            try {
+                const data = await fetcher();
+                if (!data || (Array.isArray(data) && data.length === 0)) {
+                    setSyncError("Data tidak di temukan");
+                } else {
+                    setSyncError(null);
+                    onSyncSuccess?.(data);
+                }
+            } catch (e) {
+                setSyncError("Data tidak di temukan");
+            }
+        }
     };
 
     const updatedPlaceholder = maxLength
@@ -103,8 +135,10 @@ const SearchLdap: React.FC<SearchLdapProperty> = ({
                         color: "#00558D",
                         fontSize: "12px",
                         cursor: "pointer",
+                        zIndex: 2, // Ensure button is above input
                     }}
-                    tabIndex={-1}
+                    tabIndex={0} // Make button focusable/clickable
+                    onClick={handleSync}
                 >
                     Sync
                 </button>
@@ -116,7 +150,15 @@ const SearchLdap: React.FC<SearchLdapProperty> = ({
                 >
                     {error}
                 </div>
-            )}{" "}
+            )}
+            {syncError && (
+                <div
+                    className="fs-10"
+                    style={{ color: "red", marginTop: "4px" }}
+                >
+                    {syncError}
+                </div>
+            )}
             {/* Display error message */}
         </div>
     );
