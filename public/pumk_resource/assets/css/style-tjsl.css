@@ -6647,9 +6647,7 @@ header .form-inline .search-form.close {
 
 .menu-item.active,
 .submenu-item.active {
-    background-color: var(
-        --secondary-tjsl-sidebar
-    ); /* Light background for active item */
+    background-color: #D2E1FF; /* Light background for active item */
     color: var(--primary-tjsl-sidebar);
     border-radius: 0.5rem;
     font-weight: bold; /* Bold text for active item */
@@ -6657,7 +6655,7 @@ header .form-inline .search-form.close {
 
 .menu-item:hover,
 .submenu-item:hover {
-    background-color: var(--secondary-tjsl-sidebar);
+    background-color: #D2E1FF;
     color: var(--primary-tjsl-sidebar);
     border-radius: 0.5rem;
 }

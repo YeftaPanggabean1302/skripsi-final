@@ -85,6 +85,14 @@ const SidebarCustomTJSL = () => {
                         />
                         <MenuItem
                             icon="ti ti-briefcase"
+                            text="Lembaga Penyalur Bantuan"
+                            link="/tjsl/lembaga-penyalur-bantuan"
+                            isActive={RouteActiveCheck(urlAfterTjsl, [
+                                "lembaga-penyalur-bantuan",
+                            ])}
+                        />
+                        <MenuItem
+                            icon="ti ti-briefcase"
                             text="Dokument Penyaluran"
                             subMenuOpen={RouteActiveCheck(
                                 urlAfterTjsl,
