@@ -15,9 +15,9 @@ class KriteriaTJSL extends Seeder
     public function run()
     {
         DB::table('kriteria_lembaga_penyalur_tjsl')->insert([
-            ['nama' => 'Dapat Di Percaya'],
-            ['nama' => 'Dicek Lebih Lanjut'],
-            ['nama' => 'Blocklist'],
+            ['kriteria' => 'Dapat Di Percaya'],
+            ['kriteria' => 'Dicek Lebih Lanjut'],
+            ['kriteria' => 'Blocklist'],
         ]);
     }
 }
