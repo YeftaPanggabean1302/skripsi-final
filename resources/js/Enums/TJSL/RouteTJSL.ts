@@ -22,13 +22,14 @@ export const EndPointRouteTJSL = {
     MemoPayungCheckNomorMemo: "/tjsl/memo-payung/check-nomor-memo",
 
 
-    ProposalList: "/tjsl/proposal/list",
+    ProposalListAllTask: "/tjsl/proposal/list-all-task",
+    ProposalListMyTask : "/tjsl/proposal/list-my-task",
     ProposalDetail: "/tjsl/proposal/detail",
     ProposalDownload : "/tjsl/proposal/download",
     ProposalDelete : "/tjsl/proposal/delete",
     ProposalStore: "/tjsl/proposal/store",
-
-
-    StakeholderList: "/tjsl/stakeholder/get-list-stakeholder",
-
+    ProposalStakeholder : "/tjsl/proposal/stakeholderList",
+    ProposalLembagaPenyalur : "/tjsl/proposal/lembaga-penyalur-list",
+    ProposalLembagaPenerima : "/tjsl/proposal/lembaga-penerima-list",
+    ProposalLdap : "/tjsl/proposal/get-ldap-user",
 };

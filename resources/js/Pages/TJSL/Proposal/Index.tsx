@@ -20,7 +20,6 @@ const Index = () => {
                     linkAdd={`${RouteTJSL.CreateProposal}`}
                     linkDetail={`${RouteTJSL.DetailProposal}`}
                     columns={TableProposalColumns}
-                    apiEndpoint={`${EndPointRouteTJSL.ProposalList}`}
                     yearFormatColumn={["tahun"]}
                     dateFormatColumn={["tanggal_proposal"]}
                     showButtonAdd={true}

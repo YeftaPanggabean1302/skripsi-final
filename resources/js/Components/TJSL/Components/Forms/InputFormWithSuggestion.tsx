@@ -78,7 +78,7 @@ const InputFormWithSuggestion: React.FC<InputFormWithSuggestionProps> = ({
         const fetchSuggestions = async () => {
             if (input.length >= 5) {
                 const res = await fetch(
-                    `${apiSuggestionUrl}?q=${encodeURIComponent(input)}`,
+                    `${apiSuggestionUrl}/${encodeURIComponent(input)}`,
                 );
                 const data = await res.json();
                 setSuggestions(Array.isArray(data) ? data : []);

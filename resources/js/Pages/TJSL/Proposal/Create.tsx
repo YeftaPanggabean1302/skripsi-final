@@ -176,7 +176,7 @@ const Create = () => {
                                             label="Nama Yayasan / Lembaga / Kelompok Penyalur"
                                             placeholder="Masukkan nama yayasan / lembaga / kelompok penyalur"
                                             apiSuggestionUrl={
-                                                EndPointRouteTJSL.StakeholderList
+                                                EndPointRouteTJSL.ProposalStakeholder
                                             }
                                             apiSuggestionReturnUrl=""
                                             required={true}
@@ -289,7 +289,7 @@ const Create = () => {
                                             label="Nama Lembaga Penyalur"
                                             placeholder="Masukkan nama lembaga penyalur"
                                             apiSuggestionUrl={
-                                                EndPointRouteTJSL.StakeholderList
+                                                EndPointRouteTJSL.ProposalLembagaPenyalur
                                             }
                                             apiSuggestionReturnUrl=""
                                             required={true}
@@ -456,7 +456,7 @@ const Create = () => {
                                     label="Nama Lembaga Penyalur Bantuan"
                                     placeholder="Masukkan nama lembaga penyalur bantuan"
                                     apiSuggestionUrl={
-                                        EndPointRouteTJSL.StakeholderList
+                                        EndPointRouteTJSL.ProposalStakeholder
                                     }
                                     apiSuggestionReturnUrl=""
                                     required={true}
@@ -550,7 +550,7 @@ const Create = () => {
                                     placeholder="Masukkan lembaga penerima bantuan"
                                     required={true}
                                     apiSuggestionUrl={
-                                        EndPointRouteTJSL.StakeholderList
+                                        EndPointRouteTJSL.ProposalLembagaPenerima
                                     }
                                     apiSuggestionReturnUrl=""
                                     value={form.lembaga_penerima_bantuan}
@@ -674,6 +674,23 @@ const Create = () => {
                                     required={true}
                                     value={form.email_pic_pt_smi}
                                     errorMessage={errors.email_pic_pt_smi}
+                                    syncApiUrl={EndPointRouteTJSL.ProposalLdap}
+                                    onSyncSuccess={(data) => {
+                                        // Try to get the name from the returned data
+                                        // Adjust the property name if needed
+                                        if (data && (data.nama || data.name)) {
+                                            handleFormChange(
+                                                "nama_pic_pt_smi",
+                                                data.nama || data.name,
+                                            );
+                                        } else {
+                                            // Data tidak di temukan, reset nama_pic_pt_smi
+                                            handleFormChange(
+                                                "nama_pic_pt_smi",
+                                                "",
+                                            );
+                                        }
+                                    }}
                                 />
                             </div>
                             <div className="col-6 mb-3">
@@ -688,19 +705,23 @@ const Create = () => {
                                     required={true}
                                     value={form.nama_pic_pt_smi}
                                     errorMessage={errors.nama_pic_pt_smi}
-                                    readOnly={false}
+                                    readOnly={true}
                                 />
                             </div>
                         </div>
                         <div className="row">
                             <div className="col-6 mb-3">
                                 <FileInputForms
-                                    label="Dokumen Proposal"
-                                    placeholder="Masukkan dokumen proposal"
                                     onChange={handleDokumenProposalChange}
                                     required={true}
                                     value={form.dokumen_proposal}
                                     errorMessage={errors.dokumen_proposal}
+                                    label="Upload File Proposal"
+                                    placeholder={"Masukkan file proposal"}
+                                    acceptTypes={"both"}
+                                    addClassLabel="text-primary-tjsl fs-8"
+                                    addClassFile="fs-9"
+                                    multiple={true}
                                 />
                             </div>
                         </div>
