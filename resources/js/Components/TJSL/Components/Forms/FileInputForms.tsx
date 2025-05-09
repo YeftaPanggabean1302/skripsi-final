@@ -85,8 +85,13 @@ const FileInputForms = ({
         if (onChange && e.target.files) {
             const files = Array.from(e.target.files); // Convert FileList to array
 
-            // Clear Previous data
-            onChange(null);
+            // Set file names immediately
+            if (files && files.length > 0) {
+                const fileNamesArray = files.map((file: File) => file.name);
+                setFileNames(fileNamesArray);
+            } else {
+                setFileNames([]);
+            }
 
             // Validate files
             let error: string | null = null;
@@ -172,21 +177,12 @@ const FileInputForms = ({
                 }
             }
 
-            // Set error message or clear error
             setFileError(error);
 
-            // Call onChange if files are valid
             if (!error) {
-                if (files && files.length > 0) {
-                    // Explicitly type the files as File[]
-                    const fileNamesArray = Array.from(files).map(
-                        (file: File) => file.name,
-                    );
-                    setFileNames(fileNamesArray);
-                } else {
-                    setFileNames([]);
-                }
                 onChange(files.length > 0 ? files : null);
+            } else {
+                onChange(null);
             }
         }
     };

@@ -33,6 +33,12 @@ Route::middleware('auth')->group(function () {
         Route::get('/detail/{id}', [Proposal::class, 'detail'])->name('proposal.detail');
 
         Route::post('/store', [Proposal::class, 'store']);
+        Route::get('/stakeholderList/{jenis}', [Proposal::class, 'getStakeHolderList']);
+        Route::get('/lembaga-penyalur-list', [Proposal::class, 'getLembagaPenyalurBantuan']);
+        Route::get('/lembaga-penerima-list', [Proposal::class, 'getLembagaPenerimaBantuan']);
+        Route::get('/get-ldap-user', [Proposal::class, 'getLdapUser']);
+        Route::get('/list-all-task', [Proposal::class, 'list_allTask']);
+        Route::get('/list-my-task', [Proposal::class, 'list_myTask']);
     });
 
     Route::prefix('lembaga-penyalur-bantuan')->group(function () {

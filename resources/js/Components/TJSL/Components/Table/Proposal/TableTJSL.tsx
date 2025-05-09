@@ -4,13 +4,13 @@ import { YearList } from "@/Enums/YearList";
 import { StatusList } from "@/Enums/StatusList";
 import FilterBox from "../../Inputs/FilterBox";
 import Table from "../Main/Table";
+import { EndPointRouteTJSL, RouteTJSL } from "@/Enums/TJSL/RouteTJSL";
 
 interface TableProps {
     linkAdd: string;
     apiModalEndpoint?: string;
     linkDetail: string;
     columns: { header: string; accessorKey: string }[];
-    apiEndpoint: string;
     showYearFilter?: boolean;
     showStatusFilter?: boolean;
     showButtonAdd?: boolean;
@@ -203,8 +203,10 @@ const TableTJSL = ({
                         >
                             <Table
                                 columns={columns}
-                                apiEndpoint={"#"}
-                                linkDetail={"#"}
+                                apiEndpoint={
+                                    EndPointRouteTJSL.ProposalListMyTask
+                                }
+                                linkDetail={RouteTJSL.DetailProposal}
                                 toCurrencyColumn={[""]}
                                 dateFormatColumn={[""]}
                                 yearFormatColumn={[""]}
@@ -214,6 +216,10 @@ const TableTJSL = ({
                                 setSortColumn={setSortColumn}
                                 setSortOrder={setSortOrder}
                                 minHeight="550px" // Set a smaller minHeight for tab-pane
+                                // --- Pass filter values ---
+                                searchTerm={searchTerm}
+                                yearFilter={yearFilter}
+                                statusFilter={statusFilter}
                             />
                         </div>
                         <div
@@ -226,8 +232,10 @@ const TableTJSL = ({
                         >
                             <Table
                                 columns={columns}
-                                apiEndpoint={"#"}
-                                linkDetail={"#"}
+                                apiEndpoint={
+                                    EndPointRouteTJSL.ProposalListAllTask
+                                }
+                                linkDetail={RouteTJSL.DetailProposal}
                                 toCurrencyColumn={[""]}
                                 dateFormatColumn={[""]}
                                 yearFormatColumn={[""]}
@@ -237,6 +245,10 @@ const TableTJSL = ({
                                 setSortColumn={setSortColumn}
                                 setSortOrder={setSortOrder}
                                 minHeight="550px" // Set a smaller minHeight for tab-pane
+                                // --- Pass filter values ---
+                                searchTerm={searchTerm}
+                                yearFilter={yearFilter}
+                                statusFilter={statusFilter}
                             />
                         </div>
                     </div>

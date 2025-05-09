@@ -13,7 +13,7 @@ export const TableProposalColumns = [
     { header: "Nomor Proposal", accessorKey: "nomor_proposal" },
     { header: "Nama Lembaga Penyalur Bantuan", accessorKey: "nama" },
     { header: "Nama PIC PT.SMI", accessorKey: "nama_pic" },
-    { header: "Judul Proposal", accessorKey: "judul_proposal" },
+    { header: "Judul Proposal", accessorKey: "judul" },
     { header: "Tanggal Proposal", accessorKey: "tanggal_proposal" },
     { header: "Status", accessorKey: "status" },
     { header: "Aksi", accessorKey: "id" }

@@ -69,7 +69,12 @@ const SearchLdap: React.FC<SearchLdapProperty> = ({
         let fetcher = onSync;
         if (!fetcher && syncApiUrl) {
             fetcher = async () => {
-                const res = await fetch(syncApiUrl);
+                // Pass user input as query param 'q'
+                const url = new URL(syncApiUrl, window.location.origin);
+                if (value !== undefined && value !== null && value !== "") {
+                    url.searchParams.set("q", String(value));
+                }
+                const res = await fetch(url.toString());
                 if (!res.ok) throw new Error("API error");
                 return res.json();
             };
@@ -77,7 +82,15 @@ const SearchLdap: React.FC<SearchLdapProperty> = ({
         if (fetcher) {
             try {
                 const data = await fetcher();
-                if (!data || (Array.isArray(data) && data.length === 0)) {
+                // Check for null, undefined, or empty object/array
+                if (
+                    data === null ||
+                    data === undefined ||
+                    (Array.isArray(data) && data.length === 0) ||
+                    (typeof data === "object" &&
+                        !Array.isArray(data) &&
+                        Object.keys(data).length === 0)
+                ) {
                     setSyncError("Data tidak di temukan");
                 } else {
                     setSyncError(null);
