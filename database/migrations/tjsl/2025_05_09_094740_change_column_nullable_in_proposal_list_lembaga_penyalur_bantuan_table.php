@@ -1,0 +1,52 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+class ChangeColumnNullableInProposalListLembagaPenyalurBantuanTable extends Migration
+{
+    /**
+     * Run the migrations.
+     *
+     * @return void
+     */
+    public function up()
+    {
+        Schema::table('proposal_list_lembaga_penyalur_bantuan', function (Blueprint $table) {
+            // Drop the index first
+            $table->dropIndex(['master_lembaga_penyalur_bantuan_id']);
+
+            // Make it nullable
+            $table->bigInteger('master_lembaga_penyalur_bantuan_id')
+                  ->unsigned()
+                  ->nullable()
+                  ->change();
+
+            // Recreate the index
+            $table->index('master_lembaga_penyalur_bantuan_id');
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     *
+     * @return void
+     */
+    public function down()
+    {
+        Schema::table('proposal_list_lembaga_penyalur_bantuan', function (Blueprint $table) {
+            // Drop the index first
+            $table->dropIndex(['master_lembaga_penyalur_bantuan_id']);
+
+            // Revert back to non-nullable
+            $table->bigInteger('master_lembaga_penyalur_bantuan_id')
+                  ->unsigned()
+                  ->nullable(false)
+                  ->change();
+
+            // Recreate the index
+            $table->index('master_lembaga_penyalur_bantuan_id');
+        });
+    }
+}

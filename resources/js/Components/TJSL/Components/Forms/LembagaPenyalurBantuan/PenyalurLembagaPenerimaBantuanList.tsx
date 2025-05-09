@@ -1,12 +1,66 @@
 import React, { useState } from "react";
 import CardCollapse from "../../Cards/CardCollapse";
-import LembagaPenerimaBantuanList from "./PenyalurLembagaPenerimaBantuanList";
+import InputForm from "../InputForms";
+import InputDecimalNumberBadge from "../InputDecimalNumberBadge";
+import TextAreaForm from "../TextAreaForm";
+import InputDecimalNumber from "../InputDecimalNumber";
+
+interface FormLembagaPenerimaBantuan {
+    nama_penerima_bantuan: string;
+    bulan_penerima_bantuan: string;
+    pic_penerima_bantuan: string;
+    nomor_telepon_penerima_bantuan: string;
+    jumlah_anggaran_bantuan: string;
+    alamat_penerima_bantuan: string;
+    provinsi_penerima_bantuan: string;
+    kabupaten_penerima_bantuan: string;
+    wilayah_penerima_bantuan: string;
+    deskripsi_penerima_bantuan: string;
+}
+
+interface CardWithForm {
+    id: number;
+    form: FormLembagaPenerimaBantuan;
+}
+
+const emptyForm = {
+    nama_penerima_bantuan: "",
+    bulan_penerima_bantuan: "",
+    pic_penerima_bantuan: "",
+    nomor_telepon_penerima_bantuan: "",
+    jumlah_anggaran_bantuan: "",
+    alamat_penerima_bantuan: "",
+    provinsi_penerima_bantuan: "",
+    kabupaten_penerima_bantuan: "",
+    wilayah_penerima_bantuan: "",
+    deskripsi_penerima_bantuan: "",
+};
 
 const PenyalurLembagaPenerimaBantuanList: React.FC = () => {
-    const [cards, setCards] = useState([{ id: Date.now() }]);
+    const [cards, setCards] = useState<CardWithForm[]>([
+        { id: Date.now(), form: { ...emptyForm } },
+    ]);
+    const [errors, setErrors] = useState<Record<string, string>>({});
+
+    const handleFormChange = (
+        id: number,
+        field: keyof FormLembagaPenerimaBantuan,
+        value: string,
+    ) => {
+        setCards((prev) =>
+            prev.map((card) =>
+                card.id === id
+                    ? { ...card, form: { ...card.form, [field]: value } }
+                    : card,
+            ),
+        );
+    };
 
     const handleAddCard = () => {
-        setCards((prev) => [...prev, { id: Date.now() + Math.random() }]);
+        setCards((prev) => [
+            ...prev,
+            { id: Date.now() + Math.random(), form: { ...emptyForm } },
+        ]);
     };
 
     const handleDeleteCard = (id: number) => {
@@ -16,7 +70,7 @@ const PenyalurLembagaPenerimaBantuanList: React.FC = () => {
     return (
         <>
             <div className="row justify-content-end">
-                <div className="col-3">
+                <div className="col-3 text-right">
                     <button
                         type="button"
                         className="btn btn-outline-primary-tjsl fs-9"
@@ -51,6 +105,257 @@ const PenyalurLembagaPenerimaBantuanList: React.FC = () => {
                             key={card.id}
                             title={`Lembaga Penerima Bantuan #${idx + 1}`}
                         >
+                            <div className="row">
+                                <div className="col-12 mb-3">
+                                    <InputForm
+                                        type="text"
+                                        label="Nama Penerima Bantuan"
+                                        placeholder="Masukan Nama Penerima Bantuan"
+                                        name="nama_penerima_bantuan"
+                                        onChange={(value) =>
+                                            handleFormChange(
+                                                card.id,
+                                                "nama_penerima_bantuan",
+                                                String(value),
+                                            )
+                                        }
+                                        value={card.form.nama_penerima_bantuan}
+                                        required={true}
+                                        errorMessage={
+                                            errors.nama_penerima_bantuan
+                                        }
+                                        maxLength={50}
+                                        addClassLabel="text-primary-tjsl fs-8"
+                                        className="fs-9"
+                                    />
+                                </div>
+                            </div>
+                            <div className="row justify-content-center">
+                                <div className="col-6 mb-3">
+                                    <InputForm
+                                        type="date"
+                                        label="Bulan Penerima Bantuan"
+                                        placeholder="Pilih Bulan Penerima Bantuan"
+                                        name="bulan_penerima_bantuan"
+                                        onChange={(value) =>
+                                            handleFormChange(
+                                                card.id,
+                                                "bulan_penerima_bantuan",
+                                                String(value),
+                                            )
+                                        }
+                                        value={card.form.bulan_penerima_bantuan}
+                                        required={true}
+                                        errorMessage={
+                                            errors.bulan_penerima_bantuan
+                                        }
+                                        addClassLabel="text-primary-tjsl fs-8"
+                                        className="fs-9"
+                                    />
+                                </div>
+                                <div className="col-6 mb-3">
+                                    <InputForm
+                                        type="text"
+                                        label="PIC Penerima Bantuan"
+                                        placeholder="Masukan PIC Penerima Bantuan"
+                                        name="pic_penerima_bantuan"
+                                        onChange={(value) =>
+                                            handleFormChange(
+                                                card.id,
+                                                "pic_penerima_bantuan",
+                                                String(value),
+                                            )
+                                        }
+                                        value={card.form.pic_penerima_bantuan}
+                                        required={true}
+                                        errorMessage={
+                                            errors.pic_penerima_bantuan
+                                        }
+                                        maxLength={50}
+                                        addClassLabel="text-primary-tjsl fs-8"
+                                        className="fs-9"
+                                    />
+                                </div>
+                            </div>
+                            <div className="row justify-content-center">
+                                <div className="col-6 mb-3">
+                                    <InputForm
+                                        type="date"
+                                        label="Nomor Telepon Penerima Bantuan"
+                                        placeholder="Pilih Nomor Telepon Penerima Bantuan"
+                                        name="nomor_telepon_penerima_bantuan"
+                                        onChange={(value) =>
+                                            handleFormChange(
+                                                card.id,
+                                                "nomor_telepon_penerima_bantuan",
+                                                String(value),
+                                            )
+                                        }
+                                        value={
+                                            card.form
+                                                .nomor_telepon_penerima_bantuan
+                                        }
+                                        required={true}
+                                        errorMessage={
+                                            errors.nomor_telepon_penerima_bantuan
+                                        }
+                                        addClassLabel="text-primary-tjsl fs-8"
+                                        className="fs-9"
+                                    />
+                                </div>
+                                <div className="col-6 mb-3">
+                                    <InputDecimalNumber
+                                        label="Jumlah Anggaran Bantuan"
+                                        placeholder="Masukan Jumlah Anggaran Bantuan"
+                                        name="jumlah_anggaran_bantuan"
+                                        onChange={(value) =>
+                                            handleFormChange(
+                                                card.id,
+                                                "nomor_telepon_penerima_bantuan",
+                                                String(value),
+                                            )
+                                        }
+                                        value={
+                                            card.form.jumlah_anggaran_bantuan
+                                        }
+                                        required={true}
+                                        errorMessage={
+                                            errors.jumlah_anggaran_bantuan
+                                        }
+                                        addClassLabel="text-primary-pumk fs-8"
+                                        className="fs-9"
+                                        withBadge={true}
+                                    />
+                                </div>
+                            </div>
+                            <div className="row justify-content-center">
+                                <div className="col-6 mb-3">
+                                    <InputForm
+                                        type="date"
+                                        label="Alamat Penerima Bantuan"
+                                        placeholder="Pilih Alamat Penerima Bantuan"
+                                        name="alamat_penerima_bantuan"
+                                        onChange={(value) =>
+                                            handleFormChange(
+                                                card.id,
+                                                "alamat_penerima_bantuan",
+                                                String(value),
+                                            )
+                                        }
+                                        value={
+                                            card.form.alamat_penerima_bantuan
+                                        }
+                                        required={true}
+                                        errorMessage={
+                                            errors.alamat_penerima_bantuan
+                                        }
+                                        addClassLabel="text-primary-tjsl fs-8"
+                                        className="fs-9"
+                                    />
+                                </div>
+                                <div className="col-6 mb-3">
+                                    <InputForm
+                                        type="text"
+                                        label="Provinsi Penerima Bantuan"
+                                        placeholder="Masukan Provinsi Penerima Bantuan"
+                                        name="provinsi_penerima_bantuan"
+                                        onChange={(value) =>
+                                            handleFormChange(
+                                                card.id,
+                                                "provinsi_penerima_bantuan",
+                                                String(value),
+                                            )
+                                        }
+                                        value={
+                                            card.form.provinsi_penerima_bantuan
+                                        }
+                                        required={true}
+                                        errorMessage={
+                                            errors.provinsi_penerima_bantuan
+                                        }
+                                        maxLength={50}
+                                        addClassLabel="text-primary-tjsl fs-8"
+                                        className="fs-9"
+                                    />
+                                </div>
+                            </div>
+                            <div className="row justify-content-center">
+                                <div className="col-6 mb-3">
+                                    <InputForm
+                                        type="date"
+                                        label="Kota/Kabupaten Penerima Bantuan"
+                                        placeholder="Pilih Kota/Kabupaten Penerima Bantuan"
+                                        name="kabupaten_penerima_bantuan"
+                                        onChange={(value) =>
+                                            handleFormChange(
+                                                card.id,
+                                                "kabupaten_penerima_bantuan",
+                                                String(value),
+                                            )
+                                        }
+                                        value={
+                                            card.form.kabupaten_penerima_bantuan
+                                        }
+                                        required={true}
+                                        errorMessage={
+                                            errors.kabupaten_penerima_bantuan
+                                        }
+                                        addClassLabel="text-primary-tjsl fs-8"
+                                        className="fs-9"
+                                    />
+                                </div>
+                                <div className="col-6 mb-3">
+                                    <InputForm
+                                        type="text"
+                                        label="Wilayah Penerima Bantuan"
+                                        placeholder="Masukan Wilayah Penerima Bantuan"
+                                        name="wilayah_penerima_bantuan"
+                                        onChange={(value) =>
+                                            handleFormChange(
+                                                card.id,
+                                                "wilayah_penerima_bantuan",
+                                                String(value),
+                                            )
+                                        }
+                                        value={
+                                            card.form.wilayah_penerima_bantuan
+                                        }
+                                        required={true}
+                                        errorMessage={
+                                            errors.wilayah_penerima_bantuan
+                                        }
+                                        maxLength={50}
+                                        addClassLabel="text-primary-tjsl fs-8"
+                                        className="fs-9"
+                                    />
+                                </div>
+                            </div>
+                            <div className="row justify-content-center">
+                                <div className="col-12 mb-3">
+                                    <TextAreaForm
+                                        label="Deskripsi Penerima Bantuan"
+                                        placeholder="Masukkan Deskripsi Penerima Bantuan"
+                                        name="deskripsi_penerima_bantuan"
+                                        onChange={(value) =>
+                                            handleFormChange(
+                                                card.id,
+                                                "deskripsi_penerima_bantuan",
+                                                String(value),
+                                            )
+                                        }
+                                        value={
+                                            card.form.deskripsi_penerima_bantuan
+                                        }
+                                        required={true}
+                                        errorMessage={
+                                            errors.deskripsi_penerima_bantuan
+                                        }
+                                        maxLength={500}
+                                        addClassLabel="text-primary-tjsl fs-8"
+                                        addClass="fs-9"
+                                    />
+                                </div>
+                            </div>
                             <div style={{ position: "relative" }}>
                                 <button
                                     type="button"
