@@ -36,9 +36,12 @@ Route::middleware('auth')->group(function () {
         Route::get('/stakeholderList/{jenis}', [Proposal::class, 'getStakeHolderList']);
         Route::get('/lembaga-penyalur-list', [Proposal::class, 'getLembagaPenyalurBantuan']);
         Route::get('/lembaga-penerima-list', [Proposal::class, 'getLembagaPenerimaBantuan']);
+        Route::post('/delete/{id}', [Proposal::class, 'delete']);
+        Route::get("/historylog/{id}", [Proposal::class, 'getHistoryLogs']);
         Route::get('/get-ldap-user', [Proposal::class, 'getLdapUser']);
         Route::get('/list-all-task', [Proposal::class, 'list_allTask']);
         Route::get('/list-my-task', [Proposal::class, 'list_myTask']);
+        Route::get('/download/{id}', [Proposal::class, 'download']);
     });
 
     Route::prefix('lembaga-penyalur-bantuan')->group(function () {

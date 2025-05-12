@@ -29,7 +29,7 @@ const InputForm: React.FC<InputFormProperty> = ({
     placeholder = "",
     readOnly = false,
     required = false, // Default to false
-    maxLength = 20,
+    maxLength = 50,
     minLength = 3,
     errorMessage,
     addClassLabel = "",

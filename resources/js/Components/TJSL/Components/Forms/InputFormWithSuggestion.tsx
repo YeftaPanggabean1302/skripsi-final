@@ -3,8 +3,13 @@ import classNames from "classnames";
 import { FixedSizeList as List } from "react-window";
 
 interface Suggestion {
-    id: number;
+    id: number | string;
     name: string;
+}
+
+interface InputFormWithSuggestionValue {
+    id: number | string;
+    value: string;
 }
 
 interface InputFormWithSuggestionProps {
@@ -16,8 +21,8 @@ interface InputFormWithSuggestionProps {
     className?: string;
     error?: boolean;
     placeholder?: string;
-    value?: string;
-    onChange?: (value: string) => void;
+    value?: InputFormWithSuggestionValue; // changed
+    onChange?: (value: InputFormWithSuggestionValue) => void; // changed
     errorMessage?: string;
     onSuggestionSelected?: () => void; // new
     onManualInput?: () => void; // new
@@ -39,7 +44,7 @@ const InputFormWithSuggestion: React.FC<InputFormWithSuggestionProps> = ({
     onManualInput,
 }) => {
     // Use controlled value if provided, otherwise use internal state
-    const [input, setInput] = useState(value ?? "");
+    const [input, setInput] = useState(value?.value ?? "");
     const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
     const [showSuggestions, setShowSuggestions] = useState(false);
     const [lastSelected, setLastSelected] = useState<string | null>(null);
@@ -51,8 +56,8 @@ const InputFormWithSuggestion: React.FC<InputFormWithSuggestionProps> = ({
 
     // Sync internal state with value prop
     useEffect(() => {
-        if (typeof value === "string" && value !== input) {
-            setInput(value);
+        if (typeof value?.value === "string" && value.value !== input) {
+            setInput(value.value);
         }
     }, [value]);
 
@@ -112,7 +117,7 @@ const InputFormWithSuggestion: React.FC<InputFormWithSuggestionProps> = ({
     const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const newValue = e.target.value;
         setInput(newValue);
-        onChange?.(newValue);
+        onChange?.({ id: 0, value: newValue }); // always id: 0 for manual input
         setTouched(true);
         // Validation on change
         if (required && !newValue) {
@@ -126,7 +131,7 @@ const InputFormWithSuggestion: React.FC<InputFormWithSuggestionProps> = ({
 
     const handleSuggestionClick = async (suggestion: Suggestion) => {
         setInput(suggestion.name);
-        onChange?.(suggestion.name);
+        onChange?.({ id: suggestion.id, value: suggestion.name });
         setShowSuggestions(false);
         setLastSelected(suggestion.name);
         setTouched(true);

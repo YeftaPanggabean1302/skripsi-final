@@ -14,7 +14,7 @@ class ChangeColumnNameInProposalTjslTable extends Migration
     public function up()
     {
         Schema::table('proposal_tjsl', function (Blueprint $table) {
-            $table->renameColumn('tanggal_proposa', 'tanggal_proposal');
+            $table->renameColumn('tanggal_proposal', 'tanggal_proposal');
         });
     }
 
