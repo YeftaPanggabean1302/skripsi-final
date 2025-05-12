@@ -2,13 +2,18 @@ import classNames from "classnames";
 import React, { useEffect, useState } from "react";
 
 // Presentational component for a single input form
+interface LembagaPenerimaBantuanListItemValue {
+    id: number | string;
+    value: string;
+}
+
 interface LembagaPenerimaBantuanListItemProps {
     name: string;
-    value?: string | number;
+    value?: LembagaPenerimaBantuanListItemValue;
     placeholder?: string;
     className?: string;
     type?: "text";
-    onChange?: (value: string | number) => void;
+    onChange?: (value: LembagaPenerimaBantuanListItemValue) => void;
     readOnly?: boolean;
     required?: boolean;
     maxLength?: number;
@@ -91,7 +96,7 @@ const LembagaPenerimaBantuanListItem: React.FC<
         ) {
             newValue = newValue.slice(0, maxLength);
         }
-        onChange?.(newValue);
+        onChange?.({ id: 0, value: newValue }); // manual input: id 0
         if (apiSuggestionUrl) {
             fetchSuggestions(newValue);
             setShowSuggestions(true);
@@ -102,7 +107,7 @@ const LembagaPenerimaBantuanListItem: React.FC<
         id: string | number;
         name: string;
     }) => {
-        onChange?.(suggestion.name);
+        onChange?.({ id: suggestion.id, value: suggestion.name });
         setShowSuggestions(false);
         setSuggestions([]);
         if (apiSuggestionReturnUrl) {
@@ -163,7 +168,7 @@ const LembagaPenerimaBantuanListItem: React.FC<
                     className={classNames("form-control fs-9", className, {
                         "is-invalid": error,
                     })}
-                    value={value}
+                    value={value?.value ?? ""}
                     onChange={handleChange}
                     placeholder={updatedPlaceholder}
                     readOnly={readOnly}
@@ -274,8 +279,8 @@ interface LembagaPenerimaBantuanListProps {
     min?: string;
     apiSuggestionUrl?: string;
     apiSuggestionReturnUrl?: string;
-    value?: string[]; // new
-    onChange?: (items: string[]) => void; // new
+    value?: LembagaPenerimaBantuanListItemValue[]; // changed
+    onChange?: (items: LembagaPenerimaBantuanListItemValue[]) => void; // changed
     errorMessage?: string; // new
 }
 
@@ -293,33 +298,44 @@ const LembagaPenerimaBantuanList: React.FC<LembagaPenerimaBantuanListProps> = ({
     onChange,
     errorMessage,
 }) => {
-    const [items, setItems] = useState<{ value: string }[]>([{ value: "" }]);
+    const [items, setItems] = useState<LembagaPenerimaBantuanListItemValue[]>([
+        { id: 0, value: "" },
+    ]);
 
     // Sync with parent value
     useEffect(() => {
         if (Array.isArray(value)) {
-            setItems(value.map((v) => ({ value: v })));
+            setItems(
+                value.map((v) =>
+                    typeof v === "object" && v !== null && "value" in v
+                        ? v
+                        : { id: 0, value: String(v) },
+                ),
+            );
         }
     }, [value]);
 
-    const handleChange = (idx: number, val: string | number) => {
+    const handleChange = (
+        idx: number,
+        val: LembagaPenerimaBantuanListItemValue,
+    ) => {
         const newItems = items.map((item, i) =>
-            i === idx ? { ...item, value: val as string } : item,
+            i === idx ? { ...val } : item,
         );
         setItems(newItems);
-        onChange?.(newItems.map((item) => item.value));
+        onChange?.(newItems);
     };
 
     const handleAdd = () => {
-        const newItems = [...items, { value: "" }];
+        const newItems = [...items, { id: 0, value: "" }];
         setItems(newItems);
-        onChange?.(newItems.map((item) => item.value));
+        onChange?.(newItems);
     };
 
     const handleDelete = (idx: number) => {
         const newItems = items.filter((_, i) => i !== idx);
         setItems(newItems);
-        onChange?.(newItems.map((item) => item.value));
+        onChange?.(newItems);
     };
 
     return (
@@ -357,7 +373,7 @@ const LembagaPenerimaBantuanList: React.FC<LembagaPenerimaBantuanListProps> = ({
                 <LembagaPenerimaBantuanListItem
                     key={idx}
                     name={`lembaga-penerima-${idx}`}
-                    value={item.value}
+                    value={item}
                     placeholder={placeholder}
                     minLength={minLength}
                     maxLength={maxLength}

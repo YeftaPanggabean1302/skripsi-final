@@ -28,6 +28,7 @@ export const EndPointRouteTJSL = {
     ProposalDownload : "/tjsl/proposal/download",
     ProposalDelete : "/tjsl/proposal/delete",
     ProposalStore: "/tjsl/proposal/store",
+    ProposalHistoryLog: "/tjsl/proposal/historylog",
     ProposalStakeholder : "/tjsl/proposal/stakeholderList",
     ProposalLembagaPenyalur : "/tjsl/proposal/lembaga-penyalur-list",
     ProposalLembagaPenerima : "/tjsl/proposal/lembaga-penerima-list",

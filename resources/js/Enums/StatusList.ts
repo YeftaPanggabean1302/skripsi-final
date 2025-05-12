@@ -3,6 +3,14 @@ export const StatusList = [
     { value: "draft", label: "Draft" },
 ];
 
+export const StatusListProposal = [
+    { value: "1", label: "Baru" },
+    { value: "2", label: "Draft" },
+    { value: "3", label: "Diproses" },
+    { value: "6", label: "Disetujui" },
+    { value: "9", label: "Menunggu Persutujuan" },
+    { value: "10", label: "Sudah Di Tanda Tangan" },
+];
 
 export const StatusListNotifikasi = [
     { value: "1", label: "Aktif" },

@@ -13,7 +13,8 @@ class ChangeColumnNullableInProposalListLembagaPenyalurBantuanTable extends Migr
      */
     public function up()
     {
-        Schema::table('proposal_list_lembaga_penyalur_bantuan', function (Blueprint $table) {
+
+        Schema::table('proposal_list_lembaga_penyalur_bantuan_tjsl', function (Blueprint $table) {
             // Drop the index first
             $table->dropIndex(['master_lembaga_penyalur_bantuan_id']);
 
@@ -35,7 +36,7 @@ class ChangeColumnNullableInProposalListLembagaPenyalurBantuanTable extends Migr
      */
     public function down()
     {
-        Schema::table('proposal_list_lembaga_penyalur_bantuan', function (Blueprint $table) {
+        Schema::table('proposal_list_lembaga_penyalur_bantuan_tjsl', function (Blueprint $table) {
             // Drop the index first
             $table->dropIndex(['master_lembaga_penyalur_bantuan_id']);
 
