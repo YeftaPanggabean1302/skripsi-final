@@ -21,7 +21,7 @@ class CreateTableProposalTjsl extends Migration
             $table->bigInteger('status_tanda_tangan_id')->nullable();
             $table->string('judul')->nullable();
             $table->bigInteger('tema_id')->nullable();
-            $table->date('tanggal_proposa')->nullable();
+            $table->date('tanggal_proposal')->nullable();
             $table->text('deskripsi')->nullable();
             $table->bigInteger('wilayah_id')->nullable();
             $table->bigInteger('users_pic_id')->nullable();
