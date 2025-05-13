@@ -33,19 +33,21 @@ Route::middleware('auth')->group(function () {
         Route::get('/detail/{id}', [Proposal::class, 'detail'])->name('proposal.detail');
 
         Route::post('/store', [Proposal::class, 'store']);
-        Route::get('/stakeholderList/{jenis}', [Proposal::class, 'getStakeHolderList']);
-        Route::get('/lembaga-penyalur-list', [Proposal::class, 'getLembagaPenyalurBantuan']);
-        Route::get('/lembaga-penerima-list', [Proposal::class, 'getLembagaPenerimaBantuan']);
+        Route::post('/update', [Proposal::class, 'update']);
+        Route::post('/stakeholderList', [Proposal::class, 'getStakeHolderList']);
+        Route::post('/lembaga-penyalur-list', [Proposal::class, 'getLembagaPenyalurBantuan']);
+        Route::post('/lembaga-penerima-list', [Proposal::class, 'getLembagaPenerimaBantuan']);
         Route::post('/delete/{id}', [Proposal::class, 'delete']);
         Route::get("/historylog/{id}", [Proposal::class, 'getHistoryLogs']);
         Route::get('/get-ldap-user', [Proposal::class, 'getLdapUser']);
         Route::get('/list-all-task', [Proposal::class, 'list_allTask']);
         Route::get('/list-my-task', [Proposal::class, 'list_myTask']);
         Route::get('/download/{id}', [Proposal::class, 'download']);
+        Route::post('/take-over/{id}', [Proposal::class, 'takeover']);
+        Route::get('/changestatus/{id}/{status}', [Proposal::class, 'changeStatusProposal']);
     });
 
     Route::prefix('lembaga-penyalur-bantuan')->group(function () {
         Route::get("/create", [LembagaPenyalurBantuanController::class, 'create'])->name("lembaga-penyalur-bantuan.create");
     });
-
 });

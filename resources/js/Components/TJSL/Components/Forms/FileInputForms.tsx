@@ -82,20 +82,16 @@ const FileInputForms = ({
             : "";
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        if (onChange && e.target.files) {
-            const files = Array.from(e.target.files); // Convert FileList to array
+        if (e.target.files) {
+            const filesArray = Array.from(e.target.files); // Convert FileList to array
 
-            // Set file names immediately
-            if (files && files.length > 0) {
-                const fileNamesArray = files.map((file: File) => file.name);
-                setFileNames(fileNamesArray);
-            } else {
-                setFileNames([]);
-            }
+            // Always update local state for immediate UI feedback
+            setFiles(filesArray);
+            setFileNames(filesArray.map((file: File) => file.name));
 
             // Validate files
             let error: string | null = null;
-            for (const file of files) {
+            for (const file of filesArray) {
                 // Check file type
                 if (
                     acceptTypes === "image" &&
@@ -179,24 +175,13 @@ const FileInputForms = ({
 
             setFileError(error);
 
-            if (!error) {
-                onChange(files.length > 0 ? files : null);
-            } else {
-                onChange(null);
+            if (onChange) {
+                if (!error) {
+                    onChange(filesArray.length > 0 ? filesArray : null);
+                } else {
+                    onChange(null);
+                }
             }
-        }
-    };
-
-    const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-        const files = event.target.files;
-        if (files && files.length > 0) {
-            // Explicitly type the files as File[]
-            const fileNamesArray = Array.from(files).map(
-                (file: File) => file.name,
-            );
-            setFileNames(fileNamesArray);
-        } else {
-            setFileNames([]);
         }
     };
 

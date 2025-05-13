@@ -113,13 +113,23 @@ const Detail = ({ proposal }: DetailProps) => {
                                 {proposal.status}
                             </button>
                         )}
+
+                        {proposal.status === "Disetujui" && (
+                            <button
+                                type="button"
+                                className="badge badge-success-tjsl ml-2"
+                                style={{ pointerEvents: "none" }}
+                            >
+                                {proposal.status}
+                            </button>
+                        )}
                     </div>
                     <div className="col-6 d-flex justify-content-end">
-                        {/* <TakeoverButton
-                            apiUrl=""
-                            redirectUrl=""
+                        <TakeoverButton
+                            apiUrl={`${EndPointRouteTJSL.ProposalTakeOver}/${proposal.id}`}
+                            redirectUrl={`${RouteTJSL.Proposal}`}
                             addClass="mr-2"
-                        /> */}
+                        />
                         <DownloadButton
                             url={`${EndPointRouteTJSL.ProposalDownload}/${proposal.id}`}
                         />
