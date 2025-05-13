@@ -19,17 +19,19 @@ import MainTJSL from "@/Layouts/MainTJSL";
 import { usePage } from "@inertiajs/inertia-react";
 import React, { useState, useEffect } from "react";
 
+interface FormType {
+    stakeholder_pengusul?: string;
+}
+
 const Stakeholder = [
     { value: "umum", label: "Umum" },
     { value: "kementerian", label: "Kementerian" },
     { value: "dpr", label: "DPR" },
 ];
 
-const Edit = () => {
+const Create = () => {
     const { props } = usePage();
     const [selectedStakeholder, setSelectedStakeholder] = useState("");
-    const [isLembagaSuggestionSelected, setIsLembagaSuggestionSelected] =
-        useState(false);
 
     // Centralized form state
     const [form, setForm] = useState({
@@ -55,7 +57,7 @@ const Edit = () => {
         lembaga_penerima_bantuan: [{ id: 0, value: "" }],
         judul_proposal: "",
         tema_proposal: "",
-        tanggal_proposal: "",
+        tanggal_proposal: new Date().toISOString().slice(0, 10),
         deskripsi_proposal: "",
         wilayah: "",
         jumlah_penerima_bantuan: "",
@@ -64,6 +66,10 @@ const Edit = () => {
         proposal_pic_id: null, // Add this line
         dokumen_proposal: [],
     });
+
+    // State for suggestion selection
+    const [isLembagaSuggestionSelected, setIsLembagaSuggestionSelected] =
+        useState(false);
 
     // Centralized error state
     const [errors, setErrors] = useState<{ [key: string]: string | null }>({});
@@ -123,29 +129,24 @@ const Edit = () => {
         setErrors((prev) => ({ ...prev, [field]: message }));
     };
 
-    // Stakeholder-specific required fields
-    useEffect(() => {
-        // Reset stakeholder-specific fields on change
-        setForm((prev) => ({
-            ...prev,
-            nama_yayasan_lembaga_kelompok_penyalur: { id: 0, value: "" },
-            nama_pic: "",
-            nomor_kontak_pic: "",
-            komisi: "",
-            nama_anggota_pengusul: "",
-            fraksi: "",
-            nama_lembaga_penyalur: { id: 0, value: "" },
-            nama_pic_dpr: "",
-            nomor_kontak_pic_dpr: "",
-            kementerian: "",
-            nama_pic_kementerian: "",
-            nomor_kontak_kementerian: "",
-        }));
-    }, [selectedStakeholder]);
-
     // Pastikan selalu array
     const temaOptions = Array.isArray(props.tema) ? props.tema : [];
     const wilayahOptions = Array.isArray(props.wilayah) ? props.wilayah : [];
+    const forms = props.form as FormType;
+
+    // Populate form state from forms variable
+    useEffect(() => {
+        if (forms) {
+            setForm((prev) => ({
+                ...prev,
+                ...forms,
+            }));
+            // Set selectedStakeholder if available in forms
+            if (forms.stakeholder_pengusul) {
+                setSelectedStakeholder(forms.stakeholder_pengusul);
+            }
+        }
+    }, [forms]);
 
     return (
         <>
@@ -155,7 +156,7 @@ const Edit = () => {
                 secondTitle=""
                 hasSecondTitle={false}
             >
-                <CardForm formTitle="Tambah Baru Proposal">
+                <CardForm formTitle="Edit Proposal">
                     {/* Stakeholder */}
                     <CardCollapse title="Stakeholder">
                         <div className="row">
@@ -203,6 +204,9 @@ const Edit = () => {
                                             errorMessage={
                                                 errors.nama_yayasan_lembaga_kelompok_penyalur
                                             }
+                                            additionalParam={{
+                                                jenis: form.stakeholder_pengusul,
+                                            }}
                                         />
                                     </div>
                                     <div className="col-6 mb-3">
@@ -300,7 +304,7 @@ const Edit = () => {
                                             label="Nama Lembaga Penyalur"
                                             placeholder="Masukkan nama lembaga penyalur"
                                             apiSuggestionUrl={
-                                                EndPointRouteTJSL.ProposalLembagaPenyalur
+                                                EndPointRouteTJSL.ProposalStakeholder
                                             }
                                             apiSuggestionReturnUrl=""
                                             required={true}
@@ -467,7 +471,7 @@ const Edit = () => {
                                     label="Nama Lembaga Penyalur Bantuan"
                                     placeholder="Masukkan nama lembaga penyalur bantuan"
                                     apiSuggestionUrl={
-                                        EndPointRouteTJSL.ProposalStakeholder
+                                        EndPointRouteTJSL.ProposalLembagaPenyalur
                                     }
                                     apiSuggestionReturnUrl=""
                                     required={true}
@@ -747,15 +751,15 @@ const Edit = () => {
                     <div className="row">
                         <CancelButton addClass="mr-2 ml-3" />
                         <DraftButton
-                            url=""
+                            url={EndPointRouteTJSL.ProposalUpdate}
                             addClass="mr-2"
-                            data={{ form: form, status: 2 }} // Status Draft
+                            data={{ form: form, status: 2, id: props.id }} // Status Draft
                             requiredFields={requiredFields}
                             setFieldError={setFieldError}
                         />
                         <SubmitButton
-                            data={{ form: form, status: 3 }} // Status Diproses
-                            url={EndPointRouteTJSL.ProposalStore}
+                            data={{ form: form, status: 3, id: props.id }} // Status Diproses
+                            url={EndPointRouteTJSL.ProposalUpdate}
                             requiredFields={requiredFields}
                             setFieldError={setFieldError}
                         />
@@ -766,4 +770,4 @@ const Edit = () => {
     );
 };
 
-export default Edit;
+export default Create;

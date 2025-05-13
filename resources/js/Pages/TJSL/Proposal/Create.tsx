@@ -55,7 +55,7 @@ const Create = () => {
         lembaga_penerima_bantuan: [{ id: 0, value: "" }],
         judul_proposal: "",
         tema_proposal: "",
-        tanggal_proposal: "",
+        tanggal_proposal: new Date().toISOString().slice(0, 10),
         deskripsi_proposal: "",
         wilayah: "",
         jumlah_penerima_bantuan: "",
@@ -117,6 +117,8 @@ const Create = () => {
         "dokumen_proposal",
         // Add stakeholder-specific required fields below
     ];
+
+    const requiredFielDraft = ["nomor_proposal", "tahun"];
 
     // Set error for a field
     const setFieldError = (field: string, message: string | null) => {
@@ -203,6 +205,9 @@ const Create = () => {
                                             errorMessage={
                                                 errors.nama_yayasan_lembaga_kelompok_penyalur
                                             }
+                                            additionalParam={{
+                                                jenis: form.stakeholder_pengusul,
+                                            }}
                                         />
                                     </div>
                                     <div className="col-6 mb-3">
@@ -314,6 +319,9 @@ const Create = () => {
                                             errorMessage={
                                                 errors.nama_lembaga_penyalur
                                             }
+                                            additionalParam={{
+                                                jenis: form.stakeholder_pengusul,
+                                            }}
                                         />
                                     </div>
                                 </div>
@@ -730,7 +738,6 @@ const Create = () => {
                                 <FileInputForms
                                     onChange={handleDokumenProposalChange}
                                     required={true}
-                                    value={form.dokumen_proposal}
                                     errorMessage={errors.dokumen_proposal}
                                     label="Upload File Proposal"
                                     placeholder={"Masukkan file proposal"}
@@ -750,7 +757,7 @@ const Create = () => {
                             url={EndPointRouteTJSL.ProposalStore}
                             addClass="mr-2"
                             data={{ form: form, status: 2 }} // Status Draft
-                            requiredFields={requiredFields}
+                            requiredFields={requiredFielDraft}
                             setFieldError={setFieldError}
                         />
                         <SubmitButton

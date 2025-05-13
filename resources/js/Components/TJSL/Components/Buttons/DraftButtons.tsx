@@ -100,6 +100,8 @@ export const DraftButton: React.FC<DraftButtonProps> = ({
 
             // If there's an error, trigger setFieldError to display it in InputForm (if setFieldError is provided)
 
+            console.log(errorMessage);
+
             if (errorMessage) {
                 errorFound = true;
                 if (setFieldError) {
