@@ -18,6 +18,9 @@ class DatabaseSeeder extends Seeder
             UserSeeder::class,
             PrivateUserSeeder::class,
             LocationSeeder::class,
+            MasterLembagaPenyalurSeeder::class,
+            ProposalListLembagaPenyalurSeeder::class,
+            
         ]);
     }
 }

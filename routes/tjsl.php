@@ -45,6 +45,7 @@ Route::middleware('auth')->group(function () {
     Route::prefix('lembaga-penyalur-bantuan')->group(function () {
         Route::get("/create", [LembagaPenyalurBantuanController::class, 'create'])->name("lembaga-penyalur-bantuan.create");
         Route::get('/', [LembagaPenyalurBantuanController::class, 'index'])->name('lembaga-penyalur-bantuan.index');
+        Route::get('/list', [LembagaPenyalurBantuanController::class, 'list'])->name('lembaga-penyalur-bantuan.list');
     });
 
 });
