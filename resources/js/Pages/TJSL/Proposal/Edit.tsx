@@ -532,7 +532,7 @@ const Create = () => {
                                     errorMessage={
                                         errors.npwp_lembaga_penyalur_bantuan
                                     }
-                                    readOnly={isLembagaSuggestionSelected}
+                                    // readOnly={isLembagaSuggestionSelected}
                                 />
                             </div>
                             <div className="col-6 mb-3">
@@ -552,7 +552,7 @@ const Create = () => {
                                     errorMessage={
                                         errors.nib_lembaga_penyalur_bantuan
                                     }
-                                    readOnly={isLembagaSuggestionSelected}
+                                    // readOnly={isLembagaSuggestionSelected}
                                 />
                             </div>
                         </div>

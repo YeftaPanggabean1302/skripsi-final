@@ -150,16 +150,7 @@ class IndexController extends Controller
         // Render the detail view with the proposal data
         $renderStakeholder = (!empty($proposal->Stakeholder)) ? json_decode($proposal->Stakeholder->data, true) : [];
         $stackHolder = $proposal->Stakeholder->jenis ?? '';
-        $renderStakeholder = array_merge($renderStakeholder, [
-            'nama_yayasan_lembaga_kelompok_penyalur' => $proposal->ProposalLembagaPenyalur->nama ?? '',
-            'nama_pic' => $proposal->ProposalLembagaPenyalur->pic ?? '',
-            'nomor_kontak_pic' => $proposal->ProposalLembagaPenyalur->nomor_kontak ?? '',
-            'kementerian' => $proposal->ProposalLembagaPenyalur->kementerian ?? '',
-            'nama_pic_kementerian' => $proposal->ProposalLembagaPenyalur->pic_kementerian ?? '',
-            'nomor_kontak_kementerian' => $proposal->ProposalLembagaPenyalur->nomor_kontak_kementerian ?? '',
-            'nama_pic_dpr' => $proposal->ProposalLembagaPenyalur->pic_dpr ?? '',
-            'nomor_kontak_pic_dpr' => $proposal->ProposalLembagaPenyalur->nomor_kontak_dpr ?? '',
-        ]);
+        $renderStakeholder["id"] = $proposal->Stakeholder->id ?? 0;
 
         $render = [
             "id" => $proposal->id,
