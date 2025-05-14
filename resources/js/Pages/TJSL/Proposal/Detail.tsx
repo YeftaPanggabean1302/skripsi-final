@@ -8,6 +8,7 @@ import VerticalTableTJSL from "@/Components/TJSL/Components/Table/VerticalTableT
 import { EndPointRouteTJSL, RouteTJSL } from "@/Enums/TJSL/RouteTJSL";
 import DetailTJSL from "@/Layouts/Components/DetailTJSL";
 import MainTJSL from "@/Layouts/MainTJSL";
+import { usePage } from "@inertiajs/inertia-react";
 import React from "react";
 
 interface ProposalDetail {
@@ -31,6 +32,14 @@ interface ProposalDetail {
     nama_lembaga_penyalur_bantuan: string;
     email_lembaga_penyalur_bantuan: string;
     nama_lembaga_penerima_bantuan: string;
+    users_pic_id: string;
+}
+
+interface CurrentUser {
+    info: {
+        id: number;
+        name: string;
+    };
 }
 
 interface DetailProps {
@@ -38,6 +47,10 @@ interface DetailProps {
 }
 
 const Detail = ({ proposal }: DetailProps) => {
+    const { props } = usePage();
+
+    const curUser = props.user as CurrentUser;
+
     // Map backend keys to frontend table keys
     const stakeholderData = {
         stakeholder_pengusul: proposal.stakeholder,
@@ -133,16 +146,20 @@ const Detail = ({ proposal }: DetailProps) => {
                         <DownloadButton
                             url={`${EndPointRouteTJSL.ProposalDownload}/${proposal.id}`}
                         />
-                        <EditButton
-                            label={" Proposal"}
-                            addClass="ml-2"
-                            url={`${RouteTJSL.EditProposal}/${proposal.id}`}
-                        />
-                        <DeleteButton
-                            addClass="ml-2"
-                            apiUrl={`${EndPointRouteTJSL.ProposalDelete}/${proposal.id}`}
-                            redirectUrl={`${RouteTJSL.Proposal}`}
-                        />
+                        {curUser.info.id === proposal.id && (
+                            <>
+                                <EditButton
+                                    label={" Proposal"}
+                                    addClass="ml-2"
+                                    url={`${RouteTJSL.EditProposal}/${proposal.id}`}
+                                />
+                                <DeleteButton
+                                    addClass="ml-2"
+                                    apiUrl={`${EndPointRouteTJSL.ProposalDelete}/${proposal.id}`}
+                                    redirectUrl={`${RouteTJSL.Proposal}`}
+                                />
+                            </>
+                        )}
                     </div>
                     <div className="col-12 mt-3">
                         <CardNoHeader addClass="mt-3">

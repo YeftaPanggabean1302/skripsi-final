@@ -182,6 +182,7 @@ class IndexController extends Controller
             "nama_lembaga_penyalur_bantuan" => $proposal->ProposalLembagaPenyalur->nama ?? '',
             "email_lembaga_penyalur_bantuan" => $proposal->ProposalLembagaPenyalur->email ?? '',
             "nama_lembaga_penerima_bantuan" => implode(";", $proposal->ProposalLembagaPenerima->pluck('nama')->toArray()),
+            "users_pic_id" => $proposal->users_pic_id,
         ];
 
         if (!empty($stackHolder) && $stackHolder == "umum") :
@@ -197,14 +198,14 @@ class IndexController extends Controller
         endif;
 
         if (!empty($stackHolder) && $stackHolder == "dpr") :
-            $render["stakeholder_nama_yayasan"] = $renderStakeholder['nama_lembaga_penyalur'];
+            $render["stakeholder_nama_yayasan"] = $renderStakeholder['nama_lembaga_penyalur']["value"];
             $render["stakeholder_nama_pic"] = $renderStakeholder['nama_pic_dpr'];
             $render["stakeholder_nomor_kontak"] = $renderStakeholder['nomor_kontak_pic_dpr'];
         endif;
 
         return Inertia::render('TJSL/Proposal/Detail', [
-            'active' => 'proposal',
-            'proposal' => $render, // <-- pass proposal data as prop
+            'active'      => 'proposal',
+            'proposal'    => $render, // <-- pass proposal data as prop
         ]);
     }
 

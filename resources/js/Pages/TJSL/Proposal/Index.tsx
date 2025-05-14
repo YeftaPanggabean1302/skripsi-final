@@ -12,7 +12,7 @@ const Index = () => {
         <>
             <MainTJSL
                 header="Proposal"
-                title=""
+                title="Daftar Proposal"
                 secondTitle=""
                 hasSecondTitle={false}
             >

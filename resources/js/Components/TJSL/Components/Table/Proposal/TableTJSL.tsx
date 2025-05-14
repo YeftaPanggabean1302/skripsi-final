@@ -3,8 +3,8 @@ import { Link } from "@inertiajs/inertia-react";
 import { YearList } from "@/Enums/YearList";
 import { StatusList, StatusListProposal } from "@/Enums/StatusList";
 import FilterBox from "../../Inputs/FilterBox";
-import Table from "../Main/Table";
 import { EndPointRouteTJSL, RouteTJSL } from "@/Enums/TJSL/RouteTJSL";
+import Table from "./Table";
 
 interface TableProps {
     linkAdd: string;
