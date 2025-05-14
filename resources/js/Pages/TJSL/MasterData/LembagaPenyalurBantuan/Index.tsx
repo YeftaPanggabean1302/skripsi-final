@@ -8,7 +8,7 @@ const Index = () => {
     return (
         <MainTJSL
             header="Lembaga Penyalur Bantuan"
-            title="Daftar Lembaga Penerima Bantuan"
+            title="Daftar Lembaga Penyalur Bantuan"
             secondTitle=""
             hasSecondTitle={false}
         >
