@@ -14,7 +14,7 @@ import { FraksiList } from "@/Enums/TJSL/FraksiList";
 import { JumlahPenerimaBantuan } from "@/Enums/TJSL/JumlahPenerimaBantuan";
 import { KementerianList } from "@/Enums/TJSL/KementerianList";
 import { KomisiList } from "@/Enums/TJSL/KomisiList";
-import { EndPointRouteTJSL } from "@/Enums/TJSL/RouteTJSL";
+import { EndPointRouteTJSL, RouteTJSL } from "@/Enums/TJSL/RouteTJSL";
 import MainTJSL from "@/Layouts/MainTJSL";
 import { usePage } from "@inertiajs/inertia-react";
 import React, { useState, useEffect } from "react";
@@ -153,13 +153,13 @@ const Create = () => {
         <>
             <MainTJSL
                 header="Proposal"
-                title=""
-                secondTitle=""
-                hasSecondTitle={false}
+                title="Daftar Proposal"
+                secondTitle="Tambah Baru Proposal"
+                titleLinks={[RouteTJSL.Proposal]}
             >
                 <CardForm formTitle="Tambah Baru Proposal">
                     {/* Stakeholder */}
-                    <CardCollapse title="Stakeholder">
+                    <CardCollapse title="Stakeholder Pengusul">
                         <div className="row">
                             <div className="col-12 mb-3">
                                 <SelectForm
@@ -475,7 +475,7 @@ const Create = () => {
                                     label="Nama Lembaga Penyalur Bantuan"
                                     placeholder="Masukkan nama lembaga penyalur bantuan"
                                     apiSuggestionUrl={
-                                        EndPointRouteTJSL.ProposalStakeholder
+                                        EndPointRouteTJSL.ProposalLembagaPenyalur
                                     }
                                     apiSuggestionReturnUrl=""
                                     required={true}
