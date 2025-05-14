@@ -578,12 +578,6 @@ const Table = ({
                                     >
                                         {columns.map((col) => {
                                             const value = row[col.accessorKey];
-                                            // let displayValue = truncateConfig
-                                            //     ? truncateValue(
-                                            //           value,
-                                            //           truncateConfig.maxLength,
-                                            //       )
-                                            //     : value;
 
                                             return (
                                                 <td
@@ -616,37 +610,14 @@ const Table = ({
                                                     }
                                                 >
                                                     {col.accessorKey ===
-                                                    "list_mitra_binaan" ? (
-                                                        <button
-                                                            className="btn btn-outline-primary-tjsl active"
-                                                            style={{
-                                                                borderRadius:
-                                                                    "8px",
-                                                                fontSize:
-                                                                    "14px",
-                                                                fontWeight:
-                                                                    "100",
-                                                            }}
-                                                            onClick={() => {
-                                                                setModalOpen(
-                                                                    true,
-                                                                );
-                                                                setModalId(
-                                                                    row.id,
-                                                                );
-                                                            }}
-                                                        >
-                                                            Lihat List Mitra
-                                                            Binaan
-                                                        </button>
-                                                    ) : col.accessorKey ===
-                                                      "status" ? (
+                                                    "status" ? (
                                                         <div
                                                             className={
                                                                 [
                                                                     "selesai",
                                                                     "tepat waktu",
                                                                     "active",
+                                                                    "Disetujui",
                                                                 ].includes(
                                                                     row[
                                                                         col
@@ -657,6 +628,7 @@ const Table = ({
                                                                     : [
                                                                           "terlambat",
                                                                           "inactive",
+                                                                          "Ditolak",
                                                                       ].includes(
                                                                           row[
                                                                               col
@@ -675,6 +647,7 @@ const Table = ({
                                                                     ? "badge badge-info-tjsl"
                                                                     : [
                                                                           "draft",
+                                                                          "Draft",
                                                                       ].includes(
                                                                           row[
                                                                               col

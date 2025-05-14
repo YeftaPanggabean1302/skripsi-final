@@ -1,10 +1,16 @@
 import React, { useState, useEffect } from "react";
 import classNames from "classnames";
 import { FixedSizeList as List } from "react-window";
+import axios from "axios";
 
 interface Suggestion {
-    id: number;
+    id: number | string;
     name: string;
+}
+
+interface InputFormWithSuggestionValue {
+    id: number | string;
+    value: string;
 }
 
 interface InputFormWithSuggestionProps {
@@ -16,11 +22,15 @@ interface InputFormWithSuggestionProps {
     className?: string;
     error?: boolean;
     placeholder?: string;
-    value?: string;
-    onChange?: (value: string) => void;
+    value?: InputFormWithSuggestionValue;
+    additionalParam?: Record<string, any>[] | Record<string, any>;
+    onChange?: (
+        value: InputFormWithSuggestionValue,
+        suggestion?: Suggestion | null,
+    ) => void; // changed: add suggestion param
     errorMessage?: string;
-    onSuggestionSelected?: () => void; // new
-    onManualInput?: () => void; // new
+    onSuggestionSelected?: (suggestion: Suggestion) => void; // changed: pass suggestion
+    onManualInput?: () => void;
 }
 
 const InputFormWithSuggestion: React.FC<InputFormWithSuggestionProps> = ({
@@ -37,9 +47,10 @@ const InputFormWithSuggestion: React.FC<InputFormWithSuggestionProps> = ({
     errorMessage,
     onSuggestionSelected,
     onManualInput,
+    additionalParam = [],
 }) => {
     // Use controlled value if provided, otherwise use internal state
-    const [input, setInput] = useState(value ?? "");
+    const [input, setInput] = useState(value?.value ?? "");
     const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
     const [showSuggestions, setShowSuggestions] = useState(false);
     const [lastSelected, setLastSelected] = useState<string | null>(null);
@@ -49,10 +60,16 @@ const InputFormWithSuggestion: React.FC<InputFormWithSuggestionProps> = ({
     const inputRef = React.useRef<HTMLInputElement>(null);
     const suggestionRef = React.useRef<HTMLDivElement>(null);
 
+    // Helper to get CSRF token from meta tag
+    const getCsrfToken = () => {
+        const meta = document.querySelector('meta[name="csrf-token"]');
+        return meta ? meta.getAttribute("content") : "";
+    };
+
     // Sync internal state with value prop
     useEffect(() => {
-        if (typeof value === "string" && value !== input) {
-            setInput(value);
+        if (typeof value?.value === "string" && value.value !== input) {
+            setInput(value.value);
         }
     }, [value]);
 
@@ -75,21 +92,53 @@ const InputFormWithSuggestion: React.FC<InputFormWithSuggestionProps> = ({
     }, []);
 
     useEffect(() => {
-        const fetchSuggestions = async () => {
-            if (input.length >= 5) {
-                const res = await fetch(
-                    `${apiSuggestionUrl}/${encodeURIComponent(input)}`,
-                );
-                const data = await res.json();
-                setSuggestions(Array.isArray(data) ? data : []);
-                setShowSuggestions(true);
-            } else {
-                setSuggestions([]);
-                setShowSuggestions(false);
-            }
-        };
-        fetchSuggestions();
-    }, [input, apiSuggestionUrl]);
+        const debounceTimeout = setTimeout(() => {
+            const fetchSuggestions = async () => {
+                if (input.length >= 5) {
+                    let extraParams: Record<string, any> = {};
+                    if (Array.isArray(additionalParam)) {
+                        extraParams = Object.assign({}, ...additionalParam);
+                    } else if (
+                        typeof additionalParam === "object" &&
+                        additionalParam !== null
+                    ) {
+                        extraParams = additionalParam;
+                    }
+                    try {
+                        const csrfToken = getCsrfToken();
+                        const res = await axios.post(
+                            apiSuggestionUrl,
+                            {
+                                search: input,
+                                ...extraParams,
+                            },
+                            {
+                                headers: {
+                                    "Content-Type": "application/json",
+                                    ...(csrfToken
+                                        ? { "X-CSRF-TOKEN": csrfToken }
+                                        : {}),
+                                },
+                            },
+                        );
+                        const data = res.data;
+
+                        setSuggestions(Array.isArray(data) ? data : []);
+                        setShowSuggestions(true);
+                    } catch (err) {
+                        setSuggestions([]);
+                        setShowSuggestions(false);
+                    }
+                } else {
+                    setSuggestions([]);
+                    setShowSuggestions(false);
+                }
+            };
+            fetchSuggestions();
+        }, 400); // debounce
+
+        return () => clearTimeout(debounceTimeout);
+    }, [input, apiSuggestionUrl, JSON.stringify(additionalParam)]);
 
     useEffect(() => {
         if (lastSelected !== null && input !== lastSelected) {
@@ -112,7 +161,7 @@ const InputFormWithSuggestion: React.FC<InputFormWithSuggestionProps> = ({
     const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const newValue = e.target.value;
         setInput(newValue);
-        onChange?.(newValue);
+        onChange?.({ id: 0, value: newValue }, null); // always id: 0 for manual input, suggestion: null
         setTouched(true);
         // Validation on change
         if (required && !newValue) {
@@ -126,16 +175,20 @@ const InputFormWithSuggestion: React.FC<InputFormWithSuggestionProps> = ({
 
     const handleSuggestionClick = async (suggestion: Suggestion) => {
         setInput(suggestion.name);
-        onChange?.(suggestion.name);
+        onChange?.({ id: suggestion.id, value: suggestion.name }, suggestion); // pass suggestion
         setShowSuggestions(false);
         setLastSelected(suggestion.name);
         setTouched(true);
         setLocalError(null);
-        // Call onSuggestionSelected if provided
-        if (onSuggestionSelected) onSuggestionSelected();
-        await fetch(
-            `${apiSuggestionReturnUrl}?id=${encodeURIComponent(suggestion.id)}`,
-        );
+        // Call onSuggestionSelected if provided, pass suggestion
+        if (onSuggestionSelected) onSuggestionSelected(suggestion);
+        if (apiSuggestionReturnUrl) {
+            await fetch(
+                `${apiSuggestionReturnUrl}?id=${encodeURIComponent(
+                    suggestion.id,
+                )}`,
+            );
+        }
     };
 
     const showError = error || (!!localError && touched);

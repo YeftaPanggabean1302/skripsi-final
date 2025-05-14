@@ -27,13 +27,14 @@ export const EndPointRouteTJSL = {
     MemoPayungHistoryLog: "/tjsl/memo-payung/historylog",
     MemoPayungCheckNomorMemo: "/tjsl/memo-payung/check-nomor-memo",
 
-
     ProposalListAllTask: "/tjsl/proposal/list-all-task",
     ProposalListMyTask : "/tjsl/proposal/list-my-task",
     ProposalDetail: "/tjsl/proposal/detail",
     ProposalDownload : "/tjsl/proposal/download",
     ProposalDelete : "/tjsl/proposal/delete",
     ProposalStore: "/tjsl/proposal/store",
+    ProposalUpdate : "/tjsl/proposal/update",
+    ProposalHistoryLog: "/tjsl/proposal/historylog",
     ProposalStakeholder : "/tjsl/proposal/stakeholderList",
     ProposalLembagaPenyalur : "/tjsl/proposal/lembaga-penyalur-list",
     ProposalLembagaPenerima : "/tjsl/proposal/lembaga-penerima-list",
@@ -45,4 +46,5 @@ export const EndPointRouteTJSL = {
 
     StakeholderList: "/tjsl/stakeholder/get-list-stakeholder",
 
+    ProposalTakeOver : "/tjsl/proposal/take-over",
 };

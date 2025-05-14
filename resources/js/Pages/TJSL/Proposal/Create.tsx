@@ -34,13 +34,13 @@ const Create = () => {
     // Centralized form state
     const [form, setForm] = useState({
         stakeholder_pengusul: "",
-        nama_yayasan_lembaga_kelompok_penyalur: "",
+        nama_yayasan_lembaga_kelompok_penyalur: { id: 0, value: "" },
         nama_pic: "",
         nomor_kontak_pic: "",
         komisi: "",
         nama_anggota_pengusul: "",
         fraksi: "",
-        nama_lembaga_penyalur: "",
+        nama_lembaga_penyalur: { id: 0, value: "" },
         nama_pic_dpr: "",
         nomor_kontak_pic_dpr: "",
         kementerian: "",
@@ -48,19 +48,20 @@ const Create = () => {
         nomor_kontak_kementerian: "",
         tahun: props.curentYear || "",
         nomor_proposal: props.uniqueCode || "",
-        nama_lembaga_penyalur_bantuan: "",
+        nama_lembaga_penyalur_bantuan: { id: 0, value: "" },
         email_lembaga_penyalur_bantuan: "",
         npwp_lembaga_penyalur_bantuan: "",
         nib_lembaga_penyalur_bantuan: "",
-        lembaga_penerima_bantuan: [""],
+        lembaga_penerima_bantuan: [{ id: 0, value: "" }],
         judul_proposal: "",
         tema_proposal: "",
-        tanggal_proposal: "",
+        tanggal_proposal: new Date().toISOString().slice(0, 10),
         deskripsi_proposal: "",
         wilayah: "",
         jumlah_penerima_bantuan: "",
         email_pic_pt_smi: "",
         nama_pic_pt_smi: "",
+        proposal_pic_id: null, // Add this line
         dokumen_proposal: [],
     });
 
@@ -74,8 +75,18 @@ const Create = () => {
     };
 
     // For lembaga_penerima_bantuan (array)
-    const handleLembagaPenerimaChange = (items: string[]) => {
-        setForm((prev) => ({ ...prev, lembaga_penerima_bantuan: items }));
+    const handleLembagaPenerimaChange = (
+        items: { id: number | string; value: string }[],
+    ) => {
+        // Ensure all ids are numbers
+        const normalizedItems = items.map((item) => ({
+            ...item,
+            id: typeof item.id === "string" ? Number(item.id) : item.id,
+        }));
+        setForm((prev) => ({
+            ...prev,
+            lembaga_penerima_bantuan: normalizedItems,
+        }));
         setErrors((prev) => ({ ...prev, lembaga_penerima_bantuan: null }));
     };
 
@@ -107,6 +118,8 @@ const Create = () => {
         // Add stakeholder-specific required fields below
     ];
 
+    const requiredFielDraft = ["nomor_proposal", "tahun"];
+
     // Set error for a field
     const setFieldError = (field: string, message: string | null) => {
         setErrors((prev) => ({ ...prev, [field]: message }));
@@ -117,13 +130,13 @@ const Create = () => {
         // Reset stakeholder-specific fields on change
         setForm((prev) => ({
             ...prev,
-            nama_yayasan_lembaga_kelompok_penyalur: "",
+            nama_yayasan_lembaga_kelompok_penyalur: { id: 0, value: "" },
             nama_pic: "",
             nomor_kontak_pic: "",
             komisi: "",
             nama_anggota_pengusul: "",
             fraksi: "",
-            nama_lembaga_penyalur: "",
+            nama_lembaga_penyalur: { id: 0, value: "" },
             nama_pic_dpr: "",
             nomor_kontak_pic_dpr: "",
             kementerian: "",
@@ -192,6 +205,9 @@ const Create = () => {
                                             errorMessage={
                                                 errors.nama_yayasan_lembaga_kelompok_penyalur
                                             }
+                                            additionalParam={{
+                                                jenis: form.stakeholder_pengusul,
+                                            }}
                                         />
                                     </div>
                                     <div className="col-6 mb-3">
@@ -303,6 +319,9 @@ const Create = () => {
                                             errorMessage={
                                                 errors.nama_lembaga_penyalur
                                             }
+                                            additionalParam={{
+                                                jenis: form.stakeholder_pengusul,
+                                            }}
                                         />
                                     </div>
                                 </div>
@@ -675,7 +694,7 @@ const Create = () => {
                                     value={form.email_pic_pt_smi}
                                     errorMessage={errors.email_pic_pt_smi}
                                     syncApiUrl={EndPointRouteTJSL.ProposalLdap}
-                                    onSyncSuccess={(data) => {
+                                    onSyncSuccess={(data, id) => {
                                         // Try to get the name from the returned data
                                         // Adjust the property name if needed
                                         if (data && (data.nama || data.name)) {
@@ -690,6 +709,11 @@ const Create = () => {
                                                 "",
                                             );
                                         }
+                                        // Set proposal_pic_id if available
+                                        handleFormChange(
+                                            "proposal_pic_id",
+                                            id ?? null,
+                                        );
                                     }}
                                 />
                             </div>
@@ -714,7 +738,6 @@ const Create = () => {
                                 <FileInputForms
                                     onChange={handleDokumenProposalChange}
                                     required={true}
-                                    value={form.dokumen_proposal}
                                     errorMessage={errors.dokumen_proposal}
                                     label="Upload File Proposal"
                                     placeholder={"Masukkan file proposal"}
@@ -731,14 +754,14 @@ const Create = () => {
                     <div className="row">
                         <CancelButton addClass="mr-2 ml-3" />
                         <DraftButton
-                            url=""
+                            url={EndPointRouteTJSL.ProposalStore}
                             addClass="mr-2"
-                            data={{ form }}
-                            requiredFields={requiredFields}
+                            data={{ form: form, status: 2 }} // Status Draft
+                            requiredFields={requiredFielDraft}
                             setFieldError={setFieldError}
                         />
                         <SubmitButton
-                            data={{ form }}
+                            data={{ form: form, status: 3 }} // Status Diproses
                             url={EndPointRouteTJSL.ProposalStore}
                             requiredFields={requiredFields}
                             setFieldError={setFieldError}

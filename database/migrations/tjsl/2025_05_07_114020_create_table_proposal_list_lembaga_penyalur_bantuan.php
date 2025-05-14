@@ -13,7 +13,7 @@ class CreateTableProposalListLembagaPenyalurBantuan extends Migration
      */
     public function up()
     {
-        Schema::create('proposal_list_lembaga_penyalur_bantuan', function (Blueprint $table) {
+        Schema::create('proposal_list_lembaga_penyalur_bantuan_tjsl', function (Blueprint $table) {
             $table->id();
             $table->bigInteger('proposal_id')->unsigned()->index();
             $table->string('nama');

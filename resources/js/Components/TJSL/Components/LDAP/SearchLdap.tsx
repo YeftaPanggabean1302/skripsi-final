@@ -18,7 +18,7 @@ interface SearchLdapProperty {
     addClassLabel?: string;
     min?: string;
     onSync?: () => Promise<any>; // Function to call API
-    onSyncSuccess?: (data: any) => void; // Callback when data is found
+    onSyncSuccess?: (data: any, id?: any) => void; // Callback when data is found
     syncApiUrl?: string; // API URL as string
 }
 
@@ -94,7 +94,8 @@ const SearchLdap: React.FC<SearchLdapProperty> = ({
                     setSyncError("Data tidak di temukan");
                 } else {
                     setSyncError(null);
-                    onSyncSuccess?.(data);
+                    // Pass both data and id (if available) to onSyncSuccess
+                    onSyncSuccess?.(data, data?.id ?? null);
                 }
             } catch (e) {
                 setSyncError("Data tidak di temukan");

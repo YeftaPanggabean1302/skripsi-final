@@ -10,25 +10,59 @@ import DetailTJSL from "@/Layouts/Components/DetailTJSL";
 import MainTJSL from "@/Layouts/MainTJSL";
 import React from "react";
 
-interface DetailProps {
-    details: {
-        status: string;
-        id: number;
-        estimasi_biaya: number;
-        nama_file_assessment: string;
-        nama_file_fpkk: string;
-        tanggal_assessment: string;
-        tahun_penyaluran: string;
-        nomor_fpkk: string;
-        nama_kegiatan: string;
-        tanggal_fpkk: string;
-        waktu_pelaksanaan: string;
-        nama_lembaga_penyalur: string;
-        upload_file: string;
-    };
+interface ProposalDetail {
+    id: number;
+    status: string;
+    stakeholder: string;
+    stakeholder_nama_yayasan: string;
+    stakeholder_nama_pic: string;
+    stakeholder_nomor_kontak: string;
+    nomor_proposal: string;
+    tahun_proposal: string;
+    judul_proposal: string;
+    tema_proposal: string;
+    deskripsi_proposal: string;
+    wilayah: string;
+    jumlah_penerima_bantuan: string;
+    email_pic: string;
+    nama_pic_pt_smi: string;
+    dokument: string;
+    tanggal_proposal: string;
+    nama_lembaga_penyalur_bantuan: string;
+    email_lembaga_penyalur_bantuan: string;
+    nama_lembaga_penerima_bantuan: string;
 }
 
-const Detail = ({ details }: DetailProps) => {
+interface DetailProps {
+    proposal: ProposalDetail;
+}
+
+const Detail = ({ proposal }: DetailProps) => {
+    // Map backend keys to frontend table keys
+    const stakeholderData = {
+        stakeholder_pengusul: proposal.stakeholder,
+        nama_lembaga_penyalur: proposal.stakeholder_nama_yayasan,
+        nama_pic: proposal.stakeholder_nama_pic,
+        nomor_kontak_pic: proposal.stakeholder_nomor_kontak,
+    };
+
+    const proposalData = {
+        tahun_proposal: proposal.tahun_proposal,
+        nomor_proposal: proposal.nomor_proposal,
+        nama_lembaga_penyalur_bantuan: proposal.nama_lembaga_penyalur_bantuan,
+        email_lembaga_penyalur_bantuan: proposal.email_lembaga_penyalur_bantuan,
+        nama_lembaga_penerima_bantuan: proposal.nama_lembaga_penerima_bantuan,
+        judul_proposal: proposal.judul_proposal,
+        tema_proposal: proposal.tema_proposal,
+        tanggal_proposal: proposal.tanggal_proposal,
+        deskripsi_singkat_proposal: proposal.deskripsi_proposal,
+        wilayah: proposal.wilayah,
+        jumlah_penerima_bantuan: proposal.jumlah_penerima_bantuan,
+        email_pic: proposal.email_pic,
+        nama_pic_pt_smi: proposal.nama_pic_pt_smi,
+        dokumen_proposal: proposal.dokument,
+    };
+
     return (
         <MainTJSL
             header="Proposal"
@@ -40,31 +74,73 @@ const Detail = ({ details }: DetailProps) => {
                 <div className="col-10 pl-0">
                     <div className="col-6" style={{ fontSize: "14px" }}>
                         <label>Status Proposal : </label>
-                        <button
-                            type="button"
-                            className="badge badge-warning-tjsl ml-2"
-                            style={{ pointerEvents: "none" }}
-                        >
-                            Draft
-                        </button>
+                        {proposal.status === "Draft" && (
+                            <button
+                                type="button"
+                                className="badge badge-warning-tjsl ml-2"
+                                style={{ pointerEvents: "none" }}
+                            >
+                                {proposal.status}
+                            </button>
+                        )}
+
+                        {proposal.status === "Diproses" && (
+                            <button
+                                type="button"
+                                className="badge badge-secondary-tjsl ml-2"
+                                style={{ pointerEvents: "none" }}
+                            >
+                                {proposal.status}
+                            </button>
+                        )}
+
+                        {proposal.status === "Baru" && (
+                            <button
+                                type="button"
+                                className="badge badge-info-tjsl ml-2"
+                                style={{ pointerEvents: "none" }}
+                            >
+                                {proposal.status}
+                            </button>
+                        )}
+
+                        {proposal.status === "Ditolak" && (
+                            <button
+                                type="button"
+                                className="badge badge-danger-tjsl ml-2"
+                                style={{ pointerEvents: "none" }}
+                            >
+                                {proposal.status}
+                            </button>
+                        )}
+
+                        {proposal.status === "Disetujui" && (
+                            <button
+                                type="button"
+                                className="badge badge-success-tjsl ml-2"
+                                style={{ pointerEvents: "none" }}
+                            >
+                                {proposal.status}
+                            </button>
+                        )}
                     </div>
                     <div className="col-6 d-flex justify-content-end">
                         <TakeoverButton
-                            apiUrl=""
-                            redirectUrl=""
+                            apiUrl={`${EndPointRouteTJSL.ProposalTakeOver}/${proposal.id}`}
+                            redirectUrl={`${RouteTJSL.Proposal}`}
                             addClass="mr-2"
                         />
                         <DownloadButton
-                            url={`${EndPointRouteTJSL.ProposalDownload}/${1}`}
+                            url={`${EndPointRouteTJSL.ProposalDownload}/${proposal.id}`}
                         />
                         <EditButton
                             label={" Proposal"}
                             addClass="ml-2"
-                            url={`${RouteTJSL.EditProposal}/${1}`}
+                            url={`${RouteTJSL.EditProposal}/${proposal.id}`}
                         />
                         <DeleteButton
                             addClass="ml-2"
-                            apiUrl={`${EndPointRouteTJSL.ProposalDelete}/${1}`}
+                            apiUrl={`${EndPointRouteTJSL.ProposalDelete}/${proposal.id}`}
                             redirectUrl={`${RouteTJSL.Proposal}`}
                         />
                     </div>
@@ -99,7 +175,7 @@ const Detail = ({ details }: DetailProps) => {
                                         key: "nomor_kontak_pic",
                                     },
                                 ]}
-                                data={{}}
+                                data={stakeholderData}
                                 addStyle={{
                                     marginBottom: "0px",
                                 }}
@@ -112,9 +188,9 @@ const Detail = ({ details }: DetailProps) => {
                             >
                                 <svg
                                     width="100%"
-                                    height="1" // Adjust height if needed
-                                    viewBox="0 0 100 1" // Enhanced viewBox
-                                    preserveAspectRatio="none" // Ensures the line stretches to fit the container
+                                    height="1"
+                                    viewBox="0 0 100 1"
+                                    preserveAspectRatio="none"
                                     fill="none"
                                     xmlns="http://www.w3.org/2000/svg"
                                 >
@@ -131,19 +207,19 @@ const Detail = ({ details }: DetailProps) => {
                                 labels={[
                                     {
                                         label: "Tahun Usulan Proposal",
-                                        key: "stakeholder_pengusul",
+                                        key: "tahun_proposal",
                                     },
                                     {
                                         label: "Nomor Proposal",
-                                        key: "nama_lembaga_penyalur",
+                                        key: "nomor_proposal",
                                     },
                                     {
                                         label: "Nama Lembaga Penyalur Bantuan",
-                                        key: "nama_pic",
+                                        key: "nama_lembaga_penyalur_bantuan",
                                     },
                                     {
                                         label: "Email Lembaga Penyalur Bantuan",
-                                        key: "nomor_kontak_pic",
+                                        key: "email_lembaga_penyalur_bantuan",
                                     },
                                     {
                                         label: "Nama Lembaga Penerima Bantuan",
@@ -186,7 +262,7 @@ const Detail = ({ details }: DetailProps) => {
                                         key: "dokumen_proposal",
                                     },
                                 ]}
-                                data={{}}
+                                data={proposalData}
                                 toCurrencyColumn={[]}
                                 dateFormatColumn={[]}
                             />
@@ -197,7 +273,7 @@ const Detail = ({ details }: DetailProps) => {
                     <WorkLogHistory
                         header={"Proposal"}
                         message={"log history"}
-                        apiEndpoint={`${EndPointRouteTJSL.ProposalDetail}/${1}`}
+                        apiEndpoint={`${EndPointRouteTJSL.ProposalHistoryLog}/${proposal.id}`}
                     />
                 </div>
             </DetailTJSL>

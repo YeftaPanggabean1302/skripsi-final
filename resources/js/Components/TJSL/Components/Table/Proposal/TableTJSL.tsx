@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Link } from "@inertiajs/inertia-react";
 import { YearList } from "@/Enums/YearList";
-import { StatusList } from "@/Enums/StatusList";
+import { StatusList, StatusListProposal } from "@/Enums/StatusList";
 import FilterBox from "../../Inputs/FilterBox";
 import Table from "../Main/Table";
 import { EndPointRouteTJSL, RouteTJSL } from "@/Enums/TJSL/RouteTJSL";
@@ -133,7 +133,7 @@ const TableTJSL = ({
 
                     {showStatusFilter && (
                         <FilterBox
-                            items={StatusList}
+                            items={StatusListProposal}
                             onChange={setStatusFilter}
                             defaultValue={statusFilter}
                             placeholderOptions={"Status"}
@@ -220,6 +220,8 @@ const TableTJSL = ({
                                 searchTerm={searchTerm}
                                 yearFilter={yearFilter}
                                 statusFilter={statusFilter}
+                                showYearFilter={showYearFilter}
+                                showStatusFilter={showStatusFilter}
                             />
                         </div>
                         <div
@@ -249,6 +251,8 @@ const TableTJSL = ({
                                 searchTerm={searchTerm}
                                 yearFilter={yearFilter}
                                 statusFilter={statusFilter}
+                                showYearFilter={showYearFilter}
+                                showStatusFilter={showStatusFilter}
                             />
                         </div>
                     </div>

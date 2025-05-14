@@ -19,14 +19,14 @@ const TakeoverButton = ({
 }: TakeoverButtonProps) => {
     const handleDelete = async () => {
         const result = await Swal.fire({
-            title: "Apakah Anda Yakin Untuk Menghapus Data Ini?",
-            imageUrl: "/images/alert/alert-delete.svg",
+            title: "Apakah Anda Yakin Untuk Mengambil Data Ini ?",
+            imageUrl: "/images/alert/alert-simpan.svg",
             imageWidth: 195,
             imageHeight: 195,
             showCancelButton: true,
             confirmButtonColor: "#0096F2",
             cancelButtonColor: "#E7242A",
-            confirmButtonText: "Ya, Hapus!",
+            confirmButtonText: "Ya, Ambil!",
             cancelButtonText: "Batal",
             reverseButtons: true,
             customClass: {
@@ -38,7 +38,57 @@ const TakeoverButton = ({
 
         if (result.isConfirmed) {
             if (result.isConfirmed) {
-                <></>;
+                try {
+                    await Axios.post(apiUrl);
+                    Swal.fire({
+                        title: "Berhasil!",
+                        text: "Data Berhasil di ambil.",
+                        icon: "success",
+                        showConfirmButton: false,
+                        allowEscapeKey: false,
+                        allowOutsideClick: false,
+                        timer: 3000, // Show alert for 3 seconds
+                        timerProgressBar: true,
+                    }).then(() => {
+                        window.location.href = redirectUrl; // Redirect to the specified URL
+                    });
+                } catch (error: any) {
+                    let messages = error.response.data?.messages ?? "";
+
+                    if (error.response && error.response.status === 419) {
+                        // Handle the session expired case here (e.g., redirect to login)
+                        Swal.fire({
+                            title: "Warning!",
+                            text: "Sesi telah expired!",
+                            icon: "warning",
+                            showConfirmButton: false,
+                            allowEscapeKey: false,
+                            allowOutsideClick: false,
+                            timer: 3000, // Show alert for 1,5 seconds
+                            timerProgressBar: true,
+                        }).then(() => {
+                            Inertia.post(EndpointRoute.Logout); // Logout
+                        });
+                    }
+
+                    // Swal.fire("Error!", messages, "error");
+                    Swal.fire({
+                        title: "Data tidak bisa di ambil!",
+                        text: messages,
+                        imageUrl: "/images/alert/alert-simpan.svg",
+                        imageWidth: 195,
+                        imageHeight: 195,
+                        confirmButtonColor: "#0096F2",
+                        showConfirmButton: true, // Remove the confirmation button
+                        allowOutsideClick: false, // Disable closing by clicking outside
+                        allowEscapeKey: false, // Disable closing with the ESC key
+                        confirmButtonText: "Kembali",
+                        customClass: {
+                            confirmButton: "border-radius-pumk fs-8",
+                            title: "fw-bolder fs-6",
+                        },
+                    });
+                }
             }
         }
     };
