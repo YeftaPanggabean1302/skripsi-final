@@ -973,7 +973,7 @@ const Table = ({
                                         padding: ".5rem",
                                         whiteSpace: "nowrap",
                                     }}
-                                >{`Menampilkan ${fromPages} - ${toPages} dari ${totalData}`}</span>
+                                >{`Menampilkan ${fromPages} - ${toPages} dari ${totalData} data`}</span>
                             </div>
                         </div>
                     </div>

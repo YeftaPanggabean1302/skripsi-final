@@ -7,6 +7,7 @@ use App\Http\Controllers\TJSL\MemoPayung\IndexController as MemoPayungController
 use App\Http\Controllers\TJSL\Proposal\IndexController as Proposal;
 use App\Http\Controllers\TJSL\LembagaPenyalurBantuan\IndexController as LembagaPenyalurBantuanController;
 use App\Http\Controllers\TJSL\Stakeholder\IndexController as Stakeholder;
+use App\Domain\PUMK\LembagaPenyalur\Models\LembagaPenyalurModels;
 
 Route::middleware('auth')->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
@@ -43,6 +44,7 @@ Route::middleware('auth')->group(function () {
 
     Route::prefix('lembaga-penyalur-bantuan')->group(function () {
         Route::get("/create", [LembagaPenyalurBantuanController::class, 'create'])->name("lembaga-penyalur-bantuan.create");
+        Route::get('/', [LembagaPenyalurBantuanController::class, 'index'])->name('lembaga-penyalur-bantuan.index');
     });
 
 });

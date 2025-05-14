@@ -18,3 +18,12 @@ export const TableProposalColumns = [
     { header: "Status", accessorKey: "status" },
     { header: "Aksi", accessorKey: "id" }
 ];
+
+export const TableLembagaPenyalurBantuanColumns = [
+    { header: "Nama Lembaga Penyalur Bantuan", accessorKey: "nama" },
+    { header: "Alamat Lembaga Penyalur Bantuan", accessorKey: "alamat" },
+    { header: "NPWP", accessorKey: "npwp" },
+    { header: "Nama Pengusul", accessorKey: "nama_pengusul" },
+    { header: "NIB", accessorKey: "nib" },
+    { header: "Aksi", accessorKey: "id" }
+];

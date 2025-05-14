@@ -12,6 +12,12 @@ export const RouteTJSL = {
     DetailProposal: "/tjsl/proposal/detail",
     EditProposal: "/tjsl/proposal/edit",
 
+    LembagaPenyalurBantuan: "/tjsl/lembaga-penyalur-bantuan",
+    CreateLembagaPenyalurBantuan: "/tjsl/lembaga-penyalur-bantuan/create",
+    DetailLembagaPenyalurBantuan: "/tjsl/lembaga-penyalur-bantuan/detail",
+    EditLembagaPenyalurBantuan: "/tjsl/lembaga-penyalur-bantuan/edit",
+//  DeleteLembagaPenyalurBantuan: "/tjsl/lembaga-penyalur-bantuan/delete",
+
 };
 
 export const EndPointRouteTJSL = {
@@ -32,4 +38,11 @@ export const EndPointRouteTJSL = {
     ProposalLembagaPenyalur : "/tjsl/proposal/lembaga-penyalur-list",
     ProposalLembagaPenerima : "/tjsl/proposal/lembaga-penerima-list",
     ProposalLdap : "/tjsl/proposal/get-ldap-user",
+
+    LembagaPenyalurBantuanList: "/tjsl/lembaga-penyalur-bantuan/list",
+    //ini dulu
+
+
+    StakeholderList: "/tjsl/stakeholder/get-list-stakeholder",
+
 };
