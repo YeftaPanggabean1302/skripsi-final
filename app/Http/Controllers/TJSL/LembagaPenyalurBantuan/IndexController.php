@@ -25,7 +25,7 @@ class IndexController extends Controller
     }
    public function list(Request $request)
     {
-    $query = DB::table('proposal_list_lembaga_penyalur_bantuan as proposal')
+    $query = DB::table('proposal_list_lembaga_penyalur_bantuan_tjsl as proposal')
     ->leftJoin('master_lembaga_penyalur_bantuan_tjsl as master', 'proposal.master_lembaga_penyalur_bantuan_id', '=', 'master.id')
     ->select(
         'master.nama',

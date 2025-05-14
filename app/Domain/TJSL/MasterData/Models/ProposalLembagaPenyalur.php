@@ -11,7 +11,7 @@ class ProposalLembagaPenyalur extends Model
     use HasFactory;
     use SoftDeletes;
 
-    // protected $table = 'proposal_list_lembaga_penyalur_bantuan_tjsl';
     protected $table = 'proposal_list_lembaga_penyalur_bantuan_tjsl';
+    // protected $table = 'proposal_list_lembaga_penyalur_bantuan';
     protected $guarded = ['id'];
 }
