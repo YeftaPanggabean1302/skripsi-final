@@ -7,7 +7,7 @@ import { TableLembagaPenyalurBantuanColumns } from "@/Modules/TJSL/Data/Table";
 const Index = () => {
     return (
         <MainTJSL
-            header="Lembaga Penyalur Bantuan"
+            header="Lembaga Penyalur Bantuan test"
             title="Daftar Lembaga Penerima Bantuan"
             secondTitle=""
             hasSecondTitle={false}
