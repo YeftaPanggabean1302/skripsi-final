@@ -47,4 +47,7 @@ export const EndPointRouteTJSL = {
     StakeholderList: "/tjsl/stakeholder/get-list-stakeholder",
 
     ProposalTakeOver : "/tjsl/proposal/take-over",
+
+    LembagaPenyalurStore: "/tjsl/lembaga-penyalur-bantuan/create",
+    LembagaPenyalurGetDataProposal: "/tjsl/lembaga-penyalur-bantuan/get-data-proposal",
 };

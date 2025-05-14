@@ -10,9 +10,16 @@ import LembagaPenerimaBantuanList from "@/Components/TJSL/Components/Forms/Propo
 import SelectForm from "@/Components/TJSL/Components/Forms/SelectForms";
 import TextAreaForm from "@/Components/TJSL/Components/Forms/TextAreaForm";
 import SearchLdap from "@/Components/TJSL/Components/LDAP/SearchLdap";
+import { FraksiList } from "@/Enums/TJSL/FraksiList";
+import { KementerianList } from "@/Enums/TJSL/KementerianList";
+import { KomisiList } from "@/Enums/TJSL/KomisiList";
+import { EndPointRouteTJSL, RouteTJSL } from "@/Enums/TJSL/RouteTJSL";
 import MainTJSL from "@/Layouts/MainTJSL";
+import { JSONParser } from "@amcharts/amcharts5";
 import { usePage } from "@inertiajs/inertia-react";
-import React, { useState } from "react";
+import Axios from "axios";
+import React, { useEffect, useState } from "react";
+import Select from "react-dropdown-select";
 
 const Stakeholder = [
     { value: "umum", label: "Umum" },
@@ -25,7 +32,37 @@ interface FormState {
     nomor_proposal: string;
 }
 
+interface StakeholderUmum {
+    stakeholder_type: "umum";
+    nama_yayasan: string;
+    nama_pic: string;
+    nomor_kontak_pic: string;
+}
+
+interface StakeholderKementerian {
+    stakeholder_type: "kementerian";
+    kementerian: string;
+    nama_pic_kementerian: string;
+    nomor_kontak_kementerian: string;
+}
+
+interface StakeholderDPR {
+    stakeholder_type: "dpr";
+    komisi: string;
+    fraksi: string;
+    nama_anggota_pengusul: string;
+    nama_lembaga_penyalur: string;
+    nama_pic: string;
+    nomor_kontak_pic: string;
+}
+
+type StakeholderForm =
+    | StakeholderUmum
+    | StakeholderKementerian
+    | StakeholderDPR;
+
 interface FormLembagaPenyalurBantuan {
+    proposal_id?: number;
     nama_lembaga_penyalur_bantuan: string;
     alamat_lembaga_penyalur_bantuan: string;
     npwp_lembaga_penyalur_bantuan: string;
@@ -38,15 +75,47 @@ interface FormLembagaPenyalurBantuan {
     deskripsi_lembaga_penyalur_bantuan: string;
 }
 
+interface FormLembagaPenerimaBantuan {
+    nama_penerima_bantuan: string;
+    bulan_penerima_bantuan: string;
+    pic_penerima_bantuan: string;
+    nomor_telepon_penerima_bantuan: string;
+    jumlah_anggaran_bantuan: string;
+    alamat_penerima_bantuan: string;
+    provinsi_penerima_bantuan: string;
+    kabupaten_penerima_bantuan: string;
+    wilayah_penerima_bantuan: string;
+    deskripsi_penerima_bantuan: string;
+}
+
+interface CardWithForm {
+    id: number;
+    form: FormLembagaPenerimaBantuan;
+}
+
 const Create = () => {
     const { props } = usePage();
+
     const [selectedStakeholder, setSelectedStakeholder] = useState("");
+    const [stakeholder, setStakeholder] = useState<any>(null);
+
+    const [proposalLembagaPenyaulurBantuan, setProposalLembagaPenyalurBantuan] =
+        useState<any>(null);
+
+    const [loading, setLoading] = useState(false);
     const [formState, setFormState] = useState<FormState>({
         proposal_id: 0,
         nomor_proposal: "",
     });
+    const [proposalList, setProposalList] = useState<any>([]);
+    const [selectedProposal, setSelectedProposal] = useState<[]>(null);
+    const [selectedProposalId, setSelectedProposalId] = useState<
+        string | number
+    >(null);
+
     const [formLembagaPenyalurBantuan, setFormLembagaPenyalurBantuan] =
         useState<FormLembagaPenyalurBantuan>({
+            proposal_id: 0,
             nama_lembaga_penyalur_bantuan: "",
             alamat_lembaga_penyalur_bantuan: "",
             npwp_lembaga_penyalur_bantuan: "",
@@ -58,22 +127,52 @@ const Create = () => {
             alasan_pesetujuan_proposal: "",
             deskripsi_lembaga_penyalur_bantuan: "",
         });
-    const [errors, setErrors] = useState({
-        proposal_id: "",
-        nomor_proposal: "",
-        nama_lembaga_penyalur_bantuan: "",
-        alamat_lembaga_penyalur_bantuan: "",
-        npwp_lembaga_penyalur_bantuan: "",
-        nib_lembaga_penyalur_bantuan: "",
-        nama_akun_rekening_lembaga_penyalur_bantuan: "",
-        nomor_rekening_lembaga_penyalur_bantuan: "",
-        nama_bank_lembaga_penyalur_bantuan: "",
-        nama_pic_pt_smi: "",
-        alasan_pesetujuan_proposal: "",
-        deskripsi_lembaga_penyalur_bantuan: "",
+
+    const [cards, setCards] = useState<CardWithForm[]>([
+        {
+            id: Date.now(),
+            form: {
+                nama_penerima_bantuan: "",
+                bulan_penerima_bantuan: "",
+                pic_penerima_bantuan: "",
+                nomor_telepon_penerima_bantuan: "",
+                jumlah_anggaran_bantuan: "",
+                alamat_penerima_bantuan: "",
+                provinsi_penerima_bantuan: "",
+                kabupaten_penerima_bantuan: "",
+                wilayah_penerima_bantuan: "",
+                deskripsi_penerima_bantuan: "",
+            },
+        },
+    ]);
+
+    const [errors, setErrors] = useState<{ [key: string]: string | null }>({
+        proposal_id: null,
+        nomor_proposal: null,
+        nama_lembaga_penyalur_bantuan: null,
+        alamat_lembaga_penyalur_bantuan: null,
+        npwp_lembaga_penyalur_bantuan: null,
+        nib_lembaga_penyalur_bantuan: null,
+        nama_akun_rekening_lembaga_penyalur_bantuan: null,
+        nomor_rekening_lembaga_penyalur_bantuan: null,
+        nama_bank_lembaga_penyalur_bantuan: null,
+        nama_pic_pt_smi: null,
+        alasan_pesetujuan_proposal: null,
+        deskripsi_lembaga_penyalur_bantuan: null,
     });
 
+    const setFieldError = (field: string, message: string) => {
+        setErrors((prevErrors) => ({
+            ...prevErrors,
+            [field]: message,
+        }));
+    };
+
     const handleChange = (key: keyof FormState) => (value: any) => {
+        if (key === "proposal_id") {
+            setSelectedProposalId(value);
+        }
+
         setFormState((prevState) => ({
             ...prevState,
             [key]: value,
@@ -88,6 +187,92 @@ const Create = () => {
             }));
         };
 
+    useEffect(() => {
+        setProposalList(props.proposals);
+    }, []);
+
+    useEffect(() => {
+        handleProposalChange(selectedProposalId);
+    }, [selectedProposalId]);
+
+    const handleProposalChange = async (proposal_id) => {
+        if (!proposal_id) return;
+
+        setLoading(true);
+
+        try {
+            const response = await Axios.post(
+                `${EndPointRouteTJSL.LembagaPenyalurGetDataProposal}`,
+                {
+                    proposal_id: proposal_id,
+                },
+            );
+
+            setSelectedStakeholder(response.data.stakeholder.jenis);
+            const jenis_stakeholder = response.data.stakeholder.jenis;
+            const proposalLembagaPenyalur =
+                response.data.proposalLembagaPenyalur;
+
+            console.log(proposalLembagaPenyalur);
+            if (selectedProposalId) {
+                const dataStakeholder = JSON.parse(
+                    response.data.stakeholder.data,
+                );
+                // Example: set default stakeholder based on selected proposal
+                // You may need to adjust this logic based on your actual proposal data structure
+                if (dataStakeholder) {
+                    if (jenis_stakeholder === "umum") {
+                        setStakeholder({
+                            stakeholder_type: "umum",
+                            nama_yayasan: dataStakeholder["nama_yayasan"] || "",
+                            nama_pic: dataStakeholder["nama_pic"] || "",
+                            nomor_kontak_pic:
+                                dataStakeholder["nomor_pic"] || "",
+                        });
+                    } else if (jenis_stakeholder === "kementerian") {
+                        setStakeholder({
+                            stakeholder_type: "kementerian",
+                            kementerian: dataStakeholder["kementerian"] || "",
+                            nama_pic_kementerian:
+                                dataStakeholder["nama_pic_kementerian"] || "",
+                            nomor_kontak_kementerian:
+                                dataStakeholder["nomor_kontak_kementerian"] ||
+                                "",
+                        });
+                    } else if (jenis_stakeholder === "dpr") {
+                        setStakeholder({
+                            stakeholder_type: "dpr",
+                            komisi: dataStakeholder["komisi"] || "",
+                            fraksi: dataStakeholder["fraksi"] || "",
+                            nama_anggota_pengusul:
+                                dataStakeholder["nama_anggota_pengusul"] || "",
+                            nama_lembaga_penyalur:
+                                dataStakeholder["nama_lembaga_penyalur"] || "",
+                            nama_pic: dataStakeholder["nama_pic"] || "",
+                            nomor_kontak_pic:
+                                dataStakeholder["nomor_kontak_pic"] || "",
+                        });
+                    } else {
+                        setStakeholder(null);
+                    }
+                }
+            }
+
+            setFormLembagaPenyalurBantuan({
+                ...formLembagaPenyalurBantuan,
+                nama_lembaga_penyalur_bantuan:
+                    proposalLembagaPenyalur.nama || "",
+                npwp_lembaga_penyalur_bantuan:
+                    proposalLembagaPenyalur.npwp || "",
+                nib_lembaga_penyalur_bantuan: proposalLembagaPenyalur.nib || "",
+            });
+        } catch (error) {
+            // setLembagaOptions([]);
+        } finally {
+            setLoading(false);
+        }
+    };
+
     return (
         <>
             <MainTJSL
@@ -100,16 +285,36 @@ const Create = () => {
                     <div className="row justify-content-center">
                         <div className="col-12">
                             <div className="form-group mb-0">
-                                <SelectForm
-                                    label="Nomor Proposal"
-                                    items={[]}
-                                    onChange={handleChange("nomor_proposal")}
-                                    placeholderOptions="Pilih nomor proposal"
-                                    required={true}
-                                    value={formState.nomor_proposal}
-                                    errorMessage={errors.nomor_proposal}
-                                    addClassLabel="text-primary-pumk fs-8"
-                                    addClassSelect="fs-9"
+                                <label className={`text-primary-tjsl fs-8 `}>
+                                    <span>{"Nomor Proposal"}</span>
+                                    {
+                                        <span style={{ color: "red" }}> *</span>
+                                    }{" "}
+                                    {/* Indicate required field */}
+                                </label>
+                                <Select
+                                    multi={false}
+                                    placeholder="Pilih Nomor Proposal"
+                                    values={[]}
+                                    onChange={
+                                        (selected) =>
+                                            handleChange("proposal_id")(
+                                                selected[0].id,
+                                            )
+                                        // () => {}
+                                    }
+                                    options={proposalList ? proposalList : []}
+                                    loading={loading}
+                                    clearOnBlur={true}
+                                    className="px-2 text-primary-pumk"
+                                    style={{
+                                        minWidth: "17vw",
+                                        backgroundColor: "#FFFFFF",
+                                        borderRadius: "8px",
+                                        fontSize: "0.9rem",
+                                    }}
+                                    labelField="nomor_proposal"
+                                    valueField="id"
                                 />
                             </div>
                         </div>
@@ -149,6 +354,7 @@ const Create = () => {
                                     required={true}
                                     value={selectedStakeholder}
                                     errorMessage={null}
+                                    disabled={true}
                                 />
                             </div>
                         </div>
@@ -165,8 +371,11 @@ const Create = () => {
                                             type="text"
                                             onChange={() => {}}
                                             required={true}
-                                            value={""}
+                                            value={
+                                                stakeholder?.nama_yayasan || ""
+                                            }
                                             errorMessage={null}
+                                            readOnly={true}
                                         />
                                     </div>
                                     <div className="col-6 mb-3">
@@ -177,8 +386,9 @@ const Create = () => {
                                             type="text"
                                             onChange={() => {}}
                                             required={true}
-                                            value={""}
+                                            value={stakeholder?.nama_pic || ""}
                                             errorMessage={null}
+                                            readOnly={true}
                                         />
                                     </div>
                                 </div>
@@ -191,8 +401,12 @@ const Create = () => {
                                             type="text"
                                             onChange={() => {}}
                                             required={true}
-                                            value={""}
+                                            value={
+                                                stakeholder?.nomor_kontak_pic ||
+                                                ""
+                                            }
                                             errorMessage={null}
+                                            readOnly={true}
                                         />
                                     </div>
                                 </div>
@@ -207,11 +421,12 @@ const Create = () => {
                                         <SelectForm
                                             label="Komisi"
                                             placeholderOptions="Masukkan Komisi"
-                                            items={Stakeholder}
+                                            items={KomisiList}
                                             onChange={() => {}}
                                             required={true}
-                                            value={0}
+                                            value={stakeholder?.komisi || ""}
                                             errorMessage={null}
+                                            disabled={true}
                                         />
                                     </div>
                                     <div className="col-6 mb-3">
@@ -222,8 +437,12 @@ const Create = () => {
                                             type="text"
                                             onChange={() => {}}
                                             required={true}
-                                            value={""}
+                                            value={
+                                                stakeholder?.nama_anggota_pengusul ||
+                                                ""
+                                            }
                                             errorMessage={null}
+                                            readOnly={true}
                                         />
                                     </div>
                                 </div>
@@ -232,11 +451,12 @@ const Create = () => {
                                         <SelectForm
                                             label="Fraksi"
                                             placeholderOptions="Masukkan fraksi"
-                                            items={Stakeholder}
+                                            items={FraksiList}
                                             onChange={() => {}}
                                             required={true}
-                                            value={0}
+                                            value={stakeholder?.fraksi || ""}
                                             errorMessage={null}
+                                            disabled={true}
                                         />
                                     </div>
                                     <div className="col-6 mb-3">
@@ -247,8 +467,12 @@ const Create = () => {
                                             type="text"
                                             onChange={() => {}}
                                             required={true}
-                                            value={""}
+                                            value={
+                                                stakeholder?.nama_lembaga_penyalur ||
+                                                ""
+                                            }
                                             errorMessage={null}
+                                            readOnly={true}
                                         />
                                     </div>
                                 </div>
@@ -261,8 +485,9 @@ const Create = () => {
                                             type="text"
                                             onChange={() => {}}
                                             required={true}
-                                            value={""}
+                                            value={stakeholder?.nama_pic || ""}
                                             errorMessage={null}
+                                            readOnly={true}
                                         />
                                     </div>
                                     <div className="col-6 mb-3">
@@ -273,8 +498,12 @@ const Create = () => {
                                             type="text"
                                             onChange={() => {}}
                                             required={true}
-                                            value={""}
+                                            value={
+                                                stakeholder?.nomor_kontak_pic ||
+                                                ""
+                                            }
                                             errorMessage={null}
+                                            readOnly={true}
                                         />
                                     </div>
                                 </div>
@@ -289,11 +518,14 @@ const Create = () => {
                                         <SelectForm
                                             label="Kementerian"
                                             placeholderOptions="Masukkan kementerian"
-                                            items={Stakeholder}
+                                            items={KementerianList}
                                             onChange={() => {}}
                                             required={true}
-                                            value={0}
+                                            value={
+                                                stakeholder?.kementerian || ""
+                                            }
                                             errorMessage={null}
+                                            disabled={true}
                                         />
                                     </div>
                                     <div className="col-6 mb-3">
@@ -304,8 +536,12 @@ const Create = () => {
                                             type="text"
                                             onChange={() => {}}
                                             required={true}
-                                            value={""}
+                                            value={
+                                                stakeholder?.nama_pic_kementerian ||
+                                                ""
+                                            }
                                             errorMessage={null}
+                                            readOnly={true}
                                         />
                                     </div>
                                 </div>
@@ -318,8 +554,12 @@ const Create = () => {
                                             type="text"
                                             onChange={() => {}}
                                             required={true}
-                                            value={""}
+                                            value={
+                                                stakeholder?.nomor_kontak_kementerian ||
+                                                ""
+                                            }
                                             errorMessage={null}
+                                            readOnly={true}
                                         />
                                     </div>
                                 </div>
@@ -351,6 +591,7 @@ const Create = () => {
                                     maxLength={50}
                                     addClassLabel="text-primary-tjsl fs-8"
                                     className="fs-9"
+                                    readOnly={true}
                                 />
                             </div>
                             <div className="col-6 mb-3">
@@ -399,6 +640,7 @@ const Create = () => {
                                     maxLength={50}
                                     addClassLabel="text-primary-tjsl fs-8"
                                     className="fs-9"
+                                    readOnly={true}
                                 />
                             </div>
                             <div className="col-6 mb-3">
@@ -422,6 +664,7 @@ const Create = () => {
                                     maxLength={50}
                                     addClassLabel="text-primary-tjsl fs-8"
                                     className="fs-9"
+                                    readOnly={true}
                                 />
                             </div>
                         </div>
@@ -589,13 +832,41 @@ const Create = () => {
                         </div>
                     </div>
 
-                    <PenyalurLembagaPenerimaBantuanList />
+                    <PenyalurLembagaPenerimaBantuanList
+                        cards={cards}
+                        setCards={setCards}
+                        errors={{}} // or pass your error state if needed
+                    />
 
                     {/* Buttons */}
                     <div className="row">
                         <CancelButton addClass="mr-2 ml-3" />
-                        <DraftButton url="" addClass="mr-2" />
-                        <SubmitButton data={[]} url="" />
+                        <SubmitButton
+                            data={{
+                                proposal_id: selectedProposalId,
+                                formStakeholder: stakeholder,
+                                form: formLembagaPenyalurBantuan,
+                                list_penerima_bantuan: cards.map(
+                                    (card) => card.form,
+                                ),
+                            }}
+                            setFieldError={setFieldError}
+                            requiredFields={[
+                                "proposal_id",
+                                "nama_lembaga_penyalur_bantuan",
+                                "alamat_lembaga_penyalur_bantuan",
+                                "npwp_lembaga_penyalur_bantuan",
+                                "nib_lembaga_penyalur_bantuan",
+                                "nama_akun_rekening_lembaga_penyalur_bantuan",
+                                "nomor_rekening_lembaga_penyalur_bantuan",
+                                "nama_bank_lembaga_penyalur_bantuan",
+                                "nama_pic_pt_smi",
+                                "alasan_pesetujuan_proposal",
+                                "deskripsi_lembaga_penyalur_bantuan",
+                            ]}
+                            url={EndPointRouteTJSL.LembagaPenyalurStore}
+                            redirectUrl={RouteTJSL.LembagaPenyalurBantuan}
+                        />
                     </div>
                 </CardForm>
             </MainTJSL>

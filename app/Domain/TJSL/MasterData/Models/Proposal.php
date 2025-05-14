@@ -46,5 +46,4 @@ class Proposal extends Model
     {
         return $this->belongsTo(Stakeholder::class, 'stakeholder_id', 'id');
     }
-
 }
