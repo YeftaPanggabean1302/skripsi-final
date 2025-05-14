@@ -36,16 +36,24 @@ const emptyForm = {
     deskripsi_penerima_bantuan: "",
 };
 
-const PenyalurLembagaPenerimaBantuanList: React.FC = () => {
-    const [cards, setCards] = useState<CardWithForm[]>([
-        { id: Date.now(), form: { ...emptyForm } },
-    ]);
-    const [errors, setErrors] = useState<Record<string, string>>({});
+interface PenyalurLembagaPenerimaBantuanListProps {
+    cards: CardWithForm[];
+    setCards: React.Dispatch<React.SetStateAction<CardWithForm[]>>;
+    errors: Record<string, string>;
+}
+
+const PenyalurLembagaPenerimaBantuanList: React.FC<
+    PenyalurLembagaPenerimaBantuanListProps
+> = ({ cards, setCards, errors }) => {
+    // const [cards, setCards] = useState<CardWithForm[]>([
+    //     { id: Date.now(), form: { ...emptyForm } },
+    // ]);
+    // const [errors, setErrors] = useState<Record<string, string>>({});
 
     const handleFormChange = (
         id: number,
         field: keyof FormLembagaPenerimaBantuan,
-        value: string,
+        value: string | number,
     ) => {
         setCards((prev) =>
             prev.map((card) =>
@@ -103,7 +111,11 @@ const PenyalurLembagaPenerimaBantuanList: React.FC = () => {
                     {cards.map((card, idx) => (
                         <CardCollapse
                             key={card.id}
-                            title={`Lembaga Penerima Bantuan #${idx + 1}`}
+                            title={
+                                card.form.nama_penerima_bantuan
+                                    ? card.form.nama_penerima_bantuan
+                                    : `Lembaga Penerima Bantuan #${idx + 1}`
+                            }
                         >
                             <div className="row">
                                 <div className="col-12 mb-3">
@@ -133,7 +145,7 @@ const PenyalurLembagaPenerimaBantuanList: React.FC = () => {
                             <div className="row justify-content-center">
                                 <div className="col-6 mb-3">
                                     <InputForm
-                                        type="date"
+                                        type="month"
                                         label="Bulan Penerima Bantuan"
                                         placeholder="Pilih Bulan Penerima Bantuan"
                                         name="bulan_penerima_bantuan"
@@ -141,7 +153,7 @@ const PenyalurLembagaPenerimaBantuanList: React.FC = () => {
                                             handleFormChange(
                                                 card.id,
                                                 "bulan_penerima_bantuan",
-                                                String(value),
+                                                value,
                                             )
                                         }
                                         value={card.form.bulan_penerima_bantuan}
@@ -163,7 +175,7 @@ const PenyalurLembagaPenerimaBantuanList: React.FC = () => {
                                             handleFormChange(
                                                 card.id,
                                                 "pic_penerima_bantuan",
-                                                String(value),
+                                                value,
                                             )
                                         }
                                         value={card.form.pic_penerima_bantuan}
@@ -180,7 +192,7 @@ const PenyalurLembagaPenerimaBantuanList: React.FC = () => {
                             <div className="row justify-content-center">
                                 <div className="col-6 mb-3">
                                     <InputForm
-                                        type="date"
+                                        type="text"
                                         label="Nomor Telepon Penerima Bantuan"
                                         placeholder="Pilih Nomor Telepon Penerima Bantuan"
                                         name="nomor_telepon_penerima_bantuan"
@@ -188,7 +200,7 @@ const PenyalurLembagaPenerimaBantuanList: React.FC = () => {
                                             handleFormChange(
                                                 card.id,
                                                 "nomor_telepon_penerima_bantuan",
-                                                String(value),
+                                                value,
                                             )
                                         }
                                         value={
@@ -211,8 +223,8 @@ const PenyalurLembagaPenerimaBantuanList: React.FC = () => {
                                         onChange={(value) =>
                                             handleFormChange(
                                                 card.id,
-                                                "nomor_telepon_penerima_bantuan",
-                                                String(value),
+                                                "jumlah_anggaran_bantuan",
+                                                value,
                                             )
                                         }
                                         value={
@@ -231,7 +243,7 @@ const PenyalurLembagaPenerimaBantuanList: React.FC = () => {
                             <div className="row justify-content-center">
                                 <div className="col-6 mb-3">
                                     <InputForm
-                                        type="date"
+                                        type="text"
                                         label="Alamat Penerima Bantuan"
                                         placeholder="Pilih Alamat Penerima Bantuan"
                                         name="alamat_penerima_bantuan"
@@ -239,7 +251,7 @@ const PenyalurLembagaPenerimaBantuanList: React.FC = () => {
                                             handleFormChange(
                                                 card.id,
                                                 "alamat_penerima_bantuan",
-                                                String(value),
+                                                value,
                                             )
                                         }
                                         value={
@@ -263,7 +275,7 @@ const PenyalurLembagaPenerimaBantuanList: React.FC = () => {
                                             handleFormChange(
                                                 card.id,
                                                 "provinsi_penerima_bantuan",
-                                                String(value),
+                                                value,
                                             )
                                         }
                                         value={
@@ -282,7 +294,7 @@ const PenyalurLembagaPenerimaBantuanList: React.FC = () => {
                             <div className="row justify-content-center">
                                 <div className="col-6 mb-3">
                                     <InputForm
-                                        type="date"
+                                        type="text"
                                         label="Kota/Kabupaten Penerima Bantuan"
                                         placeholder="Pilih Kota/Kabupaten Penerima Bantuan"
                                         name="kabupaten_penerima_bantuan"
@@ -290,7 +302,7 @@ const PenyalurLembagaPenerimaBantuanList: React.FC = () => {
                                             handleFormChange(
                                                 card.id,
                                                 "kabupaten_penerima_bantuan",
-                                                String(value),
+                                                value,
                                             )
                                         }
                                         value={
