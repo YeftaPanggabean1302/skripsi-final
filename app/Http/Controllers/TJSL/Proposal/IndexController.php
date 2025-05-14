@@ -150,7 +150,7 @@ class IndexController extends Controller
         // Render the detail view with the proposal data
         $renderStakeholder = (!empty($proposal->Stakeholder)) ? json_decode($proposal->Stakeholder->data, true) : [];
         $stackHolder = $proposal->Stakeholder->jenis ?? '';
-        $renderStakeholder["id"] = $proposal->Stakeholder->id ?? 0;
+        $renderStakeholder["id"] = (int)$proposal->Stakeholder->id ?? 0;
 
         $render = [
             "id" => $proposal->id,

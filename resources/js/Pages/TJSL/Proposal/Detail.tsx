@@ -32,7 +32,7 @@ interface ProposalDetail {
     nama_lembaga_penyalur_bantuan: string;
     email_lembaga_penyalur_bantuan: string;
     nama_lembaga_penerima_bantuan: string;
-    users_pic_id: string;
+    users_pic_id: number;
 }
 
 interface CurrentUser {
@@ -79,9 +79,9 @@ const Detail = ({ proposal }: DetailProps) => {
     return (
         <MainTJSL
             header="Proposal"
-            title="Detail Proposal"
-            secondTitle="Lihat Detil Proposal"
-            titleLinks={[`${RouteTJSL.DetailProposal}`]}
+            title="Daftar Proposal"
+            secondTitle="Lihat Detail Proposal"
+            titleLinks={[`${RouteTJSL.Proposal}`]}
         >
             <DetailTJSL>
                 <div className="col-10 pl-0">
@@ -146,7 +146,7 @@ const Detail = ({ proposal }: DetailProps) => {
                         <DownloadButton
                             url={`${EndPointRouteTJSL.ProposalDownload}/${proposal.id}`}
                         />
-                        {curUser.info.id === proposal.id && (
+                        {curUser.info.id == proposal.users_pic_id && (
                             <>
                                 <EditButton
                                     label={" Proposal"}
