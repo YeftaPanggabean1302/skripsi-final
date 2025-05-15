@@ -25,8 +25,10 @@ export const DraftButton: React.FC<DraftButtonProps> = ({
         let errorFound = false;
 
         // Clear previous errors if setFieldError is provided
-        if (setFieldError) {
-            requiredFields.forEach((field) => setFieldError(field, null)); // Clear previous errors
+        if (setFieldError && data && data.form) {
+            Object.keys(data.form).forEach((field) =>
+                setFieldError(field, null),
+            ); // Clear all errors
         }
 
         for (const field of requiredFields) {
@@ -39,6 +41,9 @@ export const DraftButton: React.FC<DraftButtonProps> = ({
                 errorMessage = `"${field
                     .replace(/pks/gi, "PKS")
                     .replace(/fpkk/gi, "FPKK")
+                    .replace(/pumk/gi, "PUMK")
+                    .replace(/tjsl/gi, "TJSL")
+                    .replace(/smi/gi, "SMI")
                     .replace(
                         /_./g,
                         (match) => " " + match.charAt(1).toUpperCase(),
@@ -53,6 +58,9 @@ export const DraftButton: React.FC<DraftButtonProps> = ({
                 errorMessage = `"${field
                     .replace(/pks/gi, "PKS")
                     .replace(/fpkk/gi, "FPKK")
+                    .replace(/pumk/gi, "PUMK")
+                    .replace(/tjsl/gi, "TJSL")
+                    .replace(/smi/gi, "SMI")
                     .replace(
                         /_./g,
                         (match) => " " + match.charAt(1).toUpperCase(),
@@ -64,6 +72,9 @@ export const DraftButton: React.FC<DraftButtonProps> = ({
                 errorMessage = `"${field
                     .replace(/pks/gi, "PKS")
                     .replace(/fpkk/gi, "FPKK")
+                    .replace(/pumk/gi, "PUMK")
+                    .replace(/tjsl/gi, "TJSL")
+                    .replace(/smi/gi, "SMI")
                     .replace(
                         /_./g,
                         (match) => " " + match.charAt(1).toUpperCase(),
@@ -75,6 +86,9 @@ export const DraftButton: React.FC<DraftButtonProps> = ({
                 errorMessage = `"${field
                     .replace(/pks/gi, "PKS")
                     .replace(/fpkk/gi, "FPKK")
+                    .replace(/pumk/gi, "PUMK")
+                    .replace(/tjsl/gi, "TJSL")
+                    .replace(/smi/gi, "SMI")
                     .replace(
                         /_./g,
                         (match) => " " + match.charAt(1).toUpperCase(),
@@ -89,6 +103,9 @@ export const DraftButton: React.FC<DraftButtonProps> = ({
                 errorMessage = `"${field
                     .replace(/pks/gi, "PKS")
                     .replace(/fpkk/gi, "FPKK")
+                    .replace(/pumk/gi, "PUMK")
+                    .replace(/tjsl/gi, "TJSL")
+                    .replace(/smi/gi, "SMI")
                     .replace(
                         /_./g,
                         (match) => " " + match.charAt(1).toUpperCase(),
@@ -114,12 +131,14 @@ export const DraftButton: React.FC<DraftButtonProps> = ({
         // Assume you have an API endpoint to check uniqueness, e.g., /api/check-nomor-memo
         // and nomor_memo is in data.form.nomor_memo
         const nomorMemo = data.form?.nomor_memo;
+        const idMemo = data.form?.id;
+
         if (!nomorMemo) return true; // Skip if not present
 
         try {
             const response = await Axios.post(
                 `${EndPointRouteTJSL.MemoPayungCheckNomorMemo}`,
-                { nomor_memo: nomorMemo },
+                { nomor_memo: nomorMemo, id: idMemo },
             );
 
             const result = await response.data.unique;
@@ -131,6 +150,26 @@ export const DraftButton: React.FC<DraftButtonProps> = ({
         }
     };
 
+    const validateTanggalMemo = (): boolean => {
+        const tanggalMemo = data.form?.tanggal_memo;
+        const tahunMemo = data.form?.tahun_memo_payung;
+
+        if (!tanggalMemo || !tahunMemo) return true; // Skip if not present
+
+        // Extract year from tanggal_memo (assume format YYYY-MM-DD)
+        const tanggalMemoYear = new Date(tanggalMemo).getFullYear();
+        const tahunMemoInt = parseInt(tahunMemo, 10);
+
+        if (tanggalMemoYear < tahunMemoInt) {
+            setFieldError(
+                "tanggal_memo",
+                "Tanggal Memo tidak boleh kurang dari Tahun Memo Payung.",
+            );
+            return false;
+        }
+        return true;
+    };
+
     const handleSubmit = async (e: React.MouseEvent<HTMLButtonElement>) => {
         // Validate the form data
         const isValid = validateData();
@@ -138,35 +177,44 @@ export const DraftButton: React.FC<DraftButtonProps> = ({
         if (!isValid) {
             return; // Stop if validation fails
         } else {
-            const isNomorMemoValid = await validateNomorMemoUnique();
+            const [isNomorMemoValid, isTanggalMemoValid] = await Promise.all([
+                validateNomorMemoUnique(),
+                Promise.resolve(validateTanggalMemo()),
+            ]);
+
             if (!isNomorMemoValid) {
-                // If nomor_memo is not unique, show an error message
-                setFieldError("nomor_memo", "Nomor Memo sudah ada.");
-            } else {
-                Swal.fire({
-                    title: "Apakah Anda Yakin Untuk Masukkan ke Draft?",
-                    imageUrl: "/images/alert/alert-draft.svg", // Replace with your image URL
-                    imageWidth: 250,
-                    imageHeight: 250,
-                    imageAlt: "Custom Image",
-                    showCancelButton: true,
-                    confirmButtonColor: "#0096F2",
-                    cancelButtonColor: "#E7242A",
-                    confirmButtonText: "Ya, Simpan!",
-                    cancelButtonText: "Cancel",
-                    reverseButtons: true,
-                    customClass: {
-                        confirmButton: "border-radius-tjsl fs-8",
-                        cancelButton: "border-radius-tjsl fs-8",
-                        title: "fw-bolder fs-5",
-                    },
-                }).then((result) => {
-                    if (result.isConfirmed) {
-                        // Use Inertia to send data as a POST request
-                        Inertia.post(url, data);
-                    }
-                });
+                setFieldError("nomor_memo", "Nomor Memo ini sudah terdaftar.");
+                return;
             }
+
+            if (!isTanggalMemoValid) {
+                // Error already set in validateTanggalMemo
+                return;
+            }
+
+            Swal.fire({
+                title: "Apakah Anda Yakin Untuk Masukkan ke Draft?",
+                imageUrl: "/images/alert/alert-draft.svg", // Replace with your image URL
+                imageWidth: 250,
+                imageHeight: 250,
+                imageAlt: "Custom Image",
+                showCancelButton: true,
+                confirmButtonColor: "#0096F2",
+                cancelButtonColor: "#E7242A",
+                confirmButtonText: "Ya, Simpan!",
+                cancelButtonText: "Cancel",
+                reverseButtons: true,
+                customClass: {
+                    confirmButton: "border-radius-tjsl fs-8",
+                    cancelButton: "border-radius-tjsl fs-8",
+                    title: "fw-bolder fs-5",
+                },
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    // Use Inertia to send data as a POST request
+                    Inertia.post(url, data);
+                }
+            });
         }
     };
 
