@@ -197,7 +197,9 @@ const TableDetailAnggaranMemoPayung = ({
                                     badgePosition={"front"}
                                     className={"text-right fw-bold"}
                                     placeholder="masukkan nominal"
-                                    value={totalAnggaran || null}
+                                    value={
+                                        totalAnggaran || (isDetail ? 0 : null)
+                                    }
                                     addClassBadge="fw-bold"
                                 />
                             </td>
@@ -207,7 +209,10 @@ const TableDetailAnggaranMemoPayung = ({
                                 <b className="text-primary-tjsl">Terbilang</b>
                             </td>
                             <td className="text-right align-middle fw-bold text-danger">
-                                <span>{toTitleCase(totalTerbilang)}</span>
+                                <span>
+                                    {toTitleCase(totalTerbilang) ||
+                                        (isDetail ? "Nol" : null)}
+                                </span>
                             </td>
                         </tr>
                     </tbody>

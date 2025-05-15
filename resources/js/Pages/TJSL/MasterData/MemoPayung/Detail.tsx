@@ -33,6 +33,7 @@ interface DetailProps {
 
 const Detail = ({ details }: DetailProps) => {
     const dokument = JSON.parse(details.dokument);
+    const textDokument = JSON.parse(details.dokument).join(",");
     const firstFileName = dokument[0];
 
     const pdfSource = `storage/tjsl/uploads/memo_payung_tjsl/${firstFileName}`;
@@ -116,9 +117,7 @@ const Detail = ({ details }: DetailProps) => {
                                         details.tanggal_memo,
                                     ),
                                     dokument:
-                                        dokument.length > 0
-                                            ? details.dokument
-                                            : "",
+                                        dokument.length > 0 ? textDokument : "",
                                 }}
                             />
                             <CardNoHeader
@@ -133,31 +132,33 @@ const Detail = ({ details }: DetailProps) => {
                                     }}
                                 ></TableDetailAnggaranMemoPayung>
                             </CardNoHeader>
-                            <div className="row justify-content-center">
-                                <div
-                                    className="col-12 py-3 text-center"
-                                    style={{ overflow: "hidden" }}
-                                >
-                                    <svg
-                                        width="100.5%"
-                                        height="1" // Adjust height if needed
-                                        viewBox="0 0 100 1" // Enhanced viewBox
-                                        preserveAspectRatio="none" // Ensures the line stretches to fit the container
-                                        fill="none"
-                                        xmlns="http://www.w3.org/2000/svg"
-                                    >
-                                        <line
-                                            y1="0.5"
-                                            x2="100"
-                                            y2="0.5"
-                                            stroke="#C6C6C9"
-                                            stroke-dasharray="1 1"
-                                        />
-                                    </svg>
-                                </div>
-                            </div>
                             {firstFileName && (
-                                <PdfPreview sourceFile={pdfSource} />
+                                <>
+                                    <div className="row justify-content-center">
+                                        <div
+                                            className="col-12 py-3 text-center"
+                                            style={{ overflow: "hidden" }}
+                                        >
+                                            <svg
+                                                width="100.5%"
+                                                height="1" // Adjust height if needed
+                                                viewBox="0 0 100 1" // Enhanced viewBox
+                                                preserveAspectRatio="none" // Ensures the line stretches to fit the container
+                                                fill="none"
+                                                xmlns="http://www.w3.org/2000/svg"
+                                            >
+                                                <line
+                                                    y1="0.5"
+                                                    x2="100"
+                                                    y2="0.5"
+                                                    stroke="#C6C6C9"
+                                                    stroke-dasharray="1 1"
+                                                />
+                                            </svg>
+                                        </div>
+                                    </div>
+                                    <PdfPreview sourceFile={pdfSource} />
+                                </>
                             )}
                         </CardNoHeader>
                     </div>
