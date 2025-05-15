@@ -9,8 +9,8 @@ import { PermissionPUMK } from "@/Enums/PermissionPUMK";
 const Index = () => {
     return (
         <MainPUMK
-            header="Kalkulator Ekonomi"
-            title="Data Kalkulator Ekonomi"
+            header="Performa Keuangan"
+            title="Data Performa Keuangan"
             secondTitle=""
             hasSecondTitle={false}
         >

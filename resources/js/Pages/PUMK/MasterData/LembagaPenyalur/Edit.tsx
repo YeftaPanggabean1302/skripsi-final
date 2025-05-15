@@ -21,6 +21,7 @@ interface FormState {
     perihal: string;
     npwp: string;
     nib: string;
+    nama_direktur: string;
 }
 
 interface FormsDetails {
@@ -35,6 +36,7 @@ interface FormsDetails {
     prihal: string;
     nib: string;
     npwp: string;
+    nama_direktur: string;
 }
 
 const Edit = () => {
@@ -50,6 +52,7 @@ const Edit = () => {
         perihal: "",
         npwp: "",
         nib: "",
+        nama_direktur: "",
     });
     const [tableDetail, settableDetail] = useState([]);
 
@@ -81,6 +84,7 @@ const Edit = () => {
             perihal: forms.prihal,
             nib: forms.nib,
             npwp: forms.npwp,
+            nama_direktur: forms.nama_direktur,
         }));
     }, [forms]);
 
@@ -151,7 +155,19 @@ const Edit = () => {
                             maxLength={13}
                         />
                     </div>
-                    <div className="col-6">
+                    <div className="col-3">
+                        <InputForm
+                            type="text"
+                            label="Nama Direktur Utama"
+                            placeholder="Masukan nama direktur utama"
+                            name="nama_direktur"
+                            onChange={handleChange("nama_direktur")}
+                            value={formState.nama_direktur}
+                            maxLength={55}
+                            required
+                        />
+                    </div>
+                    <div className="col-3">
                         <InputForm
                             type="text"
                             label="Nomor kontak PIC"
