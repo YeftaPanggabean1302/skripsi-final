@@ -41,9 +41,9 @@ const Detail = () => {
 
     return (
         <MainPUMK
-            header="Kalkulator Ekonomi"
-            title="Daftar Kalkulator Ekonomi"
-            secondTitle="Lihat Detil Kalkulator Ekonomi"
+            header="Perfoma Keuangan"
+            title="Daftar Perfoma Keuangan"
+            secondTitle="Lihat Detil Perfoma Keuangan"
             titleLinks={[`${RoutePUMK.Kalkulator}`]}
         >
             <DetailPUMK>
@@ -79,7 +79,7 @@ const Detail = () => {
                             PermissionPUMK.pumkKalkulatorEkonomiEdit.toString(),
                         ]) && (
                             <EditButton
-                                label={" Kalkulator Ekonomi"}
+                                label={" Perfoma Keuangan"}
                                 addClass="ml-2"
                                 url={`${RoutePUMK.KalkulatorEdit}/${forms.id}`}
                             />
@@ -146,7 +146,7 @@ const Detail = () => {
 
                 <div className="col-2 px-0">
                     <WorkLogHistory
-                        header={"Kalkulator Ekonomi"}
+                        header={"Perfoma Keuangan"}
                         message={"log history"}
                         apiEndpoint={`${EndPointRoutePumk.KalkulatorGetHistory}/${forms.id}`}
                     />
