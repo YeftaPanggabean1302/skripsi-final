@@ -51,7 +51,9 @@ export const SubmitButton = ({
                     .replace(/^./, (match) =>
                         match.toUpperCase(),
                     )}" dibutuhkan.`;
-            } else if (
+            }
+            // Handle FileList
+            else if (
                 fieldValue instanceof FileList &&
                 fieldValue.length === 0
             ) {
@@ -65,7 +67,9 @@ export const SubmitButton = ({
                     .replace(/^./, (match) =>
                         match.toUpperCase(),
                     )}" dibutuhkan.`;
-            } else if (typeof fieldValue === "string" && !fieldValue.trim()) {
+            }
+            // Handle string
+            else if (typeof fieldValue === "string" && !fieldValue.trim()) {
                 errorMessage = `"${field
                     .replace(/pks/gi, "PKS")
                     .replace(/fpkk/gi, "FPKK")
@@ -76,7 +80,9 @@ export const SubmitButton = ({
                     .replace(/^./, (match) =>
                         match.toUpperCase(),
                     )}" dibutuhkan.`;
-            } else if (Array.isArray(fieldValue) && fieldValue.length === 0) {
+            }
+            // Handle array
+            else if (Array.isArray(fieldValue) && fieldValue.length === 0) {
                 errorMessage = `"${field
                     .replace(/pks/gi, "PKS")
                     .replace(/fpkk/gi, "FPKK")
@@ -87,9 +93,14 @@ export const SubmitButton = ({
                     .replace(/^./, (match) =>
                         match.toUpperCase(),
                     )}" dibutuhkan.`;
-            } else if (
+            }
+            // Handle object with value property (e.g. { id: 0, value: "" })
+            else if (
                 typeof fieldValue === "object" &&
-                fieldValue.length === 0
+                fieldValue !== null &&
+                !Array.isArray(fieldValue) &&
+                "value" in fieldValue &&
+                (fieldValue.value === "" || fieldValue.value == null)
             ) {
                 errorMessage = `"${field
                     .replace(/pks/gi, "PKS")
@@ -104,7 +115,6 @@ export const SubmitButton = ({
             }
 
             // If there's an error, trigger setFieldError to display it in InputForm (if setFieldError is provided)
-
             if (errorMessage) {
                 errorFound = true;
                 if (setFieldError) {
@@ -115,6 +125,7 @@ export const SubmitButton = ({
 
         return !errorFound;
     };
+
     const validateNomorMemoUnique = async (): Promise<boolean> => {
         // Assume you have an API endpoint to check uniqueness, e.g., /api/check-nomor-memo
         // and nomor_memo is in data.form.nomor_memo

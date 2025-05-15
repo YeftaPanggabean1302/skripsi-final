@@ -138,28 +138,32 @@ const Detail = ({ proposal }: DetailProps) => {
                         )}
                     </div>
                     <div className="col-6 d-flex justify-content-end">
-                        <TakeoverButton
-                            apiUrl={`${EndPointRouteTJSL.ProposalTakeOver}/${proposal.id}`}
-                            redirectUrl={`${RouteTJSL.Proposal}`}
-                            addClass="mr-2"
-                        />
+                        {proposal.status === "Diproses" && (
+                            <TakeoverButton
+                                apiUrl={`${EndPointRouteTJSL.ProposalTakeOver}/${proposal.id}`}
+                                redirectUrl={`${RouteTJSL.Proposal}`}
+                                addClass="mr-2"
+                            />
+                        )}
                         <DownloadButton
                             url={`${EndPointRouteTJSL.ProposalDownload}/${proposal.id}`}
                         />
-                        {curUser.info.id == proposal.users_pic_id && (
-                            <>
-                                <EditButton
-                                    label={" Proposal"}
-                                    addClass="ml-2"
-                                    url={`${RouteTJSL.EditProposal}/${proposal.id}`}
-                                />
-                                <DeleteButton
-                                    addClass="ml-2"
-                                    apiUrl={`${EndPointRouteTJSL.ProposalDelete}/${proposal.id}`}
-                                    redirectUrl={`${RouteTJSL.Proposal}`}
-                                />
-                            </>
-                        )}
+                        {curUser.info.id == proposal.users_pic_id &&
+                            (proposal.status === "Draft" ||
+                                proposal.status === "Diproses") && (
+                                <>
+                                    <EditButton
+                                        label={" Proposal"}
+                                        addClass="ml-2"
+                                        url={`${RouteTJSL.EditProposal}/${proposal.id}`}
+                                    />
+                                    <DeleteButton
+                                        addClass="ml-2"
+                                        apiUrl={`${EndPointRouteTJSL.ProposalDelete}/${proposal.id}`}
+                                        redirectUrl={`${RouteTJSL.Proposal}`}
+                                    />
+                                </>
+                            )}
                     </div>
                     <div className="col-12 mt-3">
                         <CardNoHeader addClass="mt-3">
@@ -180,7 +184,7 @@ const Detail = ({ proposal }: DetailProps) => {
                                         key: "stakeholder_pengusul",
                                     },
                                     {
-                                        label: "Nama Yayasan / Lembaga / Kelompok Penyalur *",
+                                        label: "Nama Yayasan / Lembaga / Kelompok Penyalur",
                                         key: "nama_lembaga_penyalur",
                                     },
                                     {
