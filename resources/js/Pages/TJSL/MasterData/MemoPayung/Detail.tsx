@@ -33,6 +33,7 @@ interface DetailProps {
 
 const Detail = ({ details }: DetailProps) => {
     const dokument = JSON.parse(details.dokument);
+    const textDokument = JSON.parse(details.dokument).join(",");
     const firstFileName = dokument[0];
 
     const pdfSource = `storage/tjsl/uploads/memo_payung_tjsl/${firstFileName}`;
@@ -72,12 +73,13 @@ const Detail = ({ details }: DetailProps) => {
                             addClass="ml-2"
                             url={`${RouteTJSL.EditMemoPayung}/${details.id}`}
                         />
-
-                        <DeleteButton
-                            addClass="ml-2"
-                            apiUrl={`${RouteTJSL.DeleteMemoPayung}/${details.id}`}
-                            redirectUrl={RouteTJSL.MemoPayung}
-                        />
+                        {details.status == "draft" && (
+                            <DeleteButton
+                                addClass="ml-2"
+                                apiUrl={`${RouteTJSL.DeleteMemoPayung}/${details.id}`}
+                                redirectUrl={RouteTJSL.MemoPayung}
+                            />
+                        )}
                     </div>
                     <div className="col-12 mt-3">
                         <CardNoHeader>
@@ -88,19 +90,15 @@ const Detail = ({ details }: DetailProps) => {
                                         fontSize: "x-large",
                                     }}
                                 >
-                                    <b>Detil Memo Payung</b>
+                                    <b style={{ color: "var(--blue-navtabs)" }}>
+                                        Detil Memo Payung
+                                    </b>
                                 </label>
                             </div>
                             <VerticalTablePUMK
                                 labels={[
-                                    {
-                                        label: "Tahun Penyaluran",
-                                        key: "tahun",
-                                    },
-                                    {
-                                        label: "Nomor Memo",
-                                        key: "nomor_memo",
-                                    },
+                                    { label: "Tahun Penyaluran", key: "tahun" },
+                                    { label: "Nomor Memo", key: "nomor_memo" },
                                     {
                                         label: "Perihal Memo",
                                         key: "perihal_memo",
@@ -109,10 +107,7 @@ const Detail = ({ details }: DetailProps) => {
                                         label: "Tanggal Memo",
                                         key: "tanggal_memo",
                                     },
-                                    {
-                                        label: "File Memo",
-                                        key: "dokument",
-                                    },
+                                    { label: "File Memo", key: "dokument" },
                                 ]}
                                 data={{
                                     tahun: details.tahun,
@@ -121,11 +116,12 @@ const Detail = ({ details }: DetailProps) => {
                                     tanggal_memo: dateFormat(
                                         details.tanggal_memo,
                                     ),
-                                    dokument: details.dokument,
+                                    dokument:
+                                        dokument.length > 0 ? textDokument : "",
                                 }}
                             />
                             <CardNoHeader
-                                addClassCard="shadow"
+                                addClassCard="shadow mb-0"
                                 addStyle={{ backgroundColor: "#F9FBFE" }}
                             >
                                 <TableDetailAnggaranMemoPayung
@@ -137,7 +133,32 @@ const Detail = ({ details }: DetailProps) => {
                                 ></TableDetailAnggaranMemoPayung>
                             </CardNoHeader>
                             {firstFileName && (
-                                <PdfPreview sourceFile={pdfSource} />
+                                <>
+                                    <div className="row justify-content-center">
+                                        <div
+                                            className="col-12 py-3 text-center"
+                                            style={{ overflow: "hidden" }}
+                                        >
+                                            <svg
+                                                width="100.5%"
+                                                height="1" // Adjust height if needed
+                                                viewBox="0 0 100 1" // Enhanced viewBox
+                                                preserveAspectRatio="none" // Ensures the line stretches to fit the container
+                                                fill="none"
+                                                xmlns="http://www.w3.org/2000/svg"
+                                            >
+                                                <line
+                                                    y1="0.5"
+                                                    x2="100"
+                                                    y2="0.5"
+                                                    stroke="#C6C6C9"
+                                                    stroke-dasharray="1 1"
+                                                />
+                                            </svg>
+                                        </div>
+                                    </div>
+                                    <PdfPreview sourceFile={pdfSource} />
+                                </>
                             )}
                         </CardNoHeader>
                     </div>

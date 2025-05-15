@@ -19,12 +19,23 @@ class IndexController extends Controller
 
     public function Index()
     {
-        return Inertia::render('TJSL/MasterData/MemoPayung/Index');
+        $currentYear = date('Y');
+        $disableButtonAdd = false;
+        $exists = MemoPayung::where('tahun', $currentYear)->exists();
+        if ($exists) {
+            $disableButtonAdd = true;
+        }
+        return Inertia::render('TJSL/MasterData/MemoPayung/Index', [
+            'disableButtonAdd' => $disableButtonAdd,
+        ]);
     }
 
     public function list(Request $request)
     {
         $query = MemoPayung::query();
+
+        // Format tanggal_memo as dd/mm/yyyy
+        $query->select('*', DB::raw("FORMAT(CAST(tanggal_memo AS DATE), 'dd/MM/yyyy') as tanggal_memo_formatted"));
 
         // Filter by search term if provided
         if ($request->has('search') || !empty($request->input("search"))) {
@@ -34,7 +45,7 @@ class IndexController extends Controller
                 $q->where('tahun', 'like', '%' . $search . '%')
                     ->orWhere('nomor_memo', 'like', '%' . $search . '%')
                     ->orWhere('perihal_memo', 'like', '%' . $search . '%')
-                    ->orWhere('tanggal_memo', 'like', '%' . $search . '%')
+                    ->orWhere(DB::raw("FORMAT(CAST(tanggal_memo AS DATE), 'dd/MM/yyyy')"), 'like', '%' . $search . '%')
                     ->orWhere('status', 'like', '%' . $search . '%');
             });
         }
@@ -237,6 +248,11 @@ class IndexController extends Controller
         $query = MemoPayung::where('nomor_memo', $nomorMemo);
 
         if ($id) {
+            // Check if the nomor_memo belongs to the same record (no need to check uniqueness)
+            $current = MemoPayung::where('id', $id)->first();
+            if ($current && $current->nomor_memo === $nomorMemo) {
+                return response()->json(['unique' => true]);
+            }
             $query->where('id', '!=', $id);
         }
 

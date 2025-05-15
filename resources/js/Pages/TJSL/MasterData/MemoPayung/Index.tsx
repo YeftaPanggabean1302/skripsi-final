@@ -4,7 +4,7 @@ import { EndPointRouteTJSL, RouteTJSL } from "@/Enums/TJSL/RouteTJSL";
 import MainTJSL from "@/Layouts/MainTJSL";
 import { TableMemoPayungColumns } from "@/Modules/TJSL/Data/Table";
 
-const Index = () => {
+const Index = (prop) => {
     return (
         <MainTJSL
             header="Memo Payung"
@@ -23,6 +23,7 @@ const Index = () => {
                 //     PermissionPUMK.pumkKalkulatorEkonomiCreate.toString(),
                 // ])}
                 showButtonAdd={true}
+                disableButtonAdd={prop.disableButtonAdd}
             />
         </MainTJSL>
     );

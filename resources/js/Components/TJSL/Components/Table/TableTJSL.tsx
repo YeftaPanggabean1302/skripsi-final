@@ -14,6 +14,7 @@ interface TableProps {
     showYearFilter?: boolean;
     showStatusFilter?: boolean;
     showButtonAdd?: boolean;
+    disableButtonAdd?: boolean;
     showSearch?: boolean;
     toCurrencyColumn?: string[];
     dateFormatColumn?: string[];
@@ -33,6 +34,7 @@ const TableTJSL = ({
     showYearFilter = true,
     showStatusFilter = true,
     showButtonAdd = true,
+    disableButtonAdd = false,
     toCurrencyColumn = [],
     dateFormatColumn = [],
     yearFormatColumn = [],
@@ -70,7 +72,7 @@ const TableTJSL = ({
                 </div>
                 <div className="col-8 filter-options d-flex flex-row-reverse align-items-center">
                     {showButtonAdd && (
-                        <Link href={linkAdd}>
+                        <Link href={linkAdd} disabled={disableButtonAdd}>
                             <button
                                 type="button"
                                 className="btn btn-outline-primary-tjsl fs-9"
@@ -79,7 +81,11 @@ const TableTJSL = ({
                                     borderRadius: "8px",
                                     fontSize: "14px",
                                     padding: "0.56em",
+                                    cursor: disableButtonAdd
+                                        ? "not-allowed"
+                                        : "pointer",
                                 }}
+                                disabled={disableButtonAdd}
                             >
                                 <svg
                                     width="18"

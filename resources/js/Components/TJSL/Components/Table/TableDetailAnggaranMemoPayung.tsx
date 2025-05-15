@@ -49,6 +49,25 @@ const TableDetailAnggaranMemoPayung = ({
         setTotalAnggaran(total);
         // const terbilang = require("angka-terbilang").default;
         setTotalTerbilang(total ? angkaTerbilang(total) : "");
+    }, []);
+
+    useEffect(() => {
+        // Calculate the total anggaran when the component mounts
+        const anggaranProgramTjsl = formState.anggaran_program_tjsl || 0;
+        const anggaranProgramBantuanPumk =
+            formState.anggaran_program_bantuan_pumk || 0;
+        const anggaranProgramBantuanSmiBerbagi =
+            formState.anggaran_program_bantuan_smi_berbagi || 0;
+        const total =
+            parseFloat(String(anggaranProgramTjsl).replace(/\./g, "")) +
+            parseFloat(String(anggaranProgramBantuanPumk).replace(/\./g, "")) +
+            parseFloat(
+                String(anggaranProgramBantuanSmiBerbagi).replace(/\./g, ""),
+            );
+
+        setTotalAnggaran(total);
+        // const terbilang = require("angka-terbilang").default;
+        setTotalTerbilang(total ? angkaTerbilang(total) : "");
     }, [
         formState.anggaran_program_tjsl,
         formState.anggaran_program_bantuan_pumk,
@@ -66,8 +85,11 @@ const TableDetailAnggaranMemoPayung = ({
     return (
         <>
             {/* Table */}
-            <div className="table-container">
-                <table className={`table ${addClassTable}`} style={addStyle}>
+            <div className="table-container mb-0">
+                <table
+                    className={`table mb-0 ${addClassTable}`}
+                    style={addStyle}
+                >
                     <thead
                         className="fs-9 text-center align-middle border-left-0 border-right-0"
                         style={{ backgroundColor: "#F9FBFE" }}
@@ -175,7 +197,9 @@ const TableDetailAnggaranMemoPayung = ({
                                     badgePosition={"front"}
                                     className={"text-right fw-bold"}
                                     placeholder="masukkan nominal"
-                                    value={totalAnggaran || null}
+                                    value={
+                                        totalAnggaran || (isDetail ? 0 : null)
+                                    }
                                     addClassBadge="fw-bold"
                                 />
                             </td>
@@ -185,7 +209,10 @@ const TableDetailAnggaranMemoPayung = ({
                                 <b className="text-primary-tjsl">Terbilang</b>
                             </td>
                             <td className="text-right align-middle fw-bold text-danger">
-                                <span>{toTitleCase(totalTerbilang)}</span>
+                                <span>
+                                    {toTitleCase(totalTerbilang) ||
+                                        (isDetail ? "Nol" : null)}
+                                </span>
                             </td>
                         </tr>
                     </tbody>

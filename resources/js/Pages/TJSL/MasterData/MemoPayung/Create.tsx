@@ -76,7 +76,7 @@ const Create = () => {
     return (
         <MainTJSL
             header="Memo Payung"
-            title="Data Memo Payung"
+            title="Daftar Memo Payung"
             secondTitle="Tambah Baru Memo Payung"
             titleLinks={[RouteTJSL.MemoPayung]}
         >
@@ -108,7 +108,6 @@ const Create = () => {
                             value={formState.nomor_memo}
                             required={true}
                             errorMessage={errors.nomor_memo}
-                            maxLength={50}
                             addClassLabel="text-primary-tjsl fs-8"
                             className="fs-9"
                         />
@@ -124,9 +123,8 @@ const Create = () => {
                             value={formState.perihal_memo}
                             required={true}
                             errorMessage={errors.perihal_memo}
-                            maxLength={500}
                             addClassLabel="text-primary-tjsl fs-8"
-                            addClass="fs-9"
+                            addClass="fs-9 mb-3"
                         />
                     </div>
                 </div>
