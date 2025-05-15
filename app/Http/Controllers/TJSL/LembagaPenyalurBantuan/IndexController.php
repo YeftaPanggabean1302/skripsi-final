@@ -25,6 +25,7 @@ class IndexController extends Controller
 
     public function Index()
     {
+        
         return Inertia::render('TJSL/MasterData/LembagaPenyalurBantuan/Index');
     }
 
@@ -39,6 +40,17 @@ class IndexController extends Controller
             'proposal.nama as nama_pengusul',
             'master.nib'
         );
+    $query = DB::table('proposal_list_lembaga_penyalur_bantuan_tjsl as proposal')
+    ->leftJoin('master_lembaga_penyalur_bantuan_tjsl as master', 'proposal.master_lembaga_penyalur_bantuan_id', '=', 'master.id')
+    ->whereNotNull('master_lembaga_penyalur_bantuan_id')
+    ->select(
+        'proposal.id',
+        'master.nama',
+        'master.alamat',
+        'master.npwp',
+        'proposal.nama as nama_pengusul',
+        'master.nib'
+    );
 
         // Optional: Search filter
         if ($request->has('search') && !empty($request->input("search"))) {
@@ -193,7 +205,6 @@ class IndexController extends Controller
     {
         if (empty($id)) return;
         $proposalLembagaPenyalur = ProposalLembagaPenyalur::find($id);
-
         $proposal = $proposalLembagaPenyalur->proposal;
         $stakeholder = $proposal->stakeholder;
         $masterLembagaPenyalur = $proposalLembagaPenyalur->masterLembagaPenyalur;
@@ -210,4 +221,29 @@ class IndexController extends Controller
         ]);
 
     }
+    
+    public function detail($id)
+    {
+        if (empty($id)) :
+            return redirect()->route("tjsl.lembaga-penyalur.index");
+        endif;
+
+        // Get Detail Penyalur
+        $details = ProposalLembagaPenyalur::with('masterLembagaPenyalur','proposal')->where("id", $id)->first();
+       
+
+        if (empty($details)) :
+            return redirect()->route("tjsl.lembaga-penyalur.index");
+        endif;
+
+        // Create logs
+        $this->auditCustomLog(ProposalLembagaPenyalur::class, "Open Detail Tab", $id);
+
+        return Inertia::render("TJSL/MasterData/LembagaPenyalurBantuan/Detail", [
+            "details" => $details
+]);
+    }
+
+    
+       
 }
