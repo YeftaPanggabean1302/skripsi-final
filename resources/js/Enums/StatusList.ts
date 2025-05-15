@@ -7,7 +7,8 @@ export const StatusListProposal = [
     { value: "1", label: "Baru" },
     { value: "2", label: "Draft" },
     { value: "3", label: "Diproses" },
-    { value: "6", label: "Disetujui" },
+    { value: "5", label: "Disetujui" },
+    { value: "6", label: "Ditolak" },
     { value: "9", label: "Menunggu Persutujuan" },
     { value: "10", label: "Sudah Di Tanda Tangan" },
 ];
