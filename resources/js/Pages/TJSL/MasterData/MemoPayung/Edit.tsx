@@ -97,8 +97,8 @@ const Edit = ({ details }: EditForm) => {
     return (
         <MainTJSL
             header="Memo Payung"
-            title="Data Memo Payung"
-            secondTitle={["Detil Memo Payung", "Edit Memo Payung"]}
+            title="Daftar Memo Payung"
+            secondTitle={["Lihat Detil Memo Payung", "Edit Memo Payung"]}
             titleLinks={[
                 RouteTJSL.MemoPayung,
                 `${RouteTJSL.DetailMemoPayung}/${details.id}`,
@@ -132,7 +132,6 @@ const Edit = ({ details }: EditForm) => {
                             value={formState.nomor_memo}
                             required={true}
                             errorMessage={errors.nomor_memo}
-                            maxLength={50}
                             addClassLabel="text-primary-tjsl fs-8"
                             className="fs-9"
                         />
@@ -148,9 +147,8 @@ const Edit = ({ details }: EditForm) => {
                             value={formState.perihal_memo}
                             required={true}
                             errorMessage={errors.perihal_memo}
-                            maxLength={500}
                             addClassLabel="text-primary-tjsl fs-8"
-                            addClass="fs-9"
+                            addClass="fs-9 mb-3"
                         />
                     </div>
                 </div>

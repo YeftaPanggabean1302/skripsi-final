@@ -27,11 +27,11 @@ const DeleteButton = ({
             confirmButtonColor: "#0096F2",
             cancelButtonColor: "#E7242A",
             confirmButtonText: "Ya, Hapus!",
-            cancelButtonText: "Batal",
+            cancelButtonText: "Cancel",
             reverseButtons: true,
             customClass: {
                 confirmButton: "border-radius-pumk fs-8",
-                cancelButton: "border-radius-pumk fs-8",
+                cancelButton: "border-radius-pumk fs-8 mr-2",
                 title: "fw-bolder fs-5",
             },
         });
