@@ -25,41 +25,32 @@ class IndexController extends Controller
 
     public function Index()
     {
-        
+
         return Inertia::render('TJSL/MasterData/LembagaPenyalurBantuan/Index');
     }
 
     public function list(Request $request)
     {
         $query = DB::table('proposal_list_lembaga_penyalur_bantuan_tjsl as proposal')
-        ->leftJoin('master_lembaga_penyalur_bantuan_tjsl as master', 'proposal.master_lembaga_penyalur_bantuan_id', '=', 'master.id')
-        ->select(
-            'master.nama',
-            'master.alamat',
-            'master.npwp',
-            'proposal.nama as nama_pengusul',
-            'master.nib'
-        );
-    $query = DB::table('proposal_list_lembaga_penyalur_bantuan_tjsl as proposal')
-    ->leftJoin('master_lembaga_penyalur_bantuan_tjsl as master', 'proposal.master_lembaga_penyalur_bantuan_id', '=', 'master.id')
-    ->whereNotNull('master_lembaga_penyalur_bantuan_id')
-    ->select(
-        'proposal.id',
-        'master.nama',
-        'master.alamat',
-        'master.npwp',
-        'proposal.nama as nama_pengusul',
-        'master.nib'
-    );
+            ->leftJoin('master_lembaga_penyalur_bantuan_tjsl as master', 'proposal.master_lembaga_penyalur_bantuan_id', '=', 'master.id')
+            ->whereNotNull('master_lembaga_penyalur_bantuan_id')
+            ->select(
+                'proposal.id',
+                'master.nama',
+                'master.alamat',
+                'master.npwp',
+                'proposal.nama as nama_pengusul',
+                'master.nib'
+            );
 
         // Optional: Search filter
         if ($request->has('search') && !empty($request->input("search"))) {
             $search = $request->input('search');
             $query->where(function ($q) use ($search) {
                 $q->where('master.nama', 'like', "%$search%")
-                ->orWhere('master.npwp', 'like', "%$search%")
-                ->orWhere('proposal.nama', 'like', "%$search%")
-                ->orWhere('master.nib', 'like', "%$search%");
+                    ->orWhere('master.npwp', 'like', "%$search%")
+                    ->orWhere('proposal.nama', 'like', "%$search%")
+                    ->orWhere('master.nib', 'like', "%$search%");
             });
         }
 
@@ -78,7 +69,7 @@ class IndexController extends Controller
     public function create()
     {
         $proposals = Proposal::join('proposal_list_lembaga_penyalur_bantuan_tjsl', 'proposal_list_lembaga_penyalur_bantuan_tjsl.proposal_id', '=', 'proposal_tjsl.id')
-            ->whereNotIn('proposal_tjsl.status_id', [1,2])
+            ->whereNotIn('proposal_tjsl.status_id', [1, 2])
             ->whereNull('proposal_list_lembaga_penyalur_bantuan_tjsl.master_lembaga_penyalur_bantuan_id')
             ->whereNull('proposal_list_lembaga_penyalur_bantuan_tjsl.deleted_at')
             ->whereNull('proposal_tjsl.deleted_at')
@@ -97,7 +88,6 @@ class IndexController extends Controller
         return Inertia::render('TJSL/MasterData/LembagaPenyalurBantuan/Create', [
             "proposals" => $dataProposals,
         ]);
-
     }
 
 
@@ -191,7 +181,6 @@ class IndexController extends Controller
             DB::commit();
 
             return redirect()->route("tjsl.lembaga-penyalur-bantuan.index")->with('success', 'Data saved successfully!!');
-
         } catch (\Throwable $th) {
             DB::rollBack();
 
@@ -219,9 +208,8 @@ class IndexController extends Controller
             "proposalLembagaPenerima" => $proposalLembagaPenerima,
             "listPenerimaBantuan" => $listPenerimaBantuan,
         ]);
-
     }
-    
+
     public function detail($id)
     {
         if (empty($id)) :
@@ -229,8 +217,8 @@ class IndexController extends Controller
         endif;
 
         // Get Detail Penyalur
-        $details = ProposalLembagaPenyalur::with('masterLembagaPenyalur','proposal')->where("id", $id)->first();
-       
+        $details = ProposalLembagaPenyalur::with('masterLembagaPenyalur', 'proposal')->where("id", $id)->first();
+
 
         if (empty($details)) :
             return redirect()->route("tjsl.lembaga-penyalur.index");
@@ -241,9 +229,6 @@ class IndexController extends Controller
 
         return Inertia::render("TJSL/MasterData/LembagaPenyalurBantuan/Detail", [
             "details" => $details
-]);
+        ]);
     }
-
-    
-       
 }

@@ -1,19 +1,10 @@
-import DeleteButton from "@/Components/PUMK/Components/Buttons/DeleteButton";
-import DownloadButton from "@/Components/PUMK/Components/Buttons/DownloadButton";
 import EditButton from "@/Components/PUMK/Components/Buttons/EditButton";
 import CardNoHeader from "@/Components/PUMK/Components/Cards/CardNoHeader";
-import PdfPreview from "@/Components/PUMK/Components/IFrame/PdfPreview";
 import WorkLogHistory from "@/Components/PUMK/Components/LogHistoryAno/WorkLogHistory";
 import VerticalTablePUMK from "@/Components/PUMK/Components/Table/VerticalTablePUMK";
-import TableDetailAnggaranMemoPayung from "@/Components/TJSL/Components/Table/TableDetailAnggaranMemoPayung";
-import { PermissionPUMK } from "@/Enums/PermissionPUMK";
-import { EndPointRoutePumk, RoutePUMK } from "@/Enums/RoutePUMK";
 import { EndPointRouteTJSL, RouteTJSL } from "@/Enums/TJSL/RouteTJSL";
 import DetailPUMK from "@/Layouts/Components/DetailPUMK";
 import MainTJSL from "@/Layouts/MainTJSL";
-import { PermissionCheck } from "@/Utils/PermissionCheck";
-import { toCapitalCase } from "@/Utils/string";
-import { dateFormat } from "@/Utils/utils";
 import React from "react";
 
 interface DetailProps {
@@ -38,6 +29,10 @@ interface DetailProps {
             nama_akun_rekening: string;
             nama_bank: string;
         };
+        tahun: string;
+        nomor_memo: string;
+        perihal_memo: string;
+        dokument: string;
     };
 }
 
@@ -74,10 +69,19 @@ const Detail = ({ details }: DetailProps) => {
 
                             <VerticalTablePUMK
                                 labels={[
-                                    { label: "Stakeholder Pengusul", key: "stakeholder_id" },
-                                    { label: "Nama Yayasan/ Lembaga/ Kelompok Penyalur*", key: "nama" },
+                                    {
+                                        label: "Stakeholder Pengusul",
+                                        key: "stakeholder_id",
+                                    },
+                                    {
+                                        label: "Nama Yayasan/ Lembaga/ Kelompok Penyalur*",
+                                        key: "nama",
+                                    },
                                     { label: "Nama PIC", key: "pic_penerima" },
-                                    { label: "Nomor Kontak PIC", key: "pic_kontak" },
+                                    {
+                                        label: "Nomor Kontak PIC",
+                                        key: "pic_kontak",
+                                    },
                                 ]}
                                 data={{
                                     tahun: details.tahun,
@@ -112,29 +116,70 @@ const Detail = ({ details }: DetailProps) => {
                             <div className="col-12 px-0">
                                 <VerticalTablePUMK
                                     labels={[
-                                        { label: "Nama Lembaga Penyalur Bantuan", key: "nama_lembaga_penyalur_bantuan" },
-                                        { label: "Alamat Lembaga Penyalur Bantuan", key: "alamat_lembaga_penyalur_bantuan" },
-                                        { label: "NPWP Lembaga Penyalur Bantuan", key: "npwp_lembaga_penyalur_bantuan" },
-                                        { label: "NIB Lembaga Penyalur Bantuan", key: "nib_lembaga_penyalur_bantuan" },
-                                        { label: "Nomor Rekening Lembaga Penyalur Bantuan", key: "nomor_rekening_lembaga_penyalur_bantuan" },
-                                        { label: "Nama Akun Lembaga Penyalur Bantuan", key: "nama_akun_rekening_lembaga_penyalur_bantuan" },
-                                        { label: "Nama Bank", key: "nama_bank_lembaga_penyalur_bantuan" },
-                                        { label: "Nama PIC PT.SMI", key: "nama_pic_pt_smi" },
-                                        { label: "Deskripsi", key: "deskripsi_lembaga_penyalur_bantuan" },
+                                        {
+                                            label: "Nama Lembaga Penyalur Bantuan",
+                                            key: "nama_lembaga_penyalur_bantuan",
+                                        },
+                                        {
+                                            label: "Alamat Lembaga Penyalur Bantuan",
+                                            key: "alamat_lembaga_penyalur_bantuan",
+                                        },
+                                        {
+                                            label: "NPWP Lembaga Penyalur Bantuan",
+                                            key: "npwp_lembaga_penyalur_bantuan",
+                                        },
+                                        {
+                                            label: "NIB Lembaga Penyalur Bantuan",
+                                            key: "nib_lembaga_penyalur_bantuan",
+                                        },
+                                        {
+                                            label: "Nomor Rekening Lembaga Penyalur Bantuan",
+                                            key: "nomor_rekening_lembaga_penyalur_bantuan",
+                                        },
+                                        {
+                                            label: "Nama Akun Lembaga Penyalur Bantuan",
+                                            key: "nama_akun_rekening_lembaga_penyalur_bantuan",
+                                        },
+                                        {
+                                            label: "Nama Bank",
+                                            key: "nama_bank_lembaga_penyalur_bantuan",
+                                        },
+                                        {
+                                            label: "Nama PIC PT.SMI",
+                                            key: "nama_pic_pt_smi",
+                                        },
+                                        {
+                                            label: "Deskripsi",
+                                            key: "deskripsi_lembaga_penyalur_bantuan",
+                                        },
                                     ]}
                                     data={{
-                                        nama_lembaga_penyalur_bantuan: details.master_lembaga_penyalur.nama,
-                                        alamat_lembaga_penyalur_bantuan: details.master_lembaga_penyalur.alamat,
-                                        npwp_lembaga_penyalur_bantuan: details.master_lembaga_penyalur.npwp,
-                                        nib_lembaga_penyalur_bantuan: details.master_lembaga_penyalur.nib,
-                                        nomor_rekening_lembaga_penyalur_bantuan: details.master_lembaga_penyalur.no_rekening,
-                                        nama_akun_rekening_lembaga_penyalur_bantuan: details.master_lembaga_penyalur.nama_akun_rekening,
-                                        nama_bank_lembaga_penyalur_bantuan: details.master_lembaga_penyalur.nama_bank,
-                                        nama_pic_pt_smi: details.nama_pic_pt_smi,
-                                        deskripsi_lembaga_penyalur_bantuan: details.deskripsi_lembaga_penyalur_bantuan,
+                                        nama_lembaga_penyalur_bantuan:
+                                            details.master_lembaga_penyalur
+                                                .nama,
+                                        alamat_lembaga_penyalur_bantuan:
+                                            details.master_lembaga_penyalur
+                                                .alamat,
+                                        npwp_lembaga_penyalur_bantuan:
+                                            details.master_lembaga_penyalur
+                                                .npwp,
+                                        nib_lembaga_penyalur_bantuan:
+                                            details.master_lembaga_penyalur.nib,
+                                        nomor_rekening_lembaga_penyalur_bantuan:
+                                            details.master_lembaga_penyalur
+                                                .no_rekening,
+                                        nama_akun_rekening_lembaga_penyalur_bantuan:
+                                            details.master_lembaga_penyalur
+                                                .nama_akun_rekening,
+                                        nama_bank_lembaga_penyalur_bantuan:
+                                            details.master_lembaga_penyalur
+                                                .nama_bank,
+                                        nama_pic_pt_smi:
+                                            details.nama_pic_pt_smi,
+                                        deskripsi_lembaga_penyalur_bantuan:
+                                            details.deskripsi_lembaga_penyalur_bantuan,
                                     }}
                                 />
-
                             </div>
                         </CardNoHeader>
                     </div>
