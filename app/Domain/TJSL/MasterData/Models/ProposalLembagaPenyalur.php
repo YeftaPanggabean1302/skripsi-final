@@ -25,14 +25,4 @@ class ProposalLembagaPenyalur extends Model
     }
 
 
-
-
-
-    public function proposal() {
-        return $this->belongsTo(Proposal::class, 'proposal_id', 'id');
-    }
-
-    public function masterLembagaPenyalur() {
-        return $this->belongsTo(MasterLembagaPenyalur::class, 'master_lembaga_penyalur_bantuan_id', 'id');
-    }
 }
