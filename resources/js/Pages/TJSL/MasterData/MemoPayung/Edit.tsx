@@ -49,13 +49,23 @@ const Edit = ({ details }: EditForm) => {
         tahun_memo_payung: details.tahun || "",
         nomor_memo: details.nomor_memo || "",
         perihal_memo: details.perihal_memo || "",
-        tanggal_memo: details.tanggal_memo || "",
-        dokumen_memo: details.dokument || null,
-        anggaran_program_tjsl: details.anggaran_program_tjsl || "",
+        tanggal_memo: details.tanggal_memo || null,
+        dokumen_memo:
+            JSON.parse(String(details.dokument)).length > 0
+                ? details.dokument
+                : null,
+        anggaran_program_tjsl:
+            details.anggaran_program_tjsl == 0
+                ? ""
+                : details.anggaran_program_tjsl,
         anggaran_program_bantuan_pumk:
-            details.anggaran_program_bantuan_pumk || "",
+            details.anggaran_program_bantuan_pumk == 0
+                ? ""
+                : details.anggaran_program_bantuan_pumk,
         anggaran_program_bantuan_smi_berbagi:
-            details.anggaran_program_bantuan_smi_berbagi || "",
+            details.anggaran_program_bantuan_smi_berbagi == 0
+                ? ""
+                : details.anggaran_program_bantuan_smi_berbagi,
         status: details.status || "",
     });
 
