@@ -65,13 +65,17 @@ const Detail = ({ details }: DetailProps) => {
                                         key: "nomor_telepone",
                                     },
                                     {
-                                        label: "Nama Akun Rekening",
-                                        key: "nama_akun_rekening",
+                                        label: "Nama Direktur Utama",
+                                        key: "nama_direktur",
                                     },
-                                    {
-                                        label: "Nama Bank",
-                                        key: "nama_bank",
-                                    },
+                                    // {
+                                    //     label: "Nama Akun Rekening",
+                                    //     key: "nama_akun_rekening",
+                                    // },
+                                    // {
+                                    //     label: "Nama Bank",
+                                    //     key: "nama_bank",
+                                    // },
                                     {
                                         label: "NPWP",
                                         key: "npwp",
