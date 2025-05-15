@@ -52,5 +52,8 @@ Route::middleware('auth')->group(function () {
         Route::get("/create", [LembagaPenyalurBantuanController::class, 'create'])->name("lembaga-penyalur-bantuan.create");
         Route::get('/', [LembagaPenyalurBantuanController::class, 'index'])->name('lembaga-penyalur-bantuan.index');
         Route::get('/list', [LembagaPenyalurBantuanController::class, 'list'])->name('lembaga-penyalur-bantuan.list');
+        Route::get('/detail/{id}', [LembagaPenyalurBantuanController::class, 'detail'])->name('lembaga-penyalur-bantuan.detail');
+        Route::post("/create", [LembagaPenyalurBantuanController::class, 'store'])->name("lembaga-penyalur-bantuan.store");
+        Route::post("/get-data-proposal", [LembagaPenyalurBantuanController::class, 'getDataProposal'])->name("lembaga-penyalur-bantuan.get-data-proposal");
     });
 });
