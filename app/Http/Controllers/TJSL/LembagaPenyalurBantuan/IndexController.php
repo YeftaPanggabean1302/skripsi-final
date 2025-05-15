@@ -66,7 +66,7 @@ class IndexController extends Controller
     public function create()
     {
         $proposals = Proposal::join('proposal_list_lembaga_penyalur_bantuan_tjsl', 'proposal_list_lembaga_penyalur_bantuan_tjsl.proposal_id', '=', 'proposal_tjsl.id')
-            ->whereIn('proposal_tjsl.status_id', [5,6])
+            ->whereNotIn('proposal_tjsl.status_id', [1,2])
             ->whereNull('proposal_list_lembaga_penyalur_bantuan_tjsl.master_lembaga_penyalur_bantuan_id')
             ->whereNull('proposal_list_lembaga_penyalur_bantuan_tjsl.deleted_at')
             ->whereNull('proposal_tjsl.deleted_at')
@@ -189,5 +189,25 @@ class IndexController extends Controller
         }
     }
 
+    public function edit($id)
+    {
+        if (empty($id)) return;
+        $proposalLembagaPenyalur = ProposalLembagaPenyalur::find($id);
 
+        $proposal = $proposalLembagaPenyalur->proposal;
+        $stakeholder = $proposal->stakeholder;
+        $masterLembagaPenyalur = $proposalLembagaPenyalur->masterLembagaPenyalur;
+        $proposalLembagaPenerima = $proposal->proposalLembagaPenerima;
+        $listPenerimaBantuan = LembagaPenyalurPenerimaBantuanList::where("proposal_id", $proposal->id)->get();
+
+
+        return Inertia::render('TJSL/MasterData/LembagaPenyalurBantuan/Edit', [
+            "proposals" => $proposal,
+            "stakeholder" => $stakeholder,
+            "masterLembagaPenyalur" => $masterLembagaPenyalur,
+            "proposalLembagaPenerima" => $proposalLembagaPenerima,
+            "listPenerimaBantuan" => $listPenerimaBantuan,
+        ]);
+
+    }
 }

@@ -224,10 +224,13 @@ const Create = () => {
                     if (jenis_stakeholder === "umum") {
                         setStakeholder({
                             stakeholder_type: "umum",
-                            nama_yayasan: dataStakeholder["nama_yayasan"] || "",
+                            nama_yayasan:
+                                dataStakeholder[
+                                    "nama_yayasan_lembaga_kelompok_penyalur"
+                                ] || "",
                             nama_pic: dataStakeholder["nama_pic"] || "",
                             nomor_kontak_pic:
-                                dataStakeholder["nomor_pic"] || "",
+                                dataStakeholder["nomor_kontak_pic"] || "",
                         });
                     } else if (jenis_stakeholder === "kementerian") {
                         setStakeholder({
@@ -247,10 +250,12 @@ const Create = () => {
                             nama_anggota_pengusul:
                                 dataStakeholder["nama_anggota_pengusul"] || "",
                             nama_lembaga_penyalur:
-                                dataStakeholder["nama_lembaga_penyalur"] || "",
-                            nama_pic: dataStakeholder["nama_pic"] || "",
+                                dataStakeholder["nama_lembaga_penyalur"][
+                                    "value"
+                                ] || "",
+                            nama_pic: dataStakeholder["nama_pic_dpr"] || "",
                             nomor_kontak_pic:
-                                dataStakeholder["nomor_kontak_pic"] || "",
+                                dataStakeholder["nomor_kontak_pic_dpr"] || "",
                         });
                     } else {
                         setStakeholder(null);
