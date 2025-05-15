@@ -113,12 +113,12 @@ const Create = () => {
 
     return (
         <MainPUMK
-            header="Kalkulator Ekonomi"
-            title="Data Kalkulator Ekonomi"
-            secondTitle="Tambah Baru Kalkulator Ekonomi"
+            header="Performa Keuangan"
+            title="Data Performa Keuangan"
+            secondTitle="Tambah Baru Performa Keuangan"
             titleLinks={[RoutePUMK.Kalkulator]}
         >
-            <CardForm formTitle="Tambah Baru Kalkulator Ekonomi">
+            <CardForm formTitle="Tambah Baru Performa Keuangan">
                 <div className="row">
                     <div className="col-6 pl-3">
                         <SelectForm

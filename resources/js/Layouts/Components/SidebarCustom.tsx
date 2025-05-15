@@ -201,7 +201,7 @@ const SidebarCustom = () => {
                         ]) && (
                             <MenuItem
                                 icon="ti ti-layout-grid3"
-                                text="Simulasi Kalkulator"
+                                text="Performa Keuangan"
                                 link="/pumk/kalkulator/simulasi"
                                 isActive={RouteActiveCheck(
                                     urlAfterPumk,
@@ -400,7 +400,7 @@ const SidebarCustom = () => {
                                         ]),
                                     },
                                     {
-                                        text: "Kalkulator Ekonomi",
+                                        text: "Performa Keuangan",
                                         link: "/pumk/kalkulator",
                                         isActive: RouteActiveCheck(
                                             urlAfterPumk,
