@@ -146,7 +146,8 @@ class IndexController extends Controller
             "prihal"                    => $formsData["perihal"],
             "nib"                       => $formsData["nib"],
             "npwp"                      => $formsData["npwp"],
-            "status"                    => $status
+            "status"                    => $status,
+            "nama_direktur"             => $formsData["nama_direktur"],
         ];
 
         // Loops throughs details
@@ -396,7 +397,8 @@ class IndexController extends Controller
             "updated_by"                => $curUser->id,
             "updated_at"                => date("Y-m-d H:i:s"),
             "prihal"                    => $formsData["perihal"],
-            "status"                    => $status
+            "status"                    => $status,
+            "nama_direktur"             => $formsData["nama_direktur"],
         ];
 
         // Loops throughs details
