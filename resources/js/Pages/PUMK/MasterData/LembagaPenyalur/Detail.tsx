@@ -26,6 +26,7 @@ interface DetailProps {
         nib: string;
         deleteable: boolean;
         prihal: string;
+        nama_direktur: string;
     };
 }
 
@@ -71,7 +72,7 @@ const Detail = ({ details }: DetailProps) => {
                                         fontSize: "x-large",
                                     }}
                                 >
-                                    <b>Detil Lembaga Penyalur</b>
+                                    <b>Detail Lembaga Penyalur</b>
                                 </label>
                             </div>
                             <VerticalTablePUMK
@@ -87,6 +88,10 @@ const Detail = ({ details }: DetailProps) => {
                                     {
                                         label: "Nama PIC",
                                         key: "nama_pic",
+                                    },
+                                    {
+                                        label: "Nama Direktur Utama",
+                                        key: "nama_direktur",
                                     },
                                     {
                                         label: "Nomor Kontak PIC",
@@ -119,6 +124,7 @@ const Detail = ({ details }: DetailProps) => {
                                     alamat_lembaga_penyalur:
                                         details.alamat_lembaga_penyalur,
                                     nama_pic: details.nama_pic,
+                                    nama_direktur: details.nama_direktur,
                                     nomor_telepone: details.nomor_telepone,
                                     nama_akun_rekening:
                                         details.nama_akun_rekening,

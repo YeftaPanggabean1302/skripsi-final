@@ -19,6 +19,7 @@ interface FormState {
     npwp: string;
     nib: string;
     perihal: string;
+    nama_direktur: string;
 }
 
 const Create = () => {
@@ -33,6 +34,7 @@ const Create = () => {
         npwp: "",
         nib: "",
         perihal: "",
+        nama_direktur: "",
     });
     const [tableDetail, settableDetail] = useState([]);
 
@@ -47,6 +49,7 @@ const Create = () => {
         npwp: null,
         nib: null,
         perihal: null,
+        nama_direktur: null,
     });
 
     const setFieldError = (field: string, message: string) => {
@@ -173,7 +176,20 @@ const Create = () => {
                     </div>
                 </div>
                 <div className="row justify-content-center mt-3">
-                    <div className="col-6">
+                    <div className="col-3">
+                        <InputForm
+                            type="text"
+                            label="Nama Direktur Utama"
+                            placeholder="Masukan nama direktur utama"
+                            name="nama_direktur"
+                            onChange={handleChange("nama_direktur")}
+                            value={formState.nama_direktur}
+                            errorMessage={errors.nama_direktur}
+                            maxLength={55}
+                            required
+                        />
+                    </div>
+                    <div className="col-3">
                         <InputForm
                             type="text"
                             label="Nama PIC"
@@ -239,6 +255,7 @@ const Create = () => {
                                     "nama_bank",
                                     "npwp",
                                     "nib",
+                                    "nama_direktur",
                                 ]}
                             />
                         </div>

@@ -133,18 +133,18 @@ const Edit = () => {
 
     return (
         <MainPUMK
-            header="Kalkulator Ekonomi"
-            title="Data Kalkulator Ekonomi"
+            header="Performa Keuangan"
+            title="Data Performa Keuangan"
             secondTitle={[
-                "Lihat Detil Kalkulator Ekonomi",
-                "Edit Kalkulator Ekonomi",
+                "Lihat Detil Performa Keuangan",
+                "Edit Performa Keuangan",
             ]}
             titleLinks={[
                 `${RoutePUMK.Kalkulator}`,
                 `${RoutePUMK.KalkulatorDetail}/${details.id}`,
             ]}
         >
-            <CardForm formTitle="Edit Kalkulator Ekonomi">
+            <CardForm formTitle="Edit Performa Keuangan">
                 <div className="row">
                     <div className="col-6 pl-3">
                         <SelectForm
