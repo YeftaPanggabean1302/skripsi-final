@@ -155,19 +155,7 @@ const Edit = () => {
                             maxLength={13}
                         />
                     </div>
-                    <div className="col-3">
-                        <InputForm
-                            type="text"
-                            label="Nama Direktur Utama"
-                            placeholder="Masukan nama direktur utama"
-                            name="nama_direktur"
-                            onChange={handleChange("nama_direktur")}
-                            value={formState.nama_direktur}
-                            maxLength={55}
-                            required
-                        />
-                    </div>
-                    <div className="col-3">
+                    <div className="col-6">
                         <InputForm
                             type="text"
                             label="Nomor kontak PIC"
@@ -205,7 +193,19 @@ const Edit = () => {
                     </div>
                 </div>
                 <div className="row justify-content-center mt-3">
-                    <div className="col-6">
+                    <div className="col-3">
+                        <InputForm
+                            type="text"
+                            label="Nama Direktur Utama"
+                            placeholder="Masukan nama direktur utama"
+                            name="nama_direktur"
+                            onChange={handleChange("nama_direktur")}
+                            value={formState.nama_direktur}
+                            maxLength={150}
+                            required
+                        />
+                    </div>
+                    <div className="col-3">
                         <InputForm
                             type="text"
                             label="Nama PIC"
@@ -213,6 +213,7 @@ const Edit = () => {
                             name="nama_pic"
                             onChange={handleChange("nama_pic")}
                             value={formState.nama_pic}
+                            maxLength={150}
                             required
                         />
                     </div>
