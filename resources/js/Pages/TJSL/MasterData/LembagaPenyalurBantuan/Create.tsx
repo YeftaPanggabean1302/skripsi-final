@@ -765,7 +765,7 @@ const Create = () => {
                                 />
                             </div>
                         </div>
-                        <div className="row">
+                        {/* <div className="row">
                             <div className="col-6 mb-3">
                                 <InputForm
                                     type="text"
@@ -789,7 +789,7 @@ const Create = () => {
                                     className="fs-9"
                                 />
                             </div>
-                        </div>
+                        </div> */}
                         <div className="row">
                             <div className="col-12">
                                 <TextAreaForm
@@ -866,7 +866,7 @@ const Create = () => {
                                 "nomor_rekening_lembaga_penyalur_bantuan",
                                 "nama_bank_lembaga_penyalur_bantuan",
                                 "nama_pic_pt_smi",
-                                "alasan_pesetujuan_proposal",
+                                // "alasan_pesetujuan_proposal",
                                 "deskripsi_lembaga_penyalur_bantuan",
                             ]}
                             url={EndPointRouteTJSL.LembagaPenyalurStore}
