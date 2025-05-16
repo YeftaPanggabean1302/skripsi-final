@@ -185,7 +185,7 @@ const Create = () => {
                             onChange={handleChange("nama_direktur")}
                             value={formState.nama_direktur}
                             errorMessage={errors.nama_direktur}
-                            maxLength={55}
+                            maxLength={150}
                             required
                         />
                     </div>
