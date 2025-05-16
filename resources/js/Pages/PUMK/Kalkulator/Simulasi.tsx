@@ -109,7 +109,7 @@ const Simulasi = () => {
             }
             hasSecondTitle={is_view ? false : true}
         >
-            <CardForm formTitle="Simulasi Performa Keuangan" addClass="pt-0">
+            <CardForm formTitle="Performa Keuangan" addClass="pt-0">
                 <div className="row d-flex justify-content-between align-items-center">
                     <div className="col-6">
                         {is_view ? (
