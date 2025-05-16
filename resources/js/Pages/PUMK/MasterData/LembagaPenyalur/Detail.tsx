@@ -6,8 +6,8 @@ import Table from "@/Components/PUMK/Components/Table/Main/Table";
 import VerticalTablePUMK from "@/Components/PUMK/Components/Table/VerticalTablePUMK";
 import { PermissionPUMK } from "@/Enums/PermissionPUMK";
 import { EndPointRoutePumk, RoutePUMK } from "@/Enums/RoutePUMK";
-import DetailPUMK from "@/Layouts/Components/DetailPUMK";
-import MainPUMK from "@/Layouts/MainPUMK";
+import DetailTJSL from "@/Layouts/Components/DetailTJSL";
+import MainTJSL from "@/Layouts/MainTJSL";
 import { TableLembagaPenyalurDetail } from "@/Modules/PUMK";
 import { PermissionCheck } from "@/Utils/PermissionCheck";
 import React from "react";
@@ -32,13 +32,13 @@ interface DetailProps {
 
 const Detail = ({ details }: DetailProps) => {
     return (
-        <MainPUMK
+        <MainTJSL
             header="Lembaga Penyalur"
             title="Daftar Lembaga Penyalur"
             secondTitle="Lihat Detil Lembaga Penyalur"
             titleLinks={[`${RoutePUMK.lembagaPenyalurMasterData}`]}
         >
-            <DetailPUMK>
+            <DetailTJSL>
                 <div className="col-10">
                     <div className="col-6"></div>
                     <div className="col-6 d-flex justify-content-end">
@@ -177,8 +177,8 @@ const Detail = ({ details }: DetailProps) => {
                         apiEndpoint={`${EndPointRoutePumk.LembagaPenyalurGetHistory}/${details.id}`}
                     />
                 </div>
-            </DetailPUMK>
-        </MainPUMK>
+            </DetailTJSL>
+        </MainTJSL>
     );
 };
 

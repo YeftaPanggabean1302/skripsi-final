@@ -58,7 +58,7 @@ class IndexController extends Controller
         if ($request->has('sortColumn') && $request->has('sortOrder')) {
             $query->orderBy($request->input('sortColumn'), $request->input('sortOrder'));
         } else {
-            $query->orderBy('proposal.id', 'desc');
+            $query->orderBy('proposal.updated_at', 'desc');
         }
 
         return [
