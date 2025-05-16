@@ -86,12 +86,12 @@ const Detail = ({ details }: DetailProps) => {
                                         key: "alamat_lembaga_penyalur",
                                     },
                                     {
-                                        label: "Nama PIC",
-                                        key: "nama_pic",
-                                    },
-                                    {
                                         label: "Nama Direktur Utama",
                                         key: "nama_direktur",
+                                    },
+                                    {
+                                        label: "Nama PIC",
+                                        key: "nama_pic",
                                     },
                                     {
                                         label: "Nomor Kontak PIC",
