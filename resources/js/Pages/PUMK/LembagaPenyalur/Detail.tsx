@@ -58,16 +58,16 @@ const Detail = ({ details }: DetailProps) => {
                                         key: "alamat_lembaga",
                                     },
                                     {
+                                        label: "Nama Direktur Utama",
+                                        key: "nama_direktur",
+                                    },
+                                    {
                                         label: "Nama PIC",
                                         key: "nama_pic",
                                     },
                                     {
                                         label: "Nomor Kontak PIC",
                                         key: "nomor_telepone",
-                                    },
-                                    {
-                                        label: "Nama Direktur Utama",
-                                        key: "nama_direktur",
                                     },
                                     // {
                                     //     label: "Nama Akun Rekening",
