@@ -93,18 +93,11 @@ const Simulasi = () => {
     return (
         <MainPUMK
             header="Performa Keuangan"
-            title={
-                is_view
-                    ? "Simulasi Performa Keuangan"
-                    : "Data Performa Keuangan"
-            }
+            title={is_view ? "Performa Keuangan" : "Data Performa Keuangan"}
             secondTitle={
                 is_view
                     ? ""
-                    : [
-                          "Lihat Detil Performa Keuangan",
-                          "Simulasi Performa Keuangan",
-                      ]
+                    : ["Lihat Detil Performa Keuangan", "Performa Keuangan"]
             }
             titleLinks={
                 is_view

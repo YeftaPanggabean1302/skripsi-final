@@ -21,6 +21,7 @@ interface DetailProps {
         npwp: string;
         nib: string;
         prihal: string;
+        nama_direktur: string;
     };
 }
 
@@ -95,6 +96,7 @@ const Detail = ({ details }: DetailProps) => {
                                     alamat_lembaga:
                                         details.alamat_lembaga_penyalur,
                                     nama_pic: details.nama_pic,
+                                    nama_direktur: details.nama_direktur,
                                     nomor_telepone: details.nomor_telepone,
                                     nama_akun_rekening:
                                         details.nama_akun_rekening,
