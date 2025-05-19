@@ -32,10 +32,18 @@ class IndexController extends Controller
 
     public function list(Request $request)
     {
-        $query = MemoPayung::query();
-
-        // Format tanggal_memo as dd/mm/yyyy
-        $query->select('*', DB::raw("FORMAT(CAST(tanggal_memo AS DATE), 'dd/MM/yyyy') as tanggal_memo_formatted"));
+        $query = MemoPayung::query()
+            ->leftJoin('status_tjsl', 'memo_payung_tjsl.status_id', '=', 'status_tjsl.id')
+            ->select(
+                'memo_payung_tjsl.id',
+                'memo_payung_tjsl.tahun',
+                'memo_payung_tjsl.nomor_memo',
+                'memo_payung_tjsl.perihal_memo',
+                'memo_payung_tjsl.tanggal_memo',
+                'memo_payung_tjsl.dokument',
+                'status_tjsl.status as status',
+                DB::raw("FORMAT(CAST(tanggal_memo AS DATE), 'dd/MM/yyyy') as tanggal_memo_formatted")
+            );
 
         // Filter by search term if provided
         if ($request->has('search') || !empty($request->input("search"))) {
@@ -64,7 +72,7 @@ class IndexController extends Controller
         if ($request->has('sortColumn') && !empty($request->input('sortColumn'))) :
             $query->orderBy($request->input('sortColumn'), $request->input("sortOrder"));
         else :
-            $query->orderBy('updated_at', "DESC");
+            $query->orderBy('memo_payung_tjsl.updated_at', "DESC");
         endif;
 
         $data = $query->paginate($request->get('per_page', 10));
@@ -98,6 +106,14 @@ class IndexController extends Controller
 
         endif;
 
+        $status_tjsl = DB::table('status_tjsl')->where('status', $status)->first();
+        if ($status_tjsl) {
+            $status_id = $status_tjsl->id;
+        } else {
+            // Handle the case where the status is not found
+            return redirect()->route("tjsl.memo-payung.index")->with('error', 'Status not found!');
+        }
+
         $save_data = [
             'tahun'         => $formData["tahun_memo_payung"],
             'nomor_memo'    => $formData["nomor_memo"],
@@ -109,9 +125,9 @@ class IndexController extends Controller
             'anggaran_program_bantuan_smi_berbagi' => (int) str_replace('.', '', $formData["anggaran_program_bantuan_smi_berbagi"]),
             'created_by'    => $curUser->id,
             'updated_by'    => $curUser->id,
-            'status'        => $status,
             'created_at'    => Carbon::now(),
             'updated_at'    => Carbon::now(),
+            'status_id'     => $status_id,
         ];
 
         DB::beginTransaction();
@@ -142,7 +158,22 @@ class IndexController extends Controller
         endif;
 
         // Get Detail PUMK
-        $details = MemoPayung::where("id", $id)->first();
+        $details = MemoPayung::join('status_tjsl', 'memo_payung_tjsl.status_id', '=', 'status_tjsl.id')
+            ->where("memo_payung_tjsl.id", $id)
+            ->select(
+                'memo_payung_tjsl.id',
+                'memo_payung_tjsl.tahun',
+                'memo_payung_tjsl.nomor_memo',
+                'memo_payung_tjsl.perihal_memo',
+                'memo_payung_tjsl.tanggal_memo',
+                'memo_payung_tjsl.dokument',
+                'memo_payung_tjsl.anggaran_program_tjsl',
+                'memo_payung_tjsl.anggaran_program_bantuan_pumk',
+                'memo_payung_tjsl.anggaran_program_bantuan_smi_berbagi',
+                'status_tjsl.status as status',
+
+            )
+            ->first();
 
         if (empty($details)) :
             return redirect()->route("tjsl.memo-payung.index");
@@ -161,7 +192,22 @@ class IndexController extends Controller
         if (empty($id)) return;
 
         // Get Detail PUMK
-        $details = MemoPayung::find($id);
+        $details = MemoPayung::join('status_tjsl', 'memo_payung_tjsl.status_id', '=', 'status_tjsl.id')
+            ->where("memo_payung_tjsl.id", $id)
+            ->select(
+                'memo_payung_tjsl.id',
+                'memo_payung_tjsl.tahun',
+                'memo_payung_tjsl.nomor_memo',
+                'memo_payung_tjsl.perihal_memo',
+                'memo_payung_tjsl.tanggal_memo',
+                'memo_payung_tjsl.dokument',
+                'memo_payung_tjsl.anggaran_program_tjsl',
+                'memo_payung_tjsl.anggaran_program_bantuan_pumk',
+                'memo_payung_tjsl.anggaran_program_bantuan_smi_berbagi',
+                'status_tjsl.status as status',
+
+            )
+            ->first();
 
         if (empty($details)) return;
 
@@ -184,6 +230,14 @@ class IndexController extends Controller
 
         if (empty($formData) && empty($fileData)) return;
 
+        $status_tjsl = DB::table('status_tjsl')->where('status', $status)->first();
+        if ($status_tjsl) {
+            $status_id = $status_tjsl->id;
+        } else {
+            // Handle the case where the status is not found
+            return redirect()->route("tjsl.memo-payung.index")->with('error', 'Status not found!');
+        }
+
         $save_data = [
             'tahun'         => $formData["tahun_memo_payung"],
             'nomor_memo'    => $formData["nomor_memo"],
@@ -194,9 +248,9 @@ class IndexController extends Controller
             'anggaran_program_bantuan_smi_berbagi' => (int) str_replace('.', '', $formData["anggaran_program_bantuan_smi_berbagi"]),
             'created_by'    => $curUser->id,
             'updated_by'    => $curUser->id,
-            'status'        => $status,
             'created_at'    => Carbon::now(),
             'updated_at'    => Carbon::now(),
+            'status_id'        => $status_id,
         ];
 
         if (!empty($fileData)):

@@ -197,7 +197,7 @@ const Create = () => {
                         <div className="form-group">
                             <CancelButton addClass="fs-8" />
                             <DraftButton
-                                data={{ form: formState, status: "draft" }}
+                                data={{ form: formState, status: "Draft" }}
                                 url={EndPointRouteTJSL.MemoPayungStore}
                                 addClass="ml-2 fs-8"
                                 setFieldError={setFieldError}
@@ -207,7 +207,7 @@ const Create = () => {
                                 ]}
                             />
                             <SubmitButton
-                                data={{ form: formState, status: "selesai" }}
+                                data={{ form: formState, status: "Selesai" }}
                                 url={EndPointRouteTJSL.MemoPayungStore}
                                 addClass="ml-2 fs-8"
                                 setFieldError={setFieldError}

@@ -231,11 +231,11 @@ const Edit = ({ details }: EditForm) => {
                     <div className="col-12">
                         <div className="form-group">
                             <CancelButton addClass="fs-8" />
-                            {details.status === "draft" && (
+                            {details.status === "Draft" && (
                                 <DraftButton
                                     data={{
                                         form: formState,
-                                        status: "draft",
+                                        status: "Draft",
                                         id: details.id,
                                     }}
                                     url={EndPointRouteTJSL.MemoPayungUpdate}
@@ -251,7 +251,7 @@ const Edit = ({ details }: EditForm) => {
                             <SubmitButton
                                 data={{
                                     form: formState,
-                                    status: "selesai",
+                                    status: "Selesai",
                                     id: details.id,
                                 }}
                                 url={EndPointRouteTJSL.MemoPayungUpdate}
