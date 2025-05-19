@@ -615,6 +615,7 @@ const Table = ({
                                                             className={
                                                                 [
                                                                     "selesai",
+                                                                    "Selesai",
                                                                     "tepat waktu",
                                                                     "active",
                                                                     "Disetujui",

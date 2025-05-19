@@ -49,7 +49,7 @@ const Detail = ({ details }: DetailProps) => {
                 <div className="col-10 pl-0">
                     <div className="col-6" style={{ fontSize: "14px" }}>
                         <label>Status Memo Payung : </label>
-                        {details.status == "draft" ? (
+                        {details.status == "Draft" ? (
                             <button
                                 type="button"
                                 className="badge badge-warning-tjsl ml-2"
@@ -73,7 +73,7 @@ const Detail = ({ details }: DetailProps) => {
                             addClass="ml-2"
                             url={`${RouteTJSL.EditMemoPayung}/${details.id}`}
                         />
-                        {details.status == "draft" && (
+                        {details.status == "Draft" && (
                             <DeleteButton
                                 addClass="ml-2"
                                 apiUrl={`${RouteTJSL.DeleteMemoPayung}/${details.id}`}
