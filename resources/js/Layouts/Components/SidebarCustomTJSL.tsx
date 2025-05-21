@@ -11,7 +11,32 @@ const SidebarCustomTJSL = () => {
     const currentRoutes = segment[2];
     const currentRoutesTwo = segment[3];
 
-    const showDokumenPenyalur = ["fsa", "survey"];
+    const showMasterData = [
+        "lembaga-penerima-bantuan",
+        "stakeholder",
+        "memo-payung",
+        "memo-penyaluran",
+        "proposal",
+        "fsa",
+        "survei",
+        "assessment",
+        "surat-pernyataan",
+        "pks",
+        "fpkk",
+        "smp-pum",
+        "bast",
+    ];
+
+    const showDokumenPenyalur = [
+        "fsa",
+        "survei",
+        "assessment",
+        "surat-pernyataan",
+        "pks",
+        "fpkk",
+        "smp-pum",
+        "bast",
+    ];
 
     const [isOpen, setIsOpen] = useState(false);
     const [activeItem, setActiveItem] = useState("");
@@ -68,56 +93,167 @@ const SidebarCustomTJSL = () => {
                             isActive={currentRoutes == undefined}
                         />
                         <MenuItem
-                            icon="ti ti-briefcase"
-                            text="Memo Payung"
-                            link="/tjsl/memo-payung"
-                            isActive={RouteActiveCheck(urlAfterTjsl, [
-                                "memo-payung",
-                            ])}
-                        />
-                        <MenuItem
-                            icon="ti ti-briefcase"
-                            text="Proposal"
-                            link="/tjsl/proposal"
-                            isActive={RouteActiveCheck(urlAfterTjsl, [
-                                "proposal",
-                            ])}
-                        />
-                        <MenuItem
-                            icon="ti ti-briefcase"
-                            text="Lembaga Penyalur Bantuan"
-                            link="/tjsl/lembaga-penyalur-bantuan"
-                            isActive={RouteActiveCheck(urlAfterTjsl, [
-                                "lembaga-penyalur-bantuan",
-                            ])}
-                        />
-                        <MenuItem
-                            icon="ti ti-briefcase"
-                            text="Dokument Penyaluran"
+                            icon="ti ti-view-list-alt"
+                            text="Master Data"
                             subMenuOpen={RouteActiveCheck(
                                 urlAfterTjsl,
-                                showDokumenPenyalur,
+                                showMasterData,
                             )}
                             submenuItems={[
                                 {
-                                    text: "FSA",
-                                    link: "",
+                                    text: "Lembaga Penerima Bantuan",
+                                    link: "/tjsl/lembaga-penerima-bantuan",
                                     isActive: RouteActiveCheck(urlAfterTjsl, [
-                                        "fsa",
+                                        "lembaga-penerima-bantuan",
                                     ]),
-                                    havePermission: PermissionCheck([
-                                        PermissionPUMK.pumkLembagaPenyaluranView.toString(),
-                                    ]),
+                                    havePermission: true, // PermissionCheck([
+                                    //     PermissionPUMK.pumkLembagaPenyaluranView.toString(),
+                                    // ]),
                                 },
                                 {
-                                    text: "Survey",
-                                    link: "#",
+                                    text: "Stakeholder",
+                                    link: "/tjsl/stakeholder",
                                     isActive: RouteActiveCheck(urlAfterTjsl, [
-                                        "survey",
+                                        "stakeholder",
                                     ]),
-                                    havePermission: PermissionCheck([
-                                        PermissionPUMK.pumkLembagaPenyaluranView.toString(),
+                                    havePermission: true, // PermissionCheck([
+                                    //     PermissionPUMK.pumkLembagaPenyaluranView.toString(),
+                                    // ]),
+                                },
+                                {
+                                    text: "Memo Payung",
+                                    link: "/tjsl/memo-payung",
+                                    isActive: RouteActiveCheck(urlAfterTjsl, [
+                                        "memo-payung",
                                     ]),
+                                    havePermission: true, // PermissionCheck([
+                                    //     PermissionPUMK.pumkLembagaPenyaluranView.toString(),
+                                    // ]),
+                                },
+                                {
+                                    text: "Memo Penyaluran",
+                                    link: "/tjsl/memo-penyaluran",
+                                    isActive: RouteActiveCheck(urlAfterTjsl, [
+                                        "memo-penyaluran",
+                                    ]),
+                                    havePermission: true, // PermissionCheck([
+                                    //     PermissionPUMK.pumkLembagaPenyaluranView.toString(),
+                                    // ]),
+                                },
+                                {
+                                    text: "Proposal",
+                                    link: "/tjsl/proposal",
+                                    isActive: RouteActiveCheck(urlAfterTjsl, [
+                                        "proposal",
+                                    ]),
+                                    havePermission: true, // PermissionCheck([
+                                    //     PermissionPUMK.pumkLembagaPenyaluranView.toString(),
+                                    // ]),
+                                },
+                                {
+                                    text: "Dokumen Penyaluran",
+                                    subMenuOpen:
+                                        showDokumenPenyalur.includes(
+                                            currentRoutes,
+                                        ),
+                                    submenuItems: [
+                                        {
+                                            text: "FSA",
+                                            link: "/tjsl/fsa",
+                                            isActive: RouteActiveCheck(
+                                                urlAfterTjsl,
+                                                ["fsa"],
+                                            ),
+                                            havePermission: true,
+                                            // havePermission: PermissionCheck([
+                                            //     PermissionPUMK.pumkAssessmentView.toString(),
+                                            // ]),
+                                        },
+                                        {
+                                            text: "Survei",
+                                            link: "/tjsl/survei",
+                                            isActive: RouteActiveCheck(
+                                                urlAfterTjsl,
+                                                ["survei"],
+                                            ),
+                                            havePermission: true,
+                                            // havePermission: PermissionCheck([
+                                            //     PermissionPUMK.pumkAssessmentView.toString(),
+                                            // ]),
+                                        },
+                                        {
+                                            text: "Assessment",
+                                            link: "/tjsl/assessment",
+                                            isActive: RouteActiveCheck(
+                                                urlAfterTjsl,
+                                                ["assessment"],
+                                            ),
+                                            havePermission: true,
+                                            // havePermission: PermissionCheck([
+                                            //     PermissionPUMK.pumkAssessmentView.toString(),
+                                            // ]),
+                                        },
+                                        {
+                                            text: "Surat Pernyataan",
+                                            link: "/tjsl/surat-pernyataan",
+                                            isActive: RouteActiveCheck(
+                                                urlAfterTjsl,
+                                                ["surat-pernyataan"],
+                                            ),
+                                            havePermission: true,
+                                            // havePermission: PermissionCheck([
+                                            //     PermissionPUMK.pumkMemoPenyalurView.toString(),
+                                            // ]),
+                                        },
+                                        {
+                                            text: "PKS",
+                                            link: "/tjsl/pks",
+                                            isActive: RouteActiveCheck(
+                                                urlAfterTjsl,
+                                                ["pks"],
+                                            ),
+                                            havePermission: true,
+                                            // havePermission: PermissionCheck([
+                                            //     PermissionPUMK.pumkPerjanjianKerjasamaView.toString(),
+                                            // ]),
+                                        },
+                                        {
+                                            text: "FPKK",
+                                            link: "/tjsl/fpkk",
+                                            isActive: RouteActiveCheck(
+                                                urlAfterTjsl,
+                                                ["fpkk"],
+                                            ),
+                                            havePermission: true,
+                                            // havePermission: PermissionCheck([
+                                            //     PermissionPUMK.pumkVerifikasiView.toString(),
+                                            // ]),
+                                        },
+                                        {
+                                            text: "SPM/PUM",
+                                            link: "/tjsl/spm-pum",
+                                            isActive: RouteActiveCheck(
+                                                urlAfterTjsl,
+                                                ["spm-pum"],
+                                            ),
+                                            havePermission: true,
+                                            // havePermission: PermissionCheck([
+                                            //     PermissionPUMK.pumkSpmPumView.toString(),
+                                            // ]),
+                                        },
+                                    ],
+                                    havePermission: true,
+                                    // havePermission: PermissionCheck(
+                                    //     [
+                                    //         PermissionPUMK.pumkAssessmentView.toString(),
+                                    //         PermissionPUMK.pumkMemoPenyalurView.toString(),
+                                    //         PermissionPUMK.pumkFpkkView.toString(),
+                                    //         PermissionPUMK.pumkPerjanjianKerjasamaView.toString(),
+                                    //         PermissionPUMK.pumkVerifikasiView.toString(),
+                                    //         PermissionPUMK.pumkSpmPumView.toString(),
+                                    //     ],
+                                    //     false,
+                                    // ),
                                 },
                             ]}
                         />
