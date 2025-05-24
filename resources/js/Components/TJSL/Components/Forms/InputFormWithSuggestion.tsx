@@ -194,7 +194,8 @@ const InputFormWithSuggestion: React.FC<InputFormWithSuggestionProps> = ({
     const showError = error || (!!localError && touched);
 
     return (
-        <div className="form-group m-0">
+        // Set position: relative here so the popup is absolutely positioned to this container
+        <div className="form-group m-0" style={{ position: "relative" }}>
             {label && (
                 <label className={`text-primary-tjsl fs-8 ${addClassLabel}`}>
                     <span>{label}</span>
@@ -224,8 +225,17 @@ const InputFormWithSuggestion: React.FC<InputFormWithSuggestionProps> = ({
             {showSuggestions && suggestions.length > 0 && (
                 <div
                     ref={suggestionRef}
-                    className="absolute top-full left-0 right-0 bg-white border border-gray-300 rounded-md mt-1 shadow-lg"
-                    style={{ maxHeight: 300, zIndex: 10, overflow: "hidden" }}
+                    // Remove mt-1 to avoid pushing content, and ensure absolute positioning
+                    className="bg-white border border-gray-300 rounded-md shadow-lg"
+                    style={{
+                        position: "absolute",
+                        left: 0,
+                        right: 0,
+                        top: "100%",
+                        maxHeight: 300,
+                        zIndex: 100,
+                        overflow: "hidden",
+                    }}
                 >
                     <List
                         height={160}

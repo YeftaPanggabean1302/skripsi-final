@@ -7,6 +7,12 @@ export const RouteTJSL = {
     EditMemoPayung: "/tjsl/memo-payung/edit",
     DeleteMemoPayung: "/tjsl/memo-payung/delete",
 
+    Stakeholder: "/tjsl/stakeholder",
+    CreateStakeholder: "/tjsl/stakeholder/create",
+    DetailStakeholder: "/tjsl/stakeholder/detail",
+    EditStakeholder: "/tjsl/stakeholder/edit",
+    DeleteStakeholder: "/tjsl/stakeholder/delete",
+
     Proposal: "/tjsl/proposal",
     CreateProposal: "/tjsl/proposal/create",
     DetailProposal: "/tjsl/proposal/detail",
@@ -40,9 +46,14 @@ export const EndPointRouteTJSL = {
     ProposalLembagaPenerima : "/tjsl/proposal/lembaga-penerima-list",
     ProposalLdap : "/tjsl/proposal/get-ldap-user",
 
-    LembagaPenyalurBantuanList: "/tjsl/lembaga-penyalur-bantuan/list",
-    //ini dulu
+    StakeholderMasterList: "/tjsl/stakeholder/list",
+    StakeholderStore: "/tjsl/stakeholder/store",
+    StakeholderUpdate: "/tjsl/stakeholder/update",
+    StakeholderDelete: "/tjsl/stakeholder/delete",
+    StakeholderHistoryLog: "/tjsl/stakeholder/historylog",
+    StakeholderSuggestion: "/tjsl/stakeholder/suggestion",
 
+    LembagaPenyalurBantuanList: "/tjsl/lembaga-penyalur-bantuan/list",
 
     StakeholderList: "/tjsl/stakeholder/get-list-stakeholder",
 
