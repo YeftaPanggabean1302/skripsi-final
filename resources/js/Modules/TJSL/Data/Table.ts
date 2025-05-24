@@ -27,3 +27,12 @@ export const TableLembagaPenyalurBantuanColumns = [
     { header: "NIB", accessorKey: "nib" },
     { header: "Aksi", accessorKey: "id" }
 ];
+
+export const TableStakeholderColumns = [
+    { header: "Stakeholder", accessorKey: "jenis_stakeholder" },
+    { header: "Nama Pengusul", accessorKey: "nama_pengusul" },
+    { header: "Nama Narahubung", accessorKey: "nama_narahubung" },
+    { header: "Nomor Kontak Narahubung", accessorKey: "nomor_kontak_narahubung" },
+    { header: "Email", accessorKey: "email_narahubung" },
+    { header: "Aksi", accessorKey: "id" }
+];

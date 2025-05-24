@@ -1,0 +1,479 @@
+<?php
+
+namespace App\Http\Controllers\TJSL\Stakeholder;
+
+use App\Domain\TJSL\LogHistory\Models\LogHistoryTjsl;
+use App\Domain\TJSL\LogHistory\Traits\LogHistoryTjslTraits;
+use App\Domain\TJSL\MasterData\Models\JenisStakeholder;
+use App\Domain\TJSL\MasterData\Models\PartaiTJSL;
+use App\Domain\TJSL\MasterData\Models\Proposal;
+use App\Domain\TJSL\MasterData\Models\Stakeholder;
+use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Inertia\Inertia;
+
+class IndexController extends Controller
+{
+    use LogHistoryTjslTraits;
+
+    public function index()
+    {
+        return Inertia::render('TJSL/Stakeholder/Index', [
+            'active' => 'stakeholder',
+        ]);
+    }
+
+    public function create()
+    {
+        // Get List of Stakeholder Types
+        $jenisStakeholder = JenisStakeholder::query(['id', 'nama'])
+            ->orderBy('id')
+            ->get()->toArray();
+
+        // Get Partai List
+        $partai = PartaiTJSL::query(['id', 'nama'])
+            ->orderBy('id')
+            ->get()->toArray();
+
+        return Inertia::render('TJSL/Stakeholder/Create', [
+            'active' => 'stakeholder',
+            'jenisStakeholder' => $jenisStakeholder,
+            'partai' => $partai,
+        ]);
+    }
+
+    public function detail($id)
+    {
+        $stakeholder = Stakeholder::query()
+            ->select([
+                'jenis_stakeholder_tjsl.nama as jenis_stakeholder',
+                'stakeholder_tjsl.jenis_stakeholder_id',
+                'stakeholder_tjsl.nama_pengusul',
+                'stakeholder_tjsl.nama_lembaga',
+                'stakeholder_tjsl.nama_narahubung',
+                'stakeholder_tjsl.nomor_kontak_narahubung',
+                'stakeholder_tjsl.email_narahubung',
+                'stakeholder_tjsl.id'
+            ])
+            ->leftJoin('jenis_stakeholder_tjsl', 'jenis_stakeholder_tjsl.id', '=', 'stakeholder_tjsl.jenis_stakeholder_id')
+            ->where('stakeholder_tjsl.id', $id)
+            ->first();
+
+        // If type is 4, 6, or 7, use nama_lembaga as nama_pengusul
+        if (in_array($stakeholder->jenis_stakeholder_id, [4, 6, 7])) {
+            $stakeholder->nama_pengusul = $stakeholder->nama_lembaga;
+        }
+
+        // Check if stakeholder is used in proposal_tjsl table
+        $isUsed = Proposal::where('stakeholder_id', $id)->exists();
+
+        return Inertia::render('TJSL/Stakeholder/Detail', [
+            'active' => 'stakeholder',
+            'data' => $stakeholder,
+            'canDelete' => !$isUsed,
+        ]);
+    }
+
+    public function list(Request $request)
+    {
+        $query = Stakeholder::query()
+            ->select([
+                'jenis_stakeholder_tjsl.nama as jenis_stakeholder',
+                'stakeholder_tjsl.jenis_stakeholder_id',
+                'stakeholder_tjsl.nama_pengusul',
+                'stakeholder_tjsl.nama_lembaga',
+                'stakeholder_tjsl.nama_narahubung',
+                'stakeholder_tjsl.nomor_kontak_narahubung',
+                'stakeholder_tjsl.email_narahubung',
+                'stakeholder_tjsl.id'
+            ])
+            ->leftJoin('jenis_stakeholder_tjsl', 'jenis_stakeholder_tjsl.id', '=', 'stakeholder_tjsl.jenis_stakeholder_id');
+
+        // Filter by search term if provided
+        if ($request->has('search') || !empty($request->input("search"))) {
+
+            $search = $request->input('search');
+            $query->where(function ($q) use ($search) {
+                $q->where('jenis_stakeholder_tjsl.nama', 'like', '%' . $search . '%')
+                    ->orWhere('stakeholder_tjsl.nama_pengusul', 'like', '%' . $search . '%')
+                    ->orWhere('stakeholder_tjsl.nama_narahubung', 'like', '%' . $search . '%')
+                    ->orWhere('stakeholder_tjsl.nomor_kontak_narahubung', 'like', '%' . $search . '%')
+                    ->orWhere('stakeholder_tjsl.email_narahubung', 'like', '%' . $search . '%');
+            });
+        }
+
+        // Sort by request if exist
+        if ($request->has('sortColumn') && !empty($request->input('sortColumn'))) :
+            $query->orderBy($request->input('sortColumn'), $request->input("sortOrder"));
+        else :
+            $query->orderBy('stakeholder_tjsl.updated_at', "DESC");
+        endif;
+
+        $data = $query->paginate($request->get('per_page', 10));
+
+        // Adjust nama_pengusul for types 4, 6, 7
+        $data->getCollection()->transform(function ($item) {
+            if (in_array($item->jenis_stakeholder_id, [4, 6, 7])) {
+                $item->nama_pengusul = $item->nama_lembaga;
+            }
+            return $item;
+        });
+
+        return [
+            'data' => $data
+        ];
+    }
+
+    public function store(Request $request)
+    {
+        $data = $request->input('form', []);
+
+        // Determine stakeholder type (numeric or 'lainnya')
+        $stakeholderType = $request->input('jenisStakeholder');
+
+        // Helper to extract value from InputFormWithSuggestion or plain input
+        $extractSuggestion = function ($field) use ($data) {
+            $val = $data[$field] ?? '';
+            if (is_array($val) && isset($val['value'])) {
+                return [
+                    'id' => $val['id'] ?? 0,
+                    'value' => $val['value'],
+                ];
+            }
+            return $val;
+        };
+
+        // Map numeric type to string identifier
+        $jenisMap = [
+            "1" => "dpr",
+            "2" => "dpd",
+            "3" => "kemenkeu",
+            "4" => "lembaga_pemerintah",
+            "5" => "pemda",
+            "6" => "lembaga_pendidikan",
+            "7" => "ngo",
+            "8" => "internal",
+            "lainnya" => "lainnya",
+        ];
+        $jenis = $jenisMap[(string)$stakeholderType] ?? "lainnya";
+
+
+        // Prepare data to store based on type and table columns
+        $insertData = [
+            'jenis_stakeholder_id' => $stakeholderType,
+            'partai_id' => null,
+            'komisi' => null,
+            'nama_narahubung' => null,
+            'nomor_kontak_narahubung' => null,
+            'email_narahubung' => null,
+            'nama_wilayah' => null,
+            'jabatan' => null,
+            'nama_lembaga' => null,
+            'nama_pengusul' => null,
+            'nama_pemda' => null,
+        ];
+
+        switch ($jenis) {
+            case "dpr":
+                $partai = $extractSuggestion("nama_partai");
+                $insertData['partai_id'] = $partai;
+                $insertData['komisi'] = $data["komisi"] ?? "";
+                $insertData['nama_pengusul'] = $data["nama_pengusul"] ?? "";
+                $insertData['nama_narahubung'] = $data["nama_narahubung"] ?? "";
+                $insertData['nomor_kontak_narahubung'] = $data["nomer_kontak_narahubung"] ?? "";
+                $insertData['email_narahubung'] = $data["email"] ?? "";
+                break;
+            case "dpd":
+                $partai = $extractSuggestion("nama_partai");
+                $insertData['partai_id'] = $partai;
+                $insertData['nama_wilayah'] = $data["nama_wilayah"] ?? "";
+                $insertData['nama_pengusul'] = $data["nama_pengusul"] ?? "";
+                $insertData['nama_narahubung'] = $data["nama_narahubung"] ?? "";
+                $insertData['nomor_kontak_narahubung'] = $data["nomer_kontak_narahubung"] ?? "";
+                $insertData['email_narahubung'] = $data["email"] ?? "";
+                break;
+            case "kemenkeu":
+                $insertData['nama_pengusul'] = $data["nama_pengusul_kemenkeu"] ?? "";
+                $insertData['jabatan'] = $data["nama_jabatan"] ?? "";
+                $insertData['nama_narahubung'] = $data["nama_narahubung"] ?? "";
+                $insertData['nomor_kontak_narahubung'] = $data["nomer_kontak_narahubung"] ?? "";
+                $insertData['email_narahubung'] = $data["email"] ?? "";
+                break;
+            case "lembaga_pemerintah":
+                $lembaga = $extractSuggestion("nama_lembaga");
+                $insertData['nama_lembaga'] = is_array($lembaga) ? $lembaga['value'] : $lembaga;
+                $insertData['nama_pengusul'] = $data["nama_pengusul"] ?? "";
+                $insertData['nama_narahubung'] = $data["nama_narahubung"] ?? "";
+                $insertData['nomor_kontak_narahubung'] = $data["nomer_kontak_narahubung"] ?? "";
+                $insertData['email_narahubung'] = $data["email"] ?? "";
+                break;
+            case "pemda":
+                $insertData['nama_pemda'] = $data["pemerintah_daerah"] ?? "";
+                $insertData['nama_pengusul'] = $data["nama_pengusul"] ?? "";
+                $insertData['jabatan'] = $data["jabatan"] ?? "";
+                $insertData['nama_narahubung'] = $data["nama_narahubung"] ?? "";
+                $insertData['nomor_kontak_narahubung'] = $data["nomer_kontak_narahubung"] ?? "";
+                $insertData['email_narahubung'] = $data["email"] ?? "";
+                break;
+            case "lembaga_pendidikan":
+            case "ngo":
+                $lembaga = $extractSuggestion("nama_lembaga");
+                $insertData['nama_lembaga'] = is_array($lembaga) ? $lembaga['value'] : $lembaga;
+                $insertData['nama_narahubung'] = $data["nama_narahubung"] ?? "";
+                $insertData['email_narahubung'] = $data["email"] ?? "";
+                $insertData['nomor_kontak_narahubung'] = $data["nomer_kontak_narahubung"] ?? "";
+                break;
+            case "internal":
+                $insertData['nama_pengusul'] = $data["nama_pengusul"] ?? "";
+                $insertData['jabatan'] = $data["jabatan"] ?? "";
+                $insertData['nama_narahubung'] = $data["nama_narahubung"] ?? "";
+                $insertData['nomor_kontak_narahubung'] = $data["nomer_kontak_narahubung"] ?? "";
+                $insertData['email_narahubung'] = $data["email"] ?? "";
+                break;
+            case "lainnya":
+            default:
+                $insertData['nama_pengusul'] = $data["nama_pengusul"] ?? "";
+                $insertData['nama_narahubung'] = $data["nama_narahubung"] ?? "";
+                $insertData['nomor_kontak_narahubung'] = $data["nomer_kontak_narahubung"] ?? "";
+                $insertData['email_narahubung'] = $data["email"] ?? "";
+                break;
+        }
+
+        // Save to DB
+        try {
+            DB::beginTransaction();
+
+            $stakeholder = Stakeholder::create($insertData);
+
+            // Save Log
+            $saveLog = $this->saveLog('stakeholder_tjsl', $stakeholder->id, "create new record status : Selesai", Auth::user()->id);
+
+            DB::commit();
+            return redirect()->route('tjsl.stakeholder.index')->with('success', 'Data saved successfully!');
+        } catch (\Exception $e) {
+            DB::rollBack();
+
+            Log::error('Error create Stakeholder: ' . $e->getMessage());
+
+            return redirect()->route("tjsl.stakeholder.index")->with('error', 'Something went wrong!');
+        }
+    }
+
+    public function edit($id)
+    {
+        // Get List of Stakeholder Types
+        $jenisStakeholder = JenisStakeholder::query(['id', 'nama'])
+            ->orderBy('id')
+            ->get()->toArray();
+
+        // Get Partai List
+        $partai = PartaiTJSL::query(['id', 'nama'])
+            ->orderBy('id')
+            ->get()->toArray();
+
+        // Get Stakeholder Data
+        $stakeholder = Stakeholder::findOrFail($id);
+
+        // If type is 4, 6, or 7, pre-populate nama_lembaga for the form
+        if (in_array($stakeholder->jenis_stakeholder_id, [4, 6, 7])) {
+            // For InputFormWithSuggestion, value should be { id, value }
+            $stakeholder->nama_lembaga = [
+                'id' => 0,
+                'value' => $stakeholder->nama_lembaga,
+            ];
+        }
+
+        return Inertia::render('TJSL/Stakeholder/Edit', [
+            'active' => 'stakeholder',
+            'jenisStakeholder' => $jenisStakeholder,
+            'partai' => $partai,
+            'stakeholder' => $stakeholder,
+        ]);
+    }
+
+    public function update(Request $request)
+    {
+        $data = $request->input('form', []);
+        $id = $request->input('id');
+        $stakeholderType = $request->input('jenisStakeholder');
+
+        $extractSuggestion = function ($field) use ($data) {
+            $val = $data[$field] ?? '';
+            if (is_array($val) && isset($val['value'])) {
+                return [
+                    'id' => $val['id'] ?? 0,
+                    'value' => $val['value'],
+                ];
+            }
+            return $val;
+        };
+
+        $jenisMap = [
+            "1" => "dpr",
+            "2" => "dpd",
+            "3" => "kemenkeu",
+            "4" => "lembaga_pemerintah",
+            "5" => "pemda",
+            "6" => "lembaga_pendidikan",
+            "7" => "ngo",
+            "8" => "internal",
+            "lainnya" => "lainnya",
+        ];
+        $jenis = $jenisMap[(string)$stakeholderType] ?? "lainnya";
+
+        $updateData = [
+            'jenis_stakeholder_id' => $stakeholderType,
+            'partai_id' => null,
+            'komisi' => null,
+            'nama_narahubung' => null,
+            'nomor_kontak_narahubung' => null,
+            'email_narahubung' => null,
+            'nama_wilayah' => null,
+            'jabatan' => null,
+            'nama_lembaga' => null,
+            'nama_pengusul' => null,
+            'nama_pemda' => null,
+        ];
+
+        switch ($jenis) {
+            case "dpr":
+                $partai = $extractSuggestion("nama_partai");
+                $updateData['partai_id'] = $partai;
+                $updateData['komisi'] = $data["komisi"] ?? "";
+                $updateData['nama_pengusul'] = $data["nama_pengusul"] ?? "";
+                $updateData['nama_narahubung'] = $data["nama_narahubung"] ?? "";
+                $updateData['nomor_kontak_narahubung'] = $data["nomer_kontak_narahubung"] ?? "";
+                $updateData['email_narahubung'] = $data["email"] ?? "";
+                break;
+            case "dpd":
+                $partai = $extractSuggestion("nama_partai");
+                $updateData['partai_id'] = $partai;
+                $updateData['nama_wilayah'] = $data["nama_wilayah"] ?? "";
+                $updateData['nama_pengusul'] = $data["nama_pengusul"] ?? "";
+                $updateData['nama_narahubung'] = $data["nama_narahubung"] ?? "";
+                $updateData['nomor_kontak_narahubung'] = $data["nomer_kontak_narahubung"] ?? "";
+                $updateData['email_narahubung'] = $data["email"] ?? "";
+                break;
+            case "kemenkeu":
+                $updateData['nama_pengusul'] = $data["nama_pengusul_kemenkeu"] ?? "";
+                $updateData['jabatan'] = $data["nama_jabatan"] ?? "";
+                $updateData['nama_narahubung'] = $data["nama_narahubung"] ?? "";
+                $updateData['nomor_kontak_narahubung'] = $data["nomer_kontak_narahubung"] ?? "";
+                $updateData['email_narahubung'] = $data["email"] ?? "";
+                break;
+            case "lembaga_pemerintah":
+                $lembaga = $extractSuggestion("nama_lembaga");
+                $updateData['nama_lembaga'] = is_array($lembaga) ? $lembaga['value'] : $lembaga;
+                $updateData['nama_pengusul'] = $data["nama_pengusul"] ?? "";
+                $updateData['nama_narahubung'] = $data["nama_narahubung"] ?? "";
+                $updateData['nomor_kontak_narahubung'] = $data["nomer_kontak_narahubung"] ?? "";
+                $updateData['email_narahubung'] = $data["email"] ?? "";
+                break;
+            case "pemda":
+                $updateData['nama_pemda'] = $data["pemerintah_daerah"] ?? "";
+                $updateData['nama_pengusul'] = $data["nama_pengusul"] ?? "";
+                $updateData['jabatan'] = $data["jabatan"] ?? "";
+                $updateData['nama_narahubung'] = $data["nama_narahubung"] ?? "";
+                $updateData['nomor_kontak_narahubung'] = $data["nomer_kontak_narahubung"] ?? "";
+                $updateData['email_narahubung'] = $data["email"] ?? "";
+                break;
+            case "lembaga_pendidikan":
+            case "ngo":
+                $lembaga = $extractSuggestion("nama_lembaga");
+                $updateData['nama_lembaga'] = is_array($lembaga) ? $lembaga['value'] : $lembaga;
+                $updateData['nama_narahubung'] = $data["nama_narahubung"] ?? "";
+                $updateData['email_narahubung'] = $data["email"] ?? "";
+                $updateData['nomor_kontak_narahubung'] = $data["nomer_kontak_narahubung"] ?? "";
+                break;
+            case "internal":
+                $updateData['nama_pengusul'] = $data["nama_pengusul"] ?? "";
+                $updateData['jabatan'] = $data["jabatan"] ?? "";
+                $updateData['nama_narahubung'] = $data["nama_narahubung"] ?? "";
+                $updateData['nomor_kontak_narahubung'] = $data["nomer_kontak_narahubung"] ?? "";
+                $updateData['email_narahubung'] = $data["email"] ?? "";
+                break;
+            case "lainnya":
+            default:
+                $updateData['nama_pengusul'] = $data["nama_pengusul"] ?? "";
+                $updateData['nama_narahubung'] = $data["nama_narahubung"] ?? "";
+                $updateData['nomor_kontak_narahubung'] = $data["nomer_kontak_narahubung"] ?? "";
+                $updateData['email_narahubung'] = $data["email"] ?? "";
+                break;
+        }
+
+        try {
+            DB::beginTransaction();
+
+            $stakeholder = Stakeholder::findOrFail($id);
+            $stakeholder->update($updateData);
+
+            // Save Log
+            $saveLog = $this->saveLog('stakeholder_tjsl', $stakeholder->id, "update record status : Selesai", Auth::user()->id);
+
+            DB::commit();
+            return redirect()->route('tjsl.stakeholder.index')->with('success', 'Data updated successfully!');
+        } catch (\Exception $e) {
+            DB::rollBack();
+
+            Log::error('Error update Stakeholder: ' . $e->getMessage());
+
+            return redirect()->route("tjsl.stakeholder.index")->with('error', 'Something went wrong!');
+        }
+    }
+
+    public function getSuggestion(Request $request)
+    {
+        $search = $request->input('search', '');
+
+        $results = DB::table('lembaga_penerima_bantuan_tjsl')
+            ->select('id', 'nama')
+            ->when($search, function ($query, $search) {
+                $query->where('nama', 'like', '%' . $search . '%');
+            })
+            ->orderBy('nama')
+            ->get();
+
+        // Adjust return: array of { id, name }
+        $data = $results->map(function ($item) {
+            return [
+                'id' => $item->id,
+                'name' => $item->nama,
+            ];
+        })->values();
+
+        return response()->json($data);
+    }
+
+    public function getHistoryLogs($id)
+    {
+        $query = LogHistoryTjsl::where('ids_primary_module', $id)->where("modules", "stakeholder_tjsl")->orderBy("created_at", "DESC")->get();
+
+        return [
+            'data' => $query
+        ];
+    }
+
+    public function delete($id)
+    {
+        $stakeholder = Stakeholder::find($id);
+
+        if (!$stakeholder) return;
+
+        DB::beginTransaction();
+        try {
+            // Delete Proposal
+            $stakeholder->delete();
+
+            DB::commit();
+
+            return true;
+        } catch (\Exception $e) {
+            DB::rollback();
+            Log::error('Error deleting proposal: ' . $e->getMessage());
+            return false;
+        }
+    }
+}

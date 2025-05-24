@@ -56,4 +56,18 @@ Route::middleware('auth')->group(function () {
         Route::post("/create", [LembagaPenyalurBantuanController::class, 'store'])->name("lembaga-penyalur-bantuan.store");
         Route::post("/get-data-proposal", [LembagaPenyalurBantuanController::class, 'getDataProposal'])->name("lembaga-penyalur-bantuan.get-data-proposal");
     });
+
+    Route::prefix('stakeholder')->group(function () {
+        Route::get('/', [Stakeholder::class, 'index'])->name('stakeholder.index');
+        Route::get('/create', [Stakeholder::class, 'create'])->name('stakeholder.create');
+        Route::get('/edit/{id}', [Stakeholder::class, 'edit'])->name('stakeholder.edit');
+        Route::get('/detail/{id}', [Stakeholder::class, 'detail'])->name('stakeholder.detail');
+
+        Route::get('/list', [Stakeholder::class, 'list']);
+        Route::post('/store', [Stakeholder::class, 'store']);
+        Route::post('/update', [Stakeholder::class, 'update']);
+        Route::post('/delete/{id}', [Stakeholder::class, 'delete']);
+        Route::get("/historylog/{id}", [Stakeholder::class, 'getHistoryLogs']);
+        Route::post('/suggestion', [Stakeholder::class, 'getSuggestion']);
+    });
 });
