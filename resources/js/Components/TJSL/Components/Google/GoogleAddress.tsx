@@ -6,6 +6,10 @@ interface GoogleAddressValue {
     address: string;
     lat: number | null;
     lng: number | null;
+    province?: string;
+    city?: string;
+    wilayah?: string;
+    postalCode?: string;
 }
 
 interface GoogleAddressProperty {
@@ -35,6 +39,91 @@ function loadGoogleMapsScript(callback: () => void) {
     } else if ((window as any).google) {
         callback();
     }
+}
+
+function extractProvinceAndCity(address: string) {
+    const parts = address.split(",");
+    const trimmed = parts.map((p) => p.trim());
+    let city = "";
+    let province = "";
+    if (trimmed.length >= 3) {
+        city = trimmed[trimmed.length - 3] || "";
+        province = trimmed[trimmed.length - 2] || "";
+    }
+    return { city, province };
+}
+
+function mapProvinceToRegion(province: string): string {
+    if (!province) return "";
+    const provLower = province.toLowerCase();
+    if (
+        ["jakarta", "bogor", "depok", "tangerang", "bekasi"].some((city) =>
+            provLower.includes(city),
+        )
+    ) {
+        return "Jabodetabek";
+    }
+    if (
+        [
+            "aceh",
+            "sumatera utara",
+            "sumatera barat",
+            "riau",
+            "kepulauan riau",
+            "jambi",
+            "bengkulu",
+            "sumatera selatan",
+            "kepulauan bangka belitung",
+            "lampung",
+        ].some((prov) => provLower.includes(prov))
+    ) {
+        return "Sumatra";
+    }
+    if (
+        [
+            "banten",
+            "jawa barat",
+            "jawa tengah",
+            "daerah istimewa yogyakarta",
+            "jawa timur",
+            "bali",
+        ].some((prov) => provLower.includes(prov))
+    ) {
+        return "Jawa dan Bali";
+    }
+    if (
+        [
+            "kalimantan barat",
+            "kalimantan tengah",
+            "kalimantan selatan",
+            "kalimantan timur",
+            "kalimantan utara",
+            "sulawesi utara",
+            "sulawesi tengah",
+            "sulawesi selatan",
+            "sulawesi tenggara",
+            "gorontalo",
+            "sulawesi barat",
+            "ntb",
+            "nusa tenggara barat",
+            "ntt",
+            "nusa tenggara timur",
+            "maluku",
+            "maluku utara",
+            "papua",
+            "papua barat",
+        ].some((prov) => provLower.includes(prov))
+    ) {
+        return "Indonesia Tengah & Timur";
+    }
+    return "";
+}
+
+function extractPostalCode(addressComponents: any[]): string {
+    const postal = addressComponents.find((comp) =>
+        comp.types.includes("postal_code"),
+    );
+    return postal ? postal.long_name : "";
 }
 
 const GoogleAddress: React.FC<GoogleAddressProperty> = ({
@@ -110,7 +199,16 @@ const GoogleAddress: React.FC<GoogleAddressProperty> = ({
         if (!inputAddress) {
             setLat(null);
             setLng(null);
-            if (onChange) onChange({ address: "", lat: null, lng: null });
+            if (onChange)
+                onChange({
+                    address: "",
+                    lat: null,
+                    lng: null,
+                    province: "",
+                    city: "",
+                    wilayah: "",
+                    postalCode: "",
+                });
             return;
         }
         if (!geocoderRef.current) return;
@@ -120,6 +218,13 @@ const GoogleAddress: React.FC<GoogleAddressProperty> = ({
                 if (status === "OK" && results && results.length > 0) {
                     const result = results[0];
                     const location = result.geometry.location;
+                    const { city, province } = extractProvinceAndCity(
+                        result.formatted_address,
+                    );
+                    const wilayah = mapProvinceToRegion(province);
+                    const postalCode = extractPostalCode(
+                        result.address_components,
+                    ); // <-- Add this
                     setLat(location.lat());
                     setLng(location.lng());
                     setError(null);
@@ -128,6 +233,10 @@ const GoogleAddress: React.FC<GoogleAddressProperty> = ({
                             address: result.formatted_address,
                             lat: location.lat(),
                             lng: location.lng(),
+                            province,
+                            city,
+                            wilayah,
+                            postalCode, // <-- Add this
                         });
                 } else {
                     setLat(null);
@@ -138,6 +247,10 @@ const GoogleAddress: React.FC<GoogleAddressProperty> = ({
                             address: inputAddress,
                             lat: null,
                             lng: null,
+                            province: "",
+                            city: "",
+                            wilayah: "",
+                            postalCode: "", // <-- Add this
                         });
                 }
             },
@@ -170,13 +283,19 @@ const GoogleAddress: React.FC<GoogleAddressProperty> = ({
         setAddress(inputValue);
         setShowSuggestions(false);
 
-        // Only reset lat/lng if address is fully removed (empty)
         if (inputValue === "") {
             setLat(null);
             setLng(null);
             if (onChange) {
-                const result = { address: "", lat: null, lng: null };
-                onChange(result);
+                onChange({
+                    address: "",
+                    lat: null,
+                    lng: null,
+                    province: "",
+                    city: "",
+                    wilayah: "",
+                    postalCode: "",
+                });
             }
         } else {
             if (suggestionsTimeout.current)
@@ -190,10 +309,18 @@ const GoogleAddress: React.FC<GoogleAddressProperty> = ({
                 setSuggestions([]);
                 setShowSuggestions(false);
             }
-            // Do not reset lat/lng unless address is empty
             if (onChange) {
-                const result = { address: inputValue, lat, lng };
-                onChange(result);
+                const { city, province } = extractProvinceAndCity(inputValue);
+                const wilayah = mapProvinceToRegion(province);
+                onChange({
+                    address: inputValue,
+                    lat,
+                    lng,
+                    province,
+                    city,
+                    wilayah,
+                    postalCode: "",
+                });
             }
         }
     };
@@ -203,7 +330,6 @@ const GoogleAddress: React.FC<GoogleAddressProperty> = ({
         setAddress(suggestion.description);
         setSuggestions([]);
         setShowSuggestions(false);
-        // Only get longlat when suggestion is clicked
         if (!geocoderRef.current) return;
         geocoderRef.current.geocode(
             { placeId: suggestion.place_id },
@@ -211,6 +337,13 @@ const GoogleAddress: React.FC<GoogleAddressProperty> = ({
                 if (status === "OK" && results && results.length > 0) {
                     const result = results[0];
                     const location = result.geometry.location;
+                    const { city, province } = extractProvinceAndCity(
+                        result.formatted_address,
+                    );
+                    const wilayah = mapProvinceToRegion(province);
+                    const postalCode = extractPostalCode(
+                        result.address_components,
+                    ); // <-- Add this
                     setLat(location.lat());
                     setLng(location.lng());
                     setError(null);
@@ -218,16 +351,28 @@ const GoogleAddress: React.FC<GoogleAddressProperty> = ({
                         address: result.formatted_address,
                         lat: location.lat(),
                         lng: location.lng(),
+                        province,
+                        city,
+                        wilayah,
+                        postalCode, // <-- Add this
                     };
                     if (onChange) onChange(value);
                 } else {
                     setLat(null);
                     setLng(null);
                     setError("Alamat tidak ditemukan di Google Maps.");
+                    const { city, province } = extractProvinceAndCity(
+                        suggestion.description,
+                    );
+                    const wilayah = mapProvinceToRegion(province);
                     const value = {
                         address: suggestion.description,
                         lat: null,
                         lng: null,
+                        province,
+                        city,
+                        wilayah,
+                        postalCode: "", // <-- Add this
                     };
                     if (onChange) onChange(value);
                 }
@@ -260,7 +405,7 @@ const GoogleAddress: React.FC<GoogleAddressProperty> = ({
                 })}
                 value={address}
                 onChange={handleChange}
-                placeholder={`Masukan alamat ${module}`}
+                placeholder={placeholder ?? `Masukan alamat ${module}`}
                 readOnly={readOnly}
                 name={name}
                 id={name}
@@ -314,13 +459,6 @@ const GoogleAddress: React.FC<GoogleAddressProperty> = ({
                     {error}
                 </div>
             )}
-            <button
-                type="button"
-                className="btn btn-secondary mt-2"
-                onClick={handleTestClick}
-            >
-                Test Return Value
-            </button>
         </div>
     );
 };

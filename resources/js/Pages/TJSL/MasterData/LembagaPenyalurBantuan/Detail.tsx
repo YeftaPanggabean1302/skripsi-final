@@ -42,16 +42,16 @@ const Detail = ({ details }: DetailProps) => {
             header="Lembaga Penyalur Bantuan"
             title="Daftar Lembaga Penyalur Bantuan"
             secondTitle="Lihat Detil Lembaga Penyalur Bantuan"
-            titleLinks={[`${RouteTJSL.LembagaPenyalurBantuan}`]}
+            titleLinks={[`${RouteTJSL.LembagaPenerimaBantuan}`]}
         >
             <DetailPUMK>
                 <div className="col-10 pl-0">
-                     <div className="col-6"></div>
+                    <div className="col-6"></div>
                     <div className="col-6 d-flex justify-content-end">
                         <EditButton
                             label={" Lembaga Penyalur"}
                             addClass="ml-2"
-                            url={`${RouteTJSL.EditLembagaPenyalurBantuan}/${details.id}`}
+                            url={`${RouteTJSL.EditLembagaPenerimaBantuan}/${details.id}`}
                         />
                     </div>
 

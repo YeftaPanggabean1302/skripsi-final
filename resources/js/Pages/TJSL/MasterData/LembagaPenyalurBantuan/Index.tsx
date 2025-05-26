@@ -2,7 +2,7 @@ import React from "react";
 import TableTJSL from "@/Components/TJSL/Components/Table/LembagaPenyalur/TableTJSL";
 import { EndPointRouteTJSL, RouteTJSL } from "@/Enums/TJSL/RouteTJSL";
 import MainTJSL from "@/Layouts/MainTJSL";
-import { TableLembagaPenyalurBantuanColumns } from "@/Modules/TJSL/Data/Table";
+import { TableLembagaPenerimaBantuanColumns } from "@/Modules/TJSL/Data/Table";
 
 const Index = () => {
     return (
@@ -13,10 +13,10 @@ const Index = () => {
             hasSecondTitle={false}
         >
             <TableTJSL
-                linkAdd={`${RouteTJSL.CreateLembagaPenyalurBantuan}`}
-                linkDetail={`${RouteTJSL.DetailLembagaPenyalurBantuan}`}
-                columns={TableLembagaPenyalurBantuanColumns}
-                apiEndpoint={`${EndPointRouteTJSL.LembagaPenyalurBantuanList}`}
+                linkAdd={`${RouteTJSL.CreateLembagaPenerimaBantuan}`}
+                linkDetail={`${RouteTJSL.DetailLembagaPenerimaBantuan}`}
+                columns={TableLembagaPenerimaBantuanColumns}
+                apiEndpoint={`${EndPointRouteTJSL.LembagaPenerimaBantuanList}`}
                 // yearFormatColumn={["tahun"]}
                 // dateFormatColumn={["tanggal_memo"]}
                 // showButtonAdd={PermissionCheck([

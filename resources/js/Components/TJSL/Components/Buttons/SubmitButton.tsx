@@ -47,6 +47,10 @@ export const SubmitButton = ({
                     .replace(/pumk/gi, "PUMK")
                     .replace(/tjsl/gi, "TJSL")
                     .replace(/smi/gi, "SMI")
+                    .replace(/npwp/gi, "NPWP")
+                    .replace(/nib/gi, "NIB")
+                    .replace(/pic/gi, "PIC")
+                    .replace(/kota_kabupaten/gi, "Kota/Kabupaten")
                     .replace(
                         /_./g,
                         (match) => " " + match.charAt(1).toUpperCase(),
@@ -66,6 +70,10 @@ export const SubmitButton = ({
                     .replace(/pumk/gi, "PUMK")
                     .replace(/tjsl/gi, "TJSL")
                     .replace(/smi/gi, "SMI")
+                    .replace(/npwp/gi, "NPWP")
+                    .replace(/nib/gi, "NIB")
+                    .replace(/pic/gi, "PIC")
+                    .replace(/kota_kabupaten/gi, "Kota/Kabupaten")
                     .replace(
                         /_./g,
                         (match) => " " + match.charAt(1).toUpperCase(),
@@ -82,6 +90,10 @@ export const SubmitButton = ({
                     .replace(/pumk/gi, "PUMK")
                     .replace(/tjsl/gi, "TJSL")
                     .replace(/smi/gi, "SMI")
+                    .replace(/npwp/gi, "NPWP")
+                    .replace(/nib/gi, "NIB")
+                    .replace(/pic/gi, "PIC")
+                    .replace(/kota_kabupaten/gi, "Kota/Kabupaten")
                     .replace(
                         /_./g,
                         (match) => " " + match.charAt(1).toUpperCase(),
@@ -98,6 +110,10 @@ export const SubmitButton = ({
                     .replace(/pumk/gi, "PUMK")
                     .replace(/tjsl/gi, "TJSL")
                     .replace(/smi/gi, "SMI")
+                    .replace(/npwp/gi, "NPWP")
+                    .replace(/nib/gi, "NIB")
+                    .replace(/pic/gi, "PIC")
+                    .replace(/kota_kabupaten/gi, "Kota/Kabupaten")
                     .replace(
                         /_./g,
                         (match) => " " + match.charAt(1).toUpperCase(),
@@ -120,6 +136,10 @@ export const SubmitButton = ({
                     .replace(/pumk/gi, "PUMK")
                     .replace(/tjsl/gi, "TJSL")
                     .replace(/smi/gi, "SMI")
+                    .replace(/npwp/gi, "NPWP")
+                    .replace(/nib/gi, "NIB")
+                    .replace(/pic/gi, "PIC")
+                    .replace(/kota_kabupaten/gi, "Kota/Kabupaten")
                     .replace(
                         /_./g,
                         (match) => " " + match.charAt(1).toUpperCase(),
@@ -163,6 +183,52 @@ export const SubmitButton = ({
         }
     };
 
+    // Add: Validate NPWP unique
+    const validateNpwpUnique = async (): Promise<boolean> => {
+        const npwp = data.form?.npwp_lembaga_penerima_bantuan;
+        const id = data.form?.id;
+        console.log("Validating NPWP:", npwp, "ID:", id);
+
+        if (!npwp) return true;
+        try {
+            const response = await Axios.post(
+                `${EndPointRouteTJSL.LembagaPenerimaCheckNpwp}`,
+                { npwp, id },
+            );
+            const result = await response.data.unique;
+            return result;
+        } catch (error) {
+            setFieldError(
+                "npwp_lembaga_penerima_bantuan",
+                "Gagal memeriksa NPWP.",
+            );
+            return false;
+        }
+    };
+
+    // Add: Validate NIB unique
+    const validateNibUnique = async (): Promise<boolean> => {
+        const nib = data.form?.nib_lembaga_penerima_bantuan;
+        const id = data.form?.id;
+        console.log("Validating NPWP:", nib, "ID:", id);
+
+        if (!nib) return true;
+        try {
+            const response = await Axios.post(
+                `${EndPointRouteTJSL.LembagaPenerimaCheckNib}`,
+                { nib, id },
+            );
+            const result = await response.data.unique;
+            return result;
+        } catch (error) {
+            setFieldError(
+                "nib_lembaga_penerima_bantuan",
+                "Gagal memeriksa NIB.",
+            );
+            return false;
+        }
+    };
+
     const validateTanggalMemo = (): boolean => {
         const tanggalMemo = data.form?.tanggal_memo;
         const tahunMemo = data.form?.tahun_memo_payung;
@@ -191,9 +257,17 @@ export const SubmitButton = ({
         if (!isValid) {
             return; // Stop the form submission process
         } else {
-            const [isNomorMemoValid, isTanggalMemoValid] = await Promise.all([
+            // Run all uniqueness and tanggal checks in parallel
+            const [
+                isNomorMemoValid,
+                isTanggalMemoValid,
+                isNpwpValid,
+                isNibValid,
+            ] = await Promise.all([
                 validateNomorMemoUnique(),
                 Promise.resolve(validateTanggalMemo()),
+                validateNpwpUnique(),
+                validateNibUnique(),
             ]);
 
             if (!isNomorMemoValid) {
@@ -203,6 +277,22 @@ export const SubmitButton = ({
 
             if (!isTanggalMemoValid) {
                 // Error already set in validateTanggalMemo
+                return;
+            }
+
+            if (!isNpwpValid) {
+                setFieldError(
+                    "npwp_lembaga_penerima_bantuan",
+                    "NPWP ini sudah terdaftar.",
+                );
+                return;
+            }
+
+            if (!isNibValid) {
+                setFieldError(
+                    "nib_lembaga_penerima_bantuan",
+                    "NIB ini sudah terdaftar.",
+                );
                 return;
             }
 
