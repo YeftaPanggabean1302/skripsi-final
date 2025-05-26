@@ -202,7 +202,7 @@ const Create = () => {
 
         try {
             const response = await Axios.post(
-                `${EndPointRouteTJSL.LembagaPenyalurGetDataProposal}`,
+                `${EndPointRouteTJSL.LembagaPenerimaGetDataProposal}`,
                 {
                     proposal_id: proposal_id,
                 },
@@ -869,8 +869,8 @@ const Create = () => {
                                 // "alasan_pesetujuan_proposal",
                                 "deskripsi_lembaga_penyalur_bantuan",
                             ]}
-                            url={EndPointRouteTJSL.LembagaPenyalurStore}
-                            redirectUrl={RouteTJSL.LembagaPenyalurBantuan}
+                            url={EndPointRouteTJSL.LembagaPenerimaStore}
+                            redirectUrl={RouteTJSL.LembagaPenerimaBantuan}
                         />
                     </div>
                 </CardForm>

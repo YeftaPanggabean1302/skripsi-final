@@ -18,11 +18,11 @@ export const RouteTJSL = {
     DetailProposal: "/tjsl/proposal/detail",
     EditProposal: "/tjsl/proposal/edit",
 
-    LembagaPenyalurBantuan: "/tjsl/lembaga-penyalur-bantuan",
-    CreateLembagaPenyalurBantuan: "/tjsl/lembaga-penyalur-bantuan/create",
-    DetailLembagaPenyalurBantuan: "/tjsl/lembaga-penyalur-bantuan/detail",
-    EditLembagaPenyalurBantuan: "/tjsl/lembaga-penyalur-bantuan/edit",
-//  DeleteLembagaPenyalurBantuan: "/tjsl/lembaga-penyalur-bantuan/delete",
+    LembagaPenerimaBantuan: "/tjsl/lembaga-penerima-bantuan",
+    CreateLembagaPenerimaBantuan: "/tjsl/lembaga-penerima-bantuan/create",
+    DetailLembagaPenerimaBantuan: "/tjsl/lembaga-penerima-bantuan/detail",
+    EditLembagaPenerimaBantuan: "/tjsl/lembaga-penerima-bantuan/edit",
+//  DeleteLembagaPenerimaBantuan: "/tjsl/lembaga-penerima-bantuan/delete",
 
 };
 
@@ -53,12 +53,25 @@ export const EndPointRouteTJSL = {
     StakeholderHistoryLog: "/tjsl/stakeholder/historylog",
     StakeholderSuggestion: "/tjsl/stakeholder/suggestion",
 
-    LembagaPenyalurBantuanList: "/tjsl/lembaga-penyalur-bantuan/list",
+    LembagaPenerimaBantuanList: "/tjsl/lembaga-penerima-bantuan/list",
+    //ini dulu
+
 
     StakeholderList: "/tjsl/stakeholder/get-list-stakeholder",
 
     ProposalTakeOver : "/tjsl/proposal/take-over",
 
-    LembagaPenyalurStore: "/tjsl/lembaga-penyalur-bantuan/create",
-    LembagaPenyalurGetDataProposal: "/tjsl/lembaga-penyalur-bantuan/get-data-proposal",
+    LembagaPenerimaStore: "/tjsl/lembaga-penerima-bantuan/create",
+    LembagaPenerimaGetDataProposal: "/tjsl/lembaga-penerima-bantuan/get-data-proposal",
+    LembagaPenerimaLookupLocation: "/tjsl/lembaga-penerima-bantuan/lookup-location",
+    LembagaPenerimaGetProvinces: "/tjsl/lembaga-penerima-bantuan/provinces",
+    LembagaPenerimaGetCities: "/tjsl/lembaga-penerima-bantuan/cities",
+    LembagaPenerimaHistoryLog: "/tjsl/lembaga-penerima-bantuan/historylog",
+    LembagaPenerimaBantuanUpdate: "/tjsl/lembaga-penerima-bantuan/edit",
+    LembagaPenerimaBantuanUploadDokumen: "/tjsl/lembaga-penerima-bantuan/upload-dokumen",
+    LembagaPenerimaBantuanDownloadDokumen: "/tjsl/lembaga-penerima-bantuan/download",
+    LembagaPenerimaCheckNib : "/tjsl/lembaga-penerima-bantuan/check-nib",
+    LembagaPenerimaCheckNpwp : "/tjsl/lembaga-penerima-bantuan/check-npwp",
+    LembagaPenerimaUpdateStatus : "/tjsl/lembaga-penerima-bantuan/update-status",
+    LembagaPenerimaRefreshDetail : "/tjsl/lembaga-penerima-bantuan/refresh-detail",
 };

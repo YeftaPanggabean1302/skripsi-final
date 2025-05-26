@@ -6854,6 +6854,44 @@ header .form-inline .search-form.close {
     box-shadow: 0 0 0 0.2rem rgba(108, 117, 125, 0.5);
 }
 
+.btn-blue-tjsl {
+    color: #fff;
+    background-color: var(--blue-tjsl);
+    border-color: var(--blue-tjsl);
+}
+
+.btn-blue-tjsl:hover {
+    color: #fff;
+    background-color: #002754;
+    border-color: #002754;
+}
+
+.btn-blue-tjsl:focus,
+.btn-blue-tjsl.focus {
+    box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.5);
+}
+
+.btn-blue-tjsl.disabled,
+.btn-blue-tjsl:disabled {
+    color: #fff;
+    background-color: var(--blue-tjsl);
+    border-color: var(--blue-tjsl);
+}
+
+.btn-blue-tjsl:not(:disabled):not(.disabled):active,
+.btn-blue-tjsl:not(:disabled):not(.disabled).active,
+.show > .btn-blue-tjsl.dropdown-toggle {
+    color: #fff;
+    background-color: #00543b;
+    border-color: #00543b;
+}
+
+.btn-blue-tjsl:not(:disabled):not(.disabled):active:focus,
+.btn-blue-tjsl:not(:disabled):not(.disabled).active:focus,
+.show > .btn-blue-tjsl.dropdown-toggle:focus {
+    box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.5);
+}
+
 .btn-outline-primary-tjsl {
     color: var(--primary-tjsl);
     background-color: transparent;

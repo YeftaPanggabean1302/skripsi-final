@@ -5,7 +5,7 @@ use App\Domain\IAM\Constants\PermissionConstant;
 use App\Http\Controllers\TJSL\DashboardController;
 use App\Http\Controllers\TJSL\MemoPayung\IndexController as MemoPayungController;
 use App\Http\Controllers\TJSL\Proposal\IndexController as Proposal;
-use App\Http\Controllers\TJSL\LembagaPenyalurBantuan\IndexController as LembagaPenyalurBantuanController;
+use App\Http\Controllers\TJSL\LembagaPenerimaBantuan\IndexController as LembagaPenerimaBantuanController;
 use App\Http\Controllers\TJSL\Stakeholder\IndexController as Stakeholder;
 use App\Domain\PUMK\LembagaPenyalur\Models\LembagaPenyalurModels;
 
@@ -48,13 +48,26 @@ Route::middleware('auth')->group(function () {
         Route::get('/changestatus/{id}/{status}', [Proposal::class, 'changeStatusProposal']);
     });
 
-    Route::prefix('lembaga-penyalur-bantuan')->group(function () {
-        Route::get("/create", [LembagaPenyalurBantuanController::class, 'create'])->name("lembaga-penyalur-bantuan.create");
-        Route::get('/', [LembagaPenyalurBantuanController::class, 'index'])->name('lembaga-penyalur-bantuan.index');
-        Route::get('/list', [LembagaPenyalurBantuanController::class, 'list'])->name('lembaga-penyalur-bantuan.list');
-        Route::get('/detail/{id}', [LembagaPenyalurBantuanController::class, 'detail'])->name('lembaga-penyalur-bantuan.detail');
-        Route::post("/create", [LembagaPenyalurBantuanController::class, 'store'])->name("lembaga-penyalur-bantuan.store");
-        Route::post("/get-data-proposal", [LembagaPenyalurBantuanController::class, 'getDataProposal'])->name("lembaga-penyalur-bantuan.get-data-proposal");
+    Route::prefix('lembaga-penerima-bantuan')->group(function () {
+        Route::get('/', [LembagaPenerimaBantuanController::class, 'index'])->name('lembaga-penerima-bantuan.index');
+        Route::get("/create", [LembagaPenerimaBantuanController::class, 'create'])->name("lembaga-penerima-bantuan.create");
+        Route::post("/edit", [LembagaPenerimaBantuanController::class, 'update'])->name("lembaga-penerima-bantuan.update");
+        Route::get("/edit/{id}", [LembagaPenerimaBantuanController::class, 'edit'])->name("lembaga-penerima-bantuan.edit");
+        Route::get('/list', [LembagaPenerimaBantuanController::class, 'list'])->name('lembaga-penerima-bantuan.list');
+        Route::get('/detail/{id}', [LembagaPenerimaBantuanController::class, 'detail'])->name('lembaga-penerima-bantuan.detail');
+        Route::get('/download/{id}', [LembagaPenerimaBantuanController::class, 'download'])->name('lembaga-penerima-bantuan.download');
+        Route::post("/create", [LembagaPenerimaBantuanController::class, 'store'])->name("lembaga-penerima-bantuan.store");
+        Route::post("/get-data-proposal", [LembagaPenerimaBantuanController::class, 'getDataProposal'])->name("lembaga-penerima-bantuan.get-data-proposal");
+
+        Route::post('/lookup-location', [LembagaPenerimaBantuanController::class, 'lookupLocationByPostalCode']);
+        Route::get('/provinces', [LembagaPenerimaBantuanController::class, 'getProvinces']);
+        Route::get('/cities', [LembagaPenerimaBantuanController::class, 'getCities']);
+        Route::get("/historylog/{id}", [LembagaPenerimaBantuanController::class, 'getHistoryLogs']);
+        Route::post("/upload-dokumen/{id}", [LembagaPenerimaBantuanController::class, 'uploadDokumen'])->name("lembaga-penerima-bantuan.upload-dokumen");
+        Route::post('/check-npwp', [LembagaPenerimaBantuanController::class, 'checkNpwp'])->name('tjsl.lembaga-penerima-bantuan.check-npwp');
+        Route::post('/check-nib', [LembagaPenerimaBantuanController::class, 'checkNib'])->name('tjsl.lembaga-penerima-bantuan.check-nib');
+        Route::post('/update-status/{id}', [LembagaPenerimaBantuanController::class, 'updateStatus'])->name('tjsl.lembaga-penerima-bantuan.update-status');
+        Route::post('/refresh-detail/{id}', [LembagaPenerimaBantuanController::class, 'refreshDetail'])->name('lembaga-penerima-bantuan.refresh-detail');
     });
 
     Route::prefix('stakeholder')->group(function () {

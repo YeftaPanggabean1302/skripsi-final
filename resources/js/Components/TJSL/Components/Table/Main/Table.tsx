@@ -450,7 +450,7 @@ const Table = ({
                                         <div className="d-flex justify-content-center align-items-center">
                                             <span>
                                                 {col.header == "Action"
-                                                    ? "aksi"
+                                                    ? "Aksi"
                                                     : col.header}
                                             </span>
                                             {col.header !== "Action" &&
