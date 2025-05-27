@@ -588,7 +588,6 @@ const Create = ({
                     required={true}
                     value={selectedStakeholder}
                     errorMessage={""}
-                    disabled={true}
                 />
                 <div className="row justify-content-center">
                     <div
