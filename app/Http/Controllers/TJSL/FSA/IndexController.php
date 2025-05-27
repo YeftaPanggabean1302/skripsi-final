@@ -35,8 +35,7 @@ class IndexController extends Controller
         ->leftJoin('proposal_tjsl as proposal', 'form.proposal_id', '=', 'proposal.id')
         ->leftJoin('lembaga_penerima_bantuan_tjsl as lembaga', 'proposal.lembaga_penerima_bantuan_id', '=', 'lembaga.id')
         ->leftJoin('tema_tjsl as t','proposal.tema_id','=','t.id')
-        //->leftJoin('status_tjsl as st', 'form_survey_awal_tjsl.status_proposal_id', '=', 'st.id')
-        ->leftJoin('status_tjsl as st', 'form.status_id', '=', 'st.id') // tambahkan join ini
+        ->leftJoin('status_tjsl as st', 'form.status_id', '=', 'st.id') 
         ->select(
             'form.id',
             'proposal.tahun',
@@ -45,10 +44,10 @@ class IndexController extends Controller
             'form.tanggal_fsa',
             'form.jumlah_bantuan_diajukan as jumlah_bantuan',
             'lembaga.nama_pic as pic_pt_smi',
-            //'st.status as status',
             'st.status as status',
             't.tema as tema',
-        );
+        )->whereNull('form.deleted_at');
+            
 
     // Filter by search term if provided
     if ($request->has('search') && !empty($request->input("search"))) {
