@@ -39,11 +39,20 @@ class Proposal extends Model
     }
 
     public function status() {
-        return $this->belongsTo(StatusTJSL::class, 'status_id', 'id');
+        return $this->belongsTo(StatusTJSL::class, 'status_proposal_id', 'id');
     }
 
     public function stakeholder()
     {
         return $this->belongsTo(Stakeholder::class, 'stakeholder_id', 'id');
+    }
+
+    public function lembagaPenerimaBantuan()
+    {
+        return $this->belongsTo(LembagaPenerimaBantuan::class, 'lembaga_penerima_bantuan_id', 'id');
+    }
+
+    public function fsa(){
+        return $this->hasMany(FSA::class, 'proposal_id', 'id');
     }
 }

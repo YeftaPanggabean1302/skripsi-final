@@ -37,3 +37,14 @@ export const TableStakeholderColumns = [
     { header: "Email", accessorKey: "email_narahubung" },
     { header: "Aksi", accessorKey: "id" }
 ];
+
+export const TableFSAColumns = [
+    { header: "Tahun Usulan Proposal", accessorKey: "tahun" },
+    { header: "No.Proposal", accessorKey: "nomor_proposal" },
+    { header: "Nama Lembaga Penyalur Bantuan", accessorKey: "nama" },
+    { header: "Tanggal FSA", accessorKey: "tanggal_fsa" },
+    { header: "Jumlah Bantuan Diajukan", accessorKey: "jumlah_bantuan" },
+    { header: "PIC PT.SMI", accessorKey: "pic_pt_smi" },
+    { header: "Status", accessorKey: "status" },
+    { header: "Aksi", accessorKey: "id" }
+]

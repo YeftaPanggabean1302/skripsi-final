@@ -24,6 +24,12 @@ export const RouteTJSL = {
     EditLembagaPenerimaBantuan: "/tjsl/lembaga-penerima-bantuan/edit",
 //  DeleteLembagaPenerimaBantuan: "/tjsl/lembaga-penerima-bantuan/delete",
 
+    FSA: "/tjsl/fsa",
+    CreateFSA: "/tjsl/fsa/create",
+    DetailFSA: "/tjsl/fsa/detail",
+    EditFSA : "/tjsl/fsa/edit",
+    DeleteFSA : "/tjsl/fsa/delete",
+
 };
 
 export const EndPointRouteTJSL = {
@@ -74,4 +80,13 @@ export const EndPointRouteTJSL = {
     LembagaPenerimaCheckNpwp : "/tjsl/lembaga-penerima-bantuan/check-npwp",
     LembagaPenerimaUpdateStatus : "/tjsl/lembaga-penerima-bantuan/update-status",
     LembagaPenerimaRefreshDetail : "/tjsl/lembaga-penerima-bantuan/refresh-detail",
+
+    FSAStore : "/tjsl/fsa/create",
+    FSAUpdate : "/tjsl/fsa/edit",
+    FSAHistoryLog : "/tjsl/fsa/historylog",
+    FSAList:"/tjsl/fsa/list",
+    FSAGetDataProposal: "/tjsl/fsa/get-proposal",
+    FSADownload : "/tjsl/fsa/download",
+
+    
 };
