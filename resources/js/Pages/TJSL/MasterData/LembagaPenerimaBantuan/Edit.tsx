@@ -266,7 +266,7 @@ const Edit = ({ details }: EditForm) => {
         <>
             <MainTJSL
                 header="Lembaga Penerima Bantuan"
-                title="Data Lembaga Penerima Bantuan"
+                title="Daftar Lembaga Penerima Bantuan"
                 secondTitle={[
                     "Lihat Detil Lembaga Penerima Bantuan",
                     "Edit Lembaga Penerima Bantuan",
@@ -323,6 +323,7 @@ const Edit = ({ details }: EditForm) => {
                                 }
                                 addClassLabel="text-primary-tjsl fs-8"
                                 className="fs-9"
+                                maxLength={255}
                             />
                         </div>
                     </div>
@@ -364,7 +365,8 @@ const Edit = ({ details }: EditForm) => {
                                 errorMessage={
                                     errors.npwp_lembaga_penerima_bantuan
                                 }
-                                maxLength={13}
+                                maxLength={16}
+                                minLength={15}
                                 addClassLabel="text-primary-tjsl fs-8"
                                 className="fs-9"
                             />
@@ -385,7 +387,8 @@ const Edit = ({ details }: EditForm) => {
                                 errorMessage={
                                     errors.nib_lembaga_penerima_bantuan
                                 }
-                                maxLength={20}
+                                maxLength={13}
+                                minLength={12}
                                 addClassLabel="text-primary-tjsl fs-8"
                                 className="fs-9"
                             />
@@ -725,12 +728,13 @@ const Edit = ({ details }: EditForm) => {
                                 placeholder={"Masukkan dokumen"}
                                 onChange={handleFileChange}
                                 value={details.dokument}
-                                acceptTypes={"pdf"}
+                                acceptTypes={"both"}
                                 required={true}
                                 errorMessage={errors.dokumen}
                                 addClassLabel="text-primary-tjsl fs-8"
                                 addClassFile="fs-9"
                                 multiple={true}
+                                maxSize={100}
                             />
                         </div>
                     </div>
@@ -740,7 +744,10 @@ const Edit = ({ details }: EditForm) => {
                             <div className="form-group">
                                 <CancelButton
                                     addClass="mr-2"
-                                    redirect={RouteTJSL.LembagaPenerimaBantuan}
+                                    redirect={
+                                        RouteTJSL.DetailLembagaPenerimaBantuan +
+                                        `/${details.id}`
+                                    }
                                 />
                                 <SubmitButton
                                     data={{

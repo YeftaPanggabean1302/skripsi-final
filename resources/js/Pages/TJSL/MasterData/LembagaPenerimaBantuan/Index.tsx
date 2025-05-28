@@ -22,6 +22,7 @@ const Index = () => {
                 // showButtonAdd={PermissionCheck([
                 //     PermissionPUMK.pumkKalkulatorEkonomiCreate.toString(),
                 // ])}
+                showStatusLembagaFilter={true}
                 showButtonAdd={true}
             />
         </MainTJSL>

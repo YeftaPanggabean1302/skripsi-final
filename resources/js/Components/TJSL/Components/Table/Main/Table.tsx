@@ -25,6 +25,7 @@ interface TableProps {
     searchTerm?: string;
     yearFilter?: string | number;
     statusFilter?: string | number;
+    statusLembagaFilter?: string | number;
     statusTerkiniFilter?: string | number;
     lembagaFilter?: string | number;
     startDate?: string | number;
@@ -36,6 +37,7 @@ interface TableProps {
     setSortOrder?: (order: any) => void;
     showYearFilter?: boolean;
     showStatusFilter?: boolean;
+    showStatusLembagaFilter?: boolean;
     showStatusTerkiniFilter?: boolean;
     showLembagaFilter?: boolean;
     statusFilterMedia?: string | number;
@@ -75,12 +77,14 @@ const Table = ({
     searchTerm,
     yearFilter,
     statusFilter,
+    statusLembagaFilter,
     sortColumn,
     sortOrder,
     setSortColumn,
     setSortOrder,
     showYearFilter,
     showStatusFilter,
+    showStatusLembagaFilter,
     showEntries = true,
     addStyle = {},
     minHeight = "600px", // Default value, can be overridden
@@ -123,6 +127,7 @@ const Table = ({
         page,
         dataPerPage,
         statusFilter,
+        statusLembagaFilter,
         sortColumn,
         sortOrder,
         isModalUploadOpen == false,
@@ -135,6 +140,7 @@ const Table = ({
         searchTerm,
         yearFilter,
         statusFilter,
+        statusLembagaFilter,
         dataPerPage,
         sortColumn,
         sortOrder,
@@ -148,6 +154,9 @@ const Table = ({
                 params: {
                     search: searchTerm,
                     status: showStatusFilter ? statusFilter : undefined,
+                    status_lembaga: showStatusLembagaFilter
+                        ? statusLembagaFilter
+                        : undefined,
                     year: showYearFilter ? yearFilter : undefined,
                     per_page: dataPerPage ?? 10,
                     page,

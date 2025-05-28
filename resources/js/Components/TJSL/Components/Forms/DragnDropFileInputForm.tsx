@@ -5,13 +5,14 @@ interface DragnDropFileInputFormProps {
     acceptTypes?: string[];
     maxSizeMB?: number;
     multiple?: boolean;
+    required?: boolean;
 }
-
 const DragnDropFileInputForm: React.FC<DragnDropFileInputFormProps> = ({
     onChange,
     acceptTypes = ["pdf", "png", "jpg"],
     maxSizeMB = 100,
     multiple = true,
+    required = false,
 }) => {
     const [files, setFiles] = useState<File[]>([]);
     const [dragActive, setDragActive] = useState(false);
@@ -32,6 +33,7 @@ const DragnDropFileInputForm: React.FC<DragnDropFileInputFormProps> = ({
     };
 
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        setError(null);
         const selected = e.target.files ? Array.from(e.target.files) : [];
         const validFiles = validateFiles(selected);
         setFiles(validFiles);
@@ -39,6 +41,7 @@ const DragnDropFileInputForm: React.FC<DragnDropFileInputFormProps> = ({
     };
 
     const handleDrag = (e: React.DragEvent<HTMLDivElement>) => {
+        setError(null);
         e.preventDefault();
         e.stopPropagation();
         if (e.type === "dragenter" || e.type === "dragover") {
@@ -128,64 +131,71 @@ const DragnDropFileInputForm: React.FC<DragnDropFileInputFormProps> = ({
                     </div>
                 </div>
             </div>
-            <div className="text-right bottom-0 end-0 p-2 text-secondary small">
+            <div className="bottom-0 end-0 p-2 text-secondary small">
                 Ukuran File Maksimal : {maxSizeMB} MB
-            </div>
-            {error && (
-                <div className="alert alert-warning py-2 small">{error}</div>
-            )}
-            {files.length > 0 && (
-                <div>
-                    {files.map((file, idx) => (
-                        <div
-                            key={idx}
-                            className="d-flex align-items-center p-3 mb-2"
-                            style={{
-                                border: "1px solid #E6F4FF",
-                                backgroundColor: "#E9F1FF",
-                                borderRadius: "8px",
-                            }}
-                        >
+                {error && (
+                    <div className="alert alert-danger py-2 small">{error}</div>
+                )}
+                {/* Required validation */}
+                {/* {required && files.length === 0 && (
+                    <div className="alert alert-danger py-2 small">
+                        Dokumen dibutuhkan.
+                    </div>
+                )} */}
+                {files.length > 0 && (
+                    <div>
+                        {files.map((file, idx) => (
                             <div
-                                className="p-2 mr-2"
+                                key={idx}
+                                className="d-flex align-items-center p-3 mb-2"
                                 style={{
+                                    border: "1px solid #E6F4FF",
+                                    backgroundColor: "#E9F1FF",
                                     borderRadius: "8px",
-                                    backgroundColor: "#FFFFFF",
                                 }}
                             >
-                                <svg
-                                    width="16"
-                                    height="20"
-                                    viewBox="0 0 16 20"
-                                    fill="none"
-                                    xmlns="http://www.w3.org/2000/svg"
+                                <div
+                                    className="p-2 mr-2"
+                                    style={{
+                                        borderRadius: "8px",
+                                        backgroundColor: "#FFFFFF",
+                                    }}
                                 >
-                                    <path
-                                        d="M9 7V1.5L14.5 7M2 0C0.89 0 0 0.89 0 2V18C0 18.5304 0.210714 19.0391 0.585786 19.4142C0.960859 19.7893 1.46957 20 2 20H14C14.5304 20 15.0391 19.7893 15.4142 19.4142C15.7893 19.0391 16 18.5304 16 18V6L10 0H2Z"
-                                        fill="#5D5E61"
-                                    />
-                                </svg>
-                            </div>
-                            <div className="flex-grow-1">
-                                <div className="fw-medium">{file.name}</div>
-                                <div className="text-muted small">
-                                    Ukuran File :{" "}
-                                    {(file.size / 1024 / 1024).toFixed(2)} MB
+                                    <svg
+                                        width="16"
+                                        height="20"
+                                        viewBox="0 0 16 20"
+                                        fill="none"
+                                        xmlns="http://www.w3.org/2000/svg"
+                                    >
+                                        <path
+                                            d="M9 7V1.5L14.5 7M2 0C0.89 0 0 0.89 0 2V18C0 18.5304 0.210714 19.0391 0.585786 19.4142C0.960859 19.7893 1.46957 20 2 20H14C14.5304 20 15.0391 19.7893 15.4142 19.4142C15.7893 19.0391 16 18.5304 16 18V6L10 0H2Z"
+                                            fill="#5D5E61"
+                                        />
+                                    </svg>
                                 </div>
+                                <div className="flex-grow-1">
+                                    <div className="fw-medium">{file.name}</div>
+                                    <div className="text-muted small">
+                                        Ukuran File :{" "}
+                                        {(file.size / 1024 / 1024).toFixed(2)}{" "}
+                                        MB
+                                    </div>
+                                </div>
+                                <button
+                                    type="button"
+                                    className="btn btn-link text-danger fs-5 p-0 ms-2"
+                                    title="Hapus file"
+                                    onClick={() => handleRemoveFile(idx)}
+                                    style={{ textDecoration: "none" }}
+                                >
+                                    &times;
+                                </button>
                             </div>
-                            <button
-                                type="button"
-                                className="btn btn-link text-danger fs-5 p-0 ms-2"
-                                title="Hapus file"
-                                onClick={() => handleRemoveFile(idx)}
-                                style={{ textDecoration: "none" }}
-                            >
-                                &times;
-                            </button>
-                        </div>
-                    ))}
-                </div>
-            )}
+                        ))}
+                    </div>
+                )}
+            </div>
         </div>
     );
 };

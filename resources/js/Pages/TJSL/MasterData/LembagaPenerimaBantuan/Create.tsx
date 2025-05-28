@@ -16,6 +16,7 @@ import { EndPointRouteTJSL, RouteTJSL } from "@/Enums/TJSL/RouteTJSL";
 import MainTJSL from "@/Layouts/MainTJSL";
 import { usePage } from "@inertiajs/inertia-react";
 import Axios from "axios";
+import { set } from "lodash";
 import React, { useEffect, useState } from "react";
 import Select from "react-dropdown-select";
 
@@ -50,9 +51,6 @@ interface LocationItem {
 
 const Create = () => {
     const { props } = usePage();
-    const allLocations: LocationItem[] = Array.isArray(props.locations)
-        ? props.locations
-        : [];
     const [filteredProvinces, setFilteredProvinces] = useState<string[]>([]);
     const [filteredKotaKab, setFilteredKotaKab] = useState<string[]>([]);
     const [listWilayah, setListWilayah] = useState<
@@ -218,6 +216,13 @@ const Create = () => {
         wilayah?: string;
         postalCode?: string;
     }) => {
+        console.log(
+            value.province,
+            value.city,
+            value.wilayah,
+            value.postalCode,
+        );
+        setIsGoogleMapAddress(false);
         setFormState((prev) => ({
             ...prev,
             alamat_lembaga_penerima_bantuan: value.address,
@@ -234,7 +239,7 @@ const Create = () => {
         <>
             <MainTJSL
                 header="Lembaga Penerima Bantuan"
-                title="Data Lembaga Penerima Bantuan"
+                title="Daftar Lembaga Penerima Bantuan"
                 secondTitle="Tambah Baru Lembaga Penerima Bantuan"
                 hasSecondTitle={true}
                 titleLinks={[RouteTJSL.LembagaPenerimaBantuan]}
@@ -285,6 +290,7 @@ const Create = () => {
                                 }
                                 addClassLabel="text-primary-tjsl fs-8"
                                 className="fs-9"
+                                maxLength={255}
                             />
                         </div>
                     </div>
@@ -326,7 +332,8 @@ const Create = () => {
                                 errorMessage={
                                     errors.npwp_lembaga_penerima_bantuan
                                 }
-                                maxLength={13}
+                                maxLength={16}
+                                minLength={15}
                                 addClassLabel="text-primary-tjsl fs-8"
                                 className="fs-9"
                             />
@@ -347,7 +354,8 @@ const Create = () => {
                                 errorMessage={
                                     errors.nib_lembaga_penerima_bantuan
                                 }
-                                maxLength={20}
+                                maxLength={13}
+                                minLength={12}
                                 addClassLabel="text-primary-tjsl fs-8"
                                 className="fs-9"
                             />
@@ -686,7 +694,7 @@ const Create = () => {
                                 label="Dokumen"
                                 placeholder={"Masukkan dokumen"}
                                 onChange={handleFileChange}
-                                acceptTypes={"pdf"}
+                                acceptTypes={"both"}
                                 required={true}
                                 errorMessage={errors.dokumen}
                                 addClassLabel="text-primary-tjsl fs-8"

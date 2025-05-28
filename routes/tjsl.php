@@ -52,11 +52,13 @@ Route::middleware('auth')->group(function () {
 
     Route::prefix('lembaga-penerima-bantuan')->group(function () {
         Route::get('/', [LembagaPenerimaBantuanController::class, 'index'])->name('lembaga-penerima-bantuan.index');
+        Route::get('/view', [LembagaPenerimaBantuanController::class, 'indexView'])->name('lembaga-penerima-bantuan.index-view');
         Route::get("/create", [LembagaPenerimaBantuanController::class, 'create'])->name("lembaga-penerima-bantuan.create");
         Route::post("/edit", [LembagaPenerimaBantuanController::class, 'update'])->name("lembaga-penerima-bantuan.update");
         Route::get("/edit/{id}", [LembagaPenerimaBantuanController::class, 'edit'])->name("lembaga-penerima-bantuan.edit");
         Route::get('/list', [LembagaPenerimaBantuanController::class, 'list'])->name('lembaga-penerima-bantuan.list');
         Route::get('/detail/{id}', [LembagaPenerimaBantuanController::class, 'detail'])->name('lembaga-penerima-bantuan.detail');
+        Route::get('/detail/view/{id}', [LembagaPenerimaBantuanController::class, 'detailView'])->name('lembaga-penerima-bantuan.detail-view');
         Route::get('/download/{id}', [LembagaPenerimaBantuanController::class, 'download'])->name('lembaga-penerima-bantuan.download');
         Route::post("/create", [LembagaPenerimaBantuanController::class, 'store'])->name("lembaga-penerima-bantuan.store");
         Route::post("/get-data-proposal", [LembagaPenerimaBantuanController::class, 'getDataProposal'])->name("lembaga-penerima-bantuan.get-data-proposal");

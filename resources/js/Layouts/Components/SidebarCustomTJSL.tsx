@@ -93,6 +93,20 @@ const SidebarCustomTJSL = () => {
                             isActive={currentRoutes == undefined}
                         />
                         <MenuItem
+                            icon="ti ti-briefcase"
+                            text="Lembaga Penerima Bantuan"
+                            link="/tjsl/lembaga-penerima-bantuan/view"
+                            isActive={RouteActiveCheck(
+                                urlAfterTjsl,
+                                [
+                                    "lembaga-penerima-bantuan/view",
+                                    "lembaga-penerima-bantuan/detail/view",
+                                ],
+                                ["lembaga-penerima-bantuan"],
+                                true,
+                            )}
+                        />
+                        <MenuItem
                             icon="ti ti-view-list-alt"
                             text="Master Data"
                             subMenuOpen={RouteActiveCheck(
@@ -103,9 +117,14 @@ const SidebarCustomTJSL = () => {
                                 {
                                     text: "Lembaga Penerima Bantuan",
                                     link: "/tjsl/lembaga-penerima-bantuan",
-                                    isActive: RouteActiveCheck(urlAfterTjsl, [
-                                        "lembaga-penerima-bantuan",
-                                    ]),
+                                    isActive: RouteActiveCheck(
+                                        urlAfterTjsl,
+                                        ["lembaga-penerima-bantuan"],
+                                        [
+                                            "lembaga-penerima-bantuan/view",
+                                            "lembaga-penerima-bantuan/detail/view",
+                                        ],
+                                    ),
                                     havePermission: true, // PermissionCheck([
                                     //     PermissionPUMK.pumkLembagaPenyaluranView.toString(),
                                     // ]),
