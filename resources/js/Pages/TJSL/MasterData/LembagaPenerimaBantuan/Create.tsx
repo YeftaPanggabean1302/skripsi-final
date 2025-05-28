@@ -216,12 +216,6 @@ const Create = () => {
         wilayah?: string;
         postalCode?: string;
     }) => {
-        console.log(
-            value.province,
-            value.city,
-            value.wilayah,
-            value.postalCode,
-        );
         setIsGoogleMapAddress(false);
         setFormState((prev) => ({
             ...prev,
