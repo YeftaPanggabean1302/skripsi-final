@@ -43,6 +43,9 @@ const Detail = () => {
 
     const [details, setDetails] = React.useState(initialDetails);
 
+    const dokument = JSON.parse(details.dokument);
+    const textDokument = JSON.parse(details.dokument).join(", ");
+
     // Function to refresh details from backend
     const refreshDetails = async () => {
         try {
@@ -113,24 +116,24 @@ const Detail = () => {
                             <VerticalTablePUMK
                                 labels={[
                                     {
-                                        label: "Nama Lembaga Penyalur Bantuan",
-                                        key: "nama_lembaga_penyalur_bantuan",
+                                        label: "Nama Lembaga Penerima Bantuan",
+                                        key: "nama_lembaga_penerima_bantuan",
                                     },
                                     {
-                                        label: "Alamat Lembaga Penyalur Bantuan",
-                                        key: "alamat_lembaga_penyalur_bantuan",
+                                        label: "Alamat Lembaga Penerima Bantuan",
+                                        key: "alamat_lembaga_penerima_bantuan",
                                     },
                                     {
                                         label: "Deskripsi",
-                                        key: "deskripsi_lembaga_penyalur_bantuan",
+                                        key: "deskripsi_lembaga_penerima_bantuan",
                                     },
                                     {
-                                        label: "NPWP Lembaga Penyalur Bantuan",
-                                        key: "npwp_lembaga_penyalur_bantuan",
+                                        label: "NPWP Lembaga Penerima Bantuan",
+                                        key: "npwp_lembaga_penerima_bantuan",
                                     },
                                     {
-                                        label: "NIB Lembaga Penyalur Bantuan",
-                                        key: "nib_lembaga_penyalur_bantuan",
+                                        label: "NIB Lembaga Penerima Bantuan",
+                                        key: "nib_lembaga_penerima_bantuan",
                                     },
                                     {
                                         label: "Nama PIC",
@@ -178,13 +181,13 @@ const Detail = () => {
                                     },
                                 ]}
                                 data={{
-                                    nama_lembaga_penyalur_bantuan: details.nama,
-                                    alamat_lembaga_penyalur_bantuan:
+                                    nama_lembaga_penerima_bantuan: details.nama,
+                                    alamat_lembaga_penerima_bantuan:
                                         details.alamat,
-                                    deskripsi_lembaga_penyalur_bantuan:
+                                    deskripsi_lembaga_penerima_bantuan:
                                         details.deskripsi,
-                                    npwp_lembaga_penyalur_bantuan: details.npwp,
-                                    nib_lembaga_penyalur_bantuan: details.nib,
+                                    npwp_lembaga_penerima_bantuan: details.npwp,
+                                    nib_lembaga_penerima_bantuan: details.nib,
                                     nama_pic: details.nama_pic,
                                     nomor_kontak_pic: details.nomor_kontak_pic,
                                     email: details.email,
@@ -195,7 +198,7 @@ const Detail = () => {
                                     wilayah: details.wilayah,
                                     provinsi: details.provinsi,
                                     kota_kabupaten: details.kota_kabupaten,
-                                    dokumen: details.dokument,
+                                    dokumen: textDokument || "",
                                     status_lembaga_penerima_bantuan:
                                         details.kriteria,
                                 }}

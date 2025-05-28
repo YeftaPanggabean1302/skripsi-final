@@ -365,21 +365,15 @@ const GoogleAddress: React.FC<GoogleAddressProperty> = ({
                     const finalCity = postalCode ? city : null;
                     const finalWilayah = postalCode ? wilayah : null;
                     const finalPostalCode = postalCode || null;
-                    console.log(
-                        postalCode,
-                        finalProvince,
-                        finalCity,
-                        finalWilayah,
-                    );
 
                     const value = {
                         address: result.formatted_address,
                         lat: location.lat(),
                         lng: location.lng(),
-                        finalProvince,
-                        finalCity,
-                        finalWilayah,
-                        finalPostalCode,
+                        province: finalProvince,
+                        city: finalCity,
+                        wilayah: finalWilayah,
+                        postalCode: finalPostalCode,
                     };
                     if (onChange) onChange(value);
                 } else {
