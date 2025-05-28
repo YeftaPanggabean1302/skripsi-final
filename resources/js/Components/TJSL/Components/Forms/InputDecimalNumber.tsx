@@ -84,7 +84,7 @@ const InputDecimalNumber: React.FC<InputFormProperty> = ({
         <>
             {label && (
                 <label
-                    className={`text-primary-pumk fs-8 ${addClassLabel}`}
+                    className={`text-primary-tjsl fs-8 ${addClassLabel}`}
                     htmlFor={name}
                 >
                     <span>{label}</span>

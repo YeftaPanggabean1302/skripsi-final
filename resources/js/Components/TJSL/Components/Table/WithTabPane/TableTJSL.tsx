@@ -1,67 +1,84 @@
 import React, { useState } from "react";
 import { Link } from "@inertiajs/inertia-react";
 import { YearList } from "@/Enums/YearList";
-import { StatusList, StatusListProposal } from "@/Enums/StatusList";
+import { StatusListProposal } from "@/Enums/StatusList";
 import FilterBox from "../../Inputs/FilterBox";
-import { EndPointRouteTJSL, RouteTJSL } from "@/Enums/TJSL/RouteTJSL";
 import Table from "./Table";
+
+interface TabConfig {
+    key: string;
+    label: string;
+    apiEndpoint: string;
+    columns?: { header: string; accessorKey: string }[];
+    linkDetail?: string;
+    toCurrencyColumn?: string[];
+    dateFormatColumn?: string[];
+    yearFormatColumn?: string[];
+    renderContent?: () => React.ReactNode;
+}
 
 interface TableProps {
     linkAdd: string;
     apiModalEndpoint?: string;
     linkDetail: string;
-    columns: { header: string; accessorKey: string }[];
     showYearFilter?: boolean;
     showStatusFilter?: boolean;
     showButtonAdd?: boolean;
     showSearch?: boolean;
-    toCurrencyColumn?: string[];
-    dateFormatColumn?: string[];
-    yearFormatColumn?: string[];
     addClassCard?: string;
     addClassTable?: string;
     isPagination?: boolean;
-    // Add optional render props for tab content
-    renderAssignedTask?: () => React.ReactNode;
-    renderAllTask?: () => React.ReactNode;
+    // New: tabs config
+    tabs: TabConfig[];
 }
 
 const TableTJSL = ({
     linkAdd,
-    columns,
+    linkDetail,
     showSearch = true,
     showYearFilter = true,
     showStatusFilter = true,
     showButtonAdd = true,
-    renderAssignedTask,
-    renderAllTask,
+    addClassCard,
+    addClassTable,
+    isPagination,
+    tabs,
 }: TableProps) => {
     const [searchTerm, setSearchTerm] = useState("");
     const [yearFilter, setYearFilter] = useState<string | number>("");
     const [statusFilter, setStatusFilter] = useState<string | number>("");
     const [sortColumn, setSortColumn] = useState<string | null>(null);
-    const [sortOrder, setSortOrder] = useState(null);
-    const [activeTab, setActiveTab] = useState<"assignedtask" | "alltask">(
-        "assignedtask",
-    );
+    const [sortOrder, setSortOrder] = useState<"asc" | "desc" | null>(null);
+    const [activeTab, setActiveTab] = useState(tabs[0]?.key ?? "");
 
     // Helper for tab content
-    const renderTabContent = () => {
-        if (activeTab === "assignedtask") {
-            return renderAssignedTask ? (
-                renderAssignedTask()
-            ) : (
-                <div>Belum ada data Assigned Task.</div>
-            );
-        }
-        if (activeTab === "alltask") {
-            return renderAllTask ? (
-                renderAllTask()
-            ) : (
-                <div>Belum ada data All Task.</div>
-            );
-        }
-        return null;
+    const renderTabContent = (tabIndex: number) => {
+        const tab = tabs[tabIndex];
+        if (!tab) return null;
+        if (tab.renderContent) return tab.renderContent();
+        return (
+            <Table
+                columns={tab.columns || []}
+                apiEndpoint={tab.apiEndpoint}
+                linkDetail={tab.linkDetail || linkDetail}
+                toCurrencyColumn={tab.toCurrencyColumn || []}
+                dateFormatColumn={tab.dateFormatColumn || []}
+                yearFormatColumn={tab.yearFormatColumn || []}
+                sorting={true}
+                sortColumn={sortColumn}
+                sortOrder={sortOrder}
+                setSortColumn={setSortColumn}
+                setSortOrder={setSortOrder}
+                minHeight="550px"
+                searchTerm={searchTerm}
+                yearFilter={yearFilter}
+                statusFilter={statusFilter}
+                showYearFilter={showYearFilter}
+                showStatusFilter={showStatusFilter}
+                addClassTable={addClassTable}
+                isPagination={isPagination}
+            />
+        );
     };
 
     return (
@@ -116,7 +133,6 @@ const TableTJSL = ({
                             </button>
                         </Link>
                     )}
-
                     {showYearFilter && (
                         <FilterBox
                             items={YearList}
@@ -130,7 +146,6 @@ const TableTJSL = ({
                             }}
                         />
                     )}
-
                     {showStatusFilter && (
                         <FilterBox
                             items={StatusListProposal}
@@ -148,113 +163,49 @@ const TableTJSL = ({
             </div>
 
             {/* Shows Table */}
-            <div className="card card-border shadow mt-3">
+            <div
+                className={`card card-border shadow mt-3 ${addClassCard || ""}`}
+            >
                 <div className="custom-tabs-tjsl">
                     <ul
                         className="nav nav-tabs"
                         style={{ overflow: "unset" }}
                         role="tablist"
                     >
-                        <li className="nav-item">
-                            <a
-                                className={`nav-link ${
-                                    activeTab === "assignedtask"
-                                        ? "active show font-weight-bold"
-                                        : "not-active"
-                                }`}
-                                id="assignedtask-tab"
-                                type="button"
-                                role="tab"
-                                aria-controls="assignedtask"
-                                aria-selected={activeTab === "assignedtask"}
-                                onClick={() => setActiveTab("assignedtask")}
-                            >
-                                Assigned Task
-                            </a>
-                        </li>
-                        <li className="nav-item">
-                            <a
-                                className={`nav-link ${
-                                    activeTab === "alltask"
-                                        ? "active show font-weight-bold"
-                                        : "not-active"
-                                }`}
-                                id="alltask-tab"
-                                type="button"
-                                role="tab"
-                                aria-controls="alltask"
-                                aria-selected={activeTab === "alltask"}
-                                onClick={() => setActiveTab("alltask")}
-                            >
-                                All Task
-                            </a>
-                        </li>
+                        {tabs.map((tab) => (
+                            <li className="nav-item" key={tab.key}>
+                                <a
+                                    className={`nav-link ${
+                                        activeTab === tab.key
+                                            ? "active show font-weight-bold"
+                                            : "not-active"
+                                    }`}
+                                    id={`${tab.key}-tab`}
+                                    type="button"
+                                    role="tab"
+                                    aria-controls={tab.key}
+                                    aria-selected={activeTab === tab.key}
+                                    onClick={() => setActiveTab(tab.key)}
+                                >
+                                    {tab.label}
+                                </a>
+                            </li>
+                        ))}
                     </ul>
                     <div className="tab-content" style={{ height: "550px" }}>
-                        <div
-                            className={`tab-pane fade ${
-                                activeTab === "assignedtask"
-                                    ? "active show"
-                                    : ""
-                            }`}
-                            id="assignedtask"
-                            role="tabpanel"
-                            aria-labelledby="assignedtask-tab"
-                        >
-                            <Table
-                                columns={columns}
-                                apiEndpoint={
-                                    EndPointRouteTJSL.ProposalListMyTask
-                                }
-                                linkDetail={RouteTJSL.DetailProposal}
-                                toCurrencyColumn={[""]}
-                                dateFormatColumn={[""]}
-                                yearFormatColumn={[""]}
-                                sorting={true}
-                                sortColumn={sortColumn}
-                                sortOrder={sortOrder}
-                                setSortColumn={setSortColumn}
-                                setSortOrder={setSortOrder}
-                                minHeight="550px" // Set a smaller minHeight for tab-pane
-                                // --- Pass filter values ---
-                                searchTerm={searchTerm}
-                                yearFilter={yearFilter}
-                                statusFilter={statusFilter}
-                                showYearFilter={showYearFilter}
-                                showStatusFilter={showStatusFilter}
-                            />
-                        </div>
-                        <div
-                            className={`tab-pane fade ${
-                                activeTab === "alltask" ? "active show" : ""
-                            }`}
-                            id="alltask"
-                            role="tabpanel"
-                            aria-labelledby="alltask-tab"
-                        >
-                            <Table
-                                columns={columns}
-                                apiEndpoint={
-                                    EndPointRouteTJSL.ProposalListAllTask
-                                }
-                                linkDetail={RouteTJSL.DetailProposal}
-                                toCurrencyColumn={[""]}
-                                dateFormatColumn={[""]}
-                                yearFormatColumn={[""]}
-                                sorting={true}
-                                sortColumn={sortColumn}
-                                sortOrder={sortOrder}
-                                setSortColumn={setSortColumn}
-                                setSortOrder={setSortOrder}
-                                minHeight="550px" // Set a smaller minHeight for tab-pane
-                                // --- Pass filter values ---
-                                searchTerm={searchTerm}
-                                yearFilter={yearFilter}
-                                statusFilter={statusFilter}
-                                showYearFilter={showYearFilter}
-                                showStatusFilter={showStatusFilter}
-                            />
-                        </div>
+                        {tabs.map((tab, idx) => (
+                            <div
+                                key={tab.key}
+                                className={`tab-pane fade ${
+                                    activeTab === tab.key ? "active show" : ""
+                                }`}
+                                id={tab.key}
+                                role="tabpanel"
+                                aria-labelledby={`${tab.key}-tab`}
+                            >
+                                {activeTab === tab.key && renderTabContent(idx)}
+                            </div>
+                        ))}
                     </div>
                 </div>
             </div>

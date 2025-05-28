@@ -234,7 +234,9 @@ const Table = ({
                                                     ? "Aksi"
                                                     : col.header}
                                             </span>
-                                            {col.header != "Action" &&
+                                            {col.header !== "Action" &&
+                                                col.header.toLowerCase() !==
+                                                    "aksi" &&
                                                 sorting && (
                                                     <span className="ml-1">
                                                         {sortOrder === null ? (

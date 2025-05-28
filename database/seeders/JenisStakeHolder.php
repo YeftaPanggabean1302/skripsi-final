@@ -22,7 +22,7 @@ class JenisStakeHolder extends Seeder
             ['nama' => 'Pemda', 'created_by' => 1, 'updated_by' => 1],
             ['nama' => 'Lembaga Pendidikan', 'created_by' => 1, 'updated_by' => 1],
             ['nama' => 'NGO/Yayasan', 'created_by' => 1, 'updated_by' => 1],
-            ['nama' => 'Pilih Internal', 'created_by' => 1, 'updated_by' => 1],
+            ['nama' => 'Internal', 'created_by' => 1, 'updated_by' => 1],
             ['nama' => 'Lainnya', 'created_by' => 1, 'updated_by' => 1],
         ];
 

@@ -16,17 +16,9 @@ class Proposal extends Model
 
     protected $guarded = ['id'];
 
-    public function proposalLembagaPenerima()  {
-        return $this->hasMany(ProposalLembagaPenerima::class, 'proposal_id', 'id');
-    }
-
-    public function proposalLembagaPenyalur()  {
-        return $this->hasOne(ProposalLembagaPenyalur::class, 'proposal_id', 'id');
-    }
 
     public function users() {
         return $this->belongsTo(User::class, 'users_pic_id', 'id');
-
     }
 
     public function tema() {

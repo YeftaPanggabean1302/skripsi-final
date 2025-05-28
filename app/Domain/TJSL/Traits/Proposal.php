@@ -22,7 +22,7 @@ trait Proposal
         // Get the latest proposal code for the current year
         $latest = ProposalModel::whereYear('created_at', $year)
             ->orderByDesc('id')
-            ->value('nomor_proposal');
+            ->value('no_proposal');
 
         $nextNumber = 1;
 
