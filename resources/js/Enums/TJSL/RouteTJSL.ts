@@ -19,8 +19,10 @@ export const RouteTJSL = {
     EditProposal: "/tjsl/proposal/edit",
 
     LembagaPenerimaBantuan: "/tjsl/lembaga-penerima-bantuan",
+    ViewLembagaPenerimaBantuan: "/tjsl/lembaga-penerima-bantuan/view",
     CreateLembagaPenerimaBantuan: "/tjsl/lembaga-penerima-bantuan/create",
     DetailLembagaPenerimaBantuan: "/tjsl/lembaga-penerima-bantuan/detail",
+    DetailViewLembagaPenerimaBantuan: "/tjsl/lembaga-penerima-bantuan/detail/view",
     EditLembagaPenerimaBantuan: "/tjsl/lembaga-penerima-bantuan/edit",
 //  DeleteLembagaPenerimaBantuan: "/tjsl/lembaga-penerima-bantuan/delete",
 

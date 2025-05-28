@@ -68,6 +68,8 @@ const InputForm: React.FC<InputFormProperty> = ({
                     .replace(/fpkk/gi, "FPKK")
                     .replace(/pumk/gi, "PUMK")
                     .replace(/pic/gi, "PIC")
+                    .replace(/npwp/gi, "NPWP")
+                    .replace(/nib/gi, "NIB")
                     .replace(
                         /_./g,
                         (match) => " " + match.charAt(1).toUpperCase(),
@@ -81,6 +83,8 @@ const InputForm: React.FC<InputFormProperty> = ({
                     .replace(/fpkk/gi, "FPKK")
                     .replace(/pumk/gi, "PUMK")
                     .replace(/pic/gi, "PIC")
+                    .replace(/npwp/gi, "NPWP")
+                    .replace(/nib/gi, "NIB")
                     .replace(
                         /_./g,
                         (match) => " " + match.charAt(1).toUpperCase(),

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\TJSL\LembagaPenerimaBantuan;
 
 use App\Domain\MasterData\Models\Location;
+use App\Domain\PUMK\MasterData\Traits\NumbersFormat;
 use App\Domain\TJSL\LogHistory\Models\LogHistoryTjsl;
 use App\Domain\TJSL\LogHistory\Traits\LogHistoryTjslTraits;
 use App\Domain\TJSL\MasterData\Models\KriteriaLembagaPenyalur;
@@ -29,79 +30,13 @@ class IndexController extends Controller
 
     public function Index()
     {
-
         return Inertia::render('TJSL/MasterData/LembagaPenerimaBantuan/Index');
     }
 
-    // public function list(Request $request)
-    // {
-    //     // Dummy data array
-    //     $dummyData = [];
-    //     $names = [
-    //         'Yayasan Peduli Bangsa', 'Lembaga Sosial Sejahtera', 'Komunitas Harapan Baru',
-    //         'Yayasan Cinta Kasih', 'Lembaga Kesejahteraan Rakyat', 'Komunitas Inspirasi Muda',
-    //         'Yayasan Anak Bangsa', 'Lembaga Harapan Sejahtera', 'Komunitas Peduli Sesama',
-    //         'Yayasan Cahaya Hati', 'Lembaga Sosial Mandiri', 'Komunitas Berbagi Rezeki',
-    //         'Yayasan Bina Insan', 'Lembaga Peduli Umat', 'Komunitas Sahabat Muda',
-    //         'Yayasan Kasih Ibu', 'Lembaga Karya Bakti', 'Komunitas Pemuda Mandiri',
-    //         'Yayasan Lentera Bangsa', 'Lembaga Sosial Cemerlang', 'Komunitas Tangan Terbuka',
-    //         'Yayasan Asa Bangsa', 'Lembaga Peduli Anak', 'Komunitas Inspirasi Bangsa',
-    //         'Yayasan Bintang Timur', 'Lembaga Kesejahteraan Sosial', 'Komunitas Berbagi Kasih',
-    //         'Yayasan Pelita Hati', 'Lembaga Sosial Peduli', 'Komunitas Anak Negeri',
-    //         'Yayasan Harapan Baru', 'Lembaga Karya Sosial', 'Komunitas Muda Berkarya',
-    //         'Yayasan Cahaya Bangsa', 'Lembaga Peduli Sesama', 'Komunitas Sahabat Insan',
-    //         'Yayasan Bina Karya', 'Lembaga Sosial Mandiri Sejahtera', 'Komunitas Pemuda Inspiratif',
-    //         'Yayasan Kasih Bangsa', 'Lembaga Kesejahteraan Anak', 'Komunitas Berbagi Harapan',
-    //         'Yayasan Lentera Hati', 'Lembaga Sosial Masyarakat', 'Komunitas Tangan Kasih',
-    //         'Yayasan Asa Insan', 'Lembaga Peduli Negeri', 'Komunitas Inspirasi Anak',
-    //         'Yayasan Bintang Hati', 'Lembaga Kesejahteraan Masyarakat', 'Komunitas Berbagi Inspirasi',
-    //     ];
-    //     $addresses = [
-    //         'Jl. Merdeka No. 123, Jakarta', 'Jl. Sudirman No. 45, Bandung', 'Jl. Diponegoro No. 67, Surabaya',
-    //         'Jl. Ahmad Yani No. 10, Medan', 'Jl. Gajah Mada No. 88, Semarang', 'Jl. Pemuda No. 21, Yogyakarta',
-    //         'Jl. Pahlawan No. 5, Makassar', 'Jl. Sisingamangaraja No. 9, Palembang', 'Jl. Gatot Subroto No. 33, Denpasar',
-    //         'Jl. Asia Afrika No. 77, Bandung', 'Jl. Imam Bonjol No. 12, Jakarta', 'Jl. Dipatiukur No. 14, Bandung',
-    //         'Jl. Slamet Riyadi No. 56, Solo', 'Jl. Jenderal Sudirman No. 100, Pekanbaru', 'Jl. Ahmad Yani No. 23, Balikpapan',
-    //         'Jl. S. Parman No. 19, Malang', 'Jl. Dr. Sutomo No. 11, Medan', 'Jl. Teuku Umar No. 8, Banda Aceh',
-    //         'Jl. Raden Intan No. 17, Lampung', 'Jl. Hasanuddin No. 22, Makassar', 'Jl. Diponegoro No. 30, Surabaya',
-    //         'Jl. Pemuda No. 44, Semarang', 'Jl. Gajah Mada No. 55, Pontianak', 'Jl. Ahmad Yani No. 66, Samarinda',
-    //         'Jl. Pahlawan No. 77, Malang', 'Jl. Sisingamangaraja No. 88, Medan', 'Jl. Gatot Subroto No. 99, Denpasar',
-    //         'Jl. Asia Afrika No. 11, Bandung', 'Jl. Imam Bonjol No. 22, Jakarta', 'Jl. Dipatiukur No. 33, Bandung',
-    //         'Jl. Slamet Riyadi No. 44, Solo', 'Jl. Jenderal Sudirman No. 55, Pekanbaru', 'Jl. Ahmad Yani No. 77, Balikpapan',
-    //         'Jl. S. Parman No. 88, Malang', 'Jl. Dr. Sutomo No. 99, Medan', 'Jl. Teuku Umar No. 12, Banda Aceh',
-    //         'Jl. Raden Intan No. 13, Lampung', 'Jl. Hasanuddin No. 14, Makassar', 'Jl. Diponegoro No. 15, Surabaya',
-    //         'Jl. Pemuda No. 16, Semarang', 'Jl. Gajah Mada No. 17, Pontianak', 'Jl. Ahmad Yani No. 18, Samarinda',
-    //         'Jl. Pahlawan No. 19, Malang', 'Jl. Sisingamangaraja No. 20, Medan', 'Jl. Gatot Subroto No. 21, Denpasar',
-    //         'Jl. Asia Afrika No. 22, Bandung', 'Jl. Imam Bonjol No. 23, Jakarta', 'Jl. Dipatiukur No. 24, Bandung',
-    //         'Jl. Slamet Riyadi No. 25, Solo', 'Jl. Jenderal Sudirman No. 26, Pekanbaru', 'Jl. Ahmad Yani No. 27, Balikpapan',
-    //     ];
-    //     $kriterias = ['Aktif', 'Tidak Aktif'];
-    //     for ($i = 1; $i <= 51; $i++) {
-    //         $dummyData[] = [
-    //         'id' => $i,
-    //         'nama' => $names[($i - 1) % count($names)],
-    //         'alamat' => $addresses[($i - 1) % count($addresses)],
-    //         'npwp' => sprintf('%02d.%03d.%03d.%1d-%03d.%03d', $i, 100 + $i, 200 + $i, $i % 10, 900 - $i, $i * 3),
-    //         'nib' => str_pad((string)(900000000 + $i * 12345), 9, '0', STR_PAD_LEFT),
-    //         'nama_pic' => 'PIC ' . $i,
-    //         'kriteria' => $kriterias[$i % 2],
-    //         ];
-    //     }
-
-    //     // Simulate pagination
-    //     $page = $request->get('page', 1);
-    //     $perPage = $request->get('per_page', 10);
-    //     $offset = ($page - 1) * $perPage;
-    //     $paginatedData = array_slice($dummyData, $offset, $perPage);
-
-    //     return [ 'data' => [
-    //         'data' => $paginatedData,
-    //         'current_page' => $page,
-    //         'per_page' => $perPage,
-    //         'total' => count($dummyData),
-    //         'last_page' => ceil(count($dummyData) / $perPage),
-    //     ]];
-    // }
+    public function IndexView()
+    {
+        return Inertia::render('TJSL/LembagaPenerimaBantuan/Index');
+    }
 
     public function list(Request $request)
     {
@@ -128,6 +63,11 @@ class IndexController extends Controller
                     ->orWhere('lembaga_penerima_bantuan_tjsl.nama_pic', 'like', "%$search%")
                     ->orWhere('kriteria.kriteria', 'like', "%$search%");
             });
+        }
+
+        // Filter by status lembaga if provided
+        if ($request->has('status_lembaga') && !empty($request->input('status_lembaga'))) {
+            $query->where('kriteria_id', $request->input('status_lembaga'));
         }
 
         // Optional: Sort
@@ -166,11 +106,8 @@ class IndexController extends Controller
             }
         }
 
-        $locations = Location::select('province', 'city', 'region', 'postal_code')->get();
-
         return Inertia::render('TJSL/MasterData/LembagaPenerimaBantuan/Create', [
             'listWilayah' => $mappedWilayah, // send as array of ['wilayah' => ..., 'region' => ...]
-            'locations' => $locations,
         ]);
     }
 
@@ -492,6 +429,57 @@ class IndexController extends Controller
         $this->auditCustomLog(LembagaPenerimaBantuan::class, "Open Detail Tab", $id);
 
         return Inertia::render("TJSL/MasterData/LembagaPenerimaBantuan/Detail", [
+            "details" => $details,
+            "statuses" => $statuses
+        ]);
+    }
+
+    public function detailView($id)
+    {
+        if (empty($id)) :
+            return redirect()->route("tjsl.lembaga-penerima_bantuan.index");
+        endif;
+
+        // Get Detail Penyalur
+        // $details = ProposalLembagaPenyalur::with('masterLembagaPenyalur', 'proposal')->where("id", $id)->first();
+         $details = LembagaPenerimaBantuan::query()
+            ->select(
+                'lembaga_penerima_bantuan_tjsl.id',
+                'lembaga_penerima_bantuan_tjsl.nama',
+                'lembaga_penerima_bantuan_tjsl.alamat',
+                'lembaga_penerima_bantuan_tjsl.deskripsi',
+                'lembaga_penerima_bantuan_tjsl.npwp',
+                'lembaga_penerima_bantuan_tjsl.nib',
+                'lembaga_penerima_bantuan_tjsl.nama_pic',
+                'lembaga_penerima_bantuan_tjsl.nomor_kontak_pic',
+                'lembaga_penerima_bantuan_tjsl.email',
+                'lembaga_penerima_bantuan_tjsl.nama_bank',
+                'lembaga_penerima_bantuan_tjsl.nama_akun_rekening',
+                'lembaga_penerima_bantuan_tjsl.nomor_rekening',
+                'lembaga_penerima_bantuan_tjsl.latitude',
+                'lembaga_penerima_bantuan_tjsl.longitude',
+                'wilayah_tjsl.nama as wilayah',
+                'locations.province as provinsi',
+                'locations.city as kota_kabupaten',
+                'lembaga_penerima_bantuan_tjsl.dokument',
+                DB::raw("COALESCE(kriteria.kriteria, '-') as kriteria")
+            )
+            ->leftJoin('wilayah_tjsl', 'lembaga_penerima_bantuan_tjsl.wilayah_id', '=', 'wilayah_tjsl.id')
+            ->leftJoin('locations', 'lembaga_penerima_bantuan_tjsl.locations_id', '=', 'locations.id')
+            ->leftJoin('kriteria_lembaga_penyalur_tjsl as kriteria', 'lembaga_penerima_bantuan_tjsl.kriteria_id', '=', 'kriteria.id')
+            ->where("lembaga_penerima_bantuan_tjsl.id", $id)
+            ->first();
+
+        $statuses = KriteriaLembagaPenyalur::get(['id as value', 'kriteria as label'])->toArray();
+
+        if (empty($details)) :
+            return redirect()->route("tjsl.lembaga-penerima_bantuan.index");
+        endif;
+
+        // Create logs
+        $this->auditCustomLog(LembagaPenerimaBantuan::class, "Open Detail Tab", $id);
+
+        return Inertia::render("TJSL/LembagaPenerimaBantuan/Detail", [
             "details" => $details,
             "statuses" => $statuses
         ]);

@@ -26,6 +26,10 @@ const UpdateStatusButton: React.FC<UpdateStatusButtonProps> = ({
     const [loading, setLoading] = useState(false);
 
     const handleUpdate = async () => {
+        if (!status) {
+            setError('"Status Lembaga Penerima Bantuan" dibutuhkan.');
+            return;
+        }
         setLoading(true);
         try {
             const response = await axios.post(url, {

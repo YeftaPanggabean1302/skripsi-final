@@ -21,6 +21,7 @@ const UploadDokumenButton: React.FC<UploadDokumenButtonProps> = ({
     const [showModal, setShowModal] = useState(false);
 
     const handleFileChange = (selectedFiles: File[] | null) => {
+        setError(null);
         if (selectedFiles && selectedFiles.length > 0) {
             setFile(selectedFiles); // Store all selected files
         } else {
@@ -30,7 +31,7 @@ const UploadDokumenButton: React.FC<UploadDokumenButtonProps> = ({
 
     const handleUpload = async () => {
         if (!file) {
-            setError("Please select a file");
+            setError("Belum memilih file");
             return;
         }
 
@@ -139,8 +140,10 @@ const UploadDokumenButton: React.FC<UploadDokumenButtonProps> = ({
                 >
                     <DragnDropFileInputForm
                         onChange={handleFileChange}
-                        acceptTypes={["pdf"]}
-                        maxSizeMB={10}
+                        acceptTypes={["pdf", "png", "jpg"]}
+                        multiple={true}
+                        maxSizeMB={100}
+                        required={true}
                     />
                     {error && (
                         <div className="text-danger small mt-2">{error}</div>
@@ -169,7 +172,12 @@ const UploadDokumenButton: React.FC<UploadDokumenButtonProps> = ({
                                         borderRadius: "8px",
                                         minWidth: "120px",
                                         minHeight: "40px",
+                                        pointerEvents:
+                                            file && file.length > 0
+                                                ? "auto"
+                                                : "none",
                                     }}
+                                    disabled={!file || file.length === 0}
                                 >
                                     Kirim
                                 </button>

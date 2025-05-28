@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Link } from "@inertiajs/inertia-react";
 import { YearList } from "@/Enums/YearList";
-import { StatusList } from "@/Enums/StatusList";
+import { StatusLembagaList, StatusList } from "@/Enums/StatusList";
 import FilterBox from "../../Inputs/FilterBox";
 import Table from "../Main/Table";
 
@@ -13,6 +13,7 @@ interface TableProps {
     apiEndpoint: string;
     // showYearFilter?: boolean;
     // showStatusFilter?: boolean;
+    showStatusLembagaFilter?: boolean;
     showButtonAdd?: boolean;
     showSearch?: boolean;
     toCurrencyColumn?: string[];
@@ -32,6 +33,7 @@ const TableTJSL = ({
     showSearch = true,
     // showYearFilter = true,
     // showStatusFilter = true,
+    showStatusLembagaFilter = false,
     showButtonAdd = true,
     toCurrencyColumn = [],
     dateFormatColumn = [],
@@ -42,8 +44,12 @@ const TableTJSL = ({
     const [searchTerm, setSearchTerm] = useState("");
     const [yearFilter, setYearFilter] = useState<string | number>("");
     const [statusFilter, setStatusFilter] = useState<string | number>("");
+    const [statusLembagaFilter, setStatusLembagaFilter] = useState<
+        string | number
+    >("");
     const [sortColumn, setSortColumn] = useState<string | null>(null);
     const [sortOrder, setSortOrder] = useState(null);
+    console.log("statusLembagaFilter", showStatusLembagaFilter);
 
     return (
         <>
@@ -98,7 +104,19 @@ const TableTJSL = ({
                         </Link>
                     )}
 
-                    
+                    {showStatusLembagaFilter && (
+                        <FilterBox
+                            items={StatusLembagaList}
+                            onChange={setStatusLembagaFilter}
+                            defaultValue={statusLembagaFilter}
+                            placeholderOptions={"Status"}
+                            selectAll={true}
+                            addStyle={{
+                                fontSize: "0.9rem",
+                                minWidth: "fit-content",
+                            }}
+                        />
+                    )}
                 </div>
             </div>
 
@@ -117,6 +135,7 @@ const TableTJSL = ({
                     searchTerm={searchTerm}
                     // yearFilter={yearFilter}
                     // statusFilter={statusFilter}
+                    statusLembagaFilter={statusLembagaFilter}
                     sorting={true}
                     sortColumn={sortColumn}
                     sortOrder={sortOrder}
@@ -124,6 +143,7 @@ const TableTJSL = ({
                     setSortOrder={setSortOrder}
                     // showYearFilter={showYearFilter}
                     // showStatusFilter={showStatusFilter}
+                    showStatusLembagaFilter={showStatusLembagaFilter}
                 />
             </div>
         </>

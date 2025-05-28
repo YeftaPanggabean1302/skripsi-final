@@ -24,3 +24,9 @@ export const StatusMediaList = [
     { value: "email", label: "Email" },
     { value: "system", label: "System" },
 ];
+
+export const StatusLembagaList = [
+    { value: "1", label: "Dapat Di Percaya" },
+    { value: "2", label: "Dicek Lebih Lanjut" },
+    { value: "3", label: "Blocklist" },
+];

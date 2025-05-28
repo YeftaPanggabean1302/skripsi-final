@@ -1,5 +1,5 @@
 import classNames from "classnames";
-import { isNull } from "lodash";
+import { isNull, max } from "lodash";
 import React, { useEffect, useRef, useState } from "react";
 
 interface GoogleAddressValue {
@@ -25,6 +25,8 @@ interface GoogleAddressProperty {
     addClassLabel?: string;
     min?: string;
     module?: string;
+    maxLength?: number;
+    minLength?: number;
 }
 
 const GOOGLE_MAPS_API_KEY = "AIzaSyDe4FsF5jvvgX_H7CfyN4BJDMBWcvBX3Yc"; // Replace with your API key
@@ -139,6 +141,8 @@ const GoogleAddress: React.FC<GoogleAddressProperty> = ({
     addClassLabel = "",
     min = "",
     module = "",
+    maxLength = 50,
+    minLength = 3,
 }) => {
     const [error, setError] = useState<string | null>(null);
     const [address, setAddress] = useState<string>(
@@ -224,19 +228,26 @@ const GoogleAddress: React.FC<GoogleAddressProperty> = ({
                     const wilayah = mapProvinceToRegion(province);
                     const postalCode = extractPostalCode(
                         result.address_components,
-                    ); // <-- Add this
+                    );
                     setLat(location.lat());
                     setLng(location.lng());
                     setError(null);
+
+                    // If postalCode is null or empty, set wilayah, province, city to null
+                    const finalProvince = postalCode ? province : null;
+                    const finalCity = postalCode ? city : null;
+                    const finalWilayah = postalCode ? wilayah : null;
+                    const finalPostalCode = postalCode || null;
+
                     if (onChange)
                         onChange({
                             address: result.formatted_address,
                             lat: location.lat(),
                             lng: location.lng(),
-                            province,
-                            city,
-                            wilayah,
-                            postalCode, // <-- Add this
+                            province: finalProvince,
+                            city: finalCity,
+                            wilayah: finalWilayah,
+                            postalCode: finalPostalCode,
                         });
                 } else {
                     setLat(null);
@@ -250,7 +261,7 @@ const GoogleAddress: React.FC<GoogleAddressProperty> = ({
                             province: "",
                             city: "",
                             wilayah: "",
-                            postalCode: "", // <-- Add this
+                            postalCode: "",
                         });
                 }
             },
@@ -312,6 +323,7 @@ const GoogleAddress: React.FC<GoogleAddressProperty> = ({
             if (onChange) {
                 const { city, province } = extractProvinceAndCity(inputValue);
                 const wilayah = mapProvinceToRegion(province);
+
                 onChange({
                     address: inputValue,
                     lat,
@@ -343,18 +355,31 @@ const GoogleAddress: React.FC<GoogleAddressProperty> = ({
                     const wilayah = mapProvinceToRegion(province);
                     const postalCode = extractPostalCode(
                         result.address_components,
-                    ); // <-- Add this
+                    );
                     setLat(location.lat());
                     setLng(location.lng());
                     setError(null);
+
+                    // If postalCode is null or empty, set wilayah, province, city to null
+                    const finalProvince = postalCode ? province : null;
+                    const finalCity = postalCode ? city : null;
+                    const finalWilayah = postalCode ? wilayah : null;
+                    const finalPostalCode = postalCode || null;
+                    console.log(
+                        postalCode,
+                        finalProvince,
+                        finalCity,
+                        finalWilayah,
+                    );
+
                     const value = {
                         address: result.formatted_address,
                         lat: location.lat(),
                         lng: location.lng(),
-                        province,
-                        city,
-                        wilayah,
-                        postalCode, // <-- Add this
+                        finalProvince,
+                        finalCity,
+                        finalWilayah,
+                        finalPostalCode,
                     };
                     if (onChange) onChange(value);
                 } else {
@@ -372,7 +397,7 @@ const GoogleAddress: React.FC<GoogleAddressProperty> = ({
                         province,
                         city,
                         wilayah,
-                        postalCode: "", // <-- Add this
+                        postalCode: "",
                     };
                     if (onChange) onChange(value);
                 }
@@ -416,6 +441,8 @@ const GoogleAddress: React.FC<GoogleAddressProperty> = ({
                     if (address.length > 3 && suggestions.length > 0)
                         setShowSuggestions(true);
                 }}
+                maxLength={maxLength ? maxLength : undefined}
+                minLength={minLength ? minLength : undefined}
             />
             {showSuggestions && suggestions.length > 0 && (
                 <ul

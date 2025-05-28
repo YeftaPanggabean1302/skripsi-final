@@ -270,14 +270,16 @@ export const SubmitButton = ({
                 validateNibUnique(),
             ]);
 
+            let hasError = false;
+
             if (!isNomorMemoValid) {
                 setFieldError("nomor_memo", "Nomor Memo ini sudah terdaftar.");
-                return;
+                hasError = true;
             }
 
             if (!isTanggalMemoValid) {
                 // Error already set in validateTanggalMemo
-                return;
+                hasError = true;
             }
 
             if (!isNpwpValid) {
@@ -285,7 +287,7 @@ export const SubmitButton = ({
                     "npwp_lembaga_penerima_bantuan",
                     "NPWP ini sudah terdaftar.",
                 );
-                return;
+                hasError = true;
             }
 
             if (!isNibValid) {
@@ -293,6 +295,10 @@ export const SubmitButton = ({
                     "nib_lembaga_penerima_bantuan",
                     "NIB ini sudah terdaftar.",
                 );
+                hasError = true;
+            }
+
+            if (hasError) {
                 return;
             }
 
