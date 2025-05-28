@@ -63,7 +63,7 @@ const TableTJSL = ({
                             <input
                                 type="text"
                                 className="fs-9"
-                                placeholder="Pencarian dataku ..."
+                                placeholder="Pencarian data ..."
                                 value={searchTerm}
                                 onChange={(e) => setSearchTerm(e.target.value)}
                             />

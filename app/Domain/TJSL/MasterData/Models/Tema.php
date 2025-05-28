@@ -9,4 +9,9 @@ class Tema extends Model
 {
     use HasFactory;
     protected $table = 'tema_tjsl';
+
+    public function proposal()
+    {
+        return $this->hasMany(Proposal::class, 'tema_id', 'id');
+    }
 }
