@@ -50,8 +50,10 @@ export const EndPointRouteTJSL = {
     ProposalUpdate : "/tjsl/proposal/update",
     ProposalHistoryLog: "/tjsl/proposal/historylog",
     ProposalStakeholder : "/tjsl/proposal/stakeholderList",
+    ProposaStakeholderDetail : "/tjsl/proposal/stakeholderDetail",
     ProposalLembagaPenyalur : "/tjsl/proposal/lembaga-penyalur-list",
     ProposalLembagaPenerima : "/tjsl/proposal/lembaga-penerima-list",
+    ProposalLembagaPenerimaDetail: "/tjsl/proposal/lembaga-penerima-detail",
     ProposalLdap : "/tjsl/proposal/get-ldap-user",
 
     StakeholderMasterList: "/tjsl/stakeholder/list",

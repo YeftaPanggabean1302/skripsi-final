@@ -14,4 +14,9 @@ class Stakeholder extends Model
     protected $table = 'stakeholder_tjsl';
 
     protected $guarded = ['id'];
+
+    public function partai()
+    {
+        return $this->belongsTo(PartaiTJSL::class, 'partai_id');
+    }
 }

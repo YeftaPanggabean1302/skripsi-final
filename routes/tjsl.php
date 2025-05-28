@@ -48,6 +48,8 @@ Route::middleware('auth')->group(function () {
         Route::get('/download/{id}', [Proposal::class, 'download']);
         Route::post('/take-over/{id}', [Proposal::class, 'takeover']);
         Route::get('/changestatus/{id}/{status}', [Proposal::class, 'changeStatusProposal']);
+        Route::get('/stakeholderDetail/{id}', [Proposal::class, 'stakeholderDetail']);
+        Route::get('/lembaga-penerima-detail/{id}', [Proposal::class, 'getLembagaPenerimaDetail']);
     });
 
     Route::prefix('lembaga-penerima-bantuan')->group(function () {

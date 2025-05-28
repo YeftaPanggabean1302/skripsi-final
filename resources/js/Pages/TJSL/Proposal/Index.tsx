@@ -1,4 +1,4 @@
-import TableTJSL from "@/Components/TJSL/Components/Table/Proposal/TableTJSL";
+import TableTJSL from "@/Components/TJSL/Components/Table/WithTabPane/TableTJSL";
 import { EndPointRouteTJSL, RouteTJSL } from "@/Enums/TJSL/RouteTJSL";
 import MainTJSL from "@/Layouts/MainTJSL";
 import { TableProposalColumns } from "@/Modules/TJSL/Data/Table";
@@ -19,10 +19,21 @@ const Index = () => {
                 <TableTJSL
                     linkAdd={`${RouteTJSL.CreateProposal}`}
                     linkDetail={`${RouteTJSL.DetailProposal}`}
-                    columns={TableProposalColumns}
-                    yearFormatColumn={["tahun"]}
-                    dateFormatColumn={["tanggal_proposal"]}
                     showButtonAdd={true}
+                    tabs={[
+                        {
+                            key: "mytask",
+                            label: "Assigned Task",
+                            apiEndpoint: EndPointRouteTJSL.ProposalListMyTask,
+                            columns: TableProposalColumns,
+                        },
+                        {
+                            key: "alltask",
+                            label: "All Task",
+                            apiEndpoint: EndPointRouteTJSL.ProposalListAllTask,
+                            columns: TableProposalColumns,
+                        },
+                    ]}
                 />
             </MainTJSL>
         </>

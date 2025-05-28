@@ -11,7 +11,7 @@ interface InputFormProperty {
     required?: boolean; // Added required prop
     acceptTypes?: "pdf" | "image" | "both" | "excel"; // Accept types (pdf, image, or both)
     customAcceptedTypes?: string; // New prop for custom file extensions when using "both"
-    maxSize?: number; // Optional maximum file size in bytes
+    maxSize?: number; // Optional maximum file size in MB
     errorMessage?: string; // Prop for error message
     multiple?: boolean;
     addClassLabel?: string;
@@ -28,7 +28,7 @@ const FileInputForms = ({
     required,
     acceptTypes = "both",
     customAcceptedTypes,
-    maxSize = 10.3, // Default max size: no limit
+    maxSize = 10.3, // Default max size: 10.3 MB
     errorMessage, // Prop for error message
     multiple = true,
     addClassLabel = "",
