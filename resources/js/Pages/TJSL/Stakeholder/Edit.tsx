@@ -24,7 +24,6 @@ const Edit = ({
             value: j.id,
             label: j.nama || `Stakeholder #${j.id}`,
         })),
-        { value: "lainnya", label: "Lainnya" },
     ];
 
     // Map partai to SelectForm items format
@@ -82,11 +81,10 @@ const Edit = ({
                 newForm["nama_lembaga"] = stakeholder.nama_lembaga;
             if (stakeholder.nama_pemda)
                 newForm["pemerintah_daerah"] = stakeholder.nama_pemda;
-            if (stakeholder.nama_pengusul_kemenkeu)
-                newForm["nama_pengusul_kemenkeu"] =
-                    stakeholder.nama_pengusul_kemenkeu;
-            if (stakeholder.nama_jabatan)
-                newForm["nama_jabatan"] = stakeholder.nama_jabatan;
+            if (stakeholder.nama_pengusul)
+                newForm["nama_pengusul_kemenkeu"] = stakeholder.nama_pengusul;
+            if (stakeholder.jabatan)
+                newForm["nama_jabatan"] = stakeholder.jabatan;
             setForm(newForm);
         }
     }, [stakeholder, jenisStakeholder]);
@@ -406,14 +404,14 @@ const Edit = ({
                 </div>
                 <div className="row justify-content-center mt-3">
                     <div className="col-6">
-                        {renderInput("email", "Email", "Masukan Email")}
-                    </div>
-                    <div className="col-6">
                         {renderInput(
                             "nomer_kontak_narahubung",
                             "Nomer Kontak Narahubung",
                             "Masukan Nomor Kontak Narahubung",
                         )}
+                    </div>
+                    <div className="col-6">
+                        {renderInput("email", "Email", "Masukan Email")}
                     </div>
                 </div>
             </>
@@ -441,14 +439,14 @@ const Edit = ({
                 </div>
                 <div className="row justify-content-center mt-3">
                     <div className="col-6">
-                        {renderInput("email", "Email", "Masukan Email")}
-                    </div>
-                    <div className="col-6">
                         {renderInput(
                             "nomer_kontak_narahubung",
                             "Nomer Kontak Narahubung",
                             "Masukan Nomor Kontak Narahubung",
                         )}
+                    </div>
+                    <div className="col-6">
+                        {renderInput("email", "Email", "Masukan Email")}
                     </div>
                 </div>
             </>
@@ -610,11 +608,11 @@ const Edit = ({
     return (
         <MainTJSL
             header="Edit Stakeholder"
-            title="Edit Stakeholder"
+            title="Daftar Stakeholder"
             secondTitle={["Lihat Detil Stakeholder", "Edit Stakeholder"]}
             titleLinks={[
                 RouteTJSL.Stakeholder,
-                `${RouteTJSL.DeleteStakeholder}/${stakeholder?.id}`,
+                `${RouteTJSL.DetailStakeholder}/${stakeholder?.id}`,
             ]}
         >
             <CardForm
