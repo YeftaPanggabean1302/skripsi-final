@@ -19,4 +19,10 @@ class Stakeholder extends Model
     {
         return $this->belongsTo(PartaiTJSL::class, 'partai_id');
     }
+
+    public function jenis_stakeholder()
+    {
+        return $this->belongsTo(JenisStakeholder::class, 'jenis_stakeholder_id');
+
+    }
 }
