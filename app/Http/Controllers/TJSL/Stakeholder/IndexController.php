@@ -49,22 +49,109 @@ class IndexController extends Controller
     {
         $stakeholder = Stakeholder::query()
             ->select([
-                'jenis_stakeholder_tjsl.nama as jenis_stakeholder',
+                'stakeholder_tjsl.id',
                 'stakeholder_tjsl.jenis_stakeholder_id',
-                'stakeholder_tjsl.nama_pengusul',
-                'stakeholder_tjsl.nama_lembaga',
+                'stakeholder_tjsl.partai_id',
+                'stakeholder_tjsl.komisi',
                 'stakeholder_tjsl.nama_narahubung',
                 'stakeholder_tjsl.nomor_kontak_narahubung',
                 'stakeholder_tjsl.email_narahubung',
-                'stakeholder_tjsl.id'
+                'stakeholder_tjsl.nama_wilayah',
+                'stakeholder_tjsl.jabatan',
+                'stakeholder_tjsl.nama_lembaga',
+                'stakeholder_tjsl.nama_pengusul',
+                'stakeholder_tjsl.nama_pemda',
+                'jenis_stakeholder_tjsl.nama as jenis_stakeholder',
             ])
             ->leftJoin('jenis_stakeholder_tjsl', 'jenis_stakeholder_tjsl.id', '=', 'stakeholder_tjsl.jenis_stakeholder_id')
             ->where('stakeholder_tjsl.id', $id)
             ->first();
 
-        // If type is 4, 6, or 7, use nama_lembaga as nama_pengusul
+        // Map for frontend VerticalTable
+        $fieldsMap = [
+            1 => [ // DPR
+                ['label' => 'Nama Pengusul', 'key' => 'nama_pengusul'],
+                ['label' => 'Komisi', 'key' => 'komisi'],
+                ['label' => 'Nama Partai', 'key' => 'partai_id'],
+                ['label' => 'Kontak Pengusul', 'key' => 'nomor_kontak_narahubung'],
+                ['label' => 'Nama Narahubung', 'key' => 'nama_narahubung'],
+                ['label' => 'Nomor Kontak Narahubung', 'key' => 'nomor_kontak_narahubung'],
+                ['label' => 'Email', 'key' => 'email_narahubung'],
+            ],
+            2 => [ // DPD
+                ['label' => 'Nama Wilayah', 'key' => 'nama_wilayah'],
+                ['label' => 'Nama Pengusul', 'key' => 'nama_pengusul'],
+                ['label' => 'Nama Partai', 'key' => 'nama_partai'],
+                ['label' => 'Nama Narahubung', 'key' => 'nama_narahubung'],
+                ['label' => 'Nomor Kontak Narahubung', 'key' => 'nomor_kontak_narahubung'],
+                ['label' => 'Email', 'key' => 'email_narahubung'],
+            ],
+            3 => [ // KEMENKEU
+                ['label' => 'Nama Pengusul', 'key' => 'nama_pengusul'],
+                ['label' => 'Nama Jabatan', 'key' => 'jabatan'],
+                ['label' => 'Nama Narahubung', 'key' => 'nama_narahubung'],
+                ['label' => 'Nomor Kontak Narahubung', 'key' => 'nomor_kontak_narahubung'],
+                ['label' => 'Email', 'key' => 'email_narahubung'],
+            ],
+            4 => [ // LEMBAGA PEMERINTAH
+                ['label' => 'Nama Lembaga', 'key' => 'nama_lembaga'],
+                ['label' => 'Nama Pengusul', 'key' => 'nama_pengusul'],
+                ['label' => 'Nama Narahubung', 'key' => 'nama_narahubung'],
+                ['label' => 'Nomor Kontak Narahubung', 'key' => 'nomor_kontak_narahubung'],
+                ['label' => 'Email', 'key' => 'email_narahubung'],
+            ],
+            5 => [ // PEMDA
+                ['label' => 'Nama Pemda', 'key' => 'nama_pemda'],
+                ['label' => 'Nama Pengusul', 'key' => 'nama_pengusul'],
+                ['label' => 'Jabatan', 'key' => 'jabatan'],
+                ['label' => 'Nama Narahubung', 'key' => 'nama_narahubung'],
+                ['label' => 'Nomor Kontak Narahubung', 'key' => 'nomor_kontak_narahubung'],
+                ['label' => 'Email', 'key' => 'email_narahubung'],
+            ],
+            6 => [ // LEMBAGA PENDIDIKAN
+                ['label' => 'Nama Lembaga', 'key' => 'nama_lembaga'],
+                ['label' => 'Nama Narahubung', 'key' => 'nama_narahubung'],
+                ['label' => 'Nomor Kontak Narahubung', 'key' => 'nomor_kontak_narahubung'],
+                ['label' => 'Email', 'key' => 'email_narahubung'],
+            ],
+            7 => [ // NGO/YAYASAN
+                ['label' => 'Nama Lembaga', 'key' => 'nama_lembaga'],
+                ['label' => 'Nama Narahubung', 'key' => 'nama_narahubung'],
+                ['label' => 'Nomor Kontak Narahubung', 'key' => 'nomor_kontak_narahubung'],
+                ['label' => 'Email', 'key' => 'email_narahubung'],
+            ],
+            8 => [ // INTERNAL
+                ['label' => 'Nama Pengusul', 'key' => 'nama_pengusul'],
+                ['label' => 'Jabatan', 'key' => 'jabatan'],
+                ['label' => 'Nama Narahubung', 'key' => 'nama_narahubung'],
+                ['label' => 'Nomor Kontak Narahubung', 'key' => 'nomor_kontak_narahubung'],
+                ['label' => 'Email', 'key' => 'email_narahubung'],
+            ],
+        ];
+
+        // If type is 4, 6, or 7, use nama_lembaga as nama_pengusul for legacy compatibility
         if (in_array($stakeholder->jenis_stakeholder_id, [4, 6, 7])) {
             $stakeholder->nama_pengusul = $stakeholder->nama_lembaga;
+        }
+
+        // If type is 3 (KEMENKEU), use nama_pengusul_kemenkeu for frontend (legacy compatibility)
+        if ($stakeholder->jenis_stakeholder_id == 3) {
+            $stakeholder->nama_pengusul_kemenkeu = $stakeholder->nama_pengusul;
+        }
+
+        // If type is 5 (PEMDA), use pemerintah_daerah for frontend (legacy compatibility)
+        if ($stakeholder->jenis_stakeholder_id == 5) {
+            $stakeholder->pemerintah_daerah = $stakeholder->nama_pemda;
+        }
+
+        // If type is 2 (DPD), use nama_partai for frontend (legacy compatibility)
+        if ($stakeholder->jenis_stakeholder_id == 2 || $stakeholder->jenis_stakeholder_id == 1) {
+            // You may want to eager load partai name if needed
+            $stakeholder->nama_partai = null;
+            if ($stakeholder->partai_id) {
+                $partai = PartaiTJSL::find($stakeholder->partai_id);
+                $stakeholder->nama_partai = $partai ? $partai->nama : null;
+            }
         }
 
         // Check if stakeholder is used in proposal_tjsl table
@@ -73,6 +160,7 @@ class IndexController extends Controller
         return Inertia::render('TJSL/Stakeholder/Detail', [
             'active' => 'stakeholder',
             'data' => $stakeholder,
+            'fields' => $fieldsMap[$stakeholder->jenis_stakeholder_id] ?? [],
             'canDelete' => !$isUsed,
         ]);
     }
@@ -116,7 +204,7 @@ class IndexController extends Controller
 
         // Adjust nama_pengusul for types 4, 6, 7
         $data->getCollection()->transform(function ($item) {
-            if (in_array($item->jenis_stakeholder_id, [4, 6, 7])) {
+            if (in_array($item->jenis_stakeholder_id, [6, 7])) {
                 $item->nama_pengusul = $item->nama_lembaga;
             }
             return $item;

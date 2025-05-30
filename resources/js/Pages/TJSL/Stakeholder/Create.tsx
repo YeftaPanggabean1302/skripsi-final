@@ -24,7 +24,6 @@ const Create = ({
             value: j.id,
             label: j.nama || `Stakeholder #${j.id}`,
         })),
-        { value: "lainnya", label: "Lainnya" }, // Add this line
     ];
 
     // Map partai to SelectForm items format
@@ -625,6 +624,7 @@ const Create = ({
                             requiredFieldsMap[String(selectedStakeholder)] || []
                         }
                         setFieldError={setFieldError}
+                        disabled={!selectedStakeholder}
                     />
                 </div>
             </CardForm>
