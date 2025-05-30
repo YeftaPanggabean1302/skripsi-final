@@ -54,7 +54,6 @@ const Create = () => {
             jabatan: "",
             wilayah: "",
             nama_partai: "",
-            nama_lembaga_penyalur: { id: 0, value: "" },
             email: "",
             stakeholder_id: null,
         },
@@ -68,16 +67,16 @@ const Create = () => {
         },
         proposal: {
             stakeholder_id: null,
-            stakeholder_pengusul_id: null,
+            stakeholder_pengusul: null,
             lembaga_penerima_bantuan_id: null,
             program_kegiatan: "",
             tahun: props.curentYear || "",
             no_proposal: props.uniqueCode || "",
             judul: "",
-            tema_id: "",
+            tema: "",
             tanggal_proposal: new Date().toISOString().slice(0, 10),
             deskripsi: "",
-            wilayah_id: "",
+            wilayah: "",
             jumlah_penerima_bantuan: "",
             jumlah_bantuan: "",
             email_pic_pt_smi: "",
@@ -127,10 +126,10 @@ const Create = () => {
         "no_proposal",
         "lembaga_penerima_bantuan",
         "judul",
-        "tema_id",
+        "tema",
         "tanggal_proposal",
         "deskripsi",
-        "wilayah_id",
+        "wilayah",
         "jumlah_penerima_bantuan",
         "jumlah_bantuan",
         "email_pic_pt_smi",
@@ -170,8 +169,9 @@ const Create = () => {
                 komisi: "",
                 nama_pengusul: "",
                 nama_partai: "",
-                nama_lembaga_penyalur: { id: 0, value: "" },
                 stakeholder_id: null,
+                email_narahubung: "",
+                nama_narahubung: "",
             },
         }));
     }, [selectedStakeholder]);
@@ -267,10 +267,6 @@ const Create = () => {
                     ...prev,
                     stakeholder: {
                         ...prev.stakeholder,
-                        nama_lembaga_penyalur: {
-                            id: detail.id || 0,
-                            value: detail.nama_lembaga || "",
-                        },
                         nama_pengusul: detail.nama_pengusul || "",
                         nama_narahubung: detail.nama_narahubung || "",
                         nama_partai: detail.nama_partai || "",
@@ -286,10 +282,6 @@ const Create = () => {
                     ...prev,
                     stakeholder: {
                         ...prev.stakeholder,
-                        nama_lembaga_penyalur: {
-                            id: detail.id || 0,
-                            value: detail.nama_pemda || "",
-                        },
                         nama_pengusul: detail.nama_pengusul || "",
                         nama_partai: detail.nama_partai || "",
                         komisi: detail.nama_pengusul || "",
@@ -308,10 +300,6 @@ const Create = () => {
                     ...prev,
                     stakeholder: {
                         ...prev.stakeholder,
-                        nama_lembaga_penyalur: {
-                            id: detail.id || 0,
-                            value: detail.nama_lembaga || "",
-                        },
                         nama_pengusul: detail.nama_pengusul || "",
                         nama_partai: detail.nama_partai || "",
                         stakeholder_id: stakeholderId,
@@ -1625,7 +1613,7 @@ const Create = () => {
 
                                         handleFormChange(
                                             "proposal",
-                                            "stakeholder_pengusul_id",
+                                            "stakeholder_pengusul",
                                             id,
                                         );
                                     }}
@@ -1634,7 +1622,7 @@ const Create = () => {
                                         form.stakeholder.stakeholder_pengusul
                                     }
                                     errorMessage={
-                                        errors.proposal.stakeholder_pengusul_id
+                                        errors.proposal.stakeholder_pengusul
                                     }
                                 />
                             </div>
@@ -1928,15 +1916,11 @@ const Create = () => {
                                     placeholderOptions="Pilih tema proposal"
                                     items={temaOptions}
                                     onChange={(v) =>
-                                        handleFormChange(
-                                            "proposal",
-                                            "tema_id",
-                                            v,
-                                        )
+                                        handleFormChange("proposal", "tema", v)
                                     }
                                     required={true}
-                                    value={form.proposal.tema_id}
-                                    errorMessage={errors.proposal.tema_id}
+                                    value={form.proposal.tema}
+                                    errorMessage={errors.proposal.tema}
                                 />
                             </div>
                             <div className="col-6 mb-3">
@@ -1990,13 +1974,13 @@ const Create = () => {
                                     onChange={(v) =>
                                         handleFormChange(
                                             "proposal",
-                                            "wilayah_id",
+                                            "wilayah",
                                             v,
                                         )
                                     }
                                     required={true}
-                                    value={form.proposal.wilayah_id}
-                                    errorMessage={errors.proposal.wilayah_id}
+                                    value={form.proposal.wilayah}
+                                    errorMessage={errors.proposal.wilayah}
                                 />
                             </div>
                             <div className="col-6 mb-3">
