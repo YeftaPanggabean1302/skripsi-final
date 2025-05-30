@@ -13,6 +13,7 @@ interface SubmitButtonProps {
     requiredFields?: string[]; // New prop for required fields
     redirectUrl?: string;
     setFieldError?: (field: string, message: string) => void; // Optional error handler
+    disabled?: boolean; // <-- add this line
 }
 
 export const SubmitButton = ({
@@ -23,6 +24,7 @@ export const SubmitButton = ({
     requiredFields = [], // Default to an empty array if not provided
     redirectUrl = "/",
     setFieldError = () => {}, // Default to a no-op function if not provided
+    disabled = false, // <-- add this line
 }: SubmitButtonProps) => {
     const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -340,7 +342,7 @@ export const SubmitButton = ({
             type="button"
             className={`btn btn-primary-tjsl fs-8 ${addClass}`}
             onClick={handleSubmit}
-            // disabled={isSubmitting}
+            disabled={disabled}
             style={{
                 borderRadius: "8px",
                 minWidth: "120px",
