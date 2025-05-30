@@ -35,7 +35,7 @@ const FileInputForms = ({
     addClassFile = "",
 }: InputFormProperty) => {
     const [fileError, setFileError] = useState<string | null>(null); // Track error messages
-    const [fileNames, setFileNames] = useState([]);
+    const [fileNames, setFileNames] = useState<string[]>([]);
     const [files, setFiles] = useState<File[]>([]);
 
     // Whenever errorMessage prop changes, update local state
@@ -43,13 +43,14 @@ const FileInputForms = ({
         setFileError(errorMessage || null);
     }, [errorMessage]);
 
+    // Sync local fileNames/files state with value prop only if value changes and no local files selected
     useEffect(() => {
         if (Array.isArray(value)) {
             if (typeof value[0] === "string") {
-                setFileNames(value as string[]);
+                if (fileNames.length === 0) setFileNames(value as string[]);
                 setFiles([]);
             } else {
-                setFiles(value as File[]);
+                if (files.length === 0) setFiles(value as File[]);
                 setFileNames([]);
             }
         } else if (typeof value === "string") {
@@ -60,7 +61,7 @@ const FileInputForms = ({
                     Array.isArray(parsedValue) &&
                     typeof parsedValue[0] === "string"
                 ) {
-                    setFileNames(parsedValue);
+                    if (fileNames.length === 0) setFileNames(parsedValue);
                     setFiles([]);
                 }
             } catch (error) {
@@ -214,7 +215,7 @@ const FileInputForms = ({
                     Choose File
                 </label>
                 <span className="file-names">
-                    {fileNames.length > 0 ? (
+                    {fileNames && fileNames.length > 0 ? (
                         fileNames.map((name, index) => (
                             <span key={index} className="file-name">
                                 {name};{" "}

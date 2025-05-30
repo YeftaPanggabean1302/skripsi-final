@@ -29,9 +29,8 @@ interface ProposalDetail {
     nama_pic_pt_smi: string;
     dokument: string;
     tanggal_proposal: string;
-    nama_lembaga_penyalur_bantuan: string;
-    email_lembaga_penyalur_bantuan: string;
     nama_lembaga_penerima_bantuan: string;
+    email_lembaga_penerima_bantuan: string;
     users_pic_id: number;
 }
 
@@ -62,9 +61,8 @@ const Detail = ({ proposal }: DetailProps) => {
     const proposalData = {
         tahun_proposal: proposal.tahun_proposal,
         nomor_proposal: proposal.nomor_proposal,
-        nama_lembaga_penyalur_bantuan: proposal.nama_lembaga_penyalur_bantuan,
-        email_lembaga_penyalur_bantuan: proposal.email_lembaga_penyalur_bantuan,
         nama_lembaga_penerima_bantuan: proposal.nama_lembaga_penerima_bantuan,
+        email_lembaga_penerima_bantuan: proposal.email_lembaga_penerima_bantuan,
         judul_proposal: proposal.judul_proposal,
         tema_proposal: proposal.tema_proposal,
         tanggal_proposal: proposal.tanggal_proposal,
@@ -235,16 +233,12 @@ const Detail = ({ proposal }: DetailProps) => {
                                         key: "nomor_proposal",
                                     },
                                     {
-                                        label: "Nama Lembaga Penyalur Bantuan",
-                                        key: "nama_lembaga_penyalur_bantuan",
-                                    },
-                                    {
-                                        label: "Email Lembaga Penyalur Bantuan",
-                                        key: "email_lembaga_penyalur_bantuan",
-                                    },
-                                    {
                                         label: "Nama Lembaga Penerima Bantuan",
                                         key: "nama_lembaga_penerima_bantuan",
+                                    },
+                                    {
+                                        label: "Email Lembaga Penerima Bantuan",
+                                        key: "email_lembaga_penerima_bantuan",
                                     },
                                     {
                                         label: "Judul Proposal",
