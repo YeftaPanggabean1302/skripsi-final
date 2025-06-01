@@ -370,14 +370,14 @@ const Create = ({
                 </div>
                 <div className="row justify-content-center mt-3">
                     <div className="col-6">
-                        {renderInput("email", "Email", "Masukan Email")}
-                    </div>
-                    <div className="col-6">
                         {renderInput(
                             "nomer_kontak_narahubung",
                             "Nomer Kontak Narahubung",
                             "Masukan Nomor Kontak Narahubung",
                         )}
+                    </div>
+                    <div className="col-6">
+                        {renderInput("email", "Email", "Masukan Email")}
                     </div>
                 </div>
             </>
@@ -405,14 +405,14 @@ const Create = ({
                 </div>
                 <div className="row justify-content-center mt-3">
                     <div className="col-6">
-                        {renderInput("email", "Email", "Masukan Email")}
-                    </div>
-                    <div className="col-6">
                         {renderInput(
                             "nomer_kontak_narahubung",
                             "Nomer Kontak Narahubung",
                             "Masukan Nomor Kontak Narahubung",
                         )}
+                    </div>
+                    <div className="col-6">
+                        {renderInput("email", "Email", "Masukan Email")}
                     </div>
                 </div>
             </>
@@ -491,10 +491,9 @@ const Create = ({
     };
 
     // Determine which section to show
-    const sectionToShow =
-        selectedStakeholder && sectionMap[String(selectedStakeholder)]
-            ? sectionMap[String(selectedStakeholder)]
-            : null; // Do not show any form by default
+    const sectionToShow = selectedStakeholder
+        ? sectionMap[String(selectedStakeholder)] || sectionMap.lainnya
+        : null;
 
     // Required fields per stakeholder type
     const requiredFieldsMap: { [key: string]: string[] } = {

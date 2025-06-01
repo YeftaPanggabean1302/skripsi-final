@@ -70,6 +70,7 @@ class IndexController extends Controller
         // Map for frontend VerticalTable
         $fieldsMap = [
             1 => [ // DPR
+                ['label' => 'Nama Stakeholder', 'key' => 'jenis_stakeholder'],
                 ['label' => 'Nama Pengusul', 'key' => 'nama_pengusul'],
                 ['label' => 'Komisi', 'key' => 'komisi'],
                 ['label' => 'Nama Partai', 'key' => 'partai_id'],
@@ -79,6 +80,7 @@ class IndexController extends Controller
                 ['label' => 'Email', 'key' => 'email_narahubung'],
             ],
             2 => [ // DPD
+                ['label' => 'Nama Stakeholder', 'key' => 'jenis_stakeholder'],
                 ['label' => 'Nama Wilayah', 'key' => 'nama_wilayah'],
                 ['label' => 'Nama Pengusul', 'key' => 'nama_pengusul'],
                 ['label' => 'Nama Partai', 'key' => 'nama_partai'],
@@ -87,6 +89,7 @@ class IndexController extends Controller
                 ['label' => 'Email', 'key' => 'email_narahubung'],
             ],
             3 => [ // KEMENKEU
+                ['label' => 'Nama Stakeholder', 'key' => 'jenis_stakeholder'],
                 ['label' => 'Nama Pengusul', 'key' => 'nama_pengusul'],
                 ['label' => 'Nama Jabatan', 'key' => 'jabatan'],
                 ['label' => 'Nama Narahubung', 'key' => 'nama_narahubung'],
@@ -94,6 +97,7 @@ class IndexController extends Controller
                 ['label' => 'Email', 'key' => 'email_narahubung'],
             ],
             4 => [ // LEMBAGA PEMERINTAH
+                ['label' => 'Nama Stakeholder', 'key' => 'jenis_stakeholder'],
                 ['label' => 'Nama Lembaga', 'key' => 'nama_lembaga'],
                 ['label' => 'Nama Pengusul', 'key' => 'nama_pengusul'],
                 ['label' => 'Nama Narahubung', 'key' => 'nama_narahubung'],
@@ -101,6 +105,7 @@ class IndexController extends Controller
                 ['label' => 'Email', 'key' => 'email_narahubung'],
             ],
             5 => [ // PEMDA
+                ['label' => 'Nama Stakeholder', 'key' => 'jenis_stakeholder'],
                 ['label' => 'Nama Pemda', 'key' => 'nama_pemda'],
                 ['label' => 'Nama Pengusul', 'key' => 'nama_pengusul'],
                 ['label' => 'Jabatan', 'key' => 'jabatan'],
@@ -109,20 +114,31 @@ class IndexController extends Controller
                 ['label' => 'Email', 'key' => 'email_narahubung'],
             ],
             6 => [ // LEMBAGA PENDIDIKAN
+                ['label' => 'Nama Stakeholder', 'key' => 'jenis_stakeholder'],
                 ['label' => 'Nama Lembaga', 'key' => 'nama_lembaga'],
                 ['label' => 'Nama Narahubung', 'key' => 'nama_narahubung'],
                 ['label' => 'Nomor Kontak Narahubung', 'key' => 'nomor_kontak_narahubung'],
                 ['label' => 'Email', 'key' => 'email_narahubung'],
             ],
             7 => [ // NGO/YAYASAN
+                ['label' => 'Nama Stakeholder', 'key' => 'jenis_stakeholder'],
                 ['label' => 'Nama Lembaga', 'key' => 'nama_lembaga'],
                 ['label' => 'Nama Narahubung', 'key' => 'nama_narahubung'],
                 ['label' => 'Nomor Kontak Narahubung', 'key' => 'nomor_kontak_narahubung'],
                 ['label' => 'Email', 'key' => 'email_narahubung'],
             ],
             8 => [ // INTERNAL
+                ['label' => 'Nama Stakeholder', 'key' => 'jenis_stakeholder'],
                 ['label' => 'Nama Pengusul', 'key' => 'nama_pengusul'],
                 ['label' => 'Jabatan', 'key' => 'jabatan'],
+                ['label' => 'Nama Narahubung', 'key' => 'nama_narahubung'],
+                ['label' => 'Nomor Kontak Narahubung', 'key' => 'nomor_kontak_narahubung'],
+                ['label' => 'Email', 'key' => 'email_narahubung'],
+            ],
+            // Default "lainnya"
+            'lainnya' => [
+                ['label' => 'Nama Stakeholder', 'key' => 'jenis_stakeholder'],
+                ['label' => 'Nama Pengusul', 'key' => 'nama_pengusul'],
                 ['label' => 'Nama Narahubung', 'key' => 'nama_narahubung'],
                 ['label' => 'Nomor Kontak Narahubung', 'key' => 'nomor_kontak_narahubung'],
                 ['label' => 'Email', 'key' => 'email_narahubung'],
@@ -160,7 +176,7 @@ class IndexController extends Controller
         return Inertia::render('TJSL/Stakeholder/Detail', [
             'active' => 'stakeholder',
             'data' => $stakeholder,
-            'fields' => $fieldsMap[$stakeholder->jenis_stakeholder_id] ?? [],
+            'fields' => $fieldsMap[$stakeholder->jenis_stakeholder_id] ?? $fieldsMap['lainnya'],
             'canDelete' => !$isUsed,
         ]);
     }
