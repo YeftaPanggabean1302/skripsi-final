@@ -1,17 +1,13 @@
-import DeleteButton from "@/Components/PUMK/Components/Buttons/DeleteButton";
-import DownloadButton from "@/Components/PUMK/Components/Buttons/DownloadButton";
-import EditButton from "@/Components/PUMK/Components/Buttons/EditButton";
-import CardNoHeader from "@/Components/PUMK/Components/Cards/CardNoHeader";
-import PdfPreview from "@/Components/PUMK/Components/IFrame/PdfPreview";
-import WorkLogHistory from "@/Components/PUMK/Components/LogHistoryAno/WorkLogHistory";
-import VerticalTablePUMK from "@/Components/PUMK/Components/Table/VerticalTablePUMK";
-import TableDetailAnggaranMemoPayung from "@/Components/TJSL/Components/Table/TableDetailAnggaranMemoPayung";
-import { PermissionPUMK } from "@/Enums/PermissionPUMK";
+import DeleteButton from "@/Components/TJSL/Components/Buttons/DeleteButton";
+import DownloadButton from "@/Components/TJSL/Components/Buttons/DownloadButton";
+import EditButton from "@/Components/TJSL/Components/Buttons/EditButton";
+import CardNoHeader from "@/Components/TJSL/Components/Cards/CardNoHeader";
+import PdfPreview from "@/Components/TJSL/Components/IFrame/PdfPreview";
+import WorkLogHistory from "@/Components/TJSL/Components/LogHistoryAno/WorkLogHistory";
+import VerticalTableTJSL from "@/Components/TJSL/Components/Table/VerticalTableTJSL";
 import { EndPointRouteTJSL, RouteTJSL } from "@/Enums/TJSL/RouteTJSL";
 import DetailTJSL from "@/Layouts/Components/DetailTJSL";
 import MainTJSL from "@/Layouts/MainTJSL";
-import { PermissionCheck } from "@/Utils/PermissionCheck";
-import { toCapitalCase } from "@/Utils/string";
 import { dateFormat } from "@/Utils/utils";
 import React from "react";
 
@@ -52,7 +48,7 @@ const Detail = ({ details }: DetailProps) => {
     }
     const textDokument = dokument.join(",");
     const firstFileName = dokument[0];
-    const pdfSource = `storage/tjsl/uploads/memo_payung_tjsl/${firstFileName}`;
+    const pdfSource = `storage/tjsl/uploads/fsa/${firstFileName}`;
 
     return (
         <MainTJSL
@@ -88,7 +84,7 @@ const Detail = ({ details }: DetailProps) => {
                             url={`${EndPointRouteTJSL.FSADownload}/${details.id}`}
                         />
                         <EditButton
-                            label={" PIC PT.SMI"}
+                            label={" Form Survey Awal"}
                             addClass="ml-2"
                             url={`${RouteTJSL.EditFSA}/${details.id}`}
                         />
@@ -104,7 +100,7 @@ const Detail = ({ details }: DetailProps) => {
                             <div className="col-12 mb-4 pl-0">
                                 <label
                                     style={{
-                                        color: "var(--primary-pumk)",
+                                        color: "var(--primary-tjsl)",
                                         fontSize: "x-large",
                                     }}
                                 >
@@ -113,7 +109,7 @@ const Detail = ({ details }: DetailProps) => {
                                     </b>
                                 </label>
                             </div>
-                            <VerticalTablePUMK
+                            <VerticalTableTJSL
                                 labels={[
                                     {
                                         label: "Tahun Usulan Proposal",

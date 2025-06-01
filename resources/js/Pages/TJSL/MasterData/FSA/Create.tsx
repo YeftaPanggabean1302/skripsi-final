@@ -1,20 +1,11 @@
 import { CancelButton } from "@/Components/TJSL/Components/Buttons/CancelButton";
 import { DraftButton } from "@/Components/TJSL/Components/Buttons/DraftButtons";
 import { SubmitButton } from "@/Components/TJSL/Components/Buttons/SubmitButton";
-import CardCollapse from "@/Components/TJSL/Components/Cards/CardCollapse";
 import { CardForm } from "@/Components/TJSL/Components/Cards/CardForm";
 import FileInputForms from "@/Components/TJSL/Components/Forms/FileInputForms";
 import InputDecimalNumber from "@/Components/TJSL/Components/Forms/InputDecimalNumber";
 import InputDecimalNumberBadge from "@/Components/TJSL/Components/Forms/InputDecimalNumberBadge";
 import InputForm from "@/Components/TJSL/Components/Forms/InputForms";
-import PenyalurLembagaPenerimaBantuanList from "@/Components/TJSL/Components/Forms/LembagaPenyalurBantuan/PenyalurLembagaPenerimaBantuanList";
-import LembagaPenerimaBantuanList from "@/Components/TJSL/Components/Forms/Proposal/LembagaPenerimaBantuanList";
-import SelectForm from "@/Components/TJSL/Components/Forms/SelectForms";
-import TextAreaForm from "@/Components/TJSL/Components/Forms/TextAreaForm";
-import SearchLdap from "@/Components/TJSL/Components/LDAP/SearchLdap";
-import { FraksiList } from "@/Enums/TJSL/FraksiList";
-import { KementerianList } from "@/Enums/TJSL/KementerianList";
-import { KomisiList } from "@/Enums/TJSL/KomisiList";
 import { EndPointRouteTJSL, RouteTJSL } from "@/Enums/TJSL/RouteTJSL";
 import MainTJSL from "@/Layouts/MainTJSL";
 import { JSONParser } from "@amcharts/amcharts5";
@@ -274,7 +265,7 @@ const Create = () => {
                                 }
                                 required={true}
                                 errorMessage={errors.jumlah_bantuan_diajukan}
-                                addClassLabel="text-primary-pumk fs-8"
+                                addClassLabel="text-primary-tjsl fs-8"
                                 className="fs-9"
                                 withBadge={true}
                             />
@@ -314,12 +305,13 @@ const Create = () => {
                                 required={true}
                                 loading={loading}
                                 clearOnBlur={true}
-                                style={{ borderRadius: "8px" }}
-                                className={`px-2 fs-9 ${
-                                    errors.tahapan
-                                        ? "form-control is-invalid"
-                                        : ""
-                                }`}
+                                style={{
+                                    minWidth: "17vw",
+                                    backgroundColor: "#FFFFFF",
+                                    borderRadius: "8px",
+                                    fontSize: "0.9rem",
+                                }}
+                                className="px-2 text-primary-tjsl"
                             />
                         </div>
                     </div>
@@ -363,6 +355,7 @@ const Create = () => {
                                     requiredFields={[
                                         "no_proposal",
                                         "tanggal_fsa",
+                                        "jumlah_bantuan_diajukan",
                                     ]}
                                     setFieldError={setFieldError}
                                 />

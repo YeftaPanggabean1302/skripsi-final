@@ -96,7 +96,9 @@ Route::middleware('auth')->group(function () {
         Route::get('/detail/{id}',[FSAController::class, 'detail'])->name('fsa.detail');
         Route::get("historylog/{id}",[FSAController::class,'getHistoryLogs']);
         Route::get('/download/{id}', [FSAController::class, 'download']);
+        Route::get("/edit/{id}", [FSAController::class, 'edit'])->name("fsa.edit");
 
+        Route::post("/edit", [FSAController::class, 'update'])->name("fsa.update");
         Route::post('/delete/{id}', [FSAController::class, 'delete']);
         Route::post('/get-proposal', [FSAController::class, 'getDataProposal'])->name('fsa.get-proposal');
         Route::post('/create',[FSAController::class, 'store'])->name('fsa.store');//ubah ke create

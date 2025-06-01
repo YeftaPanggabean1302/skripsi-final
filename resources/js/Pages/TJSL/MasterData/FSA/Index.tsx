@@ -2,7 +2,7 @@ import React from "react";
 import TableTJSL from "@/Components/TJSL/Components/Table/TableTJSL";
 import { EndPointRouteTJSL, RouteTJSL } from "@/Enums/TJSL/RouteTJSL";
 import MainTJSL from "@/Layouts/MainTJSL";
-import { TableFSAColumns} from "@/Modules/TJSL/Data/Table";
+import { TableFSAColumns } from "@/Modules/TJSL/Data/Table";
 
 const Index = (prop) => {
     return (
@@ -19,9 +19,6 @@ const Index = (prop) => {
                 apiEndpoint={`${EndPointRouteTJSL.FSAList}`}
                 yearFormatColumn={["tahun"]}
                 dateFormatColumn={["tanggal_memo"]}
-                // showButtonAdd={PermissionCheck([
-                //     PermissionPUMK.pumkKalkulatorEkonomiCreate.toString(),
-                // ])}
                 showButtonAdd={true}
                 disableButtonAdd={prop.disableButtonAdd}
             />

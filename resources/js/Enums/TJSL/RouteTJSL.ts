@@ -91,6 +91,7 @@ export const EndPointRouteTJSL = {
     FSAList:"/tjsl/fsa/list",
     FSAGetDataProposal: "/tjsl/fsa/get-proposal",
     FSADownload : "/tjsl/fsa/download",
+    
 
     
 };
