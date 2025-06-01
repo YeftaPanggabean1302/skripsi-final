@@ -525,10 +525,9 @@ const Edit = ({
     };
 
     // Determine which section to show
-    const sectionToShow =
-        selectedStakeholder && sectionMap[String(selectedStakeholder)]
-            ? sectionMap[String(selectedStakeholder)]
-            : null;
+    const sectionToShow = selectedStakeholder
+        ? sectionMap[String(selectedStakeholder)] || sectionMap.lainnya
+        : null;
 
     // Determine if editing or creating
     const isEdit = !!stakeholder && !!stakeholder.id;
