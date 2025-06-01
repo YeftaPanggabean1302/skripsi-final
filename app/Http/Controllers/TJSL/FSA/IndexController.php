@@ -78,25 +78,23 @@ class IndexController extends Controller
 }
 
     public function create()
-            {
-              $proposals = Proposal::join('form_survey_awal_tjsl', 'form_survey_awal_tjsl.proposal_id', '=', 'proposal_tjsl.id')
-                ->whereNull('proposal_tjsl.deleted_at')
-                ->select('proposal_tjsl.id as proposal_id', 'proposal_tjsl.no_proposal as no_proposal')
-                ->groupBy('proposal_tjsl.no_proposal', 'proposal_tjsl.id')
-                ->get();
+    {
+        $proposals = Proposal::whereNull('deleted_at')
+            ->select('id as proposal_id', 'no_proposal')
+            ->get();
 
-                $dataProposals = [];
-                foreach ($proposals as $value) {
-                    $dataProposals[] = [
-                        "id" => $value->proposal_id,
-                        "no_proposal" => $value->no_proposal,
-                    ];
-                }
+        $dataProposals = [];
+        foreach ($proposals as $value) {
+            $dataProposals[] = [
+                "id" => $value->proposal_id,
+                "no_proposal" => $value->no_proposal,
+            ];
+        }
 
-                return Inertia::render('TJSL/MasterData/FSA/Create', [
-                    "proposals" => $dataProposals,
-                ]);
-            }
+        return Inertia::render('TJSL/MasterData/FSA/Create', [
+            "proposals" => $dataProposals,
+        ]);
+    }
 
 
     public function getDataProposal(Request $request)
@@ -239,78 +237,88 @@ class IndexController extends Controller
             ]);
         }
 
-    public function update(Request $request){
-        $formData   = $request->input('form');
-        $fileData   = $request->file('form.dokument');
-        $proposal   = $formData['proposal_id'] ?? null;
-        $status     = $request->input("status");
-        $id         = $request->input("id");
-        $curUser    = Auth::user();
-        if (empty($id)) {
-    return redirect()->route("tjsl.fsa.index")->with('error', 'ID tidak ditemukan!');
-}
+
+    public function update(Request $request)
+    {
+    $formData   = $request->input('form');
+    $fileData   = $request->file('form.dokument');
+    $proposal   = $formData['proposal_id'] ?? null;
+    $status     = $request->input("status");
+    $id         = $request->input("id");
+    $curUser    = Auth::user();
+
+    if (empty($id)) {
+        return redirect()->route("tjsl.fsa.index")->with('error', 'ID tidak ditemukan!');
+    }
+
+    // Ambil data lama dari database
+    $oldData = FSA::find($id);
+    $oldFiles = [];
+    if ($oldData && $oldData->dokument) {
+        $oldFiles = json_decode($oldData->dokument, true) ?? [];
+    }
+
+    $fileNames = $oldFiles; // Default: file lama tetap ada
 
     if (!empty($fileData)) {
-    $fileNames = [];
-    // Jika multiple file
-    if (is_array($fileData)) {
-        foreach ($fileData as $file) {
-            $fileNames[] = $file->getClientOriginalName();
-            $file->storeAs('tjsl/uploads/fsa', $file->getClientOriginalName(), 'public');
+        $fileNames = [];
+        // Jika multiple file
+        if (is_array($fileData)) {
+            foreach ($fileData as $file) {
+                $fileNames[] = $file->getClientOriginalName();
+                $file->storeAs('tjsl/uploads/fsa', $file->getClientOriginalName(), 'public');
+            }
+        } else {
+            // Jika single file
+            $fileNames[] = $fileData->getClientOriginalName();
+            $fileData->storeAs('tjsl/uploads/fsa', $fileData->getClientOriginalName(), 'public');
         }
+    }
+
+    $status_tjsl = DB::table('status_tjsl')->where('status', $status)->first();
+    if ($status_tjsl) {
+        $status_id = $status_tjsl->id;
     } else {
-        // Jika single file
-        $fileNames[] = $fileData->getClientOriginalName();
-        $fileData->storeAs('tjsl/uploads/fsa', $fileData->getClientOriginalName(), 'public');
+        return redirect()->route("tjsl.fsa.index")->with('error', 'Status not found!');
+    }
+    $proposal_tjsl = DB::table('proposal_tjsl')->where('id', $proposal)->first();
+    if ($proposal_tjsl) {
+        $proposal_id = $proposal_tjsl->id;
+    } else {
+        return redirect()->route("tjsl.fsa.index")->with('error', 'nomor proposal not found!');
+    }
+
+    $save_data = [
+        'proposal_id'            => $proposal_id,
+        'tanggal_fsa'            => Carbon::parse($formData["tanggal_fsa"])->format('Y-m-d'),
+        'jumlah_bantuan_diajukan' => (int) str_replace('.','', $formData['jumlah_bantuan_diajukan']),
+        'tahapan'                => $formData['tahapan'],
+        'dokument'               => json_encode($fileNames ?? []),
+        'updated_by'            => $curUser->id,
+        'updated_at'            => Carbon::now(),
+        'status_id'             => $status_id,
+    ];
+
+    DB::beginTransaction();
+
+    try {
+        // update data
+        $update = FSA::where('id', $id)->update($save_data);
+
+        // Save Log
+        $saveLog = $this->saveLog('form_survey_awal_tjsl', $id, "update record status : " . $status, $curUser->id);
+
+        DB::commit();
+
+        return redirect()->route("tjsl.fsa.index")->with('success', 'Data updated successfully!!');
+    } catch (\Throwable $th) {
+        DB::rollBack();
+
+        Log::error('Error update Form Survey Awal: ' . $th->getMessage());
+
+        return redirect()->route("tjsl.fsa.index")->with('error', 'Something went wrong!');
     }
 }
-        $status_tjsl = DB::table('status_tjsl')->where('status', $status)->first();
-        if ($status_tjsl) {
-            $status_id = $status_tjsl->id;
-        } else {
-            // Handle the case where the status is not found
-            return redirect()->route("tjsl.fsa.index")->with('error', 'Status not found!');
-        }        
-        $proposal_tjsl = DB::table('proposal_tjsl')->where('id', $proposal)->first();
-        if ($proposal_tjsl) {
-            $proposal_id = $proposal_tjsl->id;
-        } else {
-            // Handle the case where the status is not found
-            return redirect()->route("tjsl.fsa.index")->with('error', 'nomor proposal not found!');
-        }
-
-        $save_data = [
-            'proposal_id'            => $proposal_id,
-            'tanggal_fsa'            => Carbon::parse($formData["tanggal_fsa"])->format('Y-m-d'),
-            'jumlah_bantuan_diajukan' => (int) str_replace('.','', $formData['jumlah_bantuan_diajukan']),
-            'tahapan'                => $formData['tahapan'],
-            'dokument'               => json_encode($fileNames ?? []),
-            'updated_by'            => $curUser->id,
-            'updated_at'            => Carbon::now(),
-            'status_id'             => $status_id,
-        ];
-
-        DB::beginTransaction();
-
-        try {
-            // update data
-            $update = FSA::where('id',$id)->update($save_data);
-        
-            // Save Log
-            $saveLog = $this->saveLog('form_survey_awal_tjsl', $id, "update record status : " . $status, $curUser->id);
-
-            DB::commit();
-
-            return redirect()->route("tjsl.fsa.index")->with('success', 'Data updated successfully!!');
-        } catch (\Throwable $th) {
-           
-            DB::rollBack();
-
-            Log::error('Error update Form Survey Awal: ' . $th->getMessage());
-
-            return redirect()->route("tjsl.fsa.index")->with('error', 'Something went wrong!');
-        }
-    }
 
     public function detail($id)
     {
