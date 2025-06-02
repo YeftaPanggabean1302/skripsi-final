@@ -22,7 +22,10 @@ interface DetailProps {
             no_proposal: string;
             lembaga_penerima_bantuan: {
                 nama: string;
-                nama_pic: string;
+                // nama_pic: string;
+            };
+            users: {
+                name: string;
             };
             tema: {
                 tema: string;
@@ -125,7 +128,7 @@ const Detail = ({ details }: DetailProps) => {
                                     },
                                     {
                                         label: "Nama PIC PT.SMI",
-                                        key: "nama_pic",
+                                        key: "name",
                                     },
                                     {
                                         label: "Tanggal FSA",
@@ -154,9 +157,7 @@ const Detail = ({ details }: DetailProps) => {
                                     nama_lembaga:
                                         details.proposal
                                             .lembaga_penerima_bantuan.nama,
-                                    nama_pic:
-                                        details.proposal
-                                            .lembaga_penerima_bantuan.nama_pic,
+                                    name: details.proposal.users.name,
 
                                     tanggal_fsa: dateFormat(
                                         details.tanggal_fsa,
