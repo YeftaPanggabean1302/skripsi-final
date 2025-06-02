@@ -379,14 +379,14 @@ class IndexController extends Controller
             "users_pic_id"                => $usersPic ? $usersPic->id : null,
             "stakeholder_id"              => (int)$stakeholderId,
             "dokument"                    => json_encode($fileNames),
-            "jumlah_bantuan"              => $this->parseToDecimal($forms['jumlah_bantuan']),
+            "jumlah_bantuan"              => $this->parseToDecimal($forms['jumlah_bantuan_yang_diajukan']),
             "jumlah_penerima_bantuan"     => $forms['jumlah_penerima_bantuan'],
             "program_kegiatan"            => $forms['program_kegiatan'],
             "created_by"                  => auth()->user()->id,
             "updated_by"                  => auth()->user()->id,
             "created_at"                  => now(),
             "updated_at"                  => now(),
-            "tema_id"                     => (int)$forms['tema'] ?? null,
+            "tema_id"                     => (int)$forms['tema_proposal'] ?? null,
         ];
 
         DB::beginTransaction();
@@ -462,12 +462,12 @@ class IndexController extends Controller
             "users_pic_id"                => $usersPic ? $usersPic->id : null,
             "stakeholder_id"              => (int)$stakeholderId,
             "dokument"                    => json_encode($fileNames),
-            "jumlah_bantuan"              => $this->parseToDecimal($forms['jumlah_bantuan']),
+            "jumlah_bantuan"              => $this->parseToDecimal($forms['jumlah_bantuan_yang_diajukan']),
             "jumlah_penerima_bantuan"     => $forms['jumlah_penerima_bantuan'],
             "program_kegiatan"            => $forms['program_kegiatan'],
             "updated_by"                  => auth()->user()->id,
             "updated_at"                  => now(),
-            "tema_id"                     => (int)$forms['tema'] ?? null,
+            "tema_id"                     => (int)$forms['tema_proposal'] ?? null,
         ];
 
         DB::beginTransaction();

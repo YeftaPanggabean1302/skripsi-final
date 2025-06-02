@@ -74,12 +74,12 @@ const Edit = () => {
             tahun: props.curentYear || "",
             no_proposal: props.uniqueCode || "",
             judul: "",
-            tema: "",
+            tema_proposal: "",
             tanggal_proposal: new Date().toISOString().slice(0, 10),
             deskripsi: "",
             wilayah: "",
             jumlah_penerima_bantuan: "",
-            jumlah_bantuan: "",
+            jumlah_bantuan_yang_diajukan: "",
             email_pic_pt_smi: "",
             nama_pic_pt_smi: "",
             proposal_pic_id: null,
@@ -127,12 +127,12 @@ const Edit = () => {
         "no_proposal",
         "lembaga_penerima_bantuan",
         "judul",
-        "tema",
+        "tema_proposal",
         "tanggal_proposal",
         "deskripsi",
         "wilayah",
         "jumlah_penerima_bantuan",
-        "jumlah_bantuan",
+        "jumlah_bantuan_yang_diajukan",
         "email_pic_pt_smi",
         "nama_pic_pt_smi",
         "dokumen_proposal",
@@ -339,6 +339,9 @@ const Edit = () => {
                         nama_narahubung: detail.nama_narahubung || "",
                         nomor_kontak_pic: detail.nomor_kontak_narahubung || "",
                         stakeholder_id: stakeholderId,
+                        nomor_kontak_narahubung:
+                            detail.nomor_kontak_narahubung || "",
+                        email_narahubung: detail.email_narahubung || "",
                     },
                 }));
             }
@@ -1464,41 +1467,6 @@ const Edit = () => {
                         <div className="row justify-content-center mb-3">
                             <div className="col-6">
                                 <InputForm
-                                    name="nama_partai"
-                                    label="Nama Partai"
-                                    placeholder="Masukkan nama partai"
-                                    type="text"
-                                    required={true}
-                                    value={
-                                        form.stakeholder.nama_partai as string
-                                    }
-                                    errorMessage={
-                                        errors.stakeholder.nama_partai
-                                    }
-                                    readOnly={true}
-                                />
-                            </div>
-                            <div className="col-6">
-                                <InputForm
-                                    name="nama_narahubung"
-                                    label="Nama Narahubung"
-                                    placeholder="Masukkan nama narahubung"
-                                    type="text"
-                                    required={true}
-                                    value={
-                                        form.stakeholder
-                                            .nama_narahubung as string
-                                    }
-                                    errorMessage={
-                                        errors.stakeholder.nama_narahubung
-                                    }
-                                    readOnly={true}
-                                />
-                            </div>
-                        </div>
-                        <div className="row justify-content-center mb-3">
-                            <div className="col-6">
-                                <InputForm
                                     name="nomor_kontak_narahubung"
                                     label="Nomor Kontak Narahubung"
                                     placeholder="Masukkan nomor kontak narahubung"
@@ -1830,7 +1798,7 @@ const Edit = () => {
                                                 fontSize: "80%",
                                             }}
                                         >
-                                            "Nama Lembaga Penerima Bantuan"
+                                            "Lembaga Penerima Bantuan"
                                             dibutuhkan.
                                         </div>
                                     )}
@@ -2010,11 +1978,15 @@ const Edit = () => {
                                     placeholderOptions="Pilih tema proposal"
                                     items={temaOptions}
                                     onChange={(v) =>
-                                        handleFormChange("proposal", "tema", v)
+                                        handleFormChange(
+                                            "proposal",
+                                            "tema_proposal",
+                                            v,
+                                        )
                                     }
                                     required={true}
-                                    value={form.proposal.tema}
-                                    errorMessage={errors.proposal.tema}
+                                    value={form.proposal.tema_proposal}
+                                    errorMessage={errors.proposal.tema_proposal}
                                 />
                             </div>
                             <div className="col-6 mb-3">
@@ -2102,20 +2074,24 @@ const Edit = () => {
                         <div className="row justify-content-center">
                             <div className="col-6 mb-3">
                                 <InputDecimalNumber
-                                    name="jumlah_bantuan"
+                                    name="jumlah_bantuan_yang_diajukan"
                                     label="Jumlah Bantuan Yang Diajukan"
                                     placeholder="Masukkan jumlah bantuan yang diajukan"
                                     onChange={(v) =>
                                         handleFormChange(
                                             "proposal",
-                                            "jumlah_bantuan",
+                                            "jumlah_bantuan_yang_diajukan",
                                             v,
                                         )
                                     }
                                     required={true}
-                                    value={form.proposal.jumlah_bantuan}
+                                    value={
+                                        form.proposal
+                                            .jumlah_bantuan_yang_diajukan
+                                    }
                                     errorMessage={
-                                        errors.proposal.jumlah_bantuan
+                                        errors.proposal
+                                            .jumlah_bantuan_yang_diajukan
                                     }
                                     withBadge={true}
                                     badge="Rp"

@@ -101,6 +101,8 @@ export const SubmitButton = ({
                     .replace(/^./, (match) =>
                         match.toUpperCase(),
                     )}" dibutuhkan.`;
+
+                console.log(errorMessage);
             }
             // Handle array
             else if (Array.isArray(fieldValue) && fieldValue.length === 0) {
