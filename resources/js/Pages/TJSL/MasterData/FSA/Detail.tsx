@@ -8,7 +8,7 @@ import VerticalTableTJSL from "@/Components/TJSL/Components/Table/VerticalTableT
 import { EndPointRouteTJSL, RouteTJSL } from "@/Enums/TJSL/RouteTJSL";
 import DetailTJSL from "@/Layouts/Components/DetailTJSL";
 import MainTJSL from "@/Layouts/MainTJSL";
-import { dateFormat } from "@/Utils/utils";
+import { dateFormat, formatCurrency } from "@/Utils/utils";
 import React from "react";
 
 interface DetailProps {
@@ -33,7 +33,7 @@ interface DetailProps {
         };
         tanggal_fsa: string;
         //status_id: number;
-        jumlah_bantuan_diajukan: string | number;
+        jumlah_bantuan_diajukan: number;
         tahapan: string;
         dokument: string;
     };
@@ -55,15 +55,15 @@ const Detail = ({ details }: DetailProps) => {
 
     return (
         <MainTJSL
-            header="Form Survey Awal"
-            title="Detil Form Survey Awal"
-            secondTitle="Lihat Detil Form Survey Awal"
+            header="Form Survei Awal"
+            title="Detil Form Survei Awal"
+            secondTitle="Lihat Detil Form Survei Awal"
             titleLinks={[`${RouteTJSL.FSA}`]}
         >
             <DetailTJSL>
                 <div className="col-10 pl-0">
                     <div className="col-6" style={{ fontSize: "14px" }}>
-                        <label>Status Form Survey Awal : </label>
+                        <label>Status Form Survei Awal : </label>
                         {details.status?.status === "Draft" ? (
                             <button
                                 type="button"
@@ -87,7 +87,7 @@ const Detail = ({ details }: DetailProps) => {
                             url={`${EndPointRouteTJSL.FSADownload}/${details.id}`}
                         />
                         <EditButton
-                            label={" Form Survey Awal"}
+                            label={" Form Survei Awal"}
                             addClass="ml-2"
                             url={`${RouteTJSL.EditFSA}/${details.id}`}
                         />
@@ -108,7 +108,7 @@ const Detail = ({ details }: DetailProps) => {
                                     }}
                                 >
                                     <b style={{ color: "var(--blue-navtabs)" }}>
-                                        Detil Form Survey Awal
+                                        Detil Form Survei Awal
                                     </b>
                                 </label>
                             </div>
@@ -163,8 +163,9 @@ const Detail = ({ details }: DetailProps) => {
                                         details.tanggal_fsa,
                                     ),
                                     tema: details.proposal?.tema?.tema,
-                                    jumlah_bantuan_diajukan:
+                                    jumlah_bantuan_diajukan: formatCurrency(
                                         details.jumlah_bantuan_diajukan,
+                                    ),
                                     tahapan: details.tahapan,
                                     dokument:
                                         dokument.length > 0 ? textDokument : "",
@@ -204,7 +205,7 @@ const Detail = ({ details }: DetailProps) => {
 
                 <div className="col-2 px-0">
                     <WorkLogHistory
-                        header={"Form Survey Awal"}
+                        header={"Form Survei Awal"}
                         message={"log history"}
                         apiEndpoint={`${EndPointRouteTJSL.FSAHistoryLog}/${details.id}`}
                     />
