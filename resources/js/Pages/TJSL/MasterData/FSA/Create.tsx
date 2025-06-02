@@ -27,7 +27,7 @@ interface FormSurveyAwal {
     nama_pic: string;
     tema: string;
     tanggal_fsa: string;
-    jumlah_bantuan_diajukan: string;
+    jumlah_bantuan: string;
     tahapan: string;
     program_kegiatan: string;
     dokument: File[] | null;
@@ -58,7 +58,7 @@ const Create = () => {
             nama_pic: "",
             tema: "",
             tanggal_fsa: "",
-            jumlah_bantuan_diajukan: "",
+            jumlah_bantuan: "",
             tahapan: "",
             program_kegiatan: "",
             dokument: null,
@@ -72,7 +72,7 @@ const Create = () => {
         nama_pic: null,
         tema: null,
         tanggal_fsa: null,
-        jumlah_bantuan_diajukan: null,
+        jumlah_bantuan: null,
         tahapan: null,
         program_kegiatan: null,
         dokument: null,
@@ -134,6 +134,7 @@ const Create = () => {
                 nama_pic: data.nama_pic || "",
                 tema: data.tema || "",
                 program_kegiatan: data.program_kegiatan || "",
+                jumlah_bantuan: data.jumlah_bantuan || "",
             }));
         } catch (error) {
             // handle error
@@ -154,10 +155,11 @@ const Create = () => {
                     <div className="row justify-content-center">
                         <div className="col-6">
                             <InputForm
+                                placeholder="Masukkan Tahun Usulusan Proposal"
                                 type="text"
                                 label="Tahun Usulan Proposal"
                                 name="tahun"
-                                value={formFormSurveyAwal.tahun}
+                                value={formFormSurveyAwal.tahun as string}
                                 readOnly
                                 errorMessage={null}
                             />
@@ -206,8 +208,9 @@ const Create = () => {
                     <div className="row justify-content-center mt-3">
                         <div className="col-6">
                             <InputForm
+                                placeholder="Masukkan Nama Lembaga Penerima Bantuan"
                                 type="text"
-                                label="Nama Lembaga Penyalur Bantuan"
+                                label="Nama Lembaga Penerima Bantuan"
                                 name="nama"
                                 value={formFormSurveyAwal.nama}
                                 readOnly
@@ -216,6 +219,7 @@ const Create = () => {
                         </div>
                         <div className="col-6">
                             <InputForm
+                                placeholder="Masukkan Nama PIC PT.SMI"
                                 type="text"
                                 label="Nama PIC PT.SMI"
                                 name="nama_pic"
@@ -228,6 +232,7 @@ const Create = () => {
                     <div className="row justify-content-center mt-3">
                         <div className="col-6">
                             <InputForm
+                                placeholder="Masukkan Sektor TJSL"
                                 type="text"
                                 label="Sektor TJSL"
                                 name="sektor_tjsl"
@@ -256,15 +261,13 @@ const Create = () => {
                             <InputDecimalNumber
                                 label="Jumlah Bantuan Diajukan"
                                 placeholder="Masukan Jumlah Bantuan Diajukan"
-                                name="jumlah_bantuan_diajukan"
+                                name="jumlah_bantuan"
                                 onChange={handleFormSurveyAwalChange(
-                                    "jumlah_bantuan_diajukan",
+                                    "jumlah_bantuan",
                                 )}
-                                value={
-                                    formFormSurveyAwal.jumlah_bantuan_diajukan
-                                }
-                                required={true}
-                                errorMessage={errors.jumlah_bantuan_diajukan}
+                                readOnly={true}
+                                value={formFormSurveyAwal.jumlah_bantuan}
+                                errorMessage={errors.jumlah_bantuan}
                                 addClassLabel="text-primary-tjsl fs-8"
                                 className="fs-9"
                                 withBadge={true}
@@ -298,9 +301,14 @@ const Create = () => {
                                 valueField="id"
                                 labelField="tahapan"
                                 options={[
-                                    { id: "survey", tahapan: "Survey" },
-                                    { id: "verifikasi", tahapan: "Verifikasi" },
-                                    { id: "realisasi", tahapan: "Realisasi" },
+                                    {
+                                        id: "operasi",
+                                        tahapan: "Proyek Sudah Operasi",
+                                    },
+                                    {
+                                        id: "greenfield",
+                                        tahapan: "Proyek Greenfield",
+                                    },
                                 ]}
                                 required={true}
                                 loading={loading}
@@ -352,11 +360,7 @@ const Create = () => {
                                     }}
                                     url={EndPointRouteTJSL.FSAStore}
                                     addClass="ml-2"
-                                    requiredFields={[
-                                        "no_proposal",
-                                        "tanggal_fsa",
-                                        "jumlah_bantuan_diajukan",
-                                    ]}
+                                    requiredFields={["no_proposal"]}
                                     setFieldError={setFieldError}
                                 />
                                 <SubmitButton
@@ -373,7 +377,7 @@ const Create = () => {
                                         "nama_pic",
                                         "tema",
                                         "tanggal_fsa",
-                                        "jumlah_bantuan_diajukan",
+                                        "jumlah_bantuan",
                                         "tahapan",
                                         "program_kegiatan",
                                         "dokument",
