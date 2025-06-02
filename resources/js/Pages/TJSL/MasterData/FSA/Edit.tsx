@@ -292,6 +292,7 @@ const Edit = ({
                             addClassLabel="text-primary-pumk fs-8"
                             className="fs-9"
                             withBadge={true}
+                            readOnly={true}
                         />
                     </div>
                     <div className="col-6">

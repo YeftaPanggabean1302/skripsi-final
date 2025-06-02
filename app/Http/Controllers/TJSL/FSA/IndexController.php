@@ -31,14 +31,15 @@ class IndexController extends Controller
         ->leftJoin('lembaga_penerima_bantuan_tjsl as lembaga', 'proposal.lembaga_penerima_bantuan_id', '=', 'lembaga.id')
         ->leftJoin('tema_tjsl as t','proposal.tema_id','=','t.id')
         ->leftJoin('status_tjsl as st', 'form.status_id', '=', 'st.id') 
+        ->leftJoin('users as pic_smi', 'proposal.users_pic_id', '=', 'pic_smi.id')
         ->select(
             'form.id',
             'proposal.tahun',
             'proposal.no_proposal as nomor_proposal',
-            'lembaga.nama',
+            'pic_smi.name as pic_pt_smi',
             'form.tanggal_fsa',
             'form.jumlah_bantuan_diajukan as jumlah_bantuan',
-            'lembaga.nama_pic as pic_pt_smi',
+            'lembaga.nama',
             'st.status as status',
             't.tema as tema',
         )->whereNull('form.deleted_at');
@@ -71,6 +72,7 @@ class IndexController extends Controller
     } else {
         $query->orderBy('form.updated_at', "DESC");
     }
+    
     $data = $query->paginate($request->get('per_page', 10));
     return [
         'data' => $data
@@ -79,28 +81,35 @@ class IndexController extends Controller
 
     public function create()
     {
-        $proposals = Proposal::whereNull('deleted_at')
-            ->select('id as proposal_id', 'no_proposal')
-            ->get();
+    $proposals = Proposal::whereNull('deleted_at')
+        ->where('status_proposal_id', 4)
+        ->whereNotExists(function ($query) {
+            $query->select(DB::raw(1))
+                ->from('form_survey_awal_tjsl')
+                ->whereRaw('form_survey_awal_tjsl.proposal_id = proposal_tjsl.id')
+                ->whereNull('form_survey_awal_tjsl.deleted_at');
+        })
+        ->select('id as proposal_id', 'no_proposal')
+        ->get();
 
-        $dataProposals = [];
-        foreach ($proposals as $value) {
-            $dataProposals[] = [
-                "id" => $value->proposal_id,
-                "no_proposal" => $value->no_proposal,
-            ];
-        }
+    $dataProposals = [];
+    foreach ($proposals as $value) {
+        $dataProposals[] = [
+            "id" => $value->proposal_id,
+            "no_proposal" => $value->no_proposal,
+        ];
+    }
 
-        return Inertia::render('TJSL/MasterData/FSA/Create', [
-            "proposals" => $dataProposals,
-        ]);
+    return Inertia::render('TJSL/MasterData/FSA/Create', [
+        "proposals" => $dataProposals,
+    ]);
     }
 
 
     public function getDataProposal(Request $request)
     {
     $proposal_id = $request->input("proposal_id");
-    $proposal = Proposal::with(['lembagaPenerimaBantuan', 'tema'])->find($proposal_id);
+    $proposal = Proposal::with(['lembagaPenerimaBantuan', 'tema','users'])->find($proposal_id);
 
     if (!$proposal) {
         return response()->json(['error' => 'Proposal not found'], 404);
@@ -111,8 +120,9 @@ class IndexController extends Controller
         "no_proposal" => $proposal->no_proposal,
         "program_kegiatan" => $proposal->program_kegiatan,
         "nama" => $proposal->lembagaPenerimaBantuan->nama ?? '',
-        "nama_pic" => $proposal->lembagaPenerimaBantuan->nama_pic ?? '',
+        "nama_pic" => $proposal->users->name??'',
         "tema" => $proposal->tema->tema ?? '',
+        "jumlah_bantuan"=>$proposal->jumlah_bantuan,
     ]);
     }   
     
@@ -148,15 +158,16 @@ class IndexController extends Controller
         $proposal_tjsl = DB::table('proposal_tjsl')->where('id', $proposal)->first();
         if ($proposal_tjsl) {
             $proposal_id = $proposal_tjsl->id;
+            $jumlah_bantuan_diajukan = $proposal_tjsl->jumlah_bantuan;
         } else {
             // Handle the case where the status is not found
             return redirect()->route("tjsl.fsa.index")->with('error', 'nomor proposal not found!');
         }
-
+        Log::info('Proposal jumlah_bantuan:', ['jumlah_bantuan' => $proposal_tjsl->jumlah_bantuan]);
         $save_data = [
             'proposal_id'            => $proposal_id,
             'tanggal_fsa'            => Carbon::parse($formData["tanggal_fsa"])->format('Y-m-d'),
-            'jumlah_bantuan_diajukan' => (int) str_replace('.','', $formData['jumlah_bantuan_diajukan']),
+            'jumlah_bantuan_diajukan'=> $jumlah_bantuan_diajukan,
             'tahapan'                => $formData['tahapan'],
             'dokument'               => json_encode($fileNames ?? []),
             'created_by'            => $curUser->id,
@@ -284,6 +295,7 @@ class IndexController extends Controller
     $proposal_tjsl = DB::table('proposal_tjsl')->where('id', $proposal)->first();
     if ($proposal_tjsl) {
         $proposal_id = $proposal_tjsl->id;
+        $jumlah_bantuan_diajukan = $proposal_tjsl->jumlah_bantuan;
     } else {
         return redirect()->route("tjsl.fsa.index")->with('error', 'nomor proposal not found!');
     }
@@ -291,7 +303,7 @@ class IndexController extends Controller
     $save_data = [
         'proposal_id'            => $proposal_id,
         'tanggal_fsa'            => Carbon::parse($formData["tanggal_fsa"])->format('Y-m-d'),
-        'jumlah_bantuan_diajukan' => (int) str_replace('.','', $formData['jumlah_bantuan_diajukan']),
+        'jumlah_bantuan_diajukan' =>$jumlah_bantuan_diajukan,
         'tahapan'                => $formData['tahapan'],
         'dokument'               => json_encode($fileNames ?? []),
         'updated_by'            => $curUser->id,
@@ -322,12 +334,12 @@ class IndexController extends Controller
 
     public function detail($id)
     {
+        
         if (empty($id)) :
             return redirect()->route("tjsl.fsa.index");
         endif;
-
         // Get Detail FSA
-        $details = FSA::with(['proposal.lembagaPenerimaBantuan','proposal.tema','status'])
+        $details = FSA::with(['proposal.lembagaPenerimaBantuan','proposal.tema','proposal.users','status'])
         ->where("id", $id)->first();
 
         if (empty($details)) :
@@ -340,6 +352,7 @@ class IndexController extends Controller
         return Inertia::render("TJSL/MasterData/FSA/Detail", [
             "details" => $details
         ]);
+        
     }
 
     public function delete($id)
