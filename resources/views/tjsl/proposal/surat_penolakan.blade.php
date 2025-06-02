@@ -8,6 +8,7 @@
             font-family: Arial, sans-serif;
             margin: 0;
             padding: 0;
+            background-color: #fdfdfd;
             background-image: url('{{ public_path("images/pdf/background_surat_penolakan.png") }}');
             background-size: cover;
             background-repeat: no-repeat;

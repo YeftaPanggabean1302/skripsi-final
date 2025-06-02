@@ -123,7 +123,7 @@ const SearchLdap: React.FC<SearchLdapProperty> = ({
                 <input
                     type={type}
                     className={classNames("form-control fs-9", className, {
-                        "is-invalid": error,
+                        "is-invalid": error || syncError,
                     })}
                     value={value}
                     onChange={handleChange}
@@ -149,19 +149,16 @@ const SearchLdap: React.FC<SearchLdapProperty> = ({
                         color: "#00558D",
                         fontSize: "12px",
                         cursor: "pointer",
-                        zIndex: 2, // Ensure button is above input
+                        zIndex: 2,
                     }}
-                    tabIndex={0} // Make button focusable/clickable
+                    tabIndex={0}
                     onClick={handleSync}
                 >
                     Sync
                 </button>
             </div>
             {error && (
-                <div
-                    className="invalid-feedback fs-10"
-                    style={{ color: "red" }}
-                >
+                <div className="fs-10" style={{ color: "red" }}>
                     {error}
                 </div>
             )}
