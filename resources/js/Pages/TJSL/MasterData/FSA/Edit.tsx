@@ -161,15 +161,15 @@ const Edit = ({
 
     return (
         <MainTJSL
-            header="Form Survey Awal"
-            title="Daftar Form Survey Awal"
+            header="Form Survei Awal"
+            title="Daftar Form Survei Awal"
             secondTitle={[
-                "Lihat Detil Form Suvey Awal",
-                "Detil Form Survey Awal",
+                "Lihat Detil Form Survei Awal",
+                "Detil Form Survei Awal",
             ]}
             titleLinks={[RouteTJSL.FSA, `${RouteTJSL.DetailFSA}/${details.id}`]}
         >
-            <CardForm formTitle="Tambah Baru Form Survey Awal">
+            <CardForm formTitle="Tambah Baru Form Survei Awal">
                 <div className="row justify-content-center">
                     <div className="col-6">
                         <InputForm
@@ -322,9 +322,14 @@ const Edit = ({
                             valueField="id"
                             labelField="tahapan"
                             options={[
-                                { id: "survey", tahapan: "Survey" },
-                                { id: "verifikasi", tahapan: "Verifikasi" },
-                                { id: "realisasi", tahapan: "Realisasi" },
+                                {
+                                    id: "operasi",
+                                    tahapan: "Proyek Sudah Operasi",
+                                },
+                                {
+                                    id: "greenfield",
+                                    tahapan: "Proyek Greenfield",
+                                },
                             ]}
                             required={true}
                             loading={loading}
