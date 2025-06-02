@@ -359,8 +359,6 @@ const Edit = () => {
         const handleStakeholderSelectChange = (selected: any[]) => {
             const stakeholder = selected && selected[0] ? selected[0] : null;
 
-            console.log(stakeholder);
-
             if (stakeholder) {
                 handleFormChange(
                     "stakeholder",
@@ -1685,10 +1683,10 @@ const Edit = () => {
                 secondTitle={["Lihat Detil Proposal", "Edit Proposal"]}
                 titleLinks={[
                     RouteTJSL.Proposal,
-                    `${RouteTJSL.DetailProposal}/${props.proposalId}/edit`,
+                    `${RouteTJSL.DetailProposal}/${props.proposalId}`,
                 ]}
             >
-                <CardForm formTitle="Tambah Baru Proposal">
+                <CardForm formTitle="Edit Proposal">
                     {/* Stakeholder */}
                     <CardCollapse title="Stakeholder Pengusul">
                         <div className="row">

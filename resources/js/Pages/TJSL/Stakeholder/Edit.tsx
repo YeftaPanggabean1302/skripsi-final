@@ -70,7 +70,7 @@ const Edit = ({
             if (stakeholder.nama_narahubung)
                 newForm["nama_narahubung"] = stakeholder.nama_narahubung;
             if (stakeholder.nomor_kontak_narahubung)
-                newForm["nomer_kontak_narahubung"] =
+                newForm["kontak_narahubung"] =
                     stakeholder.nomor_kontak_narahubung;
             if (stakeholder.email_narahubung)
                 newForm["email"] = stakeholder.email_narahubung;
@@ -190,9 +190,9 @@ const Edit = ({
                 <div className="row justify-content-center mt-3">
                     <div className="col-6">
                         {renderInput(
-                            "nomer_kontak_narahubung",
-                            "Nomer Kontak Narahubung",
-                            "Masukan Nomor Kontak Narahubung",
+                            "kontak_narahubung",
+                            "Kontak Narahubung",
+                            "Masukan Kontak Narahubung",
                         )}
                     </div>
                     <div className="col-6">
@@ -239,9 +239,9 @@ const Edit = ({
                 <div className="row justify-content-center mt-3">
                     <div className="col-6">
                         {renderInput(
-                            "nomer_kontak_narahubung",
-                            "Nomer Kontak Narahubung",
-                            "Masukan Nomor Kontak Narahubung",
+                            "kontak_narahubung",
+                            "Kontak Narahubung",
+                            "Masukan Kontak Narahubung",
                         )}
                     </div>
                     <div className="col-6">
@@ -279,9 +279,9 @@ const Edit = ({
                     </div>
                     <div className="col-6">
                         {renderInput(
-                            "nomer_kontak_narahubung",
-                            "Nomer Kontak Narahubung",
-                            "Masukan Nomor Kontak Narahubung",
+                            "kontak_narahubung",
+                            "Kontak Narahubung",
+                            "Masukan Kontak Narahubung",
                         )}
                     </div>
                 </div>
@@ -323,9 +323,9 @@ const Edit = ({
                     </div>
                     <div className="col-6">
                         {renderInput(
-                            "nomer_kontak_narahubung",
-                            "Nomer Kontak Narahubung",
-                            "Masukan Nomor Kontak Narahubung",
+                            "kontak_narahubung",
+                            "Kontak Narahubung",
+                            "Masukan Kontak Narahubung",
                         )}
                     </div>
                 </div>
@@ -370,9 +370,9 @@ const Edit = ({
                 <div className="row justify-content-center mt-3">
                     <div className="col-6">
                         {renderInput(
-                            "nomer_kontak_narahubung",
-                            "Nomor Kontak Narahubung",
-                            "Masukan Nomor Kontak Narahubung",
+                            "kontak_narahubung",
+                            "Kontak Narahubung",
+                            "Masukan Kontak Narahubung",
                         )}
                     </div>
                     <div className="col-6">
@@ -405,9 +405,9 @@ const Edit = ({
                 <div className="row justify-content-center mt-3">
                     <div className="col-6">
                         {renderInput(
-                            "nomer_kontak_narahubung",
-                            "Nomer Kontak Narahubung",
-                            "Masukan Nomor Kontak Narahubung",
+                            "kontak_narahubung",
+                            "Kontak Narahubung",
+                            "Masukan Kontak Narahubung",
                         )}
                     </div>
                     <div className="col-6">
@@ -440,9 +440,9 @@ const Edit = ({
                 <div className="row justify-content-center mt-3">
                     <div className="col-6">
                         {renderInput(
-                            "nomer_kontak_narahubung",
-                            "Nomer Kontak Narahubung",
-                            "Masukan Nomor Kontak Narahubung",
+                            "kontak_narahubung",
+                            "Kontak Narahubung",
+                            "Masukan Kontak Narahubung",
                         )}
                     </div>
                     <div className="col-6">
@@ -476,9 +476,9 @@ const Edit = ({
                     </div>
                     <div className="col-6">
                         {renderInput(
-                            "nomer_kontak_narahubung",
-                            "Nomor Kontak Narahubung",
-                            "Masukan Nomor Kontak Narahubung",
+                            "kontak_narahubung",
+                            "Kontak Narahubung",
+                            "Masukan Kontak Narahubung",
                         )}
                     </div>
                 </div>
@@ -511,9 +511,9 @@ const Edit = ({
                 <div className="row justify-content-center mt-3">
                     <div className="col-6">
                         {renderInput(
-                            "nomer_kontak_narahubung",
-                            "Nomer Kontak Narahubung",
-                            "Masukan Nomor Kontak Narahubung",
+                            "kontak_narahubung",
+                            "Kontak Narahubung",
+                            "Masukan Kontak Narahubung",
                         )}
                     </div>
                     <div className="col-6">
@@ -539,7 +539,7 @@ const Edit = ({
             "komisi",
             "nama_partai",
             "nama_narahubung",
-            "nomer_kontak_narahubung",
+            "kontak_narahubung",
             "email",
         ],
         "2": [
@@ -547,21 +547,21 @@ const Edit = ({
             "nama_pengusul",
             "nama_partai",
             "nama_narahubung",
-            "nomer_kontak_narahubung",
+            "kontak_narahubung",
             "email",
         ],
         "3": [
             "nama_pengusul_kemenkeu",
             "nama_jabatan",
             "nama_narahubung",
-            "nomer_kontak_narahubung",
+            "kontak_narahubung",
             "email",
         ],
         "4": [
             "nama_lembaga",
             "nama_pengusul",
             "nama_narahubung",
-            "nomer_kontak_narahubung",
+            "kontak_narahubung",
             "email",
         ],
         "5": [
@@ -569,32 +569,22 @@ const Edit = ({
             "nama_pengusul",
             "jabatan",
             "nama_narahubung",
-            "nomer_kontak_narahubung",
+            "kontak_narahubung",
             "email",
         ],
-        "6": [
-            "nama_lembaga",
-            "nama_narahubung",
-            "email",
-            "nomer_kontak_narahubung",
-        ],
-        "7": [
-            "nama_lembaga",
-            "nama_narahubung",
-            "email",
-            "nomer_kontak_narahubung",
-        ],
+        "6": ["nama_lembaga", "nama_narahubung", "email", "kontak_narahubung"],
+        "7": ["nama_lembaga", "nama_narahubung", "email", "kontak_narahubung"],
         "8": [
             "nama_pengusul",
             "jabatan",
             "nama_narahubung",
-            "nomer_kontak_narahubung",
+            "kontak_narahubung",
             "email",
         ],
         lainnya: [
             "nama_pengusul",
             "nama_narahubung",
-            "nomer_kontak_narahubung",
+            "kontak_narahubung",
             "email",
         ],
     };
