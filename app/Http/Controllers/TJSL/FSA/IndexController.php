@@ -82,7 +82,7 @@ class IndexController extends Controller
     public function create()
     {
     $proposals = Proposal::whereNull('deleted_at')
-        ->where('status_proposal_id', 4)
+        ->where('status_proposal_id', 5)
         ->whereNotExists(function ($query) {
             $query->select(DB::raw(1))
                 ->from('form_survey_awal_tjsl')
@@ -435,6 +435,31 @@ class IndexController extends Controller
         // Return the zip file as a download response
         return response()->download($zipFilePath)->deleteFileAfterSend(true);
     }
+
+    public function updatePicSmi(Request $request)
+{
+    $request->validate([
+        'proposal_id' => 'required|exists:proposal_tjsl,id',
+        'nama_pic'    => 'required|string|max:255',
+    ]);
+
+    // Ambil proposal
+    $proposal = DB::table('proposal_tjsl')->where('id', $request->proposal_id)->first();
+    if (!$proposal) {
+        return response()->json(['error' => 'Proposal not found'], 404);
+    }
+
+    // Update nama PIC di tabel users
+    $updated = DB::table('users')
+        ->where('id', $proposal->users_pic_id)
+        ->update(['name' => $request->nama_pic]);
+
+    if ($updated) {
+        return response()->json(['success' => true, 'message' => 'Nama PIC PT SMI berhasil diupdate']);
+    } else {
+        return response()->json(['success' => false, 'message' => 'Tidak ada perubahan data']);
+    }
+}
     
 
 }
