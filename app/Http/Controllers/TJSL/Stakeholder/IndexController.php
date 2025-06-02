@@ -146,7 +146,7 @@ class IndexController extends Controller
         ];
 
         // If type is 4, 6, or 7, use nama_lembaga as nama_pengusul for legacy compatibility
-        if (in_array($stakeholder->jenis_stakeholder_id, [4, 6, 7])) {
+        if (in_array($stakeholder->jenis_stakeholder_id, [6, 7])) {
             $stakeholder->nama_pengusul = $stakeholder->nama_lembaga;
         }
 
@@ -287,7 +287,7 @@ class IndexController extends Controller
                 $insertData['komisi'] = $data["komisi"] ?? "";
                 $insertData['nama_pengusul'] = $data["nama_pengusul"] ?? "";
                 $insertData['nama_narahubung'] = $data["nama_narahubung"] ?? "";
-                $insertData['nomor_kontak_narahubung'] = $data["nomer_kontak_narahubung"] ?? "";
+                $insertData['nomor_kontak_narahubung'] = $data["kontak_narahubung"] ?? "";
                 $insertData['email_narahubung'] = $data["email"] ?? "";
                 break;
             case "dpd":
@@ -296,14 +296,14 @@ class IndexController extends Controller
                 $insertData['nama_wilayah'] = $data["nama_wilayah"] ?? "";
                 $insertData['nama_pengusul'] = $data["nama_pengusul"] ?? "";
                 $insertData['nama_narahubung'] = $data["nama_narahubung"] ?? "";
-                $insertData['nomor_kontak_narahubung'] = $data["nomer_kontak_narahubung"] ?? "";
+                $insertData['nomor_kontak_narahubung'] = $data["kontak_narahubung"] ?? "";
                 $insertData['email_narahubung'] = $data["email"] ?? "";
                 break;
             case "kemenkeu":
                 $insertData['nama_pengusul'] = $data["nama_pengusul_kemenkeu"] ?? "";
                 $insertData['jabatan'] = $data["nama_jabatan"] ?? "";
                 $insertData['nama_narahubung'] = $data["nama_narahubung"] ?? "";
-                $insertData['nomor_kontak_narahubung'] = $data["nomer_kontak_narahubung"] ?? "";
+                $insertData['nomor_kontak_narahubung'] = $data["kontak_narahubung"] ?? "";
                 $insertData['email_narahubung'] = $data["email"] ?? "";
                 break;
             case "lembaga_pemerintah":
@@ -311,7 +311,7 @@ class IndexController extends Controller
                 $insertData['nama_lembaga'] = is_array($lembaga) ? $lembaga['value'] : $lembaga;
                 $insertData['nama_pengusul'] = $data["nama_pengusul"] ?? "";
                 $insertData['nama_narahubung'] = $data["nama_narahubung"] ?? "";
-                $insertData['nomor_kontak_narahubung'] = $data["nomer_kontak_narahubung"] ?? "";
+                $insertData['nomor_kontak_narahubung'] = $data["kontak_narahubung"] ?? "";
                 $insertData['email_narahubung'] = $data["email"] ?? "";
                 break;
             case "pemda":
@@ -319,7 +319,7 @@ class IndexController extends Controller
                 $insertData['nama_pengusul'] = $data["nama_pengusul"] ?? "";
                 $insertData['jabatan'] = $data["jabatan"] ?? "";
                 $insertData['nama_narahubung'] = $data["nama_narahubung"] ?? "";
-                $insertData['nomor_kontak_narahubung'] = $data["nomer_kontak_narahubung"] ?? "";
+                $insertData['nomor_kontak_narahubung'] = $data["kontak_narahubung"] ?? "";
                 $insertData['email_narahubung'] = $data["email"] ?? "";
                 break;
             case "lembaga_pendidikan":
@@ -328,20 +328,20 @@ class IndexController extends Controller
                 $insertData['nama_lembaga'] = is_array($lembaga) ? $lembaga['value'] : $lembaga;
                 $insertData['nama_narahubung'] = $data["nama_narahubung"] ?? "";
                 $insertData['email_narahubung'] = $data["email"] ?? "";
-                $insertData['nomor_kontak_narahubung'] = $data["nomer_kontak_narahubung"] ?? "";
+                $insertData['nomor_kontak_narahubung'] = $data["kontak_narahubung"] ?? "";
                 break;
             case "internal":
                 $insertData['nama_pengusul'] = $data["nama_pengusul"] ?? "";
                 $insertData['jabatan'] = $data["jabatan"] ?? "";
                 $insertData['nama_narahubung'] = $data["nama_narahubung"] ?? "";
-                $insertData['nomor_kontak_narahubung'] = $data["nomer_kontak_narahubung"] ?? "";
+                $insertData['nomor_kontak_narahubung'] = $data["kontak_narahubung"] ?? "";
                 $insertData['email_narahubung'] = $data["email"] ?? "";
                 break;
             case "lainnya":
             default:
                 $insertData['nama_pengusul'] = $data["nama_pengusul"] ?? "";
                 $insertData['nama_narahubung'] = $data["nama_narahubung"] ?? "";
-                $insertData['nomor_kontak_narahubung'] = $data["nomer_kontak_narahubung"] ?? "";
+                $insertData['nomor_kontak_narahubung'] = $data["kontak_narahubung"] ?? "";
                 $insertData['email_narahubung'] = $data["email"] ?? "";
                 break;
         }
@@ -449,7 +449,7 @@ class IndexController extends Controller
                 $updateData['komisi'] = $data["komisi"] ?? "";
                 $updateData['nama_pengusul'] = $data["nama_pengusul"] ?? "";
                 $updateData['nama_narahubung'] = $data["nama_narahubung"] ?? "";
-                $updateData['nomor_kontak_narahubung'] = $data["nomer_kontak_narahubung"] ?? "";
+                $updateData['nomor_kontak_narahubung'] = $data["kontak_narahubung"] ?? "";
                 $updateData['email_narahubung'] = $data["email"] ?? "";
                 break;
             case "dpd":
@@ -458,14 +458,14 @@ class IndexController extends Controller
                 $updateData['nama_wilayah'] = $data["nama_wilayah"] ?? "";
                 $updateData['nama_pengusul'] = $data["nama_pengusul"] ?? "";
                 $updateData['nama_narahubung'] = $data["nama_narahubung"] ?? "";
-                $updateData['nomor_kontak_narahubung'] = $data["nomer_kontak_narahubung"] ?? "";
+                $updateData['nomor_kontak_narahubung'] = $data["kontak_narahubung"] ?? "";
                 $updateData['email_narahubung'] = $data["email"] ?? "";
                 break;
             case "kemenkeu":
                 $updateData['nama_pengusul'] = $data["nama_pengusul_kemenkeu"] ?? "";
                 $updateData['jabatan'] = $data["nama_jabatan"] ?? "";
                 $updateData['nama_narahubung'] = $data["nama_narahubung"] ?? "";
-                $updateData['nomor_kontak_narahubung'] = $data["nomer_kontak_narahubung"] ?? "";
+                $updateData['nomor_kontak_narahubung'] = $data["kontak_narahubung"] ?? "";
                 $updateData['email_narahubung'] = $data["email"] ?? "";
                 break;
             case "lembaga_pemerintah":
@@ -473,7 +473,7 @@ class IndexController extends Controller
                 $updateData['nama_lembaga'] = is_array($lembaga) ? $lembaga['value'] : $lembaga;
                 $updateData['nama_pengusul'] = $data["nama_pengusul"] ?? "";
                 $updateData['nama_narahubung'] = $data["nama_narahubung"] ?? "";
-                $updateData['nomor_kontak_narahubung'] = $data["nomer_kontak_narahubung"] ?? "";
+                $updateData['nomor_kontak_narahubung'] = $data["kontak_narahubung"] ?? "";
                 $updateData['email_narahubung'] = $data["email"] ?? "";
                 break;
             case "pemda":
@@ -481,7 +481,7 @@ class IndexController extends Controller
                 $updateData['nama_pengusul'] = $data["nama_pengusul"] ?? "";
                 $updateData['jabatan'] = $data["jabatan"] ?? "";
                 $updateData['nama_narahubung'] = $data["nama_narahubung"] ?? "";
-                $updateData['nomor_kontak_narahubung'] = $data["nomer_kontak_narahubung"] ?? "";
+                $updateData['nomor_kontak_narahubung'] = $data["kontak_narahubung"] ?? "";
                 $updateData['email_narahubung'] = $data["email"] ?? "";
                 break;
             case "lembaga_pendidikan":
@@ -490,20 +490,20 @@ class IndexController extends Controller
                 $updateData['nama_lembaga'] = is_array($lembaga) ? $lembaga['value'] : $lembaga;
                 $updateData['nama_narahubung'] = $data["nama_narahubung"] ?? "";
                 $updateData['email_narahubung'] = $data["email"] ?? "";
-                $updateData['nomor_kontak_narahubung'] = $data["nomer_kontak_narahubung"] ?? "";
+                $updateData['nomor_kontak_narahubung'] = $data["kontak_narahubung"] ?? "";
                 break;
             case "internal":
                 $updateData['nama_pengusul'] = $data["nama_pengusul"] ?? "";
                 $updateData['jabatan'] = $data["jabatan"] ?? "";
                 $updateData['nama_narahubung'] = $data["nama_narahubung"] ?? "";
-                $updateData['nomor_kontak_narahubung'] = $data["nomer_kontak_narahubung"] ?? "";
+                $updateData['nomor_kontak_narahubung'] = $data["kontak_narahubung"] ?? "";
                 $updateData['email_narahubung'] = $data["email"] ?? "";
                 break;
             case "lainnya":
             default:
                 $updateData['nama_pengusul'] = $data["nama_pengusul"] ?? "";
                 $updateData['nama_narahubung'] = $data["nama_narahubung"] ?? "";
-                $updateData['nomor_kontak_narahubung'] = $data["nomer_kontak_narahubung"] ?? "";
+                $updateData['nomor_kontak_narahubung'] = $data["kontak_narahubung"] ?? "";
                 $updateData['email_narahubung'] = $data["email"] ?? "";
                 break;
         }

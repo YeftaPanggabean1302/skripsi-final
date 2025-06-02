@@ -11,7 +11,7 @@ export const TableMemoPayungColumns = [
 export const TableProposalColumns = [
     { header: "Tahun Usulan Proposal", accessorKey: "tahun" },
     { header: "No.Proposal", accessorKey: "nomor_proposal" },
-    { header: "Nama Lembaga Penyalur Bantuan", accessorKey: "nama" },
+    { header: "Nama Lembaga Penerima Bantuan", accessorKey: "nama" },
     { header: "Nama PIC PT.SMI", accessorKey: "nama_pic" },
     { header: "Judul Proposal", accessorKey: "judul" },
     { header: "Tanggal Proposal", accessorKey: "tanggal_proposal" },

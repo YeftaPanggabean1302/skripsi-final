@@ -56,6 +56,7 @@ const InputFormWithSuggestion: React.FC<InputFormWithSuggestionProps> = ({
     const [lastSelected, setLastSelected] = useState<string | null>(null);
     const [touched, setTouched] = useState(false);
     const [localError, setLocalError] = useState<string | null>(null);
+    const [remoteError, setRemoteError] = useState<string | null>(null);
 
     const inputRef = React.useRef<HTMLInputElement>(null);
     const suggestionRef = React.useRef<HTMLDivElement>(null);
@@ -147,40 +148,41 @@ const InputFormWithSuggestion: React.FC<InputFormWithSuggestionProps> = ({
         }
     }, [input, apiSuggestionUrl]);
 
-    // Validation logic (like InputForm)
+    // Validation logic (make error handling same as InputForm)
     useEffect(() => {
+        let error: string | null = null;
         if (errorMessage) {
-            setLocalError(errorMessage);
+            error = errorMessage;
+            setTouched(true); // <-- Ensure error is shown on submit
         } else if (required && touched && !input) {
-            setLocalError("Field ini wajib diisi.");
-        } else {
-            setLocalError(null);
+            error = label ? `"${label}" dibutuhkan.` : "Field ini wajib diisi.";
         }
-    }, [input, required, touched, errorMessage]);
+        setRemoteError(error);
+    }, [input, required, touched, errorMessage, label]);
 
     const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const newValue = e.target.value;
         setInput(newValue);
-        onChange?.({ id: 0, value: newValue }, null); // always id: 0 for manual input, suggestion: null
+        onChange?.({ id: 0, value: newValue }, null);
         setTouched(true);
-        // Validation on change
+
+        // Validation on change (same as InputForm)
+        let error: string | null = null;
         if (required && !newValue) {
-            setLocalError("Field ini wajib diisi.");
-        } else {
-            setLocalError(null);
+            error = label ? `"${label}" dibutuhkan.` : "Field ini wajib diisi.";
         }
-        // Call onManualInput if provided
+        setRemoteError(error);
+
         if (onManualInput) onManualInput();
     };
 
     const handleSuggestionClick = async (suggestion: Suggestion) => {
         setInput(suggestion.name);
-        onChange?.({ id: suggestion.id, value: suggestion.name }, suggestion); // pass suggestion
+        onChange?.({ id: suggestion.id, value: suggestion.name }, suggestion);
         setShowSuggestions(false);
         setLastSelected(suggestion.name);
         setTouched(true);
-        setLocalError(null);
-        // Call onSuggestionSelected if provided, pass suggestion
+        setRemoteError(null);
         if (onSuggestionSelected) onSuggestionSelected(suggestion);
         if (apiSuggestionReturnUrl) {
             await fetch(
@@ -191,11 +193,10 @@ const InputFormWithSuggestion: React.FC<InputFormWithSuggestionProps> = ({
         }
     };
 
-    const showError = error || (!!localError && touched);
+    const showError = !!remoteError && touched;
 
     return (
-        // Set position: relative here so the popup is absolutely positioned to this container
-        <div className="form-group m-0" style={{ position: "relative" }}>
+        <div className="form-group m-0">
             {label && (
                 <label className={`text-primary-tjsl fs-8 ${addClassLabel}`}>
                     <span>{label}</span>
@@ -219,9 +220,6 @@ const InputFormWithSuggestion: React.FC<InputFormWithSuggestionProps> = ({
                 required={required}
                 onBlur={() => setTouched(true)}
             />
-            {showError && (
-                <div className="invalid-feedback d-block">{localError}</div>
-            )}
             {showSuggestions && suggestions.length > 0 && (
                 <div
                     ref={suggestionRef}
@@ -260,6 +258,14 @@ const InputFormWithSuggestion: React.FC<InputFormWithSuggestionProps> = ({
                             );
                         }}
                     </List>
+                </div>
+            )}
+            {showError && (
+                <div
+                    className="invalid-feedback fs-10"
+                    style={{ color: "red" }}
+                >
+                    {remoteError}
                 </div>
             )}
         </div>
