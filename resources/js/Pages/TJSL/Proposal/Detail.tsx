@@ -1,6 +1,7 @@
 import DeleteButton from "@/Components/TJSL/Components/Buttons/DeleteButton";
 import DownloadButton from "@/Components/TJSL/Components/Buttons/DownloadButton";
 import EditButton from "@/Components/TJSL/Components/Buttons/EditButton";
+import RejectLetterButton from "@/Components/TJSL/Components/Buttons/Proposal/RejectLetterButton";
 import TakeoverButton from "@/Components/TJSL/Components/Buttons/TakeoverButton";
 import CardNoHeader from "@/Components/TJSL/Components/Cards/CardNoHeader";
 import WorkLogHistory from "@/Components/TJSL/Components/LogHistoryAno/WorkLogHistory";
@@ -143,9 +144,18 @@ const Detail = ({ proposal }: DetailProps) => {
                                 addClass="mr-2"
                             />
                         )}
+
+                        {proposal.status === "Ditolak" && (
+                            <RejectLetterButton
+                                addClass="mr-2"
+                                url={`${EndPointRouteTJSL.ProposalRejectLetter}/${proposal.id}`}
+                            />
+                        )}
+
                         <DownloadButton
                             url={`${EndPointRouteTJSL.ProposalDownload}/${proposal.id}`}
                         />
+
                         {curUser.info.id == proposal.users_pic_id &&
                             (proposal.status === "Draft" ||
                                 proposal.status === "Diproses") && (
