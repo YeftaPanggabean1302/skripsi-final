@@ -219,6 +219,7 @@ class IndexController extends Controller
                 ->leftJoin('proposal_tjsl as proposal', 'form.proposal_id', '=', 'proposal.id')
                 ->leftJoin('lembaga_penerima_bantuan_tjsl as lembaga', 'proposal.lembaga_penerima_bantuan_id', '=', 'lembaga.id')
                 ->leftJoin('tema_tjsl as tema', 'proposal.tema_id', '=', 'tema.id')
+                ->leftJoin('users as pic_smi', 'proposal.users_pic_id', '=', 'pic_smi.id')
                 ->leftJoin('status_tjsl as status', 'form.status_id', '=', 'status.id')
                 ->select(
                     'form.*',
@@ -226,7 +227,7 @@ class IndexController extends Controller
                     'proposal.tahun',
                     'proposal.program_kegiatan',
                     'lembaga.nama as nama',
-                    'lembaga.nama_pic as nama_pic',
+                    'pic_smi.name as nama_pic',
                     'tema.tema as tema',
                     'status.status as status'
                 )

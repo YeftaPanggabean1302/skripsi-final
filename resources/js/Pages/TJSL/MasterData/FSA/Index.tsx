@@ -4,11 +4,11 @@ import { EndPointRouteTJSL, RouteTJSL } from "@/Enums/TJSL/RouteTJSL";
 import MainTJSL from "@/Layouts/MainTJSL";
 import { TableFSAColumns } from "@/Modules/TJSL/Data/Table";
 
-const Index = (prop) => {
+const Index = () => {
     return (
         <MainTJSL
             header="Form Survei Awal"
-            title="Daftar form Survei Awal"
+            title="Daftar Form Survei Awal"
             secondTitle=""
             hasSecondTitle={false}
         >
@@ -18,9 +18,10 @@ const Index = (prop) => {
                 columns={TableFSAColumns}
                 apiEndpoint={`${EndPointRouteTJSL.FSAList}`}
                 yearFormatColumn={["tahun"]}
-                dateFormatColumn={["tanggal_memo"]}
+                dateFormatColumn={["tanggal_fsa"]}
                 showButtonAdd={true}
-                disableButtonAdd={prop.disableButtonAdd}
+                toCurrencyColumn={["jumlah_bantuan"]}
+                // disableButtonAdd={prop.disableButtonAdd}
             />
         </MainTJSL>
     );
