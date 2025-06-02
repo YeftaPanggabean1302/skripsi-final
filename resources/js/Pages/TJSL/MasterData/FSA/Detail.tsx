@@ -8,7 +8,9 @@ import VerticalTableTJSL from "@/Components/TJSL/Components/Table/VerticalTableT
 import { EndPointRouteTJSL, RouteTJSL } from "@/Enums/TJSL/RouteTJSL";
 import DetailTJSL from "@/Layouts/Components/DetailTJSL";
 import MainTJSL from "@/Layouts/MainTJSL";
-import { dateFormat, formatCurrency } from "@/Utils/utils";
+import { dateFormat } from "@/Utils/utils";
+import { useState } from "react";
+import axios from "axios";
 import React from "react";
 
 interface DetailProps {
@@ -22,7 +24,6 @@ interface DetailProps {
             no_proposal: string;
             lembaga_penerima_bantuan: {
                 nama: string;
-                // nama_pic: string;
             };
             users: {
                 name: string;
@@ -32,8 +33,7 @@ interface DetailProps {
             };
         };
         tanggal_fsa: string;
-        //status_id: number;
-        jumlah_bantuan_diajukan: number;
+        jumlah_bantuan_diajukan: string | number;
         tahapan: string;
         dokument: string;
     };
@@ -41,6 +41,38 @@ interface DetailProps {
 
 const Detail = ({ details }: DetailProps) => {
     let dokument: string[] = [];
+
+    const [showEditPic, setShowEditPic] = useState(false);
+    const [namaPic, setNamaPic] = useState(details.proposal.users.name);
+    const [loadingPic, setLoadingPic] = useState(false);
+    const [errorPic, setErrorPic] = useState<string | null>(null);
+    const [successPic, setSuccessPic] = useState<string | null>(null);
+
+    const handleEditPic = async (e: React.FormEvent) => {
+        e.preventDefault();
+        setLoadingPic(true);
+        setErrorPic(null);
+        setSuccessPic(null);
+
+        try {
+            const res = await axios.post("/tjsl/fsa/update-pic-smi", {
+                proposal_id: details.proposal.no_proposal, // Ganti dengan id jika ada
+                nama_pic: namaPic,
+            });
+            setSuccessPic("Nama PIC berhasil diupdate");
+            setShowEditPic(false);
+            // Optional: reload page or update state
+            window.location.reload();
+        } catch (err: any) {
+            setErrorPic(
+                err?.response?.data?.message ||
+                    "Gagal update Nama PIC. Coba lagi.",
+            );
+        } finally {
+            setLoadingPic(false);
+        }
+    };
+
     if (details.dokument) {
         try {
             const parsed = JSON.parse(details.dokument);
@@ -83,6 +115,12 @@ const Detail = ({ details }: DetailProps) => {
                         )}
                     </div>
                     <div className="col-6 d-flex justify-content-end">
+                        <EditButton
+                            label={"Edit PIC PT SMI"}
+                            addClass="ml-2"
+                            url={`${RouteTJSL.EditFSA}/${details.id}`}
+                            // onClick={()=>setShowEditPic(true)}
+                        />
                         <DownloadButton
                             url={`${EndPointRouteTJSL.FSADownload}/${details.id}`}
                         />
@@ -163,13 +201,13 @@ const Detail = ({ details }: DetailProps) => {
                                         details.tanggal_fsa,
                                     ),
                                     tema: details.proposal?.tema?.tema,
-                                    jumlah_bantuan_diajukan: formatCurrency(
+                                    jumlah_bantuan_diajukan:
                                         details.jumlah_bantuan_diajukan,
-                                    ),
                                     tahapan: details.tahapan,
                                     dokument:
                                         dokument.length > 0 ? textDokument : "",
                                 }}
+                                toCurrencyColumn={["jumlah_bantuan_diajukan"]}
                             />
                             {firstFileName && (
                                 <>
