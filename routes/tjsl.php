@@ -50,6 +50,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/changestatus/{id}/{status}', [Proposal::class, 'changeStatusProposal']);
         Route::get('/stakeholderDetail/{id}', [Proposal::class, 'stakeholderDetail']);
         Route::get('/lembaga-penerima-detail/{id}', [Proposal::class, 'getLembagaPenerimaDetail']);
+        Route::get('/download-surat-penolakan/{id}', [Proposal::class, 'downloadSuratPenolakan']);
     });
 
     Route::prefix('lembaga-penerima-bantuan')->group(function () {
@@ -102,7 +103,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/delete/{id}', [FSAController::class, 'delete']);
         Route::post('/get-proposal', [FSAController::class, 'getDataProposal'])->name('fsa.get-proposal');
         Route::post('/create',[FSAController::class, 'store'])->name('fsa.store');//ubah ke create
-        
+
     });
 
 });

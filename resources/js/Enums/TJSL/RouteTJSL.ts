@@ -55,6 +55,7 @@ export const EndPointRouteTJSL = {
     ProposalLembagaPenerima : "/tjsl/proposal/lembaga-penerima-list",
     ProposalLembagaPenerimaDetail: "/tjsl/proposal/lembaga-penerima-detail",
     ProposalLdap : "/tjsl/proposal/get-ldap-user",
+    ProposalRejectLetter: "/tjsl/proposal/download-surat-penolakan",
 
     StakeholderMasterList: "/tjsl/stakeholder/list",
     StakeholderStore: "/tjsl/stakeholder/store",
@@ -91,7 +92,7 @@ export const EndPointRouteTJSL = {
     FSAList:"/tjsl/fsa/list",
     FSAGetDataProposal: "/tjsl/fsa/get-proposal",
     FSADownload : "/tjsl/fsa/download",
-    
 
-    
+
+
 };

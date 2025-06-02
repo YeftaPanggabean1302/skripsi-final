@@ -27,6 +27,8 @@ use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
 use ZipArchive;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Response;
+use Barryvdh\DomPDF\Facade\Pdf; // <-- add this for DomPDF
 
 class IndexController extends Controller
 {
@@ -491,7 +493,7 @@ class IndexController extends Controller
 
         if (!$proposal) return;
 
-            DB::beginTransaction();
+        DB::beginTransaction();
         try {
 
             // Delete Proposal
@@ -720,5 +722,27 @@ class IndexController extends Controller
             'npwp' => $lembaga->npwp,
             'nib' => $lembaga->nib,
         ]);
+    }
+
+    public function downloadSuratPenolakan($id)
+    {
+        $proposal = ProposalModels::with(['lembagaPenerimaBantuan', 'stakeholder', 'users'])->find($id);
+
+        if (!$proposal) {
+            return redirect()->route('tjsl.proposal.index')->with('error', 'Proposal not found.');
+        }
+
+        // Render the HTML view
+        $html = view('tjsl.proposal.surat_penolakan', [
+            'proposal' => $proposal,
+        ])->render();
+
+        // Generate PDF from HTML
+        $pdf = Pdf::loadHTML($html);
+
+        $filename = 'Surat_Penolakan_' . ($proposal->no_proposal ?? 'proposal') . '.pdf';
+
+        // Return PDF as download
+        return $pdf->download($filename);
     }
 }
