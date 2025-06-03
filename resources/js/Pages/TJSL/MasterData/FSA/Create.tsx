@@ -6,6 +6,7 @@ import FileInputForms from "@/Components/TJSL/Components/Forms/FileInputForms";
 import InputDecimalNumber from "@/Components/TJSL/Components/Forms/InputDecimalNumber";
 import InputDecimalNumberBadge from "@/Components/TJSL/Components/Forms/InputDecimalNumberBadge";
 import InputForm from "@/Components/TJSL/Components/Forms/InputForms";
+import InputFormNoMaxNum from "@/Components/TJSL/Components/Forms/InputFormsNoMaxNum";
 import { EndPointRouteTJSL, RouteTJSL } from "@/Enums/TJSL/RouteTJSL";
 import MainTJSL from "@/Layouts/MainTJSL";
 import { JSONParser } from "@amcharts/amcharts5";
@@ -154,8 +155,8 @@ const Create = () => {
                 <CardForm formTitle="Tambah Baru Form Survei Awal">
                     <div className="row justify-content-center">
                         <div className="col-6">
-                            <InputForm
-                                placeholder="Masukkan Tahun Usulusan Proposal"
+                            <InputFormNoMaxNum
+                                placeholder="Masukkan Tahun Usulan Proposal"
                                 type="text"
                                 label="Tahun Usulan Proposal"
                                 name="tahun"
@@ -178,8 +179,10 @@ const Create = () => {
                                             ? [
                                                   proposalList.find(
                                                       (p) =>
-                                                          p.id ===
-                                                          formFormSurveyAwal.proposal_id,
+                                                          String(p.id) ===
+                                                          String(
+                                                              formFormSurveyAwal.proposal_id,
+                                                          ),
                                                   ) || {},
                                               ]
                                             : []
@@ -201,13 +204,14 @@ const Create = () => {
                                     }}
                                     labelField="no_proposal"
                                     valueField="id"
+                                    searchable={true}
                                 />
                             </div>
                         </div>
                     </div>
                     <div className="row justify-content-center mt-3">
                         <div className="col-6">
-                            <InputForm
+                            <InputFormNoMaxNum
                                 placeholder="Masukkan Nama Lembaga Penerima Bantuan"
                                 type="text"
                                 label="Nama Lembaga Penerima Bantuan"
@@ -218,7 +222,7 @@ const Create = () => {
                             />
                         </div>
                         <div className="col-6">
-                            <InputForm
+                            <InputFormNoMaxNum
                                 placeholder="Masukkan Nama PIC PT.SMI"
                                 type="text"
                                 label="Nama PIC PT.SMI"
@@ -231,7 +235,7 @@ const Create = () => {
                     </div>
                     <div className="row justify-content-center mt-3">
                         <div className="col-6">
-                            <InputForm
+                            <InputFormNoMaxNum
                                 placeholder="Masukkan Sektor TJSL"
                                 type="text"
                                 label="Sektor TJSL"
@@ -242,7 +246,7 @@ const Create = () => {
                             />
                         </div>
                         <div className="col-6">
-                            <InputForm
+                            <InputFormNoMaxNum
                                 type="date"
                                 label="Tanggal FSA"
                                 placeholder="Pilih tanggal FSA"
@@ -325,7 +329,8 @@ const Create = () => {
                     </div>
                     <div className="row justify-content-center mt-3">
                         <div className="col-6">
-                            <InputForm
+                            <InputFormNoMaxNum
+                                placeholder="Masukkan Program Kegiatan"
                                 type="text"
                                 label="Program Kegiatan"
                                 name="program_kegiatan"

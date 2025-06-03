@@ -92,7 +92,9 @@ export const EndPointRouteTJSL = {
     FSAList:"/tjsl/fsa/list",
     FSAGetDataProposal: "/tjsl/fsa/get-proposal",
     FSADownload : "/tjsl/fsa/download",
-
+    FSAEditPic : "/tjsl/fsa/edit-pic",
+    FSARefreshDetail : "/tjsl/fsa/refresh-detail",
+    FSAGetPicName:"/tjsl/fsa/pic-names",
 
 
 };
