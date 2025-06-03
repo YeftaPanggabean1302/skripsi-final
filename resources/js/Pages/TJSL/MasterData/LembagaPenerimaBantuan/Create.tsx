@@ -282,9 +282,9 @@ const Create = () => {
                                     errors.alamat_lembaga_penerima_bantuan ??
                                     undefined
                                 }
+                                maxLength={255}
                                 addClassLabel="text-primary-tjsl fs-8"
                                 className="fs-9"
-                                maxLength={255}
                             />
                         </div>
                     </div>
