@@ -263,6 +263,7 @@ const Edit = () => {
                         stakeholder_id: stakeholderId,
                         email_narahubung: detail.email_narahubung || "",
                         wilayah: detail.nama_wilayah || "",
+                        jabatan: detail.jabatan || "",
                     },
                 }));
             } else if (section === "Kemenkeu") {
@@ -342,6 +343,7 @@ const Edit = () => {
                         nomor_kontak_narahubung:
                             detail.nomor_kontak_narahubung || "",
                         email_narahubung: detail.email_narahubung || "",
+                        jabatan: detail.jabatan || "",
                     },
                 }));
             }
@@ -1316,34 +1318,18 @@ const Edit = () => {
                             </div>
                             <div className="col-6">
                                 <InputForm
-                                    name="nama_wilayah"
-                                    label="Nama Wilayah"
-                                    placeholder="Masukkan nama wilayah"
+                                    name="jabatan"
+                                    label="Jabatan"
+                                    placeholder="Masukkan nama jabatan"
                                     type="text"
                                     required={true}
-                                    value={form.stakeholder.wilayah as string}
-                                    errorMessage={errors.stakeholder.wilayah}
+                                    value={form.stakeholder.jabatan as string}
+                                    errorMessage={errors.stakeholder.jabatan}
                                     readOnly={true}
                                 />
                             </div>
                         </div>
                         <div className="row justify-content-center mb-3">
-                            <div className="col-6">
-                                <InputForm
-                                    name="nama_partai"
-                                    label="Nama Partai"
-                                    placeholder="Masukkan nama partai"
-                                    type="text"
-                                    required={true}
-                                    value={
-                                        form.stakeholder.nama_partai as string
-                                    }
-                                    errorMessage={
-                                        errors.stakeholder.nama_partai
-                                    }
-                                    readOnly={true}
-                                />
-                            </div>
                             <div className="col-6">
                                 <InputForm
                                     name="nama_narahubung"
@@ -1361,8 +1347,6 @@ const Edit = () => {
                                     readOnly={true}
                                 />
                             </div>
-                        </div>
-                        <div className="row justify-content-center mb-3">
                             <div className="col-6">
                                 <InputForm
                                     name="nomor_kontak_narahubung"
@@ -1379,6 +1363,8 @@ const Edit = () => {
                                     readOnly={true}
                                 />
                             </div>
+                        </div>
+                        <div className="row mb-3">
                             <div className="col-6">
                                 <InputForm
                                     name="email"

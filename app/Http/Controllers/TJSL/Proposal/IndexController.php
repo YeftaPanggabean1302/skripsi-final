@@ -154,6 +154,7 @@ class IndexController extends Controller
         switch ((string)$jenisStakeholderId) {
             case '1': // DPR
                 $stakeholder_section = [
+                    'stakeholder' => $jenisStakeholder, // <-- add this line
                     'nama_pengusul' => $stakeholder->nama_pengusul ?? '',
                     'komisi' => $stakeholder->komisi ?? '',
                     'nama_partai' => $stakeholder->partai->nama ?? '',
@@ -164,6 +165,7 @@ class IndexController extends Controller
                 break;
             case '2': // DPD
                 $stakeholder_section = [
+                    'stakeholder' => $jenisStakeholder,
                     'nama_wilayah' => $stakeholder->nama_wilayah ?? '',
                     'nama_pengusul' => $stakeholder->nama_pengusul ?? '',
                     'nama_partai' => $stakeholder->partai->nama ?? '',
@@ -174,6 +176,7 @@ class IndexController extends Controller
                 break;
             case '3': // Kemenkeu
                 $stakeholder_section = [
+                    'stakeholder' => $jenisStakeholder,
                     'nama_pengusul_kemenkeu' => $stakeholder->nama_pengusul ?? '',
                     'nama_jabatan' => $stakeholder->jabatan ?? '',
                     'nama_narahubung' => $stakeholder->nama_narahubung ?? '',
@@ -183,6 +186,7 @@ class IndexController extends Controller
                 break;
             case '4': // Lembaga Pemerintah
                 $stakeholder_section = [
+                    'stakeholder' => $jenisStakeholder,
                     'nama_lembaga' => $stakeholder->nama_lembaga ?? '',
                     'nama_pengusul' => $stakeholder->nama_pengusul ?? '',
                     'nama_narahubung' => $stakeholder->nama_narahubung ?? '',
@@ -192,6 +196,7 @@ class IndexController extends Controller
                 break;
             case '5': // PEMDA
                 $stakeholder_section = [
+                    'stakeholder' => $jenisStakeholder,
                     'pemerintah_daerah' => $stakeholder->nama_pemda ?? '',
                     'nama_pengusul' => $stakeholder->nama_pengusul ?? '',
                     'jabatan' => $stakeholder->jabatan ?? '',
@@ -202,6 +207,7 @@ class IndexController extends Controller
                 break;
             case '6': // Lembaga Pendidikan
                 $stakeholder_section = [
+                    'stakeholder' => $jenisStakeholder,
                     'nama_lembaga' => $stakeholder->nama_lembaga ?? '',
                     'nama_narahubung' => $stakeholder->nama_narahubung ?? '',
                     'nomor_kontak_narahubung' => $stakeholder->nomor_kontak_narahubung ?? '',
@@ -210,6 +216,7 @@ class IndexController extends Controller
                 break;
             case '7': // NGO/Yayasan
                 $stakeholder_section = [
+                    'stakeholder' => $jenisStakeholder,
                     'nama_lembaga' => $stakeholder->nama_lembaga ?? '',
                     'nama_narahubung' => $stakeholder->nama_narahubung ?? '',
                     'nomor_kontak_narahubung' => $stakeholder->nomor_kontak_narahubung ?? '',
@@ -218,6 +225,7 @@ class IndexController extends Controller
                 break;
             case '8': // Internal
                 $stakeholder_section = [
+                    'stakeholder' => $jenisStakeholder,
                     'nama_pengusul' => $stakeholder->nama_pengusul ?? '',
                     'jabatan' => $stakeholder->jabatan ?? '',
                     'nama_narahubung' => $stakeholder->nama_narahubung ?? '',
@@ -227,6 +235,7 @@ class IndexController extends Controller
                 break;
             default: // Lainnya
                 $stakeholder_section = [
+                    'stakeholder' => $jenisStakeholder,
                     'nama_pengusul' => $stakeholder->nama_pengusul ?? '',
                     'nama_narahubung' => $stakeholder->nama_narahubung ?? '',
                     'nomor_kontak_narahubung' => $stakeholder->nomor_kontak_narahubung ?? '',
@@ -331,10 +340,10 @@ class IndexController extends Controller
                 'tahun' => $proposal->tahun ?? '',
                 'no_proposal' => $proposal->no_proposal ?? '',
                 'judul_proposal' => $proposal->judul ?? '',
-                'tema_proposal' => $proposal->tema_id ?? '',
+                'tema_proposal' => $proposal->tema_id == 0 ? '' : $proposal->tema_id,
                 'tanggal_proposal' => $proposal->tanggal_proposal ? date('Y-m-d', strtotime($proposal->tanggal_proposal)) : '',
                 'deskripsi' => $proposal->deskripsi ?? '',
-                'wilayah' => $proposal->wilayah_id ?? '',
+                'wilayah' => $proposal->wilayah_id == 0 ? '' : $proposal->wilayah_id,
                 'jumlah_penerima_bantuan' => $proposal->jumlah_penerima_bantuan ?? '',
                 'jumlah_bantuan_yang_diajukan' => $proposal->jumlah_bantuan ?? '',
                 'email_pic_pt_smi' => $proposal->users->email ?? '',

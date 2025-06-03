@@ -59,7 +59,12 @@ const Detail = ({ proposal }: DetailProps) => {
     const stakeholderSectionLabels = Object.keys(
         proposal.stakeholder_section || {},
     ).map((key) => ({
-        label: key.replace(/_/g, " ").replace(/\b\w/g, (l) => l.toUpperCase()),
+        label:
+            key === "stakeholder"
+                ? "Jenis Stakeholder"
+                : key
+                      .replace(/_/g, " ")
+                      .replace(/\b\w/g, (l) => l.toUpperCase()),
         key,
     }));
 

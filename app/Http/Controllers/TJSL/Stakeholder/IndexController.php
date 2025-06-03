@@ -73,7 +73,7 @@ class IndexController extends Controller
                 ['label' => 'Nama Stakeholder', 'key' => 'jenis_stakeholder'],
                 ['label' => 'Nama Pengusul', 'key' => 'nama_pengusul'],
                 ['label' => 'Komisi', 'key' => 'komisi'],
-                ['label' => 'Nama Partai', 'key' => 'partai_id'],
+                ['label' => 'Nama Partai', 'key' => 'nama_partai'],
                 ['label' => 'Kontak Pengusul', 'key' => 'nomor_kontak_narahubung'],
                 ['label' => 'Nama Narahubung', 'key' => 'nama_narahubung'],
                 ['label' => 'Nomor Kontak Narahubung', 'key' => 'nomor_kontak_narahubung'],
