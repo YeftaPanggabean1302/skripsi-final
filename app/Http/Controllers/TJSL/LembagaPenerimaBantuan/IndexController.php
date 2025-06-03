@@ -708,9 +708,11 @@ class IndexController extends Controller
         $id = $request->input('id'); // Optional, for edit mode
 
         $query = LembagaPenerimaBantuan::where('npwp', $npwp);
+
         if ($id) {
             $query->where('id', '!=', $id);
         }
+
         $exists = $query->exists();
 
         return response()->json(['unique' => !$exists]);

@@ -191,9 +191,9 @@ export const SubmitButton = ({
     const validateNpwpUnique = async (): Promise<boolean> => {
         const npwp = data.form?.npwp_lembaga_penerima_bantuan;
         const id = data.form?.id;
-        console.log("Validating NPWP:", npwp, "ID:", id);
 
         if (!npwp) return true;
+
         try {
             const response = await Axios.post(
                 `${EndPointRouteTJSL.LembagaPenerimaCheckNpwp}`,
@@ -214,9 +214,9 @@ export const SubmitButton = ({
     const validateNibUnique = async (): Promise<boolean> => {
         const nib = data.form?.nib_lembaga_penerima_bantuan;
         const id = data.form?.id;
-        console.log("Validating NPWP:", nib, "ID:", id);
 
         if (!nib) return true;
+
         try {
             const response = await Axios.post(
                 `${EndPointRouteTJSL.LembagaPenerimaCheckNib}`,

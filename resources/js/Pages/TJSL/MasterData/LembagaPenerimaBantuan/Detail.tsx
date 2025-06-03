@@ -81,6 +81,7 @@ const Detail = () => {
                                 addClass="ml-2"
                                 uploadUrl={`${EndPointRouteTJSL.LembagaPenerimaBantuanUploadDokumen}/${details.id}`}
                                 onSuccess={refreshDetails}
+                                acceptTypes={["pdf", "png", "jpg", "jpeg"]}
                             />
                         )}
                         <EditButton

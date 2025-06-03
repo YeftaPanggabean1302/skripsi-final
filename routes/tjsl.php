@@ -8,8 +8,6 @@ use App\Http\Controllers\TJSL\Proposal\IndexController as Proposal;
 use App\Http\Controllers\TJSL\LembagaPenerimaBantuan\IndexController as LembagaPenerimaBantuanController;
 use App\Http\Controllers\TJSL\FSA\IndexController as FSAController;
 use App\Http\Controllers\TJSL\Stakeholder\IndexController as Stakeholder;
-use App\Domain\PUMK\LembagaPenyalur\Models\LembagaPenyalurModels;
-use App\Http\Controllers\Proposal\FsaController as ProposalFsaController;
 
 Route::middleware('auth')->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
@@ -90,7 +88,8 @@ Route::middleware('auth')->group(function () {
         Route::get("/historylog/{id}", [Stakeholder::class, 'getHistoryLogs']);
         Route::post('/suggestion', [Stakeholder::class, 'getSuggestion']);
     });
-      Route::prefix('fsa')->group(function(){
+
+    Route::prefix('fsa')->group(function(){
         Route::get('/',[FSAController::class, 'index'])->name('fsa.index');
         Route::get('/create',[FSAController::class, 'create'])->name('fsa.create');
         Route::get('/list',[FSAController::class, 'list'])->name('fsa.list');
