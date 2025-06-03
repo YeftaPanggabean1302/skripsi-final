@@ -162,8 +162,20 @@ const Create = () => {
                                 name="tahun"
                                 value={formFormSurveyAwal.tahun as string}
                                 readOnly
-                                errorMessage={null}
                             />
+                            {errors.tahun && (
+                                <div
+                                    className="fs-10"
+                                    style={{
+                                        width: "100%",
+                                        color: "#dc3545",
+                                        marginTop: ".25rem",
+                                        fontSize: "80%",
+                                    }}
+                                >
+                                    "Tahun Usulan Proposal" dibutuhkan.
+                                </div>
+                            )}
                         </div>
                         <div className="col-6">
                             <div className="form-group mb-0">
@@ -206,6 +218,19 @@ const Create = () => {
                                     valueField="id"
                                     searchable={true}
                                 />
+                                {errors.no_proposal && (
+                                    <div
+                                        className="fs-10"
+                                        style={{
+                                            width: "100%",
+                                            color: "#dc3545",
+                                            marginTop: ".25rem",
+                                            fontSize: "80%",
+                                        }}
+                                    >
+                                        "Nomor Proposal" dibutuhkan.
+                                    </div>
+                                )}
                             </div>
                         </div>
                     </div>
@@ -218,8 +243,20 @@ const Create = () => {
                                 name="nama"
                                 value={formFormSurveyAwal.nama}
                                 readOnly
-                                errorMessage={null}
                             />
+                            {errors.nama && (
+                                <div
+                                    className="fs-10"
+                                    style={{
+                                        width: "100%",
+                                        color: "#dc3545",
+                                        marginTop: ".25rem",
+                                        fontSize: "80%",
+                                    }}
+                                >
+                                    "Nama Lembaga Penerima Bantuan" dibutuhkan.
+                                </div>
+                            )}
                         </div>
                         <div className="col-6">
                             <InputFormNoMaxNum
@@ -229,8 +266,20 @@ const Create = () => {
                                 name="nama_pic"
                                 value={formFormSurveyAwal.nama_pic}
                                 readOnly
-                                errorMessage={null}
                             />
+                            {errors.nama_pic && (
+                                <div
+                                    className="fs-10"
+                                    style={{
+                                        width: "100%",
+                                        color: "#dc3545",
+                                        marginTop: ".25rem",
+                                        fontSize: "80%",
+                                    }}
+                                >
+                                    "Nama PIC PT.SMI" dibutuhkan.
+                                </div>
+                            )}
                         </div>
                     </div>
                     <div className="row justify-content-center mt-3">
@@ -242,8 +291,20 @@ const Create = () => {
                                 name="sektor_tjsl"
                                 value={formFormSurveyAwal.tema}
                                 readOnly
-                                errorMessage={null}
                             />
+                            {errors.tema && (
+                                <div
+                                    className="fs-10"
+                                    style={{
+                                        width: "100%",
+                                        color: "#dc3545",
+                                        marginTop: ".25rem",
+                                        fontSize: "80%",
+                                    }}
+                                >
+                                    "Sektor TJSL" dibutuhkan.
+                                </div>
+                            )}
                         </div>
                         <div className="col-6">
                             <InputFormNoMaxNum
@@ -256,8 +317,20 @@ const Create = () => {
                                 )}
                                 value={formFormSurveyAwal.tanggal_fsa}
                                 required={true}
-                                errorMessage={errors.tanggal_fsa}
                             />
+                            {errors.tanggal_fsa && (
+                                <div
+                                    className="fs-10"
+                                    style={{
+                                        width: "100%",
+                                        color: "#dc3545",
+                                        marginTop: ".25rem",
+                                        fontSize: "80%",
+                                    }}
+                                >
+                                    "Tanggal FSA" dibutuhkan.
+                                </div>
+                            )}
                         </div>
                     </div>
                     <div className="row justify-content-center mt-3">
@@ -271,11 +344,23 @@ const Create = () => {
                                 )}
                                 readOnly={true}
                                 value={formFormSurveyAwal.jumlah_bantuan}
-                                errorMessage={errors.jumlah_bantuan}
                                 addClassLabel="text-primary-tjsl fs-8"
                                 className="fs-9"
                                 withBadge={true}
                             />
+                            {errors.jumlah_bantuan && (
+                                <div
+                                    className="fs-10"
+                                    style={{
+                                        width: "100%",
+                                        color: "#dc3545",
+                                        marginTop: ".25rem",
+                                        fontSize: "80%",
+                                    }}
+                                >
+                                    "Jumlah Bantuan Diajukan" dibutuhkan.
+                                </div>
+                            )}
                         </div>
                         <div className="col-6">
                             <label className="text-primary-tjsl fs-8">
@@ -325,6 +410,19 @@ const Create = () => {
                                 }}
                                 className="px-2 text-primary-tjsl"
                             />
+                            {errors.tahapan && (
+                                <div
+                                    className="fs-10"
+                                    style={{
+                                        width: "100%",
+                                        color: "#dc3545",
+                                        marginTop: ".25rem",
+                                        fontSize: "80%",
+                                    }}
+                                >
+                                    "Tahapan" dibutuhkan
+                                </div>
+                            )}
                         </div>
                     </div>
                     <div className="row justify-content-center mt-3">
@@ -336,8 +434,20 @@ const Create = () => {
                                 name="program_kegiatan"
                                 value={formFormSurveyAwal.program_kegiatan}
                                 readOnly
-                                errorMessage={null}
                             />
+                            {errors.program_kegiatan && (
+                                <div
+                                    className="fs-10"
+                                    style={{
+                                        width: "100%",
+                                        color: "#dc3545",
+                                        marginTop: ".25rem",
+                                        fontSize: "80%",
+                                    }}
+                                >
+                                    "Program Kegiatan" dibutuhkan.
+                                </div>
+                            )}
                         </div>
                         <div className="col-6">
                             <FileInputForms
@@ -350,8 +460,20 @@ const Create = () => {
                                 }
                                 acceptTypes={"pdf"}
                                 required={true}
-                                errorMessage={errors.dokument}
                             />
+                            {errors.dokument && (
+                                <div
+                                    className="fs-10"
+                                    style={{
+                                        width: "100%",
+                                        color: "#dc3545",
+                                        marginTop: ".25rem",
+                                        fontSize: "80%",
+                                    }}
+                                >
+                                    "Dokumen FSA" dibutuhkan.
+                                </div>
+                            )}
                         </div>
                     </div>
                     <div className="row justify-content-center mt-4">
