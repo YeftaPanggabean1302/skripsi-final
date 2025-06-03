@@ -102,7 +102,10 @@ Route::middleware('auth')->group(function () {
         Route::post("/edit", [FSAController::class, 'update'])->name("fsa.update");
         Route::post('/delete/{id}', [FSAController::class, 'delete']);
         Route::post('/get-proposal', [FSAController::class, 'getDataProposal'])->name('fsa.get-proposal');
-        Route::post('/create',[FSAController::class, 'store'])->name('fsa.store');//ubah ke create
+        Route::post('/create',[FSAController::class, 'store'])->name('fsa.store');
+        Route::post('/edit-pic/{id}', [FSAController::class, 'editPic'])->name('tjsl.fsa.edit-pic');
+        Route::get('/pic-names', [FSAController::class, 'getAllPicNames']);
+        Route::post('/refresh-detail/{id}', [FSAController::class, 'refreshDetail'])->name('fsa.refresh-detail');
 
     });
 

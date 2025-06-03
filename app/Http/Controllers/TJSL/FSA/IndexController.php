@@ -16,6 +16,8 @@ use Illuminate\Support\Facades\Log;
 use Carbon\Carbon;
 use ZipArchive;
 use Illuminate\Support\Facades\File;
+use PDO;
+use App\Domain\IAM\Models\User;
 
 class IndexController extends Controller
 {
@@ -82,27 +84,27 @@ class IndexController extends Controller
     public function create()
     {
     $proposals = Proposal::whereNull('deleted_at')
-        ->where('status_proposal_id', 5)
-        ->whereNotExists(function ($query) {
-            $query->select(DB::raw(1))
-                ->from('form_survey_awal_tjsl')
-                ->whereRaw('form_survey_awal_tjsl.proposal_id = proposal_tjsl.id')
-                ->whereNull('form_survey_awal_tjsl.deleted_at');
-        })
-        ->select('id as proposal_id', 'no_proposal')
-        ->get();
+    ->where('status_proposal_id', 5)
+    ->whereNotExists(function ($query) {
+        $query->select(DB::raw(1))
+            ->from('form_survey_awal_tjsl')
+            ->whereRaw('form_survey_awal_tjsl.proposal_id = proposal_tjsl.id')
+            ->whereNull('form_survey_awal_tjsl.deleted_at');
+    })
+    ->select('id', 'no_proposal')
+    ->get();
 
     $dataProposals = [];
     foreach ($proposals as $value) {
-        $dataProposals[] = [
-            "id" => $value->proposal_id,
-            "no_proposal" => $value->no_proposal,
-        ];
-    }
+    $dataProposals[] = [
+        "id" => $value->id,
+        "no_proposal" => $value->no_proposal,
+    ];
+}
 
-    return Inertia::render('TJSL/MasterData/FSA/Create', [
-        "proposals" => $dataProposals,
-    ]);
+return Inertia::render('TJSL/MasterData/FSA/Create', [
+    "proposals" => $dataProposals,
+]);
     }
 
 
@@ -436,29 +438,85 @@ class IndexController extends Controller
         return response()->download($zipFilePath)->deleteFileAfterSend(true);
     }
 
-    public function updatePicSmi(Request $request)
-{
-    $request->validate([
-        'proposal_id' => 'required|exists:proposal_tjsl,id',
-        'nama_pic'    => 'required|string|max:255',
+    public function EditPic(Request $request, $id){
+     try {
+        $request->validate([
+            'users_pic_id' => 'required|exists:users,id',
+        ]);
+
+        $user = Auth::user();
+
+        // Ambil data FSA
+        $fsa = FSA::find($id);
+        if (!$fsa) {
+            return response()->json(['success' => false, 'message' => 'Data not found!'], 404);
+        }
+
+        // Ambil proposal terkait
+        $proposal = Proposal::find($fsa->proposal_id);
+        if (!$proposal) {
+            return response()->json(['success' => false, 'message' => 'Proposal not found!'], 404);
+        }
+
+        // Update users_pic_id di proposal
+        $proposal->users_pic_id = $request->input('users_pic_id');
+        $proposal->updated_at = Carbon::now();
+        $proposal->save();
+
+        $picUser = User::find($request->input('users_pic_id'));
+        $picName = $picUser ? $picUser->name : $request->input('users_pic_id');
+
+        // Simpan log
+        $this->saveLog(
+            'form_survey_awal_tjsl',
+            $id,
+            "update user pic to: " . $picName,
+            $user ? $user->id : null
+        );
+
+        return response()->json(['success' => true, 'message' => 'PIC berhasil diupdate.']);
+    } catch (\Throwable $th) {
+        Log::error('Error updating users_pic_id: ' . $th->getMessage());
+        return response()->json([
+            'success' => false,
+            'message' => 'Failed to update PIC.',
+            'error' => $th->getMessage()
+        ], 500);
+    }
+}
+
+        public function getAllPicNames()
+        {
+            $users = User::select('id', 'name')->orderBy('name')->get();
+            return response()->json($users);
+        }
+
+    public function refreshDetail($id)
+    {
+      if (empty($id)) {
+        return response()->json(['success' => false, 'message' => 'ID tidak ditemukan!'], 404);
+    }
+
+    // Get Detail FSA beserta relasi
+    $details = FSA::with([
+        'proposal.lembagaPenerimaBantuan',
+        'proposal.tema',
+        'proposal.users',
+        'status'
+    ])->where("id", $id)->first();
+
+    if (empty($details)) {
+        return response()->json(['success' => false, 'message' => 'Data tidak ditemukan!'], 404);
+    }
+
+    // Log jika perlu
+    $this->auditCustomLog(FSA::class, "Open Detail Tab", $id);
+
+    // Kembalikan JSON, bukan Inertia
+    return response()->json([
+        'success' => true,
+        'details' => $details
     ]);
-
-    // Ambil proposal
-    $proposal = DB::table('proposal_tjsl')->where('id', $request->proposal_id)->first();
-    if (!$proposal) {
-        return response()->json(['error' => 'Proposal not found'], 404);
-    }
-
-    // Update nama PIC di tabel users
-    $updated = DB::table('users')
-        ->where('id', $proposal->users_pic_id)
-        ->update(['name' => $request->nama_pic]);
-
-    if ($updated) {
-        return response()->json(['success' => true, 'message' => 'Nama PIC PT SMI berhasil diupdate']);
-    } else {
-        return response()->json(['success' => false, 'message' => 'Tidak ada perubahan data']);
-    }
 }
     
 

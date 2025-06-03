@@ -12,6 +12,8 @@ import { dateFormat } from "@/Utils/utils";
 import { useState } from "react";
 import axios from "axios";
 import React from "react";
+import EditPicButton from "@/Components/TJSL/Components/Buttons/FSA/EditPicButton";
+import { usePage } from "@inertiajs/inertia-react";
 
 interface DetailProps {
     details: {
@@ -39,39 +41,19 @@ interface DetailProps {
     };
 }
 
-const Detail = ({ details }: DetailProps) => {
+const Detail = () => {
+    const { details: initialDetails, picOptions } = usePage().props as any as {
+        details: DetailProps["details"];
+        picOptions: any;
+    };
     let dokument: string[] = [];
 
+    const [details, setDetails] = React.useState(initialDetails);
     const [showEditPic, setShowEditPic] = useState(false);
     const [namaPic, setNamaPic] = useState(details.proposal.users.name);
     const [loadingPic, setLoadingPic] = useState(false);
     const [errorPic, setErrorPic] = useState<string | null>(null);
     const [successPic, setSuccessPic] = useState<string | null>(null);
-
-    const handleEditPic = async (e: React.FormEvent) => {
-        e.preventDefault();
-        setLoadingPic(true);
-        setErrorPic(null);
-        setSuccessPic(null);
-
-        try {
-            const res = await axios.post("/tjsl/fsa/update-pic-smi", {
-                proposal_id: details.proposal.no_proposal, // Ganti dengan id jika ada
-                nama_pic: namaPic,
-            });
-            setSuccessPic("Nama PIC berhasil diupdate");
-            setShowEditPic(false);
-            // Optional: reload page or update state
-            window.location.reload();
-        } catch (err: any) {
-            setErrorPic(
-                err?.response?.data?.message ||
-                    "Gagal update Nama PIC. Coba lagi.",
-            );
-        } finally {
-            setLoadingPic(false);
-        }
-    };
 
     if (details.dokument) {
         try {
@@ -85,6 +67,21 @@ const Detail = ({ details }: DetailProps) => {
     const firstFileName = dokument[0];
     const pdfSource = `storage/tjsl/uploads/fsa/${firstFileName}`;
 
+    const refreshDetails = async () => {
+        try {
+            const res = await axios.post(
+                `${EndPointRouteTJSL.FSARefreshDetail}/${details.id}`,
+            );
+
+            // Inertia returns a full page, so extract the props
+            if (res.data) {
+                setDetails(res.data.details);
+            }
+        } catch (e) {
+            // Optionally handle error
+        }
+    };
+
     return (
         <MainTJSL
             header="Form Survei Awal"
@@ -95,7 +92,7 @@ const Detail = ({ details }: DetailProps) => {
             <DetailTJSL>
                 <div className="col-10 pl-0">
                     <div className="col-6" style={{ fontSize: "14px" }}>
-                        <label>Status Form Survei Awal : </label>
+                        <label>Status FSA : </label>
                         {details.status?.status === "Draft" ? (
                             <button
                                 type="button"
@@ -115,12 +112,13 @@ const Detail = ({ details }: DetailProps) => {
                         )}
                     </div>
                     <div className="col-6 d-flex justify-content-end">
-                        <EditButton
-                            label={"Edit PIC PT SMI"}
+                        <EditPicButton
+                            url={`${EndPointRouteTJSL.FSAEditPic}/${details.id}`}
+                            picOptions={picOptions}
                             addClass="ml-2"
-                            url={`${RouteTJSL.EditFSA}/${details.id}`}
-                            // onClick={()=>setShowEditPic(true)}
-                        />
+                            onSuccess={refreshDetails}
+                            currentPic={details.proposal.users.name}
+                        ></EditPicButton>
                         <DownloadButton
                             url={`${EndPointRouteTJSL.FSADownload}/${details.id}`}
                         />
