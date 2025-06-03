@@ -69,9 +69,9 @@ const Edit = ({
                     stakeholder.partai_id || stakeholder.nama_partai;
             if (stakeholder.nama_narahubung)
                 newForm["nama_narahubung"] = stakeholder.nama_narahubung;
-            if (stakeholder.nomor_nomor_kontak_narahubung)
+            if (stakeholder.nomor_kontak_narahubung)
                 newForm["nomor_kontak_narahubung"] =
-                    stakeholder.nomor_nomor_kontak_narahubung;
+                    stakeholder.nomor_kontak_narahubung;
             if (stakeholder.email_narahubung)
                 newForm["email"] = stakeholder.email_narahubung;
             if (stakeholder.nama_wilayah)

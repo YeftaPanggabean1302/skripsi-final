@@ -42,6 +42,7 @@ export const SubmitButton = ({
             // Check for required field validation
             if (fieldValue == null || fieldValue === "") {
                 errorMessage = `"${field
+                    .replace(/pt_smi/gi, "PT SMI")
                     .replace(/pks/gi, "PKS")
                     .replace(/fpkk/gi, "FPKK")
                     .replace(/pumk/gi, "PUMK")
@@ -65,6 +66,7 @@ export const SubmitButton = ({
                 fieldValue.length === 0
             ) {
                 errorMessage = `"${field
+                    .replace(/pt_smi/gi, "PT SMI")
                     .replace(/pks/gi, "PKS")
                     .replace(/fpkk/gi, "FPKK")
                     .replace(/pumk/gi, "PUMK")
@@ -85,6 +87,7 @@ export const SubmitButton = ({
             // Handle string
             else if (typeof fieldValue === "string" && !fieldValue.trim()) {
                 errorMessage = `"${field
+                    .replace(/pt_smi/gi, "PT SMI")
                     .replace(/pks/gi, "PKS")
                     .replace(/fpkk/gi, "FPKK")
                     .replace(/pumk/gi, "PUMK")
@@ -101,12 +104,11 @@ export const SubmitButton = ({
                     .replace(/^./, (match) =>
                         match.toUpperCase(),
                     )}" dibutuhkan.`;
-
-                console.log(errorMessage);
             }
             // Handle array
             else if (Array.isArray(fieldValue) && fieldValue.length === 0) {
                 errorMessage = `"${field
+                    .replace(/pt_smi/gi, "PT SMI")
                     .replace(/pks/gi, "PKS")
                     .replace(/fpkk/gi, "FPKK")
                     .replace(/pumk/gi, "PUMK")
@@ -133,6 +135,7 @@ export const SubmitButton = ({
                 (fieldValue.value === "" || fieldValue.value == null)
             ) {
                 errorMessage = `"${field
+                    .replace(/pt_smi/gi, "PT SMI")
                     .replace(/pks/gi, "PKS")
                     .replace(/fpkk/gi, "FPKK")
                     .replace(/pumk/gi, "PUMK")
