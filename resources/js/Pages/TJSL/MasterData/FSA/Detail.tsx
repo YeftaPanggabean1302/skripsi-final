@@ -40,6 +40,12 @@ interface DetailProps {
         dokument: string;
     };
 }
+const formatTanggalFSA = (tanggal: string | null | undefined) => {
+    if (!tanggal) return "-";
+    const parts = tanggal.split("-");
+    if (parts.length !== 3) return tanggal;
+    return `${parts[2]}/${parts[1]}/${parts[0]}`;
+};
 
 const Detail = () => {
     const { details: initialDetails, picOptions } = usePage().props as any as {
@@ -92,7 +98,7 @@ const Detail = () => {
             <DetailTJSL>
                 <div className="col-10 pl-0">
                     <div className="col-6" style={{ fontSize: "14px" }}>
-                        <label>Status FSA : </label>
+                        <label>Status Form Survei Awal : </label>
                         {details.status?.status === "Draft" ? (
                             <button
                                 type="button"
@@ -115,11 +121,11 @@ const Detail = () => {
                         <EditPicButton
                             url={`${EndPointRouteTJSL.FSAEditPic}/${details.id}`}
                             picOptions={picOptions}
-                            addClass="ml-2"
                             onSuccess={refreshDetails}
                             currentPic={details.proposal.users.name}
-                        ></EditPicButton>
+                        />
                         <DownloadButton
+                            addClass="ml-2"
                             url={`${EndPointRouteTJSL.FSADownload}/${details.id}`}
                         />
                         <EditButton
@@ -195,7 +201,7 @@ const Detail = () => {
                                             .lembaga_penerima_bantuan.nama,
                                     name: details.proposal.users.name,
 
-                                    tanggal_fsa: dateFormat(
+                                    tanggal_fsa: formatTanggalFSA(
                                         details.tanggal_fsa,
                                     ),
                                     tema: details.proposal?.tema?.tema,

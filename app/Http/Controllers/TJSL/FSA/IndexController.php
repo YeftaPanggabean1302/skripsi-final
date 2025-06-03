@@ -168,7 +168,9 @@ return Inertia::render('TJSL/MasterData/FSA/Create', [
         Log::info('Proposal jumlah_bantuan:', ['jumlah_bantuan' => $proposal_tjsl->jumlah_bantuan]);
         $save_data = [
             'proposal_id'            => $proposal_id,
-            'tanggal_fsa'            => Carbon::parse($formData["tanggal_fsa"])->format('Y-m-d'),
+            'tanggal_fsa' => !empty($formData["tanggal_fsa"])
+                            ? Carbon::parse($formData["tanggal_fsa"])->format('Y-m-d')
+                            : null,
             'jumlah_bantuan_diajukan'=> $jumlah_bantuan_diajukan,
             'tahapan'                => $formData['tahapan'],
             'dokument'               => json_encode($fileNames ?? []),

@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
 import Swal from "sweetalert2";
+import SelectForm from "../../Forms/SelectForms";
+import InputForm from "../../Forms/InputForms";
 import Modal from "../../Modal/Modal";
 import { EndPointRouteTJSL } from "@/Enums/TJSL/RouteTJSL";
 
@@ -11,7 +13,7 @@ interface PicOption {
 
 interface EditPicButtonProps {
     url: string;
-    picOptions: [];
+    picOptions: PicOption[];
     currentPic: string;
     addClass?: string;
     onSuccess?: (imported: any) => void;
@@ -37,7 +39,10 @@ const EditPicButton: React.FC<EditPicButtonProps> = ({
             });
         }
     }, [showModal]);
-    const handleShowModal = () => setShowModal(true);
+    const handleShowModal = () => {
+        setShowModal(true);
+        setNewPic("");
+    };
     const handleCloseModal = () => {
         setShowModal(false);
         setError("");
@@ -47,7 +52,7 @@ const EditPicButton: React.FC<EditPicButtonProps> = ({
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         if (!newPic) {
-            setError("PIC Baru wajib dipilih.");
+            setError("PIC Baru dibutuhkan");
             return;
         }
         setLoading(true);
@@ -81,15 +86,27 @@ const EditPicButton: React.FC<EditPicButtonProps> = ({
         <div>
             <button
                 type="button"
-                className={`btn btn-info ${addClass}`}
+                className={`btn btn-primary ${addClass}`}
                 style={{
                     borderRadius: "8px",
                     fontSize: "14px",
-                    background: "#00A1A5",
-                    borderColor: "#00A1A5",
+                    background: "#007BC8",
+                    borderColor: "#007BC8",
                 }}
                 onClick={handleShowModal}
             >
+                <svg
+                    width="24"
+                    height="24"
+                    viewBox="0 0 30 26"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                >
+                    <path
+                        d="M20.71 7.04006C21.1 6.65006 21.1 6.00006 20.71 5.63006L18.37 3.29006C18 2.90006 17.35 2.90006 16.96 3.29006L15.12 5.12006L18.87 8.87006M3 17.2501V21.0001H6.75L17.81 9.93006L14.06 6.18006L3 17.2501Z"
+                        fill="white"
+                    />
+                </svg>
                 Edit PIC PT SMI
             </button>
 
@@ -103,35 +120,30 @@ const EditPicButton: React.FC<EditPicButtonProps> = ({
                 <form onSubmit={handleSubmit}>
                     <div className="modal-body">
                         <div className="form-group">
-                            <label>PIC Sebelumnya</label>
-                            <input
+                            <InputForm
+                                label="PIC Sebelumnya"
                                 type="text"
-                                className="form-control"
                                 value={currentPic}
-                                disabled
+                                readOnly={true}
+                                required
+                                name={""}
                             />
                         </div>
                         <div className="form-group">
-                            <label>PIC Baru</label>
-                            <select
-                                className="form-control"
+                            <SelectForm
+                                errorMessage={error}
+                                label="PIC Baru"
+                                placeholderOptions="Pilih PIC Baru"
+                                addClass="mb-3"
                                 value={newPic}
-                                onChange={(e) => setNewPic(e.target.value)}
+                                onChange={(value: string) => setNewPic(value)}
                                 required
-                            >
-                                <option value="">Pilih PIC baru</option>
-                                {picOptions.map((pic) => (
-                                    <option key={pic.id} value={pic.id}>
-                                        {pic.name}
-                                    </option>
-                                ))}
-                            </select>
+                                items={picOptions.map((pic) => ({
+                                    value: pic.id.toString(),
+                                    label: pic.name,
+                                }))}
+                            />
                         </div>
-                        {error && (
-                            <div className="alert alert-danger py-2">
-                                {error}
-                            </div>
-                        )}
                     </div>
                     <div className="modal-footer">
                         <button
