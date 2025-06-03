@@ -16,6 +16,7 @@ interface ProposalDetail {
     id: number;
     status: string;
     stakeholder: string;
+    stakeholder_section: Record<string, any>;
     stakeholder_nama_yayasan: string;
     stakeholder_nama_pic: string;
     stakeholder_nomor_kontak: string;
@@ -33,6 +34,10 @@ interface ProposalDetail {
     nama_lembaga_penerima_bantuan: string;
     email_lembaga_penerima_bantuan: string;
     users_pic_id: number;
+    program_kegiatan: string;
+    // Add for mapping
+    stakeholder_pengusul?: string | number;
+    stakeholder_jenis_id?: string | number;
 }
 
 interface CurrentUser {
@@ -48,16 +53,15 @@ interface DetailProps {
 
 const Detail = ({ proposal }: DetailProps) => {
     const { props } = usePage();
-
     const curUser = props.user as CurrentUser;
 
-    // Map backend keys to frontend table keys
-    const stakeholderData = {
-        stakeholder_pengusul: proposal.stakeholder,
-        nama_lembaga_penyalur: proposal.stakeholder_nama_yayasan,
-        nama_pic: proposal.stakeholder_nama_pic,
-        nomor_kontak_pic: proposal.stakeholder_nomor_kontak,
-    };
+    // Use stakeholder_section from backend for dynamic rendering
+    const stakeholderSectionLabels = Object.keys(
+        proposal.stakeholder_section || {},
+    ).map((key) => ({
+        label: key.replace(/_/g, " ").replace(/\b\w/g, (l) => l.toUpperCase()),
+        key,
+    }));
 
     const proposalData = {
         tahun_proposal: proposal.tahun_proposal,
@@ -73,6 +77,7 @@ const Detail = ({ proposal }: DetailProps) => {
         email_pic: proposal.email_pic,
         nama_pic_pt_smi: proposal.nama_pic_pt_smi,
         dokumen_proposal: proposal.dokument,
+        program_kegiatan: proposal.program_kegiatan,
     };
 
     return (
@@ -137,7 +142,7 @@ const Detail = ({ proposal }: DetailProps) => {
                         )}
                     </div>
                     <div className="col-6 d-flex justify-content-end">
-                        {proposal.status === "Diproses" && (
+                        {proposal.status === "Draft" && (
                             <TakeoverButton
                                 apiUrl={`${EndPointRouteTJSL.ProposalTakeOver}/${proposal.id}`}
                                 redirectUrl={`${RouteTJSL.Proposal}`}
@@ -186,25 +191,8 @@ const Detail = ({ proposal }: DetailProps) => {
                                 </label>
                             </div>
                             <VerticalTableTJSL
-                                labels={[
-                                    {
-                                        label: "Stake Holder Pengusul",
-                                        key: "stakeholder_pengusul",
-                                    },
-                                    {
-                                        label: "Nama Yayasan / Lembaga / Kelompok Penyalur",
-                                        key: "nama_lembaga_penyalur",
-                                    },
-                                    {
-                                        label: "Nama PIC",
-                                        key: "nama_pic",
-                                    },
-                                    {
-                                        label: "Nomor Kontak PIC",
-                                        key: "nomor_kontak_pic",
-                                    },
-                                ]}
-                                data={stakeholderData}
+                                labels={stakeholderSectionLabels}
+                                data={proposal.stakeholder_section || {}}
                                 addStyle={{
                                     marginBottom: "0px",
                                 }}
@@ -281,6 +269,10 @@ const Detail = ({ proposal }: DetailProps) => {
                                     {
                                         label: "Nama PIC PT.SMI",
                                         key: "nama_pic_pt_smi",
+                                    },
+                                    {
+                                        label: "Program Kegiatan",
+                                        key: "program_kegiatan",
                                     },
                                     {
                                         label: "Dokument Proposal",

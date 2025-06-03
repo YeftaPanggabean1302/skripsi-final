@@ -73,7 +73,7 @@ const Edit = () => {
             program_kegiatan: "",
             tahun: props.curentYear || "",
             no_proposal: props.uniqueCode || "",
-            judul: "",
+            judul_proposal: "",
             tema_proposal: "",
             tanggal_proposal: new Date().toISOString().slice(0, 10),
             deskripsi: "",
@@ -126,7 +126,7 @@ const Edit = () => {
         "tahun",
         "no_proposal",
         "lembaga_penerima_bantuan",
-        "judul",
+        "judul_proposal",
         "tema_proposal",
         "tanggal_proposal",
         "deskripsi",
@@ -1963,11 +1963,17 @@ const Edit = () => {
                                     placeholder="Masukkan judul proposal"
                                     type="text"
                                     onChange={(v) =>
-                                        handleFormChange("proposal", "judul", v)
+                                        handleFormChange(
+                                            "proposal",
+                                            "judul_proposal",
+                                            v,
+                                        )
                                     }
                                     required={true}
-                                    value={form.proposal.judul}
-                                    errorMessage={errors.proposal.judul}
+                                    value={form.proposal.judul_proposal}
+                                    errorMessage={
+                                        errors.proposal.judul_proposal
+                                    }
                                 />
                             </div>
                         </div>
