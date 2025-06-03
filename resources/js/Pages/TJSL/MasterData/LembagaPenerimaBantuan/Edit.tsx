@@ -1,17 +1,10 @@
 import { CancelButton } from "@/Components/TJSL/Components/Buttons/CancelButton";
 import { SubmitButton } from "@/Components/TJSL/Components/Buttons/SubmitButton";
-import CardCollapse from "@/Components/TJSL/Components/Cards/CardCollapse";
 import { CardForm } from "@/Components/TJSL/Components/Cards/CardForm";
 import FileInputForms from "@/Components/TJSL/Components/Forms/FileInputForms";
 import InputForm from "@/Components/TJSL/Components/Forms/InputForms";
-import PenyalurLembagaPenerimaBantuanList from "@/Components/TJSL/Components/Forms/LembagaPenyalurBantuan/PenyalurLembagaPenerimaBantuanList";
-import SelectForm from "@/Components/TJSL/Components/Forms/SelectForms";
 import TextAreaForm from "@/Components/TJSL/Components/Forms/TextAreaForm";
 import GoogleAddress from "@/Components/TJSL/Components/Google/GoogleAddress";
-import TestGoogleSearch from "@/Components/TJSL/Components/Google/TestGoogleSearch";
-import { FraksiList } from "@/Enums/TJSL/FraksiList";
-import { KementerianList } from "@/Enums/TJSL/KementerianList";
-import { KomisiList } from "@/Enums/TJSL/KomisiList";
 import { EndPointRouteTJSL, RouteTJSL } from "@/Enums/TJSL/RouteTJSL";
 import MainTJSL from "@/Layouts/MainTJSL";
 import { usePage } from "@inertiajs/inertia-react";
@@ -20,6 +13,7 @@ import React, { useEffect, useState } from "react";
 import Select from "react-dropdown-select";
 
 interface FormState {
+    id?: number;
     nama_lembaga_penerima_bantuan: string;
     alamat_lembaga_penerima_bantuan: string;
     deskripsi_lembaga_penerima_bantuan: string;
@@ -74,8 +68,6 @@ interface LocationItem {
 }
 
 const Edit = ({ details }: EditForm) => {
-    console.log("details", details);
-
     const { props } = usePage();
     const allLocations: LocationItem[] = Array.isArray(props.locations)
         ? props.locations
@@ -97,6 +89,7 @@ const Edit = ({ details }: EditForm) => {
 
     const [loading, setLoading] = useState(false);
     const [formState, setFormState] = useState<FormState>({
+        id: details.id,
         nama_lembaga_penerima_bantuan: details.nama,
         alamat_lembaga_penerima_bantuan: details.alamat,
         deskripsi_lembaga_penerima_bantuan: details.deskripsi,

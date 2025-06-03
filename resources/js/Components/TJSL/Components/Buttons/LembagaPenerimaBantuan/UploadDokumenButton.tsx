@@ -9,21 +9,44 @@ interface UploadDokumenButtonProps {
     uploadUrl: string;
     addClass?: string;
     onSuccess?: (imported: any) => void;
+    acceptTypes?: string[]; // e.g. ['pdf', 'png', 'jpg']
 }
+
+const defaultAcceptTypes = ["pdf", "png", "jpg"];
+
+const mimeMap: { [key: string]: string[] } = {
+    pdf: ["application/pdf"],
+    png: ["image/png"],
+    jpg: ["image/jpeg", "image/jpg"],
+};
 
 const UploadDokumenButton: React.FC<UploadDokumenButtonProps> = ({
     uploadUrl,
     addClass = "",
     onSuccess = () => {},
+    acceptTypes = defaultAcceptTypes,
 }) => {
     const [file, setFile] = useState<File[] | null>(null);
     const [error, setError] = useState("");
     const [showModal, setShowModal] = useState(false);
 
+    // Build allowed mime types from acceptTypes
+    const allowedMimeTypes = acceptTypes
+        .flatMap((type) => mimeMap[type] || [])
+        .filter(Boolean);
+
     const handleFileChange = (selectedFiles: File[] | null) => {
-        setError(null);
+        setError("");
         if (selectedFiles && selectedFiles.length > 0) {
-            setFile(selectedFiles); // Store all selected files
+            const invalidFiles = selectedFiles.filter(
+                (f) => !allowedMimeTypes.includes(f.type),
+            );
+            if (invalidFiles.length > 0) {
+                setFile(null);
+                setError(`Hanya file ${acceptTypes.join(", ")} yang diterima!`);
+                return;
+            }
+            setFile(selectedFiles);
         } else {
             setFile([]);
         }
@@ -64,18 +87,21 @@ const UploadDokumenButton: React.FC<UploadDokumenButtonProps> = ({
                 timer: 1500,
             });
         } catch (err) {
-            setError("Failed to upload file(s)");
+            setError("Gagal mengupload file");
             console.error(err);
             Swal.fire({
                 icon: "error",
-                title: "Upload Failed",
-                text: "Failed to upload file. Please try again.",
+                title: "Upload Gagal",
+                text: "Gagal mengupload file. Silakan coba lagi.",
             });
         }
     };
 
     const handleShowModal = () => setShowModal(true);
-    const handleCloseModal = () => setShowModal(false);
+    const handleCloseModal = () => {
+        setShowModal(false);
+        setError(""); // Reset error when modal is closed
+    };
 
     return (
         <div>
@@ -140,13 +166,27 @@ const UploadDokumenButton: React.FC<UploadDokumenButtonProps> = ({
                 >
                     <DragnDropFileInputForm
                         onChange={handleFileChange}
-                        acceptTypes={["pdf", "png", "jpg"]}
+                        acceptTypes={acceptTypes}
                         multiple={true}
                         maxSizeMB={100}
                         required={true}
                     />
                     {error && (
-                        <div className="text-danger small mt-2">{error}</div>
+                        <div
+                            className="mt-2"
+                            style={{
+                                background: "#FBEAEA",
+                                color: "#E2574C",
+                                borderRadius: "8px",
+                                padding: "8px 16px",
+                                fontSize: "14px",
+                                border: "1px solid #E2574C",
+                                marginBottom: "8px",
+                                fontWeight: 500,
+                            }}
+                        >
+                            {error}
+                        </div>
                     )}
                     <div className="dropdown-divider"></div>
                     <div className="row justify-content-center mt-4">
