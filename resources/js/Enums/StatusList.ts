@@ -28,5 +28,5 @@ export const StatusMediaList = [
 export const StatusLembagaList = [
     { value: "1", label: "Dapat Di Percaya" },
     { value: "2", label: "Dicek Lebih Lanjut" },
-    { value: "3", label: "Blocklist" },
+    { value: "3", label: "Blacklist" },
 ];

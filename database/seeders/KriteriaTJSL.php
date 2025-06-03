@@ -17,7 +17,7 @@ class KriteriaTJSL extends Seeder
         DB::table('kriteria_lembaga_penyalur_tjsl')->insert([
             ['kriteria' => 'Dapat Di Percaya'],
             ['kriteria' => 'Dicek Lebih Lanjut'],
-            ['kriteria' => 'Blocklist'],
+            ['kriteria' => 'Blacklist'],
         ]);
     }
 }
