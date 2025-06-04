@@ -795,8 +795,13 @@ const Edit = () => {
                                     placeholder="Masukkan email"
                                     type="text"
                                     required={true}
-                                    value={form.stakeholder.email as string}
-                                    errorMessage={errors.stakeholder.email}
+                                    value={
+                                        form.stakeholder
+                                            .email_narahubung as string
+                                    }
+                                    errorMessage={
+                                        errors.stakeholder.email_narahubung
+                                    }
                                     readOnly={true}
                                 />
                             </div>

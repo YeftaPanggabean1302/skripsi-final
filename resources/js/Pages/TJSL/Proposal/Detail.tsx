@@ -147,13 +147,14 @@ const Detail = ({ proposal }: DetailProps) => {
                         )}
                     </div>
                     <div className="col-6 d-flex justify-content-end">
-                        {proposal.status === "Draft" && (
-                            <TakeoverButton
-                                apiUrl={`${EndPointRouteTJSL.ProposalTakeOver}/${proposal.id}`}
-                                redirectUrl={`${RouteTJSL.Proposal}`}
-                                addClass="mr-2"
-                            />
-                        )}
+                        {proposal.status === "Draft" &&
+                            curUser.info.id != proposal.users_pic_id && (
+                                <TakeoverButton
+                                    apiUrl={`${EndPointRouteTJSL.ProposalTakeOver}/${proposal.id}`}
+                                    redirectUrl={`${RouteTJSL.Proposal}`}
+                                    addClass="mr-2"
+                                />
+                            )}
 
                         {proposal.status === "Ditolak" && (
                             <RejectLetterButton
@@ -167,8 +168,7 @@ const Detail = ({ proposal }: DetailProps) => {
                         />
 
                         {curUser.info.id == proposal.users_pic_id &&
-                            (proposal.status === "Draft" ||
-                                proposal.status === "Diproses") && (
+                            proposal.status === "Draft" && (
                                 <>
                                     <EditButton
                                         label={" Proposal"}
