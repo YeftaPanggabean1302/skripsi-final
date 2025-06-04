@@ -46,6 +46,7 @@ const Edit = () => {
     const [form, setForm] = useState({
         stakeholder: {
             stakeholder_pengusul: "",
+            stakeholder_selected: [{ id: 0, value: "" }], // <-- NEW: array for select
             nama_pic: "",
             nomor_kontak_narahubung: "",
             komisi: "",
@@ -357,61 +358,78 @@ const Edit = () => {
         const section = STAKEHOLDER_SECTION_MAP[selectedStakeholder];
 
         if (!section) {
-            return null; // or a default section
+            return null;
         }
 
         // Helper for Select onChange
         const handleStakeholderSelectChange = (selected: any[]) => {
-            const stakeholder = selected && selected[0] ? selected[0] : null;
-
-            if (stakeholder) {
-                handleFormChange(
-                    "stakeholder",
-                    "stakeholder_id",
-                    stakeholder.id,
-                );
-                handleFormChange("proposal", "stakeholder_id", stakeholder.id);
-                fetchStakeholderDetails(stakeholder.id);
+            let id = null;
+            if (selected && selected.length > 0) {
+                id = selected[0].id ?? selected[0].value;
+                setForm((prev) => ({
+                    ...prev,
+                    stakeholder: {
+                        ...prev.stakeholder,
+                        stakeholder_selected: [
+                            {
+                                id: selected[0].id ?? selected[0].value,
+                                value: selected[0].value ?? selected[0].id,
+                                label:
+                                    selected[0].label ??
+                                    selected[0].value ??
+                                    selected[0].id,
+                            },
+                        ],
+                        stakeholder_id: id,
+                    },
+                    proposal: {
+                        ...prev.proposal,
+                        stakeholder_id: id,
+                    },
+                }));
+                fetchStakeholderDetails(id);
             } else {
-                handleFormChange("stakeholder", "stakeholder_id", "");
-                handleFormChange("proposal", "stakeholder_id", "");
+                setForm((prev) => ({
+                    ...prev,
+                    stakeholder: {
+                        ...prev.stakeholder,
+                        stakeholder_selected: [{ id: 0, value: "" }],
+                        stakeholder_id: "",
+                    },
+                    proposal: {
+                        ...prev.proposal,
+                        stakeholder_id: "",
+                    },
+                }));
                 setSelectedStakeholderDetails(null);
             }
         };
 
-        // Helper for Select value
+        // Helper for Select value (always array)
         const getStakeholderSelectValue = () => {
-            if (form.stakeholder.stakeholder_id) {
-                // Try to find the matching option in stakeholderList
-                const found = stakeholderList.find(
-                    (item) =>
-                        String(item.id) ===
-                            String(form.stakeholder.stakeholder_id) ||
-                        String(item.value) ===
-                            String(form.stakeholder.stakeholder_id),
-                );
-                if (found) {
-                    // If the option has label/value, return as expected by Select
-                    return [
-                        {
-                            id: found.id,
-                            value: found.value ?? found.id,
-                            label: found.label ?? found.value ?? found.id,
-                        },
-                    ];
-                }
-                // fallback to whatever is in state
+            const selected =
+                form.stakeholder.stakeholder_selected &&
+                form.stakeholder.stakeholder_selected[0]
+                    ? form.stakeholder.stakeholder_selected[0]
+                    : null;
+            if (!selected || !selected.value) return [];
+            // Find the matching option from options to ensure label/value consistency
+            const found = stakeholderList.find(
+                (item) =>
+                    String(item.id) === String(selected.id) ||
+                    String(item.value) === String(selected.value),
+            );
+            if (found) {
                 return [
                     {
-                        id: form.stakeholder.stakeholder_id,
-                        value: form.stakeholder.stakeholder_id,
-                        label:
-                            form.stakeholder.nama_pengusul ||
-                            form.stakeholder.stakeholder_id,
+                        id: found.id,
+                        value: found.value ?? found.id,
+                        label: found.label ?? found.value ?? found.id,
                     },
                 ];
             }
-            return [];
+            // fallback to whatever is in state
+            return [selected];
         };
 
         switch (section) {
@@ -1586,15 +1604,46 @@ const Edit = () => {
     useEffect(() => {
         const formData = props.form as FormType | undefined;
         if (formData) {
-            setForm(formData);
-            // Set selectedStakeholder for section rendering
+            // Patch: convert stakeholder_id to stakeholder_selected array
+            let stakeholder_selected = [{ id: 0, value: "" }];
+            if (formData.stakeholder?.stakeholder_id) {
+                const found = stakeholderList.find(
+                    (item) =>
+                        String(item.id) ===
+                        String(formData.stakeholder.stakeholder_id),
+                );
+                if (found) {
+                    stakeholder_selected = [
+                        {
+                            id: found.id,
+                            value: found.value ?? found.id,
+                            // label: found.label ?? found.value ?? found.id,
+                        },
+                    ];
+                } else {
+                    stakeholder_selected = [
+                        {
+                            id: formData.stakeholder.stakeholder_id,
+                            value: formData.stakeholder.stakeholder_id,
+                            // label:
+                            //     formData.stakeholder.nama_pengusul ||
+                            //     formData.stakeholder.stakeholder_id,
+                        },
+                    ];
+                }
+            }
+            setForm({
+                ...formData,
+                stakeholder: {
+                    ...formData.stakeholder,
+                    stakeholder_selected,
+                },
+            });
             setSelectedStakeholder(
                 formData.stakeholder?.stakeholder_pengusul
                     ? String(formData.stakeholder.stakeholder_pengusul)
                     : "",
             );
-
-            // Fetch Stakeholder detail if available
             if (
                 formData.stakeholder?.stakeholder_id &&
                 formData.stakeholder.stakeholder_id !== "0"
@@ -1602,7 +1651,7 @@ const Edit = () => {
                 fetchStakeholderDetails(formData.stakeholder.stakeholder_id);
             }
         }
-    }, [props.form]);
+    }, [props.form, stakeholderList]);
 
     // Helper to get the selected value for Lembaga Penerima Bantuan select
     const getLembagaPenerimaSelectValue = () => {
@@ -1675,6 +1724,21 @@ const Edit = () => {
                                             "stakeholder_pengusul",
                                             id,
                                         );
+                                        // Reset stakeholder_selected when changing pengusul
+                                        setForm((prev) => ({
+                                            ...prev,
+                                            stakeholder: {
+                                                ...prev.stakeholder,
+                                                stakeholder_selected: [
+                                                    { id: 0, value: "" },
+                                                ],
+                                                stakeholder_id: null,
+                                            },
+                                            proposal: {
+                                                ...prev.proposal,
+                                                stakeholder_id: null,
+                                            },
+                                        }));
                                     }}
                                     required={true}
                                     value={
