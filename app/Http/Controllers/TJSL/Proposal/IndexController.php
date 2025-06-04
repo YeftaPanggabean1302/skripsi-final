@@ -244,6 +244,20 @@ class IndexController extends Controller
                 break;
         }
 
+        // Add: Map Lembaga Penerima Bantuan section for frontend
+        $lembagaPenerima = $proposal->lembagaPenerimaBantuan;
+        $lembaga_penerima_section = [
+            'nama_lembaga_penerima_bantuan' => $lembagaPenerima->nama ?? '',
+            'nama_pengusul' => $lembagaPenerima->nama_pic ?? '',
+            'email_lembaga_penyalur_bantuan' => $lembagaPenerima->email ?? '',
+            'alamat' => $lembagaPenerima->alamat ?? '',
+            'npwp_lembaga_penyalur_bantuan' => $lembagaPenerima->npwp ?? '',
+            'nib_lembaga_penyalur_bantuan' => $lembagaPenerima->nib ?? '',
+        ];
+
+        // Add: jumlah_bantuan_diajukan for proposalData
+        $jumlah_bantuan_diajukan = $proposal->jumlah_bantuan ?? '';
+
         $render = [
             "id" => $proposal->id,
             "status" => $proposal->Status->status,
@@ -264,6 +278,8 @@ class IndexController extends Controller
             "nama_lembaga_penerima_bantuan" => $proposal->lembagaPenerimaBantuan->nama ?? '',
             "email_lembaga_penerima_bantuan" => $proposal->lembagaPenerimaBantuan->email ?? '',
             "program_kegiatan" => $proposal->program_kegiatan ?? '',
+            "lembaga_penerima_section" => $lembaga_penerima_section,
+            "jumlah_bantuan_diajukan" => $this->formatRupiah($jumlah_bantuan_diajukan),
         ];
 
         return Inertia::render('TJSL/Proposal/Detail', [

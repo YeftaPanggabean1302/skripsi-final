@@ -35,6 +35,8 @@ interface ProposalDetail {
     email_lembaga_penerima_bantuan: string;
     users_pic_id: number;
     program_kegiatan: string;
+    jumlah_bantuan_diajukan: string | number; // <-- added property
+    lembaga_penerima_section?: Record<string, any>; // <-- added property
     // Add for mapping
     stakeholder_pengusul?: string | number;
     stakeholder_jenis_id?: string | number;
@@ -83,6 +85,7 @@ const Detail = ({ proposal }: DetailProps) => {
         nama_pic_pt_smi: proposal.nama_pic_pt_smi,
         dokumen_proposal: proposal.dokument,
         program_kegiatan: proposal.program_kegiatan,
+        jumlah_bantuan_diajukan: proposal.jumlah_bantuan_diajukan, // <-- add this
     };
 
     return (
@@ -228,20 +231,67 @@ const Detail = ({ proposal }: DetailProps) => {
                             <VerticalTableTJSL
                                 labels={[
                                     {
+                                        label: "Lembaga Penerima Bantuan",
+                                        key: "nama_lembaga_penerima_bantuan",
+                                    },
+                                    {
+                                        label: "Nama Pengusul",
+                                        key: "nama_pengusul",
+                                    },
+                                    {
+                                        label: "Email Lembaga Penyalur Bantuan",
+                                        key: "email_lembaga_penyalur_bantuan",
+                                    },
+                                    {
+                                        label: "Alamat",
+                                        key: "alamat",
+                                    },
+                                    {
+                                        label: "NPWP Lembaga Penyalur Bantuan",
+                                        key: "npwp_lembaga_penyalur_bantuan",
+                                    },
+                                    {
+                                        label: "NIB Lembaga Penyalur Bantuan",
+                                        key: "nib_lembaga_penyalur_bantuan",
+                                    },
+                                ]}
+                                data={proposal.lembaga_penerima_section || {}} // <-- use backend data
+                                addStyle={{
+                                    marginBottom: "0px",
+                                }}
+                                toCurrencyColumn={[]}
+                                dateFormatColumn={[]}
+                            />
+                            <div
+                                className="col-12 px-0 text-center"
+                                style={{ overflow: "hidden" }}
+                            >
+                                <svg
+                                    width="100%"
+                                    height="1"
+                                    viewBox="0 0 100 1"
+                                    preserveAspectRatio="none"
+                                    fill="none"
+                                    xmlns="http://www.w3.org/2000/svg"
+                                >
+                                    <line
+                                        y1="0.5"
+                                        x2="100"
+                                        y2="0.5"
+                                        stroke="#C6C6C9"
+                                        stroke-dasharray="1 1"
+                                    />
+                                </svg>
+                            </div>
+                            <VerticalTableTJSL
+                                labels={[
+                                    {
                                         label: "Tahun Usulan Proposal",
                                         key: "tahun_proposal",
                                     },
                                     {
                                         label: "Nomor Proposal",
                                         key: "nomor_proposal",
-                                    },
-                                    {
-                                        label: "Nama Lembaga Penerima Bantuan",
-                                        key: "nama_lembaga_penerima_bantuan",
-                                    },
-                                    {
-                                        label: "Email Lembaga Penerima Bantuan",
-                                        key: "email_lembaga_penerima_bantuan",
                                     },
                                     {
                                         label: "Judul Proposal",
@@ -266,6 +316,10 @@ const Detail = ({ proposal }: DetailProps) => {
                                     {
                                         label: "Jumlah Penerima Bantuan",
                                         key: "jumlah_penerima_bantuan",
+                                    },
+                                    {
+                                        label: "Jumlah Bantuan yang Diajukan",
+                                        key: "jumlah_bantuan_diajukan",
                                     },
                                     {
                                         label: "Email PIC PT.SMI",
