@@ -116,9 +116,38 @@ const EditPicButton: React.FC<EditPicButtonProps> = ({
                 onClose={handleCloseModal}
                 addClassTitle="text-primary-tjsl"
                 addClass="modal-dialog-centered"
+                addStyle={{ maxWidth: "500px" }}
             >
-                <form onSubmit={handleSubmit}>
-                    <div className="modal-body">
+                <div
+                    tabIndex={0}
+                    className="px-1"
+                    style={{
+                        maxHeight: "70vh",
+                        overflowY: "hidden",
+                        overflowX: "hidden",
+                        display: "flex",
+                        flexDirection: "column",
+                        transition: "overflow 0.2s",
+                        padding: "0 10px",
+                    }}
+                    onMouseEnter={(e) => {
+                        (e.currentTarget as HTMLDivElement).style.overflowY =
+                            "auto";
+                    }}
+                    onMouseLeave={(e) => {
+                        (e.currentTarget as HTMLDivElement).style.overflowY =
+                            "hidden";
+                    }}
+                    onFocus={(e) => {
+                        (e.currentTarget as HTMLDivElement).style.overflowY =
+                            "auto";
+                    }}
+                    onBlur={(e) => {
+                        (e.currentTarget as HTMLDivElement).style.overflowY =
+                            "hidden";
+                    }}
+                >
+                    <form onSubmit={handleSubmit}>
                         <div className="form-group">
                             <InputForm
                                 label="PIC Sebelumnya"
@@ -126,7 +155,7 @@ const EditPicButton: React.FC<EditPicButtonProps> = ({
                                 value={currentPic}
                                 readOnly={true}
                                 required
-                                name={""}
+                                name=""
                             />
                         </div>
                         <div className="form-group">
@@ -144,34 +173,40 @@ const EditPicButton: React.FC<EditPicButtonProps> = ({
                                 }))}
                             />
                         </div>
-                    </div>
-                    <div className="modal-footer">
-                        <button
-                            type="button"
-                            className="btn btn-danger fs-8 mr-2"
-                            onClick={handleCloseModal}
-                            style={{
-                                borderRadius: "8px",
-                                minWidth: "120px",
-                                minHeight: "40px",
-                            }}
-                        >
-                            Batal
-                        </button>
-                        <button
-                            type="submit"
-                            className="btn btn-primary-tjsl fs-8"
-                            disabled={loading}
-                            style={{
-                                borderRadius: "8px",
-                                minWidth: "120px",
-                                minHeight: "40px",
-                            }}
-                        >
-                            {loading ? "Menyimpan..." : "Kirim"}
-                        </button>
-                    </div>
-                </form>
+
+                        <div className="dropdown-divider"></div>
+                        <div className="row justify-content-center mt-4">
+                            <div className="col-12">
+                                <div className="form-group text-right">
+                                    <button
+                                        type="button"
+                                        className="btn btn-danger fs-8 mr-2"
+                                        onClick={handleCloseModal}
+                                        style={{
+                                            borderRadius: "8px",
+                                            minWidth: "120px",
+                                            minHeight: "40px",
+                                        }}
+                                    >
+                                        Batal
+                                    </button>
+                                    <button
+                                        type="submit"
+                                        className="btn btn-primary-tjsl fs-8"
+                                        disabled={loading}
+                                        style={{
+                                            borderRadius: "8px",
+                                            minWidth: "120px",
+                                            minHeight: "40px",
+                                        }}
+                                    >
+                                        {loading ? "Menyimpan..." : "Kirim"}
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
             </Modal>
         </div>
     );

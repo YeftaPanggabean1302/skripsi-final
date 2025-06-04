@@ -10,6 +10,7 @@ interface DraftButtonProps {
     data?: Record<string, any>; // Data to send to the link
     requiredFields?: string[];
     setFieldError?: (field: string, message: string) => void; // Optional error handler
+    disabled?: boolean;
 }
 
 export const DraftButton: React.FC<DraftButtonProps> = ({
@@ -18,6 +19,7 @@ export const DraftButton: React.FC<DraftButtonProps> = ({
     data,
     requiredFields = [],
     setFieldError = () => {}, // Default to a no-op function if not provided
+    disabled = false,
 }) => {
     const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -221,12 +223,21 @@ export const DraftButton: React.FC<DraftButtonProps> = ({
     return (
         <button
             type="button"
-            className={`btn btn-secondary-tjsl fs-8 ${addClass}`}
+            className={`fs-8 ${addClass}`}
             onClick={handleSubmit}
+            disabled={disabled || isSubmitting}
             style={{
                 borderRadius: "8px",
                 minWidth: "120px",
                 minHeight: "40px",
+                opacity: disabled ? 0.5 : 1,
+                cursor: disabled ? "not-allowed" : "pointer",
+                border: disabled
+                    ? "1px solid var(--grey-text)"
+                    : "0.5px solid black",
+                backgroundColor: "transparent",
+                color: disabled ? "var(--grey-text)" : "var(--blue-navtabs)",
+                fontWeight: "bold",
             }}
         >
             Draft

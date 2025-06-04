@@ -35,7 +35,7 @@ const Modal: React.FC<ModalProps> = ({
                     >
                         <div
                             className="modal-content"
-                            style={{ borderRadius: "30px" }}
+                            style={{ borderRadius: "16px" }}
                         >
                             <div className="modal-header">
                                 <div

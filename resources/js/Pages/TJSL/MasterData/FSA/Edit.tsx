@@ -208,6 +208,7 @@ const Edit = ({
                                 options={proposalList ? proposalList : []}
                                 loading={loading}
                                 clearOnBlur={true}
+                                disabled={true}
                                 className="px-2 text-primary-tjsl"
                                 style={{
                                     minWidth: "17vw",
@@ -359,15 +360,15 @@ const Edit = ({
                         <FileInputForms
                             label="Dokumen FSA"
                             placeholder={"Masukan dokumen FSA"}
-                            value={formState.dokument}
-                            onChange={(files) =>
-                                handleChange("dokument")(files)
-                            }
-                            acceptTypes={"pdf"}
+                            value={details.dokument}
+                            onChange={handleFileChange}
+                            acceptTypes={"both"}
                             required={true}
                             errorMessage={errors.dokument}
                             addClassLabel="text-primary-tjsl fs-8"
                             className="fs-9"
+                            multiple={false}
+                            maxSize={100}
                         />
                     </div>
                 </div>
