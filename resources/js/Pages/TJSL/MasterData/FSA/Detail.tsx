@@ -91,7 +91,7 @@ const Detail = () => {
     return (
         <MainTJSL
             header="Form Survei Awal"
-            title="Detil Form Survei Awal"
+            title="Daftar Form Survei Awal"
             secondTitle="Lihat Detil Form Survei Awal"
             titleLinks={[`${RouteTJSL.FSA}`]}
         >

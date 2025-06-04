@@ -143,6 +143,7 @@ const Create = () => {
             setLoading(false);
         }
     };
+    // const isDraftDisabled = !formFormSurveyAwal.no_proposal;
 
     return (
         <>
@@ -217,6 +218,7 @@ const Create = () => {
                                     labelField="no_proposal"
                                     valueField="id"
                                     searchable={true}
+                                    searchBy="no_proposal"
                                 />
                                 {errors.no_proposal && (
                                     <div
@@ -402,6 +404,7 @@ const Create = () => {
                                 required={true}
                                 loading={loading}
                                 clearOnBlur={true}
+                                searchBy="tahapan"
                                 style={{
                                     minWidth: "17vw",
                                     backgroundColor: "#FFFFFF",
@@ -460,6 +463,8 @@ const Create = () => {
                                 }
                                 acceptTypes={"pdf"}
                                 required={true}
+                                multiple={false}
+                                maxSize={100}
                             />
                             {errors.dokument && (
                                 <div
@@ -486,9 +491,10 @@ const Create = () => {
                                         status: "draft",
                                     }}
                                     url={EndPointRouteTJSL.FSAStore}
-                                    addClass="ml-2"
+                                    addClass="ml-2 text-[#00558D]"
                                     requiredFields={["no_proposal"]}
                                     setFieldError={setFieldError}
+                                    disabled={!formFormSurveyAwal.no_proposal}
                                 />
                                 <SubmitButton
                                     data={{
