@@ -34,7 +34,6 @@ const EditPicButton: React.FC<EditPicButtonProps> = ({
     useEffect(() => {
         if (showModal) {
             axios.get(EndPointRouteTJSL.FSAGetPicName).then((res) => {
-                console.log("PIC Options:", res.data); // Tambahkan ini
                 setPicOptions(res.data);
             });
         }
@@ -116,7 +115,7 @@ const EditPicButton: React.FC<EditPicButtonProps> = ({
                 onClose={handleCloseModal}
                 addClassTitle="text-primary-tjsl"
                 addClass="modal-dialog-centered"
-                addStyle={{ maxWidth: "500px" }}
+                addStyle={{ maxWidth: "680px" }}
             >
                 <div
                     tabIndex={0}
@@ -174,7 +173,12 @@ const EditPicButton: React.FC<EditPicButtonProps> = ({
                             />
                         </div>
 
-                        <div className="dropdown-divider"></div>
+                        <div
+                            className="dropdown-divider"
+                            style={{
+                                borderTop: "1px solid #C6C6C9",
+                            }}
+                        ></div>
                         <div className="row justify-content-center mt-4">
                             <div className="col-12">
                                 <div className="form-group text-right">
@@ -200,7 +204,7 @@ const EditPicButton: React.FC<EditPicButtonProps> = ({
                                             minHeight: "40px",
                                         }}
                                     >
-                                        {loading ? "Menyimpan..." : "Kirim"}
+                                        Kirim
                                     </button>
                                 </div>
                             </div>
