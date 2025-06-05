@@ -188,37 +188,25 @@ const Edit = ({
                         <div className="form-group mb-0">
                             <label className={`text-primary-tjsl fs-8 `}>
                                 <span>{"Nomor Proposal"}</span>
-                                <span style={{ color: "red" }}> *</span>
                             </label>
-                            <Select
-                                multi={false}
-                                placeholder="Pilih nomor proposal"
-                                values={
-                                    formState.proposal_id
-                                        ? [
-                                              proposalList.find(
-                                                  (p) =>
-                                                      p.id ===
-                                                      formState.proposal_id,
-                                              ) || {},
-                                          ]
-                                        : []
-                                }
-                                onChange={handleProposalChange}
-                                options={proposalList ? proposalList : []}
-                                loading={loading}
-                                clearOnBlur={true}
-                                disabled={true}
+                            <div
                                 className="px-2 text-primary-tjsl"
                                 style={{
+                                    color: "#495057",
                                     minWidth: "17vw",
-                                    backgroundColor: "#FFFFFF",
+                                    backgroundColor: "#E9ECEF",
                                     borderRadius: "8px",
-                                    fontSize: "0.9rem",
+                                    fontSize: "0.75rem",
+                                    padding: "8px 12px",
+                                    border: "1px solid #ced4da", // Sesuaikan dengan border Select
                                 }}
-                                labelField="no_proposal"
-                                valueField="id"
-                            />
+                            >
+                                {formState.proposal_id
+                                    ? proposalList.find(
+                                          (p) => p.id === formState.proposal_id,
+                                      )?.no_proposal
+                                    : "Pilih nomor proposal"}
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -272,7 +260,6 @@ const Edit = ({
                             name="tanggal_fsa"
                             onChange={handleChange("tanggal_fsa")}
                             value={formState.tanggal_fsa}
-                            required={true}
                             errorMessage={errors.tanggal_fsa}
                             maxLength={4}
                             addClassLabel="text-primary-tjsl fs-8"
@@ -288,7 +275,6 @@ const Edit = ({
                             name="jumlah_bantuan_diajukan"
                             onChange={handleChange("jumlah_bantuan_diajukan")}
                             value={formState.jumlah_bantuan_diajukan}
-                            required={true}
                             errorMessage={errors.jumlah_bantuan_diajukan}
                             addClassLabel="text-primary-pumk fs-8"
                             className="fs-9"
@@ -299,7 +285,6 @@ const Edit = ({
                     <div className="col-6">
                         <label className="text-primary-tjsl fs-8">
                             <span>Tahapan</span>
-                            <span style={{ color: "red" }}> *</span>
                         </label>
                         <Select
                             multi={false}
@@ -332,7 +317,6 @@ const Edit = ({
                                     tahapan: "Proyek Greenfield",
                                 },
                             ]}
-                            required={true}
                             loading={loading}
                             clearOnBlur={true}
                             style={{ borderRadius: "8px" }}
@@ -363,7 +347,6 @@ const Edit = ({
                             value={details.dokument}
                             onChange={handleFileChange}
                             acceptTypes={"both"}
-                            required={true}
                             errorMessage={errors.dokument}
                             addClassLabel="text-primary-tjsl fs-8"
                             className="fs-9"

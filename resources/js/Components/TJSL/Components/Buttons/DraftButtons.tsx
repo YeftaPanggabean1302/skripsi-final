@@ -235,7 +235,7 @@ export const DraftButton: React.FC<DraftButtonProps> = ({
                 border: disabled
                     ? "1px solid var(--grey-text)"
                     : "0.5px solid black",
-                backgroundColor: "transparent",
+                backgroundColor: disabled ? "#F0F0F4" : "var(--secondary-tjsl)",
                 color: disabled ? "var(--grey-text)" : "var(--blue-navtabs)",
                 fontWeight: "bold",
             }}
