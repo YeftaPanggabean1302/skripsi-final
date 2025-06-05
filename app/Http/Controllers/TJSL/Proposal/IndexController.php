@@ -280,6 +280,7 @@ class IndexController extends Controller
             "program_kegiatan" => $proposal->program_kegiatan ?? '',
             "lembaga_penerima_section" => $lembaga_penerima_section,
             "jumlah_bantuan_diajukan" => $this->formatRupiah($jumlah_bantuan_diajukan),
+            "dokumen_penolakan" => 'Surat_Penolakan_' . ($proposal->lembagaPenerimaBantuan->nama ?? 'proposal') . '.pdf'
         ];
 
         return Inertia::render('TJSL/Proposal/Detail', [
@@ -334,6 +335,10 @@ class IndexController extends Controller
                 'nama_partai' => $proposal->stakeholder->partai->nama ?? '',
                 'email' => $proposal->stakeholder->email_narahubung ?? '',
                 'stakeholder_id' => $proposal->stakeholder->id ?? null,
+                'stakeholder_chose' => [
+                    'id' => $proposal->stakeholder->jenis_stakeholder_id ?? 0,
+                    'value' => $proposal->stakeholder->jenis_stakeholder->nama ?? ''
+                ]
             ],
             'lembagaPenerimaBantuan' => [
                 'lembaga_penerima_bantuan' => [
@@ -830,7 +835,7 @@ class IndexController extends Controller
         // Generate PDF from HTML
         $pdf = Pdf::loadHTML($html);
 
-        $filename = 'Surat_Penolakan_' . ($proposal->no_proposal ?? 'proposal') . '.pdf';
+        $filename = 'Surat_Penolakan_' . ($proposal->lembagaPenerimaBantuan->nama ?? 'proposal') . '.pdf';
 
         // Return PDF as download
         return $pdf->download($filename);

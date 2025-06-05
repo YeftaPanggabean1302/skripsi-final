@@ -163,12 +163,15 @@ export const DraftButton: React.FC<DraftButtonProps> = ({
     return (
         <button
             type="button"
-            className={`btn btn-secondary-tjsl fs-8 ${addClass}`}
+            className={`btn fs-8 ${addClass}`}
             onClick={handleSubmit}
             style={{
                 borderRadius: "8px",
                 minWidth: "120px",
                 minHeight: "40px",
+                backgroundColor: "#FFFFFF",
+                color: "#00558D",
+                border: "2px solid #c6c6c9",
             }}
         >
             Draft

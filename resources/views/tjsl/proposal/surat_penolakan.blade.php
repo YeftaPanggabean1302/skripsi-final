@@ -6,7 +6,7 @@
     <title>Surat Penolakan Proposal</title>
     <style>
         body {
-            font-family: Arial, sans-serif;
+            font-family: 'Times New Roman', Times, serif;
             margin: 0;
             padding: 0;
             background-color: #fdfdfd;
@@ -46,6 +46,7 @@
 
         .content {
             font-size: 13px;
+            text-align: justify;
         }
 
         .signature {
@@ -60,8 +61,9 @@
 
         .sign-name {
             font-weight: bold;
-            margin-top: 60px;
+            margin-top: 90px;
             margin-bottom: 0;
+            text-decoration: underline;
         }
 
         .sign-title {
@@ -94,10 +96,10 @@
                 <td></td>
             </tr>
             <tr>
-                <td>Kepada Yth.</td>
+                <td colspan="4">Kepada Yth.</td>
             </tr>
             <tr>
-                <td colspan="2">
+                <td colspan="4" style="font-weight: 600">
                     {{ $proposal->lembagaPenerimaBantuan->nama ?? '' }}<br>
                 </td>
             </tr>
@@ -112,18 +114,18 @@
 
         <div class="content">
             Dengan hormat,<br><br>
-            Salam sejahtera dan teriring doa semoga Bapak/Ibu {{ $proposal->lembagaPenerimaBantuan->nama ?? '' }}
+            Salam sejahtera dan teriring doa semoga Bapak/Ibu <b>{{ $proposal->lembagaPenerimaBantuan->nama ?? '' }}</b>
             beserta seluruh jajaran
             senantiasa dikaruniai kesehatan dan kesuksesan dalam menunaikan tugas.<br><br>
             Perkenankan kami mengucapkan terima kasih atas pengajuan proposal permohonan bantuan kegiatan/program
             Tanggung Jawab Sosial dan Lingkungan (TJSL) yang Ibu/Bapak sampaikan
             kepada PT Sarana Multi Infrastruktur (Persero) atau PT SMI, pada
-            {{ \Carbon\Carbon::parse($proposal->tanggal_proposal)->format('d F Y') ?? '' }} tentang program
-            {{ $proposal->judul ?? '' }}.<br><br>
+            <b>{{ \Carbon\Carbon::parse($proposal->tanggal_proposal)->format('d F Y') ?? '' }}</b> tentang program
+            <b>{{ $proposal->judul ?? '' }}</b>.<br><br>
             Berdasarkan hasil kajian awal terhadap proposal yang Ibu/Bapak ajukan, dapat kami informasikan bahwa saat
-            ini PT SMI dalam posisi untuk belum dapat berpartisipasi
-            terhadap kegiatan/program tersebut. Namun besar harapan kami agar kerja sama antara PT SMI dan
-            {{ $proposal->lembagaPenerimaBantuan->nama ?? '' }} akan dapat terjalin pada lain
+            ini <b>PT SMI dalam posisi untuk belum dapat berpartisipasi
+            terhadap kegiatan/program tersebut.</b> Namun besar harapan kami agar kerja sama antara PT SMI dan
+            <b>{{ $proposal->lembagaPenerimaBantuan->nama ?? '' }}</b> akan dapat terjalin pada lain
             kesempatan.<br><br>
             Demikian surat pemberitahuan ini kami sampaikan, atas perhatian Ibu/Bapak kami ucapkan terima kasih.
         </div>
