@@ -40,6 +40,7 @@ interface ProposalDetail {
     // Add for mapping
     stakeholder_pengusul?: string | number;
     stakeholder_jenis_id?: string | number;
+    dokumen_penolakan?: string; // <-- added property for rejected proposals
 }
 
 interface CurrentUser {
@@ -86,6 +87,8 @@ const Detail = ({ proposal }: DetailProps) => {
         dokumen_proposal: proposal.dokument,
         program_kegiatan: proposal.program_kegiatan,
         jumlah_bantuan_diajukan: proposal.jumlah_bantuan_diajukan, // <-- add this
+        dokumen_penolakan:
+            proposal.status === "Ditolak" ? proposal.dokumen_penolakan : "",
     };
 
     return (
@@ -284,60 +287,121 @@ const Detail = ({ proposal }: DetailProps) => {
                                 </svg>
                             </div>
                             <VerticalTableTJSL
-                                labels={[
-                                    {
-                                        label: "Tahun Usulan Proposal",
-                                        key: "tahun_proposal",
-                                    },
-                                    {
-                                        label: "Nomor Proposal",
-                                        key: "nomor_proposal",
-                                    },
-                                    {
-                                        label: "Judul Proposal",
-                                        key: "judul_proposal",
-                                    },
-                                    {
-                                        label: "Tema Proposal",
-                                        key: "tema_proposal",
-                                    },
-                                    {
-                                        label: "Tanggal Proposal",
-                                        key: "tanggal_proposal",
-                                    },
-                                    {
-                                        label: "Deskripsi Singkat Proposal",
-                                        key: "deskripsi_singkat_proposal",
-                                    },
-                                    {
-                                        label: "Wilayah",
-                                        key: "wilayah",
-                                    },
-                                    {
-                                        label: "Jumlah Penerima Bantuan",
-                                        key: "jumlah_penerima_bantuan",
-                                    },
-                                    {
-                                        label: "Jumlah Bantuan yang Diajukan",
-                                        key: "jumlah_bantuan_diajukan",
-                                    },
-                                    {
-                                        label: "Email PIC PT.SMI",
-                                        key: "email_pic",
-                                    },
-                                    {
-                                        label: "Nama PIC PT.SMI",
-                                        key: "nama_pic_pt_smi",
-                                    },
-                                    {
-                                        label: "Program Kegiatan",
-                                        key: "program_kegiatan",
-                                    },
-                                    {
-                                        label: "Dokument Proposal",
-                                        key: "dokumen_proposal",
-                                    },
-                                ]}
+                                labels={
+                                    proposal.status != "Ditolak"
+                                        ? [
+                                              {
+                                                  label: "Tahun Usulan Proposal",
+                                                  key: "tahun_proposal",
+                                              },
+                                              {
+                                                  label: "Nomor Proposal",
+                                                  key: "nomor_proposal",
+                                              },
+                                              {
+                                                  label: "Judul Proposal",
+                                                  key: "judul_proposal",
+                                              },
+                                              {
+                                                  label: "Tema Proposal",
+                                                  key: "tema_proposal",
+                                              },
+                                              {
+                                                  label: "Tanggal Proposal",
+                                                  key: "tanggal_proposal",
+                                              },
+                                              {
+                                                  label: "Deskripsi Singkat Proposal",
+                                                  key: "deskripsi_singkat_proposal",
+                                              },
+                                              {
+                                                  label: "Wilayah",
+                                                  key: "wilayah",
+                                              },
+                                              {
+                                                  label: "Jumlah Penerima Bantuan",
+                                                  key: "jumlah_penerima_bantuan",
+                                              },
+                                              {
+                                                  label: "Jumlah Bantuan yang Diajukan",
+                                                  key: "jumlah_bantuan_diajukan",
+                                              },
+                                              {
+                                                  label: "Email PIC PT.SMI",
+                                                  key: "email_pic",
+                                              },
+                                              {
+                                                  label: "Nama PIC PT.SMI",
+                                                  key: "nama_pic_pt_smi",
+                                              },
+                                              {
+                                                  label: "Program Kegiatan",
+                                                  key: "program_kegiatan",
+                                              },
+                                              {
+                                                  label: "Dokument Proposal",
+                                                  key: "dokumen_proposal",
+                                              },
+                                          ]
+                                        : [
+                                              {
+                                                  label: "Tahun Usulan Proposal",
+                                                  key: "tahun_proposal",
+                                              },
+                                              {
+                                                  label: "Nomor Proposal",
+                                                  key: "nomor_proposal",
+                                              },
+                                              {
+                                                  label: "Judul Proposal",
+                                                  key: "judul_proposal",
+                                              },
+                                              {
+                                                  label: "Tema Proposal",
+                                                  key: "tema_proposal",
+                                              },
+                                              {
+                                                  label: "Tanggal Proposal",
+                                                  key: "tanggal_proposal",
+                                              },
+                                              {
+                                                  label: "Deskripsi Singkat Proposal",
+                                                  key: "deskripsi_singkat_proposal",
+                                              },
+                                              {
+                                                  label: "Wilayah",
+                                                  key: "wilayah",
+                                              },
+                                              {
+                                                  label: "Jumlah Penerima Bantuan",
+                                                  key: "jumlah_penerima_bantuan",
+                                              },
+                                              {
+                                                  label: "Jumlah Bantuan yang Diajukan",
+                                                  key: "jumlah_bantuan_diajukan",
+                                              },
+                                              {
+                                                  label: "Email PIC PT.SMI",
+                                                  key: "email_pic",
+                                              },
+                                              {
+                                                  label: "Nama PIC PT.SMI",
+                                                  key: "nama_pic_pt_smi",
+                                              },
+                                              {
+                                                  label: "Program Kegiatan",
+                                                  key: "program_kegiatan",
+                                              },
+                                              {
+                                                  label: "Dokument Proposal",
+                                                  key: "dokumen_proposal",
+                                              },
+                                              {
+                                                  label: "Dokument Penolakan",
+                                                  key: "dokumen_penolakan",
+                                              },
+                                          ]
+                                }
                                 data={proposalData}
                                 toCurrencyColumn={[]}
                                 dateFormatColumn={[]}
