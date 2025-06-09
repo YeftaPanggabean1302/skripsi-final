@@ -291,21 +291,10 @@ class IndexController extends Controller
 
     public function edit($id)
     {
-        $proposal = ProposalModels::with([
-            'stakeholder.jenis_stakeholder',
-            'lembagaPenerimaBantuan',
-            'tema',
-            'wilayah',
-            'users'
-        ])->find($id);
+        $proposal = ProposalModels::find($id);
 
         if (!$proposal) {
-            return redirect()->route('tjsl.proposal.index')->with('error', 'Proposal tidak ditemukan!.');
-        }
-
-        // Only Proposal with status 1 (Draft) can be edited
-        if (!in_array($proposal->status_proposal_id, [1, 2, 3])) {
-            return redirect()->route('tjsl.proposal.index')->with('error', 'Proposal tidak bisa di edit.');
+            return redirect()->route('tjsl.proposal.index')->with('error', 'Proposal not found.');
         }
 
         // Get Wilayah List
@@ -320,72 +309,153 @@ class IndexController extends Controller
         // Get list lembaga penerima bantuan
         $lembagaPenerimaBantuan = LembagaPenerimaBantuan::get(['id as value', 'nama as label'])->toArray();
 
-        // Prepare form data for frontend
-        $form = [
-            'stakeholder' => [
-                'stakeholder_pengusul' => $proposal->stakeholder->jenis_stakeholder_id ?? '',
-                'nama_pic' => $proposal->stakeholder->nama_pic ?? '',
-                'nomor_kontak_narahubung' => $proposal->stakeholder->nomor_kontak_narahubung ?? '',
-                'komisi' => $proposal->stakeholder->komisi ?? '',
-                'nama_pengusul' => $proposal->stakeholder->nama_pengusul ?? '',
-                'nama_narahubung' => $proposal->stakeholder->nama_narahubung ?? '',
-                'email_narahubung' => $proposal->stakeholder->email_narahubung ?? '',
-                'jabatan' => $proposal->stakeholder->jabatan ?? '',
-                'wilayah' => $proposal->stakeholder->nama_wilayah ?? '',
-                'nama_partai' => $proposal->stakeholder->partai->nama ?? '',
-                'email' => $proposal->stakeholder->email_narahubung ?? '',
-                'stakeholder_id' => $proposal->stakeholder->id ?? null,
-                'stakeholder_chose' => [
-                    'id' => $proposal->stakeholder->jenis_stakeholder_id ?? 0,
-                    'value' => $proposal->stakeholder->jenis_stakeholder->nama ?? ''
-                ]
-            ],
-            'lembagaPenerimaBantuan' => [
-                'lembaga_penerima_bantuan' => [
-                    [
-                        'id' => $proposal->lembagaPenerimaBantuan->id ?? 0,
-                        'value' => $proposal->lembagaPenerimaBantuan->nama ?? ''
-                    ]
-                ],
-                'nama_pic' => $proposal->lembagaPenerimaBantuan->nama_pic ?? '',
-                'email_lembaga_penerima_bantuan' => $proposal->lembagaPenerimaBantuan->email ?? '',
-                'alamat_penerima_bantuan' => $proposal->lembagaPenerimaBantuan->alamat ?? '',
-                'npwp_lembaga_penerima_bantuan' => $proposal->lembagaPenerimaBantuan->npwp ?? '',
-                'nib_lembaga_penerima_bantuan' => $proposal->lembagaPenerimaBantuan->nib ?? '',
-            ],
-            'proposal' => [
-                'stakeholder_id' => $proposal->stakeholder_id,
-                'stakeholder_pengusul' => $proposal->stakeholder->jenis_stakeholder_id ?? '',
-                'lembaga_penerima_bantuan_id' => $proposal->lembaga_penerima_bantuan_id,
-                'program_kegiatan' => $proposal->program_kegiatan ?? '',
-                'tahun' => $proposal->tahun ?? '',
-                'no_proposal' => $proposal->no_proposal ?? '',
-                'judul_proposal' => $proposal->judul ?? '',
-                'tema_proposal' => $proposal->tema_id == 0 ? '' : $proposal->tema_id,
-                'tanggal_proposal' => $proposal->tanggal_proposal ? date('Y-m-d', strtotime($proposal->tanggal_proposal)) : '',
-                'deskripsi' => $proposal->deskripsi ?? '',
-                'wilayah' => $proposal->wilayah_id == 0 ? '' : $proposal->wilayah_id,
-                'jumlah_penerima_bantuan' => $proposal->jumlah_penerima_bantuan ?? '',
-                'jumlah_bantuan_yang_diajukan' => $proposal->jumlah_bantuan ?? '',
-                'email_pic_pt_smi' => $proposal->users->email ?? '',
-                'nama_pic_pt_smi' => $proposal->users->name ?? '',
-                'proposal_pic_id' => $proposal->users_pic_id ?? null,
-                'dokumen_proposal' => $proposal->dokument ? json_decode($proposal->dokument, true) : [],
-                'program_kegiatan' => $proposal->program_kegiatan ?? '',
-            ],
+        // Prepare proposal data for frontend (reuse from detail)
+        $jenisStakeholder = $proposal->stakeholder->jenis_stakeholder->nama ?? '';
+        $jenisStakeholderId = $proposal->stakeholder->jenis_stakeholder_id ?? null;
+        $stakeholder = $proposal->stakeholder;
+
+        $stakeholder_section = [];
+        switch ((string)$jenisStakeholderId) {
+            case '1': // DPR
+                $stakeholder_section = [
+                    'stakeholder' => $jenisStakeholder, // <-- add this line
+                    'nama_pengusul' => $stakeholder->nama_pengusul ?? '',
+                    'komisi' => $stakeholder->komisi ?? '',
+                    'nama_partai' => $stakeholder->partai->nama ?? '',
+                    'nama_narahubung' => $stakeholder->nama_narahubung ?? '',
+                    'nomor_kontak_narahubung' => $stakeholder->nomor_kontak_narahubung ?? '',
+                    'email' => $stakeholder->email_narahubung ?? '',
+                ];
+                break;
+            case '2': // DPD
+                $stakeholder_section = [
+                    'stakeholder' => $jenisStakeholder,
+                    'nama_wilayah' => $stakeholder->nama_wilayah ?? '',
+                    'nama_pengusul' => $stakeholder->nama_pengusul ?? '',
+                    'nama_partai' => $stakeholder->partai->nama ?? '',
+                    'nama_narahubung' => $stakeholder->nama_narahubung ?? '',
+                    'nomor_kontak_narahubung' => $stakeholder->nomor_kontak_narahubung ?? '',
+                    'email' => $stakeholder->email_narahubung ?? '',
+                ];
+                break;
+            case '3': // Kemenkeu
+                $stakeholder_section = [
+                    'stakeholder' => $jenisStakeholder,
+                    'nama_pengusul' => $stakeholder->nama_pengusul ?? '',
+                    'nama_jabatan' => $stakeholder->jabatan ?? '',
+                    'nama_narahubung' => $stakeholder->nama_narahubung ?? '',
+                    'nomor_kontak_narahubung' => $stakeholder->nomor_kontak_narahubung ?? '',
+                    'email' => $stakeholder->email_narahubung ?? '',
+                ];
+                break;
+            case '4': // Lembaga Pemerintah
+                $stakeholder_section = [
+                    'stakeholder' => $jenisStakeholder,
+                    'nama_lembaga' => $stakeholder->nama_lembaga ?? '',
+                    'nama_pengusul' => $stakeholder->nama_pengusul ?? '',
+                    'nama_narahubung' => $stakeholder->nama_narahubung ?? '',
+                    'nomor_kontak_narahubung' => $stakeholder->nomor_kontak_narahubung ?? '',
+                    'email' => $stakeholder->email_narahubung ?? '',
+                ];
+                break;
+            case '5': // PEMDA
+                $stakeholder_section = [
+                    'stakeholder' => $jenisStakeholder,
+                    'pemerintah_daerah' => $stakeholder->nama_pemda ?? '',
+                    'nama_pengusul' => $stakeholder->nama_pengusul ?? '',
+                    'jabatan' => $stakeholder->jabatan ?? '',
+                    'nama_narahubung' => $stakeholder->nama_narahubung ?? '',
+                    'nomor_kontak_narahubung' => $stakeholder->nomor_kontak_narahubung ?? '',
+                    'email' => $stakeholder->email_narahubung ?? '',
+                ];
+                break;
+            case '6': // Lembaga Pendidikan
+                $stakeholder_section = [
+                    'stakeholder' => $jenisStakeholder,
+                    'nama_lembaga' => $stakeholder->nama_lembaga ?? '',
+                    'nama_narahubung' => $stakeholder->nama_narahubung ?? '',
+                    'nomor_kontak_narahubung' => $stakeholder->nomor_kontak_narahubung ?? '',
+                    'email' => $stakeholder->email_narahubung ?? '',
+                ];
+                break;
+            case '7': // NGO/Yayasan
+                $stakeholder_section = [
+                    'stakeholder' => $jenisStakeholder,
+                    'nama_lembaga' => $stakeholder->nama_lembaga ?? '',
+                    'nama_narahubung' => $stakeholder->nama_narahubung ?? '',
+                    'nomor_kontak_narahubung' => $stakeholder->nomor_kontak_narahubung ?? '',
+                    'email' => $stakeholder->email_narahubung ?? '',
+                ];
+                break;
+            case '8': // Internal
+                $stakeholder_section = [
+                    'stakeholder' => $jenisStakeholder,
+                    'nama_pengusul' => $stakeholder->nama_pengusul ?? '',
+                    'jabatan' => $stakeholder->jabatan ?? '',
+                    'nama_narahubung' => $stakeholder->nama_narahubung ?? '',
+                    'nomor_kontak_narahubung' => $stakeholder->nomor_kontak_narahubung ?? '',
+                    'email' => $stakeholder->email_narahubung ?? '',
+                ];
+                break;
+            default: // Lainnya
+                $stakeholder_section = [
+                    'stakeholder' => $jenisStakeholder,
+                    'nama_pengusul' => $stakeholder->nama_pengusul ?? '',
+                    'nama_narahubung' => $stakeholder->nama_narahubung ?? '',
+                    'nomor_kontak_narahubung' => $stakeholder->nomor_kontak_narahubung ?? '',
+                    'email' => $stakeholder->email_narahubung ?? '',
+                ];
+                break;
+        }
+
+        $lembagaPenerima = $proposal->lembagaPenerimaBantuan;
+        $lembaga_penerima_section = [
+            'nama_lembaga_penerima_bantuan' => $lembagaPenerima->nama ?? '',
+            'nama_pengusul' => $lembagaPenerima->nama_pic ?? '',
+            'email_lembaga_penyalur_bantuan' => $lembagaPenerima->email ?? '',
+            'alamat' => $lembagaPenerima->alamat ?? '',
+            'npwp_lembaga_penyalur_bantuan' => $lembagaPenerima->npwp ?? '',
+            'nib_lembaga_penyalur_bantuan' => $lembagaPenerima->nib ?? '',
+        ];
+
+        $jumlah_bantuan_diajukan = $proposal->jumlah_bantuan ?? '';
+
+        $render = [
+            "id" => $proposal->id,
+            "stakeholder_id" => $proposal->stakeholder_id,
+            "status" => $proposal->Status->status,
+            "stakeholder" => $jenisStakeholder,
+            "stakeholder_section" => $stakeholder_section,
+            "nomor_proposal" => $proposal->no_proposal,
+            "tahun_proposal" => $proposal->tahun,
+            "judul_proposal" => $proposal->judul,
+            "tema_proposal" => $proposal->tema->tema ?? '',
+            "deskripsi_proposal" => $proposal->deskripsi,
+            "wilayah" => $proposal->Wilayah->nama ?? '',
+            "jumlah_penerima_bantuan" => $proposal->jumlah_penerima_bantuan,
+            "email_pic" => $proposal->users->email,
+            "nama_pic_pt_smi" => $proposal->users->name,
+            "dokument" => (empty($proposal->dokument)) ? "" : implode(";", json_decode($proposal->dokument)),
+            "tanggal_proposal" => $proposal->tanggal_proposal ? \Carbon\Carbon::parse($proposal->tanggal_proposal)->format('Y-m-d') : '',
+            "users_pic_id" => $proposal->users_pic_id,
+            "nama_lembaga_penerima_bantuan" => $proposal->lembagaPenerimaBantuan->nama ?? '',
+            "lembaga_penerima_bantuan_id" => $proposal->lembaga_penerima_bantuan_id ?? '',
+            "email_lembaga_penerima_bantuan" => $proposal->lembagaPenerimaBantuan->email ?? '',
+            "program_kegiatan" => $proposal->program_kegiatan ?? '',
+            "lembaga_penerima_section" => $lembaga_penerima_section,
+            "jumlah_bantuan_diajukan" => $this->formatRupiah($jumlah_bantuan_diajukan),
+            "dokumen_penolakan" => 'Surat_Penolakan_' . ($proposal->lembagaPenerimaBantuan->nama ?? 'proposal') . '.pdf'
         ];
 
         return Inertia::render('TJSL/Proposal/Edit', [
             'active' => 'proposal',
+            'proposal' => $render,
             'wilayah' => $wilayah,
             'tema' => $tema,
-            'curentYear' => $proposal->tahun ?? date('Y'),
-            'uniqueCode' => $proposal->no_proposal ?? '',
+            'curentYear' => date('Y'),
+            'uniqueCode' => $proposal->no_proposal,
             'stakeholders' => $stakeholders,
             'lembagaPenerimaBantuan' => $lembagaPenerimaBantuan,
-            'form' => $form,
-            'proposalId' => $proposal->id,
-            'status' => $proposal->status_proposal_id,
         ]);
     }
 

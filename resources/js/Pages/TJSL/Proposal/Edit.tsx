@@ -33,58 +33,144 @@ const getStakeholderSectionMap = (options: any[]) => {
 const Edit = () => {
     const { props } = usePage();
 
-    const [selectedStakeholder, setSelectedStakeholder] = useState("");
+    // --- 1. Populate initial form state from props.proposal ---
+    type ProposalDataType = {
+        lembaga_penerima_bantuan_id?: any;
+        nama_lembaga_penerima_bantuan?: any;
+        stakeholder_section?: any;
+        stakeholder_id?: any;
+        lembaga_penerima_section?: any;
+        id?: any;
+        program_kegiatan?: any;
+        tahun_proposal?: any;
+        nomor_proposal?: any;
+        judul_proposal?: any;
+        judul?: any;
+        tema_proposal?: any;
+        tanggal_proposal?: any;
+        deskripsi_proposal?: any;
+        deskripsi?: any;
+        wilayah?: any;
+        jumlah_penerima_bantuan?: any;
+        jumlah_bantuan_diajukan?: any;
+        email_pic?: any;
+        nama_pic_pt_smi?: any;
+        users_pic_id?: any;
+        dokument?: any;
+    };
+
+    const proposalData: ProposalDataType = props.proposal || {};
+    const lembagaPenerimaOptions = Array.isArray(props.lembagaPenerimaBantuan)
+        ? props.lembagaPenerimaBantuan
+        : [];
+
+    // Find lembaga option for react-dropdown-select
+    const lembagaSelected = proposalData.lembaga_penerima_bantuan_id
+        ? [
+              {
+                  value: proposalData.lembaga_penerima_bantuan_id,
+                  label: proposalData.nama_lembaga_penerima_bantuan,
+              },
+          ]
+        : [];
+
+    console.log(lembagaSelected, proposalData);
+
+    // Find stakeholder option for react-dropdown-select
+    const stakeholderOptions = Array.isArray(props.stakeholders)
+        ? props.stakeholders
+        : [];
+    const stakeholderSelected = proposalData.stakeholder_id
+        ? stakeholderOptions.find(
+              (opt) =>
+                  String(opt.value) === String(proposalData.stakeholder_id),
+          )
+        : proposalData.stakeholder_section?.stakeholder
+        ? stakeholderOptions.find(
+              (opt) =>
+                  opt.label === proposalData.stakeholder_section.stakeholder,
+          )
+        : null;
+
+    // --- 2. State initialization ---
+    const [selectedStakeholder, setSelectedStakeholder] = useState(
+        stakeholderSelected ? stakeholderSelected.value : "",
+    );
     const [stakeholderList, setStakeholderList] = useState<any[]>([]);
-    // Add state for selected stakeholder details
     const [selectedStakeholderDetails, setSelectedStakeholderDetails] =
         useState<any>(null);
-    // Add state for lembaga penerima detail
     const [lembagaPenerimaDetail, setLembagaPenerimaDetail] =
         useState<any>(null);
 
-    // Centralized form state separated into 3 sections
     const [form, setForm] = useState({
         stakeholder: {
-            stakeholder_pengusul: "",
-            stakeholder_selected: [{ id: 0, value: "" }], // <-- NEW: array for select
+            stakeholder_pengusul: stakeholderSelected
+                ? stakeholderSelected.value
+                : "",
             nama_pic: "",
-            nomor_kontak_narahubung: "",
-            komisi: "",
-            nama_pengusul: "",
-            nama_narahubung: "",
-            email_narahubung: "",
-            jabatan: "",
-            wilayah: "",
-            nama_partai: "",
-            email: "",
-            stakeholder_id: null,
+            nomor_kontak_narahubung:
+                proposalData.stakeholder_section?.nomor_kontak_narahubung || "",
+            komisi: proposalData.stakeholder_section?.komisi || "",
+            nama_pengusul:
+                proposalData.stakeholder_section?.nama_pengusul ||
+                proposalData.stakeholder_section?.nama_lembaga ||
+                "",
+            nama_narahubung:
+                proposalData.stakeholder_section?.nama_narahubung || "",
+            email_narahubung: proposalData.stakeholder_section?.email || "",
+            jabatan: proposalData.stakeholder_section?.jabatan || "",
+            wilayah: proposalData.stakeholder_section?.nama_wilayah || "",
+            nama_partai: proposalData.stakeholder_section?.nama_partai || "",
+            email: proposalData.stakeholder_section?.email || "",
+            stakeholder_id: proposalData.stakeholder_id || null,
         },
         lembagaPenerimaBantuan: {
-            lembaga_penerima_bantuan: [{ id: 0, value: "" }],
-            nama_pic: "",
-            email_lembaga_penerima_bantuan: "",
-            alamat_penerima_bantuan: "",
-            npwp_lembaga_penerima_bantuan: "",
-            nib_lembaga_penerima_bantuan: "",
+            lembaga_penerima_bantuan: lembagaSelected.length
+                ? lembagaSelected
+                : [{ id: 0, value: "" }],
+            nama_pic:
+                proposalData.lembaga_penerima_section?.nama_pengusul || "",
+            email_lembaga_penerima_bantuan:
+                proposalData.lembaga_penerima_section
+                    ?.email_lembaga_penyalur_bantuan || "",
+            alamat_penerima_bantuan:
+                proposalData.lembaga_penerima_section?.alamat || "",
+            npwp_lembaga_penerima_bantuan:
+                proposalData.lembaga_penerima_section
+                    ?.npwp_lembaga_penyalur_bantuan || "",
+            nib_lembaga_penerima_bantuan:
+                proposalData.lembaga_penerima_section
+                    ?.nib_lembaga_penyalur_bantuan || "",
         },
         proposal: {
-            stakeholder_id: null,
-            stakeholder_pengusul: null,
-            lembaga_penerima_bantuan_id: null,
-            program_kegiatan: "",
-            tahun: props.curentYear || "",
-            no_proposal: props.uniqueCode || "",
-            judul_proposal: "",
-            tema_proposal: "",
-            tanggal_proposal: new Date().toISOString().slice(0, 10),
-            deskripsi: "",
-            wilayah: "",
-            jumlah_penerima_bantuan: "",
-            jumlah_bantuan_yang_diajukan: "",
-            email_pic_pt_smi: "",
-            nama_pic_pt_smi: "",
-            proposal_pic_id: null,
-            dokumen_proposal: [],
+            id: proposalData.id || "",
+            stakeholder_id: proposalData.stakeholder_id || null,
+            stakeholder_pengusul: stakeholderSelected
+                ? stakeholderSelected.value
+                : "",
+            lembaga_penerima_bantuan_id:
+                proposalData.lembaga_penerima_bantuan_id || "",
+            program_kegiatan: proposalData.program_kegiatan || "",
+            tahun: proposalData.tahun_proposal || props.curentYear || "",
+            no_proposal: proposalData.nomor_proposal || props.uniqueCode || "",
+            judul_proposal:
+                proposalData.judul_proposal || proposalData.judul || "",
+            tema_proposal: proposalData.tema_proposal || "",
+            tanggal_proposal: proposalData.tanggal_proposal
+                ? proposalData.tanggal_proposal
+                : new Date().toISOString().slice(0, 10),
+            deskripsi:
+                proposalData.deskripsi_proposal || proposalData.deskripsi || "",
+            wilayah: proposalData.wilayah || "",
+            jumlah_penerima_bantuan: proposalData.jumlah_penerima_bantuan || "",
+            jumlah_bantuan_yang_diajukan:
+                proposalData.jumlah_bantuan_diajukan || "",
+            email_pic_pt_smi: proposalData.email_pic || "",
+            nama_pic_pt_smi: proposalData.nama_pic_pt_smi || "",
+            proposal_pic_id: proposalData.users_pic_id || null,
+            dokumen_proposal: proposalData.dokument
+                ? proposalData.dokument.split(";")
+                : [],
         },
     });
 
@@ -161,7 +247,8 @@ const Edit = () => {
 
     // Stakeholder-specific required fields
     useEffect(() => {
-        // Reset stakeholder-specific fields on change
+        fetchStakeholderList();
+        // Only reset stakeholder_id if selectedStakeholder is changed by user (not on mount)
         setForm((prev) => ({
             ...prev,
             stakeholder: {
@@ -171,27 +258,10 @@ const Edit = () => {
                 komisi: "",
                 nama_pengusul: "",
                 nama_partai: "",
-                stakeholder_id: null,
+                // stakeholder_id: prev.stakeholder.stakeholder_id, // <-- keep the value
                 email_narahubung: "",
                 nama_narahubung: "",
                 jabatan: "",
-                wilayah: "",
-                email: "",
-            },
-            proposal: {
-                ...prev.proposal,
-                stakeholder_id: null,
-            },
-        }));
-        setStakeholderList([]); // Reset the list so Select is empty until new fetch
-        setSelectedStakeholderDetails(null); // Reset details
-        // Optionally, reset errors for stakeholder section
-        setErrors((prev) => ({
-            ...prev,
-            stakeholder: {},
-            proposal: {
-                ...prev.proposal,
-                stakeholder_id: null,
             },
         }));
     }, [selectedStakeholder]);
@@ -199,13 +269,6 @@ const Edit = () => {
     // Pastikan selalu array
     const temaOptions = Array.isArray(props.tema) ? props.tema : [];
     const wilayahOptions = Array.isArray(props.wilayah) ? props.wilayah : [];
-    const stakeholderOptions = Array.isArray(props.stakeholders)
-        ? props.stakeholders
-        : [];
-
-    const lembagaPenerimaOptions = Array.isArray(props.lembagaPenerimaBantuan)
-        ? props.lembagaPenerimaBantuan
-        : [];
 
     // Build section map dynamically
     const STAKEHOLDER_SECTION_MAP =
@@ -225,11 +288,6 @@ const Edit = () => {
             setStakeholderList([]);
         }
     };
-
-    // Optionally fetch on mount or when needed
-    useEffect(() => {
-        fetchStakeholderList();
-    }, [selectedStakeholder]);
 
     // Fetch stakeholder details by id
     const fetchStakeholderDetails = async (stakeholderId: string | number) => {
@@ -358,78 +416,40 @@ const Edit = () => {
         const section = STAKEHOLDER_SECTION_MAP[selectedStakeholder];
 
         if (!section) {
-            return null;
+            return null; // or a default section
         }
 
         // Helper for Select onChange
         const handleStakeholderSelectChange = (selected: any[]) => {
-            let id = null;
-            if (selected && selected.length > 0) {
-                id = selected[0].id ?? selected[0].value;
-                setForm((prev) => ({
-                    ...prev,
-                    stakeholder: {
-                        ...prev.stakeholder,
-                        stakeholder_selected: [
-                            {
-                                id: selected[0].id ?? selected[0].value,
-                                value: selected[0].value ?? selected[0].id,
-                                label:
-                                    selected[0].label ??
-                                    selected[0].value ??
-                                    selected[0].id,
-                            },
-                        ],
-                        stakeholder_id: id,
-                    },
-                    proposal: {
-                        ...prev.proposal,
-                        stakeholder_id: id,
-                    },
-                }));
-                fetchStakeholderDetails(id);
+            const stakeholder = selected && selected[0] ? selected[0] : null;
+            if (stakeholder) {
+                handleFormChange(
+                    "stakeholder",
+                    "stakeholder_id",
+                    stakeholder.id,
+                );
+                handleFormChange("proposal", "stakeholder_id", stakeholder.id);
+                fetchStakeholderDetails(stakeholder.id);
             } else {
-                setForm((prev) => ({
-                    ...prev,
-                    stakeholder: {
-                        ...prev.stakeholder,
-                        stakeholder_selected: [{ id: 0, value: "" }],
-                        stakeholder_id: "",
-                    },
-                    proposal: {
-                        ...prev.proposal,
-                        stakeholder_id: "",
-                    },
-                }));
+                handleFormChange("stakeholder", "stakeholder_id", "");
+                handleFormChange("proposal", "stakeholder_id", "");
                 setSelectedStakeholderDetails(null);
             }
         };
 
-        // Helper for Select value (always array)
+        // Helper for Select value
         const getStakeholderSelectValue = () => {
-            const selected =
-                form.stakeholder.stakeholder_selected &&
-                form.stakeholder.stakeholder_selected[0]
-                    ? form.stakeholder.stakeholder_selected[0]
-                    : null;
-            if (!selected || !selected.value) return [];
-            // Find the matching option from options to ensure label/value consistency
-            const found = stakeholderList.find(
-                (item) =>
-                    String(item.id) === String(selected.id) ||
-                    String(item.value) === String(selected.value),
-            );
-            if (found) {
-                return [
-                    {
-                        id: found.id,
-                        value: found.value ?? found.id,
-                        label: found.label ?? found.value ?? found.id,
-                    },
-                ];
+            // If editing, preselect the stakeholder from proposalData
+            if (form.stakeholder.stakeholder_id) {
+                const found = stakeholderList.find(
+                    (item) =>
+                        String(item.id) ===
+                        String(form.stakeholder.stakeholder_id),
+                );
+                if (found) return [found];
             }
-            // fallback to whatever is in state
-            return [selected];
+
+            return [];
         };
 
         switch (section) {
@@ -1597,92 +1617,6 @@ const Edit = () => {
         }
     };
 
-    // Initialize form state with props.form if available (edit mode)
-    // Define a type for the form structure
-    type FormType = typeof form;
-
-    useEffect(() => {
-        const formData = props.form as FormType | undefined;
-        if (formData) {
-            // Patch: convert stakeholder_id to stakeholder_selected array
-            let stakeholder_selected = [{ id: 0, value: "" }];
-            if (formData.stakeholder?.stakeholder_id) {
-                const found = stakeholderList.find(
-                    (item) =>
-                        String(item.id) ===
-                        String(formData.stakeholder.stakeholder_id),
-                );
-                if (found) {
-                    stakeholder_selected = [
-                        {
-                            id: found.id,
-                            value: found.value ?? found.id,
-                            // label: found.label ?? found.value ?? found.id,
-                        },
-                    ];
-                } else {
-                    stakeholder_selected = [
-                        {
-                            id: formData.stakeholder.stakeholder_id,
-                            value: formData.stakeholder.stakeholder_id,
-                            // label:
-                            //     formData.stakeholder.nama_pengusul ||
-                            //     formData.stakeholder.stakeholder_id,
-                        },
-                    ];
-                }
-            }
-            setForm({
-                ...formData,
-                stakeholder: {
-                    ...formData.stakeholder,
-                    stakeholder_selected,
-                },
-            });
-            setSelectedStakeholder(
-                formData.stakeholder?.stakeholder_pengusul
-                    ? String(formData.stakeholder.stakeholder_pengusul)
-                    : "",
-            );
-            if (
-                formData.stakeholder?.stakeholder_id &&
-                formData.stakeholder.stakeholder_id !== "0"
-            ) {
-                fetchStakeholderDetails(formData.stakeholder.stakeholder_id);
-            }
-        }
-    }, [props.form, stakeholderList]);
-
-    // Helper to get the selected value for Lembaga Penerima Bantuan select
-    const getLembagaPenerimaSelectValue = () => {
-        const selected =
-            form.lembagaPenerimaBantuan.lembaga_penerima_bantuan &&
-            form.lembagaPenerimaBantuan.lembaga_penerima_bantuan[0]
-                ? form.lembagaPenerimaBantuan.lembaga_penerima_bantuan[0]
-                : null;
-        if (!selected || !selected.value) return [];
-        // Find the matching option from options to ensure label/value consistency
-        const found = lembagaPenerimaOptions.find(
-            (item) =>
-                String(item.value) === String(selected.id) ||
-                String(item.value) === String(selected.value),
-        );
-        if (found) {
-            return [
-                {
-                    id: found.value,
-                    value: found.value,
-                    label: found.label,
-                },
-            ];
-        }
-        // fallback to whatever is in state
-        return [selected];
-    };
-
-    // Add a helper to determine if draft button should show
-    const isDraftStatus = props.status == 1 || props.status == 2 ? true : false;
-
     return (
         <>
             <MainTJSL
@@ -1691,7 +1625,7 @@ const Edit = () => {
                 secondTitle={["Lihat Detil Proposal", "Edit Proposal"]}
                 titleLinks={[
                     RouteTJSL.Proposal,
-                    `${RouteTJSL.DetailProposal}/${props.proposalId}`,
+                    `${RouteTJSL.DetailProposal}/${form.proposal.id}`,
                 ]}
             >
                 <CardForm formTitle="Edit Proposal">
@@ -1724,21 +1658,6 @@ const Edit = () => {
                                             "stakeholder_pengusul",
                                             id,
                                         );
-                                        // Reset stakeholder_selected when changing pengusul
-                                        setForm((prev) => ({
-                                            ...prev,
-                                            stakeholder: {
-                                                ...prev.stakeholder,
-                                                stakeholder_selected: [
-                                                    { id: 0, value: "" },
-                                                ],
-                                                stakeholder_id: null,
-                                            },
-                                            proposal: {
-                                                ...prev.proposal,
-                                                stakeholder_id: null,
-                                            },
-                                        }));
                                     }}
                                     required={true}
                                     value={
@@ -1794,9 +1713,23 @@ const Edit = () => {
                                     <Select
                                         multi={false}
                                         placeholder="Pilih Lembaga Penerima Bantuan"
-                                        values={getLembagaPenerimaSelectValue()}
+                                        values={
+                                            form.lembagaPenerimaBantuan
+                                                .lembaga_penerima_bantuan &&
+                                            form.lembagaPenerimaBantuan
+                                                .lembaga_penerima_bantuan[0]
+                                                ?.value
+                                                ? [
+                                                      form
+                                                          .lembagaPenerimaBantuan
+                                                          .lembaga_penerima_bantuan[0],
+                                                  ]
+                                                : []
+                                        }
                                         onChange={(selected) => {
+                                            // Always call fetch, even if same id
                                             let id = 0;
+
                                             if (
                                                 selected &&
                                                 selected.length > 0
@@ -1805,16 +1738,7 @@ const Edit = () => {
                                                 handleFormChange(
                                                     "lembagaPenerimaBantuan",
                                                     "lembaga_penerima_bantuan",
-                                                    [
-                                                        {
-                                                            id: selected[0]
-                                                                .value,
-                                                            value: selected[0]
-                                                                .value,
-                                                            label: selected[0]
-                                                                .label,
-                                                        },
-                                                    ],
+                                                    [selected[0]],
                                                 );
                                             } else {
                                                 handleFormChange(
@@ -1823,6 +1747,7 @@ const Edit = () => {
                                                     [{ id: 0, value: "" }],
                                                 );
                                             }
+
                                             fetchLembagaPenerimaDetail(id);
                                         }}
                                         options={lembagaPenerimaOptions}
@@ -2176,7 +2101,7 @@ const Edit = () => {
                                     value={form.proposal.email_pic_pt_smi}
                                     errorMessage={
                                         errors.proposal.email_pic_pt_smi
-                                    }
+                                    } // <-- ensure this is set
                                     syncApiUrl={EndPointRouteTJSL.ProposalLdap}
                                     onSyncSuccess={(data, id) => {
                                         if (data && (data.nama || data.name)) {
@@ -2247,8 +2172,7 @@ const Edit = () => {
                         <div className="row">
                             <div className="col-6 mb-3">
                                 <FileInputForms
-                                    label="Upload File Proposal"
-                                    placeholder={"Masukkan file proposal"}
+                                    value={form.proposal.dokumen_proposal}
                                     onChange={(files) =>
                                         handleFormChange(
                                             "proposal",
@@ -2256,15 +2180,16 @@ const Edit = () => {
                                             files,
                                         )
                                     }
-                                    value={form.proposal.dokumen_proposal}
-                                    customAcceptedTypes={".pdf,.jpg,.jpeg,.png"}
                                     required={true}
                                     errorMessage={
                                         errors.proposal.dokumen_proposal
                                     }
+                                    label="Upload File Proposal"
+                                    placeholder={"Masukkan file proposal"}
+                                    acceptTypes={"both"}
                                     addClassLabel="text-primary-tjsl fs-8"
                                     addClassFile="fs-9"
-                                    multiple={false}
+                                    multiple={true}
                                 />
                             </div>
                         </div>
@@ -2272,33 +2197,28 @@ const Edit = () => {
 
                     {/* Buttons */}
                     <div className="row">
-                        <CancelButton addClass="mr-2 ml-3" />
-                        {isDraftStatus && (
-                            <DraftButton
-                                url={EndPointRouteTJSL.ProposalUpdate}
-                                addClass="mr-2"
-                                data={{
-                                    id: props.proposalId,
-                                    form: getFlatForm(form),
-                                    status: 2,
-                                    ...(props.proposalId
-                                        ? { id: props.proposalId }
-                                        : {}),
-                                }}
-                                requiredFields={requiredFielDraft}
-                                setFieldError={(field, message) =>
-                                    setFieldError("proposal", field, message)
-                                }
-                            />
-                        )}
+                        <CancelButton
+                            addClass="mr-2 ml-3"
+                            redirect={`${RouteTJSL.DetailProposal}/${form.proposal.id}`}
+                        />
+                        <DraftButton
+                            url={EndPointRouteTJSL.ProposalUpdate}
+                            addClass="mr-2"
+                            data={{
+                                form: getFlatForm(form),
+                                status: 2,
+                                id: form.proposal.id,
+                            }}
+                            requiredFields={requiredFielDraft}
+                            setFieldError={(field, message) =>
+                                setFieldError("proposal", field, message)
+                            }
+                        />
                         <SubmitButton
                             data={{
-                                id: props.proposalId,
                                 form: getFlatForm(form),
                                 status: 3,
-                                ...(props.proposalId
-                                    ? { id: props.proposalId }
-                                    : {}),
+                                id: form.proposal.id,
                             }}
                             url={EndPointRouteTJSL.ProposalUpdate}
                             requiredFields={requiredFields}
