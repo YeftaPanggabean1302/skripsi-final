@@ -415,6 +415,43 @@ class IndexController extends Controller
         // Return the zip file as a download response
         return response()->download($zipFilePath)->deleteFileAfterSend(true);
     }
+    public function edit($id)
+    {
+        if (empty($id)) {
+            return redirect()->route("tjsl.fsa.index");
+        }
+        $details = DB::table('form_survey_awal_tjsl as form')
+            ->leftJoin('proposal_tjsl as proposal', 'form.proposal_id', '=', 'proposal.id')
+            ->leftJoin('lembaga_penerima_bantuan_tjsl as lembaga', 'proposal.lembaga_penerima_bantuan_id', '=', 'lembaga.id')
+            ->leftJoin('tema_tjsl as tema', 'proposal.tema_id', '=', 'tema.id')
+            ->leftJoin('status_tjsl as status', 'form.status_id', '=', 'status.id')
+            ->select(
+                'form.*',
+                'proposal.no_proposal',
+                'proposal.tahun',
+                'proposal.program_kegiatan',
+                'lembaga.nama as nama',
+                'lembaga.nama_pic as nama_pic',
+                'tema.tema as tema',
+                'status.status as status'
+            )
+            ->where('form.id', $id)
+            ->first();
+
+        if (empty($details)) {
+            return redirect()->route("tjsl.fsa.index");
+        }
+
+        // Jika perlu, ambil data proposal untuk dropdown (seperti di create)
+        $proposals = Proposal::whereNull('deleted_at')
+            ->select('id as proposal_id', 'no_proposal')
+            ->get();
+
+        return Inertia::render("TJSL/MasterData/FSA/Edit", [
+            "details" => $details,
+            "proposals" => $proposals,
+        ]);
+    }
 
 
     public function EditPic(Request $request, $id)
