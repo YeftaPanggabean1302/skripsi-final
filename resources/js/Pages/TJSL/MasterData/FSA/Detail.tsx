@@ -72,6 +72,7 @@ const Detail = () => {
     const textDokument = dokument.join(",");
     const firstFileName = dokument[0];
     const pdfSource = `storage/tjsl/uploads/fsa/${firstFileName}`;
+<<<<<<< Updated upstream
 
     const refreshDetails = async () => {
         try {
@@ -87,6 +88,8 @@ const Detail = () => {
             // Optionally handle error
         }
     };
+=======
+>>>>>>> Stashed changes
 
     return (
         <MainTJSL
@@ -129,7 +132,11 @@ const Detail = () => {
                             url={`${EndPointRouteTJSL.FSADownload}/${details.id}`}
                         />
                         <EditButton
+<<<<<<< Updated upstream
                             label={" Form Screening Awal"}
+=======
+                            label={" Form Survey Awal"}
+>>>>>>> Stashed changes
                             addClass="ml-2"
                             url={`${RouteTJSL.EditFSA}/${details.id}`}
                         />

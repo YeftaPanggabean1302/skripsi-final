@@ -6,7 +6,10 @@ import FileInputForms from "@/Components/TJSL/Components/Forms/FileInputForms";
 import InputDecimalNumber from "@/Components/TJSL/Components/Forms/InputDecimalNumber";
 import InputDecimalNumberBadge from "@/Components/TJSL/Components/Forms/InputDecimalNumberBadge";
 import InputForm from "@/Components/TJSL/Components/Forms/InputForms";
+<<<<<<< Updated upstream
 import InputFormNoMaxNum from "@/Components/TJSL/Components/Forms/InputFormsNoMaxNum";
+=======
+>>>>>>> Stashed changes
 import { EndPointRouteTJSL, RouteTJSL } from "@/Enums/TJSL/RouteTJSL";
 import MainTJSL from "@/Layouts/MainTJSL";
 import { JSONParser } from "@amcharts/amcharts5";
@@ -344,8 +347,16 @@ const Create = () => {
                                 onChange={handleFormSurveyAwalChange(
                                     "jumlah_bantuan",
                                 )}
+<<<<<<< Updated upstream
                                 readOnly={true}
                                 value={formFormSurveyAwal.jumlah_bantuan}
+=======
+                                value={
+                                    formFormSurveyAwal.jumlah_bantuan_diajukan
+                                }
+                                required={true}
+                                errorMessage={errors.jumlah_bantuan_diajukan}
+>>>>>>> Stashed changes
                                 addClassLabel="text-primary-tjsl fs-8"
                                 className="fs-9"
                                 withBadge={true}
@@ -404,7 +415,10 @@ const Create = () => {
                                 required={true}
                                 loading={loading}
                                 clearOnBlur={true}
+<<<<<<< Updated upstream
                                 searchBy="tahapan"
+=======
+>>>>>>> Stashed changes
                                 style={{
                                     minWidth: "17vw",
                                     backgroundColor: "#FFFFFF",
@@ -491,8 +505,17 @@ const Create = () => {
                                         status: "draft",
                                     }}
                                     url={EndPointRouteTJSL.FSAStore}
+<<<<<<< Updated upstream
                                     addClass="ml-2 text-[#00558D]"
                                     requiredFields={["no_proposal"]}
+=======
+                                    addClass="ml-2"
+                                    requiredFields={[
+                                        "no_proposal",
+                                        "tanggal_fsa",
+                                        "jumlah_bantuan_diajukan",
+                                    ]}
+>>>>>>> Stashed changes
                                     setFieldError={setFieldError}
                                     disabled={!formFormSurveyAwal.no_proposal}
                                 />

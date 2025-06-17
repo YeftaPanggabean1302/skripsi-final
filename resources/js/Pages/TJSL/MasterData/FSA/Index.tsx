@@ -4,7 +4,10 @@ import TableTJSLPic from "@/Components/TJSL/Components/Table/TableTJSLPic";
 import { EndPointRouteTJSL, RouteTJSL } from "@/Enums/TJSL/RouteTJSL";
 import MainTJSL from "@/Layouts/MainTJSL";
 import { TableFSAColumns } from "@/Modules/TJSL/Data/Table";
+<<<<<<< Updated upstream
 import { usePage } from "@inertiajs/inertia-react";
+=======
+>>>>>>> Stashed changes
 
 const Index = () => {
     return (
@@ -21,7 +24,11 @@ const Index = () => {
                 columns={TableFSAColumns}
                 apiEndpoint={`${EndPointRouteTJSL.FSAList}`}
                 yearFormatColumn={["tahun"]}
+<<<<<<< Updated upstream
                 dateFormatColumn={["tanggal_fsa"]}
+=======
+                dateFormatColumn={["tanggal_memo"]}
+>>>>>>> Stashed changes
                 showButtonAdd={true}
                 toCurrencyColumn={["jumlah_bantuan"]}
                 picOptions={[]} // Provide appropriate value for picOptions as required by TableProps
