@@ -204,6 +204,8 @@ return [
     'LAPORAN - BERDASARKAN STAKEHOLDER' => [
         PermissionConstant::DAFTAR_LAPORAN_ANGGARAN_BERDASARKAN_STAKEHOLDER,
     ],
+
+    // ==== PUMK MODULES ====
     'PUMK - LEMBAGA PENYALURAN' => [
         PermissionConstant::PUMK_LEMBAGA_PENYALURAN_VIEW_ONLY,
         PermissionConstant::PUMK_LEMBAGA_PENYALURAN_VIEW,
@@ -297,5 +299,100 @@ return [
         PermissionConstant::PUMK_NOTIFIKASI_CREATE,
         PermissionConstant::PUMK_NOTIFIKASI_EDIT,
         PermissionConstant::PUMK_NOTIFIKASI_DELETE,
-    ]
+    ],
+
+    // ===== TJSL MODULES =====
+    'TJSL - PROPOSAL' => [
+        PermissionConstant::TJSL_PROPOSAL_VIEW,
+        PermissionConstant::TJSL_PROPOSAL_CREATE,
+        PermissionConstant::TJSL_PROPOSAL_EDIT,
+        PermissionConstant::TJSL_PROPOSAL_DELETE,
+        PermissionConstant::TJSL_PROPOSAL_APPROVE,
+        PermissionConstant::TJSL_PROPOSAL_SIGNATURE,
+        PermissionConstant::TJSL_PROPOSAL_CHANGE_PIC,
+    ],
+    'TJSL - LEMBAGA PENERIMA BANTUAN' => [
+        PermissionConstant::TJSL_LEMBAGA_PENERIMA_BANTUAN_VIEW,
+        PermissionConstant::TJSL_LEMBAGA_PENERIMA_BANTUAN_CREATE,
+        PermissionConstant::TJSL_LEMBAGA_PENERIMA_BANTUAN_EDIT,
+        PermissionConstant::TJSL_LEMBAGA_PENERIMA_BANTUAN_DELETE,
+        PermissionConstant::TJSL_LEMBAGA_PENERIMA_BANTUAN_APPROVE,
+    ],
+    'TJSL - STAKEHOLDER' => [
+        PermissionConstant::TJSL_STAKEHOLDER_VIEW,
+        PermissionConstant::TJSL_STAKEHOLDER_CREATE,
+        PermissionConstant::TJSL_STAKEHOLDER_EDIT,
+        PermissionConstant::TJSL_STAKEHOLDER_DELETE,
+    ],
+    'TJSL - ASSESSMENT' => [
+        PermissionConstant::TJSL_ASSESSMENT_VIEW,
+        PermissionConstant::TJSL_ASSESSMENT_CREATE,
+        PermissionConstant::TJSL_ASSESSMENT_EDIT,
+        PermissionConstant::TJSL_ASSESSMENT_DELETE,
+        PermissionConstant::TJSL_ASSESSMENT_CHANGE_PIC,
+    ],
+    'TJSL - SURAT PERNYATAAN' => [
+        PermissionConstant::TJSL_SURAT_PERNYATAAN_VIEW,
+        PermissionConstant::TJSL_SURAT_PERNYATAAN_CREATE,
+        PermissionConstant::TJSL_SURAT_PERNYATAAN_EDIT,
+        PermissionConstant::TJSL_SURAT_PERNYATAAN_DELETE,
+        PermissionConstant::TJSL_SURAT_PERNYATAAN_CHANGE_PIC,
+    ],
+    'TJSL - SURVEY' => [
+        PermissionConstant::TJSL_SURVEY_VIEW,
+        PermissionConstant::TJSL_SURVEY_CREATE,
+        PermissionConstant::TJSL_SURVEY_EDIT,
+        PermissionConstant::TJSL_SURVEY_DELETE,
+        PermissionConstant::TJSL_SURVEY_CHANGE_PIC,
+    ],
+    'TJSL - MEMO PAYUNG' => [
+        PermissionConstant::TJSL_MEMO_PAYUNG_VIEW,
+        PermissionConstant::TJSL_MEMO_PAYUNG_CREATE,
+        PermissionConstant::TJSL_MEMO_PAYUNG_EDIT,
+        PermissionConstant::TJSL_MEMO_PAYUNG_DELETE,
+    ],
+    'TJSL - MEMO PENYALURAN' => [
+        PermissionConstant::TJSL_MEMO_PENYALURAN_VIEW,
+        PermissionConstant::TJSL_MEMO_PENYALURAN_CREATE,
+        PermissionConstant::TJSL_MEMO_PENYALURAN_EDIT,
+        PermissionConstant::TJSL_MEMO_PENYALURAN_DELETE,
+    ],
+    'TJSL - FSA' => [
+        PermissionConstant::TJSL_FSA_VIEW,
+        PermissionConstant::TJSL_FSA_CREATE,
+        PermissionConstant::TJSL_FSA_EDIT,
+        PermissionConstant::TJSL_FSA_DELETE,
+        PermissionConstant::TJSL_FSA_CHANGE_PIC,
+    ],
+
+    'TJSL - MASTER JENIS STAKEHOLDER' => [
+        PermissionConstant::TJSL_MASTER_JENIS_STAKEHOLDER_VIEW,
+        PermissionConstant::TJSL_MASTER_JENIS_STAKEHOLDER_CREATE,
+        PermissionConstant::TJSL_MASTER_JENIS_STAKEHOLDER_EDIT,
+        PermissionConstant::TJSL_MASTER_JENIS_STAKEHOLDER_DELETE,
+    ],
+    'TJSL - MASTER PARTAI' => [
+        PermissionConstant::TJSL_MASTER_PARTAI_VIEW,
+        PermissionConstant::TJSL_MASTER_PARTAI_CREATE,
+        PermissionConstant::TJSL_MASTER_PARTAI_EDIT,
+        PermissionConstant::TJSL_MASTER_PARTAI_DELETE,
+    ],
+    'TJSL - MASTER TEMA' => [
+        PermissionConstant::TJSL_MASTER_TEMA_VIEW,
+        PermissionConstant::TJSL_MASTER_TEMA_CREATE,
+        PermissionConstant::TJSL_MASTER_TEMA_EDIT,
+        PermissionConstant::TJSL_MASTER_TEMA_DELETE,
+    ],
+    'TJSL - GENERAL SETTING' => [
+        PermissionConstant::TJSL_GENERAL_SETTING_VIEW,
+        PermissionConstant::TJSL_GENERAL_SETTING_CREATE,
+        PermissionConstant::TJSL_GENERAL_SETTING_EDIT,
+        PermissionConstant::TJSL_GENERAL_SETTING_DELETE,
+    ],
+    'TJSL - MASTER SDG' => [
+        PermissionConstant::TJSL_MASTER_SDG_VIEW,
+        PermissionConstant::TJSL_MASTER_SDG_CREATE,
+        PermissionConstant::TJSL_MASTER_SDG_EDIT,
+        PermissionConstant::TJSL_MASTER_SDG_DELETE,
+    ],
 ];

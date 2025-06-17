@@ -1,0 +1,95 @@
+/* eslint-disable @typescript-eslint/naming-convention */
+// This file should always be the same with app/Domain/IAM/Constants/PermissionConstant.php
+export enum PermissionTJSL {
+    // Proposal
+    tjslProposalView = 'tjsl-proposal-view',
+    tjslProposalCreate = 'tjsl-proposal-create',
+    tjslProposalEdit = 'tjsl-proposal-edit',
+    tjslProposalDelete = 'tjsl-proposal-delete',
+    tjslProposalApprove = 'tjsl-proposal-approve',
+    tjslProposalSignature = 'tjsl-proposal-signature',
+    tjslProposalChangePic = 'tjsl-proposal-change-pic',
+
+    // Lembaga Penerima Bantuan
+    tjslLembagaPenerimaBantuanView = 'tjsl-lembaga-penerima-bantuan-view',
+    tjslLembagaPenerimaBantuanCreate = 'tjsl-lembaga-penerima-bantuan-create',
+    tjslLembagaPenerimaBantuanEdit = 'tjsl-lembaga-penerima-bantuan-edit',
+    tjslLembagaPenerimaBantuanDelete = 'tjsl-lembaga-penerima-bantuan-delete',
+    tjslLembagaPenerimaBantuanApprove = 'tjsl-lembaga-penerima-bantuan-approve',
+
+    // Stakeholder
+    tjslStakeholderView = 'tjsl-stakeholder-view',
+    tjslStakeholderCreate = 'tjsl-stakeholder-create',
+    tjslStakeholderEdit = 'tjsl-stakeholder-edit',
+    tjslStakeholderDelete = 'tjsl-stakeholder-delete',
+
+    // Assessment
+    tjslAssessmentView = 'tjsl-assessment-view',
+    tjslAssessmentCreate = 'tjsl-assessment-create',
+    tjslAssessmentEdit = 'tjsl-assessment-edit',
+    tjslAssessmentDelete = 'tjsl-assessment-delete',
+    tjslAssessmentChangePic = 'tjsl-assessment-change-pic',
+
+    // Surat Pernyataan
+    tjslSuratPernyataanView = 'tjsl-surat-pernyataan-view',
+    tjslSuratPernyataanCreate = 'tjsl-surat-pernyataan-create',
+    tjslSuratPernyataanEdit = 'tjsl-surat-pernyataan-edit',
+    tjslSuratPernyataanDelete = 'tjsl-surat-pernyataan-delete',
+    tjslSuratPernyataanChangePic = 'tjsl-surat-pernyataan-change-pic',
+
+    // Survey
+    tjslSurveyView = 'tjsl-survey-view',
+    tjslSurveyCreate = 'tjsl-survey-create',
+    tjslSurveyEdit = 'tjsl-survey-edit',
+    tjslSurveyDelete = 'tjsl-survey-delete',
+    tjslSurveyChangePic = 'tjsl-survey-change-pic',
+
+    // Memo Payung
+    tjslMemoPayungView = 'tjsl-memo-payung-view',
+    tjslMemoPayungCreate = 'tjsl-memo-payung-create',
+    tjslMemoPayungEdit = 'tjsl-memo-payung-edit',
+    tjslMemoPayungDelete = 'tjsl-memo-payung-delete',
+
+    // Memo Penyaluran
+    tjslMemoPenyaluranView = 'tjsl-memo-penyaluran-view',
+    tjslMemoPenyaluranCreate = 'tjsl-memo-penyaluran-create',
+    tjslMemoPenyaluranEdit = 'tjsl-memo-penyaluran-edit',
+    tjslMemoPenyaluranDelete = 'tjsl-memo-penyaluran-delete',
+
+    // FSA
+    tjslFsaView = 'tjsl-fsa-view',
+    tjslFsaCreate = 'tjsl-fsa-create',
+    tjslFsaEdit = 'tjsl-fsa-edit',
+    tjslFsaDelete = 'tjsl-fsa-delete',
+    tjslFsaChangePic = 'tjsl-fsa-change-pic',
+
+    // Master Jenis Stakeholder
+    tjslMasterJenisStakeholderView = 'tjsl-master-jenis-stakeholder-view',
+    tjslMasterJenisStakeholderCreate = 'tjsl-master-jenis-stakeholder-create',
+    tjslMasterJenisStakeholderEdit = 'tjsl-master-jenis-stakeholder-edit',
+    tjslMasterJenisStakeholderDelete = 'tjsl-master-jenis-stakeholder-delete',
+
+    // Master Partai
+    tjslMasterPartaiView = 'tjsl-master-partai-view',
+    tjslMasterPartaiCreate = 'tjsl-master-partai-create',
+    tjslMasterPartaiEdit = 'tjsl-master-partai-edit',
+    tjslMasterPartaiDelete = 'tjsl-master-partai-delete',
+
+    // Master Tema
+    tjslMasterTemaView = 'tjsl-master-tema-view',
+    tjslMasterTemaCreate = 'tjsl-master-tema-create',
+    tjslMasterTemaEdit = 'tjsl-master-tema-edit',
+    tjslMasterTemaDelete = 'tjsl-master-tema-delete',
+
+    // General Setting
+    tjslGeneralSettingView = 'tjsl-general-setting-view',
+    tjslGeneralSettingCreate = 'tjsl-general-setting-create',
+    tjslGeneralSettingEdit = 'tjsl-general-setting-edit',
+    tjslGeneralSettingDelete = 'tjsl-general-setting-delete',
+
+    // Master SDG
+    tjslMasterSdgView = 'tjsl-master-sdg-view',
+    tjslMasterSdgCreate = 'tjsl-master-sdg-create',
+    tjslMasterSdgEdit = 'tjsl-master-sdg-edit',
+    tjslMasterSdgDelete = 'tjsl-master-sdg-delete',
+}
