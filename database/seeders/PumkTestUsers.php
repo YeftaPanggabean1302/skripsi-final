@@ -18,17 +18,17 @@ class PumkTestUsers extends Seeder
     {
         // Define the roles and their corresponding user data
         $roles = [
-            'Staff PUMK' => [
-                'email' => 'staffPUMK@ptsmi.co.id',
-                'name' => 'Staff PUMK',
-                'username' => 'staffPumk',
-                'password' => 'admin123',
-            ],
             'Team Leader DH' => [
                 'email' => 'teamleaderpumk@ptsmi.co.id',
                 'name' => 'Team Leader DH PUMK',
                 'username' => 'tlpumk',
                 'password' => 'tlpumk124',
+            ],
+            'Kepala Divisi DH' => [
+                'email' => 'kepaladiv@ptsmi.co.id',
+                'name' => 'Kepala Divisi DH PUMK',
+                'username' => 'kepaladiv',
+                'password' => 'kepaladiv124',
             ],
         ];
 
@@ -37,9 +37,10 @@ class PumkTestUsers extends Seeder
             $role = Role::where('name', $roleName)->first();
 
             if ($role) {
-                User::updateOrCreate(
-                    ['email' => $userData['email']],
-                    [
+                $user = User::where('email', $userData['email'])->first();
+                if ($user) {
+                    // Update existing user
+                    $user->update([
                         'name' => $userData['name'],
                         'email_verified_at' => now(),
                         'remember_token' => Str::random(10),
@@ -47,8 +48,20 @@ class PumkTestUsers extends Seeder
                         'username' => $userData['username'],
                         'is_active' => true,
                         'password' => bcrypt($userData['password']),
-                    ]
-                );
+                    ]);
+                } else {
+                    // Create new user
+                    User::create([
+                        'name' => $userData['name'],
+                        'email' => $userData['email'],
+                        'email_verified_at' => now(),
+                        'remember_token' => Str::random(10),
+                        'role_id' => $role->id,
+                        'username' => $userData['username'],
+                        'is_active' => true,
+                        'password' => bcrypt($userData['password']),
+                    ]);
+                }
             }
         }
     }

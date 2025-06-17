@@ -2,6 +2,7 @@
 // This file should always be the same with app/Domain/IAM/Constants/PermissionConstant.php
 export enum PermissionTJSL {
     // Proposal
+    tjslProposalViewOnly = 'tjsl-proposal-view-only',
     tjslProposalView = 'tjsl-proposal-view',
     tjslProposalCreate = 'tjsl-proposal-create',
     tjslProposalEdit = 'tjsl-proposal-edit',

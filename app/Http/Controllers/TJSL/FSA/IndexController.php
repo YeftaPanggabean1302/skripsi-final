@@ -27,6 +27,7 @@ class IndexController extends Controller
     {
         return Inertia::render('TJSL/MasterData/FSA/Index');
     }
+
     public function list(Request $request)
     {
         $curUser = Auth::user();
@@ -63,7 +64,7 @@ class IndexController extends Controller
                     ->orWhere('lembaga.nama_pic', 'like', '%' . $search . '%');
             });
         }
-        // Filter by PIC 
+        // Filter by PIC
         if ($request->has('pic') && !empty($request->input('pic'))) {
 
             $query->where('proposal.users_pic_id', $request->input('pic'));
@@ -117,6 +118,7 @@ class IndexController extends Controller
             "proposals" => $dataProposals,
         ]);
     }
+
     public function getDataProposal(Request $request)
     {
         $proposal_id = $request->input("proposal_id");
@@ -234,12 +236,6 @@ class IndexController extends Controller
             'data' => $query
         ];
     }
-   
-
-  
-
-
-    
 
     public function update(Request $request)
     {
@@ -452,7 +448,6 @@ class IndexController extends Controller
             "proposals" => $proposals,
         ]);
     }
-
 
     public function EditPic(Request $request, $id)
     {

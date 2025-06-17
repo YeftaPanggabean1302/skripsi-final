@@ -39,8 +39,14 @@ class IndexController extends Controller
 
     public function index()
     {
-
         return Inertia::render('TJSL/Proposal/Index', [
+            'active' => 'proposal',
+        ]);
+    }
+
+    public function index_view()
+    {
+        return Inertia::render('TJSL/Proposal/IndexView', [
             'active' => 'proposal',
         ]);
     }
@@ -131,6 +137,119 @@ class IndexController extends Controller
         endif;
 
         $data = $query->where('users_pic_id', Auth::user()->id)->paginate($request->get('per_page', 10));
+
+        return [
+            'data' => $data
+        ];
+    }
+
+    public function list_view(Request $request)
+    {
+        // Check if the user is authenticated
+        $user = Auth::user();
+        $permission = (empty($user)) ? collect() : $user->role->permissions->pluck('key');
+
+        $query = ProposalModels::query()
+            ->select([
+            'proposal_tjsl.id',
+            'tahun',
+            'no_proposal as nomor_proposal',
+            'pl.nama',
+            'judul',
+            'u.name as nama_pic',
+            'tanggal_proposal',
+            // Use raw for status column to allow dynamic label
+            DB::raw(
+                // If user has tjsl-proposal-signature, use status_tanda_tangan_id for status
+                $permission->contains('tjsl-proposal-signature')
+                ? "CASE
+                    WHEN proposal_tjsl.status_tanda_tangan_id = 0 THEN 'Menunggu Tanda Tangan'
+                    ELSE st.status
+                   END as status"
+                // If user has tjsl-proposal-approve, show 'Menunggu Persetujuan' if status_proposal_id = 3
+                : ($permission->contains('tjsl-proposal-approve')
+                    ? "CASE
+                    WHEN proposal_tjsl.status_proposal_id = 3 THEN 'Menunggu Persetujuan'
+                    ELSE st.status
+                       END as status"
+                    // Otherwise, just show status
+                    : "st.status as status"
+                )
+            )
+            ])
+            ->leftJoin('lembaga_penerima_bantuan_tjsl as pl', 'pl.id', '=', 'proposal_tjsl.lembaga_penerima_bantuan_id')
+            ->leftJoin('users as u', 'u.id', '=', 'proposal_tjsl.users_pic_id')
+            ->leftJoin('status_tjsl as st', 'st.id', '=', 'proposal_tjsl.status_proposal_id');
+
+        // Filter by permission
+        if ($permission->contains('tjsl-proposal-signature')) {
+            // Only show proposals that need signature (status_tanda_tangan_id = 0 or 1, adjust as needed)
+            $query->whereIn('proposal_tjsl.status_tanda_tangan_id', [0, 1]);
+        } elseif ($permission->contains('tjsl-proposal-approve')) {
+            // Only show proposals that need approval (status_proposal_id = 3)
+            $query->where('proposal_tjsl.status_proposal_id', 3);
+        }
+
+        // Filter by search term if provided
+        if ($request->has('search') || !empty($request->input("search"))) {
+            $search = $request->input('search');
+            $query->where(function ($q) use ($search, $permission) {
+            $q->where('no_proposal', 'like', '%' . $search . '%')
+                ->orWhere('pl.nama', 'like', '%' . $search . '%')
+                ->orWhere('judul', 'like', '%' . $search . '%')
+                ->orWhere('u.name', 'like', '%' . $search . '%')
+                ->orWhere('tanggal_proposal', 'like', '%' . $search . '%');
+            // Search on status column
+            if ($permission->contains('tjsl-proposal-signature')) {
+                $q->orWhereRaw("CASE WHEN proposal_tjsl.status_tanda_tangan_id = 0 THEN 'Menunggu Tanda Tangan' ELSE st.status END LIKE ?", ['%' . $search . '%']);
+            } elseif ($permission->contains('tjsl-proposal-approve')) {
+                $q->orWhereRaw("CASE WHEN proposal_tjsl.status_proposal_id = 3 THEN 'Menunggu Persetujuan' ELSE st.status END LIKE ?", ['%' . $search . '%']);
+            } else {
+                $q->orWhere("st.status", 'like', '%' . $search . '%');
+            }
+            });
+        }
+
+        // Filter by year if provided
+        if ($request->has('year') && !empty($request->input('year'))) {
+            $query->where('tahun', $request->input('year'));
+        }
+
+        // Filter by status if provided (override only if no permission filter above)
+        if (
+            !$permission->contains('tjsl-proposal-signature') &&
+            !$permission->contains('tjsl-proposal-approve') &&
+            $request->has('status') && !empty($request->input('status'))
+        ) {
+            $query->where('proposal_tjsl.status_proposal_id', $request->input('status'));
+        } elseif ($permission->contains('tjsl-proposal-signature') && $request->has('status') && $request->input('status') !== '') {
+            // If filtering by signature status
+            if ($request->input('status') === 'Menunggu Tanda Tangan') {
+            $query->where('proposal_tjsl.status_tanda_tangan_id', 0);
+            } else {
+            $query->whereHas('Status', function ($q) use ($request) {
+                $q->where('status', $request->input('status'));
+            });
+            }
+        } elseif ($permission->contains('tjsl-proposal-approve') && $request->has('status') && $request->input('status') !== '') {
+            // If filtering by approval status
+            if ($request->input('status') === 'Menunggu Persetujuan') {
+            $query->where('proposal_tjsl.status_proposal_id', 3);
+            } else {
+            $query->whereHas('Status', function ($q) use ($request) {
+                $q->where('status', $request->input('status'));
+            });
+            }
+        }
+
+        // Sort by request if exist
+        if ($request->has('sortColumn') && !empty($request->input('sortColumn'))) :
+            $query->orderBy($request->input('sortColumn'), $request->input("sortOrder"));
+        else :
+            $query->orderBy('proposal_tjsl.updated_at', "DESC");
+        endif;
+
+        $data = $query->paginate($request->get('per_page', 10));
 
         return [
             'data' => $data

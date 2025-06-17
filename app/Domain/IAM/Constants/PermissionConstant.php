@@ -279,6 +279,7 @@ class PermissionConstant
     const  PUMK_NOTIFIKASI_DELETE = "pumk-notifikasi-delete";
 
     // ===== TJSL MODULES =====
+    const TJSL_PROPOSAL_VIEW_ONLY = 'tjsl-proposal-view-only';
     const TJSL_PROPOSAL_VIEW = 'tjsl-proposal-view';
     const TJSL_PROPOSAL_CREATE = 'tjsl-proposal-create';
     const TJSL_PROPOSAL_EDIT = 'tjsl-proposal-edit';
@@ -332,7 +333,6 @@ class PermissionConstant
     const TJSL_FSA_DELETE = 'tjsl-fsa-delete';
     const TJSL_FSA_CHANGE_PIC = 'tjsl-fsa-change-pic';
 
-    // ===== TJSL MASTER DATA =====
     const TJSL_MASTER_JENIS_STAKEHOLDER_VIEW = 'tjsl-master-jenis-stakeholder-view';
     const TJSL_MASTER_JENIS_STAKEHOLDER_CREATE = 'tjsl-master-jenis-stakeholder-create';
     const TJSL_MASTER_JENIS_STAKEHOLDER_EDIT = 'tjsl-master-jenis-stakeholder-edit';

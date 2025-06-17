@@ -21,6 +21,17 @@ export const TableProposalColumns = [
     { header: "Aksi", accessorKey: "id" }
 ];
 
+export const TableProposalViewColumns = [
+    { header: "Tahun Usulan Proposal", accessorKey: "tahun" },
+    { header: "No.Proposal", accessorKey: "nomor_proposal" },
+    { header: "Nama Lembaga Penerima Bantuan", accessorKey: "nama" },
+    { header: "Nama PIC PT.SMI", accessorKey: "nama_pic" },
+    { header: "Judul Proposal", accessorKey: "judul" },
+    { header: "Tanggal Proposal", accessorKey: "tanggal_proposal" },
+    { header: "Status", accessorKey: "status" },
+    { header: "Aksi", accessorKey: "id" }
+];
+
 export const TableLembagaPenerimaBantuanColumns = [
     { header: "Nama Lembaga Penerima Bantuan", accessorKey: "nama" },
     { header: "Alamat Lembaga Penerima Bantuan", accessorKey: "alamat" },
