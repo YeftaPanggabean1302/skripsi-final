@@ -5,7 +5,10 @@ import { EndPointRouteTJSL, RouteTJSL } from "@/Enums/TJSL/RouteTJSL";
 import MainTJSL from "@/Layouts/MainTJSL";
 import { TableFSAColumns } from "@/Modules/TJSL/Data/Table";
 <<<<<<< Updated upstream
+<<<<<<< Updated upstream
 import { usePage } from "@inertiajs/inertia-react";
+=======
+>>>>>>> Stashed changes
 =======
 >>>>>>> Stashed changes
 
@@ -28,6 +31,9 @@ const Index = () => {
                 dateFormatColumn={["tanggal_fsa"]}
 =======
                 dateFormatColumn={["tanggal_memo"]}
+<<<<<<< Updated upstream
+>>>>>>> Stashed changes
+=======
 >>>>>>> Stashed changes
                 showButtonAdd={true}
                 toCurrencyColumn={["jumlah_bantuan"]}

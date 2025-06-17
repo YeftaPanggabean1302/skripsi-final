@@ -7,7 +7,10 @@ import InputDecimalNumber from "@/Components/TJSL/Components/Forms/InputDecimalN
 import InputDecimalNumberBadge from "@/Components/TJSL/Components/Forms/InputDecimalNumberBadge";
 import InputForm from "@/Components/TJSL/Components/Forms/InputForms";
 <<<<<<< Updated upstream
+<<<<<<< Updated upstream
 import InputFormNoMaxNum from "@/Components/TJSL/Components/Forms/InputFormsNoMaxNum";
+=======
+>>>>>>> Stashed changes
 =======
 >>>>>>> Stashed changes
 import { EndPointRouteTJSL, RouteTJSL } from "@/Enums/TJSL/RouteTJSL";
@@ -356,6 +359,9 @@ const Create = () => {
                                 }
                                 required={true}
                                 errorMessage={errors.jumlah_bantuan_diajukan}
+<<<<<<< Updated upstream
+>>>>>>> Stashed changes
+=======
 >>>>>>> Stashed changes
                                 addClassLabel="text-primary-tjsl fs-8"
                                 className="fs-9"
@@ -416,7 +422,10 @@ const Create = () => {
                                 loading={loading}
                                 clearOnBlur={true}
 <<<<<<< Updated upstream
+<<<<<<< Updated upstream
                                 searchBy="tahapan"
+=======
+>>>>>>> Stashed changes
 =======
 >>>>>>> Stashed changes
                                 style={{
