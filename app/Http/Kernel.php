@@ -63,6 +63,7 @@ class Kernel extends HttpKernel
         'auth' => \App\Http\Middleware\Authenticate::class,
         'permission' => \App\Http\Middleware\PermissionCheck::class,
         'permissionpumk' => \App\Http\Middleware\PermissionCheckPUMK::class,
+        'permissiontjsl' => \App\Http\Middleware\PermissionCheckTJSL::class,
         'reminderpumk' => \App\Http\Middleware\ReminderPUMK::class,
         'auth.basic' => \Illuminate\Auth\Middleware\AuthenticateWithBasicAuth::class,
         'cache.headers' => \Illuminate\Http\Middleware\SetCacheHeaders::class,
