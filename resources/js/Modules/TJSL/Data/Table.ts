@@ -47,4 +47,10 @@ export const TableFSAColumns = [
     { header: "PIC PT.SMI", accessorKey: "pic_pt_smi" },
     { header: "Status", accessorKey: "status" },
     { header: "Aksi", accessorKey: "id" }
-]
+];
+
+export const TablePartaiColumns = [
+    { header: "No", accessorKey: "index" },
+    { header: "Nama Partai", accessorKey: "nama" },
+    { header: "Aksi", accessorKey: "id" }
+];
