@@ -14,4 +14,20 @@ class PartaiTJSL extends Model
     protected $table = 'partai_tjsl';
 
     protected $guarded = ['id'];
+
+    function stakeholders()
+    {
+        return $this->hasMany(Stakeholder::class, 'partai_id', 'id');
+    }
+
+    protected static function boot()
+    {
+        parent::boot();
+
+        static::deleting(function ($partai) {
+            if ($partai->stakeholders()->count() > 0) {
+                throw new \Exception('Partai tidak bisa dihapus karena memiliki stakeholder.');
+            }
+        });
+    }
 }

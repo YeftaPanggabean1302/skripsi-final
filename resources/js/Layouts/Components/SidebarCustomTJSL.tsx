@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import MenuItem from "./MenuItem";
 import { RouteActiveCheck } from "@/Utils/RouteActiveCheck";
 import { RouteTJSL } from "@/Enums/TJSL/RouteTJSL";
+import { PermissionTJSL } from "@/Enums/PermissionTJSL";
 
 const SidebarCustomTJSL = () => {
     const segment = window.location.pathname.split("/");
@@ -25,6 +26,7 @@ const SidebarCustomTJSL = () => {
         "fpkk",
         "smp-pum",
         "bast",
+        "setting-parameter",
     ];
 
     const showDokumenPenyalur = [
@@ -36,6 +38,10 @@ const SidebarCustomTJSL = () => {
         "fpkk",
         "smp-pum",
         "bast",
+    ];
+
+    const showSettingParameter = [
+        "partai",
     ];
 
     const [isOpen, setIsOpen] = useState(false);
@@ -273,6 +279,27 @@ const SidebarCustomTJSL = () => {
                                     //     ],
                                     //     false,
                                     // ),
+                                },
+                                {
+                                    text: "Seeting Parameter",
+                                    subMenuOpen:
+                                        showSettingParameter.includes(
+                                            currentRoutesTwo,
+                                        ),
+                                    submenuItems: [
+                                        {
+                                            text: "Partai",
+                                            link: "/tjsl/setting-parameter/partai",
+                                            isActive: RouteActiveCheck(
+                                                'partai',
+                                                ["partai"],
+                                            ),
+                                            havePermission: PermissionCheck([
+                                                PermissionTJSL.tjslMasterPartaiView.toString(),
+                                            ]),
+                                        },
+                                    ],
+                                    havePermission: true,
                                 },
                             ]}
                         />

@@ -37,6 +37,11 @@ export const RouteTJSL = {
     DetailSurvei: "/tjsl/survei/detail",
     EditSurvei: "/tjsl/survei/edit",
     DeleteSurvei: "/tjsl/survei/delete",
+    Partai: "/tjsl/setting-parameter/partai",
+    CreatePartai: "/tjsl/setting-parameter/partai/create",
+    DetailPartai: "/tjsl/setting-parameter/partai/detail",
+    EditPartai: "/tjsl/setting-parameter/partai/edit",
+    DeletePartai: "/tjsl/setting-parameter/partai/delete",
 };
 
 export const EndPointRouteTJSL = {
@@ -111,6 +116,8 @@ export const EndPointRouteTJSL = {
     SurveiRefreshDetail: "/tjsl/survei/refresh-detail",
     SurveiEditPic: "/tjsl/survei/edit-pic",
     
-
-
+    PartaiList: "/tjsl/setting-parameter/partai/list",
+    PartaiStore: "/tjsl/setting-parameter/partai/create",
+    PartaiDelete: "/tjsl/setting-parameter/partai/delete",
+    PartaiUpdate: "/tjsl/setting-parameter/partai/update",
 };
