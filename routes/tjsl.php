@@ -8,6 +8,7 @@ use App\Http\Controllers\TJSL\Proposal\IndexController as Proposal;
 use App\Http\Controllers\TJSL\LembagaPenerimaBantuan\IndexController as LembagaPenerimaBantuanController;
 use App\Http\Controllers\TJSL\FSA\IndexController as FSAController;
 use App\Http\Controllers\TJSL\Stakeholder\IndexController as Stakeholder;
+use App\Http\Controllers\TJSL\Survei\IndexController as SurveiController;
 
 Route::middleware('auth')->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
@@ -105,7 +106,12 @@ Route::middleware('auth')->group(function () {
         Route::post('/edit-pic/{id}', [FSAController::class, 'editPic'])->name('tjsl.fsa.edit-pic');
         Route::get('/pic-names', [FSAController::class, 'getAllPicNames']);
         Route::post('/refresh-detail/{id}', [FSAController::class, 'refreshDetail'])->name('fsa.refresh-detail');
+    });
 
+    Route::prefix('survei')->group(function () {
+        Route::get('/', [SurveiController::class, 'index'])->name('survei.index');
+        Route::get('/list',[SurveiController::class, 'list'])->name('survei.list');
+        Route::get('/detail/{id}', [SurveiController::class, 'detail'])->name('survei.detail');
     });
 
 });

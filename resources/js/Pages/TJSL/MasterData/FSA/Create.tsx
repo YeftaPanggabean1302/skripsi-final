@@ -148,12 +148,12 @@ const Create = () => {
     return (
         <>
             <MainTJSL
-                header="Form Survei Awal"
-                title="Daftar Form Survei Awal"
-                secondTitle="Tambah Baru Form Survei Awal"
+                header="Form Screening Awal"
+                title="Daftar Form Screening Awal"
+                secondTitle="Tambah Baru Form Screening Awal"
                 titleLinks={[RouteTJSL.FSA]}
             >
-                <CardForm formTitle="Tambah Baru Form Survei Awal">
+                <CardForm formTitle="Tambah Baru Form Screening Awal">
                     <div className="row justify-content-center">
                         <div className="col-6">
                             <InputFormNoMaxNum

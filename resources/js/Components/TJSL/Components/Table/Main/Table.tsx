@@ -23,6 +23,7 @@ interface TableProps {
     isPagination?: boolean;
     sorting?: boolean;
     searchTerm?: string;
+    picFilter?: string | number; // New property for PIC filter
     yearFilter?: string | number;
     statusFilter?: string | number;
     statusLembagaFilter?: string | number;
@@ -35,6 +36,7 @@ interface TableProps {
     sortOrder?: "asc" | "desc" | null;
     setSortColumn?: (column: string | null) => void;
     setSortOrder?: (order: any) => void;
+    showPicFilter?: boolean; // PIC
     showYearFilter?: boolean;
     showStatusFilter?: boolean;
     showStatusLembagaFilter?: boolean;
@@ -77,6 +79,7 @@ const Table = ({
     searchTerm,
     yearFilter,
     statusFilter,
+    picFilter, //PIC
     statusLembagaFilter,
     sortColumn,
     sortOrder,
@@ -84,6 +87,7 @@ const Table = ({
     setSortOrder,
     showYearFilter,
     showStatusFilter,
+    showPicFilter, //PIC
     showStatusLembagaFilter,
     showEntries = true,
     addStyle = {},
@@ -127,6 +131,7 @@ const Table = ({
         page,
         dataPerPage,
         statusFilter,
+        picFilter,
         statusLembagaFilter,
         sortColumn,
         sortOrder,
@@ -140,6 +145,7 @@ const Table = ({
         searchTerm,
         yearFilter,
         statusFilter,
+        picFilter,
         statusLembagaFilter,
         dataPerPage,
         sortColumn,
@@ -158,6 +164,7 @@ const Table = ({
                         ? statusLembagaFilter
                         : undefined,
                     year: showYearFilter ? yearFilter : undefined,
+                    pic: showPicFilter ? picFilter : undefined,
                     per_page: dataPerPage ?? 10,
                     page,
                     isPagination,
@@ -195,9 +202,9 @@ const Table = ({
     };
 
     const capitalizeFirstLetter = (string) => {
-    if (!string || typeof string !== "string") return "";
-    return string.charAt(0).toUpperCase() + string.slice(1);
-};
+        if (!string || typeof string !== "string") return "";
+        return string.charAt(0).toUpperCase() + string.slice(1);
+    };
 
     // New function to format snake_case strings
     const formatSnakeCase = (text: string) => {

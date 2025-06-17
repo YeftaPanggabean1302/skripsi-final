@@ -7,6 +7,7 @@ use App\Domain\TJSL\LogHistory\Models\LogHistoryTjsl;
 use App\Domain\TJSL\MasterData\Models\Proposal;
 use App\Domain\TJSL\LogHistory\Traits\LogHistoryTjslTraits;
 use App\Domain\TJSL\MasterData\Models\FSA as FSAModels;
+use App\Domain\TJSL\MasterData\Models\SurveyTjsl as SurveyTjsl;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -28,6 +29,7 @@ class IndexController extends Controller
     }
     public function list(Request $request)
     {
+   $curUser = Auth::user();
     $query = DB::table('form_survey_awal_tjsl as form')
         ->leftJoin('proposal_tjsl as proposal', 'form.proposal_id', '=', 'proposal.id')
         ->leftJoin('lembaga_penerima_bantuan_tjsl as lembaga', 'proposal.lembaga_penerima_bantuan_id', '=', 'lembaga.id')
@@ -44,7 +46,9 @@ class IndexController extends Controller
             'lembaga.nama',
             'st.status as status',
             't.tema as tema',
-        )->whereNull('form.deleted_at');
+        )
+        ->whereNull('form.deleted_at')
+        ->where('proposal.users_pic_id', $curUser->id);
             
 
     // Filter by search term if provided
@@ -59,7 +63,11 @@ class IndexController extends Controller
                 ->orWhere('lembaga.nama_pic', 'like', '%' . $search . '%');
         });
     }
+    // Filter by PIC 
+    if ($request->has('pic') && !empty($request->input('pic'))) {
 
+    $query->where('proposal.users_pic_id', $request->input('pic'));
+}
     // Filter by year if provided
     if ($request->has('year') && !empty($request->input('year'))) {
         $query->where('proposal.tahun', $request->input('year'));
@@ -83,31 +91,32 @@ class IndexController extends Controller
 
     public function create()
     {
+        
+    $curUser = Auth::user();
     $proposals = Proposal::whereNull('deleted_at')
-    ->where('status_proposal_id', 5)
-    ->whereNotExists(function ($query) {
-        $query->select(DB::raw(1))
-            ->from('form_survey_awal_tjsl')
-            ->whereRaw('form_survey_awal_tjsl.proposal_id = proposal_tjsl.id')
-            ->whereNull('form_survey_awal_tjsl.deleted_at');
-    })
-    ->select('id', 'no_proposal')
-    ->get();
+        ->where('status_proposal_id', 5)
+        ->where('users_pic_id', $curUser->id) 
+        ->whereNotExists(function ($query) {
+            $query->select(DB::raw(1))
+                ->from('form_survey_awal_tjsl')
+                ->whereRaw('form_survey_awal_tjsl.proposal_id = proposal_tjsl.id')
+                ->whereNull('form_survey_awal_tjsl.deleted_at');
+        })
+        ->select('id', 'no_proposal')
+        ->get();
 
-    $dataProposals = [];
-    foreach ($proposals as $value) {
-    $dataProposals[] = [
-        "id" => $value->id,
-        "no_proposal" => $value->no_proposal,
-    ];
+            $dataProposals = [];
+            foreach ($proposals as $value) {
+                $dataProposals[] = [
+                "id" => $value->id,
+                "no_proposal" => $value->no_proposal,
+        ];
 }
 
-return Inertia::render('TJSL/MasterData/FSA/Create', [
-    "proposals" => $dataProposals,
-]);
+    return Inertia::render('TJSL/MasterData/FSA/Create', [
+        "proposals" => $dataProposals,
+    ]);
     }
-
-
     public function getDataProposal(Request $request)
     {
     $proposal_id = $request->input("proposal_id");
@@ -133,6 +142,7 @@ return Inertia::render('TJSL/MasterData/FSA/Create', [
         $formData   = $request->input('form');
         $fileData   = $request->file('form.dokument');
         $proposal   = $formData['proposal_id'] ?? null;
+        $users_pic_id = $formData['users_pic_id'] ?? null;
         $status     = $request->input("status");
         $curUser    = Auth::user();
 
@@ -168,6 +178,7 @@ return Inertia::render('TJSL/MasterData/FSA/Create', [
         Log::info('Proposal jumlah_bantuan:', ['jumlah_bantuan' => $proposal_tjsl->jumlah_bantuan]);
         $save_data = [
             'proposal_id'            => $proposal_id,
+            'users_pic_id'           => $users_pic_id,
             'tanggal_fsa' => !empty($formData["tanggal_fsa"])
                             ? Carbon::parse($formData["tanggal_fsa"])->format('Y-m-d')
                             : null,
@@ -186,7 +197,17 @@ return Inertia::render('TJSL/MasterData/FSA/Create', [
         try {
             // Save data
             $create = FSA::create($save_data);
-            
+              SurveyTjsl::create([
+        'fsa_id'           => $create->id,
+        'tanggal_survey'   => !empty($formData["tanggal_survey"])
+                            ? Carbon::parse($formData["tanggal_survey"])->format('Y-m-d')
+                            : null,
+        'lokasi_alamat'    => $formData['lokasi_alamat'] ?? '',
+        'lokasi_longitude' => $formData['lokasi_longitude'] ?? '',
+        'lokasi_latitude'  => $formData['lokasi_latitude'] ?? '',
+        'dokumen'          => implode(',', $fileNames ?? []),
+    ]);
+
 
             // Save Log
             $saveLog = $this->saveLog('form_survey_awal_tjsl', $create->id, "create new record status : " . $status, $curUser->id);
@@ -346,7 +367,6 @@ return Inertia::render('TJSL/MasterData/FSA/Create', [
         // Get Detail FSA
         $details = FSA::with(['proposal.lembagaPenerimaBantuan','proposal.tema','proposal.users','status'])
         ->where("id", $id)->first();
-
         if (empty($details)) :
             return redirect()->route("tjsl.fsa.index");
         endif;
@@ -523,4 +543,3 @@ return Inertia::render('TJSL/MasterData/FSA/Create', [
     
 
 }
-

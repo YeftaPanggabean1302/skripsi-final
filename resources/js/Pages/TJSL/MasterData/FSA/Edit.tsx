@@ -161,15 +161,15 @@ const Edit = ({
 
     return (
         <MainTJSL
-            header="Form Survei Awal"
-            title="Daftar Form Survei Awal"
+            header="Form Screening Awal"
+            title="Daftar Form Screening Awal"
             secondTitle={[
-                "Lihat Detil Form Survei Awal",
-                "Detil Form Survei Awal",
+                "Lihat Detil Form Screening Awal",
+                "Detil Form Screening Awal",
             ]}
             titleLinks={[RouteTJSL.FSA, `${RouteTJSL.DetailFSA}/${details.id}`]}
         >
-            <CardForm formTitle="Tambah Baru Form Survei Awal">
+            <CardForm formTitle="Tambah Baru Form Screening Awal">
                 <div className="row justify-content-center">
                     <div className="col-6">
                         <InputForm

@@ -1,18 +1,21 @@
 import React from "react";
 import TableTJSL from "@/Components/TJSL/Components/Table/TableTJSL";
+import TableTJSLPic from "@/Components/TJSL/Components/Table/TableTJSLPic";
 import { EndPointRouteTJSL, RouteTJSL } from "@/Enums/TJSL/RouteTJSL";
 import MainTJSL from "@/Layouts/MainTJSL";
 import { TableFSAColumns } from "@/Modules/TJSL/Data/Table";
+import { usePage } from "@inertiajs/inertia-react";
 
 const Index = () => {
     return (
         <MainTJSL
-            header="Form Survei Awal"
-            title="Daftar Form Survei Awal"
+            header="Form Screening Awal"
+            title="Daftar Form Screening Awal"
             secondTitle=""
             hasSecondTitle={false}
         >
-            <TableTJSL
+            <TableTJSLPic
+                showPicFilter={true}
                 linkAdd={`${RouteTJSL.CreateFSA}`}
                 linkDetail={`${RouteTJSL.DetailFSA}`}
                 columns={TableFSAColumns}
@@ -21,6 +24,7 @@ const Index = () => {
                 dateFormatColumn={["tanggal_fsa"]}
                 showButtonAdd={true}
                 toCurrencyColumn={["jumlah_bantuan"]}
+                picOptions={[]} // Provide appropriate value for picOptions as required by TableProps
                 // disableButtonAdd={prop.disableButtonAdd}
             />
         </MainTJSL>

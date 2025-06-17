@@ -32,6 +32,11 @@ export const RouteTJSL = {
     EditFSA : "/tjsl/fsa/edit",
     DeleteFSA : "/tjsl/fsa/delete",
 
+    Survei: "/tjsl/survei",
+    CreateSurvei: "/tjsl/survei/create",
+    DetailSurvei: "/tjsl/survei/detail",
+    EditSurvei: "/tjsl/survei/edit",
+    DeleteSurvei: "/tjsl/survei/delete",
 };
 
 export const EndPointRouteTJSL = {
@@ -95,6 +100,17 @@ export const EndPointRouteTJSL = {
     FSAEditPic : "/tjsl/fsa/edit-pic",
     FSARefreshDetail : "/tjsl/fsa/refresh-detail",
     FSAGetPicName:"/tjsl/fsa/pic-names",
+
+    SurveiList: "/tjsl/survei/list",
+    SurveiStore: "/tjsl/survei/create",
+    SurveiUpdate: "/tjsl/survei/edit",  
+    SurveiHistoryLog: "/tjsl/survei/historylog",
+    SurveiGetDataProposal: "/tjsl/survei/get-proposal",
+    SurveiGetPicName: "/tjsl/survei/pic-names",
+    SurveiDownload: "/tjsl/survei/download",
+    SurveiRefreshDetail: "/tjsl/survei/refresh-detail",
+    SurveiEditPic: "/tjsl/survei/edit-pic",
+    
 
 
 };

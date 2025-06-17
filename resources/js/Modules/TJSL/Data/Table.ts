@@ -1,3 +1,5 @@
+import { head } from "lodash";
+
 export const TableMemoPayungColumns = [
     { header: "Tahun Memo Payung", accessorKey: "tahun" },
     { header: "Nomor Memo", accessorKey: "nomor_memo" },
@@ -47,4 +49,15 @@ export const TableFSAColumns = [
     { header: "PIC PT.SMI", accessorKey: "pic_pt_smi" },
     { header: "Status", accessorKey: "status" },
     { header: "Aksi", accessorKey: "id" }
-]
+];
+
+export const TableSurveiColumns = [
+    {header: "Tahun Usulan Proposal", accessorKey: "tahun" },
+    { header: "No. Proposal", accessorKey: "nomor_proposal" },
+    { header: "Nama Lembaga Penerima Bantuan", accessorKey: "nama_lembaga_penerima_bantuan" },
+    { header: "Tanggal FSA", accessorKey: "tanggal_fsa" },
+    { header: "Tanggal Survei", accessorKey: "tanggal_survei" },
+    { header: "PIC PT.SMI", accessorKey: "pic_pt_smi" },
+    { header: "Status", accessorKey: "status" },
+    { header: "Aksi", accessorKey: "id" },
+];
