@@ -277,4 +277,84 @@ class PermissionConstant
     const  PUMK_NOTIFIKASI_CREATE = "pumk-notifikasi-create";
     const  PUMK_NOTIFIKASI_EDIT = "pumk-notifikasi-edit";
     const  PUMK_NOTIFIKASI_DELETE = "pumk-notifikasi-delete";
+
+    // ===== TJSL MODULES =====
+    const TJSL_PROPOSAL_VIEW = 'tjsl-proposal-view';
+    const TJSL_PROPOSAL_CREATE = 'tjsl-proposal-create';
+    const TJSL_PROPOSAL_EDIT = 'tjsl-proposal-edit';
+    const TJSL_PROPOSAL_DELETE = 'tjsl-proposal-delete';
+    const TJSL_PROPOSAL_APPROVE = 'tjsl-proposal-approve';
+    const TJSL_PROPOSAL_SIGNATURE = 'tjsl-proposal-signature';
+    const TJSL_PROPOSAL_CHANGE_PIC = 'tjsl-proposal-change-pic';
+
+    const TJSL_LEMBAGA_PENERIMA_BANTUAN_VIEW = 'tjsl-lembaga-penerima-bantuan-view';
+    const TJSL_LEMBAGA_PENERIMA_BANTUAN_CREATE = 'tjsl-lembaga-penerima-bantuan-create';
+    const TJSL_LEMBAGA_PENERIMA_BANTUAN_EDIT = 'tjsl-lembaga-penerima-bantuan-edit';
+    const TJSL_LEMBAGA_PENERIMA_BANTUAN_DELETE = 'tjsl-lembaga-penerima-bantuan-delete';
+    const TJSL_LEMBAGA_PENERIMA_BANTUAN_APPROVE = 'tjsl-lembaga-penerima-bantuan-approve';
+
+    const TJSL_STAKEHOLDER_VIEW = 'tjsl-stakeholder-view';
+    const TJSL_STAKEHOLDER_CREATE = 'tjsl-stakeholder-create';
+    const TJSL_STAKEHOLDER_EDIT = 'tjsl-stakeholder-edit';
+    const TJSL_STAKEHOLDER_DELETE = 'tjsl-stakeholder-delete';
+
+    const TJSL_ASSESSMENT_VIEW = 'tjsl-assessment-view';
+    const TJSL_ASSESSMENT_CREATE = 'tjsl-assessment-create';
+    const TJSL_ASSESSMENT_EDIT = 'tjsl-assessment-edit';
+    const TJSL_ASSESSMENT_DELETE = 'tjsl-assessment-delete';
+    const TJSL_ASSESSMENT_CHANGE_PIC = 'tjsl-assessment-change-pic';
+
+    const TJSL_SURAT_PERNYATAAN_VIEW = 'tjsl-surat-pernyataan-view';
+    const TJSL_SURAT_PERNYATAAN_CREATE = 'tjsl-surat-pernyataan-create';
+    const TJSL_SURAT_PERNYATAAN_EDIT = 'tjsl-surat-pernyataan-edit';
+    const TJSL_SURAT_PERNYATAAN_DELETE = 'tjsl-surat-pernyataan-delete';
+    const TJSL_SURAT_PERNYATAAN_CHANGE_PIC = 'tjsl-surat-pernyataan-change-pic';
+
+    const TJSL_SURVEY_VIEW = 'tjsl-survey-view';
+    const TJSL_SURVEY_CREATE = 'tjsl-survey-create';
+    const TJSL_SURVEY_EDIT = 'tjsl-survey-edit';
+    const TJSL_SURVEY_DELETE = 'tjsl-survey-delete';
+    const TJSL_SURVEY_CHANGE_PIC = 'tjsl-survey-change-pic';
+
+    const TJSL_MEMO_PAYUNG_VIEW = 'tjsl-memo-payung-view';
+    const TJSL_MEMO_PAYUNG_CREATE = 'tjsl-memo-payung-create';
+    const TJSL_MEMO_PAYUNG_EDIT = 'tjsl-memo-payung-edit';
+    const TJSL_MEMO_PAYUNG_DELETE = 'tjsl-memo-payung-delete';
+
+    const TJSL_MEMO_PENYALURAN_VIEW = 'tjsl-memo-penyaluran-view';
+    const TJSL_MEMO_PENYALURAN_CREATE = 'tjsl-memo-penyaluran-create';
+    const TJSL_MEMO_PENYALURAN_EDIT = 'tjsl-memo-penyaluran-edit';
+    const TJSL_MEMO_PENYALURAN_DELETE = 'tjsl-memo-penyaluran-delete';
+
+    const TJSL_FSA_VIEW = 'tjsl-fsa-view';
+    const TJSL_FSA_CREATE = 'tjsl-fsa-create';
+    const TJSL_FSA_EDIT = 'tjsl-fsa-edit';
+    const TJSL_FSA_DELETE = 'tjsl-fsa-delete';
+    const TJSL_FSA_CHANGE_PIC = 'tjsl-fsa-change-pic';
+
+    // ===== TJSL MASTER DATA =====
+    const TJSL_MASTER_JENIS_STAKEHOLDER_VIEW = 'tjsl-master-jenis-stakeholder-view';
+    const TJSL_MASTER_JENIS_STAKEHOLDER_CREATE = 'tjsl-master-jenis-stakeholder-create';
+    const TJSL_MASTER_JENIS_STAKEHOLDER_EDIT = 'tjsl-master-jenis-stakeholder-edit';
+    const TJSL_MASTER_JENIS_STAKEHOLDER_DELETE = 'tjsl-master-jenis-stakeholder-delete';
+
+    const TJSL_MASTER_PARTAI_VIEW = 'tjsl-master-partai-view';
+    const TJSL_MASTER_PARTAI_CREATE = 'tjsl-master-partai-create';
+    const TJSL_MASTER_PARTAI_EDIT = 'tjsl-master-partai-edit';
+    const TJSL_MASTER_PARTAI_DELETE = 'tjsl-master-partai-delete';
+
+    const TJSL_MASTER_TEMA_VIEW = 'tjsl-master-tema-view';
+    const TJSL_MASTER_TEMA_CREATE = 'tjsl-master-tema-create';
+    const TJSL_MASTER_TEMA_EDIT = 'tjsl-master-tema-edit';
+    const TJSL_MASTER_TEMA_DELETE = 'tjsl-master-tema-delete';
+
+    const TJSL_GENERAL_SETTING_VIEW = 'tjsl-general-setting-view';
+    const TJSL_GENERAL_SETTING_CREATE = 'tjsl-general-setting-create';
+    const TJSL_GENERAL_SETTING_EDIT = 'tjsl-general-setting-edit';
+    const TJSL_GENERAL_SETTING_DELETE = 'tjsl-general-setting-delete';
+
+    const TJSL_MASTER_SDG_VIEW = 'tjsl-master-sdg-view';
+    const TJSL_MASTER_SDG_CREATE = 'tjsl-master-sdg-create';
+    const TJSL_MASTER_SDG_EDIT = 'tjsl-master-sdg-edit';
+    const TJSL_MASTER_SDG_DELETE = 'tjsl-master-sdg-delete';
 }
