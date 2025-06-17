@@ -8,6 +8,7 @@ use App\Http\Controllers\TJSL\Proposal\IndexController as Proposal;
 use App\Http\Controllers\TJSL\LembagaPenerimaBantuan\IndexController as LembagaPenerimaBantuanController;
 use App\Http\Controllers\TJSL\FSA\IndexController as FSAController;
 use App\Http\Controllers\TJSL\Stakeholder\IndexController as Stakeholder;
+use App\Http\Controllers\TJSL\MasterData\SeettingParameter\Partai\IndexController as PartaiController;
 
 Route::middleware('auth')->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
@@ -106,6 +107,29 @@ Route::middleware('auth')->group(function () {
         Route::get('/pic-names', [FSAController::class, 'getAllPicNames']);
         Route::post('/refresh-detail/{id}', [FSAController::class, 'refreshDetail'])->name('fsa.refresh-detail');
 
+    });
+
+    //Seetting Parameter Routes
+    Route::prefix('setting-parameter')->group(function () {
+        
+        Route::prefix('partai')->group(function () {
+            Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_MASTER_PARTAI_VIEW)
+            ->get("/", [PartaiController::class, 'index'])->name("setting-parameter.partai.index");
+            Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_MASTER_PARTAI_VIEW)
+            ->get('/list', [PartaiController::class, 'list'])->name('setting-parameter.partai.list');
+            Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_MASTER_PARTAI_CREATE)
+            ->get("/create", [PartaiController::class, 'create'])->name("setting-parameter.partai.create");
+            Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_MASTER_PARTAI_CREATE)
+            ->post("/create", [PartaiController::class, 'store'])->name("setting-parameter.partai.store");            
+            Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_MASTER_PARTAI_EDIT)
+            ->get('/detail/{id}', [PartaiController::class, 'detail'])->name('setting-parameter.partai.detail');
+            Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_MASTER_PARTAI_EDIT)
+            ->get('/edit/{id}', [PartaiController::class, 'edit'])->name('setting-parameter.partai.edit');
+            Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_MASTER_PARTAI_EDIT)
+            ->post('/update', [PartaiController::class, 'update'])->name('setting-parameter.partai.update');
+            Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_MASTER_PARTAI_DELETE)
+            ->post('/delete/{id}', [PartaiController::class, 'destroy'])->name('setting-parameter.partai.delete');
+        });
     });
 
 });

@@ -32,6 +32,11 @@ export const RouteTJSL = {
     EditFSA : "/tjsl/fsa/edit",
     DeleteFSA : "/tjsl/fsa/delete",
 
+    Partai: "/tjsl/setting-parameter/partai",
+    CreatePartai: "/tjsl/setting-parameter/partai/create",
+    DetailPartai: "/tjsl/setting-parameter/partai/detail",
+    EditPartai: "/tjsl/setting-parameter/partai/edit",
+    DeletePartai: "/tjsl/setting-parameter/partai/delete",
 };
 
 export const EndPointRouteTJSL = {
@@ -96,5 +101,8 @@ export const EndPointRouteTJSL = {
     FSARefreshDetail : "/tjsl/fsa/refresh-detail",
     FSAGetPicName:"/tjsl/fsa/pic-names",
 
-
+    PartaiList: "/tjsl/setting-parameter/partai/list",
+    PartaiStore: "/tjsl/setting-parameter/partai/create",
+    PartaiDelete: "/tjsl/setting-parameter/partai/delete",
+    PartaiUpdate: "/tjsl/setting-parameter/partai/update",
 };
