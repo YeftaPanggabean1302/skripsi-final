@@ -32,6 +32,11 @@ export const RouteTJSL = {
     EditFSA : "/tjsl/fsa/edit",
     DeleteFSA : "/tjsl/fsa/delete",
 
+    Survei: "/tjsl/survei",
+    CreateSurvei: "/tjsl/survei/create",
+    DetailSurvei: "/tjsl/survei/detail",
+    EditSurvei: "/tjsl/survei/edit",
+    DeleteSurvei: "/tjsl/survei/delete",
     Partai: "/tjsl/setting-parameter/partai",
     CreatePartai: "/tjsl/setting-parameter/partai/create",
     DetailPartai: "/tjsl/setting-parameter/partai/detail",
@@ -101,6 +106,16 @@ export const EndPointRouteTJSL = {
     FSARefreshDetail : "/tjsl/fsa/refresh-detail",
     FSAGetPicName:"/tjsl/fsa/pic-names",
 
+    SurveiList: "/tjsl/survei/list",
+    SurveiStore: "/tjsl/survei/create",
+    SurveiUpdate: "/tjsl/survei/edit",  
+    SurveiHistoryLog: "/tjsl/survei/historylog",
+    SurveiGetDataProposal: "/tjsl/survei/get-proposal",
+    SurveiGetPicName: "/tjsl/survei/pic-names",
+    SurveiDownload: "/tjsl/survei/download",
+    SurveiRefreshDetail: "/tjsl/survei/refresh-detail",
+    SurveiEditPic: "/tjsl/survei/edit-pic",
+    
     PartaiList: "/tjsl/setting-parameter/partai/list",
     PartaiStore: "/tjsl/setting-parameter/partai/create",
     PartaiDelete: "/tjsl/setting-parameter/partai/delete",

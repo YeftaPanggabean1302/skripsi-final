@@ -16,18 +16,18 @@ class UserITSeeder extends Seeder
      */
     public function run()
     {
-        $role = Role::whereName('Divisi IT')->first();
+        $role = Role::whereName('Staff DAA')->first();
 
         User::updateOrCreate([
-            'email' => 'divisi_it@gmail.com',
+            'email' => 'staff_daa@gmail.com',
         ], [
-            'name' => 'Divisi IT',
+            'name' => 'Staff DAA',
             'email_verified_at' => now(),
             'remember_token' => Str::random(10),
             'role_id' => $role->id,
-            'username' => 'divisi_it',
+            'username' => 'staff_daa',
             'is_active' => true,
-            'password' => bcrypt('divisiit123'),
+            'password' => bcrypt('staffdaa123'),
         ]);
     }
 }

@@ -72,7 +72,6 @@ const Detail = () => {
     const textDokument = dokument.join(",");
     const firstFileName = dokument[0];
     const pdfSource = `storage/tjsl/uploads/fsa/${firstFileName}`;
-
     const refreshDetails = async () => {
         try {
             const res = await axios.post(
@@ -87,18 +86,17 @@ const Detail = () => {
             // Optionally handle error
         }
     };
-
     return (
         <MainTJSL
-            header="Form Survei Awal"
-            title="Daftar Form Survei Awal"
-            secondTitle="Lihat Detil Form Survei Awal"
+            header="Form Screening Awal"
+            title="Daftar Form Screening Awal"
+            secondTitle="Lihat Detil Form Screening Awal"
             titleLinks={[`${RouteTJSL.FSA}`]}
         >
             <DetailTJSL>
                 <div className="col-10 pl-0">
                     <div className="col-6" style={{ fontSize: "14px" }}>
-                        <label>Status Form Survei Awal : </label>
+                        <label>Status Form Screening Awal : </label>
                         {details.status?.status === "Draft" ? (
                             <button
                                 type="button"
@@ -129,7 +127,7 @@ const Detail = () => {
                             url={`${EndPointRouteTJSL.FSADownload}/${details.id}`}
                         />
                         <EditButton
-                            label={" Form Survei Awal"}
+                            label={" Form Screening Awal"}
                             addClass="ml-2"
                             url={`${RouteTJSL.EditFSA}/${details.id}`}
                         />
@@ -150,7 +148,7 @@ const Detail = () => {
                                     }}
                                 >
                                     <b style={{ color: "var(--blue-navtabs)" }}>
-                                        Detil Form Survei Awal
+                                        Detil Form Screening Awal
                                     </b>
                                 </label>
                             </div>
@@ -247,7 +245,7 @@ const Detail = () => {
 
                 <div className="col-2 px-0">
                     <WorkLogHistory
-                        header={"Form Survei Awal"}
+                        header={"Form Screening Awal"}
                         message={"log history"}
                         apiEndpoint={`${EndPointRouteTJSL.FSAHistoryLog}/${details.id}`}
                     />
