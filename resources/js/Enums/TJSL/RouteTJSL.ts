@@ -1,3 +1,5 @@
+import Detail from "@/Pages/Notifications/Detail";
+
 export const RouteTJSL = {
     Dashboard: "/tjsl",
 
@@ -17,6 +19,7 @@ export const RouteTJSL = {
     CreateProposal: "/tjsl/proposal/create",
     DetailProposal: "/tjsl/proposal/detail",
     EditProposal: "/tjsl/proposal/edit",
+    DetailViewProposal: "/tjsl/proposal/detail/view",
 
     LembagaPenerimaBantuan: "/tjsl/lembaga-penerima-bantuan",
     ViewLembagaPenerimaBantuan: "/tjsl/lembaga-penerima-bantuan/view",
@@ -53,6 +56,7 @@ export const EndPointRouteTJSL = {
 
     ProposalListAllTask: "/tjsl/proposal/list-all-task",
     ProposalListMyTask : "/tjsl/proposal/list-my-task",
+    ProposalListView: "/tjsl/proposal/list-view",
     ProposalDetail: "/tjsl/proposal/detail",
     ProposalDownload : "/tjsl/proposal/download",
     ProposalDelete : "/tjsl/proposal/delete",

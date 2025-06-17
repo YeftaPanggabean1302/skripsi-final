@@ -303,6 +303,7 @@ return [
 
     // ===== TJSL MODULES =====
     'TJSL - PROPOSAL' => [
+        PermissionConstant::TJSL_PROPOSAL_VIEW_ONLY,
         PermissionConstant::TJSL_PROPOSAL_VIEW,
         PermissionConstant::TJSL_PROPOSAL_CREATE,
         PermissionConstant::TJSL_PROPOSAL_EDIT,

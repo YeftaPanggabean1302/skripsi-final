@@ -171,9 +171,19 @@ const SidebarCustomTJSL = () => {
                                     isActive: RouteActiveCheck(urlAfterTjsl, [
                                         "proposal",
                                     ]),
-                                    havePermission: true, // PermissionCheck([
-                                    //     PermissionPUMK.pumkLembagaPenyaluranView.toString(),
-                                    // ]),
+                                    havePermission: PermissionCheck([
+                                        PermissionTJSL.tjslProposalView.toString(),
+                                    ]),
+                                },
+                                {
+                                    text: "Proposal",
+                                    link: "/tjsl/proposal/view",
+                                    isActive: RouteActiveCheck(urlAfterTjsl, [
+                                        "proposal",
+                                    ]),
+                                    havePermission: PermissionCheck([
+                                        PermissionTJSL.tjslProposalViewOnly.toString(),
+                                    ]),
                                 },
                                 {
                                     text: "Dokumen Penyaluran",

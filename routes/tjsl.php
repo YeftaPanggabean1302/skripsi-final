@@ -30,10 +30,11 @@ Route::middleware('auth')->group(function () {
     });
 
     Route::prefix('proposal')->group(function () {
-        Route::get('/', [Proposal::class, 'index'])->name('proposal.index');
-        Route::get('/create', [Proposal::class, 'create'])->name('proposal.create');
-        Route::get('/edit/{id}', [Proposal::class, 'edit'])->name('proposal.edit');
-        Route::get('/detail/{id}', [Proposal::class, 'detail'])->name('proposal.detail');
+        Route::middleware('permissiontjsl:'. PermissionConstant::TJSL_PROPOSAL_VIEW)->get('/', [Proposal::class, 'index'])->name('proposal.index');
+        Route::middleware('permissiontjsl:'. PermissionConstant::TJSL_PROPOSAL_VIEW_ONLY)->get('/view', [Proposal::class, 'index_view']);
+        Route::middleware('permissiontjsl:'. PermissionConstant::TJSL_PROPOSAL_CREATE)->get('/create', [Proposal::class, 'create'])->name('proposal.create');
+        Route::middleware('permissiontjsl:'. PermissionConstant::TJSL_PROPOSAL_EDIT)->get('/edit/{id}', [Proposal::class, 'edit'])->name('proposal.edit');
+        Route::middleware('permissiontjsl:'. PermissionConstant::TJSL_PROPOSAL_VIEW)->get('/detail/{id}', [Proposal::class, 'detail'])->name('proposal.detail');
 
         Route::post('/store', [Proposal::class, 'store']);
         Route::post('/update', [Proposal::class, 'update']);
@@ -45,6 +46,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/get-ldap-user', [Proposal::class, 'getLdapUser']);
         Route::get('/list-all-task', [Proposal::class, 'list_allTask']);
         Route::get('/list-my-task', [Proposal::class, 'list_myTask']);
+        Route::get('/list-view', [Proposal::class, 'list_view']);
         Route::get('/download/{id}', [Proposal::class, 'download']);
         Route::post('/take-over/{id}', [Proposal::class, 'takeover']);
         Route::get('/changestatus/{id}/{status}', [Proposal::class, 'changeStatusProposal']);
