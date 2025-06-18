@@ -78,3 +78,9 @@ export const TablePartaiColumns = [
     { header: "Nama Partai", accessorKey: "nama" },
     { header: "Aksi", accessorKey: "id" }
 ];
+
+export const TableStakeholderType = [
+    { header: "No", accessorKey: "index" },
+    { header: "Nama Jenis Stakeholder", accessorKey: "nama" },
+    { header: "Aksi", accessorKey: "id" }
+];

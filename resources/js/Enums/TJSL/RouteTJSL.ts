@@ -40,11 +40,18 @@ export const RouteTJSL = {
     DetailSurvei: "/tjsl/survei/detail",
     EditSurvei: "/tjsl/survei/edit",
     DeleteSurvei: "/tjsl/survei/delete",
+
     Partai: "/tjsl/setting-parameter/partai",
     CreatePartai: "/tjsl/setting-parameter/partai/create",
     DetailPartai: "/tjsl/setting-parameter/partai/detail",
     EditPartai: "/tjsl/setting-parameter/partai/edit",
     DeletePartai: "/tjsl/setting-parameter/partai/delete",
+
+    StakeholderType: "/tjsl/setting-parameter/stakeholder-type",
+    CreateStakeholderType: "/tjsl/setting-parameter/stakeholder-type/create",
+    DetailStakeholderType: "/tjsl/setting-parameter/stakeholder-type/detail",
+    EditStakeholderType: "/tjsl/setting-parameter/stakeholder-type/edit",
+    DeleteStakeholderType: "/tjsl/setting-parameter/stakeholder-type/delete",
 };
 
 export const EndPointRouteTJSL = {
@@ -124,4 +131,9 @@ export const EndPointRouteTJSL = {
     PartaiStore: "/tjsl/setting-parameter/partai/create",
     PartaiDelete: "/tjsl/setting-parameter/partai/delete",
     PartaiUpdate: "/tjsl/setting-parameter/partai/update",
+
+    StakeholderTypeList: "/tjsl/setting-parameter/stakeholder-type/list",
+    StakeholderTypeStore: "/tjsl/setting-parameter/stakeholder-type/create",
+    StakeholderTypeDelete: "/tjsl/setting-parameter/stakeholder-type/delete",
+    StakeholderTypeUpdate: "/tjsl/setting-parameter/stakeholder-type/update",
 };

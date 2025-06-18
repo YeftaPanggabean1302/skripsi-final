@@ -43,7 +43,10 @@ const SidebarCustomTJSL = () => {
         "bast",
     ];
 
-    const showSettingParameter = ["partai"];
+    const showSettingParameter = [
+        "partai",
+        "stakeholder-type",
+    ];
 
     const [isOpen, setIsOpen] = useState(false);
     const [activeItem, setActiveItem] = useState("");
@@ -102,23 +105,23 @@ const SidebarCustomTJSL = () => {
                         {PermissionCheck([
                             PermissionTJSL.tjslLembagaPenerimaBantuanViewOnly.toString(),
                         ]) && (
-                            <MenuItem
-                                icon="ti ti-briefcase"
-                                text="Lembaga Penerima Bantuan"
-                                link="/tjsl/lembaga-penerima-bantuan/view"
-                                isActive={RouteActiveCheck(
-                                    urlAfterTjsl,
-                                    [
-                                        "lembaga-penerima-bantuan/view",
-                                        "lembaga-penerima-bantuan/detail/view",
-                                    ],
-                                    ["lembaga-penerima-bantuan"],
-                                    PermissionCheck([
-                                        PermissionTJSL.tjslLembagaPenerimaBantuanViewOnly.toString(),
-                                    ]),
-                                )}
-                            />
-                        )}
+                                <MenuItem
+                                    icon="ti ti-briefcase"
+                                    text="Lembaga Penerima Bantuan"
+                                    link="/tjsl/lembaga-penerima-bantuan/view"
+                                    isActive={RouteActiveCheck(
+                                        urlAfterTjsl,
+                                        [
+                                            "lembaga-penerima-bantuan/view",
+                                            "lembaga-penerima-bantuan/detail/view",
+                                        ],
+                                        ["lembaga-penerima-bantuan"],
+                                        PermissionCheck([
+                                            PermissionTJSL.tjslLembagaPenerimaBantuanViewOnly.toString(),
+                                        ]),
+                                    )}
+                                />
+                            )}
                         <MenuItem
                             icon="ti ti-view-list-alt"
                             text="Master Data"
@@ -317,6 +320,17 @@ const SidebarCustomTJSL = () => {
                                             ),
                                             havePermission: PermissionCheck([
                                                 PermissionTJSL.tjslMasterPartaiView.toString(),
+                                            ]),
+                                        },
+                                        {
+                                            text: "Jenis Stakeholder",
+                                            link: "/tjsl/setting-parameter/stakeholder-type",
+                                            isActive: RouteActiveCheck(
+                                                urlAfterSettings,
+                                                ["stakeholder-type"],
+                                            ),
+                                            havePermission: PermissionCheck([
+                                                PermissionTJSL.tjslMasterJenisStakeholderView.toString(),
                                             ]),
                                         },
                                     ],
