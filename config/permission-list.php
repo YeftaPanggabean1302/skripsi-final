@@ -313,6 +313,7 @@ return [
         PermissionConstant::TJSL_PROPOSAL_CHANGE_PIC,
     ],
     'TJSL - LEMBAGA PENERIMA BANTUAN' => [
+        PermissionConstant::TJSL_LEMBAGA_PENERIMA_BANTUAN_VIEW_ONLY,
         PermissionConstant::TJSL_LEMBAGA_PENERIMA_BANTUAN_VIEW,
         PermissionConstant::TJSL_LEMBAGA_PENERIMA_BANTUAN_CREATE,
         PermissionConstant::TJSL_LEMBAGA_PENERIMA_BANTUAN_EDIT,
