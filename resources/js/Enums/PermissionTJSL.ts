@@ -12,6 +12,7 @@ export enum PermissionTJSL {
     tjslProposalChangePic = 'tjsl-proposal-change-pic',
 
     // Lembaga Penerima Bantuan
+    tjslLembagaPenerimaBantuanViewOnly = 'tjsl-lembaga-penerima-bantuan-view-only',
     tjslLembagaPenerimaBantuanView = 'tjsl-lembaga-penerima-bantuan-view',
     tjslLembagaPenerimaBantuanCreate = 'tjsl-lembaga-penerima-bantuan-create',
     tjslLembagaPenerimaBantuanEdit = 'tjsl-lembaga-penerima-bantuan-edit',

@@ -288,6 +288,7 @@ class PermissionConstant
     const TJSL_PROPOSAL_SIGNATURE = 'tjsl-proposal-signature';
     const TJSL_PROPOSAL_CHANGE_PIC = 'tjsl-proposal-change-pic';
 
+    const TJSL_LEMBAGA_PENERIMA_BANTUAN_VIEW_ONLY = 'tjsl-lembaga-penerima-bantuan-view-only';
     const TJSL_LEMBAGA_PENERIMA_BANTUAN_VIEW = 'tjsl-lembaga-penerima-bantuan-view';
     const TJSL_LEMBAGA_PENERIMA_BANTUAN_CREATE = 'tjsl-lembaga-penerima-bantuan-create';
     const TJSL_LEMBAGA_PENERIMA_BANTUAN_EDIT = 'tjsl-lembaga-penerima-bantuan-edit';

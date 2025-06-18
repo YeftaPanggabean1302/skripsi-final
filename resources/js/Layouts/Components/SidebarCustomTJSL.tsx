@@ -5,10 +5,13 @@ import MenuItem from "./MenuItem";
 import { RouteActiveCheck } from "@/Utils/RouteActiveCheck";
 import { RouteTJSL } from "@/Enums/TJSL/RouteTJSL";
 import { PermissionTJSL } from "@/Enums/PermissionTJSL";
+import { Permission } from "@/Enums/Permission";
 
 const SidebarCustomTJSL = () => {
     const segment = window.location.pathname.split("/");
     const urlAfterTjsl = window.location.pathname.split("/tjsl/")[1] ?? "";
+    const urlAfterSettings =
+        window.location.pathname.split("/setting-parameter/")[1] ?? "";
     const currentRoutes = segment[2];
     const currentRoutesTwo = segment[3];
 
@@ -40,9 +43,7 @@ const SidebarCustomTJSL = () => {
         "bast",
     ];
 
-    const showSettingParameter = [
-        "partai",
-    ];
+    const showSettingParameter = ["partai"];
 
     const [isOpen, setIsOpen] = useState(false);
     const [activeItem, setActiveItem] = useState("");
@@ -98,20 +99,26 @@ const SidebarCustomTJSL = () => {
                             link="/tjsl"
                             isActive={currentRoutes == undefined}
                         />
-                        <MenuItem
-                            icon="ti ti-briefcase"
-                            text="Lembaga Penerima Bantuan"
-                            link="/tjsl/lembaga-penerima-bantuan/view"
-                            isActive={RouteActiveCheck(
-                                urlAfterTjsl,
-                                [
-                                    "lembaga-penerima-bantuan/view",
-                                    "lembaga-penerima-bantuan/detail/view",
-                                ],
-                                ["lembaga-penerima-bantuan"],
-                                true,
-                            )}
-                        />
+                        {PermissionCheck([
+                            PermissionTJSL.tjslLembagaPenerimaBantuanViewOnly.toString(),
+                        ]) && (
+                            <MenuItem
+                                icon="ti ti-briefcase"
+                                text="Lembaga Penerima Bantuan"
+                                link="/tjsl/lembaga-penerima-bantuan/view"
+                                isActive={RouteActiveCheck(
+                                    urlAfterTjsl,
+                                    [
+                                        "lembaga-penerima-bantuan/view",
+                                        "lembaga-penerima-bantuan/detail/view",
+                                    ],
+                                    ["lembaga-penerima-bantuan"],
+                                    PermissionCheck([
+                                        PermissionTJSL.tjslLembagaPenerimaBantuanViewOnly.toString(),
+                                    ]),
+                                )}
+                            />
+                        )}
                         <MenuItem
                             icon="ti ti-view-list-alt"
                             text="Master Data"
@@ -131,9 +138,9 @@ const SidebarCustomTJSL = () => {
                                             "lembaga-penerima-bantuan/detail/view",
                                         ],
                                     ),
-                                    havePermission: true, // PermissionCheck([
-                                    //     PermissionPUMK.pumkLembagaPenyaluranView.toString(),
-                                    // ]),
+                                    havePermission: PermissionCheck([
+                                        PermissionTJSL.tjslLembagaPenerimaBantuanView.toString(),
+                                    ]),
                                 },
                                 {
                                     text: "Stakeholder",
@@ -141,9 +148,9 @@ const SidebarCustomTJSL = () => {
                                     isActive: RouteActiveCheck(urlAfterTjsl, [
                                         "stakeholder",
                                     ]),
-                                    havePermission: true, // PermissionCheck([
-                                    //     PermissionPUMK.pumkLembagaPenyaluranView.toString(),
-                                    // ]),
+                                    havePermission: PermissionCheck([
+                                        PermissionTJSL.tjslStakeholderView.toString(),
+                                    ]),
                                 },
                                 {
                                     text: "Memo Payung",
@@ -151,9 +158,9 @@ const SidebarCustomTJSL = () => {
                                     isActive: RouteActiveCheck(urlAfterTjsl, [
                                         "memo-payung",
                                     ]),
-                                    havePermission: true, // PermissionCheck([
-                                    //     PermissionPUMK.pumkLembagaPenyaluranView.toString(),
-                                    // ]),
+                                    havePermission: PermissionCheck([
+                                        PermissionTJSL.tjslMemoPayungView.toString(),
+                                    ]),
                                 },
                                 {
                                     text: "Memo Penyaluran",
@@ -161,9 +168,9 @@ const SidebarCustomTJSL = () => {
                                     isActive: RouteActiveCheck(urlAfterTjsl, [
                                         "memo-penyaluran",
                                     ]),
-                                    havePermission: true, // PermissionCheck([
-                                    //     PermissionPUMK.pumkLembagaPenyaluranView.toString(),
-                                    // ]),
+                                    havePermission: PermissionCheck([
+                                        PermissionTJSL.tjslMemoPenyaluranView.toString(),
+                                    ]),
                                 },
                                 {
                                     text: "Proposal",
@@ -199,10 +206,9 @@ const SidebarCustomTJSL = () => {
                                                 urlAfterTjsl,
                                                 ["fsa"],
                                             ),
-                                            havePermission: true,
-                                            // havePermission: PermissionCheck([
-                                            //     PermissionPUMK.pumkAssessmentView.toString(),
-                                            // ]),
+                                            havePermission: PermissionCheck([
+                                                PermissionTJSL.tjslFsaView.toString(),
+                                            ]),
                                         },
                                         {
                                             text: "Survei",
@@ -211,10 +217,9 @@ const SidebarCustomTJSL = () => {
                                                 urlAfterTjsl,
                                                 ["survei"],
                                             ),
-                                            havePermission: true,
-                                            // havePermission: PermissionCheck([
-                                            //     PermissionPUMK.pumkAssessmentView.toString(),
-                                            // ]),
+                                            havePermission: PermissionCheck([
+                                                PermissionTJSL.tjslSurveyView.toString(),
+                                            ]),
                                         },
                                         {
                                             text: "Assessment",
@@ -223,10 +228,9 @@ const SidebarCustomTJSL = () => {
                                                 urlAfterTjsl,
                                                 ["assessment"],
                                             ),
-                                            havePermission: true,
-                                            // havePermission: PermissionCheck([
-                                            //     PermissionPUMK.pumkAssessmentView.toString(),
-                                            // ]),
+                                            havePermission: PermissionCheck([
+                                                PermissionTJSL.tjslAssessmentView.toString(),
+                                            ]),
                                         },
                                         {
                                             text: "Surat Pernyataan",
@@ -235,10 +239,9 @@ const SidebarCustomTJSL = () => {
                                                 urlAfterTjsl,
                                                 ["surat-pernyataan"],
                                             ),
-                                            havePermission: true,
-                                            // havePermission: PermissionCheck([
-                                            //     PermissionPUMK.pumkMemoPenyalurView.toString(),
-                                            // ]),
+                                            havePermission: PermissionCheck([
+                                                PermissionTJSL.tjslSuratPernyataanView.toString(),
+                                            ]),
                                         },
                                         {
                                             text: "PKS",
@@ -277,21 +280,29 @@ const SidebarCustomTJSL = () => {
                                             // ]),
                                         },
                                     ],
-                                    havePermission: true,
-                                    // havePermission: PermissionCheck(
-                                    //     [
-                                    //         PermissionPUMK.pumkAssessmentView.toString(),
-                                    //         PermissionPUMK.pumkMemoPenyalurView.toString(),
-                                    //         PermissionPUMK.pumkFpkkView.toString(),
-                                    //         PermissionPUMK.pumkPerjanjianKerjasamaView.toString(),
-                                    //         PermissionPUMK.pumkVerifikasiView.toString(),
-                                    //         PermissionPUMK.pumkSpmPumView.toString(),
-                                    //     ],
-                                    //     false,
-                                    // ),
+                                    havePermission: PermissionCheck(
+                                        [
+                                            PermissionTJSL.tjslFsaView.toString(),
+                                            PermissionTJSL.tjslSurveyView.toString(),
+                                            PermissionTJSL.tjslAssessmentView.toString(),
+                                            PermissionTJSL.tjslSuratPernyataanView.toString(),
+                                            // PermissionTJSL.tjslPerjan.toString(),
+                                            // PermissionTJSL.pumkSpmPumView.toString(),
+                                        ],
+                                        false,
+                                    ),
                                 },
-                                {
-                                    text: "Seeting Parameter",
+                                PermissionCheck(
+                                    [
+                                        PermissionTJSL.tjslMasterJenisStakeholderView.toString(),
+                                        PermissionTJSL.tjslMasterPartaiView.toString(),
+                                        PermissionTJSL.tjslMasterTemaView.toString(),
+                                        PermissionTJSL.tjslGeneralSettingView.toString(),
+                                        PermissionTJSL.tjslMasterSdgView.toString(),
+                                    ],
+                                    false,
+                                ) && {
+                                    text: "Setting Parameter",
                                     subMenuOpen:
                                         showSettingParameter.includes(
                                             currentRoutesTwo,
@@ -301,7 +312,7 @@ const SidebarCustomTJSL = () => {
                                             text: "Partai",
                                             link: "/tjsl/setting-parameter/partai",
                                             isActive: RouteActiveCheck(
-                                                'partai',
+                                                urlAfterSettings,
                                                 ["partai"],
                                             ),
                                             havePermission: PermissionCheck([
@@ -313,12 +324,12 @@ const SidebarCustomTJSL = () => {
                                 },
                             ]}
                         />
-                        <MenuItem
+                        {/* <MenuItem
                             icon="ti ti-user"
                             text="User Management"
                             link="/tjsl"
                             isActive={false}
-                        />
+                        /> */}
                     </ul>
                 </nav>
             </aside>
