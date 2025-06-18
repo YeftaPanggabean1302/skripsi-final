@@ -52,6 +52,12 @@ export const RouteTJSL = {
     DetailStakeholderType: "/tjsl/setting-parameter/stakeholder-type/detail",
     EditStakeholderType: "/tjsl/setting-parameter/stakeholder-type/edit",
     DeleteStakeholderType: "/tjsl/setting-parameter/stakeholder-type/delete",
+
+    Tema: "/tjsl/setting-parameter/tema",
+    CreateTema: "/tjsl/setting-parameter/tema/create",
+    DetailTema: "/tjsl/setting-parameter/tema/detail",
+    EditTema: "/tjsl/setting-parameter/tema/edit",
+    DeleteTema: "/tjsl/setting-parameter/tema/delete",
 };
 
 export const EndPointRouteTJSL = {
@@ -136,4 +142,9 @@ export const EndPointRouteTJSL = {
     StakeholderTypeStore: "/tjsl/setting-parameter/stakeholder-type/create",
     StakeholderTypeDelete: "/tjsl/setting-parameter/stakeholder-type/delete",
     StakeholderTypeUpdate: "/tjsl/setting-parameter/stakeholder-type/update",
+
+    TemaList: "/tjsl/setting-parameter/tema/list",
+    TemaStore: "/tjsl/setting-parameter/tema/create",
+    TemaDelete: "/tjsl/setting-parameter/tema/delete",
+    TemaUpdate: "/tjsl/setting-parameter/tema/update",
 };

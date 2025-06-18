@@ -46,6 +46,7 @@ const SidebarCustomTJSL = () => {
     const showSettingParameter = [
         "partai",
         "stakeholder-type",
+        "tema"
     ];
 
     const [isOpen, setIsOpen] = useState(false);
@@ -331,6 +332,17 @@ const SidebarCustomTJSL = () => {
                                             ),
                                             havePermission: PermissionCheck([
                                                 PermissionTJSL.tjslMasterJenisStakeholderView.toString(),
+                                            ]),
+                                        },
+                                        {
+                                            text: "Tema",
+                                            link: "/tjsl/setting-parameter/tema",
+                                            isActive: RouteActiveCheck(
+                                                urlAfterSettings,
+                                                ["tema"],
+                                            ),
+                                            havePermission: PermissionCheck([
+                                                PermissionTJSL.tjslMasterTemaView.toString(),
                                             ]),
                                         },
                                     ],
