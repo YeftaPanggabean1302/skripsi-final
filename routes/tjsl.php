@@ -12,6 +12,7 @@ use App\Http\Controllers\TJSL\Survei\IndexController as SurveiController;
 use App\Http\Controllers\TJSL\MasterData\SeettingParameter\Partai\IndexController as PartaiController;
 use App\Http\Controllers\TJSL\MasterData\SeettingParameter\StakeholderType\IndexController as StakeholderTypeController;
 use App\Http\Controllers\TJSL\MasterData\SeettingParameter\Tema\IndexController as TemaController;
+use App\Http\Controllers\TJSL\MasterData\SeettingParameter\Sdgs\IndexController as SdgsController;
 
 Route::middleware('auth')->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
@@ -141,6 +142,25 @@ Route::middleware('auth')->group(function () {
             ->post('/delete/{id}', [PartaiController::class, 'destroy'])->name('setting-parameter.partai.delete');
         });
 
+        Route::prefix('stakeholder-type')->group(function () {
+            Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_MASTER_JENIS_STAKEHOLDER_VIEW)
+            ->get("/", [StakeholderTypeController::class, 'index'])->name("setting-parameter.stakeholder-type.index");
+            Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_MASTER_JENIS_STAKEHOLDER_VIEW)
+            ->get('/list', [StakeholderTypeController::class, 'list'])->name('setting-parameter.stakeholder-type.list');
+            Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_MASTER_JENIS_STAKEHOLDER_CREATE)
+            ->get("/create", [StakeholderTypeController::class, 'create'])->name("setting-parameter.stakeholder-type.create");
+            Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_MASTER_JENIS_STAKEHOLDER_CREATE)
+            ->post("/create", [StakeholderTypeController::class, 'store'])->name("setting-parameter.stakeholder-type.store");            
+            Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_MASTER_JENIS_STAKEHOLDER_EDIT)
+            ->get('/detail/{id}', [StakeholderTypeController::class, 'detail'])->name('setting-parameter.stakeholder-type.detail');
+            Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_MASTER_JENIS_STAKEHOLDER_EDIT)
+            ->get('/edit/{id}', [StakeholderTypeController::class, 'edit'])->name('setting-parameter.stakeholder-type.edit');
+            Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_MASTER_JENIS_STAKEHOLDER_EDIT)
+            ->post('/update', [StakeholderTypeController::class, 'update'])->name('setting-parameter.stakeholder-type.update');
+            Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_MASTER_JENIS_STAKEHOLDER_DELETE)
+            ->post('/delete/{id}', [StakeholderTypeController::class, 'destroy'])->name('setting-parameter.stakeholder-type.delete');
+        });
+
         Route::prefix('tema')->group(function () {
             Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_MASTER_TEMA_VIEW)
             ->get("/", [TemaController::class, 'index'])->name("setting-parameter.tema.index");
@@ -158,6 +178,25 @@ Route::middleware('auth')->group(function () {
             ->post('/update', [TemaController::class, 'update'])->name('setting-parameter.tema.update');
             Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_MASTER_TEMA_DELETE)
             ->post('/delete/{id}', [TemaController::class, 'destroy'])->name('setting-parameter.tema.delete');
+        });
+
+        Route::prefix('sdgs')->group(function () {
+            Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_MASTER_SDG_VIEW)
+            ->get("/", [SdgsController::class, 'index'])->name("setting-parameter.sdgs.index");
+            Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_MASTER_SDG_VIEW)
+            ->get('/list', [SdgsController::class, 'list'])->name('setting-parameter.sdgs.list');
+            Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_MASTER_SDG_CREATE)
+            ->get("/create", [SdgsController::class, 'create'])->name("setting-parameter.sdgs.create");
+            Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_MASTER_SDG_CREATE)
+            ->post("/create", [SdgsController::class, 'store'])->name("setting-parameter.sdgs.store");            
+            Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_MASTER_SDG_EDIT)
+            ->get('/detail/{id}', [SdgsController::class, 'detail'])->name('setting-parameter.sdgs.detail');
+            Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_MASTER_SDG_EDIT)
+            ->get('/edit/{id}', [SdgsController::class, 'edit'])->name('setting-parameter.sdgs.edit');
+            Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_MASTER_SDG_EDIT)
+            ->post('/update', [SdgsController::class, 'update'])->name('setting-parameter.sdgs.update');
+            Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_MASTER_SDG_DELETE)
+            ->post('/delete/{id}', [SdgsController::class, 'destroy'])->name('setting-parameter.sdgs.delete');
         });
     });
 
