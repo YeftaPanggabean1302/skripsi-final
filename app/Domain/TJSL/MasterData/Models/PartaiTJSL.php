@@ -5,6 +5,7 @@ namespace App\Domain\TJSL\MasterData\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\Log;
 
 class PartaiTJSL extends Model
 {
@@ -26,8 +27,15 @@ class PartaiTJSL extends Model
 
         static::deleting(function ($partai) {
             if ($partai->stakeholders()->count() > 0) {
+                Log::error('Jenis Stakeholder digunakan: id=' . $partai->id .
+             ' Count='. $partai->stakeholders()->count());
                 throw new \Exception('Partai tidak bisa dihapus karena memiliki stakeholder.');
             }
+        });
+
+        static::deleted(function ($partai) {
+            $partai->deleted_by = auth()->user()->id ?? null;
+            $partai->save();
         });
     }
 }

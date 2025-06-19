@@ -1,3 +1,4 @@
+import { BackButton } from "@/Components/PUMK/Components/Buttons/BackButton";
 import DeleteButton from "@/Components/PUMK/Components/Buttons/DeleteButton";
 import EditButton from "@/Components/PUMK/Components/Buttons/EditButton";
 import { CardForm } from "@/Components/TJSL/Components/Cards/CardForm";
@@ -12,10 +13,10 @@ interface DetailProps {
         id: number;
         nama: string;
     };
+    disableButtonDelete: boolean;
 }
 
-const Detail = ({ details }: DetailProps) => {    
-    const { props } = usePage();
+const Detail = ({ details, disableButtonDelete }: DetailProps) => {
 
     return (
         <MainTJSL
@@ -41,12 +42,13 @@ const Detail = ({ details }: DetailProps) => {
                 <div className="row justify-content-center mt-4">
                     <div className="col-12">
                         <div className="form-group">
-                            <EditButton label={" Partai"} addClass="ml-2" url={`${RouteTJSL.EditPartai}/${details.id}`}/>
-                            <DeleteButton
+                            <BackButton />
+                            <EditButton label={" Partai"} addClass="ml-2" url={`${RouteTJSL.EditPartai}/${details.id}`} />
+                            {disableButtonDelete ? null : (<DeleteButton
                                 addClass="ml-2"
                                 apiUrl={`${EndPointRouteTJSL.PartaiDelete}/${details.id}`}
                                 redirectUrl={`${RouteTJSL.Partai}`}
-                            />
+                            />)}
                         </div>
                     </div>
                 </div>

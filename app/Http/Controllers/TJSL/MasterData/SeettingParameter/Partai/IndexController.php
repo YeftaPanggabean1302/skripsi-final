@@ -13,11 +13,7 @@ use Inertia\Inertia;
 class IndexController extends Controller
 {
     use LogHistoryTjslTraits;
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
+
     public function index()
     {
         return Inertia::render('TJSL/MasterData/SettingParameter/Partai/Index');
@@ -59,11 +55,6 @@ class IndexController extends Controller
         ];
     }
 
-    /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
     public function create()
     {
         return Inertia::render('TJSL/MasterData/SettingParameter/Partai/Create');
@@ -85,6 +76,8 @@ class IndexController extends Controller
         try {
             PartaiTJSL::create([
                 'nama' => $request->input('form.nama_partai'),
+                'created_by' => auth()->user()->id ?? null,
+                'updated_by' => auth()->user()->id ?? null,
             ]);
             DB::commit();
             return redirect()->route('tjsl.setting-parameter.partai.index')->with('success', 'Partai berhasil ditambahkan.');
@@ -94,25 +87,24 @@ class IndexController extends Controller
         }
     }
 
-    /**
-     * Display the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
+
     public function detail($id)
     {
         if (empty($id)) :
             return redirect()->route("tjsl.setting-parameter.partai.index");
         endif;
 
-        // Get Detail PUMK
         $details = PartaiTJSL::where("partai_tjsl.id", $id)
+            ->with('stakeholders')
             ->select(
                 'partai_tjsl.id',
                 'partai_tjsl.nama'
             )
             ->first();
+
+        if ($details->stakeholders()->count() > 0) {
+            $disableButtonDelete = true;
+        }
 
         if (empty($details)) :
             return redirect()->route("tjsl.setting-parameter.partai.index");
@@ -122,16 +114,11 @@ class IndexController extends Controller
         $this->auditCustomLog(PartaiTJSL::class, "Open Detail Tab", $id);
 
         return Inertia::render("TJSL/MasterData/SettingParameter/Partai/Detail", [
-            "details" => $details
+            "details" => $details,
+            "disableButtonDelete" => $disableButtonDelete ?? false
         ]);
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function edit($id)
     {
         if (empty($id)) :
@@ -183,8 +170,9 @@ class IndexController extends Controller
         try {
             $partai = PartaiTJSL::findOrFail($request->input('form.id'));
             $partai->nama = $request->input('form.nama');
+            $partai->updated_by = auth()->user()->id ?? null;
             $partai->save();
-            
+
             DB::commit();
             return redirect()->route('tjsl.setting-parameter.partai.index')->with('success', 'Partai berhasil diperbarui.');
         } catch (\Exception $e) {
@@ -193,12 +181,6 @@ class IndexController extends Controller
         }
     }
 
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function destroy($id)
     {
         if (empty($id)) :
