@@ -20,6 +20,7 @@ export const RouteTJSL = {
     DetailProposal: "/tjsl/proposal/detail",
     EditProposal: "/tjsl/proposal/edit",
     DetailViewProposal: "/tjsl/proposal/detail/view",
+    ViewProposal: "/tjsl/proposal/view",
 
     LembagaPenerimaBantuan: "/tjsl/lembaga-penerima-bantuan",
     ViewLembagaPenerimaBantuan: "/tjsl/lembaga-penerima-bantuan/view",
@@ -125,14 +126,14 @@ export const EndPointRouteTJSL = {
 
     SurveiList: "/tjsl/survei/list",
     SurveiStore: "/tjsl/survei/create",
-    SurveiUpdate: "/tjsl/survei/edit",  
+    SurveiUpdate: "/tjsl/survei/edit",
     SurveiHistoryLog: "/tjsl/survei/historylog",
     SurveiGetDataProposal: "/tjsl/survei/get-proposal",
     SurveiGetPicName: "/tjsl/survei/pic-names",
     SurveiDownload: "/tjsl/survei/download",
     SurveiRefreshDetail: "/tjsl/survei/refresh-detail",
     SurveiEditPic: "/tjsl/survei/edit-pic",
-    
+
     PartaiList: "/tjsl/setting-parameter/partai/list",
     PartaiStore: "/tjsl/setting-parameter/partai/create",
     PartaiDelete: "/tjsl/setting-parameter/partai/delete",
