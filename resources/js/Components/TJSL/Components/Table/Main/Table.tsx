@@ -793,6 +793,12 @@ const Table = ({
                                                                 }}
                                                             ></i>
                                                         </Link>
+                                                    ) : col.accessorKey === "image_url" ? (
+                                                        value ? (
+                                                            <img src={value} alt="Gambar" style={{ maxWidth: 80, maxHeight: 80 }} />
+                                                        ) : (
+                                                            "-"
+                                                        )
                                                     ) : (
                                                         value
                                                     )}

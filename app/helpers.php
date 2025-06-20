@@ -314,4 +314,14 @@ if (!function_exists('formatDate')) {
 
         return Carbon::parse($date)->translatedFormat($toFormat);
     }
+
+    function fileUploadNameUnix(?string $name): ?string
+    {
+        $uploader = auth()->user()->name ?? 'anonymous';
+        $timestamp = now()->format('YmdHis');
+        $originalName = $name;
+        $unixId = $uploader . '_' . $timestamp . '_' . $originalName;
+
+        return $unixId;
+    }
 }
