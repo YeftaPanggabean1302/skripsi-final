@@ -62,6 +62,12 @@ export const RouteTJSL = {
     EditTema: "/tjsl/setting-parameter/tema/edit",
     DeleteTema: "/tjsl/setting-parameter/tema/delete",
     
+
+    Sdgs: "/tjsl/setting-parameter/sdgs",
+    CreateSdgs: "/tjsl/setting-parameter/sdgs/create",
+    DetailSdgs: "/tjsl/setting-parameter/sdgs/detail",
+    EditSdgs: "/tjsl/setting-parameter/sdgs/edit",
+    DeleteSdgs: "/tjsl/setting-parameter/sdgs/delete",
 };
 
 export const EndPointRouteTJSL = {
@@ -151,4 +157,9 @@ export const EndPointRouteTJSL = {
     TemaStore: "/tjsl/setting-parameter/tema/create",
     TemaDelete: "/tjsl/setting-parameter/tema/delete",
     TemaUpdate: "/tjsl/setting-parameter/tema/update",
+    
+    SdgsList: "/tjsl/setting-parameter/sdgs/list",
+    SdgsStore: "/tjsl/setting-parameter/sdgs/create",
+    SdgsDelete: "/tjsl/setting-parameter/sdgs/delete",
+    SdgsUpdate: "/tjsl/setting-parameter/sdgs/update",
 };

@@ -7,6 +7,7 @@ import "../../css/toast.css";
 import "../../css/dropdown-header.css";
 import SidebarCustomTJSL from "./Components/SidebarCustomTJSL";
 import TopNavTJSL from "./Components/TopNavTJSL";
+import { forEach } from "lodash";
 
 type MainProps = {
     children: React.ReactNode;
@@ -140,10 +141,27 @@ const MainTJSL: React.FC<MainProps> = ({
 
         // If there's an error message, show an error toast
         if (props?.error) {
-            Toast.fire({
-                icon: "error", // Icon type: error
-                title: props?.error,
-            });
+
+            // If error is an object with 'errors' array, show each error as a toast
+            if (
+                typeof props.error === "object" &&
+                props.error !== null &&
+                "errors" in props.error
+            ) {
+                const errors = (props.error as { errors?: string[] }).errors || [];
+                forEach(errors, (i: string) => {
+                    const errorMessage = i.includes('.') ? i.substring(i.indexOf('.') + 1) : i;
+                    Toast.fire({
+                        icon: "error",
+                        title: errorMessage,
+                    });
+                });
+            } else {
+                Toast.fire({
+                    icon: "error",
+                    title: props.error,
+                });
+            }
         }
 
         // If There's any reminder

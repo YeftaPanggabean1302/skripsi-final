@@ -90,3 +90,10 @@ export const TableTema = [
     { header: "Tema", accessorKey: "tema" },
     { header: "Aksi", accessorKey: "id" }
 ];
+
+export const TableSdgs = [
+    { header: "No", accessorKey: "index" },
+    { header: "Nama", accessorKey: "nama" },
+    { header: "Gambar", accessorKey: "image_url" },
+    { header: "Aksi", accessorKey: "id" }
+];
