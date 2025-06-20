@@ -11,6 +11,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Log;
 use DB;
 use ZipArchive;
+use App\Domain\IAM\Models\User;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Auth;
 use Carbon\Carbon;
@@ -169,6 +170,7 @@ class IndexController extends Controller
 {
     $formData = $request->input('form');
     $fileData = $request->file('form.dokument');
+    $fileHasilSurvey = $request->file('form.dokumen_hasil_survey'); 
     $proposal = $formData['proposal_id'] ?? null;
     $status   = $request->input('status');
     $id       = $request->input('id');
@@ -198,7 +200,27 @@ if (!empty($fileData)) {
         $oldDokumen = json_decode($oldDokumen, true) ?? [];
     }
     $fileNames = $oldDokumen;
-}
+    }
+    $fileNamesHasilSurvey = [];
+    if (!empty($fileHasilSurvey)) {
+        if (is_array($fileHasilSurvey)) {
+            foreach ($fileHasilSurvey as $file) {
+                $filename = $file->getClientOriginalName();
+                $file->storeAs('tjsl/uploads/survei/hasil', $filename, 'public');
+                $fileNamesHasilSurvey[] = $filename;
+            }
+        } else {
+            $filename = $fileHasilSurvey->getClientOriginalName();
+            $fileHasilSurvey->storeAs('tjsl/uploads/survei/hasil', $filename, 'public');
+            $fileNamesHasilSurvey[] = $filename;
+        }
+    } else {
+        $oldDokumenHasil = $formData['dokumen_hasil_survey'] ?? [];
+        if (is_string($oldDokumenHasil)) {
+            $oldDokumenHasil = json_decode($oldDokumenHasil, true) ?? [];
+        }
+        $fileNamesHasilSurvey = $oldDokumenHasil;
+    }
 
     // Ambil ID Status
     $status_tjsl = DB::table('status_tjsl')->where('status', $status)->first();
@@ -215,16 +237,19 @@ if (!empty($fileData)) {
         return redirect()->route("tjsl.survei.index")->with('error', 'Nomor proposal not found!');
     }
     $proposal_id = $proposal_tjsl->id;
-
+    $lokasi_alamat = array_filter($formData['lokasi_alamat'] ?? [], function($v) {
+        return !empty($v) && trim($v) !== '';
+    });
     // Data yang disimpan
    $save_data = [
     'fsa_id'         => $formData['fsa_id'], // pastikan field ini dikirim
     'tanggal_survey' => Carbon::parse($formData['tanggal_survey'])->format('Y-m-d'),
-    'lokasi_alamat'  => json_encode($formData['lokasi_alamat'] ?? []),
+    'lokasi_alamat'  => json_encode($lokasi_alamat),
     'longitude'      => $formData['longitude'],
     'latitude'       => $formData['latitude'],
     'kegiatan_survey'=> $formData['kegiatan_survey'],
     'dokument'       => json_encode($fileNames ?? []),
+    'dokumen_hasil_survey' => json_encode($fileNamesHasilSurvey ?? []), 
     'users_pic_id'   => $proposal_tjsl->users_pic_id ,
     'status_id'      => $status_id,
     'updated_by'     => $curUser->id,
@@ -256,7 +281,7 @@ if (!empty($fileData)) {
     public function setTidakSurvei(Request $request, $id)
     {
     $survei = SurveyTJSL::findOrFail($id);
-    $survei->status_id = $request->input('status_id', 8); // default 8
+    $survei->status_id = $request->input('status_id', 8);
     $survei->save();
 
     return response()->json([
@@ -374,4 +399,49 @@ if (!empty($fileData)) {
 
     return response()->download($zipFilePath)->deleteFileAfterSend(true);
     }
+
+   public function EditPic(Request $request, $id)
+{
+    try {
+        $request->validate([
+            'users_pic_id' => 'required|exists:users,id',
+        ]);
+
+        $user = Auth::user();
+
+        // Ambil data Survey
+        $fsa = SurveyTjsl::find($id);
+        if (!$fsa) {
+            return response()->json(['success' => false, 'message' => 'Data not found!'], 404);
+        }
+
+        // Update users_pic_id di survey_tjsl
+        $fsa->users_pic_id = $request->input('users_pic_id');
+        $fsa->updated_at = Carbon::now();
+        $fsa->save();
+
+        $picUser = User::find($request->input('users_pic_id'));
+        $picName = $picUser ? $picUser->name : $request->input('users_pic_id');
+
+        // Simpan log
+        $this->saveLog(
+            'survey_tjsl',
+            $id,
+            "update user pic to: " . $picName,
+            $user ? $user->id : null
+        );
+
+        return response()->json(['success' => true, 'message' => 'PIC berhasil diupdate.']);
+    } catch (\Throwable $th) {
+        Log::error('Error updating users_pic_id: ' . $th->getMessage());
+        return response()->json([
+            'success' => false,
+            'message' => 'Failed to update PIC.',
+            'error' => $th->getMessage()
+        ], 500);
+    }
+}
+
+
+
 }

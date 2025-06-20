@@ -16,13 +16,13 @@ const ButuhSurveiButton = ({
 }: ButuhSurveiButtonProps) => {
     const handleClick = async () => {
         const result = await Swal.fire({
-            title: "Apakah Anda ingin melakukan survei?",
-            imageUrl: "/images/alert/alert-confirm.svg",
-            imageWidth: 150,
-            imageHeight: 150,
+            title: "Apakah Anda Yakin Membutuhkan Survei?",
+            imageUrl: "/images/alert/alert-survey.svg",
+            imageWidth: 215,
+            imageHeight: 215,
             imageAlt: "Survei",
             showCancelButton: true,
-            confirmButtonColor: "#00A65A",
+            confirmButtonColor: "#0096F2",
             cancelButtonColor: "#E7242A",
             confirmButtonText: "Ya, Lanjutkan",
             cancelButtonText: "Batal",

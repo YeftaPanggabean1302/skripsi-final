@@ -1,21 +1,13 @@
-import { DraftButton } from "@/Components/TJSL/Components/Buttons/DraftButtons";
 import { CancelButton } from "@/Components/TJSL/Components/Buttons/CancelButton";
 import { SubmitButton } from "@/Components/TJSL/Components/Buttons/SubmitButton";
 import { CardForm } from "@/Components/TJSL/Components/Cards/CardForm";
 import FileInputForms from "@/Components/TJSL/Components/Forms/FileInputForms";
 import InputForm from "@/Components/TJSL/Components/Forms/InputForms";
-import SelectForm from "@/Components/TJSL/Components/Forms/SelectForms";
-import TextAreaForm from "@/Components/TJSL/Components/Forms/TextAreaForm";
 import GoogleAddress from "@/Components/TJSL/Components/Google/GoogleAddress";
 import { EndPointRouteTJSL, RouteTJSL } from "@/Enums/TJSL/RouteTJSL";
-import { YearList } from "@/Enums/YearList";
 import MainTJSL from "@/Layouts/MainTJSL";
 import Axios from "axios";
 import React, { useState, useEffect } from "react";
-import CardNoHeader from "@/Components/TJSL/Components/Cards/CardNoHeader";
-import TableDetailAnggaranMemoPayung from "@/Components/TJSL/Components/Table/TableDetailAnggaranMemoPayung";
-import InputDecimalNumber from "@/Components/TJSL/Components/Forms/InputDecimalNumber";
-import Select from "react-dropdown-select";
 import InputFormNoMaxNum from "@/Components/TJSL/Components/Forms/InputFormsNoMaxNum";
 
 interface FormState {
@@ -35,6 +27,7 @@ interface FormState {
     longitude: number | null;
     latitude: number | null;
     status: string;
+    dokumen_hasil_survey?: File[];
 }
 
 interface EditForm {
@@ -53,8 +46,9 @@ interface EditForm {
         longitude: number;
         tema: string;
         tanggal_fsa: string;
-        dokument: File[];
+        dokument: File[] | null;
         status: string;
+        dokumen_hasil_survey?: File[] | null;
     };
 }
 
@@ -68,8 +62,6 @@ const Edit = ({
     const [selectedProposalId, setSelectedProposalId] = useState<
         string | number | null
     >(null);
-    const [selectedNamaLembaga, setSelectedNamaLembaga] = useState([]);
-    const [lembagaOptions, setLembagaOptions] = useState<any[]>([]);
     const [loading, setLoading] = useState<boolean>(false);
     const [errors, setErrors] = useState<{ [key: string]: string | null }>({
         tahun_usulan: null,
@@ -88,35 +80,45 @@ const Edit = ({
         status: null,
         tanggal_survey: null,
         kegiatan_survey: null,
+        dokumen_hasil_survey: null,
     });
 
     // Parse dokument properly
-    const dokumentFsaParsed = React.useMemo(() => {
-        if (!details.dokument) return [];
-        if (Array.isArray(details.dokument)) return details.dokument;
-        if (
-            typeof details.dokument === "string" &&
-            details.dokument !== "" &&
-            details.dokument !== "undefined"
-        ) {
+    const dokumentSurveiParsed =
+        details.dokument &&
+        typeof details.dokument === "string" &&
+        details.dokument !== "" &&
+        details.dokument !== "undefined"
+            ? JSON.parse(details.dokument)
+            : [];
+    const dokumentHasilSurveiParsed =
+        details.dokumen_hasil_survey &&
+        typeof details.dokumen_hasil_survey === "string" &&
+        details.dokumen_hasil_survey !== "" &&
+        details.dokumen_hasil_survey !== "undefined"
+            ? JSON.parse(details.dokumen_hasil_survey)
+            : [];
+    const lokasiAlamatParsed = React.useMemo(() => {
+        if (!details.lokasi_alamat) return [""];
+        if (Array.isArray(details.lokasi_alamat)) return details.lokasi_alamat;
+        if (typeof details.lokasi_alamat === "string") {
             try {
-                return JSON.parse(details.dokument);
-            } catch (e) {
-                console.error("Error parsing dokument:", e);
-                return [];
+                const parsed = JSON.parse(details.lokasi_alamat);
+                return Array.isArray(parsed) ? parsed : [details.lokasi_alamat];
+            } catch {
+                return [details.lokasi_alamat];
             }
         }
-        return [];
-    }, [details.dokument]);
+        return [""];
+    }, [details.lokasi_alamat]);
 
     const [formState, setFormState] = useState<FormState>({
         id: details.id || "",
         proposal_id: details.proposal_id || "",
-        lokasi_alamat: Array.isArray(details.lokasi_alamat)
-            ? details.lokasi_alamat
-            : typeof details.lokasi_alamat === "string" && details.lokasi_alamat
-            ? [details.lokasi_alamat]
-            : [""],
+        lokasi_alamat:
+            lokasiAlamatParsed && lokasiAlamatParsed.length > 0
+                ? lokasiAlamatParsed
+                : [""],
         fsa_id: details.fsa_id || "",
         kegiatan_survey: details.kegiatan_survey || "",
         tanggal_survey: details.tanggal_survey || "",
@@ -128,8 +130,12 @@ const Edit = ({
         tanggal_fsa: details.tanggal_fsa || "",
         latitude: details.latitude || null,
         longitude: details.longitude || null,
-        dokument: dokumentFsaParsed.length > 0 ? dokumentFsaParsed : null,
+        dokument: dokumentSurveiParsed.length > 0 ? dokumentSurveiParsed : null,
         status: details.status || "",
+        dokumen_hasil_survey:
+            dokumentHasilSurveiParsed.length > 0
+                ? dokumentHasilSurveiParsed
+                : null,
     });
 
     useEffect(() => {
@@ -192,10 +198,20 @@ const Edit = ({
         }));
     };
 
+    const [displayFiles, setDisplayFiles] = useState(() => {
+        return dokumentSurveiParsed.length > 0 ? dokumentSurveiParsed : null;
+    });
+
     const handleFileChange = (selectedFiles: File[] | null) => {
         setFormState((prevState) => ({
             ...prevState,
             dokument: selectedFiles,
+        }));
+    };
+    const handleFileHasilSurveyChange = (selectedFiles: File[] | null) => {
+        setFormState((prevState) => ({
+            ...prevState,
+            dokumen_hasil_survey: selectedFiles,
         }));
     };
 
@@ -243,7 +259,6 @@ const Edit = ({
                 };
             });
         };
-
     return (
         <MainTJSL
             header="Survei"
@@ -341,7 +356,7 @@ const Edit = ({
                         </div>
 
                         {formState.lokasi_alamat.map((lokasi, index) => (
-                            <div key={index} className="position-relative mb-2">
+                            <div key={index} className="mb-2 position-relative">
                                 <GoogleAddress
                                     name={`lokasi_alamat_${index}`}
                                     placeholder={"Masukan Lokasi Survei"}
@@ -354,7 +369,7 @@ const Edit = ({
                                     required={true}
                                     maxLength={255}
                                     addClassLabel="text-primary-tjsl fs-8"
-                                    className="fs-9"
+                                    className="fs-9 pe-5" // Tambahkan padding end biar gak ketimpa ikon
                                 />
                                 {errors.lokasi_alamat && (
                                     <div
@@ -369,14 +384,33 @@ const Edit = ({
                                         "Lokasi Survei" dibutuhkan.
                                     </div>
                                 )}
-                                {/* Tombol hapus lokasi jika lebih dari satu */}
+
                                 {formState.lokasi_alamat.length > 1 && (
                                     <button
                                         type="button"
-                                        className="btn btn-sm btn-outline-danger mt-1"
+                                        className="btn p-0 position-absolute"
+                                        style={{
+                                            right: "10px",
+                                            top: "50%",
+                                            transform: "translateY(-50%)",
+                                            background: "transparent",
+                                            border: "none",
+                                        }}
                                         onClick={() => handleHapusLokasi(index)}
+                                        title="Hapus Lokasi"
                                     >
-                                        <i className="fa fa-trash"></i> Hapus
+                                        <svg
+                                            width="14"
+                                            height="18"
+                                            viewBox="0 0 14 18"
+                                            fill="none"
+                                            xmlns="http://www.w3.org/2000/svg"
+                                        >
+                                            <path
+                                                d="M14 1H10.5L9.5 0H4.5L3.5 1H0V3H14M1 16C1 16.5304 1.21071 17.0391 1.58579 17.4142C1.96086 17.7893 2.46957 18 3 18H11C11.5304 18 12.0391 17.7893 12.4142 17.4142C12.7893 17.0391 13 16.5304 13 16V4H1V16Z"
+                                                fill="#E7242A"
+                                            />
+                                        </svg>
                                     </button>
                                 )}
                             </div>
@@ -410,34 +444,77 @@ const Edit = ({
                         )}
                     </div>
                 </div>
-                <div className="row mt-3">
+                <div className="row justify-content-center mt-3">
+                    <div className="col-6">
+                        <InputForm
+                            type="text"
+                            label="PIC PT.SMI"
+                            name="nama_pic"
+                            value={formState.nama_pic}
+                            readOnly={true}
+                            errorMessage={null}
+                            addClassLabel="text-primary-tjsl fs-8"
+                            className="fs-9"
+                        />
+                    </div>
                     <div className="col-6">
                         <FileInputForms
                             label="Dokumen Survei"
                             placeholder={"Masukan dokumen Survei"}
-                            value={formState.dokument}
+                            value={details.dokument}
                             onChange={handleFileChange}
-                            acceptTypes={"both"}
+                            acceptTypes={"pdf"}
+                            errorMessage={errors.dokument}
                             addClassLabel="text-primary-tjsl fs-8"
                             className="fs-9"
                             multiple={true}
                             maxSize={100}
-                            required={true}
                         />
-                        {errors.dokument && (
-                            <div
-                                className="fs-10"
-                                style={{
-                                    width: "100%",
-                                    color: "#dc3545",
-                                    marginTop: ".25rem",
-                                    fontSize: "80%",
-                                }}
-                            >
-                                "Dokumen Survei" dibutuhkan.
-                            </div>
-                        )}
                     </div>
+                    {errors.dokument && (
+                        <div
+                            className="fs-10"
+                            style={{
+                                width: "100%",
+                                color: "#dc3545",
+                                marginTop: ".25rem",
+                                fontSize: "80%",
+                            }}
+                        >
+                            "Dokumen Survei" dibutuhkan.
+                        </div>
+                    )}
+                </div>
+                <div className="row mt-3">
+                    {formState.status === "Survey" && (
+                        <div className="col-6">
+                            <FileInputForms
+                                label="Dokumen Hasil Survey"
+                                placeholder={"Masukan dokumen hasil survey"}
+                                value={details.dokumen_hasil_survey}
+                                onChange={handleFileHasilSurveyChange}
+                                acceptTypes={"pdf"}
+                                addClassLabel="text-primary-tjsl fs-8"
+                                className="fs-9"
+                                multiple={true}
+                                maxSize={100}
+                                required={false}
+                            />
+                            {errors.dokumen_hasil_survey && (
+                                <div
+                                    className="fs-10"
+                                    style={{
+                                        width: "100%",
+                                        color: "#dc3545",
+                                        marginTop: ".25rem",
+                                        fontSize: "80%",
+                                    }}
+                                >
+                                    "Dokumen Hasil Survey" dibutuhkan.
+                                </div>
+                            )}
+                        </div>
+                    )}
                 </div>
 
                 <div className="row justify-content-center mt-4">

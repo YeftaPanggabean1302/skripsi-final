@@ -346,11 +346,11 @@ const Edit = ({
                             placeholder={"Masukan dokumen FSA"}
                             value={details.dokument}
                             onChange={handleFileChange}
-                            acceptTypes={"both"}
+                            acceptTypes={"pdf"}
                             errorMessage={errors.dokument}
                             addClassLabel="text-primary-tjsl fs-8"
                             className="fs-9"
-                            multiple={false}
+                            multiple={true}
                             maxSize={100}
                         />
                     </div>

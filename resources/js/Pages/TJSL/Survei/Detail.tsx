@@ -10,6 +10,8 @@ import { EndPointRouteTJSL, RouteTJSL } from "@/Enums/TJSL/RouteTJSL";
 import DetailTJSL from "@/Layouts/Components/DetailTJSL";
 import MainTJSL from "@/Layouts/MainTJSL";
 import axios from "axios";
+import { PermissionCheck } from "@/Utils/PermissionCheck";
+import { PermissionTJSL } from "@/Enums/PermissionTJSL";
 import React, { useState } from "react";
 import { usePage } from "@inertiajs/inertia-react";
 import EditButton from "@/Components/PUMK/Components/Buttons/EditButton";
@@ -210,9 +212,42 @@ const Detail = () => {
                         tanggal_survei: formatTanggalFSA(
                             details.tanggal_survey || "Tidak ada survei",
                         ),
-                        lokasi_survei: Array.isArray(details.lokasi_alamat)
-                            ? details.lokasi_alamat.join(", ")
-                            : details.lokasi_alamat || "Tidak ada survei",
+                        lokasi_survei: (() => {
+                            const formatList = (arr: string[]) => {
+                                return arr
+                                    .filter(Boolean)
+                                    .map((item, index) => (
+                                        <div key={index}>{`${
+                                            index + 1
+                                        }. ${item}`}</div>
+                                    ));
+                            };
+
+                            if (Array.isArray(details.lokasi_alamat)) {
+                                return formatList(details.lokasi_alamat);
+                            }
+
+                            if (
+                                typeof details.lokasi_alamat === "string" &&
+                                details.lokasi_alamat.startsWith("[")
+                            ) {
+                                try {
+                                    const arr = JSON.parse(
+                                        details.lokasi_alamat,
+                                    );
+                                    if (Array.isArray(arr)) {
+                                        return formatList(arr);
+                                    }
+                                } catch {}
+                            }
+
+                            return details.lokasi_alamat ? (
+                                <div>1. {details.lokasi_alamat}</div>
+                            ) : (
+                                "Tidak ada survei"
+                            );
+                        })(),
+
                         kegiatan_survei:
                             details.kegiatan_survey || "Tidak ada survei",
                         dokumentSurvei:
@@ -264,12 +299,18 @@ const Detail = () => {
                     <div className="col-6 d-flex justify-content-end">
                         {details.status?.status === "Survey" ? (
                             <>
-                                <EditPicButton
-                                    url={`${EndPointRouteTJSL.SurveiEditPic}/${details.id}`}
-                                    picOptions={picOptions}
-                                    onSuccess={refreshDetails}
-                                    currentPic={details.fsa.proposal.users.name}
-                                />
+                                {PermissionCheck([
+                                    PermissionTJSL.tjslSurveyChangePic,
+                                ]) && (
+                                    <EditPicButton
+                                        url={`${EndPointRouteTJSL.SurveiEditPic}/${details.id}`}
+                                        picOptions={picOptions}
+                                        onSuccess={refreshDetails}
+                                        currentPic={
+                                            details.fsa.proposal.users.name
+                                        }
+                                    />
+                                )}
                                 <DownloadButton
                                     addClass="ml-2"
                                     url={`${EndPointRouteTJSL.SurveiDownload}/${details.id}`}
@@ -282,12 +323,18 @@ const Detail = () => {
                             </>
                         ) : (
                             <>
-                                <EditPicButton
-                                    url={`${EndPointRouteTJSL.SurveiEditPic}/${details.id}`}
-                                    picOptions={picOptions}
-                                    onSuccess={refreshDetails}
-                                    currentPic={details.fsa.proposal.users.name}
-                                />
+                                {PermissionCheck([
+                                    PermissionTJSL.tjslSurveyChangePic,
+                                ]) && (
+                                    <EditPicButton
+                                        url={`${EndPointRouteTJSL.SurveiEditPic}/${details.id}`}
+                                        picOptions={picOptions}
+                                        onSuccess={refreshDetails}
+                                        currentPic={
+                                            details.fsa.proposal.users.name
+                                        }
+                                    />
+                                )}
                                 <DownloadButton
                                     addClass="ml-2"
                                     url={`${EndPointRouteTJSL.SurveiDownload}/${details.id}`}
