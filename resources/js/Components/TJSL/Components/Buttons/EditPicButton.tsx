@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
 import Swal from "sweetalert2";
-import SelectForm from "../../Forms/SelectForms";
-import InputForm from "../../Forms/InputForms";
-import Modal from "../../Modal/Modal";
+import SelectForm from "../Forms/SelectForms";
+import InputForm from "../Forms/InputForms";
+import Modal from "../Modal/Modal";
 import { EndPointRouteTJSL } from "@/Enums/TJSL/RouteTJSL";
 
 interface PicOption {

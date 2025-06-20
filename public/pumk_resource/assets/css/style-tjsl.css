@@ -7102,6 +7102,51 @@ header .form-inline .search-form.close {
     border-radius: 8px;
     font-weight: 400;
 }
+.badge-primary-tjsl-survei{
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 8px;
+  gap: 10px;
+  width: auto; 
+  height: auto; 
+  border: 1px solid #5DB0FF; 
+  border-radius: 4px;
+  background-color: #F8F9FF;
+  color: #5DB0FF;
+  cursor: pointer;
+}
+
+.badge-secondary-tjsl-survei{
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 8px;
+  gap: 10px;
+  width: auto; 
+  height: auto;
+  border: 1px solid #E7242A; 
+  border-radius: 4px;
+  background-color: #FFF8F7; 
+  color: #E7242A;
+  cursor: pointer;
+}
+
+.badge-success-tjsl-survei{
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 8px;
+  gap: 10px;
+  width: auto; 
+  height: auto;
+  border: 1px solid #06A656;
+  border-radius: 4px;
+  background-color: #EAFFE9; 
+  color: #06A656;
+  cursor: pointer;
+}
+
 
 .badge-success-tjsl,
 .badge-warning-tjsl,

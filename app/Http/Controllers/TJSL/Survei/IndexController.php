@@ -4,9 +4,16 @@ namespace App\Http\Controllers\TJSL\Survei;
 use Inertia\Inertia;
 
 use App\Domain\TJSL\LogHistory\Traits\LogHistoryTjslTraits;
+use App\Domain\TJSL\LogHistory\Models\LogHistoryTjsl;
 use App\Domain\TJSL\MasterData\Models\SurveyTjsl;
+use App\Domain\TJSL\MasterData\Models\Proposal;
 use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\Log;
 use DB;
+use ZipArchive;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Auth;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 
 class IndexController extends Controller
@@ -70,7 +77,7 @@ class IndexController extends Controller
     if ($request->has('sortColumn') && !empty($request->input('sortColumn'))) {
         $query->orderBy($request->input('sortColumn'), $request->input("sortOrder"));
     } else {
-        $query->orderBy('form.updated_at', "DESC");
+        $query->orderBy('survei.updated_at', "DESC");
     }
     $data = $query->paginate($request->get('per_page', 10));
     return [
@@ -101,4 +108,270 @@ class IndexController extends Controller
         
     }
 
+    public function edit($id)
+    {
+        
+        if (empty($id)) {
+            return redirect()->route("tjsl.survei.index");
+        }
+        
+        $details = DB::table('survey_tjsl as survei')
+        ->leftJoin('form_survey_awal_tjsl as form', 'survei.fsa_id', '=', 'form.id')
+        ->leftJoin('proposal_tjsl as proposal', 'form.proposal_id', '=', 'proposal.id')
+        ->leftJoin('lembaga_penerima_bantuan_tjsl as lembaga', 'proposal.lembaga_penerima_bantuan_id', '=', 'lembaga.id')
+        ->leftJoin('tema_tjsl as t','proposal.tema_id','=','t.id')
+        ->leftJoin('status_tjsl as st', 'survei.status_id', '=', 'st.id') 
+        ->leftJoin('users as pic_smi', 'proposal.users_pic_id', '=', 'pic_smi.id')
+            ->select(
+            'survei.*',
+            'form.id as fsa_id', 
+            'proposal.id as proposal_id', 
+            'proposal.no_proposal',
+            'proposal.tahun',
+            'proposal.program_kegiatan',
+            'lembaga.nama as nama',
+            'lembaga.nama_pic as nama_pic',
+            't.tema as tema',
+            'st.status as status'
+)
+            ->where('survei.id', $id)
+            ->first();
+            if (empty($details)) {
+            return redirect()->route("tjsl.survei.index");
+        }
+        $proposals = Proposal::whereNull('deleted_at')
+            ->select('id as proposal_id', 'no_proposal')
+            ->get();
+
+        return Inertia::render("TJSL/Survei/Edit", [
+            "details" => $details,
+            "proposals" => $proposals,
+        ]);
+    }
+    public function getDataProposal(Request $request)
+    {
+        $proposal_id = $request->input("proposal_id");
+        $proposal = Proposal::with(['lembagaPenerimaBantuan'])->find($proposal_id);
+
+        if (!$proposal) {
+            return response()->json(['error' => 'Proposal not found'], 404);
+        }
+
+        return response()->json([
+            "tahun" => $proposal->tahun,
+            "no_proposal" => $proposal->no_proposal,
+            "nama" => $proposal->lembagaPenerimaBantuan->nama ?? '',
+        ]);
+        
+    }
+
+    public function update(Request $request)
+{
+    $formData = $request->input('form');
+    $fileData = $request->file('form.dokument');
+    $proposal = $formData['proposal_id'] ?? null;
+    $status   = $request->input('status');
+    $id       = $request->input('id');
+    $curUser  = Auth::user();
+
+    if (empty($id)) {
+        return redirect()->route("tjsl.survei.index")->with('error', 'ID tidak ditemukan!');
+    }
+
+    // Simpan file jika ada
+    $fileNames = [];
+if (!empty($fileData)) {
+    if (is_array($fileData)) {
+        foreach ($fileData as $file) {
+            $filename = $file->getClientOriginalName();
+            $file->storeAs('tjsl/uploads/survei', $filename, 'public');
+            $fileNames[] = $filename;
+        }
+    } else {
+        $filename = $fileData->getClientOriginalName();
+        $fileData->storeAs('tjsl/uploads/survei', $filename, 'public');
+        $fileNames[] = $filename;
+    }
+    } else {
+    $oldDokumen = $formData['dokument'] ?? [];
+        if (is_string($oldDokumen)) {
+        $oldDokumen = json_decode($oldDokumen, true) ?? [];
+    }
+    $fileNames = $oldDokumen;
+}
+
+    // Ambil ID Status
+    $status_tjsl = DB::table('status_tjsl')->where('status', $status)->first();
+    if (!$status_tjsl) {
+        return redirect()->route("tjsl.survei.index")->with('error', 'Status not found!');
+    }
+    $status_id = $status_tjsl->id;
+
+    Log::info('Proposal ID:', [$proposal]);
+    $proposal_tjsl = DB::table('proposal_tjsl')->where('id', $proposal)->first();
+    // Ambil ID Proposal
+    $proposal_tjsl = DB::table('proposal_tjsl')->where('id', $proposal)->first();
+    if (!$proposal_tjsl) {
+        return redirect()->route("tjsl.survei.index")->with('error', 'Nomor proposal not found!');
+    }
+    $proposal_id = $proposal_tjsl->id;
+
+    // Data yang disimpan
+   $save_data = [
+    'fsa_id'         => $formData['fsa_id'], // pastikan field ini dikirim
+    'tanggal_survey' => Carbon::parse($formData['tanggal_survey'])->format('Y-m-d'),
+    'lokasi_alamat'  => json_encode($formData['lokasi_alamat'] ?? []),
+    'longitude'      => $formData['longitude'],
+    'latitude'       => $formData['latitude'],
+    'kegiatan_survey'=> $formData['kegiatan_survey'],
+    'dokument'       => json_encode($fileNames ?? []),
+    'users_pic_id'   => $proposal_tjsl->users_pic_id ,
+    'status_id'      => $status_id,
+    'updated_by'     => $curUser->id,
+    'updated_at'     => Carbon::now(),
+];
+
+    DB::beginTransaction();
+
+    try {
+        // Update data
+        SurveyTjsl::where('id', $id)->update($save_data);
+
+        // Simpan log (jika ada fungsi ini)
+        $this->saveLog('survey_tjsl', $id, "update record status : " . $status, $curUser->id);
+
+        DB::commit();
+
+        return redirect()->route("tjsl.survei.index")->with('success', 'Data updated successfully!');
+    } catch (\Throwable $th) {
+        DB::rollBack();
+
+        Log::error('Error update Survei: ' . $th->getMessage());
+
+        return redirect()->route("tjsl.survei.index")->with('error', 'Something went wrong!');
+    }
+}
+
+
+    public function setTidakSurvei(Request $request, $id)
+    {
+    $survei = SurveyTJSL::findOrFail($id);
+    $survei->status_id = $request->input('status_id', 8); // default 8
+    $survei->save();
+
+    return response()->json([
+        'success' => true,
+        'message' => 'Status berhasil diubah menjadi Tidak Survei.',
+        'data' => $survei,
+    ]);
+}
+
+    public function refreshDetail($id)
+    {
+        if (empty($id)) {
+            return response()->json(['success' => false, 'message' => 'ID tidak ditemukan!'], 404);
+        }
+
+        // Get Detail FSA beserta relasi
+        $details = SurveyTjsl::with([
+            'fsa.proposal',
+            'fsa.proposal.lembagaPenerimaBantuan',
+            'fsa.proposal.tema',
+            'fsa.proposal.users',
+            'status',
+        ])->where("id", $id)->first();
+
+        if (empty($details)) {
+            return response()->json(['success' => false, 'message' => 'Data tidak ditemukan!'], 404);
+        }
+
+        // Log jika perlu
+        $this->auditCustomLog(SurveyTjsl::class, "Open Detail Tab", $id);
+
+        // Kembalikan JSON, bukan Inertia
+        return response()->json([
+            'success' => true,
+            'details' => $details
+        ]);
+    }
+
+    public function getHistoryLogs($id)
+    {
+        $query = LogHistoryTjsl::where('ids_primary_module', $id)->where("modules", "survey_tjsl")->orderBy("created_at", "DESC")->get();
+
+        return [
+            'data' => $query
+        ];
+    }
+
+     public function download($id)
+{
+    $curUser = Auth::user();
+    $fileNotExist = [];
+
+    // Ambil data survei
+    $survei = SurveyTjsl::with('fsa')->find($id);
+    if (empty($survei)) {
+        return redirect()->route("tjsl.survei.index")->with('error', 'Data survei tidak ditemukan!');
+    }
+
+    // Ambil file survei
+    $filesSurvei = json_decode($survei->dokument ?? '[]');
+
+    // Ambil data FSA (form_survey_awal_tjsl)
+    $fsa = $survei->fsa;
+    $filesFsa = [];
+    if ($fsa && !empty($fsa->dokument)) {
+        $filesFsa = json_decode($fsa->dokument);
+    }
+
+    // Gabungkan file dan cek keberadaan
+    $files = [];
+    foreach ($filesSurvei as $file) {
+        $fullPath = public_path('storage/tjsl/uploads/survei/' . $file);
+        if (File::exists($fullPath)) {
+            $files[] = [
+                'path' => $fullPath,
+                'name' => 'survei/' . basename($file)
+            ];
+        } else {
+            $fileNotExist[] = $file;
+        }
+    }
+    foreach ($filesFsa as $file) {
+        $fullPath = public_path('storage/tjsl/uploads/fsa/' . $file);
+        if (File::exists($fullPath)) {
+            $files[] = [
+                'path' => $fullPath,
+                'name' => 'fsa/' . basename($file)
+            ];
+        } else {
+            $fileNotExist[] = $file;
+        }
+    }
+
+    if (empty($files)) {
+        return redirect()->route("tjsl.survei.index")->with('error', 'No file can be downloaded!');
+    }
+
+    // Buat ZIP
+    $zip = new ZipArchive();
+    $zipFileName = 'dokumen_survei_fsa_' . '.zip';
+    $zipFilePath = storage_path('app/public/' . $zipFileName);
+
+    if ($zip->open($zipFilePath, ZipArchive::CREATE) !== TRUE) {
+        return redirect()->route("tjsl.survei.index")->with('error', 'Failed to create zip file!');
+    }
+
+    foreach ($files as $file) {
+        $zip->addFile($file['path'], $file['name']);
+    }
+    $zip->close();
+
+    // Log jika perlu
+    $this->saveLog('survey_tjsl', $id, "download dokumen survei & fsa", $curUser->id);
+    $this->auditCustomLog(SurveyTjsl::class, "Download All", $id);
+
+    return response()->download($zipFilePath)->deleteFileAfterSend(true);
+    }
 }

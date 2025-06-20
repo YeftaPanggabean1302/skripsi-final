@@ -40,11 +40,14 @@ export const RouteTJSL = {
     DetailSurvei: "/tjsl/survei/detail",
     EditSurvei: "/tjsl/survei/edit",
     DeleteSurvei: "/tjsl/survei/delete",
+    SurveiSetTidakSurvei: "/tjsl/survei/set-tidak-survey",
+
     Partai: "/tjsl/setting-parameter/partai",
     CreatePartai: "/tjsl/setting-parameter/partai/create",
     DetailPartai: "/tjsl/setting-parameter/partai/detail",
     EditPartai: "/tjsl/setting-parameter/partai/edit",
     DeletePartai: "/tjsl/setting-parameter/partai/delete",
+    
 };
 
 export const EndPointRouteTJSL = {

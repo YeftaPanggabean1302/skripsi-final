@@ -112,9 +112,18 @@ Route::middleware('auth')->group(function () {
     });
 
     Route::prefix('survei')->group(function () {
+        
         Route::get('/', [SurveiController::class, 'index'])->name('survei.index');
         Route::get('/list',[SurveiController::class, 'list'])->name('survei.list');
         Route::get('/detail/{id}', [SurveiController::class, 'detail'])->name('survei.detail');
+        Route::get("/edit/{id}", [SurveiController::class, 'edit'])->name("survei.edit");
+        Route::get("historylog/{id}",[SurveiController::class,'getHistoryLogs']);
+        Route::get('/download/{id}', [SurveiController::class, 'download']);
+
+        Route::post('/get-proposal', [SurveiController::class, 'getDataProposal'])->name('survei.get-proposal');
+        Route::post("/edit", [SurveiController::class, 'update'])->name("survei.update");
+        Route::post('/set-tidak-survey/{id}', [SurveiController::class,'setTidakSurvei']);
+        Route::post('/refresh-detail/{id}', [SurveiController::class, 'refreshDetail'])->name('survei.refresh-detail');
     });
 
     //Seetting Parameter Routes
