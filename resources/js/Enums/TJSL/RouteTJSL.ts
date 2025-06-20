@@ -20,6 +20,7 @@ export const RouteTJSL = {
     DetailProposal: "/tjsl/proposal/detail",
     EditProposal: "/tjsl/proposal/edit",
     DetailViewProposal: "/tjsl/proposal/detail/view",
+    ViewProposal: "/tjsl/proposal/view",
 
     LembagaPenerimaBantuan: "/tjsl/lembaga-penerima-bantuan",
     ViewLembagaPenerimaBantuan: "/tjsl/lembaga-penerima-bantuan/view",
@@ -40,6 +41,7 @@ export const RouteTJSL = {
     DetailSurvei: "/tjsl/survei/detail",
     EditSurvei: "/tjsl/survei/edit",
     DeleteSurvei: "/tjsl/survei/delete",
+
     SurveiSetTidakSurvei: "/tjsl/survei/set-tidak-survey",
 
     Partai: "/tjsl/setting-parameter/partai",
@@ -47,6 +49,18 @@ export const RouteTJSL = {
     DetailPartai: "/tjsl/setting-parameter/partai/detail",
     EditPartai: "/tjsl/setting-parameter/partai/edit",
     DeletePartai: "/tjsl/setting-parameter/partai/delete",
+
+    StakeholderType: "/tjsl/setting-parameter/stakeholder-type",
+    CreateStakeholderType: "/tjsl/setting-parameter/stakeholder-type/create",
+    DetailStakeholderType: "/tjsl/setting-parameter/stakeholder-type/detail",
+    EditStakeholderType: "/tjsl/setting-parameter/stakeholder-type/edit",
+    DeleteStakeholderType: "/tjsl/setting-parameter/stakeholder-type/delete",
+
+    Tema: "/tjsl/setting-parameter/tema",
+    CreateTema: "/tjsl/setting-parameter/tema/create",
+    DetailTema: "/tjsl/setting-parameter/tema/detail",
+    EditTema: "/tjsl/setting-parameter/tema/edit",
+    DeleteTema: "/tjsl/setting-parameter/tema/delete",
     
 };
 
@@ -115,16 +129,26 @@ export const EndPointRouteTJSL = {
 
     SurveiList: "/tjsl/survei/list",
     SurveiStore: "/tjsl/survei/create",
-    SurveiUpdate: "/tjsl/survei/edit",  
+    SurveiUpdate: "/tjsl/survei/edit",
     SurveiHistoryLog: "/tjsl/survei/historylog",
     SurveiGetDataProposal: "/tjsl/survei/get-proposal",
     SurveiGetPicName: "/tjsl/survei/pic-names",
     SurveiDownload: "/tjsl/survei/download",
     SurveiRefreshDetail: "/tjsl/survei/refresh-detail",
     SurveiEditPic: "/tjsl/survei/edit-pic",
-    
+
     PartaiList: "/tjsl/setting-parameter/partai/list",
     PartaiStore: "/tjsl/setting-parameter/partai/create",
     PartaiDelete: "/tjsl/setting-parameter/partai/delete",
     PartaiUpdate: "/tjsl/setting-parameter/partai/update",
+
+    StakeholderTypeList: "/tjsl/setting-parameter/stakeholder-type/list",
+    StakeholderTypeStore: "/tjsl/setting-parameter/stakeholder-type/create",
+    StakeholderTypeDelete: "/tjsl/setting-parameter/stakeholder-type/delete",
+    StakeholderTypeUpdate: "/tjsl/setting-parameter/stakeholder-type/update",
+
+    TemaList: "/tjsl/setting-parameter/tema/list",
+    TemaStore: "/tjsl/setting-parameter/tema/create",
+    TemaDelete: "/tjsl/setting-parameter/tema/delete",
+    TemaUpdate: "/tjsl/setting-parameter/tema/update",
 };

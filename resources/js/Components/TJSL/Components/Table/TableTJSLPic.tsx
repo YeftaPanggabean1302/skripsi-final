@@ -162,10 +162,13 @@ const TableTJSLPic = ({
                     )}
                     {showPicFilter && (
                         <FilterBoxPic
-                            items={picOptions.map((users) => ({
-                                label: users.name,
-                                value: users.id,
-                            }))}
+                            items={[
+                                { label: "Semua PIC", value: 0 },
+                                ...picOptions.map((users) => ({
+                                    label: users.name,
+                                    value: users.id,
+                                })),
+                            ]}
                             onChange={setPicFilter}
                             defaultValue={picFilter}
                             placeholderOptions={"PIC PT.SMI"}

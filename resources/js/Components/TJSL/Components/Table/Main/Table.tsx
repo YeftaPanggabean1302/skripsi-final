@@ -658,6 +658,7 @@ const Table = ({
                                                                     ? "badge badge-danger-tjsl"
                                                                     : [
                                                                           "jatuh tempo",
+                                                                          "Menunggu Persetujuan",
                                                                       ].includes(
                                                                           row[
                                                                               col
