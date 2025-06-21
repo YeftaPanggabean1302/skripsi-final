@@ -13,6 +13,7 @@ use App\Http\Controllers\TJSL\MasterData\SeettingParameter\Partai\IndexControlle
 use App\Http\Controllers\TJSL\MasterData\SeettingParameter\StakeholderType\IndexController as StakeholderTypeController;
 use App\Http\Controllers\TJSL\MasterData\SeettingParameter\Tema\IndexController as TemaController;
 use App\Http\Controllers\TJSL\MasterData\SeettingParameter\Sdgs\IndexController as SdgsController;
+use App\Http\Controllers\TJSL\MasterData\SeettingParameter\GeneralSetting\IndexController as GeneralSettingController;
 
 Route::middleware('auth')->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
@@ -200,6 +201,24 @@ Route::middleware('auth')->group(function () {
             Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_MASTER_SDG_DELETE)
             ->post('/delete/{id}', [SdgsController::class, 'destroy'])->name('setting-parameter.sdgs.delete');
         });
-    });
 
+        Route::prefix('general-setting')->group(function () {
+            Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_GENERAL_SETTING_VIEW)
+            ->get("/", [GeneralSettingController::class, 'index'])->name("setting-parameter.general-setting.index");
+            Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_GENERAL_SETTING_VIEW)
+            ->get('/list', [GeneralSettingController::class, 'list'])->name('setting-parameter.general-setting.list');
+            Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_GENERAL_SETTING_CREATE)
+            ->get("/create", [GeneralSettingController::class, 'create'])->name("setting-parameter.general-setting.create");
+            Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_GENERAL_SETTING_CREATE)
+            ->post("/create", [GeneralSettingController::class, 'store'])->name("setting-parameter.general-setting.store");            
+            Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_GENERAL_SETTING_EDIT)
+            ->get('/detail/{id}', [GeneralSettingController::class, 'detail'])->name('setting-parameter.general-setting.detail');
+            Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_GENERAL_SETTING_EDIT)
+            ->get('/edit/{id}', [GeneralSettingController::class, 'edit'])->name('setting-parameter.general-setting.edit');
+            Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_GENERAL_SETTING_EDIT)
+            ->post('/update', [GeneralSettingController::class, 'update'])->name('setting-parameter.general-setting.update');
+            Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_GENERAL_SETTING_DELETE)
+            ->post('/delete/{id}', [GeneralSettingController::class, 'destroy'])->name('setting-parameter.general-setting.delete');
+        });
+    });
 });

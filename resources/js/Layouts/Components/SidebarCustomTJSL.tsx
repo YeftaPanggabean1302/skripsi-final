@@ -47,7 +47,8 @@ const SidebarCustomTJSL = () => {
         "partai",
         "stakeholder-type",
         "tema",
-        "sdgs"
+        "sdgs",
+        "general-setting",
     ];
 
     const [isOpen, setIsOpen] = useState(false);
@@ -355,6 +356,17 @@ const SidebarCustomTJSL = () => {
                                             ),
                                             havePermission: PermissionCheck([
                                                 PermissionTJSL.tjslMasterSdgView.toString(),
+                                            ]),
+                                        },
+                                        {
+                                            text: "General Setting",
+                                            link: "/tjsl/setting-parameter/general-setting",
+                                            isActive: RouteActiveCheck(
+                                                urlAfterSettings,
+                                                ["general-setting"],
+                                            ),
+                                            havePermission: PermissionCheck([
+                                                PermissionTJSL.tjslGeneralSettingView.toString(),
                                             ]),
                                         },
                                     ],

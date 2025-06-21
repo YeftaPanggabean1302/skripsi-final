@@ -97,3 +97,11 @@ export const TableSdgs = [
     { header: "Gambar", accessorKey: "image_url" },
     { header: "Aksi", accessorKey: "id" }
 ];
+
+export const TableGeneralSettingColumns = [
+    { header: "No", accessorKey: "index" },
+    { header: "Nama", accessorKey: "name" },
+    { header: "Tipe", accessorKey: "type" },
+    { header: "Nilai", accessorKey: "value" },
+    { header: "Aksi", accessorKey: "id" }
+];
