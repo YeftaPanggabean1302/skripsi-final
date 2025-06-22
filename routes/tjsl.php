@@ -117,9 +117,18 @@ Route::middleware('auth')->group(function () {
     });
 
     Route::prefix('survei')->group(function () {
-        Route::get('/', [SurveiController::class, 'index'])->name('survei.index');
-        Route::get('/list',[SurveiController::class, 'list'])->name('survei.list');
-        Route::get('/detail/{id}', [SurveiController::class, 'detail'])->name('survei.detail');
+        Route::middleware('permissiontjsl:'.PermissionConstant::TJSL_SURVEY_VIEW)->get('/', [SurveiController::class, 'index'])->name('survei.index');
+        Route::middleware('permissiontjsl:'.PermissionConstant::TJSL_SURVEY_EDIT)->get("/edit/{id}", [SurveiController::class, 'edit'])->name("survei.edit");
+        Route::middleware('permissiontjsl:'.PermissionConstant::TJSL_SURVEY_VIEW)->get('/list',[SurveiController::class, 'list'])->name('survei.list');
+        Route::middleware('permissiontjsl:'.PermissionConstant::TJSL_SURVEY_VIEW)->get('/detail/{id}', [SurveiController::class, 'detail'])->name('survei.detail');
+        Route::get("historylog/{id}",[SurveiController::class,'getHistoryLogs']);
+        Route::get('/download/{id}', [SurveiController::class, 'download']);
+
+        Route::post('/get-proposal', [SurveiController::class, 'getDataProposal'])->name('survei.get-proposal');
+        Route::post("/edit", [SurveiController::class, 'update'])->name("survei.update");
+        Route::post('/set-tidak-survey/{id}', [SurveiController::class,'setTidakSurvei']);
+        Route::post('/refresh-detail/{id}', [SurveiController::class, 'refreshDetail'])->name('survei.refresh-detail');
+        Route::post('/edit-pic/{id}', [SurveiController::class, 'editPic'])->name('tjsl.survei.edit-pic');
     });
 
     //Seetting Parameter Routes

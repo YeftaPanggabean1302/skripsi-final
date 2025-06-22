@@ -1,48 +1,46 @@
 import DeleteButton from "@/Components/TJSL/Components/Buttons/DeleteButton";
 import DownloadButton from "@/Components/TJSL/Components/Buttons/DownloadButton";
-import EditButton from "@/Components/TJSL/Components/Buttons/EditButton";
+import EditButtonSurvei from "@/Components/TJSL/Components/Buttons/EditButtonSurvei";
+import TidakButuhSurveiButton from "@/Components/TJSL/Components/Buttons/TidakButuhSurveiButton";
 import CardNoHeader from "@/Components/TJSL/Components/Cards/CardNoHeader";
-import PdfPreview from "@/Components/TJSL/Components/IFrame/PdfPreview";
 import WorkLogHistory from "@/Components/TJSL/Components/LogHistoryAno/WorkLogHistory";
 import VerticalTableTJSL from "@/Components/TJSL/Components/Table/VerticalTableTJSL";
+import EditPicButton from "@/Components/TJSL/Components/Buttons/EditPicButton";
 import { EndPointRouteTJSL, RouteTJSL } from "@/Enums/TJSL/RouteTJSL";
 import DetailTJSL from "@/Layouts/Components/DetailTJSL";
 import MainTJSL from "@/Layouts/MainTJSL";
-import { dateFormat } from "@/Utils/utils";
-import { useState } from "react";
 import axios from "axios";
-import React from "react";
-import EditPicButton from "@/Components/TJSL/Components/Buttons/FSA/EditPicButton";
+import { PermissionCheck } from "@/Utils/PermissionCheck";
+import { PermissionTJSL } from "@/Enums/PermissionTJSL";
+import React, { useState } from "react";
 import { usePage } from "@inertiajs/inertia-react";
+import EditButton from "@/Components/PUMK/Components/Buttons/EditButton";
 
 interface DetailProps {
     details: {
         id: number;
-        status: {
-            status: string;
-        };
+        status: { status: string };
+        tanggal_survey: string;
+        lokasi_alamat: string;
+        dokument: string;
+        kegiatan_survey: string;
         fsa: {
             tanggal_fsa: string;
             jumlah_bantuan_diajukan: string | number;
             tahapan: string;
+            dokument: string;
             proposal: {
                 tahun: string;
                 no_proposal: string;
-                dokument: string;
                 program_kegiatan: string;
-                lembaga_penerima_bantuan: {
-                    nama: string;
-                };
-                users: {
-                    name: string;
-                };
-                tema: {
-                    tema: string;
-                };
+                lembaga_penerima_bantuan: { nama: string };
+                users: { name: string };
+                tema: { tema: string };
             };
         };
     };
 }
+
 const formatTanggalFSA = (tanggal: string | null | undefined) => {
     if (!tanggal) return "-";
     const parts = tanggal.split("-");
@@ -55,40 +53,213 @@ const Detail = () => {
         details: DetailProps["details"];
         picOptions: any;
     };
-    let dokument: string[] = [];
 
-    const [details, setDetails] = React.useState(initialDetails);
-    const [showEditPic, setShowEditPic] = useState(false);
-    const [namaPic, setNamaPic] = useState(details.fsa.proposal.users.name);
-    const [loadingPic, setLoadingPic] = useState(false);
-    const [errorPic, setErrorPic] = useState<string | null>(null);
-    const [successPic, setSuccessPic] = useState<string | null>(null);
+    const [details, setDetails] = useState(initialDetails);
+    const [activeTab, setActiveTab] = useState("form");
+    const tabs = [
+        { key: "form", label: "Form Survei Awal" },
+        { key: "survei", label: "Survei" },
+    ];
 
-    if (details.fsa.proposal.dokument) {
+    let dokumentFsa: string[] = [];
+    if (details.fsa.dokument) {
         try {
-            const parsed = JSON.parse(details.fsa.proposal.dokument);
-            dokument = Array.isArray(parsed) ? parsed : [parsed];
+            const parsed = JSON.parse(details.fsa.dokument);
+            dokumentFsa = Array.isArray(parsed) ? parsed : [parsed];
         } catch {
-            dokument = [details.fsa.proposal.dokument];
+            dokumentFsa = [details.fsa.dokument];
         }
     }
-    const textDokument = dokument.join(",");
-    const firstFileName = dokument[0];
-    const pdfSource = `storage/tjsl/uploads/survei/${firstFileName}`;
+
+    let dokumentSurvei: string[] = [];
+    if (details.dokument) {
+        try {
+            const parsed = JSON.parse(details.dokument);
+            dokumentSurvei = Array.isArray(parsed) ? parsed : [parsed];
+        } catch {
+            dokumentSurvei = [details.dokument];
+        }
+    }
+    const textDokumentSurvei = dokumentSurvei.join(",");
+    const textDokument = dokumentFsa.join(",");
 
     const refreshDetails = async () => {
         try {
             const res = await axios.post(
                 `${EndPointRouteTJSL.SurveiRefreshDetail}/${details.id}`,
             );
-
-            // Inertia returns a full page, so extract the props
             if (res.data) {
                 setDetails(res.data.details);
             }
         } catch (e) {
-            // Optionally handle error
+            console.error(e);
         }
+    };
+
+    const renderTabContent = (idx: number) => {
+        if (tabs[idx].key === "form") {
+            return (
+                <VerticalTableTJSL
+                    labels={[
+                        {
+                            label: "Tahun Usulan Proposal",
+                            key: "tahun",
+                        },
+                        {
+                            label: "Nomor Proposal",
+                            key: "no_proposal",
+                        },
+                        {
+                            label: "Nama Lembaga Penerima Bantuan",
+                            key: "nama_lembaga",
+                        },
+
+                        {
+                            label: "Tanggal FSA",
+                            key: "tanggal_fsa",
+                        },
+                        {
+                            label: "Sektor TJSL",
+                            key: "tema",
+                        },
+                        {
+                            label: "Program Kegiatan",
+                            key: "program_kegiatan",
+                        },
+                        {
+                            label: "Jumlah Bantuan Yang Diajukan",
+                            key: "jumlah_bantuan_diajukan",
+                        },
+                        {
+                            label: "Tahapan",
+                            key: "tahapan",
+                        },
+                        {
+                            label: "Dokumen FSA",
+                            key: "dokumentFsa",
+                        },
+                    ]}
+                    data={{
+                        tahun: details.fsa.proposal.tahun,
+                        no_proposal: details.fsa.proposal.no_proposal,
+                        nama_lembaga:
+                            details.fsa.proposal.lembaga_penerima_bantuan.nama,
+                        tanggal_fsa: formatTanggalFSA(details.fsa.tanggal_fsa),
+                        tema: details.fsa.proposal?.tema?.tema,
+                        program_kegiatan: details.fsa.proposal.program_kegiatan,
+                        jumlah_bantuan_diajukan:
+                            details.fsa.jumlah_bantuan_diajukan,
+                        tahapan: details.fsa.tahapan,
+                        dokumentFsa: dokumentFsa.length > 0 ? textDokument : "",
+                    }}
+                />
+            );
+        }
+
+        if (tabs[idx].key === "survei") {
+            return (
+                <VerticalTableTJSL
+                    labels={[
+                        {
+                            label: "Tahun Usuluan Proposal",
+                            key: "tahun_proposal",
+                        },
+                        {
+                            label: "Nomor Proposal",
+                            key: "no_proposal",
+                        },
+                        {
+                            label: "Nama Lembaga Penerima Bantuan",
+                            key: "nama_lembaga",
+                        },
+                        {
+                            label: "Sektor TJSL",
+                            key: "tema",
+                        },
+                        {
+                            label: "Program Kegiatan",
+                            key: "program_kegiatan",
+                        },
+                        {
+                            label: "Nominal Bantuan",
+                            key: "nominal_bantuan",
+                        },
+                        {
+                            label: "Tanggal Survei",
+                            key: "tanggal_survei",
+                        },
+                        {
+                            label: "Lokasi Survei",
+                            key: "lokasi_survei",
+                        },
+                        {
+                            label: "Kegiatan Survei",
+                            key: "kegiatan_survei",
+                        },
+                        {
+                            label: "Dokumen Survei",
+                            key: "dokumentSurvei",
+                        },
+                    ]}
+                    data={{
+                        tahun_proposal: details.fsa.proposal.tahun,
+                        no_proposal: details.fsa.proposal.no_proposal,
+                        nama_lembaga:
+                            details.fsa.proposal.lembaga_penerima_bantuan.nama,
+                        tema: details.fsa.proposal?.tema?.tema,
+                        program_kegiatan: details.fsa.proposal.program_kegiatan,
+                        nominal_bantuan: details.fsa.jumlah_bantuan_diajukan,
+                        tanggal_survei: formatTanggalFSA(
+                            details.tanggal_survey || "Tidak ada survei",
+                        ),
+                        lokasi_survei: (() => {
+                            const formatList = (arr: string[]) => {
+                                return arr
+                                    .filter(Boolean)
+                                    .map((item, index) => (
+                                        <div key={index}>{`${
+                                            index + 1
+                                        }. ${item}`}</div>
+                                    ));
+                            };
+
+                            if (Array.isArray(details.lokasi_alamat)) {
+                                return formatList(details.lokasi_alamat);
+                            }
+
+                            if (
+                                typeof details.lokasi_alamat === "string" &&
+                                details.lokasi_alamat.startsWith("[")
+                            ) {
+                                try {
+                                    const arr = JSON.parse(
+                                        details.lokasi_alamat,
+                                    );
+                                    if (Array.isArray(arr)) {
+                                        return formatList(arr);
+                                    }
+                                } catch {}
+                            }
+
+                            return details.lokasi_alamat ? (
+                                <div>1. {details.lokasi_alamat}</div>
+                            ) : (
+                                "Tidak ada survei"
+                            );
+                        })(),
+
+                        kegiatan_survei:
+                            details.kegiatan_survey || "Tidak ada survei",
+                        dokumentSurvei:
+                            dokumentSurvei.length > 0
+                                ? textDokumentSurvei
+                                : "Tidak ada survei",
+                    }}
+                />
+            );
+        }
+
+        return null;
     };
 
     return (
@@ -104,55 +275,87 @@ const Detail = () => {
                         <label>Status Survei : </label>
                         {details.status?.status === "Baru" ? (
                             <button
-                                type="button"
-                                className="badge badge-warning-tjsl ml-2"
+                                className="badge badge-primary-tjsl-survei ml-2"
                                 style={{ pointerEvents: "none" }}
                             >
                                 Baru
                             </button>
-                        ) : details.status?.status === "Draft" ? (
+                        ) : details.status?.status === "Tidak Survey" ? (
                             <button
-                                type="button"
-                                className="badge badge-warning-tjsl ml-2"
+                                className="badge badge-secondary-tjsl-survei ml-2"
                                 style={{ pointerEvents: "none" }}
                             >
-                                Draft
+                                Tidak Survei
                             </button>
                         ) : (
                             <button
-                                type="button"
-                                className="badge badge-success-tjsl ml-2"
+                                className="badge badge-success-tjsl-survei ml-2"
                                 style={{ pointerEvents: "none" }}
                             >
-                                Selesai
+                                Survei
                             </button>
                         )}
                     </div>
                     <div className="col-6 d-flex justify-content-end">
-                        <EditPicButton
-                            url={`${EndPointRouteTJSL.SurveiEditPic}/${details.id}`}
-                            picOptions={picOptions}
-                            onSuccess={refreshDetails}
-                            currentPic={details.fsa.proposal.users.name}
-                        />
-                        <DownloadButton
-                            addClass="ml-2"
-                            url={`${EndPointRouteTJSL.SurveiDownload}/${details.id}`}
-                        />
-                        <EditButton
-                            label={" Butuh Survei"}
-                            addClass="ml-2"
-                            url={`${RouteTJSL.EditSurvei}/${details.id}`}
-                        />
+                        {details.status?.status === "Survey" ? (
+                            <>
+                                {PermissionCheck([
+                                    PermissionTJSL.tjslSurveyChangePic,
+                                ]) && (
+                                    <EditPicButton
+                                        url={`${EndPointRouteTJSL.SurveiEditPic}/${details.id}`}
+                                        picOptions={picOptions}
+                                        onSuccess={refreshDetails}
+                                        currentPic={
+                                            details.fsa.proposal.users.name
+                                        }
+                                    />
+                                )}
+                                <DownloadButton
+                                    addClass="ml-2"
+                                    url={`${EndPointRouteTJSL.SurveiDownload}/${details.id}`}
+                                />
+                                <EditButton
+                                    label=" Survei"
+                                    addClass="ml-2"
+                                    url={`${RouteTJSL.EditSurvei}/${details.id}`}
+                                />
+                            </>
+                        ) : (
+                            <>
+                                {PermissionCheck([
+                                    PermissionTJSL.tjslSurveyChangePic,
+                                ]) && (
+                                    <EditPicButton
+                                        url={`${EndPointRouteTJSL.SurveiEditPic}/${details.id}`}
+                                        picOptions={picOptions}
+                                        onSuccess={refreshDetails}
+                                        currentPic={
+                                            details.fsa.proposal.users.name
+                                        }
+                                    />
+                                )}
+                                <DownloadButton
+                                    addClass="ml-2"
+                                    url={`${EndPointRouteTJSL.SurveiDownload}/${details.id}`}
+                                />
 
-                        <DeleteButton
-                            addClass="ml-2"
-                            apiUrl={`${RouteTJSL.DeleteSurvei}/${details.id}`}
-                            redirectUrl={RouteTJSL.Survei}
-                        />
+                                <EditButtonSurvei
+                                    label="Butuh survei"
+                                    addClass="ml-2"
+                                    url={`${RouteTJSL.EditSurvei}/${details.id}`}
+                                />
+                                <TidakButuhSurveiButton
+                                    addClass="ml-2"
+                                    apiUrl={`${RouteTJSL.SurveiSetTidakSurvei}/${details.id}`}
+                                    onSuccess={refreshDetails}
+                                />
+                            </>
+                        )}
                     </div>
+
                     <div className="col-12 mt-3">
-                        <CardNoHeader>
+                        <CardNoHeader addClassCard="pb-0">
                             <div className="col-12 mb-4 pl-0">
                                 <label
                                     style={{
@@ -161,70 +364,67 @@ const Detail = () => {
                                     }}
                                 >
                                     <b style={{ color: "var(--blue-navtabs)" }}>
-                                        Detil Form Survei
+                                        Detil Survei
                                     </b>
                                 </label>
                             </div>
-                            <VerticalTableTJSL
-                                labels={[
-                                    {
-                                        label: "Tahun Usulan Proposal",
-                                        key: "tahun",
-                                    },
-                                    {
-                                        label: "Nomor Proposal",
-                                        key: "no_proposal",
-                                    },
-                                    {
-                                        label: "Nama Lembaga Penerima Bantuan",
-                                        key: "nama_lembaga",
-                                    },
-
-                                    {
-                                        label: "Tanggal FSA",
-                                        key: "tanggal_fsa",
-                                    },
-                                    {
-                                        label: "Sektor TJSL",
-                                        key: "tema",
-                                    },
-                                    {
-                                        label: "Program Kegiatan",
-                                        key: "program_kegiatan",
-                                    },
-                                    {
-                                        label: "Jumlah Bantuan Yang Diajukan",
-                                        key: "jumlah_bantuan_diajukan",
-                                    },
-                                    {
-                                        label: "Tahapan",
-                                        key: "tahapan",
-                                    },
-                                    {
-                                        label: "Dokumen Proposal",
-                                        key: "dokument",
-                                    },
-                                ]}
-                                data={{
-                                    tahun: details.fsa.proposal.tahun,
-                                    no_proposal:
-                                        details.fsa.proposal.no_proposal,
-                                    nama_lembaga:
-                                        details.fsa.proposal
-                                            .lembaga_penerima_bantuan.nama,
-                                    tanggal_fsa: formatTanggalFSA(
-                                        details.fsa.tanggal_fsa,
-                                    ),
-                                    tema: details.fsa.proposal?.tema?.tema,
-                                    program_kegiatan:
-                                        details.fsa.proposal.program_kegiatan,
-                                    jumlah_bantuan_diajukan:
-                                        details.fsa.jumlah_bantuan_diajukan,
-                                    tahapan: details.fsa.tahapan,
-                                    dokument:
-                                        dokument.length > 0 ? textDokument : "",
-                                }}
-                            />
+                            <div className="card card-border shadow mt-3">
+                                <div className="custom-tabs-tjsl">
+                                    <ul
+                                        className="nav nav-tabs"
+                                        style={{ overflow: "unset" }}
+                                        role="tablist"
+                                    >
+                                        {tabs.map((tab) => (
+                                            <li
+                                                className="nav-item"
+                                                key={tab.key}
+                                            >
+                                                <a
+                                                    className={`nav-link ${
+                                                        activeTab === tab.key
+                                                            ? "active show font-weight-bold"
+                                                            : "not-active"
+                                                    }`}
+                                                    id={`${tab.key}-tab`}
+                                                    type="button"
+                                                    role="tab"
+                                                    aria-controls={tab.key}
+                                                    aria-selected={
+                                                        activeTab === tab.key
+                                                    }
+                                                    onClick={() =>
+                                                        setActiveTab(tab.key)
+                                                    }
+                                                >
+                                                    {tab.label}
+                                                </a>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                    <div
+                                        className="tab-content"
+                                        style={{ height: "550px" }}
+                                    >
+                                        {tabs.map((tab, idx) => (
+                                            <div
+                                                key={tab.key}
+                                                className={`tab-pane fade ${
+                                                    activeTab === tab.key
+                                                        ? "active show"
+                                                        : ""
+                                                }`}
+                                                id={tab.key}
+                                                role="tabpanel"
+                                                aria-labelledby={`${tab.key}-tab`}
+                                            >
+                                                {activeTab === tab.key &&
+                                                    renderTabContent(idx)}
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+                            </div>
                         </CardNoHeader>
                     </div>
                 </div>

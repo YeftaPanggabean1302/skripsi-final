@@ -68,6 +68,15 @@ export const TableSurveiColumns = [
     { header: "Nama Lembaga Penerima Bantuan", accessorKey: "nama_lembaga_penerima_bantuan" },
     { header: "Tanggal FSA", accessorKey: "tanggal_fsa" },
     { header: "Tanggal Survei", accessorKey: "tanggal_survei" },
+    { header: "Status", accessorKey: "status" },
+    { header: "Aksi", accessorKey: "id" },
+];
+export const TableSurveiViewColumns = [
+    {header: "Tahun Usulan Proposal", accessorKey: "tahun" },
+    { header: "No. Proposal", accessorKey: "nomor_proposal" },
+    { header: "Nama Lembaga Penerima Bantuan", accessorKey: "nama_lembaga_penerima_bantuan" },
+    { header: "Tanggal FSA", accessorKey: "tanggal_fsa" },
+    { header: "Tanggal Survei", accessorKey: "tanggal_survei" },
     { header: "PIC PT.SMI", accessorKey: "pic_pt_smi" },
     { header: "Status", accessorKey: "status" },
     { header: "Aksi", accessorKey: "id" },

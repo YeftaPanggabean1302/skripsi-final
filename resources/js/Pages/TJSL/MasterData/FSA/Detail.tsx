@@ -12,7 +12,7 @@ import { dateFormat } from "@/Utils/utils";
 import { useState } from "react";
 import axios from "axios";
 import React from "react";
-import EditPicButton from "@/Components/TJSL/Components/Buttons/FSA/EditPicButton";
+import EditPicButton from "@/Components/TJSL/Components/Buttons/EditPicButton";
 import { usePage } from "@inertiajs/inertia-react";
 
 interface DetailProps {

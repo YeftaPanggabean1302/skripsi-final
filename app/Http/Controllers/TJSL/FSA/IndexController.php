@@ -144,7 +144,6 @@ class IndexController extends Controller
         $formData   = $request->input('form');
         $fileData   = $request->file('form.dokument');
         $proposal   = $formData['proposal_id'] ?? null;
-        $users_pic_id = $formData['users_pic_id'] ?? null;
         $status     = $request->input("status");
         $curUser    = Auth::user();
 
@@ -173,6 +172,7 @@ class IndexController extends Controller
         if ($proposal_tjsl) {
             $proposal_id = $proposal_tjsl->id;
             $jumlah_bantuan_diajukan = $proposal_tjsl->jumlah_bantuan;
+            $users_pic_id = $proposal_tjsl->users_pic_id; // Ambil dari tabel proposal_tjsl
         } else {
             // Handle the case where the status is not found
             return redirect()->route("tjsl.fsa.index")->with('error', 'nomor proposal not found!');

@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Link } from "@inertiajs/inertia-react";
 import { YearList } from "@/Enums/YearList";
-import { StatusList } from "@/Enums/StatusList";
+import { StatusList, StatusSurveiList } from "@/Enums/StatusList";
 import FilterBox from "../Inputs/FilterBox";
 import FilterBoxPic from "../Inputs/FilterBoxPic";
 import Table from "./Main/Table";
@@ -149,7 +149,7 @@ const TableTJSLPic = ({
 
                     {showStatusFilter && (
                         <FilterBox
-                            items={StatusList}
+                            items={StatusSurveiList}
                             onChange={setStatusFilter}
                             defaultValue={statusFilter}
                             placeholderOptions={"Status"}

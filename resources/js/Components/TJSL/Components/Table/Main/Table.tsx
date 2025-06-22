@@ -667,6 +667,36 @@ const Table = ({
                                                                       )
                                                                     ? "badge badge-info-tjsl"
                                                                     : [
+                                                                          "baru",
+                                                                          "Baru",
+                                                                      ].includes(
+                                                                          row[
+                                                                              col
+                                                                                  .accessorKey
+                                                                          ],
+                                                                      )
+                                                                    ? "badge-primary-tjsl-survei"
+                                                                    : [
+                                                                          "Tidak Survey",
+                                                                          "tidak survey",
+                                                                      ].includes(
+                                                                          row[
+                                                                              col
+                                                                                  .accessorKey
+                                                                          ],
+                                                                      )
+                                                                    ? "badge-secondary-tjsl-survei"
+                                                                    : [
+                                                                          "Survey",
+                                                                          "survey",
+                                                                      ].includes(
+                                                                          row[
+                                                                              col
+                                                                                  .accessorKey
+                                                                          ],
+                                                                      )
+                                                                    ? "badge-success-tjsl-survei"
+                                                                    : [
                                                                           "draft",
                                                                           "Draft",
                                                                       ].includes(

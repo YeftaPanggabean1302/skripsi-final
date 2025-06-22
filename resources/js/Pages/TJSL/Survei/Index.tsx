@@ -2,9 +2,19 @@ import React from "react";
 import TableTJSLPic from "@/Components/TJSL/Components/Table/TableTJSLPic";
 import { EndPointRouteTJSL, RouteTJSL } from "@/Enums/TJSL/RouteTJSL";
 import MainTJSL from "@/Layouts/MainTJSL";
-import { TableSurveiColumns } from "@/Modules/TJSL/Data/Table";
+import {
+    TableSurveiColumns,
+    TableSurveiViewColumns,
+} from "@/Modules/TJSL/Data/Table";
+import { PermissionCheck } from "@/Utils/PermissionCheck";
+import { PermissionTJSL } from "@/Enums/PermissionTJSL";
 
 const Index = () => {
+    const canChangePic = PermissionCheck([PermissionTJSL.tjslSurveyChangePic]);
+    const selectedColumns = canChangePic
+        ? TableSurveiViewColumns
+        : TableSurveiColumns;
+
     return (
         <MainTJSL
             header="Survei"
@@ -13,10 +23,10 @@ const Index = () => {
             hasSecondTitle={false}
         >
             <TableTJSLPic
-                showPicFilter={true}
+                showPicFilter={canChangePic}
                 linkAdd={`${RouteTJSL.CreateSurvei}`}
                 linkDetail={`${RouteTJSL.DetailSurvei}`}
-                columns={TableSurveiColumns}
+                columns={selectedColumns}
                 apiEndpoint={`${EndPointRouteTJSL.SurveiList}`}
                 yearFormatColumn={["tahun"]}
                 dateFormatColumn={["tanggal_fsa", "tanggal_survei"]}

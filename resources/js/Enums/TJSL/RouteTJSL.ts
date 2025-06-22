@@ -42,6 +42,8 @@ export const RouteTJSL = {
     EditSurvei: "/tjsl/survei/edit",
     DeleteSurvei: "/tjsl/survei/delete",
 
+    SurveiSetTidakSurvei: "/tjsl/survei/set-tidak-survey",
+
     Partai: "/tjsl/setting-parameter/partai",
     CreatePartai: "/tjsl/setting-parameter/partai/create",
     DetailPartai: "/tjsl/setting-parameter/partai/detail",
@@ -59,6 +61,7 @@ export const RouteTJSL = {
     DetailTema: "/tjsl/setting-parameter/tema/detail",
     EditTema: "/tjsl/setting-parameter/tema/edit",
     DeleteTema: "/tjsl/setting-parameter/tema/delete",
+    
 
     Sdgs: "/tjsl/setting-parameter/sdgs",
     CreateSdgs: "/tjsl/setting-parameter/sdgs/create",

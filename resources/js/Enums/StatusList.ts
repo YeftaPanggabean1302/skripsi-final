@@ -30,3 +30,9 @@ export const StatusLembagaList = [
     { value: "2", label: "Dicek Lebih Lanjut" },
     { value: "3", label: "Blacklist" },
 ];
+
+export const StatusSurveiList=[
+    {value:"Baru", label: "Baru"},
+    {value:"Tidak Survey", label: "Tidak Survei"},
+    {value:"Survey", label: "Survei"},
+];
