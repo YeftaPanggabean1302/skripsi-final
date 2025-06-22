@@ -68,6 +68,12 @@ export const RouteTJSL = {
     DetailSdgs: "/tjsl/setting-parameter/sdgs/detail",
     EditSdgs: "/tjsl/setting-parameter/sdgs/edit",
     DeleteSdgs: "/tjsl/setting-parameter/sdgs/delete",
+
+    GeneralSetting: "/tjsl/setting-parameter/general-setting",
+    CreateGeneralSetting: "/tjsl/setting-parameter/general-setting/create",
+    DetailGeneralSetting: "/tjsl/setting-parameter/general-setting/detail",
+    EditGeneralSetting: "/tjsl/setting-parameter/general-setting/edit",
+    DeleteGeneralSetting: "/tjsl/setting-parameter/general-setting/delete",
 };
 
 export const EndPointRouteTJSL = {
@@ -162,4 +168,9 @@ export const EndPointRouteTJSL = {
     SdgsStore: "/tjsl/setting-parameter/sdgs/create",
     SdgsDelete: "/tjsl/setting-parameter/sdgs/delete",
     SdgsUpdate: "/tjsl/setting-parameter/sdgs/update",
+
+    GeneralSettingList: "/tjsl/setting-parameter/general-setting/list",
+    GeneralSettingStore: "/tjsl/setting-parameter/general-setting/create",
+    GeneralSettingDelete: "/tjsl/setting-parameter/general-setting/delete",
+    GeneralSettingUpdate: "/tjsl/setting-parameter/general-setting/update",
 };
