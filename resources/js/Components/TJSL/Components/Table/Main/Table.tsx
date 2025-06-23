@@ -638,6 +638,7 @@ const Table = ({
                                                                     "tepat waktu",
                                                                     "active",
                                                                     "Disetujui",
+                                                                    "Sudah Di Tanda Tangan",
                                                                 ].includes(
                                                                     row[
                                                                         col
@@ -659,6 +660,7 @@ const Table = ({
                                                                     : [
                                                                           "jatuh tempo",
                                                                           "Menunggu Persetujuan",
+                                                                          "Menunggu Tanda Tangan",
                                                                       ].includes(
                                                                           row[
                                                                               col
@@ -823,9 +825,17 @@ const Table = ({
                                                                 }}
                                                             ></i>
                                                         </Link>
-                                                    ) : col.accessorKey === "image_url" ? (
+                                                    ) : col.accessorKey ===
+                                                      "image_url" ? (
                                                         value ? (
-                                                            <img src={value} alt="Gambar" style={{ maxWidth: 80, maxHeight: 80 }} />
+                                                            <img
+                                                                src={value}
+                                                                alt="Gambar"
+                                                                style={{
+                                                                    maxWidth: 80,
+                                                                    maxHeight: 80,
+                                                                }}
+                                                            />
                                                         ) : (
                                                             "-"
                                                         )

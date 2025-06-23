@@ -1,4 +1,6 @@
 import DownloadButton from "@/Components/TJSL/Components/Buttons/DownloadButton";
+import ApproveButton from "@/Components/TJSL/Components/Buttons/Proposal/ApproveButton";
+import RejectButton from "@/Components/TJSL/Components/Buttons/Proposal/RejectButton";
 import RejectLetterButton from "@/Components/TJSL/Components/Buttons/Proposal/RejectLetterButton";
 import CardNoHeader from "@/Components/TJSL/Components/Cards/CardNoHeader";
 import WorkLogHistory from "@/Components/TJSL/Components/LogHistoryAno/WorkLogHistory";
@@ -6,11 +8,16 @@ import { EndPointRouteTJSL, RouteTJSL } from "@/Enums/TJSL/RouteTJSL";
 import DetailTJSL from "@/Layouts/Components/DetailTJSL";
 import MainTJSL from "@/Layouts/MainTJSL";
 import { usePage } from "@inertiajs/inertia-react";
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
+import { Inertia } from "@inertiajs/inertia";
+import { PermissionCheck } from "@/Utils/PermissionCheck";
+import { PermissionTJSL } from "@/Enums/PermissionTJSL";
+import SignatureButton from "@/Components/TJSL/Components/Buttons/Proposal/SignatureButton";
 
 interface ProposalDetail {
     id: number;
     status: string;
+    status_tandatangan: string;
     stakeholder: string;
     stakeholder_section: Record<string, any>;
     stakeholder_nama_yayasan: string;
@@ -136,6 +143,15 @@ const leftMenu = [
 const DetailView = ({ proposal }: DetailProps) => {
     const [selected, setSelected] = useState("stakeholder");
 
+    useEffect(() => {
+        const handler = () => {
+            Inertia.visit(window.location.href, { only: ["proposal"] });
+        };
+        window.addEventListener("proposal:statusChanged", handler);
+        return () =>
+            window.removeEventListener("proposal:statusChanged", handler);
+    }, []);
+
     // Prepare dynamic sections from backend data
     const stakeholderSection = proposal.stakeholder_section || {};
     const lembagaSection = proposal.lembaga_penerima_section || {};
@@ -246,52 +262,102 @@ const DetailView = ({ proposal }: DetailProps) => {
                     <div className="col-6" style={{ fontSize: "14px" }}>
                         <label>Status Proposal : </label>
 
-                        {proposal.status === "Diproses" && (
-                            <button
-                                type="button"
-                                className="badge badge-secondary-tjsl ml-2"
-                                style={{ pointerEvents: "none" }}
-                            >
-                                Menunggu Persetujuan
-                            </button>
-                        )}
+                        {PermissionCheck([
+                            PermissionTJSL.tjslProposalSignature.toString(),
+                        ]) ? (
+                            <>
+                                {proposal.status_tandatangan == null && (
+                                    <button
+                                        type="button"
+                                        className="badge badge-secondary-tjsl ml-2"
+                                        style={{ pointerEvents: "none" }}
+                                    >
+                                        Menunggu Tanda Tangan
+                                    </button>
+                                )}
 
-                        {proposal.status === "Disetujui" && (
-                            <button
-                                type="button"
-                                className="badge badge-success-tjsl ml-2"
-                                style={{ pointerEvents: "none" }}
-                            >
-                                {proposal.status}
-                            </button>
-                        )}
+                                {proposal.status_tandatangan != null && (
+                                    <button
+                                        type="button"
+                                        className="badge badge-success-tjsl ml-2"
+                                        style={{ pointerEvents: "none" }}
+                                    >
+                                        {proposal.status_tandatangan}
+                                    </button>
+                                )}
+                            </>
+                        ) : (
+                            <>
+                                {proposal.status === "Diproses" && (
+                                    <button
+                                        type="button"
+                                        className="badge badge-secondary-tjsl ml-2"
+                                        style={{ pointerEvents: "none" }}
+                                    >
+                                        Menunggu Persetujuan
+                                    </button>
+                                )}
 
-                        {proposal.status === "Ditolak" && (
-                            <button
-                                type="button"
-                                className="badge badge-danger-tjsl ml-2"
-                                style={{ pointerEvents: "none" }}
-                            >
-                                {proposal.status}
-                            </button>
+                                {proposal.status === "Disetujui" && (
+                                    <button
+                                        type="button"
+                                        className="badge badge-success-tjsl ml-2"
+                                        style={{ pointerEvents: "none" }}
+                                    >
+                                        {proposal.status}
+                                    </button>
+                                )}
+
+                                {proposal.status === "Ditolak" && (
+                                    <button
+                                        type="button"
+                                        className="badge badge-danger-tjsl ml-2"
+                                        style={{ pointerEvents: "none" }}
+                                    >
+                                        {proposal.status}
+                                    </button>
+                                )}
+                            </>
                         )}
                     </div>
                     <div className="col-6 d-flex justify-content-end">
-                        {/* {
-                            proposal.status === "Diproses" && (
-                            )
-                        } */}
+                        {PermissionCheck([
+                            PermissionTJSL.tjslProposalSignature.toString(),
+                        ]) ? (
+                            <>
+                                <DownloadButton
+                                    url={`${EndPointRouteTJSL.ProposalDownload}/${proposal.id}`}
+                                    addClass="mr-2"
+                                />
 
-                        {proposal.status === "Ditolak" && (
-                            <RejectLetterButton
-                                addClass="mr-2"
-                                url={`${EndPointRouteTJSL.ProposalRejectLetter}/${proposal.id}`}
-                            />
+                                {proposal.status_tandatangan == null && (
+                                    <SignatureButton
+                                        email={proposal.email_pic}
+                                        phone="#"
+                                    />
+                                )}
+                            </>
+                        ) : (
+                            <>
+                                {proposal.status === "Diproses" && (
+                                    <>
+                                        <ApproveButton
+                                            addClass="mr-2"
+                                            proposalId={proposal.id}
+                                        />
+                                        <RejectButton
+                                            proposalId={proposal.id}
+                                        />
+                                    </>
+                                )}
+
+                                {proposal.status == "Disetujui" && (
+                                    <DownloadButton
+                                        url={`${EndPointRouteTJSL.ProposalDownload}/${proposal.id}`}
+                                    />
+                                )}
+                            </>
                         )}
-
-                        <DownloadButton
-                            url={`${EndPointRouteTJSL.ProposalDownload}/${proposal.id}`}
-                        />
                     </div>
                     <div className="col-12 mt-3">
                         <CardNoHeader addClass="mt-3">

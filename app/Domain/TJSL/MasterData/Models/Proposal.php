@@ -16,6 +16,9 @@ class Proposal extends Model
 
     protected $guarded = ['id'];
 
+    public function approvals() {
+        return $this->morphMany(Approval::class, 'requestable');
+    }
 
     public function users() {
         return $this->belongsTo(User::class, 'users_pic_id', 'id');
@@ -32,6 +35,11 @@ class Proposal extends Model
 
     public function status() {
         return $this->belongsTo(StatusTJSL::class, 'status_proposal_id', 'id');
+    }
+
+    public function status_tandatangan()
+    {
+        return $this->belongsTo(StatusTJSL::class, 'status_tanda_tangan_id', 'id');
     }
 
     public function stakeholder()

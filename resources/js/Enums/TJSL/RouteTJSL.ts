@@ -99,6 +99,7 @@ export const EndPointRouteTJSL = {
     ProposalLembagaPenerimaDetail: "/tjsl/proposal/lembaga-penerima-detail",
     ProposalLdap : "/tjsl/proposal/get-ldap-user",
     ProposalRejectLetter: "/tjsl/proposal/download-surat-penolakan",
+    ProposalChangeStatus: "/tjsl/proposal/changestatus",
 
     StakeholderMasterList: "/tjsl/stakeholder/list",
     StakeholderStore: "/tjsl/stakeholder/store",
