@@ -249,20 +249,27 @@ class IndexController extends Controller
             return redirect()->route("tjsl.fsa.index")->with('error', 'ID tidak ditemukan!');
         }
 
-        if (!empty($fileData)) {
+        // Inisialisasi default fileNames
             $fileNames = [];
-            // Jika multiple file
-            if (is_array($fileData)) {
-                foreach ($fileData as $file) {
-                    $fileNames[] = $file->getClientOriginalName();
-                    $file->storeAs('tjsl/uploads/fsa', $file->getClientOriginalName(), 'public');
+
+            // Jika ada file baru diupload, proses seperti biasa
+            if (!empty($fileData)) {
+                if (is_array($fileData)) {
+                    foreach ($fileData as $file) {
+                        $fileNames[] = $file->getClientOriginalName();
+                        $file->storeAs('tjsl/uploads/fsa', $file->getClientOriginalName(), 'public');
+                    }
+                } else {
+                    $fileNames[] = $fileData->getClientOriginalName();
+                    $fileData->storeAs('tjsl/uploads/fsa', $fileData->getClientOriginalName(), 'public');
                 }
             } else {
-                // Jika single file
-                $fileNames[] = $fileData->getClientOriginalName();
-                $fileData->storeAs('tjsl/uploads/fsa', $fileData->getClientOriginalName(), 'public');
+                // Tidak ada file baru → gunakan file lama dari $formData
+                if (!empty($formData['dokument']) && is_array($formData['dokument'])) {
+                    $fileNames = $formData['dokument'];
+                }
             }
-        }
+
         $status_tjsl = DB::table('status_tjsl')->where('status', $status)->first();
         if ($status_tjsl) {
             $status_id = $status_tjsl->id;

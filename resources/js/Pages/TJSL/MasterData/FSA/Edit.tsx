@@ -350,7 +350,7 @@ const Edit = ({
                             errorMessage={errors.dokument}
                             addClassLabel="text-primary-tjsl fs-8"
                             className="fs-9"
-                            multiple={true}
+                            multiple={false}
                             maxSize={100}
                         />
                     </div>

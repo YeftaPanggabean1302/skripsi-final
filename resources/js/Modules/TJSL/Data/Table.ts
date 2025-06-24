@@ -82,6 +82,30 @@ export const TableSurveiViewColumns = [
     { header: "Aksi", accessorKey: "id" },
 ];
 
+export const TableAssessmentPicColumns=[
+    { header: "Tahun Usulan Proposal", accessorKey: "tahun" },
+    { header: "Nomor Proposal", accessorKey: "nomor_proposal" },
+    { header: "Tanggal Assessment", accessorKey: "tanggal_assessment"},
+    { header: "Nama Lembaga Penerima Bantuan", accessorKey: "nama_lembaga_penerima_bantuan" },
+    { header: "Jumlah Bantuan Diajukan", accessorKey: "jumlah_bantuan_diajukan" },
+    { header: "Jumlah Bantuan Disetujui", accessorKey: "jumlah_bantuan_disetujui" },
+    { header: "PIC PT.SMI", accessorKey: "pic_pt_smi" },
+    { header: "Status", accessorKey: "status" },
+    { header: "Aksi", accessorKey: "id" },
+];
+
+export const TableAssessmentColumns=[
+    { header: "Tahun Usulan Proposal", accessorKey: "tahun" },
+    { header: "Nomor Proposal", accessorKey: "nomor_proposal" },
+    { header: "Tanggal Assessment", accessorKey: "tanggal_assessment"},
+    { header: "Nama Lembaga Penerima Bantuan", accessorKey: "nama_lembaga_penerima_bantuan" },
+    { header: "Jumlah Bantuan Diajukan", accessorKey: "jumlah_bantuan_diajukan" },
+    { header: "Jumlah Bantuan Disetujui", accessorKey: "jumlah_bantuan_disetujui" },
+    { header: "Status", accessorKey: "status" },
+    { header: "Aksi", accessorKey: "id" },
+]
+
+
 export const TablePartaiColumns = [
     { header: "No", accessorKey: "index" },
     { header: "Nama Partai", accessorKey: "nama" },

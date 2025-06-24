@@ -2,11 +2,13 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Domain\IAM\Constants\PermissionConstant;
+use App\Domain\PUMK\MasterData\Models\Assessment;
 use App\Http\Controllers\TJSL\DashboardController;
 use App\Http\Controllers\TJSL\MemoPayung\IndexController as MemoPayungController;
 use App\Http\Controllers\TJSL\Proposal\IndexController as Proposal;
 use App\Http\Controllers\TJSL\LembagaPenerimaBantuan\IndexController as LembagaPenerimaBantuanController;
 use App\Http\Controllers\TJSL\FSA\IndexController as FSAController;
+use App\Http\Controllers\TJSL\Assessment\IndexController as AssessmentController;
 use App\Http\Controllers\TJSL\Stakeholder\IndexController as Stakeholder;
 use App\Http\Controllers\TJSL\Survei\IndexController as SurveiController;
 use App\Http\Controllers\TJSL\MasterData\SeettingParameter\Partai\IndexController as PartaiController;
@@ -130,7 +132,21 @@ Route::middleware('auth')->group(function () {
         Route::post('/set-tidak-survey/{id}', [SurveiController::class,'setTidakSurvei']);
         Route::post('/refresh-detail/{id}', [SurveiController::class, 'refreshDetail'])->name('survei.refresh-detail');
         Route::post('/edit-pic/{id}', [SurveiController::class, 'editPic'])->name('tjsl.survei.edit-pic');
+        
     });
+
+        Route::prefix('assessment')->group(function(){
+        Route::get('/',[AssessmentController::class,'index'])->name('assessment.index');
+        Route::get('/list',[AssessmentController::class,'list'])->name('assessment.list');
+        Route::get('/create',[AssessmentController::class, 'create'])->name('assessment.create');
+        Route::get('/detail/{id}',[AssessmentController::class, 'detail'])->name('assessment.detail');
+        Route::get("/edit/{id}", [AssessmentController::class, 'edit'])->name("assessment.edit");
+
+        Route::post('/get-proposal', [AssessmentController::class, 'getDataProposal'])->name('assessment.get-proposal');
+        Route::post('/create',[AssessmentController::class, 'store'])->name('assessment.store');
+        Route::post('/get-proposal',[AssessmentController::class,'getDataProposal']);
+        Route::post('/edit',[AssessmentController::class,'update'])->name('assessment.update');
+        });
 
     //Seetting Parameter Routes
     Route::prefix('setting-parameter')->group(function () {
