@@ -177,9 +177,11 @@ class IndexController extends Controller
             ->leftJoin('status_tjsl as st', 'st.id', '=', 'proposal_tjsl.status_proposal_id');
 
         // Filter by permission
-        if ($permission->isNotEmpty() && $permission->contains('tjsl-proposal-signature')) {
+        if (empty($request->input('status')) && $permission->isNotEmpty() && $permission->contains('tjsl-proposal-signature')) {
             $query->where('proposal_tjsl.status_proposal_id', 6); // Ditolak
-        } elseif ($permission->isNotEmpty() && $permission->contains('tjsl-proposal-approve')) {
+        }
+
+        if (empty($request->input('status')) && $permission->isNotEmpty() && $permission->contains('tjsl-proposal-approve')) {
             $query->whereIn('proposal_tjsl.status_proposal_id', [3, 5, 6]); // For approval
         }
 
@@ -208,17 +210,32 @@ class IndexController extends Controller
         }
 
         // Filter by status if provided (override only if no permission filter above)
-        if (
-            !$permission->contains('tjsl-proposal-signature') &&
-            !$permission->contains('tjsl-proposal-approve') &&
-            $request->has('status') && !empty($request->input('status'))
-        ) {
-            $query->where('proposal_tjsl.status_proposal_id', $request->input('status'));
+        if ($request->has('status') && !empty($request->input('status'))) {
+
+            if ($permission->contains('tjsl-proposal-approve')):
+
+                $query->where('proposal_tjsl.status_proposal_id', $request->input('status'));
+            else :
+                $status = ($request->input('status') == 11) ? 0 : $request->input('status');
+
+                // If user has signature permission, filter by status_tanda_tangan_id
+                $query->where('proposal_tjsl.status_tanda_tangan_id', $status);
+            endif;
         }
 
         // Sort by request if exist
         if ($request->has('sortColumn') && !empty($request->input('sortColumn'))) :
-            $query->orderBy($request->input('sortColumn'), $request->input("sortOrder"));
+
+            if ($request->input('sortColumn') == 'status') :
+                if ($permission->contains('tjsl-proposal-signature')):
+                    $query->orderBy('proposal_tjsl.status_tanda_tangan_id', $request->input("sortOrder"));
+                else :
+                    $query->orderBy('proposal_tjsl.status_proposal_id', $request->input("sortOrder"));
+                endif;
+            else :
+                $query->orderBy($request->input('sortColumn'), $request->input("sortOrder"));
+            endif;
+
         else :
             $query->orderBy('proposal_tjsl.updated_at', "DESC");
         endif;
