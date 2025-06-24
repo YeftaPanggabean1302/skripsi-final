@@ -291,8 +291,13 @@ const DetailView = ({ proposal }: DetailProps) => {
                                 {proposal.status === "Diproses" && (
                                     <button
                                         type="button"
-                                        className="badge badge-secondary-tjsl ml-2"
-                                        style={{ pointerEvents: "none" }}
+                                        className="badge badge-primary-tjsl ml-2"
+                                        style={{
+                                            pointerEvents: "none",
+                                            color: "#0096F2",
+                                            border: "1px solid #0096F2",
+                                            backgroundColor: "#F8F9FF",
+                                        }}
                                     >
                                         Menunggu Persetujuan
                                     </button>
