@@ -108,6 +108,10 @@ const InputForm: React.FC<InputFormProperty> = ({
                     )}" dibutuhkan.`;
             }
 
+            if (name == "jenis_stakeholder") {
+                errorMessage = `"Nama Jenis Stakeholder" dibutuhkan.`;
+            }
+
             if (
                 name == "persentase_jasa_admin_porsi_BUMN" &&
                 (newValue == "" || newValue == "0" || isNull(newValue))

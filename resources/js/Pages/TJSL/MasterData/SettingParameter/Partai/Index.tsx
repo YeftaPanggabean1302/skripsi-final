@@ -21,7 +21,7 @@ const Index = () => {
                 showYearFilter={false}
                 showStatusFilter={false}
                 showButtonAdd={true}
-                yearFormatColumn={["index", "nama"]}
+                yearFormatColumn={["nama"]}
             />
         </MainTJSL>
     );

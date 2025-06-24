@@ -8,8 +8,8 @@ const Index = () => {
 
     return (
         <MainTJSL
-            header="Stakeholder Type"
-            title="Daftar Stakeholder Type"
+            header="Jenis Stakeholder"
+            title="Daftar Jenis Stakeholder"
             secondTitle=""
             hasSecondTitle={false}
         >
@@ -21,7 +21,7 @@ const Index = () => {
                 showYearFilter={false}
                 showStatusFilter={false}
                 showButtonAdd={true}
-                yearFormatColumn={["index", "nama"]}
+                yearFormatColumn={["nama"]}
             />
         </MainTJSL>
     );

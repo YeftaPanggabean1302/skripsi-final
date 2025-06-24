@@ -7,7 +7,7 @@ import MainTJSL from "@/Layouts/MainTJSL";
 import React, { useState, useEffect } from "react";
 
 interface FormState {
-    tema: string;
+    nama_tema: string;
     created_by?: string;
     updated_by?: string;
 }
@@ -15,11 +15,11 @@ interface FormState {
 const Create = () => {
 
     const [formState, setFormState] = useState<FormState>({
-        tema: "",
+        nama_tema: "",
     });
 
     const [errors, setErrors] = useState<{ [key: string]: string | null }>({
-        tema: null,
+        nama_tema: null,
     });
 
     const setFieldError = (field: string, message: string) => {
@@ -50,11 +50,11 @@ const Create = () => {
                             type="text"
                             label="Nama Tema"
                             placeholder={"Masukan Tema"}
-                            name="tema"
-                            onChange={handleChange("tema")}
-                            value={formState.tema}
+                            name="nama_tema"
+                            onChange={handleChange("nama_tema")}
+                            value={formState.nama_tema}
                             required={true}
-                            errorMessage={errors.tema}
+                            errorMessage={errors.nama_tema}
                             addClassLabel="text-primary-tjsl fs-8"
                             className="fs-9"
                         />
@@ -71,7 +71,7 @@ const Create = () => {
                                 addClass="ml-2 fs-8"
                                 setFieldError={setFieldError}
                                 requiredFields={[
-                                    "tema",
+                                    "nama_tema",
                                 ]}
                             />
                         </div>

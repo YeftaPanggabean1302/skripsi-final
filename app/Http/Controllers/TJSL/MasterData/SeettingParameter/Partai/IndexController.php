@@ -8,6 +8,7 @@ use App\Domain\TJSL\MasterData\Models\PartaiTJSL;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
 
 class IndexController extends Controller
@@ -80,10 +81,11 @@ class IndexController extends Controller
                 'updated_by' => auth()->user()->id ?? null,
             ]);
             DB::commit();
-            return redirect()->route('tjsl.setting-parameter.partai.index')->with('success', 'Partai berhasil ditambahkan.');
+            return redirect()->route('tjsl.setting-parameter.partai.index')->with('success', 'Data saved successfully!!');
         } catch (\Exception $e) {
             DB::rollBack();
-            return redirect()->back()->withErrors(['error' => 'Gagal menambahkan partai: ' . $e->getMessage()]);
+            Log::error('Error create partai: ' . $e->getMessage());
+            return redirect()->back()->withErrors(['error' => 'Something went wrong!']);
         }
     }
 
@@ -174,10 +176,11 @@ class IndexController extends Controller
             $partai->save();
 
             DB::commit();
-            return redirect()->route('tjsl.setting-parameter.partai.index')->with('success', 'Partai berhasil diperbarui.');
+            return redirect()->route('tjsl.setting-parameter.partai.index')->with('success', 'Data updated successfully!!');
         } catch (\Exception $e) {
             DB::rollBack();
-            return redirect()->back()->withErrors(['error' => 'Gagal memperbarui partai: ' . $e->getMessage()]);
+            Log::error('Error update partai: ' . $e->getMessage());
+            return redirect()->back()->withErrors(['error' => 'Something went wrong!']);
         }
     }
 
