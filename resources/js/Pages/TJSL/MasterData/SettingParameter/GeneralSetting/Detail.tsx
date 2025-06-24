@@ -40,7 +40,9 @@ const Detail = ({ details, disableButtonDelete }: DetailProps) => {
                             className="fs-9 disabled"
                             readOnly={true}
                         />
-                        {details.type && (
+                    </div>
+                    {details.type && (
+                        <div className="col-6">
                             <SelectForm
                                 label="Tipe"
                                 items={[
@@ -53,8 +55,12 @@ const Detail = ({ details, disableButtonDelete }: DetailProps) => {
                                 addClassLabel="text-primary-pumk fs-8"
                                 addClassSelect="fs-9 disabled"
                             />
-                        )}
-                        {details.type === "text" && details.value && (
+                        </div>
+                    )}
+                </div>
+                {details.type === "text" && details.value && (
+                    <div className="row justify-content-center">
+                        <div className="col-12">
                             <InputForm
                                 type="text"
                                 label="Value"
@@ -64,8 +70,12 @@ const Detail = ({ details, disableButtonDelete }: DetailProps) => {
                                 className="fs-9 disabled"
                                 readOnly={true}
                             />
-                        )}
-                        {details.type === "textarea" && details.value && (
+                        </div>
+                    </div>
+                )}
+                {details.type === "textarea" && details.value && (
+                    <div className="row justify-content-center">
+                        <div className="col-12">
                             <TextAreaForm
                                 label="Value"
                                 name="value"
@@ -73,10 +83,14 @@ const Detail = ({ details, disableButtonDelete }: DetailProps) => {
                                 addClassLabel="text-primary-tjsl fs-8"
                                 readOnly={true}
                             />
-                        )}
-                        {details.type === "option" && details.options && details.options.length > 0 && (
-                            <div className="mb-2">
-                                {details.options.map((opt, idx) => (
+                        </div>
+                    </div>
+                )}
+                {details.type === "option" && details.options && details.options.length > 0 && (
+                    <div>
+                        {details.options.map((opt, idx) => (
+                            <div className="row justify-content-center">
+                                <div className="col-12">
                                     <InputForm
                                         key={idx}
                                         type="text"
@@ -87,11 +101,11 @@ const Detail = ({ details, disableButtonDelete }: DetailProps) => {
                                         className="fs-9 disabled mb-1"
                                         readOnly={true}
                                     />
-                                ))}
+                                </div>
                             </div>
-                        )}
+                        ))}
                     </div>
-                </div>
+                )}
                 <div className="row justify-content-center mt-4">
                     <div className="col-12">
                         <div className="form-group">

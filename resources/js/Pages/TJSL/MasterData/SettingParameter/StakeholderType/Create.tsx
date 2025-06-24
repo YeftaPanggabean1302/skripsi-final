@@ -57,9 +57,10 @@ const Create = () => {
                             errorMessage={errors.jenis_stakeholder}
                             addClassLabel="text-primary-tjsl fs-8"
                             className="fs-9"
-                            minLength={1}
+                            minLength={2}
                         />
                     </div>
+                    <div className="col-6"></div>
                 </div>
                 <div className="row justify-content-center mt-4">
                     <div className="col-12">

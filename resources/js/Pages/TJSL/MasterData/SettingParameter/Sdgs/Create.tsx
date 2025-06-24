@@ -79,11 +79,8 @@ const Create = () => {
                             errorMessage={errors.nama}
                             addClassLabel="text-primary-tjsl fs-8"
                             className="fs-9"
-                            minLength={1}
                         />
                     </div>
-                </div>
-                <div className="row justify-content-center">
                     <div className="col-6">
                         <FileInputForms
                             label="Upload Gambar SDGs"
