@@ -134,7 +134,6 @@ const TableTJSLPic = ({
                             </button>
                         </Link>
                     )}
-
                     {showYearFilter && (
                         <FilterBox
                             items={YearList}
@@ -148,7 +147,6 @@ const TableTJSLPic = ({
                             }}
                         />
                     )}
-
                     {showStatusFilter && (
                         <FilterBox
                             items={statusOptions ?? StatusSurveiList} // <-- use statusOptions if provided

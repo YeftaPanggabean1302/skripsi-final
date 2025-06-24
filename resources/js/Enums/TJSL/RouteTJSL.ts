@@ -41,8 +41,12 @@ export const RouteTJSL = {
     DetailSurvei: "/tjsl/survei/detail",
     EditSurvei: "/tjsl/survei/edit",
     DeleteSurvei: "/tjsl/survei/delete",
-
     SurveiSetTidakSurvei: "/tjsl/survei/set-tidak-survey",
+
+    Assessment:"/tjsl/assessment",
+    CreateAssessment:"/tjsl/assessment/create",
+    DetailAssessment:"/tjsl/assessment/detail",
+    EditAssessment:"/tjsl/assessment/edit",
 
     Partai: "/tjsl/setting-parameter/partai",
     CreatePartai: "/tjsl/setting-parameter/partai/create",
@@ -149,6 +153,17 @@ export const EndPointRouteTJSL = {
     SurveiDownload: "/tjsl/survei/download",
     SurveiRefreshDetail: "/tjsl/survei/refresh-detail",
     SurveiEditPic: "/tjsl/survei/edit-pic",
+
+    AssessmentList: "/tjsl/assessment/list",
+    AssessmentStore: "/tjsl/assessment/create",
+    AssessmentUpdate: "/tjsl/assessment/edit",
+    AssessmentHistoryLog: "/tjsl/assessment/historylog",
+    AssessmentGetDataProposal: "/tjsl/assessment/get-proposal",
+    AssessmentGetPicName: "/tjsl/assessment/pic-names",
+    AssessmentDownload: "/tjsl/assessment/download",
+    AssessmentRefreshDetail: "/tjsl/assessment/refresh-detail",
+    AssessmentEditPic: "/tjsl/assessment/edit-pic",
+
 
     PartaiList: "/tjsl/setting-parameter/partai/list",
     PartaiStore: "/tjsl/setting-parameter/partai/create",
