@@ -67,6 +67,7 @@ const Edit = ({ details }: IEditProps) => {
                             maxLength={150}
                         />
                     </div>
+                    <div className="col-6"></div>
                 </div>
                 <div className="row justify-content-center mt-4">
                     <div className="col-12">

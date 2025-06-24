@@ -86,18 +86,14 @@ const Edit = ({ details }: IEditProps) => {
                             errorMessage={errors.nama}
                             addClassLabel="text-primary-tjsl fs-8"
                             className="fs-9"
-                            maxLength={150}
                         />
                     </div>
-                </div>
-                <div className="row justify-content-center mb-3">
                     <div className="col-6">
                         <FileInputForms
                             label="Upload Gambar SDGs"
                             onChange={handleFileChange}
                             required={true}
                             acceptTypes="image"
-                            // value={formState.images}
                             errorMessage={errors.images}
                             multiple={false}
                             addClassLabel="text-primary-tjsl fs-8 mt-2"

@@ -57,9 +57,9 @@ const Create = () => {
                             errorMessage={errors.tema}
                             addClassLabel="text-primary-tjsl fs-8"
                             className="fs-9"
-                            minLength={1}
                         />
                     </div>
+                    <div className="col-6"></div>
                 </div>
                 <div className="row justify-content-center mt-4">
                     <div className="col-12">

@@ -38,6 +38,7 @@ const Detail = ({ details, disableButtonDelete }: DetailProps) => {
                             readOnly={true}
                         />
                     </div>
+                    <div className="col-6"></div>
                 </div>
                 <div className="row justify-content-center mt-4">
                     <div className="col-12">
