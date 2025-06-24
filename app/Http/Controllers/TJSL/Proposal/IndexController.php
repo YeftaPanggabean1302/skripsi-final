@@ -29,6 +29,7 @@ use ZipArchive;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Response;
 use Barryvdh\DomPDF\Facade\Pdf; // <-- add this for DomPDF
+use App\Services\PrivyServices;
 
 class IndexController extends Controller
 {
@@ -406,7 +407,6 @@ class IndexController extends Controller
 
     public function detail_view($id)
     {
-
         $proposal = ProposalModels::find($id);
 
         if (!$proposal) {
@@ -988,7 +988,6 @@ class IndexController extends Controller
             $proposal->status_proposal_id = $status_proposal;
 
             if ($status_proposal == 6) :
-                $proposal->status_tanda_tangan_id = 9; // 9 is the status for "Menunggu Tanda Tangan" check status_tjsl table
                 $proposal->nomor_penolakan = $nomor_penolakan; // Save the nomor penolakan
                 $proposal->keterangan_penolakan = $keterangan_penolakan; // Save the reason for rejection
             endif;
