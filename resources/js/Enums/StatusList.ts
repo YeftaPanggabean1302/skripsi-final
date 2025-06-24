@@ -36,3 +36,14 @@ export const StatusSurveiList=[
     {value:"Tidak Survey", label: "Tidak Survei"},
     {value:"Survey", label: "Survei"},
 ];
+
+export const StatusProposalTL = [
+    { value: 3, label: "Menunggu Persetujuan" },
+    { value: 5, label: "Disetujui" },
+    { value: 6, label: "Ditolak" },
+];
+
+export const StatusProposalKadiv = [
+    { value: 11, label: "Menunggu Tanda Tangan" },
+    { value: 10, label: "Sudah Di Tanda Tangan" },
+];
