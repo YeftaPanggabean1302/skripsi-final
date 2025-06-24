@@ -84,7 +84,7 @@
             <tr>
                 <td style="width: 60px;">No.</td>
                 <td style="width: 10px;">:</td>
-                <td>{{ $proposal->no_proposal ?? '[nomor surat]' }}</td>
+                <td>{{ $proposal->nomor_penolakan ?? '[nomor surat]' }}</td>
                 <td style="width: 200px; text-align: right;">
                     {{ \Carbon\Carbon::parse($proposal->tanggal_proposal)->format('d F Y') ?? '[tanggal]' }}
                 </td>

@@ -102,11 +102,8 @@ const Edit = ({ details }: IEditProps) => {
                             errorMessage={errors.name}
                             addClassLabel="text-primary-tjsl fs-8"
                             className="fs-9"
-                            maxLength={150}
                         />
                     </div>
-                </div>
-                <div className="row justify-content-center">
                     <div className="col-6">
                         <SelectForm
                             label="Tipe"
@@ -122,7 +119,7 @@ const Edit = ({ details }: IEditProps) => {
                 </div>
                 {formState.type === "text" && (
                     <div className="row justify-content-center">
-                        <div className="col-6">
+                        <div className="col-12">
                             <InputForm
                                 type="text"
                                 label="Value"
@@ -134,14 +131,13 @@ const Edit = ({ details }: IEditProps) => {
                                 errorMessage={errors.value}
                                 addClassLabel="text-primary-tjsl fs-8"
                                 className="fs-9"
-                                minLength={1}
                             />
                         </div>
                     </div>
                 )}
                 {formState.type === "textarea" && (
                     <div className="row justify-content-center">
-                        <div className="col-6">
+                        <div className="col-12">
                             <TextAreaForm
                                 label="Value"
                                 placeholder="Masukan value"
@@ -157,10 +153,10 @@ const Edit = ({ details }: IEditProps) => {
                 )}
                 {formState.type === "option" && (
                     <div className="row justify-content-center">
-                        <div className="col-6">
+                        <div className="col-12">
                             {formState.options.map((opt, idx) => (
                                 <div key={idx} className="row align-items-center mb-2">
-                                    <div className="col-9">
+                                    <div className="col-10">
                                         <InputForm
                                             type="text"
                                             label={idx === 0 ? "Value Option" : undefined}
@@ -172,7 +168,6 @@ const Edit = ({ details }: IEditProps) => {
                                             errorMessage={errors.value}
                                             addClassLabel="text-primary-tjsl fs-8"
                                             className="fs-9"
-                                            minLength={1}
                                         />
                                     </div>
                                     {formState.options.length > 1 && idx !== 0 && (

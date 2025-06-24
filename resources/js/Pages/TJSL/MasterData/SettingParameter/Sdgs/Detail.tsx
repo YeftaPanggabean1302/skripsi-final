@@ -40,8 +40,6 @@ const Detail = ({ details, disableButtonDelete }: DetailProps) => {
                             readOnly={true}
                         />
                     </div>
-                </div>
-                <div className="row justify-content-center mt-2">
                     <div className="col-6 text-center">
                         <ImageShow
                             imageUrl={details.image_url}

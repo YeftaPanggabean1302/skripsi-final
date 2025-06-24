@@ -32,6 +32,7 @@ interface TableProps {
     addClassCard?: string;
     addClassTable?: string;
     isPagination?: boolean;
+    statusOptions?: { label: string; value: string | number }[]; // <-- add this line
 }
 
 const TableTJSLPic = ({
@@ -51,6 +52,7 @@ const TableTJSLPic = ({
     yearFormatColumn = [],
     addClassTable = "",
     isPagination = true,
+    statusOptions, // <-- add this line
 }: TableProps) => {
     const [picOptions, setPicOptions] = useState<PicOption[]>([]);
     const [picFilter, setPicFilter] = useState<string | number>("");
@@ -147,7 +149,7 @@ const TableTJSLPic = ({
                     )}
                     {showStatusFilter && (
                         <FilterBox
-                            items={StatusSurveiList}
+                            items={statusOptions ?? StatusSurveiList} // <-- use statusOptions if provided
                             onChange={setStatusFilter}
                             defaultValue={statusFilter}
                             placeholderOptions={"Status"}

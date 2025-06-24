@@ -108,23 +108,23 @@ const SidebarCustomTJSL = () => {
                         {PermissionCheck([
                             PermissionTJSL.tjslLembagaPenerimaBantuanViewOnly.toString(),
                         ]) && (
-                                <MenuItem
-                                    icon="ti ti-briefcase"
-                                    text="Lembaga Penerima Bantuan"
-                                    link="/tjsl/lembaga-penerima-bantuan/view"
-                                    isActive={RouteActiveCheck(
-                                        urlAfterTjsl,
-                                        [
-                                            "lembaga-penerima-bantuan/view",
-                                            "lembaga-penerima-bantuan/detail/view",
-                                        ],
-                                        ["lembaga-penerima-bantuan"],
-                                        PermissionCheck([
-                                            PermissionTJSL.tjslLembagaPenerimaBantuanViewOnly.toString(),
-                                        ]),
-                                    )}
-                                />
-                            )}
+                            <MenuItem
+                                icon="ti ti-briefcase"
+                                text="Lembaga Penerima Bantuan"
+                                link="/tjsl/lembaga-penerima-bantuan/view"
+                                isActive={RouteActiveCheck(
+                                    urlAfterTjsl,
+                                    [
+                                        "lembaga-penerima-bantuan/view",
+                                        "lembaga-penerima-bantuan/detail/view",
+                                    ],
+                                    ["lembaga-penerima-bantuan"],
+                                    PermissionCheck([
+                                        PermissionTJSL.tjslLembagaPenerimaBantuanViewOnly.toString(),
+                                    ]),
+                                )}
+                            />
+                        )}
                         <MenuItem
                             icon="ti ti-view-list-alt"
                             text="Master Data"
@@ -249,42 +249,42 @@ const SidebarCustomTJSL = () => {
                                                 PermissionTJSL.tjslSuratPernyataanView.toString(),
                                             ]),
                                         },
-                                        {
-                                            text: "PKS",
-                                            link: "/tjsl/pks",
-                                            isActive: RouteActiveCheck(
-                                                urlAfterTjsl,
-                                                ["pks"],
-                                            ),
-                                            havePermission: true,
-                                            // havePermission: PermissionCheck([
-                                            //     PermissionPUMK.pumkPerjanjianKerjasamaView.toString(),
-                                            // ]),
-                                        },
-                                        {
-                                            text: "FPKK",
-                                            link: "/tjsl/fpkk",
-                                            isActive: RouteActiveCheck(
-                                                urlAfterTjsl,
-                                                ["fpkk"],
-                                            ),
-                                            havePermission: true,
-                                            // havePermission: PermissionCheck([
-                                            //     PermissionPUMK.pumkVerifikasiView.toString(),
-                                            // ]),
-                                        },
-                                        {
-                                            text: "SPM/PUM",
-                                            link: "/tjsl/spm-pum",
-                                            isActive: RouteActiveCheck(
-                                                urlAfterTjsl,
-                                                ["spm-pum"],
-                                            ),
-                                            havePermission: true,
-                                            // havePermission: PermissionCheck([
-                                            //     PermissionPUMK.pumkSpmPumView.toString(),
-                                            // ]),
-                                        },
+                                        // {
+                                        //     text: "PKS",
+                                        //     link: "/tjsl/pks",
+                                        //     isActive: RouteActiveCheck(
+                                        //         urlAfterTjsl,
+                                        //         ["pks"],
+                                        //     ),
+                                        //     havePermission: true,
+                                        //     // havePermission: PermissionCheck([
+                                        //     //     PermissionPUMK.pumkPerjanjianKerjasamaView.toString(),
+                                        //     // ]),
+                                        // },
+                                        // {
+                                        //     text: "FPKK",
+                                        //     link: "/tjsl/fpkk",
+                                        //     isActive: RouteActiveCheck(
+                                        //         urlAfterTjsl,
+                                        //         ["fpkk"],
+                                        //     ),
+                                        //     havePermission: true,
+                                        //     // havePermission: PermissionCheck([
+                                        //     //     PermissionPUMK.pumkVerifikasiView.toString(),
+                                        //     // ]),
+                                        // },
+                                        // {
+                                        //     text: "SPM/PUM",
+                                        //     link: "/tjsl/spm-pum",
+                                        //     isActive: RouteActiveCheck(
+                                        //         urlAfterTjsl,
+                                        //         ["spm-pum"],
+                                        //     ),
+                                        //     havePermission: true,
+                                        //     // havePermission: PermissionCheck([
+                                        //     //     PermissionPUMK.pumkSpmPumView.toString(),
+                                        //     // ]),
+                                        // },
                                     ],
                                     havePermission: PermissionCheck(
                                         [

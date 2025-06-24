@@ -29,6 +29,7 @@ use ZipArchive;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Response;
 use Barryvdh\DomPDF\Facade\Pdf; // <-- add this for DomPDF
+use App\Services\PrivyServices;
 
 class IndexController extends Controller
 {
@@ -155,15 +156,32 @@ class IndexController extends Controller
         }
 
         $query = ProposalModels::query()
-            ->select(['proposal_tjsl.id', 'tahun', 'no_proposal as nomor_proposal', 'pl.nama', 'judul', 'u.name as nama_pic', 'tanggal_proposal', 'st.status'])
+            ->select([
+                'proposal_tjsl.id',
+                'tahun',
+                'no_proposal as nomor_proposal',
+                'pl.nama',
+                'judul',
+                'u.name as nama_pic',
+                'tanggal_proposal',
+                'st.status',
+                // Add status_tanda_tangan_id if user has signature permission
+                DB::raw(
+                    $permission->contains('tjsl-proposal-signature')
+                        ? 'proposal_tjsl.status_tanda_tangan_id'
+                        : 'NULL as status_tanda_tangan_id'
+                )
+            ])
             ->leftJoin('lembaga_penerima_bantuan_tjsl as pl', 'pl.id', '=', 'proposal_tjsl.lembaga_penerima_bantuan_id')
             ->leftJoin('users as u', 'u.id', '=', 'proposal_tjsl.users_pic_id')
             ->leftJoin('status_tjsl as st', 'st.id', '=', 'proposal_tjsl.status_proposal_id');
 
         // Filter by permission
-        if ($permission->isNotEmpty() && $permission->contains('tjsl-proposal-signature')) {
+        if (empty($request->input('status')) && $permission->isNotEmpty() && $permission->contains('tjsl-proposal-signature')) {
             $query->where('proposal_tjsl.status_proposal_id', 6); // Ditolak
-        } elseif ($permission->isNotEmpty() && $permission->contains('tjsl-proposal-approve')) {
+        }
+
+        if (empty($request->input('status')) && $permission->isNotEmpty() && $permission->contains('tjsl-proposal-approve')) {
             $query->whereIn('proposal_tjsl.status_proposal_id', [3, 5, 6]); // For approval
         }
 
@@ -192,17 +210,32 @@ class IndexController extends Controller
         }
 
         // Filter by status if provided (override only if no permission filter above)
-        if (
-            !$permission->contains('tjsl-proposal-signature') &&
-            !$permission->contains('tjsl-proposal-approve') &&
-            $request->has('status') && !empty($request->input('status'))
-        ) {
-            $query->where('proposal_tjsl.status_proposal_id', $request->input('status'));
+        if ($request->has('status') && !empty($request->input('status'))) {
+
+            if ($permission->contains('tjsl-proposal-approve')):
+
+                $query->where('proposal_tjsl.status_proposal_id', $request->input('status'));
+            else :
+                $status = ($request->input('status') == 11) ? 0 : $request->input('status');
+
+                // If user has signature permission, filter by status_tanda_tangan_id
+                $query->where('proposal_tjsl.status_tanda_tangan_id', $status);
+            endif;
         }
 
         // Sort by request if exist
         if ($request->has('sortColumn') && !empty($request->input('sortColumn'))) :
-            $query->orderBy($request->input('sortColumn'), $request->input("sortOrder"));
+
+            if ($request->input('sortColumn') == 'status') :
+                if ($permission->contains('tjsl-proposal-signature')):
+                    $query->orderBy('proposal_tjsl.status_tanda_tangan_id', $request->input("sortOrder"));
+                else :
+                    $query->orderBy('proposal_tjsl.status_proposal_id', $request->input("sortOrder"));
+                endif;
+            else :
+                $query->orderBy($request->input('sortColumn'), $request->input("sortOrder"));
+            endif;
+
         else :
             $query->orderBy('proposal_tjsl.updated_at', "DESC");
         endif;
@@ -214,6 +247,18 @@ class IndexController extends Controller
             $data->getCollection()->transform(function ($item) {
                 if ($item->status === 'Diproses') {
                     $item->status = 'Menunggu Persetujuan';
+                }
+                return $item;
+            });
+        }
+
+        // For signature permission, adjust status if status_tanda_tangan_id == 0
+        if ($permission->contains('tjsl-proposal-signature')) {
+            $data->getCollection()->transform(function ($item) {
+                if (isset($item->status_tanda_tangan_id) && $item->status_tanda_tangan_id == 0) {
+                    $item->status = 'Menunggu Tanda Tangan';
+                } else {
+                    $item->status = 'Sudah Di Tanda Tangan';
                 }
                 return $item;
             });
@@ -377,9 +422,9 @@ class IndexController extends Controller
     }
 
 
-    public function detail_view($id) {
-
-         $proposal = ProposalModels::find($id);
+    public function detail_view($id)
+    {
+        $proposal = ProposalModels::find($id);
 
         if (!$proposal) {
             return redirect()->route('tjsl.proposal.index')->with('error', 'Proposal not found.');
@@ -501,6 +546,7 @@ class IndexController extends Controller
         $render = [
             "id" => $proposal->id,
             "status" => $proposal->Status->status,
+            "status_tandatangan" => $proposal->status_tandatangan?->status, // <-- added
             "stakeholder" => $jenisStakeholder,
             "stakeholder_section" => $stakeholder_section,
             "nomor_proposal" => $proposal->no_proposal,
@@ -527,7 +573,6 @@ class IndexController extends Controller
             'active'      => 'proposal',
             'proposal'    => $render,
         ]);
-
     }
 
     public function edit($id)
@@ -801,6 +846,14 @@ class IndexController extends Controller
             // Insert Proposal
             $proposal = ProposalModels::create($propDatas);
 
+            // Save approval log
+            $proposal->approvals()->create([
+                'request_users_tjsl_id' => Auth::user()->id,
+                'request_status_tjsl_id' => $status,
+                'created_by' => Auth::user()->id,
+                'created_at' => now(),
+            ]);
+
             // Save Log
             $this->saveLog('proposal_tjsl', $proposal->id, "create new record status : " . ($statusString->status ?? ''), Auth::user()->id);
 
@@ -881,6 +934,14 @@ class IndexController extends Controller
         try {
             $proposal->update($propDatas);
 
+            // Save approval log
+            $proposal->approvals()->update([
+                'request_users_tjsl_id' => Auth::user()->id,
+                'request_status_tjsl_id' => $status,
+                'created_by' => Auth::user()->id,
+                'created_at' => now(),
+            ]);
+
             // Save Log
             $this->saveLog('proposal_tjsl', $proposal->id, "update record status : " . ($statusString->status ?? ''), Auth::user()->id);
 
@@ -905,6 +966,9 @@ class IndexController extends Controller
             // Delete Proposal
             $proposal->delete();
 
+            // Delete approval tjsl
+            $proposal->approvals()->delete();
+
             // Delete log
             $this->deleteLog('proposal_tjsl', $id);
 
@@ -918,32 +982,75 @@ class IndexController extends Controller
         }
     }
 
-    public function changeStatusProposal($id, $status)
+    public function changeStatusProposal($id, $status, Request $request)
     {
-        $id = $id; //$request->input('id');
-        $status = $status; //$request->input('status');
+        $id = $id;
+        $status = $status;
 
         if (empty($id) || empty($status)) return;
+
+        $extraReason = $request->input('extraReason');
+        $status_proposal = $request->input('status_proposal');
+        $nomor_penolakan = $request->input('nomorPenolakan');
+        $keterangan_penolakan = $request->input('keterangan_penolakan');
 
         DB::beginTransaction();
 
         try {
             // Update the proposal status
             $proposal = ProposalModels::find($id);
+
             if (!$proposal) return;
 
-            $proposal->status_proposal_id = $status;
+            $proposal->status_proposal_id = $status_proposal;
+
+            if ($status_proposal == 6) :
+                $proposal->nomor_penolakan = $nomor_penolakan; // Save the nomor penolakan
+                $proposal->keterangan_penolakan = $keterangan_penolakan; // Save the reason for rejection
+            endif;
+
+            // Save approval log
+            $proposal->approvals()->update([
+                'approval_users_tjsl_id' => Auth::user()->id,
+                'approval_status_tjsl_id' => $status_proposal,
+                'approval_date' => now(),
+                'notes' => $extraReason,
+                'updated_by' => Auth::user()->id,
+                'updated_at' => now(),
+            ]);
+
+            // Save the proposal
             $proposal->save();
 
-            // Save Log
-            $saveLog = $this->saveLog('proposal_tjsl', $id, "change status proposal", Auth::user()->id);
+            // Update lembaga penerima bantuan if needed
+            $lembagaPenerima = LembagaPenerimaBantuan::find($proposal->lembaga_penerima_bantuan_id);
+
+            if ($lembagaPenerima) :
+                $lembagaPenerima->status_id = 4; // 4 is the status for "selesai" check status_tjsl table
+                $lembagaPenerima->kriteria_id = $status;
+                $lembagaPenerima->alasan_penolakan = $extraReason; // Save the reason for rejection
+                $lembagaPenerima->updated_by = Auth::user()->id;
+                $lembagaPenerima->updated_at = now();
+                $lembagaPenerima->save();
+            endif;
+
+            // Save Log (include alasan/extraReason if needed)
+            if ($status_proposal == 5) {
+                $logMsg = "change status proposal to Disetujui";
+            }
+
+            if ($status_proposal == 6) {
+                $logMsg = "change status proposal to Ditolak";
+            }
+
+            $this->saveLog('proposal_tjsl', $id, $logMsg, Auth::user()->id);
 
             DB::commit();
-            return "success";
+            return response()->json(["status" => "Data updated successfully!"]);
         } catch (\Exception $e) {
             DB::rollback();
             Log::error('Error changing proposal status: ' . $e->getMessage());
-            return "failed";
+            return response()->json(["status" => "Something went wrong!"], 500);
         }
     }
 
@@ -1104,7 +1211,6 @@ class IndexController extends Controller
             'nama_pemda' => $stakeholder->nama_pemda,
         ]);
     }
-
 
     public function getLdapUser(Request $request)
     {

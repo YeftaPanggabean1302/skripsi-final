@@ -57,7 +57,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/list-view', [Proposal::class, 'list_view']);
         Route::get('/download/{id}', [Proposal::class, 'download']);
         Route::post('/take-over/{id}', [Proposal::class, 'takeover']);
-        Route::get('/changestatus/{id}/{status}', [Proposal::class, 'changeStatusProposal']);
+        Route::post('/changestatus/{id}/{status}', [Proposal::class, 'changeStatusProposal']);
         Route::get('/stakeholderDetail/{id}', [Proposal::class, 'stakeholderDetail']);
         Route::get('/lembaga-penerima-detail/{id}', [Proposal::class, 'getLembagaPenerimaDetail']);
         Route::get('/download-surat-penolakan/{id}', [Proposal::class, 'downloadSuratPenolakan']);
@@ -197,7 +197,7 @@ Route::middleware('auth')->group(function () {
             Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_MASTER_TEMA_CREATE)
             ->get("/create", [TemaController::class, 'create'])->name("setting-parameter.tema.create");
             Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_MASTER_TEMA_CREATE)
-            ->post("/create", [TemaController::class, 'store'])->name("setting-parameter.tema.store");            
+            ->post("/create", [TemaController::class, 'store'])->name("setting-parameter.tema.store");
             Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_MASTER_TEMA_EDIT)
             ->get('/detail/{id}', [TemaController::class, 'detail'])->name('setting-parameter.tema.detail');
             Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_MASTER_TEMA_EDIT)
