@@ -41,7 +41,8 @@ const RejectButton = ({ addClass, proposalId }: RejectButtonProps) => {
         const newErrors: typeof errors = {};
         if (!nomorPenolakan)
             newErrors.nomorPenolakan = "Nomor penolakan dibutuhkan";
-        if (!status) newErrors.status = "Status dibutuhkan";
+        if (!status)
+            newErrors.status = "Status Lembaga Penerima Bantuan dibutuhkan";
         if (!keterangan)
             newErrors.keterangan = "Keterangan penolakan dibutuhkan";
         if (status === "2" && !extraReason)
