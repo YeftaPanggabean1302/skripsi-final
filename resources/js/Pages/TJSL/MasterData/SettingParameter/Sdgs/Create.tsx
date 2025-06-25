@@ -10,7 +10,7 @@ import { image } from "html2canvas/dist/types/css/types/image";
 import React, { useState, useEffect } from "react";
 
 interface FormState {
-    nama: string;
+    nama_sdgs: string;
     created_by?: string;
     updated_by?: string;
     images: File[] | null;
@@ -19,12 +19,12 @@ interface FormState {
 const Create = () => {
 
     const [formState, setFormState] = useState<FormState>({
-        nama: "",
+        nama_sdgs: "",
         images: null
     });
 
     const [errors, setErrors] = useState<{ [key: string]: string | null }>({
-        nama: null,
+        nama_sdgs: null,
         images: null,
     });
 
@@ -72,11 +72,11 @@ const Create = () => {
                             type="text"
                             label="Nama SDGs"
                             placeholder={"Masukan SDGs"}
-                            name="nama"
-                            onChange={handleChange("nama")}
-                            value={formState.nama}
+                            name="nama_sdgs"
+                            onChange={handleChange("nama_sdgs")}
+                            value={formState.nama_sdgs}
                             required={true}
-                            errorMessage={errors.nama}
+                            errorMessage={errors.nama_sdgs}
                             addClassLabel="text-primary-tjsl fs-8"
                             className="fs-9"
                         />
@@ -90,6 +90,7 @@ const Create = () => {
                             errorMessage={errors.images}
                             multiple={false}
                             addClassLabel="text-primary-tjsl fs-8 mt-2"
+                            maxSize={10}
                         />
                         <ImageShow
                             imageUrl={previewUrl}
@@ -109,7 +110,7 @@ const Create = () => {
                                 addClass="ml-2 fs-8"
                                 setFieldError={setFieldError}
                                 requiredFields={[
-                                    "nama",
+                                    "nama_sdgs",
                                     "images",
                                 ]}
                             />
