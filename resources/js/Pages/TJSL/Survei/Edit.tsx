@@ -6,6 +6,8 @@ import InputForm from "@/Components/TJSL/Components/Forms/InputForms";
 import GoogleAddress from "@/Components/TJSL/Components/Google/GoogleAddress";
 import { EndPointRouteTJSL, RouteTJSL } from "@/Enums/TJSL/RouteTJSL";
 import MainTJSL from "@/Layouts/MainTJSL";
+import { PermissionCheck } from "@/Utils/PermissionCheck";
+import { PermissionTJSL } from "@/Enums/PermissionTJSL";
 import Axios from "axios";
 import React, { useState, useEffect } from "react";
 import InputFormNoMaxNum from "@/Components/TJSL/Components/Forms/InputFormsNoMaxNum";
@@ -263,7 +265,7 @@ const Edit = ({
         <MainTJSL
             header="Survei"
             title="Daftar Survei"
-            secondTitle={["Lihat Detil Survei", "Detil Survei"]}
+            secondTitle={["Lihat Detil Survei", "Edit Survei"]}
             titleLinks={[
                 RouteTJSL.Survei,
                 `${RouteTJSL.DetailSurvei}/${details.id}`,
@@ -342,7 +344,7 @@ const Edit = ({
                     <div className="col-12 position-relative">
                         <div className="d-flex justify-content-between align-items-center mb-1">
                             <label className="text-primary-tjsl fs-8 mb-0">
-                                Lokasi Survey{" "}
+                                Lokasi Survei{" "}
                                 <span className="text-danger">*</span>
                             </label>
                             <button
@@ -351,7 +353,7 @@ const Edit = ({
                                 onClick={handleTambahLokasi}
                             >
                                 <i className="fa fa-plus-circle mr-1"></i>{" "}
-                                Tambah Lokasi Survey
+                                Tambah Lokasi Survei
                             </button>
                         </div>
 
@@ -369,21 +371,8 @@ const Edit = ({
                                     required={true}
                                     maxLength={255}
                                     addClassLabel="text-primary-tjsl fs-8"
-                                    className="fs-9 pe-5" // Tambahkan padding end biar gak ketimpa ikon
+                                    className="fs-9 pe-5"
                                 />
-                                {errors.lokasi_alamat && (
-                                    <div
-                                        className="fs-10"
-                                        style={{
-                                            width: "100%",
-                                            color: "#dc3545",
-                                            marginTop: ".25rem",
-                                            fontSize: "80%",
-                                        }}
-                                    >
-                                        "Lokasi Survei" dibutuhkan.
-                                    </div>
-                                )}
 
                                 {formState.lokasi_alamat.length > 1 && (
                                     <button
@@ -411,6 +400,19 @@ const Edit = ({
                                                 fill="#E7242A"
                                             />
                                         </svg>
+                                        {errors.lokasi_alamat && (
+                                            <div
+                                                className="fs-10"
+                                                style={{
+                                                    width: "100%",
+                                                    color: "#dc3545",
+                                                    marginTop: ".25rem",
+                                                    fontSize: "80%",
+                                                }}
+                                            >
+                                                "Lokasi Survei" dibutuhkan.
+                                            </div>
+                                        )}
                                     </button>
                                 )}
                             </div>
@@ -463,27 +465,27 @@ const Edit = ({
                             placeholder={"Masukan dokumen Survei"}
                             value={details.dokument}
                             onChange={handleFileChange}
-                            acceptTypes={"pdf"}
-                            errorMessage={errors.dokument}
+                            acceptTypes={"both"}
                             addClassLabel="text-primary-tjsl fs-8"
                             className="fs-9"
                             multiple={true}
-                            maxSize={100}
+                            maxSize={10}
                         />
+
+                        {errors.dokument && (
+                            <div
+                                className="fs-10"
+                                style={{
+                                    width: "100%",
+                                    color: "#dc3545",
+                                    marginTop: ".25rem",
+                                    fontSize: "80%",
+                                }}
+                            >
+                                "Dokumen Survei" dibutuhkan.
+                            </div>
+                        )}
                     </div>
-                    {errors.dokument && (
-                        <div
-                            className="fs-10"
-                            style={{
-                                width: "100%",
-                                color: "#dc3545",
-                                marginTop: ".25rem",
-                                fontSize: "80%",
-                            }}
-                        >
-                            "Dokumen Survei" dibutuhkan.
-                        </div>
-                    )}
                 </div>
                 <div className="row mt-3">
                     {formState.status === "Survey" && (
@@ -497,7 +499,7 @@ const Edit = ({
                                 addClassLabel="text-primary-tjsl fs-8"
                                 className="fs-9"
                                 multiple={true}
-                                maxSize={100}
+                                maxSize={10}
                                 required={false}
                             />
                             {errors.dokumen_hasil_survey && (

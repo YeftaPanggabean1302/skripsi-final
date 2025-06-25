@@ -11,6 +11,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
+use App\Domain\TJSL\MasterData\Models\Sdgs;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -82,7 +83,6 @@ class IndexController extends Controller
     }
 
     public function create(){
-
         $curUser = Auth::user();
         $proposals = Proposal::whereNull('deleted_at')
             ->where('status_proposal_id', 5)
@@ -127,6 +127,7 @@ class IndexController extends Controller
             }
             return $item;
         });
+        
 
         return Inertia::render('TJSL/MasterData/Assessment/Create', [
             "proposals" => $dataProposals,
@@ -222,26 +223,19 @@ class IndexController extends Controller
             return redirect()->route("tjsl.assessment.index");
         endif;
         // Get Detail FSA
-        $details = AssessmentTJSL::with(['proposal.lembagaPenerimaBantuan', 'proposal.tema', 'proposal.users', 'status'])
+        $details = AssessmentTJSL::with(['proposal.lembagaPenerimaBantuan', 'proposal.tema', 'proposal.users', 'status','sdgs'])
             ->where("id", $id)->first();
         if (empty($details)) :
             return redirect()->route("tjsl.assessment.index");
+
         endif;
-        $sdgs = DB::table('sdgs_tjsl')
-            ->whereNull('deleted_at')
-            ->select('id', 'nama', 'images')
-            ->get()
-            ->map(function($item) {
-                $images = json_decode($item->images, true);
-                $filename = null;
-                if (is_array($images) && count($images) > 0) {
-                    $filename = is_array($images[0]) ? ($images[0][0] ?? null) : $images[0];
-                }
-                $item->image_url = $filename
-                    ? url('/storage/uploads/sdgs/' . $filename)
-                    : asset('sdgs/notfound.png');
-                return $item;
-            });
+        $sdgs = Sdgs::select('id', 'nama', 'images')->get()->map(function ($item) {
+        $images = json_decode($item->images, true);
+        $item->image_url = is_array($images) && count($images) > 0
+            ? url('/storage/uploads/sdgs/' . $images[0])
+            : null;
+        return $item;
+        });
 
         // Create logs
         $this->auditCustomLog(AssessmentTJSL::class, "Open Detail Tab", $id);
@@ -315,11 +309,11 @@ class IndexController extends Controller
             "tahun" => $proposal->tahun,
             "no_proposal" => $proposal->no_proposal,
             "program_kegiatan" => $proposal->program_kegiatan,
-            "nama_lembaga" => $proposal->lembagaPenerimaBantuan->nama ?? '',
-            "pic_pt_smi" => $proposal->users->name ?? '',
+            "nama" => $proposal->lembagaPenerimaBantuan->nama ?? '',
+            "nama_pic" => $proposal->users->name ?? '',
             "tema" => $proposal->tema->tema ?? '',
-            "jumlah_bantuan_diajukan" => $proposal->jumlah_bantuan,
-            "alamat" =>$proposal->lembagaPenerimaBantuan->alamat ??'',
+            "jumlah_bantuan" => $proposal->jumlah_bantuan,
+            "alamat_lembaga_penerima_bantuan" =>$proposal->lembagaPenerimaBantuan->alamat ??'',
         ]);
     }
 

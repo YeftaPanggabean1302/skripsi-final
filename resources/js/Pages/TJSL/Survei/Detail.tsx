@@ -152,6 +152,7 @@ const Detail = () => {
                         tahapan: details.fsa.tahapan,
                         dokumentFsa: dokumentFsa.length > 0 ? textDokument : "",
                     }}
+                    toCurrencyColumn={["jumlah_bantuan_diajukan"]}
                 />
             );
         }
@@ -255,6 +256,7 @@ const Detail = () => {
                                 ? textDokumentSurvei
                                 : "Tidak ada survei",
                     }}
+                    toCurrencyColumn={["nominal_bantuan"]}
                 />
             );
         }
@@ -275,21 +277,24 @@ const Detail = () => {
                         <label>Status Survei : </label>
                         {details.status?.status === "Baru" ? (
                             <button
-                                className="badge badge-primary-tjsl-survei ml-2"
+                                type="button"
+                                className=" badge-primary-tjsl-survei ml-2"
                                 style={{ pointerEvents: "none" }}
                             >
                                 Baru
                             </button>
                         ) : details.status?.status === "Tidak Survey" ? (
                             <button
-                                className="badge badge-secondary-tjsl-survei ml-2"
+                                type="button"
+                                className=" badge-secondary-tjsl-survei ml-2"
                                 style={{ pointerEvents: "none" }}
                             >
                                 Tidak Survei
                             </button>
                         ) : (
                             <button
-                                className="badge badge-success-tjsl-survei ml-2"
+                                type="button"
+                                className=" badge-success-tjsl-survei ml-2"
                                 style={{ pointerEvents: "none" }}
                             >
                                 Survei
