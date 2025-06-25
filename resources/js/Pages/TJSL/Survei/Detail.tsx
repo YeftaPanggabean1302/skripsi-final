@@ -152,6 +152,7 @@ const Detail = () => {
                         tahapan: details.fsa.tahapan,
                         dokumentFsa: dokumentFsa.length > 0 ? textDokument : "",
                     }}
+                    toCurrencyColumn={["jumlah_bantuan_diajukan"]}
                 />
             );
         }
@@ -255,6 +256,7 @@ const Detail = () => {
                                 ? textDokumentSurvei
                                 : "Tidak ada survei",
                     }}
+                    toCurrencyColumn={["nominal_bantuan"]}
                 />
             );
         }

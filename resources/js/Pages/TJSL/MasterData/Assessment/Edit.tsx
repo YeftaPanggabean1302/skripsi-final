@@ -366,6 +366,7 @@ const Edit = ({
                         <Select
                             multi={true}
                             placeholder="Pilih SDGs"
+                            options={sdgs_tjsl}
                             values={sdgs_tjsl.filter((s) =>
                                 (formState.images || []).includes(s.id),
                             )}
@@ -377,7 +378,6 @@ const Edit = ({
                             }}
                             valueField="id"
                             labelField="nama"
-                            options={sdgs_tjsl}
                             required={true}
                             loading={loading}
                             clearOnBlur={true}

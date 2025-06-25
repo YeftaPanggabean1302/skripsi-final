@@ -24,8 +24,8 @@ const ButuhSurveiButton = ({
             showCancelButton: true,
             confirmButtonColor: "#0096F2",
             cancelButtonColor: "#E7242A",
-            confirmButtonText: "Ya, Lanjutkan",
-            cancelButtonText: "Batal",
+            confirmButtonText: "Ya, Butuh Survei",
+            cancelButtonText: "Cancel",
             reverseButtons: true,
             customClass: {
                 confirmButton: "border-radius-pumk fs-8",

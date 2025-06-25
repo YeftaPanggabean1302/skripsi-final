@@ -22,4 +22,7 @@ class AssessmentTJSL extends Model
     {
         return $this->belongsTo(StatusTJSL::class, 'status_id', 'id');
     }
+    public function sdgs(){
+        return $this->belongsTo(Sdgs::class,'sdgs_id','id');
+    }
 }

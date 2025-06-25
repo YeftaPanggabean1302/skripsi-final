@@ -19,7 +19,9 @@ interface DetailProps {
         id: number;
         tanggal_assessment: string;
         termin_pencairan: string;
-        images: string | number | number[];
+        // Ganti images ke field yang benar jika perlu, misal: sdgs_id
+        images?: string | number | number[];
+        sdgs_id?: string | number | number[];
         memo_penyaluran_ke: string;
         jumlah_bantuan_disetujui: string | number;
         dokument: string;
@@ -95,23 +97,22 @@ const Detail = () => {
 
     // SDGs display logic
     let sdgsDisplay: React.ReactNode = "-";
-    if (details.images && sdgs) {
+    // Ganti details.images ke details.sdgs_id jika field-nya sdgs_id
+    const sdgsField = details.images ?? details.sdgs_id;
+    if (sdgsField && sdgs) {
         let sdgsIds: number[] = [];
-        if (Array.isArray(details.images)) {
-            sdgsIds = details.images.map(Number);
-        } else if (
-            typeof details.images === "string" &&
-            details.images.includes("[")
-        ) {
+        if (Array.isArray(sdgsField)) {
+            sdgsIds = sdgsField.map(Number);
+        } else if (typeof sdgsField === "string" && sdgsField.includes("[")) {
             // If stored as JSON string array
             try {
-                const arr = JSON.parse(details.images);
+                const arr = JSON.parse(sdgsField);
                 if (Array.isArray(arr)) sdgsIds = arr.map(Number);
             } catch {
-                sdgsIds = [Number(details.images)];
+                sdgsIds = [Number(sdgsField)];
             }
-        } else {
-            sdgsIds = [Number(details.images)];
+        } else if (sdgsField) {
+            sdgsIds = [Number(sdgsField)];
         }
         const sdgsList = sdgsIds
             .map((id) => sdgs.find((item) => item.id === id))
@@ -145,6 +146,10 @@ const Detail = () => {
             );
         }
     }
+    // Debug log
+    console.log("details.images", details.images);
+    console.log("details.sdgs_id", details.sdgs_id);
+    console.log("sdgs", sdgs);
 
     return (
         <MainTJSL
@@ -322,7 +327,7 @@ const Detail = () => {
 
                 <div className="col-2 px-0">
                     <WorkLogHistory
-                        header={"Form Screening Awal"}
+                        header={"Assessment"}
                         message={"log history"}
                         apiEndpoint={`${EndPointRouteTJSL.AssessmentHistoryLog}/${details.id}`}
                     />
