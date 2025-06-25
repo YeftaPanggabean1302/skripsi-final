@@ -8,24 +8,24 @@ import React, { useState } from "react";
 
 interface IFormState {
     id: number;
-    nama: string;
+    jenis_stakeholder: string;
 }
 
 interface IEditProps {
     details: {
         id: number;
-        nama: string;
+        jenis_stakeholder: string;
     };
 }
 
 const Edit = ({ details }: IEditProps) => {
     const [formState, setFormState] = useState<IFormState>({
         id: details.id,
-        nama: details.nama
+        jenis_stakeholder: details.jenis_stakeholder
     });
 
     const [errors, setErrors] = useState<{ [key: string]: string | null }>({
-        nama: null,
+        jenis_stakeholder: null,
     });
 
     const setFieldError = (field: string, message: string) => {
@@ -57,14 +57,14 @@ const Edit = ({ details }: IEditProps) => {
                             type="text"
                             label="Nama Jenis Stakeholder"
                             placeholder={"Masukan nama jenis stakeholder"}
-                            name="nama"
-                            onChange={handleChange("nama")}
-                            value={formState.nama}
+                            name="jenis_stakeholder"
+                            onChange={handleChange("jenis_stakeholder")}
+                            value={formState.jenis_stakeholder}
                             required={true}
-                            errorMessage={errors.nama}
+                            errorMessage={errors.jenis_stakeholder}
                             addClassLabel="text-primary-tjsl fs-8"
                             className="fs-9"
-                            maxLength={150}
+                            minLength={2}
                         />
                     </div>
                     <div className="col-6"></div>
@@ -74,7 +74,7 @@ const Edit = ({ details }: IEditProps) => {
                         <div className="form-group">
                             <CancelButton
                                 addClass="mr-2"
-                                redirect={RouteTJSL.StakeholderType}
+                                redirect={`${RouteTJSL.DetailStakeholderType}/${details.id}`}
                             />
                             <SubmitButton
                                 data={{ form: formState, status: "Selesai" }}
@@ -82,7 +82,7 @@ const Edit = ({ details }: IEditProps) => {
                                 addClass="ml-2 fs-8"
                                 setFieldError={setFieldError}
                                 requiredFields={[
-                                    "nama",
+                                    "jenis_stakeholder",
                                 ]}
                             />
                         </div>

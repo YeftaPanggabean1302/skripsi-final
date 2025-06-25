@@ -7,6 +7,7 @@ use App\Domain\TJSL\MasterData\Models\JenisStakeholder;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
 
 class IndexController extends Controller
@@ -73,10 +74,11 @@ class IndexController extends Controller
                 'updated_by' => auth()->user()->id ?? null,
             ]);
             DB::commit();
-            return redirect()->route('tjsl.setting-parameter.stakeholder-type.index')->with('success', 'Jenis stakeholder berhasil ditambahkan.');
+            return redirect()->route('tjsl.setting-parameter.stakeholder-type.index')->with('success', 'Data saved successfully!!');
         } catch (\Exception $e) {
             DB::rollBack();
-            return redirect()->back()->withErrors(['error' => 'Gagal menambahkan jenis stakeholder: ' . $e->getMessage()]);
+            Log::error('Error Create Jenis Stakeholder: ' . $e->getMessage());
+            return redirect()->back()->withErrors(['error' => 'Something went wrong!']);
         }
     }
 
@@ -122,7 +124,7 @@ class IndexController extends Controller
         $details = JenisStakeholder::where("jenis_stakeholder_tjsl.id", $id)
             ->select(
                 'jenis_stakeholder_tjsl.id',
-                'jenis_stakeholder_tjsl.nama'
+                'jenis_stakeholder_tjsl.nama as jenis_stakeholder'
             )
             ->first();
 
@@ -143,27 +145,28 @@ class IndexController extends Controller
         $messages = [
             'form.id.required' => 'ID jenis stakeholder wajib diisi.',
             'form.id.exists' => 'ID jenis stakeholder tidak ditemukan.',
-            'form.nama.required' => 'Nama jenis stakeholder wajib diisi.',
-            'form.nama.string' => 'Nama jenis stakeholder harus berupa teks.',
-            'form.nama.max' => 'Nama jenis stakeholder maksimal 255 karakter.',
+            'form.jenis_stakeholder.required' => 'Nama jenis stakeholder wajib diisi.',
+            'form.jenis_stakeholder.string' => 'Nama jenis stakeholder harus berupa teks.',
+            'form.jenis_stakeholder.max' => 'Nama jenis stakeholder maksimal 255 karakter.',
         ];
 
         $request->validate([
             'form.id' => 'required|exists:jenis_stakeholder_tjsl,id',
-            'form.nama' => 'required|string|max:255',
+            'form.jenis_stakeholder' => 'required|string|max:255',
         ], $messages);
 
         DB::beginTransaction();
         try {
             $stakeholderType = JenisStakeholder::findOrFail($request->input('form.id'));
-            $stakeholderType->nama = $request->input('form.nama');
+            $stakeholderType->nama = $request->input('form.jenis_stakeholder');
             $stakeholderType->updated_by = auth()->user()->id ?? null;
             $stakeholderType->save();
             DB::commit();
-            return redirect()->route('tjsl.setting-parameter.stakeholder-type.index')->with('success', 'Jenis stakeholder berhasil diperbarui.');
+            return redirect()->route('tjsl.setting-parameter.stakeholder-type.index')->with('success', 'Data updated successfully!!');
         } catch (\Exception $e) {
             DB::rollBack();
-            return redirect()->back()->withErrors(['error' => 'Gagal memperbarui jenis stakeholder: ' . $e->getMessage()]);
+            Log::error('Error updated Jenis Stakeholder Ekonomi: ' . $e->getMessage());
+            return redirect()->back()->withErrors(['error' => 'Something went wrong!']);
         }
     }
 

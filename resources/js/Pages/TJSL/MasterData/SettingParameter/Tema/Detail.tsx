@@ -43,7 +43,7 @@ const Detail = ({ details, disableButtonDelete }: DetailProps) => {
                 <div className="row justify-content-center mt-4">
                     <div className="col-12">
                         <div className="form-group">
-                            <BackButton />
+                            <BackButton redirect={RouteTJSL.Tema} />
                             <EditButton label={" Tema"} addClass="ml-2" url={`${RouteTJSL.EditTema}/${details.id}`} />
                             {disableButtonDelete ? null : (<DeleteButton
                                 addClass="ml-2"
