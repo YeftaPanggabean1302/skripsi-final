@@ -46,9 +46,8 @@ const Edit = ({ details }: IEditProps) => {
         <MainTJSL
             header="Tema"
             title="Daftar Tema"
-            secondTitle="Edit Tema"
-            titleLinks={[RouteTJSL.Tema]}
-            hasSecondTitle={true}
+            secondTitle={["Lihat Detil Tema", "Edit Tema"]}
+            titleLinks={[RouteTJSL.Tema,`${RouteTJSL.DetailTema}/${formState.id}`,]}
         >
             <CardForm formTitle="Edit Tema">
                 <div className="row justify-content-center">

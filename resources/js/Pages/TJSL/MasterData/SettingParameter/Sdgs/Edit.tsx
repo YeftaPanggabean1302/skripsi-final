@@ -68,9 +68,8 @@ const Edit = ({ details }: IEditProps) => {
         <MainTJSL
             header="SDGs"
             title="Daftar SDGs"
-            secondTitle="Edit SDGs"
-            titleLinks={[RouteTJSL.Sdgs]}
-            hasSecondTitle={true}
+            secondTitle={["Lihat Detil Sdgs", "Edit Sdgs"]}
+            titleLinks={[RouteTJSL.Sdgs,`${RouteTJSL.DetailSdgs}/${formState.id}`,]}
         >
             <CardForm formTitle="Edit SDGs">
                 <div className="row justify-content-center">
@@ -97,6 +96,7 @@ const Edit = ({ details }: IEditProps) => {
                             errorMessage={errors.images}
                             multiple={false}
                             addClassLabel="text-primary-tjsl fs-8 mt-2"
+                            maxSize={10}
                         />
                         <ImageShow
                             imageUrl={previewUrl}
