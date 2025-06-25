@@ -49,7 +49,7 @@ const Create = () => {
                         <InputForm
                             type="text"
                             label="Nama Jenis Stakeholder"
-                            placeholder={"Masukan Jenis Stakeholder"}
+                            placeholder={"Masukan Nama Jenis Stakeholder"}
                             name="jenis_stakeholder"
                             onChange={handleChange("jenis_stakeholder")}
                             value={formState.jenis_stakeholder}

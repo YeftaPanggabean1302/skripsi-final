@@ -470,7 +470,7 @@ const Table = ({
                                                     ? "Aksi"
                                                     : col.header}
                                             </span>
-                                            {col.header !== "Action" &&
+                                            {col.header !== "Action" && col.header !== "Gambar" &&
                                                 col.header.toLowerCase() !==
                                                     "aksi" &&
                                                 sorting && (

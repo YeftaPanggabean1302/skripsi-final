@@ -111,7 +111,7 @@ const Edit = ({ details }: IEditProps) => {
                         <div className="form-group">
                             <CancelButton
                                 addClass="mr-2"
-                                redirect={RouteTJSL.Sdgs}
+                                redirect={`${RouteTJSL.DetailSdgs}/${details.id}`}
                             />
                             <SubmitButton
                                 data={{ form: formState, status: "Selesai" }}
