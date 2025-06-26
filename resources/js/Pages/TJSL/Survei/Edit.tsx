@@ -271,7 +271,13 @@ const Edit = ({
                 `${RouteTJSL.DetailSurvei}/${details.id}`,
             ]}
         >
-            <CardForm formTitle="Form Survei">
+            <CardForm
+                formTitle={
+                    formState.status === "Survey"
+                        ? "Edit Survei"
+                        : "Form Survei"
+                }
+            >
                 <div className="row justify-content-center">
                     <div className="col-6">
                         <InputForm

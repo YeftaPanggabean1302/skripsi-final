@@ -10,6 +10,8 @@ import DetailTJSL from "@/Layouts/Components/DetailTJSL";
 import MainTJSL from "@/Layouts/MainTJSL";
 import { dateFormat } from "@/Utils/utils";
 import { useState } from "react";
+import { PermissionCheck } from "@/Utils/PermissionCheck";
+import { PermissionTJSL } from "@/Enums/PermissionTJSL";
 import axios from "axios";
 import React from "react";
 import EditPicButton from "@/Components/TJSL/Components/Buttons/EditPicButton";
@@ -117,12 +119,16 @@ const Detail = () => {
                         )}
                     </div>
                     <div className="col-6 d-flex justify-content-end">
-                        <EditPicButton
-                            url={`${EndPointRouteTJSL.FSAEditPic}/${details.id}`}
-                            picOptions={picOptions}
-                            onSuccess={refreshDetails}
-                            currentPic={details.users.name}
-                        />
+                        {PermissionCheck([PermissionTJSL.tjslFsaChangePic]) && (
+                            <>
+                                <EditPicButton
+                                    url={`${EndPointRouteTJSL.FSAEditPic}/${details.id}`}
+                                    picOptions={picOptions}
+                                    onSuccess={refreshDetails}
+                                    currentPic={details.users?.name || ""}
+                                />
+                            </>
+                        )}
                         <DownloadButton
                             addClass="ml-2"
                             url={`${EndPointRouteTJSL.FSADownload}/${details.id}`}

@@ -23,7 +23,7 @@ interface TableProps {
     isPagination?: boolean;
     sorting?: boolean;
     searchTerm?: string;
-    picFilter?: string | number; // New property for PIC filter
+    picFilter?: string | number;
     yearFilter?: string | number;
     statusFilter?: string | number;
     statusLembagaFilter?: string | number;
@@ -36,7 +36,7 @@ interface TableProps {
     sortOrder?: "asc" | "desc" | null;
     setSortColumn?: (column: string | null) => void;
     setSortOrder?: (order: any) => void;
-    showPicFilter?: boolean; // PIC
+    showPicFilter?: boolean;
     showYearFilter?: boolean;
     showStatusFilter?: boolean;
     showStatusLembagaFilter?: boolean;
@@ -48,10 +48,10 @@ interface TableProps {
     modules?: string;
     modalHeader?: string;
     truncateColumns?: { accessorKey: string; maxLength: number }[];
-    centerTextColumns?: string[]; // New property for centering text
-    capitalizeColumns?: string[]; // New property for capitalizing column values
-    snakeCaseColumns?: string[]; // New property for columns that need snake_case formatting
-    minHeight?: string | number; // Add this prop
+    centerTextColumns?: string[];
+    capitalizeColumns?: string[];
+    snakeCaseColumns?: string[];
+    minHeight?: string | number;
 }
 
 interface FormState {
@@ -79,7 +79,7 @@ const Table = ({
     searchTerm,
     yearFilter,
     statusFilter,
-    picFilter, //PIC
+    picFilter,
     statusLembagaFilter,
     sortColumn,
     sortOrder,
@@ -87,11 +87,11 @@ const Table = ({
     setSortOrder,
     showYearFilter,
     showStatusFilter,
-    showPicFilter, //PIC
+    showPicFilter,
     showStatusLembagaFilter,
     showEntries = true,
     addStyle = {},
-    minHeight = "600px", // Default value, can be overridden
+    minHeight = "600px",
 }: TableProps) => {
     const [data, setData] = useState<any[]>([]);
     const [loading, setLoading] = useState(false);
@@ -105,7 +105,6 @@ const Table = ({
     const [uploadModalTitle, setUploadModalTitle] = useState("");
     const [uploadDate, setUploadDate] = useState("");
     const [dokumenId, setDokumenId] = useState("");
-    const [modalid, setModalId] = useState("");
     const [angsuranDetail, setAngsuranDetail] = useState({});
     const [errors, setErrors] = useState<{ [key: string]: string | null }>({
         tanggal_pemenuhan: null,
@@ -206,10 +205,8 @@ const Table = ({
         return string.charAt(0).toUpperCase() + string.slice(1);
     };
 
-    // New function to format snake_case strings
     const formatSnakeCase = (text: string) => {
         if (!text) return "";
-
         return text
             .split("_")
             .map((word) => capitalizeFirstLetter(word))
@@ -226,7 +223,7 @@ const Table = ({
         if (status === "Disetujui") {
             swalOptions = {
                 title: "Apakah Anda Yakin Untuk Setujui Dokumen ini?",
-                imageUrl: "/images/alert/alert-cancel.svg", // Replace with your image URL
+                imageUrl: "/images/alert/alert-cancel.svg",
                 imageWidth: 250,
                 imageHeight: 250,
                 imageAlt: "Custom Image",
@@ -390,7 +387,7 @@ const Table = ({
                         showConfirmButton: false,
                         allowEscapeKey: false,
                         allowOutsideClick: false,
-                        timer: 3000, // Show alert for 3 seconds
+                        timer: 3000,
                         timerProgressBar: true,
                     });
                     fetchData();
@@ -398,7 +395,6 @@ const Table = ({
                     let messages = error.response.data?.messages ?? "";
 
                     if (error.response && error.response.status === 419) {
-                        // Handle the session expired case here (e.g., redirect to login)
                         Swal.fire({
                             title: "Warning!",
                             text: "Session has been expired!",
@@ -406,10 +402,10 @@ const Table = ({
                             showConfirmButton: false,
                             allowEscapeKey: false,
                             allowOutsideClick: false,
-                            timer: 3000, // Show alert for 1,5 seconds
+                            timer: 3000,
                             timerProgressBar: true,
                         }).then(() => {
-                            Inertia.post(EndpointRoute.Logout); // Logout
+                            Inertia.post(EndpointRoute.Logout);
                         });
                     }
 
@@ -423,6 +419,31 @@ const Table = ({
         return typeof value === "string" && value.length > maxLength
             ? `${value.substring(0, maxLength)} ...`
             : value;
+    };
+
+    // Fungsi currency custom: jika null/undefined/""/0, return ""
+    const renderCurrency = (value: any) => {
+        if (
+            value === null ||
+            value === undefined ||
+            value === "" ||
+            Number(value) === 0
+        ) {
+            return "";
+        }
+        return toCurrency(value);
+    };
+
+    const renderCurrencyOnly = (value: any) => {
+        if (
+            value === null ||
+            value === undefined ||
+            value === "" ||
+            Number(value) === 0
+        ) {
+            return "";
+        }
+        return toCurrencyOnly(value);
     };
 
     return (
@@ -470,7 +491,8 @@ const Table = ({
                                                     ? "Aksi"
                                                     : col.header}
                                             </span>
-                                            {col.header !== "Action" && col.header !== "Gambar" &&
+                                            {col.header !== "Action" &&
+                                                col.header !== "Gambar" &&
                                                 col.header.toLowerCase() !==
                                                     "aksi" &&
                                                 sorting && (
@@ -556,7 +578,7 @@ const Table = ({
                                         colSpan={columns.length}
                                         className="text-center align-middle"
                                         style={{
-                                            height: "300px", // Adjust as needed for vertical centering
+                                            height: "300px",
                                             verticalAlign: "middle",
                                             borderStyle: "none",
                                             fontSize: "1.3rem",
@@ -782,7 +804,7 @@ const Table = ({
                                                     ) : toCurrencyColumn.includes(
                                                           col.accessorKey,
                                                       ) ? (
-                                                        toCurrency(
+                                                        renderCurrency(
                                                             row[
                                                                 col.accessorKey
                                                             ],
@@ -790,7 +812,7 @@ const Table = ({
                                                     ) : toCurrencyOnlyColumn.includes(
                                                           col.accessorKey,
                                                       ) ? (
-                                                        toCurrencyOnly(
+                                                        renderCurrencyOnly(
                                                             row[
                                                                 col.accessorKey
                                                             ],
@@ -882,7 +904,6 @@ const Table = ({
                                             startPage + 4,
                                         );
 
-                                        // Adjust start page if we're near the end
                                         if (endPage - startPage < 4) {
                                             startPage = Math.max(
                                                 1,
@@ -890,7 +911,6 @@ const Table = ({
                                             );
                                         }
 
-                                        // Generate page numbers
                                         for (
                                             let i = startPage;
                                             i <= endPage;
@@ -917,7 +937,6 @@ const Table = ({
                                             );
                                         }
 
-                                        // Add ellipsis and the last page if needed
                                         if (endPage < totalPages) {
                                             paginationItems.push(
                                                 <li

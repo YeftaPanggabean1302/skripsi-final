@@ -1,5 +1,5 @@
 import React from "react";
-import TableTJSLPic from "@/Components/TJSL/Components/Table/TableTJSLPic";
+import TableTJSL from "@/Components/TJSL/Components/Table/Assessment/TableTJSL";
 import { EndPointRouteTJSL, RouteTJSL } from "@/Enums/TJSL/RouteTJSL";
 import MainTJSL from "@/Layouts/MainTJSL";
 import {
@@ -24,7 +24,7 @@ const Index = () => {
             secondTitle=""
             hasSecondTitle={false}
         >
-            <TableTJSLPic
+            <TableTJSL
                 showPicFilter={canChangePic}
                 linkAdd={`${RouteTJSL.CreateAssessment}`}
                 linkDetail={`${RouteTJSL.DetailAssessment}`}

@@ -157,7 +157,7 @@ const Edit = ({
                     no_proposal: data.no_proposal || prev.no_proposal,
                     nama_lembaga: data.nama || prev.nama_lembaga,
                     pic_pt_smi: data.nama_pic || prev.pic_pt_smi,
-                    tema: getSektorIdByTema(data.tema) || prev.tema, // <-- pakai id
+                    tema: getSektorIdByTema(data.tema) || prev.tema,
                     program_kegiatan:
                         data.program_kegiatan || prev.program_kegiatan,
                     jumlah_bantuan_diajukan:
@@ -200,8 +200,6 @@ const Edit = ({
         label: `${i + 1}`,
         value: String(i + 1),
     }));
-    console.log("details.dokument:", formState.dokument);
-    console.log("dokumentParsed:", dokumentParsed);
     return (
         <MainTJSL
             header="Assessment"
@@ -465,7 +463,7 @@ const Edit = ({
                             placeholder={"Masukan File Assessment"}
                             value={formState.dokument}
                             onChange={handleFileChange}
-                            acceptTypes={"pdf"}
+                            acceptTypes={"both"}
                             addClassLabel="text-primary-tjsl fs-8"
                             className="fs-9"
                             multiple={true}

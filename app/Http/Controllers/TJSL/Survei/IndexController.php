@@ -49,7 +49,7 @@ class IndexController extends Controller
             'st.status as status',
         )
             ->whereNull('form.deleted_at')
-            ->where('proposal.users_pic_id', $curUser->id);
+            ->where('survei.users_pic_id', $curUser->id);
             
             if ($request->has('search') && !empty($request->input("search"))) {
             $search = $request->input('search');

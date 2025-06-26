@@ -50,7 +50,7 @@ class IndexController extends Controller
             'st.status as status',
         )
         ->whereNull('assessment.deleted_at')
-        ->where('proposal.users_pic_id', $curUser->id);
+        ->where('assessment.users_pic_id', $curUser->id);
          
         if ($request->has('search') && !empty($request->input("search"))) {
             $search = $request->input('search');
@@ -157,48 +157,6 @@ class IndexController extends Controller
         $status     = $request->input("status");
         $curUser    = Auth::user();
 
-        if ($status === 'draft') {
-        // Cek proposal_id
-        if (empty($proposal)) {
-            return redirect()->route("tjsl.assessment.index")->with('error', 'Nomor proposal wajib diisi!');
-        }
-
-        // Ambil data proposal
-        $proposal_tjsl = DB::table('proposal_tjsl')->where('id', $proposal)->first();
-        if (!$proposal_tjsl) {
-            return redirect()->route("tjsl.assessment.index")->with('error', 'nomor proposal not found!');
-        }
-
-        $save_data = [
-            'proposal_id'                => $proposal_tjsl->id,
-            'users_pic_id'               => $proposal_tjsl->users_pic_id ?? null,
-            'tanggal_assessment'         => null,
-            'tema_id'                    => null,
-            'termin_pencairan'           => 0,
-            'memo_penyaluran_ke'         => 0,
-            'jumlah_bantuan_disetujui'   => 0,
-            'dokument'                   => json_encode([]),
-            'created_by'                 => $curUser->id,
-            'updated_by'                 => $curUser->id,
-            'created_at'                 => Carbon::now(),
-            'updated_at'                 => Carbon::now(),
-            'status_id'                  => DB::table('status_tjsl')->where('status', 'draft')->value('id'),
-            'sdgs'                       => json_encode([]),
-        ];
-
-        DB::beginTransaction();
-        try {
-            $create = AssessmentTJSL::create($save_data);
-            $this->saveLog('assessment_tjsl', $create->id, "create new record status : draft", $curUser->id);
-
-            DB::commit();
-            return redirect()->route("tjsl.assessment.index")->with('success', 'Draft saved successfully!');
-        } catch (\Throwable $th) {
-            DB::rollBack();
-            Log::error('Error create Assessment Draft: ' . $th->getMessage());
-            return redirect()->route("tjsl.assessment.index")->with('error', 'Something went wrong!');
-        }
-    }
         if (!empty($fileData)) {
             $fileNames = [];
             if (is_array($fileData)) {
@@ -259,10 +217,20 @@ class IndexController extends Controller
 
         try {
             $create = AssessmentTJSL::create($save_data);
+            
+            $new_tema_id = is_array($formData['tema']) ? $formData['tema']['id'] : $formData['tema'];
+                if ($proposal_tjsl->tema_id != $new_tema_id) {
+                    DB::table('proposal_tjsl')
+                    ->where('id', $proposal_tjsl->id)
+                    ->update([
+                        'tema_id' => $new_tema_id,
+                        'updated_at' => Carbon::now(),
+                    ]);
+                }
+
             $this->saveLog('assessment_tjsl', $create->id, "create new record status : " . $status, $curUser->id);
 
             DB::commit();
-
             return redirect()->route("tjsl.assessment.index")->with('success', 'Data saved successfully!!');
         } catch (\Throwable $th) {
             DB::rollBack();
@@ -448,7 +416,7 @@ class IndexController extends Controller
         $proposal_tjsl = DB::table('proposal_tjsl')->where('id', $proposal)->first();
         if ($proposal_tjsl) {
             $proposal_id = $proposal_tjsl->id;
-            $users_pic_id = $proposal_tjsl->users_pic_id;
+            $users_pic_id = $formData['users_pic_id'];
         } else {
             return redirect()->route("tjsl.assessment.index")->with('error', 'nomor proposal not found!');
         }

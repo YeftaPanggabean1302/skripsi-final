@@ -1,12 +1,16 @@
 import React from "react";
-import TableTJSL from "@/Components/TJSL/Components/Table/TableTJSL";
-import TableTJSLPic from "@/Components/TJSL/Components/Table/TableTJSLPic";
+import TableTJSL from "@/Components/TJSL/Components/Table/FSA/TableTJSL";
 import { EndPointRouteTJSL, RouteTJSL } from "@/Enums/TJSL/RouteTJSL";
 import MainTJSL from "@/Layouts/MainTJSL";
-import { TableFSAColumns } from "@/Modules/TJSL/Data/Table";
+import { TableFSAColumns, TableFSAColumnsPIC } from "@/Modules/TJSL/Data/Table";
 import { usePage } from "@inertiajs/inertia-react";
+import { PermissionCheck } from "@/Utils/PermissionCheck";
+import { PermissionTJSL } from "@/Enums/PermissionTJSL";
 
 const Index = () => {
+    const canChangePic = PermissionCheck([PermissionTJSL.tjslFsaChangePic]);
+    const selectedColumns = canChangePic ? TableFSAColumnsPIC : TableFSAColumns;
+
     return (
         <MainTJSL
             header="Form Screening Awal"
@@ -14,18 +18,17 @@ const Index = () => {
             secondTitle=""
             hasSecondTitle={false}
         >
-            <TableTJSLPic
-                showPicFilter={true}
+            <TableTJSL
+                showPicFilter={canChangePic}
                 linkAdd={`${RouteTJSL.CreateFSA}`}
                 linkDetail={`${RouteTJSL.DetailFSA}`}
-                columns={TableFSAColumns}
+                columns={selectedColumns}
                 apiEndpoint={`${EndPointRouteTJSL.FSAList}`}
                 yearFormatColumn={["tahun"]}
                 dateFormatColumn={["tanggal_fsa"]}
                 showButtonAdd={true}
                 toCurrencyColumn={["jumlah_bantuan"]}
-                picOptions={[]} // Provide appropriate value for picOptions as required by TableProps
-                // disableButtonAdd={prop.disableButtonAdd}
+                picOptions={[]}
             />
         </MainTJSL>
     );
