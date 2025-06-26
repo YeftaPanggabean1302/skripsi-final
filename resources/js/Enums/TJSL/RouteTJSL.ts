@@ -141,7 +141,7 @@ export const EndPointRouteTJSL = {
     FSAGetDataProposal: "/tjsl/fsa/get-proposal",
     FSADownload : "/tjsl/fsa/download",
     FSAEditPic : "/tjsl/fsa/edit-pic",
-    FSARefreshDetail : "/tjsl/fsa/refresh-detail",
+    FSARefreshDetail : "/tjsl/fsa",
     FSAGetPicName:"/tjsl/fsa/pic-names",
 
     SurveiList: "/tjsl/survei/list",

@@ -51,7 +51,7 @@ const EditPicButton: React.FC<EditPicButtonProps> = ({
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         if (!newPic) {
-            setError("PIC Baru dibutuhkan");
+            setError('"PIC Baru" dibutuhkan');
             return;
         }
         setLoading(true);

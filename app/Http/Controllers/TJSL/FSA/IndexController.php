@@ -28,7 +28,7 @@ class IndexController extends Controller
         return Inertia::render('TJSL/MasterData/FSA/Index');
     }
 
-    public function list(Request $request)
+   public function list(Request $request)
     {
         $curUser = Auth::user();
         $query = DB::table('form_survey_awal_tjsl as form')
@@ -36,7 +36,7 @@ class IndexController extends Controller
             ->leftJoin('lembaga_penerima_bantuan_tjsl as lembaga', 'proposal.lembaga_penerima_bantuan_id', '=', 'lembaga.id')
             ->leftJoin('tema_tjsl as t', 'proposal.tema_id', '=', 't.id')
             ->leftJoin('status_tjsl as st', 'form.status_id', '=', 'st.id')
-            ->leftJoin('users as pic_smi', 'proposal.users_pic_id', '=', 'pic_smi.id')
+            ->leftJoin('users as pic_smi', 'form.users_pic_id', '=', 'pic_smi.id')
             ->select(
                 'form.id',
                 'proposal.tahun',
@@ -49,8 +49,7 @@ class IndexController extends Controller
                 't.tema as tema',
             )
             ->whereNull('form.deleted_at')
-            ->where('proposal.users_pic_id', $curUser->id);
-
+            ->where('form.users_pic_id', $curUser->id); 
 
         // Filter by search term if provided
         if ($request->has('search') && !empty($request->input("search"))) {
@@ -61,13 +60,12 @@ class IndexController extends Controller
                     ->orWhere('lembaga.nama', 'like', '%' . $search . '%')
                     ->orWhere('form.tanggal_fsa', 'like', '%' . $search . '%')
                     ->orWhere('form.jumlah_bantuan_diajukan', 'like', '%' . $search . '%')
-                    ->orWhere('lembaga.nama_pic', 'like', '%' . $search . '%');
+                    ->orWhere('pic_smi.name', 'like', '%' . $search . '%');
             });
         }
         // Filter by PIC
         if ($request->has('pic') && !empty($request->input('pic'))) {
-
-            $query->where('proposal.users_pic_id', $request->input('pic'));
+            $query->where('form.users_pic_id', $request->input('pic'));
         }
         // Filter by year if provided
         if ($request->has('year') && !empty($request->input('year'))) {
@@ -250,25 +248,25 @@ class IndexController extends Controller
         }
 
         // Inisialisasi default fileNames
-            $fileNames = [];
+        $fileNames = [];
 
-            // Jika ada file baru diupload, proses seperti biasa
-            if (!empty($fileData)) {
-                if (is_array($fileData)) {
-                    foreach ($fileData as $file) {
-                        $fileNames[] = $file->getClientOriginalName();
-                        $file->storeAs('tjsl/uploads/fsa', $file->getClientOriginalName(), 'public');
-                    }
-                } else {
-                    $fileNames[] = $fileData->getClientOriginalName();
-                    $fileData->storeAs('tjsl/uploads/fsa', $fileData->getClientOriginalName(), 'public');
+        // Jika ada file baru diupload, proses seperti biasa
+        if (!empty($fileData)) {
+            if (is_array($fileData)) {
+                foreach ($fileData as $file) {
+                    $fileNames[] = $file->getClientOriginalName();
+                    $file->storeAs('tjsl/uploads/fsa', $file->getClientOriginalName(), 'public');
                 }
             } else {
-                // Tidak ada file baru → gunakan file lama dari $formData
-                if (!empty($formData['dokument']) && is_array($formData['dokument'])) {
-                    $fileNames = $formData['dokument'];
-                }
+                $fileNames[] = $fileData->getClientOriginalName();
+                $fileData->storeAs('tjsl/uploads/fsa', $fileData->getClientOriginalName(), 'public');
             }
+        } else {
+            // Tidak ada file baru → gunakan file lama dari $formData
+            if (!empty($formData['dokument']) && is_array($formData['dokument'])) {
+                $fileNames = $formData['dokument'];
+            }
+        }
 
         $status_tjsl = DB::table('status_tjsl')->where('status', $status)->first();
         if ($status_tjsl) {
@@ -325,7 +323,7 @@ class IndexController extends Controller
             return redirect()->route("tjsl.fsa.index");
         endif;
         // Get Detail FSA
-        $details = FSA::with(['proposal.lembagaPenerimaBantuan', 'proposal.tema', 'proposal.users', 'status'])
+        $details = FSA::with(['proposal.lembagaPenerimaBantuan', 'proposal.tema', 'users', 'status'])
             ->where("id", $id)->first();
         if (empty($details)) :
             return redirect()->route("tjsl.fsa.index");
@@ -410,7 +408,7 @@ class IndexController extends Controller
         // Close the zip file
         $zip->close();
 
-        $saveLog = $this->saveLog('form_survey_awal_tjsl', $id, "download dokumen proposal", $curUser->id);
+        $saveLog = $this->saveLog('form_survey_awal_tjsl', $id, "download dokumen form screening awal", $curUser->id);
 
         // Create logs
         $this->auditCustomLog(FSAModels::class, "Download", $id);
@@ -428,13 +426,14 @@ class IndexController extends Controller
             ->leftJoin('lembaga_penerima_bantuan_tjsl as lembaga', 'proposal.lembaga_penerima_bantuan_id', '=', 'lembaga.id')
             ->leftJoin('tema_tjsl as tema', 'proposal.tema_id', '=', 'tema.id')
             ->leftJoin('status_tjsl as status', 'form.status_id', '=', 'status.id')
+            ->leftJoin('users as pic_smi', 'form.users_pic_id', '=', 'pic_smi.id')
             ->select(
                 'form.*',
                 'proposal.no_proposal',
                 'proposal.tahun',
                 'proposal.program_kegiatan',
                 'lembaga.nama as nama',
-                'lembaga.nama_pic as nama_pic',
+                'pic_smi.name as nama_pic',
                 'tema.tema as tema',
                 'status.status as status'
             )
@@ -456,8 +455,7 @@ class IndexController extends Controller
         ]);
     }
 
-    public function EditPic(Request $request, $id)
-    {
+    public function EditPic(Request $request, $id){
         try {
             $request->validate([
                 'users_pic_id' => 'required|exists:users,id',
@@ -471,16 +469,10 @@ class IndexController extends Controller
                 return response()->json(['success' => false, 'message' => 'Data not found!'], 404);
             }
 
-            // Ambil proposal terkait
-            $proposal = Proposal::find($fsa->proposal_id);
-            if (!$proposal) {
-                return response()->json(['success' => false, 'message' => 'Proposal not found!'], 404);
-            }
-
-            // Update users_pic_id di proposal
-            $proposal->users_pic_id = $request->input('users_pic_id');
-            $proposal->updated_at = Carbon::now();
-            $proposal->save();
+            // Update users_pic_id di form_survey_awal_tjsl saja
+            $fsa->users_pic_id = $request->input('users_pic_id');
+            $fsa->updated_at = Carbon::now();
+            $fsa->save();
 
             $picUser = User::find($request->input('users_pic_id'));
             $picName = $picUser ? $picUser->name : $request->input('users_pic_id');
@@ -503,7 +495,6 @@ class IndexController extends Controller
             ], 500);
         }
     }
-
     public function getAllPicNames()
     {
         $users = User::select('id', 'name')->orderBy('name')->get();

@@ -30,13 +30,14 @@ class IndexController extends Controller
 
     public function list(Request $request)
     {
+        $curUser = Auth::user();
         $query = DB::table('survey_tjsl as survei')
         ->leftJoin('form_survey_awal_tjsl as form', 'survei.fsa_id', '=', 'form.id')
         ->leftJoin('proposal_tjsl as proposal', 'form.proposal_id', '=', 'proposal.id')
         ->leftJoin('lembaga_penerima_bantuan_tjsl as lembaga', 'proposal.lembaga_penerima_bantuan_id', '=', 'lembaga.id')
         ->leftJoin('tema_tjsl as t','proposal.tema_id','=','t.id')
         ->leftJoin('status_tjsl as st', 'survei.status_id', '=', 'st.id') 
-        ->leftJoin('users as pic_smi', 'proposal.users_pic_id', '=', 'pic_smi.id')
+        ->leftJoin('users as pic_smi', 'form.users_pic_id', '=', 'pic_smi.id')
         ->select(
             'survei.id',
             'proposal.tahun',
@@ -47,53 +48,51 @@ class IndexController extends Controller
             'pic_smi.name as pic_pt_smi',
             'st.status as status',
         )
-        ->whereNull('form.deleted_at');
-         
-        if ($request->has('search') && !empty($request->input("search"))) {
-        $search = $request->input('search');
-        $query->where(function ($q) use ($search) {
-            $q->where('proposal.tahun', 'like', '%' . $search . '%')
-                ->orWhere('proposal.no_proposal', 'like', '%' . $search . '%')
-                ->orWhere('lembaga.nama', 'like', '%' . $search . '%')
-                ->orWhere('form.tanggal_fsa', 'like', '%' . $search . '%')
-                ->orWhere('survei.tanggal_survey', 'like', '%' . $search . '%')
-                ->orWhere('pic_smi.name', 'like', '%' . $search . '%');
-                
-        });
-    }
+            ->whereNull('form.deleted_at')
+            ->where('proposal.users_pic_id', $curUser->id);
+            
+            if ($request->has('search') && !empty($request->input("search"))) {
+            $search = $request->input('search');
+            $query->where(function ($q) use ($search) {
+                $q->where('proposal.tahun', 'like', '%' . $search . '%')
+                    ->orWhere('proposal.no_proposal', 'like', '%' . $search . '%')
+                    ->orWhere('lembaga.nama', 'like', '%' . $search . '%')
+                    ->orWhere('form.tanggal_fsa', 'like', '%' . $search . '%')
+                    ->orWhere('survei.tanggal_survey', 'like', '%' . $search . '%')
+                    ->orWhere('pic_smi.name', 'like', '%' . $search . '%');
+                    
+            });
+        }
     // Filter by PIC 
-    if ($request->has('pic') && !empty($request->input('pic'))) {
-
-    $query->where('proposal.users_pic_id', $request->input('pic'));
-}
-    // Filter by year if provided
-    if ($request->has('year') && !empty($request->input('year'))) {
-        $query->where('proposal.tahun', $request->input('year'));
-    }
-    if ($request->has('status') && !empty($request->input('status'))) {
-    $query->where('st.status', $request->input('status'));
-}
+        if ($request->has('pic') && !empty($request->input('pic'))) {
+            $query->where('proposal.users_pic_id', $request->input('pic'));
+        }
+            // Filter by year if provided
+        if ($request->has('year') && !empty($request->input('year'))) {
+            $query->where('proposal.tahun', $request->input('year'));
+        }
+        if ($request->has('status') && !empty($request->input('status'))) {
+            $query->where('st.status', $request->input('status'));
+        }
 
     // Sort by request if exist
-    if ($request->has('sortColumn') && !empty($request->input('sortColumn'))) {
-        $query->orderBy($request->input('sortColumn'), $request->input("sortOrder"));
-    } else {
-        $query->orderBy('survei.updated_at', "DESC");
-    }
-    $data = $query->paginate($request->get('per_page', 10));
-    return [
-        'data' => $data
-    ];
+        if ($request->has('sortColumn') && !empty($request->input('sortColumn'))) {
+            $query->orderBy($request->input('sortColumn'), $request->input("sortOrder"));
+        } else {
+            $query->orderBy('survei.updated_at', "DESC");
+        }
+            $data = $query->paginate($request->get('per_page', 10));
+        return [
+            'data' => $data
+        ];
     }
 
-    public function detail($id)
-    {
-        
+    public function detail($id){
         if (empty($id)) :
             return redirect()->route("tjsl.survei.index");
         endif;
         // Get Detail FSA
-        $details = SurveyTjsl::with(['fsa.proposal', 'fsa.proposal.lembagaPenerimaBantuan','fsa.proposal.tema','fsa.proposal.users','status'])
+        $details = SurveyTjsl::with(['fsa.proposal', 'fsa.proposal.lembagaPenerimaBantuan','fsa.proposal.tema','users','status'])
         ->where("id", $id)->first();
     
         if (empty($details)) :
@@ -130,8 +129,8 @@ class IndexController extends Controller
             'proposal.no_proposal',
             'proposal.tahun',
             'proposal.program_kegiatan',
+            'pic_smi.name as nama_pic',
             'lembaga.nama as nama',
-            'lembaga.nama_pic as nama_pic',
             't.tema as tema',
             'st.status as status'
 )
@@ -398,8 +397,7 @@ class IndexController extends Controller
     return response()->download($zipFilePath)->deleteFileAfterSend(true);
     }
 
-   public function EditPic(Request $request, $id)
-{
+   public function EditPic(Request $request, $id){
     try {
         $request->validate([
             'users_pic_id' => 'required|exists:users,id',
@@ -408,15 +406,14 @@ class IndexController extends Controller
         $user = Auth::user();
 
         // Ambil data Survey
-        $fsa = SurveyTjsl::find($id);
-        if (!$fsa) {
+        $survei = SurveyTjsl::find($id);
+        if (!$survei) {
             return response()->json(['success' => false, 'message' => 'Data not found!'], 404);
         }
 
-        // Update users_pic_id di survey_tjsl
-        $fsa->users_pic_id = $request->input('users_pic_id');
-        $fsa->updated_at = Carbon::now();
-        $fsa->save();
+        $survei->users_pic_id = $request->input('users_pic_id');
+        $survei->updated_at = Carbon::now();
+        $survei->save();
 
         $picUser = User::find($request->input('users_pic_id'));
         $picName = $picUser ? $picUser->name : $request->input('users_pic_id');
@@ -429,16 +426,16 @@ class IndexController extends Controller
             $user ? $user->id : null
         );
 
-        return response()->json(['success' => true, 'message' => 'PIC berhasil diupdate.']);
-    } catch (\Throwable $th) {
-        Log::error('Error updating users_pic_id: ' . $th->getMessage());
-        return response()->json([
-            'success' => false,
-            'message' => 'Failed to update PIC.',
-            'error' => $th->getMessage()
-        ], 500);
+    return response()->json(['success' => true, 'message' => 'PIC berhasil diupdate.']);
+        } catch (\Throwable $th) {
+            Log::error('Error updating users_pic_id: ' . $th->getMessage());
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to update PIC.',
+                'error' => $th->getMessage()
+            ], 500);
+        }
     }
-}
 
 
 

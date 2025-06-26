@@ -6,13 +6,18 @@ use App\Domain\Proposal\Models\Assessment;
 use App\Domain\PUMK\MasterData\Models\Assessment as ModelsAssessment;
 use App\Domain\TJSL\LogHistory\Traits\LogHistoryTjslTraits;
 use App\Domain\TJSL\MasterData\Models\AssessmentTJSL;
+use App\Domain\TJSL\LogHistory\Models\LogHistoryTjsl;
 use App\Domain\TJSL\MasterData\Models\Proposal;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use App\Domain\TJSL\MasterData\Models\Sdgs;
+use AssessmentTjslTable;
 use Carbon\Carbon;
+use App\Domain\IAM\Models\User;
+use ZipArchive;
+use Illuminate\Support\Facades\File;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
@@ -26,12 +31,13 @@ class IndexController extends Controller
     }
 
     public function list(Request $request){
+        $curUser = Auth::user();
         $query = DB::table('assessment_tjsl as assessment')
         ->leftJoin('proposal_tjsl as proposal', 'assessment.proposal_id', '=', 'proposal.id')
         ->leftJoin('lembaga_penerima_bantuan_tjsl as lembaga', 'proposal.lembaga_penerima_bantuan_id', '=', 'lembaga.id')
         ->leftJoin('tema_tjsl as t','proposal.tema_id','=','t.id')
         ->leftJoin('status_tjsl as st', 'assessment.status_id', '=', 'st.id') 
-        ->leftJoin('users as pic_smi', 'proposal.users_pic_id', '=', 'pic_smi.id')
+        ->leftJoin('users as pic_smi', 'assessment.users_pic_id', '=', 'pic_smi.id')
         ->select(
             'assessment.id',
             'assessment.tanggal_assessment',
@@ -43,7 +49,8 @@ class IndexController extends Controller
             'pic_smi.name as pic_pt_smi',
             'st.status as status',
         )
-        ->whereNull('assessment.deleted_at');
+        ->whereNull('assessment.deleted_at')
+        ->where('proposal.users_pic_id', $curUser->id);
          
         if ($request->has('search') && !empty($request->input("search"))) {
             $search = $request->input('search');
@@ -83,58 +90,65 @@ class IndexController extends Controller
     }
 
     public function create(){
-        $curUser = Auth::user();
-        $proposals = Proposal::whereNull('deleted_at')
-            ->where('status_proposal_id', 5)
-            ->where('users_pic_id', $curUser->id)
-            ->whereNotExists(function ($query) {
-                $query->select(DB::raw(1))
-                    ->from('assessment_tjsl')
-                    ->whereRaw('assessment_tjsl.proposal_id = proposal_tjsl.id')
-                    ->whereNull('assessment_tjsl.deleted_at');
-            })
-            ->select('id', 'no_proposal')
-            ->get();
+    $curUser = Auth::user();
 
-        $dataProposals = [];
-        foreach ($proposals as $value) {
-            $dataProposals[] = [
-                "id" => $value->id,
-                "no_proposal" => $value->no_proposal,
-            ];
-        }
+    $proposals = Proposal::whereNull('proposal_tjsl.deleted_at')
+        ->where('status_proposal_id', 5)
+        ->where('users_pic_id', $curUser->id)
+        ->whereNotExists(function ($query) {
+            $query->select(DB::raw(1))
+                ->from('assessment_tjsl')
+                ->whereRaw('assessment_tjsl.proposal_id = proposal_tjsl.id')
+                ->whereNull('assessment_tjsl.deleted_at');
+        })
+        ->whereExists(function ($query) {
+            $query->select(DB::raw(1))
+                ->from('form_survey_awal_tjsl')
+                ->join('survey_tjsl', 'survey_tjsl.fsa_id', '=', 'form_survey_awal_tjsl.id')
+                ->whereRaw('form_survey_awal_tjsl.proposal_id = proposal_tjsl.id')
+                ->whereNull('form_survey_awal_tjsl.deleted_at')
+                ->whereNull('survey_tjsl.deleted_at')
+                ->where('form_survey_awal_tjsl.status_id', 4)
+                ->where('survey_tjsl.status_id', 7);
+        })
+        ->select('id', 'no_proposal')
+        ->get();
 
-        $sektors = DB::table('tema_tjsl')
+    $dataProposals = $proposals->map(function ($value) {
+        return [
+            "id" => $value->id,
+            "no_proposal" => $value->no_proposal,
+        ];
+    });
+
+    $sektors = DB::table('tema_tjsl')
         ->whereNull('deleted_at')
         ->select('id', 'tema')
         ->get();
 
-        $sdgs = DB::table('sdgs_tjsl')
+    $sdgs = DB::table('sdgs_tjsl')
         ->whereNull('deleted_at')
         ->select('id', 'nama', 'images')
         ->get()
-        ->map(function($item) {
+        ->map(function ($item) {
             $images = json_decode($item->images, true);
             $filename = null;
             if (is_array($images) && count($images) > 0) {
-                // Jika $images[0] adalah array, ambil elemen pertamanya
                 $filename = is_array($images[0]) ? ($images[0][0] ?? null) : $images[0];
             }
-            if ($filename) {
-                $item->image_url = url('/storage/uploads/sdgs/' . $filename);
-            } else {
-                $item->image_url = asset('sdgs/notfound.png');
-            }
+            $item->image_url = $filename
+                ? url('/storage/uploads/sdgs/' . $filename)
+                : asset('sdgs/notfound.png');
             return $item;
         });
-        
 
-        return Inertia::render('TJSL/MasterData/Assessment/Create', [
-            "proposals" => $dataProposals,
-            "sektor_tjsl" => $sektors,
-            "sdgs_tjsl"=>$sdgs,
-        ]);
-    }
+    return Inertia::render('TJSL/MasterData/Assessment/Create', [
+        "proposals" => $dataProposals,
+        "sektor_tjsl" => $sektors,
+        "sdgs_tjsl" => $sdgs,
+    ]);
+}
+
 
     public function store(Request $request){
         $formData   = $request->input('form');
@@ -143,16 +157,56 @@ class IndexController extends Controller
         $status     = $request->input("status");
         $curUser    = Auth::user();
 
+        if ($status === 'draft') {
+        // Cek proposal_id
+        if (empty($proposal)) {
+            return redirect()->route("tjsl.assessment.index")->with('error', 'Nomor proposal wajib diisi!');
+        }
+
+        // Ambil data proposal
+        $proposal_tjsl = DB::table('proposal_tjsl')->where('id', $proposal)->first();
+        if (!$proposal_tjsl) {
+            return redirect()->route("tjsl.assessment.index")->with('error', 'nomor proposal not found!');
+        }
+
+        $save_data = [
+            'proposal_id'                => $proposal_tjsl->id,
+            'users_pic_id'               => $proposal_tjsl->users_pic_id ?? null,
+            'tanggal_assessment'         => null,
+            'tema_id'                    => null,
+            'termin_pencairan'           => 0,
+            'memo_penyaluran_ke'         => 0,
+            'jumlah_bantuan_disetujui'   => 0,
+            'dokument'                   => json_encode([]),
+            'created_by'                 => $curUser->id,
+            'updated_by'                 => $curUser->id,
+            'created_at'                 => Carbon::now(),
+            'updated_at'                 => Carbon::now(),
+            'status_id'                  => DB::table('status_tjsl')->where('status', 'draft')->value('id'),
+            'sdgs'                       => json_encode([]),
+        ];
+
+        DB::beginTransaction();
+        try {
+            $create = AssessmentTJSL::create($save_data);
+            $this->saveLog('assessment_tjsl', $create->id, "create new record status : draft", $curUser->id);
+
+            DB::commit();
+            return redirect()->route("tjsl.assessment.index")->with('success', 'Draft saved successfully!');
+        } catch (\Throwable $th) {
+            DB::rollBack();
+            Log::error('Error create Assessment Draft: ' . $th->getMessage());
+            return redirect()->route("tjsl.assessment.index")->with('error', 'Something went wrong!');
+        }
+    }
         if (!empty($fileData)) {
             $fileNames = [];
-            // Jika multiple file
             if (is_array($fileData)) {
                 foreach ($fileData as $file) {
                     $fileNames[] = $file->getClientOriginalName();
                     $file->storeAs('tjsl/uploads/assessment', $file->getClientOriginalName(), 'public');
                 }
             } else {
-                // Jika single file
                 $fileNames[] = $fileData->getClientOriginalName();
                 $fileData->storeAs('tjsl/uploads/assessment', $fileData->getClientOriginalName(), 'public');
             }
@@ -161,49 +215,51 @@ class IndexController extends Controller
         if ($status_tjsl) {
             $status_id = $status_tjsl->id;
         } else {
-            // Handle the case where the status is not found
             return redirect()->route("tjsl.assessment.index")->with('error', 'Status not found!');
         }
         $proposal_tjsl = DB::table('proposal_tjsl')->where('id', $proposal)->first();
         if ($proposal_tjsl) {
             $proposal_id = $proposal_tjsl->id;
             $jumlah_bantuan_diajukan = $proposal_tjsl->jumlah_bantuan;
-            $users_pic_id = $proposal_tjsl->users_pic_id; // Ambil dari tabel proposal_tjsl
+            $users_pic_id = $proposal_tjsl->users_pic_id;
         } else {
-            // Handle the case where the status is not found
             return redirect()->route("tjsl.assessment.index")->with('error', 'nomor proposal not found!');
         }
-        Log::info('Proposal jumlah_bantuan:', ['jumlah_bantuan' => $proposal_tjsl->jumlah_bantuan]);
+        $sdgsValue = [];
+        if (isset($formData['sdgs'])) {
+            if (is_array($formData['sdgs'])) {
+                $sdgsValue = $formData['sdgs'];
+            } else {
+                $sdgsValue = [$formData['sdgs']];
+            }
+        }
 
         $save_data = [
-        'proposal_id'            => $proposal_id,
-        'users_pic_id'           => $users_pic_id,
-        'tanggal_assessment'     => !empty($formData["tanggal_assessment"])
-            ? Carbon::parse($formData["tanggal_assessment"])->format('Y-m-d')
-            : null,
-        'tema_id'                => is_array($formData['tema']) ? $formData['tema']['id'] : $formData['tema'],
-        'termin_pencairan'       => $formData['termin_pencairan'],
-        'memo_penyaluran_ke'     => $formData['memo_penyaluran_ke'],
-        'jumlah_bantuan_disetujui' => is_string($formData['jumlah_bantuan_disetujui'])
-            ? (float)str_replace('.', '', $formData['jumlah_bantuan_disetujui'])
-            : $formData['jumlah_bantuan_disetujui'],
-        'dokument'               => json_encode($fileNames ?? []),
-        'created_by'             => $curUser->id,
-        'updated_by'             => $curUser->id,
-        'created_at'             => Carbon::now(),
-        'updated_at'             => Carbon::now(),
-        'status_id'              => $status_id,
-        'sdgs_id'                => is_array($formData['sdgs']) ? $formData['sdgs'][0] : $formData['sdgs'],
+            'proposal_id'                => $proposal_id,
+            'users_pic_id'               => $users_pic_id,
+            'tanggal_assessment'         => !empty($formData["tanggal_assessment"])
+                ? Carbon::parse($formData["tanggal_assessment"])->format('Y-m-d')
+                : null,
+            'tema_id'                    => is_array($formData['tema']) ? $formData['tema']['id'] : $formData['tema'],
+            'termin_pencairan'           => $formData['termin_pencairan'],
+            'memo_penyaluran_ke'         => $formData['memo_penyaluran_ke'],
+            'jumlah_bantuan_disetujui'   => is_string($formData['jumlah_bantuan_disetujui'])
+                ? (float)str_replace('.', '', $formData['jumlah_bantuan_disetujui'])
+                : $formData['jumlah_bantuan_disetujui'],
+            'dokument'                   => json_encode($fileNames ?? []),
+            'created_by'                 => $curUser->id,
+            'updated_by'                 => $curUser->id,
+            'created_at'                 => Carbon::now(),
+            'updated_at'                 => Carbon::now(),
+            'status_id'                  => $status_id,
+            'sdgs'                       => json_encode($sdgsValue), // simpan sebagai text (JSON)
         ];
 
         DB::beginTransaction();
 
         try {
-            // Save data
             $create = AssessmentTJSL::create($save_data);
-            // Save Log
-            $saveLog = $this->saveLog('assessment_tjsl', $create->id, "create new record status : " . $status, $curUser->id);
-
+            $this->saveLog('assessment_tjsl', $create->id, "create new record status : " . $status, $curUser->id);
 
             DB::commit();
 
@@ -218,106 +274,137 @@ class IndexController extends Controller
     }
 
     public function detail($id){
+    if (empty($id)) {
+        return redirect()->route("tjsl.assessment.index");
+    }
+    // Ambil detail assessment, users langsung dari assessment_tjsl
+    $details = AssessmentTJSL::with([
+        'proposal.lembagaPenerimaBantuan',
+        'tema',
+        'status',
+        'users' // ambil dari assessment_tjsl.users_pic_id
+    ])->where("id", $id)->first();
 
-        if (empty($id)) :
-            return redirect()->route("tjsl.assessment.index");
-        endif;
-        // Get Detail FSA
-        $details = AssessmentTJSL::with(['proposal.lembagaPenerimaBantuan', 'proposal.tema', 'proposal.users', 'status','sdgs'])
-            ->where("id", $id)->first();
-        if (empty($details)) :
-            return redirect()->route("tjsl.assessment.index");
-
-        endif;
-        $sdgs = Sdgs::select('id', 'nama', 'images')->get()->map(function ($item) {
+    if (empty($details)) {
+        return redirect()->route("tjsl.assessment.index");
+    }
+    // Ambil semua SDGs
+    $sdgs = Sdgs::select('id', 'nama', 'images')->get()->map(function ($item) {
         $images = json_decode($item->images, true);
         $item->image_url = is_array($images) && count($images) > 0
-            ? url('/storage/uploads/sdgs/' . $images[0])
-            : null;
+            ? url('/storage/uploads/sdgs/' . (is_array($images[0]) ? ($images[0][0] ?? '') : $images[0]))
+            : asset('sdgs/notfound.png');
         return $item;
-        });
+    });
 
-        // Create logs
-        $this->auditCustomLog(AssessmentTJSL::class, "Open Detail Tab", $id);
-
-        return Inertia::render("TJSL/MasterData/Assessment/Detail", [
-            "details" => $details,
-            "sdgs" => $sdgs
-        ]);
+    // Ambil array id SDGs dari field text (JSON)
+    $sdgs_ids = [];
+    if (!empty($details->sdgs)) {
+        $decoded = json_decode($details->sdgs, true);
+        if (is_array($decoded)) {
+            $sdgs_ids = $decoded;
+        } elseif (!empty($decoded)) {
+            $sdgs_ids = [$decoded];
+        }
     }
-    
+    $details->sdgs_ids = $sdgs_ids;
+    // Create logs
+    $this->auditCustomLog(AssessmentTJSL::class, "Open Detail Tab", $id);
+    return Inertia::render("TJSL/MasterData/Assessment/Detail", [
+        "details" => $details,
+        "sdgs" => $sdgs
+    ]);
+}
     public function edit($id){
-    
         if (empty($id)) {
             return redirect()->route("tjsl.assessment.index");
         }
+
         $details = DB::table('assessment_tjsl as assessment')
-        ->leftJoin('proposal_tjsl as proposal', 'assessment.proposal_id', '=', 'proposal.id')
-        ->leftJoin('lembaga_penerima_bantuan_tjsl as lembaga', 'proposal.lembaga_penerima_bantuan_id', '=', 'lembaga.id')
-        ->leftJoin('tema_tjsl as t','proposal.tema_id','=','t.id')
-        ->leftJoin('status_tjsl as st', 'assessment.status_id', '=', 'st.id') 
-        ->leftJoin('users as pic_smi', 'proposal.users_pic_id', '=', 'pic_smi.id')
-        ->leftJoin('sdgs_tjsl as sdgs','assessment.sdgs_id','=','sdgs.id')
-        ->select(
-            'assessment.id',
-            'assessment.tanggal_assessment',
-            'assessment.jumlah_bantuan_disetujui',
-            'assessment.termin_pencairan',
-            'assessment.memo_penyaluran_ke',
-            'sdgs.images',
-            'proposal.tahun',
-            'proposal.program_kegiatan',
-            'proposal.no_proposal as no_proposal',
-            'proposal.jumlah_bantuan as jumlah_bantuan_diajukan',
-            'lembaga.nama as nama_lembaga',
-            'lembaga.alamat',
-            't.tema',
-            'pic_smi.name as pic_pt_smi',
-            'st.status as status',
-        )
-        ->where('assessment.id', $id)
-        ->first();
-        
-        if(empty($details)){
-            return redirect()->route('tjsl.assessment.index');
+            ->leftJoin('proposal_tjsl as proposal', 'assessment.proposal_id', '=', 'proposal.id')
+            ->leftJoin('lembaga_penerima_bantuan_tjsl as lembaga', 'proposal.lembaga_penerima_bantuan_id', '=', 'lembaga.id')
+            ->leftJoin('tema_tjsl as t', 'proposal.tema_id', '=', 't.id')
+            ->leftJoin('status_tjsl as st', 'assessment.status_id', '=', 'st.id')
+            ->leftJoin('users as pic_smi', 'assessment.users_pic_id', '=', 'pic_smi.id')
+            ->select(
+                'assessment.id',
+                'assessment.tanggal_assessment',
+                'assessment.jumlah_bantuan_disetujui',
+                'assessment.termin_pencairan',
+                'assessment.memo_penyaluran_ke',
+                'assessment.sdgs',
+                'assessment.dokument',
+                'proposal.id as proposal_id',
+                'proposal.tahun',
+                'proposal.program_kegiatan',
+                'proposal.no_proposal',
+                'proposal.jumlah_bantuan as jumlah_bantuan_diajukan',
+                'lembaga.nama as nama_lembaga',
+                'lembaga.alamat',
+                't.tema',
+                'pic_smi.name as pic_pt_smi',
+                'st.status as status'
+            )
+            ->where('assessment.id', $id)
+            ->first();
+
+        if (empty($details)) {
+            return redirect()->route("tjsl.assessment.index");
         }
+
+       
+        // Parsing sdgs field ke array of ids
+        $details->sdgs_ids = [];
+        if (!empty($details->sdgs)) {
+            $decoded = json_decode($details->sdgs, true);
+            if (is_array($decoded)) {
+                $details->sdgs_ids = $decoded;
+            } elseif (!empty($decoded)) {
+                $details->sdgs_ids = [$decoded];
+            }
+        }
+        // Ambil list proposal untuk dropdown
         $proposals = Proposal::whereNull('deleted_at')
             ->select('id as proposal_id', 'no_proposal')
             ->get();
-            
-        $sektors = DB::table('tema_tjsl')
-        ->whereNull('deleted_at')
-        ->select('id', 'tema')
-        ->get();
 
+        // Ambil sektor tema
+        $sektors = DB::table('tema_tjsl')
+            ->whereNull('deleted_at')
+            ->select('id', 'tema')
+            ->get();
+
+        $sdgs = DB::table('sdgs_tjsl')
+        ->whereNull('deleted_at')
+        ->select('id', 'nama', 'images')
+        ->get()
+        ->map(function($item) {
+            $images = json_decode($item->images, true);
+            $filename = null;
+            if (is_array($images) && count($images) > 0) {
+                $filename = is_array($images[0]) ? ($images[0][0] ?? null) : $images[0];
+            }
+            if ($filename) {
+                $item->image_url = url('/storage/uploads/sdgs/' . $filename);
+            } else {
+                $item->image_url = asset('sdgs/notfound.png');
+            }
+            return $item;
+        });
+         if (!empty($details->dokument)) {
+            $decodedDokument = json_decode($details->dokument, true);
+            $details->dokument = is_array($decodedDokument) ? $decodedDokument : [];
+        } else {
+            $details->dokument = [];
+        }
         return Inertia::render("TJSL/MasterData/Assessment/Edit", [
             "details" => $details,
             "proposals" => $proposals,
-            "sektor_tjsl"=>$sektors,
+            "sektor_tjsl" => $sektors,
+            "sdgs_tjsl" => $sdgs, 
         ]);
     }
 
-    public function getDataProposal(Request $request){
-        $proposal_id = $request->input("proposal_id");
-        $proposal = Proposal::with(['lembagaPenerimaBantuan', 'tema', 'users'])->find($proposal_id);
-
-        if (!$proposal) {
-            return response()->json(['error' => 'Proposal not found'], 404);
-        }
-
-        return response()->json([
-            "tahun" => $proposal->tahun,
-            "no_proposal" => $proposal->no_proposal,
-            "program_kegiatan" => $proposal->program_kegiatan,
-            "nama" => $proposal->lembagaPenerimaBantuan->nama ?? '',
-            "nama_pic" => $proposal->users->name ?? '',
-            "tema" => $proposal->tema->tema ?? '',
-            "jumlah_bantuan" => $proposal->jumlah_bantuan,
-            "alamat_lembaga_penerima_bantuan" =>$proposal->lembagaPenerimaBantuan->alamat ??'',
-        ]);
-    }
-
-   
     public function update(Request $request) {
         $formData   = $request->input('form');
         $fileData   = $request->file('form.dokument');
@@ -382,7 +469,7 @@ class IndexController extends Controller
             'updated_by'             => $curUser->id,
             'updated_at'             => Carbon::now(),
             'status_id'              => $status_id,
-            'sdgs_id'                => is_array($formData['sdgs']) ? $formData['sdgs'][0] : $formData['sdgs'],
+            'sdgs'                => is_array($formData['sdgs']) ? json_encode($formData['sdgs']) : json_encode([$formData['sdgs']]),
         ];
 
         DB::beginTransaction();
@@ -390,6 +477,12 @@ class IndexController extends Controller
         try {
             // update data
             $update = AssessmentTJSL::where('id', $id)->update($save_data);
+            DB::table('proposal_tjsl')
+            ->where('id', $proposal_id)
+            ->update([
+            'tema_id' => is_array($formData['tema']) ? $formData['tema']['id'] : $formData['tema'],
+            'updated_at' => Carbon::now(),
+        ]);
 
             // Save Log
             $this->saveLog('assessment_tjsl', $id, "update record status : " . $status, $curUser->id);
@@ -406,4 +499,128 @@ class IndexController extends Controller
         }
     }
 
+    public function getDataProposal(Request $request){
+        $proposal_id = $request->input("proposal_id");
+        $proposal = Proposal::with(['lembagaPenerimaBantuan', 'tema', 'users'])->find($proposal_id);
+
+        if (!$proposal) {
+            return response()->json(['error' => 'Proposal not found'], 404);
+        }
+
+        return response()->json([
+            "tahun" => $proposal->tahun,
+            "no_proposal" => $proposal->no_proposal,
+            "program_kegiatan" => $proposal->program_kegiatan,
+            "nama" => $proposal->lembagaPenerimaBantuan->nama ?? '',
+            "nama_pic" => $proposal->users->name ?? '',
+            "tema" => $proposal->tema->tema ?? '',
+            "jumlah_bantuan" => $proposal->jumlah_bantuan,
+            "alamat_lembaga_penerima_bantuan" =>$proposal->lembagaPenerimaBantuan->alamat ??'',
+        ]);
+    }
+
+    public function getHistoryLogs($id){
+        $query = LogHistoryTjsl::where('ids_primary_module', $id)->where("modules", "assessment_tjsl")->orderBy("created_at", "DESC")->get();
+
+        return [
+            'data' => $query
+        ];
+    }
+
+    public function download($id){
+        // Find data
+        $search = AssessmentTJSL::find($id);
+        $curUser = Auth::user();
+        $fileNotExist = [];
+
+        if (empty($search)) return redirect()->route("tjsl.assessment.index")->with('error', 'Data not found!');
+
+        // Check if file exist
+        $files = json_decode($search->dokument);
+
+        if (empty($files)) return redirect()->route("tjsl.assessment.index")->with('error', 'No file can be downloaded!');
+        // dd($files);
+        foreach ($files as $key => $file) :
+
+            // Check if exist files
+            $fullPath = public_path('storage/tjsl/uploads/assessment/' . $file);
+
+            if (!File::exists($fullPath)) :
+                $fileNotExist[] = $file;
+            endif;
+
+        endforeach;
+
+        if (count($fileNotExist) === count($files)) return redirect()->route("tjsl.proposal.index")->with('error', 'No file can be downloaded!');
+
+        // Create a new zip file
+        $zip = new ZipArchive();
+        $zipFileName = 'assessment' . $search->nama_file_assessment . '.zip';
+        $zipFilePath = storage_path('app/public/' . $zipFileName);
+
+        if ($zip->open($zipFilePath, ZipArchive::CREATE) !== TRUE) {
+            return redirect()->route("tjsl.assessment.index")->with('error', 'Failed to create zip file!');
+        }
+
+        // Add files to the zip archive
+        foreach ($files as $file) {
+            // Get the full path to the file in public/storage/uploads
+            $fullPath = public_path('storage/tjsl/uploads/assessment/' . $file);
+
+            // Add file to the zip with its base name (without the full path)
+            $zip->addFile($fullPath, basename($fullPath));
+        }
+
+        // Close the zip file
+        $zip->close();
+
+        $saveLog = $this->saveLog('assessment_tjsl', $id, "download dokumen Assessment", $curUser->id);
+
+        // Create logs
+        $this->auditCustomLog(AssessmentTJSL::class, "Download", $id);
+
+        // Return the zip file as a download response
+        return response()->download($zipFilePath)->deleteFileAfterSend(true);
+    }
+
+    public function EditPic(Request $request, $id){
+    try {
+        $request->validate([
+            'users_pic_id' => 'required|exists:users,id',
+        ]);
+
+        $user = Auth::user();
+
+        // Ambil data Assessment
+        $assessment = AssessmentTJSL::find($id);
+        if (!$assessment) {
+            return response()->json(['success' => false, 'message' => 'Data not found!'], 404);
+        }
+
+        // Update users_pic_id di assessment_tjsl
+        $assessment->users_pic_id = $request->input('users_pic_id');
+        $assessment->updated_at = Carbon::now();
+        $assessment->save();
+
+        $picUser = User::find($request->input('users_pic_id'));
+        $picName = $picUser ? $picUser->name : $request->input('users_pic_id');
+
+        // Simpan log
+        $this->saveLog(
+            'assessment_tjsl',
+            $id,
+            "update user pic to: " . $picName,
+            $user ? $user->id : null
+        );
+
+        return response()->json(['success' => true, 'message' => 'PIC berhasil diupdate.']);
+    } catch (\Throwable $th) {
+        Log::error('Error updating users_pic_id: ' . $th->getMessage());
+        return response()->json([
+            'success' => false,
+            'message' => 'Failed to update PIC.',
+            'error' => $th->getMessage()
+        ], 500);
+    }
+    }
 }

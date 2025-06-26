@@ -1,7 +1,7 @@
 <?php
 
 namespace App\Domain\TJSL\MasterData\Models;
-
+use App\Domain\IAM\Models\User;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -24,5 +24,11 @@ class AssessmentTJSL extends Model
     }
     public function sdgs(){
         return $this->belongsTo(Sdgs::class,'sdgs_id','id');
+    }
+    public function tema(){
+        return $this->belongsTo(Tema::class,'tema_id','id');
+    }
+    public function users() {
+        return $this->belongsTo(User::class, 'users_pic_id', 'id');
     }
 }

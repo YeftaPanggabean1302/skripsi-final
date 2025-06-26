@@ -360,8 +360,8 @@ const Edit = ({
                         {formState.lokasi_alamat.map((lokasi, index) => (
                             <div key={index} className="mb-2 position-relative">
                                 <GoogleAddress
-                                    name={`lokasi_alamat_${index}`}
-                                    placeholder={"Masukan Lokasi Survei"}
+                                    name="lokasi_alamat"
+                                    placeholder="Masukan Lokasi Survei"
                                     value={{
                                         address: lokasi || "",
                                         lat: formState.latitude ?? null,
@@ -370,6 +370,9 @@ const Edit = ({
                                     onChange={handleGoogleAddressChange(index)}
                                     required={true}
                                     maxLength={255}
+                                    errorMessage={
+                                        errors.lokasi_alamat ?? undefined
+                                    }
                                     addClassLabel="text-primary-tjsl fs-8"
                                     className="fs-9 pe-5"
                                 />
@@ -400,19 +403,6 @@ const Edit = ({
                                                 fill="#E7242A"
                                             />
                                         </svg>
-                                        {errors.lokasi_alamat && (
-                                            <div
-                                                className="fs-10"
-                                                style={{
-                                                    width: "100%",
-                                                    color: "#dc3545",
-                                                    marginTop: ".25rem",
-                                                    fontSize: "80%",
-                                                }}
-                                            >
-                                                "Lokasi Survei" dibutuhkan.
-                                            </div>
-                                        )}
                                     </button>
                                 )}
                             </div>

@@ -19,12 +19,15 @@ interface DetailProps {
         id: number;
         tanggal_assessment: string;
         termin_pencairan: string;
-        // Ganti images ke field yang benar jika perlu, misal: sdgs_id
-        images?: string | number | number[];
-        sdgs_id?: string | number | number[];
         memo_penyaluran_ke: string;
         jumlah_bantuan_disetujui: string | number;
         dokument: string;
+        users: {
+            name: string;
+        };
+        tema: {
+            tema: string;
+        };
         status: {
             status: string;
         };
@@ -37,13 +40,8 @@ interface DetailProps {
                 nama: string;
                 alamat: string;
             };
-            users: {
-                name: string;
-            };
-            tema: {
-                tema: string;
-            };
         };
+        sdgs_ids?: number[];
     };
     sdgs: Array<{ id: number; nama: string; image_url: string }>;
     picOptions: any;
@@ -65,11 +63,6 @@ const Detail = () => {
     let dokument: string[] = [];
 
     const [details, setDetails] = React.useState(initialDetails);
-    const [showEditPic, setShowEditPic] = useState(false);
-    const [namaPic, setNamaPic] = useState(details.proposal.users.name);
-    const [loadingPic, setLoadingPic] = useState(false);
-    const [errorPic, setErrorPic] = useState<string | null>(null);
-    const [successPic, setSuccessPic] = useState<string | null>(null);
 
     if (details.dokument) {
         try {
@@ -95,62 +88,40 @@ const Detail = () => {
         }
     };
 
-    // SDGs display logic
+    //logic SDGs
     let sdgsDisplay: React.ReactNode = "-";
-    // Ganti details.images ke details.sdgs_id jika field-nya sdgs_id
-    const sdgsField = details.images ?? details.sdgs_id;
-    if (sdgsField && sdgs) {
-        let sdgsIds: number[] = [];
-        if (Array.isArray(sdgsField)) {
-            sdgsIds = sdgsField.map(Number);
-        } else if (typeof sdgsField === "string" && sdgsField.includes("[")) {
-            // If stored as JSON string array
-            try {
-                const arr = JSON.parse(sdgsField);
-                if (Array.isArray(arr)) sdgsIds = arr.map(Number);
-            } catch {
-                sdgsIds = [Number(sdgsField)];
-            }
-        } else if (sdgsField) {
-            sdgsIds = [Number(sdgsField)];
-        }
-        const sdgsList = sdgsIds
-            .map((id) => sdgs.find((item) => item.id === id))
-            .filter(Boolean);
+    const sdgsIds: number[] = (details.sdgs_ids ?? []).map(Number);
+    const sdgsList = sdgsIds
+        .map((id) => sdgs.find((item) => item.id === id))
+        .filter(Boolean);
 
-        if (sdgsList.length > 0) {
-            sdgsDisplay = (
-                <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-                    {sdgsList.map((sdgs) => (
-                        <span
-                            key={sdgs!.id}
+    if (sdgsList.length > 0) {
+        sdgsDisplay = (
+            <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                {sdgsList.map((sdgs) => (
+                    <span
+                        key={sdgs!.id}
+                        style={{
+                            display: "flex",
+                            alignItems: "center",
+                            marginRight: 8,
+                        }}
+                    >
+                        <img
+                            src={sdgs!.image_url}
+                            alt={sdgs!.nama}
                             style={{
-                                display: "flex",
-                                alignItems: "center",
-                                marginRight: 8,
+                                width: 24,
+                                height: 24,
+                                marginRight: 4,
                             }}
-                        >
-                            <img
-                                src={sdgs!.image_url}
-                                alt={sdgs!.nama}
-                                style={{
-                                    width: 24,
-                                    height: 24,
-                                    marginRight: 4,
-                                }}
-                            />
-                            {sdgs!.nama}
-                        </span>
-                    ))}
-                </div>
-            );
-        }
+                        />
+                        {sdgs!.nama}
+                    </span>
+                ))}
+            </div>
+        );
     }
-    // Debug log
-    console.log("details.images", details.images);
-    console.log("details.sdgs_id", details.sdgs_id);
-    console.log("sdgs", sdgs);
-
     return (
         <MainTJSL
             header="Assessment"
@@ -185,7 +156,7 @@ const Detail = () => {
                             url={`${EndPointRouteTJSL.AssessmentEditPic}/${details.id}`}
                             picOptions={picOptions}
                             onSuccess={refreshDetails}
-                            currentPic={details.proposal.users.name}
+                            currentPic={details.users.name}
                         />
                         <DownloadButton
                             addClass="ml-2"
@@ -262,29 +233,34 @@ const Detail = () => {
                                     },
                                 ]}
                                 data={{
-                                    tahun: details.proposal.tahun,
-                                    no_proposal: details.proposal.no_proposal,
+                                    tahun: details.proposal?.tahun || "-",
+                                    no_proposal:
+                                        details.proposal?.no_proposal || "-",
                                     nama_lembaga:
                                         details.proposal
-                                            .lembaga_penerima_bantuan.nama,
-                                    name: details.proposal.users.name,
+                                            ?.lembaga_penerima_bantuan?.nama ||
+                                        "-",
+                                    name: details.users?.name || "-",
                                     tanggal_assessment: formatTanggalAssessment(
                                         details.tanggal_assessment,
                                     ),
                                     alamat_lembaga:
                                         details.proposal
-                                            .lembaga_penerima_bantuan.alamat,
+                                            ?.lembaga_penerima_bantuan
+                                            ?.alamat || "-",
                                     program_kegiatan:
-                                        details.proposal.program_kegiatan,
+                                        details.proposal?.program_kegiatan ||
+                                        "-",
                                     jumlah_bantuan_diajukan:
-                                        details.proposal.jumlah_bantuan,
-                                    termin_pencairan: details.termin_pencairan,
+                                        details.proposal?.jumlah_bantuan || 0,
+                                    termin_pencairan:
+                                        details.termin_pencairan ?? "-",
                                     sdgs: sdgsDisplay,
                                     memo_penyaluran_ke:
-                                        details.memo_penyaluran_ke,
-                                    tema: details.proposal?.tema?.tema,
+                                        details.memo_penyaluran_ke ?? "-",
+                                    tema: details.tema?.tema || "-",
                                     jumlah_bantuan_disetujui:
-                                        details.jumlah_bantuan_disetujui,
+                                        details.jumlah_bantuan_disetujui ?? 0,
                                     dokument:
                                         dokument.length > 0 ? textDokument : "",
                                 }}

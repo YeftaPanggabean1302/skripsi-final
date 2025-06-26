@@ -18,6 +18,9 @@ import { usePage } from "@inertiajs/inertia-react";
 interface DetailProps {
     details: {
         id: number;
+        users: {
+            name: string;
+        };
         status: {
             status: string;
         };
@@ -27,9 +30,7 @@ interface DetailProps {
             lembaga_penerima_bantuan: {
                 nama: string;
             };
-            users: {
-                name: string;
-            };
+
             tema: {
                 tema: string;
             };
@@ -56,7 +57,7 @@ const Detail = () => {
 
     const [details, setDetails] = React.useState(initialDetails);
     const [showEditPic, setShowEditPic] = useState(false);
-    const [namaPic, setNamaPic] = useState(details.proposal.users.name);
+    const [namaPic, setNamaPic] = useState(details.users.name);
     const [loadingPic, setLoadingPic] = useState(false);
     const [errorPic, setErrorPic] = useState<string | null>(null);
     const [successPic, setSuccessPic] = useState<string | null>(null);
@@ -120,7 +121,7 @@ const Detail = () => {
                             url={`${EndPointRouteTJSL.FSAEditPic}/${details.id}`}
                             picOptions={picOptions}
                             onSuccess={refreshDetails}
-                            currentPic={details.proposal.users.name}
+                            currentPic={details.users.name}
                         />
                         <DownloadButton
                             addClass="ml-2"
@@ -197,7 +198,7 @@ const Detail = () => {
                                     nama_lembaga:
                                         details.proposal
                                             .lembaga_penerima_bantuan.nama,
-                                    name: details.proposal.users.name,
+                                    name: details.users.name,
 
                                     tanggal_fsa: formatTanggalFSA(
                                         details.tanggal_fsa,

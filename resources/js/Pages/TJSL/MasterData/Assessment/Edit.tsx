@@ -1,17 +1,15 @@
-import { DraftButton } from "@/Components/TJSL/Components/Buttons/DraftButtons";
 import { CancelButton } from "@/Components/TJSL/Components/Buttons/CancelButton";
 import { SubmitButton } from "@/Components/TJSL/Components/Buttons/SubmitButton";
 import { CardForm } from "@/Components/TJSL/Components/Cards/CardForm";
 import FileInputForms from "@/Components/TJSL/Components/Forms/FileInputForms";
 import InputForm from "@/Components/TJSL/Components/Forms/InputForms";
-import SelectForm from "@/Components/TJSL/Components/Forms/SelectForms";
-import TextAreaForm from "@/Components/TJSL/Components/Forms/TextAreaForm";
 import { EndPointRouteTJSL, RouteTJSL } from "@/Enums/TJSL/RouteTJSL";
 import MainTJSL from "@/Layouts/MainTJSL";
 import Axios from "axios";
 import React, { useState, useEffect } from "react";
 import Select from "react-dropdown-select";
-import InputDecimalNumber from "@/Components/PUMK/Components/Forms/InputDecimalNumber";
+import InputDecimalNumber from "@/Components/TJSL/Components/Forms/InputDecimalNumber";
+import SDGsSelect from "@/Components/TJSL/Components/Forms/SDGsSelect";
 
 interface FormState {
     id: number | string;
@@ -25,7 +23,7 @@ interface FormState {
     jumlah_bantuan_diajukan: string;
     tahapan: string;
     program_kegiatan: string;
-    dokument: File[] | string[] | null;
+    dokument: File[] | null;
     memo_penyaluran_ke: string;
     termin_pencairan: string;
     jumlah_bantuan_disetujui: string;
@@ -39,6 +37,7 @@ interface FormState {
 interface EditForm {
     details: any;
     proposals?: any[];
+    dokument: File[] | null;
     sdgs_tjsl: Array<{ id: number; nama: string; image_url: string }>;
     sektor_tjsl?: any[];
 }
@@ -49,14 +48,34 @@ const Edit = ({
     sdgs_tjsl = [],
     sektor_tjsl = [],
 }: EditForm) => {
-    const dokumentParsed =
-        details.dokument &&
-        typeof details.dokument === "string" &&
-        details.dokument !== "" &&
-        details.dokument !== "undefined"
-            ? JSON.parse(details.dokument)
-            : [];
+    const dokumentParsed = Array.isArray(details.dokument)
+        ? details.dokument
+        : [];
+    const [errors, setErrors] = useState<{ [key: string]: string | null }>({
+        tahun: null,
+        no_proposal: null,
+        nama_lembaga: null,
+        pic_pt_smi: null,
+        tema: null,
+        tanggal_fsa: null,
+        jumlah_bantuan_diajukan: null,
+        tahapan: null,
+        program_kegiatan: null,
+        dokument: null,
+        memo_penyaluran_ke: null,
+        termin_pencairan: null,
+        jumlah_bantuan_disetujui: null,
+        alamat: null,
+        tanggal_assessment: null,
+        status: null,
+        images: null,
+        sdgs: null,
+    });
 
+    const getSektorIdByTema = (tema: string) => {
+        const sektor = sektor_tjsl.find((s) => s.tema === tema);
+        return sektor ? sektor.id : "";
+    };
     const [formState, setFormState] = useState<FormState>({
         id: details.id || "",
         proposal_id: details.proposal_id || "",
@@ -64,7 +83,7 @@ const Edit = ({
         no_proposal: details.no_proposal || "",
         nama_lembaga: details.nama_lembaga || "",
         pic_pt_smi: details.pic_pt_smi || "",
-        tema: details.tema || "",
+        tema: details.tema ? getSektorIdByTema(details.tema) : "",
         tanggal_fsa: details.tanggal_fsa || "",
         jumlah_bantuan_diajukan: details.jumlah_bantuan_diajukan || "",
         tahapan: details.tahapan || "",
@@ -76,30 +95,29 @@ const Edit = ({
         alamat: details.alamat || "",
         tanggal_assessment: details.tanggal_assessment || "",
         status: details.status || "",
-        images: Array.isArray(details.images)
-            ? details.images
-            : details.images
-            ? typeof details.images === "string" && details.images.includes("[")
-                ? JSON.parse(details.images)
-                : [Number(details.images)]
-            : [],
-        sdgs: details.sdgs || [],
+        images: Array.isArray(details.sdgs_ids) ? details.sdgs_ids : [],
+        sdgs: Array.isArray(details.sdgs_ids) ? details.sdgs_ids : [],
     });
 
     const [selectedSektor, setSelectedSektor] = useState<any>(null);
 
     useEffect(() => {
-        if (formState && sektor_tjsl && sektor_tjsl.length > 0) {
+        if (
+            (selectedSektor === null ||
+                String(selectedSektor?.id) !== String(formState.tema)) &&
+            sektor_tjsl.length > 0 &&
+            formState.tema
+        ) {
+            // Cari berdasarkan id sektor
             const sektor = sektor_tjsl.find(
                 (s) => String(s.id) === String(formState.tema),
             );
             setSelectedSektor(sektor || null);
         }
-    }, [formState.tema, sektor_tjsl]);
-
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [sektor_tjsl, formState.tema]);
     const [proposalList, setProposalList] = useState<any>([]);
     const [loading, setLoading] = useState<boolean>(false);
-    const [errors, setErrors] = useState<{ [key: string]: string | null }>({});
 
     useEffect(() => {
         if (proposals && proposals.length > 0) {
@@ -135,14 +153,16 @@ const Edit = ({
                 const data = response.data;
                 setFormState((prev) => ({
                     ...prev,
-                    tahun: data.tahun || "",
-                    no_proposal: data.no_proposal || "",
-                    nama_lembaga: data.nama_lembaga || "",
-                    pic_pt_smi: data.pic_pt_smi || "",
-                    tema: data.tema || "",
-                    program_kegiatan: data.program_kegiatan || "",
-                    jumlah_bantuan_diajukan: data.jumlah_bantuan_diajukan || "",
-                    alamat: data.alamat || "",
+                    tahun: data.tahun || prev.tahun,
+                    no_proposal: data.no_proposal || prev.no_proposal,
+                    nama_lembaga: data.nama || prev.nama_lembaga,
+                    pic_pt_smi: data.nama_pic || prev.pic_pt_smi,
+                    tema: getSektorIdByTema(data.tema) || prev.tema, // <-- pakai id
+                    program_kegiatan:
+                        data.program_kegiatan || prev.program_kegiatan,
+                    jumlah_bantuan_diajukan:
+                        data.jumlah_bantuan || prev.jumlah_bantuan_diajukan,
+                    alamat: data.alamat_lembaga_penerima_bantuan || prev.alamat,
                 }));
             } catch (err) {
                 // Handle error jika perlu
@@ -157,11 +177,19 @@ const Edit = ({
         }));
     };
 
-    const handleFileChange = (selectedFiles: File[] | null) => {
-        setFormState((prevState) => ({
-            ...prevState,
-            dokument: selectedFiles,
-        }));
+    const handleFileChange = (selectedFiles: any[] | null) => {
+        setFormState((prevState) => {
+            // Ambil file lama yang masih berupa objek {name, url}
+            const oldFiles = (prevState.dokument || []).filter(
+                (f: any) => !(f instanceof File),
+            );
+            // Gabungkan file lama dan file baru (File instance)
+            const newFiles = selectedFiles || [];
+            return {
+                ...prevState,
+                dokument: [...oldFiles, ...newFiles],
+            };
+        });
     };
 
     const terminOptions = Array.from({ length: 10 }, (_, i) => ({
@@ -172,6 +200,8 @@ const Edit = ({
         label: `${i + 1}`,
         value: String(i + 1),
     }));
+    console.log("details.dokument:", formState.dokument);
+    console.log("dokumentParsed:", dokumentParsed);
     return (
         <MainTJSL
             header="Assessment"
@@ -228,7 +258,7 @@ const Edit = ({
                         <InputForm
                             type="text"
                             label="Nama Lembaga Penerima Bantuan"
-                            name="nama"
+                            name="nama_lembaga"
                             value={formState.nama_lembaga}
                             readOnly={true}
                             errorMessage={null}
@@ -243,7 +273,7 @@ const Edit = ({
                         <InputForm
                             type="text"
                             label="Alamat Lembaga Penerima Bantuan"
-                            name="alamat_lembaga_penerima_bantuan"
+                            name="alamat"
                             value={formState.alamat}
                             readOnly={true}
                             errorMessage={null}
@@ -303,7 +333,7 @@ const Edit = ({
                         <InputDecimalNumber
                             type="text"
                             label="Jumlah Bantuan Diajukan"
-                            name="jumlah_bantuan"
+                            name="jumlah_bantuan_diajukan"
                             value={formState.jumlah_bantuan_diajukan}
                             readOnly={true}
                             errorMessage={null}
@@ -345,6 +375,7 @@ const Edit = ({
                                     ...prev,
                                     termin_pencairan: selected[0]?.value || "",
                                 }));
+                                /** Ketika saya masuk ke edit kenapa field di sektor tjsl malah kosong, saya mau supaya fieldnya terisi dengan data yang lama */
                             }}
                             labelField="label"
                             valueField="value"
@@ -363,51 +394,19 @@ const Edit = ({
                             <span>SDGs</span>
                             <span style={{ color: "red" }}> *</span>
                         </label>
-                        <Select
-                            multi={true}
-                            placeholder="Pilih SDGs"
+                        <SDGsSelect
                             options={sdgs_tjsl}
                             values={sdgs_tjsl.filter((s) =>
-                                (formState.images || []).includes(s.id),
+                                (formState.sdgs || []).includes(s.id),
                             )}
                             onChange={(selected) => {
+                                const ids = selected.map((s) => s.id);
                                 setFormState((prev) => ({
                                     ...prev,
-                                    images: selected.map((s) => s.id),
+                                    images: ids,
+                                    sdgs: ids,
                                 }));
                             }}
-                            valueField="id"
-                            labelField="nama"
-                            required={true}
-                            loading={loading}
-                            clearOnBlur={true}
-                            style={{
-                                minWidth: "17vw",
-                                backgroundColor: "#FFFFFF",
-                                borderRadius: "8px",
-                                fontSize: "0.9rem",
-                            }}
-                            className="px-2 text-primary-tjsl"
-                            itemRenderer={({ item }) => (
-                                <div
-                                    key={item.id}
-                                    style={{
-                                        display: "flex",
-                                        alignItems: "center",
-                                    }}
-                                >
-                                    <img
-                                        src={item.image_url}
-                                        alt={item.nama}
-                                        style={{
-                                            width: 24,
-                                            height: 24,
-                                            marginRight: 8,
-                                        }}
-                                    />
-                                    {item.nama}
-                                </div>
-                            )}
                         />
                     </div>
                 </div>
@@ -449,7 +448,7 @@ const Edit = ({
                         <InputForm
                             type="text"
                             label="Nama PIC PT.SMI"
-                            name="nama_pic"
+                            name="pic_pt_smi"
                             value={formState.pic_pt_smi}
                             readOnly={true}
                             errorMessage={null}
@@ -464,16 +463,28 @@ const Edit = ({
                         <FileInputForms
                             label="Upload File Assessment"
                             placeholder={"Masukan File Assessment"}
-                            value={details.dokument}
+                            value={formState.dokument}
                             onChange={handleFileChange}
                             acceptTypes={"pdf"}
-                            errorMessage={errors.dokument}
                             addClassLabel="text-primary-tjsl fs-8"
                             className="fs-9"
-                            multiple={false}
-                            maxSize={100}
+                            multiple={true}
+                            maxSize={10}
                             required={true}
                         />
+                        {errors.dokument && (
+                            <div
+                                className="fs-10"
+                                style={{
+                                    width: "100%",
+                                    color: "#dc3545",
+                                    marginTop: ".25rem",
+                                    fontSize: "80%",
+                                }}
+                            >
+                                "File Assessment" dibutuhkan.
+                            </div>
+                        )}
                     </div>
                 </div>
                 <div className="row justify-content-center mt-4">
@@ -491,12 +502,15 @@ const Edit = ({
                                 requiredFields={[
                                     "no_proposal",
                                     "tahun",
-                                    "nama",
-                                    "nama_pic",
-                                    "tema",
                                     "tanggal_assessment",
-                                    "jumlah_bantuan",
+                                    "nama_lembaga",
+                                    "alamat",
+                                    "jumlah_bantuan_disetujui",
+                                    "pic_pt_smi",
+                                    "tema",
                                     "termin_pencairan",
+                                    "memo_penyaluran_ke",
+                                    "jumlah_bantuan_diajukan",
                                     "program_kegiatan",
                                     "dokument",
                                     "sdgs",
