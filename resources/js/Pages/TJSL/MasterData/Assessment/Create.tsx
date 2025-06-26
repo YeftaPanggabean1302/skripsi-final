@@ -116,7 +116,8 @@ const Create = () => {
     const handleAssessmentChange = (key: keyof Assessment) => (value: any) => {
         setFormAssessment((prevState) => ({
             ...prevState,
-            [key]: value,
+            [key]:
+                key === "tema" && typeof value === "object" ? value.id : value,
         }));
     };
 
@@ -141,7 +142,21 @@ const Create = () => {
                 { proposal_id },
             );
             const data = response.data;
-            // const formSurveyAwal = response.data.formSurveyAwal;
+
+            // Cari proposal yang dipilih
+            const proposal = proposalList.find(
+                (p) => String(p.id) === String(proposal_id),
+            );
+            // Pastikan field sektor di proposal sesuai, misal 'sektor_tjsl' atau 'sektor_tjsl_id'
+            const sektorId =
+                proposal?.sektor_tjsl ||
+                proposal?.sektor_tjsl_id ||
+                proposal?.tema;
+            const sektor = sektorList.find(
+                (s) => String(s.id) === String(sektorId),
+            );
+
+            setSelectedSektor(sektor || null);
 
             setFormAssessment((prev) => ({
                 ...prev,
@@ -152,7 +167,7 @@ const Create = () => {
                 nama_pic: data.nama_pic || "",
                 alamat_lembaga_penerima_bantuan:
                     data.alamat_lembaga_penerima_bantuan || "",
-                tema: data.tema || "",
+                tema: sektor ? sektor.id : "",
                 program_kegiatan: data.program_kegiatan || "",
                 jumlah_bantuan: data.jumlah_bantuan || "",
             }));
@@ -163,7 +178,8 @@ const Create = () => {
         }
     };
     // const isDraftDisabled = !formFormSurveyAwal.no_proposal;
-
+    console.log("sektorList: ", sektorList);
+    console.log("selectedSektor: ", selectedSektor);
     return (
         <>
             <MainTJSL
@@ -348,13 +364,14 @@ const Create = () => {
                                     setSelectedSektor(selected[0] || null);
                                     setFormAssessment((prev) => ({
                                         ...prev,
-                                        tema: selected[0]?.id || null, // <-- pastikan ini ID, bukan nama
+                                        tema: selected[0]?.id || null,
                                     }));
                                 }}
                                 options={sektorList}
                                 labelField="tema"
                                 valueField="id"
                                 searchable={true}
+                                searchBy="tema"
                                 className="px-2 text-primary-tjsl"
                                 style={{
                                     minWidth: "17vw",
@@ -363,7 +380,7 @@ const Create = () => {
                                     fontSize: "0.9rem",
                                 }}
                             />
-                            {errors.sektor_id && (
+                            {errors.tema && (
                                 <div
                                     className="fs-10"
                                     style={{
@@ -447,19 +464,6 @@ const Create = () => {
                                 className="fs-9"
                                 withBadge={true}
                             />
-                            {errors.jumlah_bantuan_disetujui && (
-                                <div
-                                    className="fs-10"
-                                    style={{
-                                        width: "100%",
-                                        color: "#dc3545",
-                                        marginTop: ".25rem",
-                                        fontSize: "80%",
-                                    }}
-                                >
-                                    "Jumlah Bantuan Disetujui" dibutuhkan.
-                                </div>
-                            )}
                         </div>
                     </div>
                     <div className="row justify-content-center mt-3">
@@ -581,7 +585,7 @@ const Create = () => {
                                         sdgs: values.map((v) => v.id),
                                     }));
                                 }}
-                                error={errors.sdgs}
+                                error={errors.sdgs_props}
                             />
                         </div>
                     </div>
@@ -589,7 +593,7 @@ const Create = () => {
                     <div className="row justify-content-center mt-3">
                         <div className="col-6">
                             <label className={`text-primary-tjsl fs-8 `}>
-                                <span>{"Memo Penyaluran"}</span>
+                                <span>{"Memo Penyaluran Ke-"}</span>
                                 <span style={{ color: "red" }}> *</span>
                             </label>
                             <Select
@@ -693,10 +697,10 @@ const Create = () => {
                                 onChange={(files) =>
                                     handleAssessmentChange("dokument")(files)
                                 }
-                                acceptTypes={"pdf"}
+                                acceptTypes={"both"}
                                 required={true}
-                                multiple={false}
-                                maxSize={100}
+                                multiple={true}
+                                maxSize={10}
                             />
                             {errors.dokument && (
                                 <div
@@ -739,12 +743,18 @@ const Create = () => {
                                     requiredFields={[
                                         "no_proposal",
                                         "tahun",
+                                        "tanggal_assessment",
                                         "nama",
+                                        "alamat_lembaga_penerima_bantuan",
+                                        "jumlah_bantuan_disetujui",
                                         "nama_pic",
                                         "tema",
+                                        "termin_pencairan",
+                                        "memo_penyaluran_ke",
                                         "jumlah_bantuan",
                                         "program_kegiatan",
                                         "dokument",
+                                        "sdgs_tjsl",
                                     ]}
                                     url={EndPointRouteTJSL.AssessmentStore}
                                     setFieldError={setFieldError}

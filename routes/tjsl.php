@@ -141,11 +141,15 @@ Route::middleware('auth')->group(function () {
         Route::get('/create',[AssessmentController::class, 'create'])->name('assessment.create');
         Route::get('/detail/{id}',[AssessmentController::class, 'detail'])->name('assessment.detail');
         Route::get("/edit/{id}", [AssessmentController::class, 'edit'])->name("assessment.edit");
+        Route::get("historylog/{id}",[AssessmentController::class,'getHistoryLogs']);
+        Route::get('/download/{id}', [AssessmentController::class, 'download']);
 
         Route::post('/get-proposal', [AssessmentController::class, 'getDataProposal'])->name('assessment.get-proposal');
         Route::post('/create',[AssessmentController::class, 'store'])->name('assessment.store');
         Route::post('/get-proposal',[AssessmentController::class,'getDataProposal']);
         Route::post('/edit',[AssessmentController::class,'update'])->name('assessment.update');
+        Route::post('/edit-pic/{id}', [AssessmentController::class, 'editPic'])->name('tjsl.assessment.edit-pic');
+        
         });
 
     //Seetting Parameter Routes

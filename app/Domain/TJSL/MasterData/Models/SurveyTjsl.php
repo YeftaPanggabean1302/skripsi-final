@@ -5,7 +5,7 @@ namespace App\Domain\TJSL\MasterData\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
-
+use App\Domain\IAM\Models\User;
 class SurveyTjsl extends Model
 {
     use HasFactory;
@@ -29,6 +29,9 @@ class SurveyTjsl extends Model
     public function status()
     {
         return $this->belongsTo(StatusTJSL::class, 'status_id', 'id');
+    }
+    public function users() {
+        return $this->belongsTo(User::class, 'users_pic_id', 'id');
     }
     
 }

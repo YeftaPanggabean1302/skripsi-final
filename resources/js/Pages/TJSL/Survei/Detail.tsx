@@ -24,6 +24,7 @@ interface DetailProps {
         lokasi_alamat: string;
         dokument: string;
         kegiatan_survey: string;
+        users: { name: string };
         fsa: {
             tanggal_fsa: string;
             jumlah_bantuan_diajukan: string | number;
@@ -34,7 +35,7 @@ interface DetailProps {
                 no_proposal: string;
                 program_kegiatan: string;
                 lembaga_penerima_bantuan: { nama: string };
-                users: { name: string };
+
                 tema: { tema: string };
             };
         };
@@ -302,59 +303,59 @@ const Detail = () => {
                         )}
                     </div>
                     <div className="col-6 d-flex justify-content-end">
-                        {details.status?.status === "Survey" ? (
-                            <>
-                                {PermissionCheck([
-                                    PermissionTJSL.tjslSurveyChangePic,
-                                ]) && (
-                                    <EditPicButton
-                                        url={`${EndPointRouteTJSL.SurveiEditPic}/${details.id}`}
-                                        picOptions={picOptions}
-                                        onSuccess={refreshDetails}
-                                        currentPic={
-                                            details.fsa.proposal.users.name
-                                        }
-                                    />
-                                )}
-                                <DownloadButton
-                                    addClass="ml-2"
-                                    url={`${EndPointRouteTJSL.SurveiDownload}/${details.id}`}
-                                />
-                                <EditButton
-                                    label=" Survei"
-                                    addClass="ml-2"
-                                    url={`${RouteTJSL.EditSurvei}/${details.id}`}
-                                />
-                            </>
-                        ) : (
-                            <>
-                                {PermissionCheck([
-                                    PermissionTJSL.tjslSurveyChangePic,
-                                ]) && (
-                                    <EditPicButton
-                                        url={`${EndPointRouteTJSL.SurveiEditPic}/${details.id}`}
-                                        picOptions={picOptions}
-                                        onSuccess={refreshDetails}
-                                        currentPic={
-                                            details.fsa.proposal.users.name
-                                        }
-                                    />
-                                )}
-                                <DownloadButton
-                                    addClass="ml-2"
-                                    url={`${EndPointRouteTJSL.SurveiDownload}/${details.id}`}
-                                />
+                        {/* Edit PIC hanya jika memiliki permission */}
+                        {PermissionCheck([
+                            PermissionTJSL.tjslSurveyChangePic,
+                        ]) && (
+                            <EditPicButton
+                                url={`${EndPointRouteTJSL.SurveiEditPic}/${details.id}`}
+                                picOptions={picOptions}
+                                onSuccess={refreshDetails}
+                                currentPic={details.users.name}
+                            />
+                        )}
 
-                                <EditButtonSurvei
-                                    label="Butuh survei"
-                                    addClass="ml-2"
-                                    url={`${RouteTJSL.EditSurvei}/${details.id}`}
-                                />
-                                <TidakButuhSurveiButton
-                                    addClass="ml-2"
-                                    apiUrl={`${RouteTJSL.SurveiSetTidakSurvei}/${details.id}`}
-                                    onSuccess={refreshDetails}
-                                />
+                        {/* Download tombol selalu tampil */}
+                        <DownloadButton
+                            addClass="ml-2"
+                            url={`${EndPointRouteTJSL.SurveiDownload}/${details.id}`}
+                        />
+
+                        {/* TOMBOL DI BAWAH INI HANYA UNTUK ROLE SELAIN TEAM LEADER */}
+                        {PermissionCheck([PermissionTJSL.tjslSurveyEdit]) && (
+                            <>
+                                {details.status?.status === "Survey" && (
+                                    <EditButton
+                                        label=" Survei"
+                                        addClass="ml-2"
+                                        url={`${RouteTJSL.EditSurvei}/${details.id}`}
+                                    />
+                                )}
+
+                                {details.status?.status === "Tidak Survey" && (
+                                    <EditButtonSurvei
+                                        label="Butuh survei"
+                                        addClass="ml-2"
+                                        url={`${RouteTJSL.EditSurvei}/${details.id}`}
+                                    />
+                                )}
+
+                                {details.status?.status !== "Survey" &&
+                                    details.status?.status !==
+                                        "Tidak Survey" && (
+                                        <>
+                                            <EditButtonSurvei
+                                                label="Butuh survei"
+                                                addClass="ml-2"
+                                                url={`${RouteTJSL.EditSurvei}/${details.id}`}
+                                            />
+                                            <TidakButuhSurveiButton
+                                                addClass="ml-2"
+                                                apiUrl={`${RouteTJSL.SurveiSetTidakSurvei}/${details.id}`}
+                                                onSuccess={refreshDetails}
+                                            />
+                                        </>
+                                    )}
                             </>
                         )}
                     </div>
