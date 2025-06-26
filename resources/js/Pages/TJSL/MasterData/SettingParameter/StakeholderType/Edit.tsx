@@ -46,9 +46,8 @@ const Edit = ({ details }: IEditProps) => {
         <MainTJSL
             header="Jenis Stakeholder"
             title="Daftar Jenis Stakeholder"
-            secondTitle="Edit Jenis Stakeholder"
-            titleLinks={[RouteTJSL.StakeholderType]}
-            hasSecondTitle={true}
+            secondTitle={["Lihat Detil Jenis Stakeholder", "Edit Jenis Stakeholder"]}
+            titleLinks={[RouteTJSL.StakeholderType,`${RouteTJSL.DetailStakeholderType}/${formState.id}`,]}
         >
             <CardForm formTitle="Edit Jenis Stakeholder">
                 <div className="row justify-content-center">

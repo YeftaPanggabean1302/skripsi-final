@@ -74,7 +74,7 @@ class IndexController extends Controller
     public function rules()
     {
         return [
-            'form.namo' => 'required|string|max:255',
+            'form.nama' => 'required|string|max:255',
             'form.images' => 'nullable|array',
             'form.images.*' => 'image|mimes:jpeg,png,jpg,gif,svg|max:2048',
         ];
@@ -83,9 +83,9 @@ class IndexController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'form.nama' => 'required|string|max:255',
+            'form.nama_sdgs' => 'required|string|max:255',
             'form.images' => 'nullable|array',
-            'form.images.*' => 'image|mimes:jpeg,png,jpg,gif,svg|max:2048',
+            'form.images.*' => 'image|mimes:jpeg,png,jpg,gif,svg|max:10240',
         ]);
 
         $fileData   = $request->file('form');
@@ -97,7 +97,7 @@ class IndexController extends Controller
         DB::beginTransaction();
         try {
             Sdgs::create([
-                'nama' => $request->input('form.nama'),
+                'nama' => $request->input('form.nama_sdgs'),
                 'images' => json_encode((array) $fileNames, JSON_UNESCAPED_UNICODE),
                 'created_by' => auth()->user()->id ?? null,
                 'updated_by' => auth()->user()->id ?? null,
