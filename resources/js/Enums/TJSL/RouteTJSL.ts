@@ -163,6 +163,7 @@ export const EndPointRouteTJSL = {
     AssessmentDownload: "/tjsl/assessment/download",
     AssessmentRefreshDetail: "/tjsl/assessment",
     AssessmentEditPic: "/tjsl/assessment/edit-pic",
+    AssessmentDelete: "/tjsl/assessment/delete",
 
 
     PartaiList: "/tjsl/setting-parameter/partai/list",

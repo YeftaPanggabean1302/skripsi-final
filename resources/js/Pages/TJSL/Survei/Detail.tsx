@@ -305,7 +305,7 @@ const Detail = () => {
                         )}
                     </div>
                     <div className="col-6 d-flex justify-content-end">
-                        {/* Jika user punya permission khusus PT SMI */}
+                        {/* if user have permission Edit PIC PT SMI */}
                         {PermissionCheck([
                             PermissionTJSL.tjslSurveyChangePic,
                         ]) ? (
