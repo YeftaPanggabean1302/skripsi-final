@@ -161,7 +161,7 @@ export const EndPointRouteTJSL = {
     AssessmentGetDataProposal: "/tjsl/assessment/get-proposal",
     AssessmentGetPicName: "/tjsl/assessment/pic-names",
     AssessmentDownload: "/tjsl/assessment/download",
-    AssessmentRefreshDetail: "/tjsl/assessment/refresh-detail",
+    AssessmentRefreshDetail: "/tjsl/assessment",
     AssessmentEditPic: "/tjsl/assessment/edit-pic",
 
 

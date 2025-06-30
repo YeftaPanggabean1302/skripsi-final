@@ -107,7 +107,6 @@ const Create = () => {
     const [sektorList, setSektorList] = useState<any[]>([]);
     const [selectedSektor, setSelectedSektor] = useState<any>(null);
 
-    // Ambil data sektor dari props saat mount
     useEffect(() => {
         setProposalList(props.proposals);
         setSektorList(props.sektor_tjsl as any[]);
@@ -142,19 +141,23 @@ const Create = () => {
                 { proposal_id },
             );
             const data = response.data;
-
-            // Cari proposal yang dipilih
             const proposal = proposalList.find(
                 (p) => String(p.id) === String(proposal_id),
             );
-            // Pastikan field sektor di proposal sesuai, misal 'sektor_tjsl' atau 'sektor_tjsl_id'
             const sektorId =
-                proposal?.sektor_tjsl ||
-                proposal?.sektor_tjsl_id ||
-                proposal?.tema;
-            const sektor = sektorList.find(
-                (s) => String(s.id) === String(sektorId),
-            );
+                data.tema &&
+                sektorList.find((s) => String(s.id) === String(data.tema))
+                    ? data.tema
+                    : proposal?.sektor_tjsl ||
+                      proposal?.sektor_tjsl_id ||
+                      proposal?.tema;
+            const sektor =
+                sektorList.find((s) => String(s.id) === String(data.tema)) ||
+                sektorList.find(
+                    (s) =>
+                        String(s.tema).toLowerCase() ===
+                        String(data.tema).toLowerCase(),
+                );
 
             setSelectedSektor(sektor || null);
 
@@ -177,9 +180,6 @@ const Create = () => {
             setLoading(false);
         }
     };
-    // const isDraftDisabled = !formFormSurveyAwal.no_proposal;
-    console.log("sektorList: ", sektorList);
-    console.log("selectedSektor: ", selectedSektor);
     return (
         <>
             <MainTJSL
@@ -585,7 +585,7 @@ const Create = () => {
                                         sdgs: values.map((v) => v.id),
                                     }));
                                 }}
-                                error={errors.sdgs_props}
+                                error={errors.sdgs}
                             />
                         </div>
                     </div>
@@ -754,7 +754,7 @@ const Create = () => {
                                         "jumlah_bantuan",
                                         "program_kegiatan",
                                         "dokument",
-                                        "sdgs_tjsl",
+                                        "sdgs",
                                     ]}
                                     url={EndPointRouteTJSL.AssessmentStore}
                                     setFieldError={setFieldError}

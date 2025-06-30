@@ -1,10 +1,18 @@
 import React, { useState } from "react";
 import { Link } from "@inertiajs/inertia-react";
 import { YearList } from "@/Enums/YearList";
-import { StatusList } from "@/Enums/StatusList";
+import { StatusList, StatusSurveiList } from "@/Enums/StatusList";
 import FilterBox from "../../Inputs/FilterBox";
+import FilterBoxPic from "../../Inputs/FilterBoxPic";
 import Table from "../Main/Table";
+import { useEffect } from "react";
+import { EndPointRouteTJSL } from "@/Enums/TJSL/RouteTJSL";
+import axios from "axios";
 
+interface PicOption {
+    id: number;
+    name: string;
+}
 interface TableProps {
     linkAdd: string;
     apiModalEndpoint?: string;
@@ -13,15 +21,18 @@ interface TableProps {
     apiEndpoint: string;
     showYearFilter?: boolean;
     showStatusFilter?: boolean;
+    showPicFilter?: boolean;
     showButtonAdd?: boolean;
     disableButtonAdd?: boolean;
     showSearch?: boolean;
+    picOptions: PicOption[];
     toCurrencyColumn?: string[];
     dateFormatColumn?: string[];
     yearFormatColumn?: string[];
     addClassCard?: string;
     addClassTable?: string;
     isPagination?: boolean;
+    statusOptions?: { label: string; value: string | number }[]; // <-- add this line
 }
 
 const TableTJSL = ({
@@ -33,6 +44,7 @@ const TableTJSL = ({
     showSearch = true,
     showYearFilter = true,
     showStatusFilter = true,
+    showPicFilter = true,
     showButtonAdd = true,
     disableButtonAdd = false,
     toCurrencyColumn = [],
@@ -40,12 +52,31 @@ const TableTJSL = ({
     yearFormatColumn = [],
     addClassTable = "",
     isPagination = true,
+    statusOptions, // <-- add this line
 }: TableProps) => {
+    const [picOptions, setPicOptions] = useState<PicOption[]>([]);
+    const [picFilter, setPicFilter] = useState<string | number>("");
     const [searchTerm, setSearchTerm] = useState("");
     const [yearFilter, setYearFilter] = useState<string | number>("");
     const [statusFilter, setStatusFilter] = useState<string | number>("");
     const [sortColumn, setSortColumn] = useState<string | null>(null);
     const [sortOrder, setSortOrder] = useState(null);
+
+    useEffect(() => {
+        const fetchPicOptions = async () => {
+            try {
+                const response = await axios.get(
+                    EndPointRouteTJSL.FSAGetPicName,
+                );
+                const data = response.data;
+                setPicOptions(data);
+            } catch (error) {
+                console.error("Gagal mengambil data PIC:", error);
+            }
+        };
+
+        fetchPicOptions();
+    }, []);
 
     return (
         <>
@@ -103,7 +134,6 @@ const TableTJSL = ({
                             </button>
                         </Link>
                     )}
-
                     {showYearFilter && (
                         <FilterBox
                             items={YearList}
@@ -117,13 +147,31 @@ const TableTJSL = ({
                             }}
                         />
                     )}
-
                     {showStatusFilter && (
                         <FilterBox
-                            items={StatusList}
+                            items={statusOptions ?? StatusList} // <-- use statusOptions if provided
                             onChange={setStatusFilter}
                             defaultValue={statusFilter}
                             placeholderOptions={"Status"}
+                            selectAll={true}
+                            addStyle={{
+                                fontSize: "0.9rem",
+                                minWidth: "fit-content",
+                            }}
+                        />
+                    )}
+                    {showPicFilter && (
+                        <FilterBoxPic
+                            items={[
+                                { label: "Semua PIC", value: 0 },
+                                ...picOptions.map((users) => ({
+                                    label: users.name,
+                                    value: users.id,
+                                })),
+                            ]}
+                            onChange={setPicFilter}
+                            defaultValue={picFilter}
+                            placeholderOptions={"PIC PT.SMI"}
                             selectAll={true}
                             addStyle={{
                                 fontSize: "0.9rem",
@@ -147,6 +195,7 @@ const TableTJSL = ({
                     addClassTable={addClassTable}
                     isPagination={isPagination}
                     searchTerm={searchTerm}
+                    picFilter={picFilter}
                     yearFilter={yearFilter}
                     statusFilter={statusFilter}
                     sorting={true}
@@ -154,6 +203,7 @@ const TableTJSL = ({
                     sortOrder={sortOrder}
                     setSortColumn={setSortColumn}
                     setSortOrder={setSortOrder}
+                    showPicFilter={showPicFilter}
                     showYearFilter={showYearFilter}
                     showStatusFilter={showStatusFilter}
                 />

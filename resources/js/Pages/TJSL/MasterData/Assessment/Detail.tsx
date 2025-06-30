@@ -9,6 +9,8 @@ import { EndPointRouteTJSL, RouteTJSL } from "@/Enums/TJSL/RouteTJSL";
 import DetailTJSL from "@/Layouts/Components/DetailTJSL";
 import MainTJSL from "@/Layouts/MainTJSL";
 import { useState } from "react";
+import { PermissionCheck } from "@/Utils/PermissionCheck";
+import { PermissionTJSL } from "@/Enums/PermissionTJSL";
 import axios from "axios";
 import React from "react";
 import EditPicButton from "@/Components/TJSL/Components/Buttons/EditPicButton";
@@ -78,7 +80,7 @@ const Detail = () => {
     const refreshDetails = async () => {
         try {
             const res = await axios.post(
-                `${EndPointRouteTJSL.FSARefreshDetail}/${details.id}`,
+                `${EndPointRouteTJSL.AssessmentRefreshDetail}/${details.id}`,
             );
             if (res.data) {
                 setDetails(res.data.details);
@@ -152,12 +154,19 @@ const Detail = () => {
                         )}
                     </div>
                     <div className="col-6 d-flex justify-content-end">
-                        <EditPicButton
-                            url={`${EndPointRouteTJSL.AssessmentEditPic}/${details.id}`}
-                            picOptions={picOptions}
-                            onSuccess={refreshDetails}
-                            currentPic={details.users.name}
-                        />
+                        {PermissionCheck([
+                            PermissionTJSL.tjslAssessmentChangePic,
+                        ]) && (
+                            <>
+                                <EditPicButton
+                                    url={`${EndPointRouteTJSL.AssessmentEditPic}/${details.id}`}
+                                    picOptions={picOptions}
+                                    onSuccess={refreshDetails}
+                                    currentPic={details.users?.name || ""}
+                                />
+                            </>
+                        )}
+
                         <DownloadButton
                             addClass="ml-2"
                             url={`${EndPointRouteTJSL.AssessmentDownload}/${details.id}`}

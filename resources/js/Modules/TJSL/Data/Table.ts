@@ -57,6 +57,16 @@ export const TableFSAColumns = [
     { header: "Nama Lembaga Penerima Bantuan", accessorKey: "nama" },
     { header: "Tanggal FSA", accessorKey: "tanggal_fsa" },
     { header: "Jumlah Bantuan Diajukan", accessorKey: "jumlah_bantuan" },
+    { header: "Status", accessorKey: "status" },
+    { header: "Aksi", accessorKey: "id" }
+];
+
+export const TableFSAColumnsPIC = [
+    { header: "Tahun Usulan Proposal", accessorKey: "tahun" },
+    { header: "No.Proposal", accessorKey: "nomor_proposal" },
+    { header: "Nama Lembaga Penerima Bantuan", accessorKey: "nama" },
+    { header: "Tanggal FSA", accessorKey: "tanggal_fsa" },
+    { header: "Jumlah Bantuan Diajukan", accessorKey: "jumlah_bantuan" },
     { header: "PIC PT.SMI", accessorKey: "pic_pt_smi" },
     { header: "Status", accessorKey: "status" },
     { header: "Aksi", accessorKey: "id" }
