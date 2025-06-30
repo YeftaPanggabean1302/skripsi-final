@@ -81,7 +81,9 @@ class IndexController extends Controller
         } else {
             $query->orderBy('survei.updated_at', "DESC");
         }
+      
             $data = $query->paginate($request->get('per_page', 10));
+            
         return [
             'data' => $data
         ];
@@ -244,7 +246,7 @@ class IndexController extends Controller
                 'lokasi_alamat'  => json_encode($lokasi_alamat),
                 'longitude'      => $formData['longitude'],
                 'latitude'       => $formData['latitude'],
-                'kegiatan_survey'=> $formData['kegiatan_survey'],
+                'kegiatan_survey'=> $formData['kegiatan_survei'],
                 'dokument'       => json_encode($fileNames ?? []),
                 'dokumen_hasil_survey' => json_encode($fileNamesHasilSurvey ?? []), 
                 'users_pic_id'   => $proposal_tjsl->users_pic_id ,

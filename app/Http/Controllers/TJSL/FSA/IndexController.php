@@ -206,6 +206,7 @@ class IndexController extends Controller
                 'lokasi_longitude' => $formData['lokasi_longitude'] ?? '',
                 'lokasi_latitude'  => $formData['lokasi_latitude'] ?? '',
                 'dokumen'          => implode(',', $fileNames ?? []),
+                'users_pic_id'     => $users_pic_id,
             ]);
 
 
@@ -337,28 +338,40 @@ class IndexController extends Controller
         ]);
     }
 
-    public function delete($id)
-    {
-        $checkExist = FSA::find($id);
+   public function delete($id){
+    $checkExist = FSA::find($id);
+    if (empty($checkExist)) return;
 
-        if (empty($checkExist)) return;
+    // Cek apakah ada survey_tjsl dengan status "survey"
+    $surveyStatusSurvey = DB::table('survey_tjsl as s')
+        ->join('status_tjsl as st', 's.status_id', '=', 'st.id')
+        ->where('s.fsa_id', $id)
+        ->where('st.status', 'survey')
+        ->exists();
 
-        DB::beginTransaction();
-
-        try {
-
-            $checkExist->delete();
-            $this->deleteLog("form_awal_tjsl", $id);
-            DB::commit();
-
-            return true;
-        } catch (\Throwable $th) {
-            DB::rollBack();
-
-            Log::error('Error delete Form Survey Awal: ' . $th->getMessage());
-            return false;
-        }
+    if ($surveyStatusSurvey) {
+        // Tidak boleh dihapus jika ada survey_tjsl status "survey"
+        return response()->json([
+            'success' => false,
+            'message' => 'Data tidak dapat dihapus karena status survei masih "survey".'
+        ], 403);
     }
+
+    DB::beginTransaction();
+
+    try {
+        // Hapus survey_tjsl yang berelasi
+        SurveyTjsl::where('fsa_id', $id)->delete();
+        $checkExist->delete();
+        $this->deleteLog("form_awal_tjsl", $id);
+        DB::commit();
+        return true;
+    } catch (\Throwable $th) {
+        DB::rollBack();
+        Log::error('Error delete Form Survey Awal: ' . $th->getMessage());
+        return false;
+    }
+}
 
     public function download($id)
     {

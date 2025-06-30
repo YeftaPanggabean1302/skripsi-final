@@ -466,7 +466,7 @@ const Create = () => {
                                 acceptTypes={"pdf"}
                                 required={true}
                                 multiple={false}
-                                maxSize={100}
+                                maxSize={10}
                             />
                             {errors.dokument && (
                                 <div
