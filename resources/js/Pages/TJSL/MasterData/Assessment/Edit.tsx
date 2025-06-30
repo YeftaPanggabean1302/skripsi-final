@@ -61,7 +61,7 @@ const Edit = ({
         jumlah_bantuan_diajukan: null,
         tahapan: null,
         program_kegiatan: null,
-        dokument: null,
+        file_assessment: null,
         memo_penyaluran_ke: null,
         termin_pencairan: null,
         jumlah_bantuan_disetujui: null,
@@ -469,20 +469,8 @@ const Edit = ({
                             multiple={true}
                             maxSize={10}
                             required={true}
+                            errorMessage={errors.file_assessment}
                         />
-                        {errors.dokument && (
-                            <div
-                                className="fs-10"
-                                style={{
-                                    width: "100%",
-                                    color: "#dc3545",
-                                    marginTop: ".25rem",
-                                    fontSize: "80%",
-                                }}
-                            >
-                                "File Assessment" dibutuhkan.
-                            </div>
-                        )}
                     </div>
                 </div>
                 <div className="row justify-content-center mt-4">
@@ -510,7 +498,7 @@ const Edit = ({
                                     "memo_penyaluran_ke",
                                     "jumlah_bantuan_diajukan",
                                     "program_kegiatan",
-                                    "dokument",
+                                    "file_assessment",
                                     "sdgs",
                                 ]}
                                 url={EndPointRouteTJSL.AssessmentUpdate}

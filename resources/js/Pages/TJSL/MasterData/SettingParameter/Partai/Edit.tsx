@@ -21,7 +21,7 @@ interface IEditProps {
 const Edit = ({ details }: IEditProps) => {
     const [formState, setFormState] = useState<IFormState>({
         id: details.id,
-        nama: details.nama
+        nama: details.nama,
     });
 
     const [errors, setErrors] = useState<{ [key: string]: string | null }>({
@@ -35,19 +35,23 @@ const Edit = ({ details }: IEditProps) => {
         }));
     };
 
-    const handleChange = (key: keyof IFormState) => (value: string | number) => {
-        setFormState((prevState) => ({
-            ...prevState,
-            [key]: value,
-        }));
-    };
+    const handleChange =
+        (key: keyof IFormState) => (value: string | number) => {
+            setFormState((prevState) => ({
+                ...prevState,
+                [key]: value,
+            }));
+        };
 
     return (
         <MainTJSL
             header="Partai"
             title="Daftar Partai"
             secondTitle={["Lihat Partai", "Edit Partai"]}
-            titleLinks={[RouteTJSL.Partai,`${RouteTJSL.DetailPartai}/${formState.id}`,]}
+            titleLinks={[
+                RouteTJSL.Partai,
+                `${RouteTJSL.DetailPartai}/${formState.id}`,
+            ]}
         >
             <CardForm formTitle="Edit Partai">
                 <div className="row justify-content-center">
@@ -56,7 +60,7 @@ const Edit = ({ details }: IEditProps) => {
                             type="text"
                             label="Nama Partai"
                             placeholder={"Masukan nama partai"}
-                            name="nama"
+                            name="nama_partai"
                             onChange={handleChange("nama")}
                             value={formState.nama}
                             required={true}
@@ -80,9 +84,7 @@ const Edit = ({ details }: IEditProps) => {
                                 url={EndPointRouteTJSL.PartaiUpdate}
                                 addClass="ml-2 fs-8"
                                 setFieldError={setFieldError}
-                                requiredFields={[
-                                    "nama",
-                                ]}
+                                requiredFields={["nama_partai"]}
                             />
                         </div>
                     </div>

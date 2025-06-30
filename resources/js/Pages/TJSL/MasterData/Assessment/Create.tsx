@@ -71,19 +71,20 @@ const Create = () => {
 
     const [errors, setErrors] = useState<{ [key: string]: string | null }>({
         proposal_id: null,
-        tahun: null,
+        tahun_usulan_proposal: null,
         no_proposal: null,
-        nama: null,
+        nama_lembaga_penerima_bantuan: null,
+        tanggal_assessment: null,
         nama_pic: null,
         tema: null,
-        jumlah_bantuan: null,
+        jumlah_bantuan_diajukan: null,
         jumlah_bantuan_disetujui: null,
         alamat_lembaga_penerima_bantuan: null,
         termin_pencairan: null,
         memo_penyaluran_ke: null,
         program_kegiatan: null,
-        dokument: null,
-        sdgs: null,
+        file_assessment: null,
+        SDGs: null,
     });
 
     const setFieldError = (field: string, message: string) => {
@@ -195,23 +196,11 @@ const Create = () => {
                                 placeholder="Masukkan Tahun Usulan Proposal"
                                 type="text"
                                 label="Tahun Usulan Proposal"
-                                name="tahun"
+                                name="tahun_usulan_proposal"
                                 value={formAssessment.tahun as string}
                                 readOnly
+                                errorMessage={errors.tahun_usulan_proposal}
                             />
-                            {errors.tahun && (
-                                <div
-                                    className="fs-10"
-                                    style={{
-                                        width: "100%",
-                                        color: "#dc3545",
-                                        marginTop: ".25rem",
-                                        fontSize: "80%",
-                                    }}
-                                >
-                                    "Tahun Usulan Proposal" dibutuhkan.
-                                </div>
-                            )}
                         </div>
                         <div className="col-6">
                             <div className="form-group mb-0">
@@ -283,20 +272,8 @@ const Create = () => {
                                 )}
                                 value={formAssessment.tanggal_assessment}
                                 required={true}
+                                errorMessage={errors.tanggal_assessment}
                             />
-                            {errors.tanggal_assessment && (
-                                <div
-                                    className="fs-10"
-                                    style={{
-                                        width: "100%",
-                                        color: "#dc3545",
-                                        marginTop: ".25rem",
-                                        fontSize: "80%",
-                                    }}
-                                >
-                                    "Tanggal Assessment" dibutuhkan.
-                                </div>
-                            )}
                         </div>
                         <div className="col-6">
                             <InputFormNoMaxNum
@@ -585,7 +562,7 @@ const Create = () => {
                                         sdgs: values.map((v) => v.id),
                                     }));
                                 }}
-                                error={errors.sdgs}
+                                error={errors.SDGs}
                             />
                         </div>
                     </div>
@@ -701,20 +678,8 @@ const Create = () => {
                                 required={true}
                                 multiple={true}
                                 maxSize={10}
+                                errorMessage={errors.file_assessment}
                             />
-                            {errors.dokument && (
-                                <div
-                                    className="fs-10"
-                                    style={{
-                                        width: "100%",
-                                        color: "#dc3545",
-                                        marginTop: ".25rem",
-                                        fontSize: "80%",
-                                    }}
-                                >
-                                    "File Assessment" dibutuhkan.
-                                </div>
-                            )}
                         </div>
                     </div>
 
@@ -742,7 +707,7 @@ const Create = () => {
                                     redirectUrl={RouteTJSL.Assessment}
                                     requiredFields={[
                                         "no_proposal",
-                                        "tahun",
+                                        "tahun_usulan_proposal",
                                         "tanggal_assessment",
                                         "nama",
                                         "alamat_lembaga_penerima_bantuan",
@@ -753,8 +718,8 @@ const Create = () => {
                                         "memo_penyaluran_ke",
                                         "jumlah_bantuan",
                                         "program_kegiatan",
-                                        "dokument",
-                                        "sdgs",
+                                        "file_assessment",
+                                        "SDGs",
                                     ]}
                                     url={EndPointRouteTJSL.AssessmentStore}
                                     setFieldError={setFieldError}

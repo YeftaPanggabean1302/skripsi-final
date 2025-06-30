@@ -58,12 +58,12 @@ const Detail = () => {
     const [details, setDetails] = useState(initialDetails);
     const [activeTab, setActiveTab] = useState("form");
     const tabs = [
-        { key: "form", label: "Form Survei Awal" },
+        { key: "form", label: "Form Screening Awal" },
         { key: "survei", label: "Survei" },
     ];
 
     let dokumentFsa: string[] = [];
-    if (details.fsa.dokument) {
+    if (details.fsa && details.fsa.dokument) {
         try {
             const parsed = JSON.parse(details.fsa.dokument);
             dokumentFsa = Array.isArray(parsed) ? parsed : [parsed];
@@ -141,16 +141,18 @@ const Detail = () => {
                         },
                     ]}
                     data={{
-                        tahun: details.fsa.proposal.tahun,
-                        no_proposal: details.fsa.proposal.no_proposal,
+                        tahun: details.fsa?.proposal?.tahun ?? "-",
+                        no_proposal: details.fsa?.proposal?.no_proposal ?? "-",
                         nama_lembaga:
-                            details.fsa.proposal.lembaga_penerima_bantuan.nama,
-                        tanggal_fsa: formatTanggalFSA(details.fsa.tanggal_fsa),
-                        tema: details.fsa.proposal?.tema?.tema,
-                        program_kegiatan: details.fsa.proposal.program_kegiatan,
+                            details.fsa?.proposal?.lembaga_penerima_bantuan
+                                ?.nama ?? "-",
+                        tanggal_fsa: formatTanggalFSA(details.fsa?.tanggal_fsa),
+                        tema: details.fsa?.proposal?.tema?.tema ?? "-",
+                        program_kegiatan:
+                            details.fsa?.proposal?.program_kegiatan ?? "-",
                         jumlah_bantuan_diajukan:
-                            details.fsa.jumlah_bantuan_diajukan,
-                        tahapan: details.fsa.tahapan,
+                            details.fsa?.jumlah_bantuan_diajukan ?? "-",
+                        tahapan: details.fsa?.tahapan ?? "-",
                         dokumentFsa: dokumentFsa.length > 0 ? textDokument : "",
                     }}
                     toCurrencyColumn={["jumlah_bantuan_diajukan"]}
