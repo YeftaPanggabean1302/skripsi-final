@@ -32,6 +32,14 @@ class IndexController extends Controller
 
     public function list(Request $request){
         $curUser = Auth::user();
+        $user = Auth::user();
+        $curUser = Auth::user();
+        // Always ensure $permission is a collection
+        $permission = collect();
+        if (!empty($curUser) && !empty($curUser->role) && !empty($curUser->role->permissions)) {
+            $permission = $curUser->role->permissions->pluck('key');
+        }
+
         $query = DB::table('assessment_tjsl as assessment')
         ->leftJoin('proposal_tjsl as proposal', 'assessment.proposal_id', '=', 'proposal.id')
         ->leftJoin('lembaga_penerima_bantuan_tjsl as lembaga', 'proposal.lembaga_penerima_bantuan_id', '=', 'lembaga.id')
@@ -49,8 +57,10 @@ class IndexController extends Controller
             'pic_smi.name as pic_pt_smi',
             'st.status as status',
         )
-        ->whereNull('assessment.deleted_at')
-        ->where('assessment.users_pic_id', $curUser->id);
+        ->whereNull('assessment.deleted_at');
+            if (!$permission->contains('tjsl-assessment-change-pic')) {
+            $query->where('assessment.users_pic_id', $curUser->id);
+        }
          
         if ($request->has('search') && !empty($request->input("search"))) {
             $search = $request->input('search');
@@ -582,13 +592,48 @@ class IndexController extends Controller
         );
 
         return response()->json(['success' => true, 'message' => 'PIC berhasil diupdate.']);
-    } catch (\Throwable $th) {
-        Log::error('Error updating users_pic_id: ' . $th->getMessage());
-        return response()->json([
-            'success' => false,
-            'message' => 'Failed to update PIC.',
-            'error' => $th->getMessage()
+        } catch (\Throwable $th) {
+            Log::error('Error updating users_pic_id: ' . $th->getMessage());
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to update PIC.',
+                'error' => $th->getMessage()
         ], 500);
+        }
     }
+
+    public function delete($id)
+    {
+        $user = Auth::user();
+        
+        try {
+            $assessment = AssessmentTJSL::find($id);
+            if (!$assessment) {
+                return response()->json(['success' => false, 'message' => 'Data not found!'], 404);
+            }
+            // Soft delete (set deleted_at)
+            $assessment->deleted_at = Carbon::now();
+            $assessment->updated_by = $user ? $user->id : null;
+            $assessment->save();
+
+            // Simpan log
+            $this->saveLog(
+                'assessment_tjsl',
+                $id,
+                'delete record',
+                $user ? $user->id : null
+            );
+
+            return response()->json(['success' => true, 'message' => 'Data berhasil dihapus.']);
+        } catch (\Throwable $th) {
+            Log::error('Error deleting assessment: ' . $th->getMessage());
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to delete data.',
+                'error' => $th->getMessage()
+            ], 500);
+        }
     }
+
+   
 }

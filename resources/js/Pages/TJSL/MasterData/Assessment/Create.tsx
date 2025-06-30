@@ -707,7 +707,7 @@ const Create = () => {
                                     redirectUrl={RouteTJSL.Assessment}
                                     requiredFields={[
                                         "no_proposal",
-                                        "tahun_usulan_proposal",
+                                        "tahun",
                                         "tanggal_assessment",
                                         "nama",
                                         "alamat_lembaga_penerima_bantuan",
@@ -718,8 +718,8 @@ const Create = () => {
                                         "memo_penyaluran_ke",
                                         "jumlah_bantuan",
                                         "program_kegiatan",
-                                        "file_assessment",
-                                        "SDGs",
+                                        "dokument",
+                                        "sdgs",
                                     ]}
                                     url={EndPointRouteTJSL.AssessmentStore}
                                     setFieldError={setFieldError}

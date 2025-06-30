@@ -337,6 +337,7 @@ const Edit = ({
                             errorMessage={null}
                             addClassLabel="text-primary-tjsl fs-8"
                             className="fs-9"
+                            withBadge={true}
                         />
                     </div>
                     <div className="col-6">
@@ -350,6 +351,7 @@ const Edit = ({
                             addClassLabel="text-primary-tjsl fs-8"
                             className="fs-9"
                             required={true}
+                            withBadge={true}
                         />
                     </div>
                 </div>
@@ -373,7 +375,6 @@ const Edit = ({
                                     ...prev,
                                     termin_pencairan: selected[0]?.value || "",
                                 }));
-                                /** Ketika saya masuk ke edit kenapa field di sektor tjsl malah kosong, saya mau supaya fieldnya terisi dengan data yang lama */
                             }}
                             labelField="label"
                             valueField="value"
@@ -498,7 +499,7 @@ const Edit = ({
                                     "memo_penyaluran_ke",
                                     "jumlah_bantuan_diajukan",
                                     "program_kegiatan",
-                                    "file_assessment",
+                                    "dokument",
                                     "sdgs",
                                 ]}
                                 url={EndPointRouteTJSL.AssessmentUpdate}

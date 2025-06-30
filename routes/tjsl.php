@@ -102,14 +102,14 @@ Route::middleware('auth')->group(function () {
     });
 
     Route::prefix('fsa')->group(function(){
-        Route::get('/',[FSAController::class, 'index'])->name('fsa.index');
-        Route::get('/create',[FSAController::class, 'create'])->name('fsa.create');
-        Route::get('/list',[FSAController::class, 'list'])->name('fsa.list');
-        Route::get('/detail/{id}',[FSAController::class, 'detail'])->name('fsa.detail');
+        Route::middleware('permissiontjsl:'.PermissionConstant::TJSL_FSA_VIEW)->get('/',[FSAController::class, 'index'])->name('fsa.index');
+        Route::middleware('permissiontjsl:'.PermissionConstant::TJSL_FSA_CREATE)->get('/create',[FSAController::class, 'create'])->name('fsa.create');
+        Route::middleware('permissiontjsl:'.PermissionConstant::TJSL_FSA_VIEW)->get('/list',[FSAController::class, 'list'])->name('fsa.list');
+        Route::middleware('permissiontjsl:'.PermissionConstant::TJSL_FSA_VIEW)->get('/detail/{id}',[FSAController::class, 'detail'])->name('fsa.detail');
+        Route::middleware('permissiontjsl:'.PermissionConstant::TJSL_FSA_EDIT)->get("/edit/{id}", [FSAController::class, 'edit'])->name("fsa.edit");
         Route::get("historylog/{id}",[FSAController::class,'getHistoryLogs']);
         Route::get('/download/{id}', [FSAController::class, 'download']);
-        Route::get("/edit/{id}", [FSAController::class, 'edit'])->name("fsa.edit");
-
+       
         Route::post("/edit", [FSAController::class, 'update'])->name("fsa.update");
         Route::post('/delete/{id}', [FSAController::class, 'delete']);
         Route::post('/get-proposal', [FSAController::class, 'getDataProposal'])->name('fsa.get-proposal');
@@ -136,11 +136,11 @@ Route::middleware('auth')->group(function () {
     });
 
         Route::prefix('assessment')->group(function(){
-        Route::get('/',[AssessmentController::class,'index'])->name('assessment.index');
-        Route::get('/list',[AssessmentController::class,'list'])->name('assessment.list');
-        Route::get('/create',[AssessmentController::class, 'create'])->name('assessment.create');
-        Route::get('/detail/{id}',[AssessmentController::class, 'detail'])->name('assessment.detail');
-        Route::get("/edit/{id}", [AssessmentController::class, 'edit'])->name("assessment.edit");
+        Route::middleware('permissiontjsl:'.PermissionConstant::TJSL_ASSESSMENT_VIEW)->get('/',[AssessmentController::class,'index'])->name('assessment.index');
+        Route::middleware('permissiontjsl:'.PermissionConstant::TJSL_ASSESSMENT_VIEW)->get('/list',[AssessmentController::class,'list'])->name('assessment.list');
+        Route::middleware('permissiontjsl:'.PermissionConstant::TJSL_ASSESSMENT_CREATE)->get('/create',[AssessmentController::class, 'create'])->name('assessment.create');
+        Route::middleware('permissiontjsl:'.PermissionConstant::TJSL_ASSESSMENT_VIEW)->get('/detail/{id}',[AssessmentController::class, 'detail'])->name('assessment.detail');
+        Route::middleware('permissiontjsl:'.PermissionConstant::TJSL_ASSESSMENT_EDIT)->get("/edit/{id}", [AssessmentController::class, 'edit'])->name("assessment.edit");
         Route::get("historylog/{id}",[AssessmentController::class,'getHistoryLogs']);
         Route::get('/download/{id}', [AssessmentController::class, 'download']);
 
@@ -149,6 +149,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/get-proposal',[AssessmentController::class,'getDataProposal']);
         Route::post('/edit',[AssessmentController::class,'update'])->name('assessment.update');
         Route::post('/edit-pic/{id}', [AssessmentController::class, 'editPic'])->name('tjsl.assessment.edit-pic');
+        Route::post('/delete/{id}', [AssessmentController::class, 'delete']);
         
         });
 

@@ -84,7 +84,7 @@ const Edit = ({ details }: IEditProps) => {
                                 url={EndPointRouteTJSL.PartaiUpdate}
                                 addClass="ml-2 fs-8"
                                 setFieldError={setFieldError}
-                                requiredFields={["nama_partai"]}
+                                requiredFields={["nama"]}
                             />
                         </div>
                     </div>

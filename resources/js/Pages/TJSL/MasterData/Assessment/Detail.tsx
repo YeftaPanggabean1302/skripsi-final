@@ -156,26 +156,41 @@ const Detail = () => {
                     <div className="col-6 d-flex justify-content-end">
                         {PermissionCheck([
                             PermissionTJSL.tjslAssessmentChangePic,
-                        ]) && (
+                        ]) ? (
                             <>
+                                {/* Hanya tampil Edit PIC PT SMI dan Download */}
                                 <EditPicButton
                                     url={`${EndPointRouteTJSL.AssessmentEditPic}/${details.id}`}
                                     picOptions={picOptions}
                                     onSuccess={refreshDetails}
-                                    currentPic={details.users?.name || ""}
+                                    currentPic={details.users?.name}
+                                />
+                                <DownloadButton
+                                    addClass="ml-2"
+                                    url={`${EndPointRouteTJSL.AssessmentDownload}/${details.id}`}
                                 />
                             </>
+                        ) : (
+                            <>
+                                {/* Tampil Download, Edit, dan Delete */}
+                                <DownloadButton
+                                    addClass="ml-2"
+                                    url={`${EndPointRouteTJSL.AssessmentDownload}/${details.id}`}
+                                />
+                                <EditButton
+                                    label="Form Screening Awal"
+                                    addClass="ml-2"
+                                    url={`${RouteTJSL.EditAssessment}/${details.id}`}
+                                />
+                                {details.status?.status === "Draft" && (
+                                    <DeleteButton
+                                        addClass="ml-2"
+                                        apiUrl={`${EndPointRouteTJSL.AssessmentDelete}/${details.id}`}
+                                        redirectUrl={`${RouteTJSL.Assessment}`}
+                                    />
+                                )}
+                            </>
                         )}
-
-                        <DownloadButton
-                            addClass="ml-2"
-                            url={`${EndPointRouteTJSL.AssessmentDownload}/${details.id}`}
-                        />
-                        <EditButton
-                            label={" Assessment"}
-                            addClass="ml-2"
-                            url={`${RouteTJSL.EditAssessment}/${details.id}`}
-                        />
                     </div>
                     <div className="col-12 mt-3">
                         <CardNoHeader>

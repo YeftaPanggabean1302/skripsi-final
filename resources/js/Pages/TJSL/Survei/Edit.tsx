@@ -19,8 +19,8 @@ interface FormState {
     no_proposal: string;
     fsa_id?: number | string;
     lokasi_alamat: string[];
-    tanggal_survei: string;
-    kegiatan_survei: string;
+    tanggal_survey: string;
+    kegiatan_survey: string;
     nama: string;
     nama_pic: string;
     tema: string;
@@ -36,12 +36,12 @@ interface EditForm {
     details: {
         id: number;
         proposal_id: number;
-        tanggal_survei: string;
+        tanggal_survey: string;
         lokasi_alamat: string[];
         fsa_id?: number | string;
         tahun: string;
         no_proposal: string;
-        kegiatan_survei: string;
+        kegiatan_survey: string;
         nama: string;
         nama_pic: string;
         latitude: number;
@@ -125,8 +125,8 @@ const Edit = ({
                 ? lokasiAlamatParsed
                 : [""],
         fsa_id: details.fsa_id || "",
-        kegiatan_survei: details.kegiatan_survei || "",
-        tanggal_survei: details.tanggal_survei || "",
+        kegiatan_survey: details.kegiatan_survey || "",
+        tanggal_survey: details.tanggal_survey || "",
         tahun: details.tahun || "",
         no_proposal: details.no_proposal || "",
         nama: details.nama || "",
@@ -180,6 +180,26 @@ const Edit = ({
         }));
         // Validasi field lain jika perlu...
         return valid;
+    };
+
+    // Custom validator untuk validasi lokasi_alamat
+    const customValidate = () => {
+        // Pastikan semua lokasi_alamat terisi dan tidak kosong
+        if (!formState.lokasi_alamat || formState.lokasi_alamat.length === 0) {
+            setFieldError("lokasi_alamat", ['"Lokasi Survei" dibutuhkan']);
+            return false;
+        }
+        const lokasiErrors = formState.lokasi_alamat.map((lokasi) =>
+            !lokasi || lokasi.trim() === ""
+                ? '"Lokasi Survei" dibutuhkan'
+                : null,
+        );
+        const hasError = lokasiErrors.some((err) => err !== null);
+        if (hasError) {
+            setFieldError("lokasi_alamat", lokasiErrors);
+            return false;
+        }
+        return true;
     };
 
     const handleProposalChange = async (selected: any[]) => {
@@ -299,7 +319,7 @@ const Edit = ({
                 lokasiBaru[index] =
                     value.address && value.address.trim() !== ""
                         ? null
-                        : "Lokasi survei wajib diisi";
+                        : '"Lokasi survei" wajib diisi';
                 return { ...prev, lokasi_alamat: lokasiBaru };
             });
         };
@@ -378,8 +398,8 @@ const Edit = ({
                                 label="Tanggal Survei"
                                 placeholder="Pilih tanggal Survei"
                                 name="tanggal_survei"
-                                onChange={handleChange("tanggal_survei")}
-                                value={formState.tanggal_survei}
+                                onChange={handleChange("tanggal_survey")}
+                                value={formState.tanggal_survey}
                                 addClassLabel="text-primary-tjsl fs-8"
                                 required={true}
                                 className="fs-9"
@@ -472,8 +492,8 @@ const Edit = ({
                                 label="Kegiatan Survei"
                                 placeholder="Masukkan Kegiatan Survei"
                                 name="kegiatan_survei"
-                                onChange={handleChange("kegiatan_survei")}
-                                value={formState.kegiatan_survei}
+                                onChange={handleChange("kegiatan_survey")}
+                                value={formState.kegiatan_survey}
                                 addClassLabel="text-primary-tjsl fs-8"
                                 className="fs-9"
                                 required={true}
@@ -543,10 +563,10 @@ const Edit = ({
                                     redirectUrl={RouteTJSL.Survei}
                                     requiredFields={[
                                         "no_proposal",
-                                        "tanggal_survei",
+                                        "tanggal_survey",
                                         "lokasi_alamat",
                                         "kegiatan_survei",
-                                        "dokumen_survei",
+                                        "dokument",
                                     ]}
                                     url={EndPointRouteTJSL.SurveiUpdate}
                                     setFieldError={setFieldError}

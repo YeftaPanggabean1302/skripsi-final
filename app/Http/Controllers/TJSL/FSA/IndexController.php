@@ -29,64 +29,74 @@ class IndexController extends Controller
     }
 
    public function list(Request $request)
-    {
-        $curUser = Auth::user();
-        $query = DB::table('form_survey_awal_tjsl as form')
-            ->leftJoin('proposal_tjsl as proposal', 'form.proposal_id', '=', 'proposal.id')
-            ->leftJoin('lembaga_penerima_bantuan_tjsl as lembaga', 'proposal.lembaga_penerima_bantuan_id', '=', 'lembaga.id')
-            ->leftJoin('tema_tjsl as t', 'proposal.tema_id', '=', 't.id')
-            ->leftJoin('status_tjsl as st', 'form.status_id', '=', 'st.id')
-            ->leftJoin('users as pic_smi', 'form.users_pic_id', '=', 'pic_smi.id')
-            ->select(
-                'form.id',
-                'proposal.tahun',
-                'proposal.no_proposal as nomor_proposal',
-                'pic_smi.name as pic_pt_smi',
-                'form.tanggal_fsa',
-                'form.jumlah_bantuan_diajukan as jumlah_bantuan',
-                'lembaga.nama',
-                'st.status as status',
-                't.tema as tema',
-            )
-            ->whereNull('form.deleted_at')
-            ->where('form.users_pic_id', $curUser->id); 
-
-        // Filter by search term if provided
-        if ($request->has('search') && !empty($request->input("search"))) {
-            $search = $request->input('search');
-            $query->where(function ($q) use ($search) {
-                $q->where('proposal.tahun', 'like', '%' . $search . '%')
-                    ->orWhere('proposal.no_proposal', 'like', '%' . $search . '%')
-                    ->orWhere('lembaga.nama', 'like', '%' . $search . '%')
-                    ->orWhere('form.tanggal_fsa', 'like', '%' . $search . '%')
-                    ->orWhere('form.jumlah_bantuan_diajukan', 'like', '%' . $search . '%')
-                    ->orWhere('pic_smi.name', 'like', '%' . $search . '%');
-            });
-        }
-        // Filter by PIC
-        if ($request->has('pic') && !empty($request->input('pic'))) {
-            $query->where('form.users_pic_id', $request->input('pic'));
-        }
-        // Filter by year if provided
-        if ($request->has('year') && !empty($request->input('year'))) {
-            $query->where('proposal.tahun', $request->input('year'));
-        }
-        if ($request->has('status') && !empty($request->input('status'))) {
-            $query->where('st.status', $request->input('status'));
-        }
-
-        // Sort by request if exist
-        if ($request->has('sortColumn') && !empty($request->input('sortColumn'))) {
-            $query->orderBy($request->input('sortColumn'), $request->input("sortOrder"));
-        } else {
-            $query->orderBy('form.updated_at', "DESC");
-        }
-
-        $data = $query->paginate($request->get('per_page', 10));
-        return [
-            'data' => $data
-        ];
+{
+    $curUser = Auth::user();
+    // Always ensure $permission is a collection
+    $permission = collect();
+    if (!empty($curUser) && !empty($curUser->role) && !empty($curUser->role->permissions)) {
+        $permission = $curUser->role->permissions->pluck('key');
     }
+
+    $query = DB::table('form_survey_awal_tjsl as form')
+        ->leftJoin('proposal_tjsl as proposal', 'form.proposal_id', '=', 'proposal.id')
+        ->leftJoin('lembaga_penerima_bantuan_tjsl as lembaga', 'proposal.lembaga_penerima_bantuan_id', '=', 'lembaga.id')
+        ->leftJoin('tema_tjsl as t', 'proposal.tema_id', '=', 't.id')
+        ->leftJoin('status_tjsl as st', 'form.status_id', '=', 'st.id')
+        ->leftJoin('users as pic_smi', 'form.users_pic_id', '=', 'pic_smi.id')
+        ->select(
+            'form.id',
+            'proposal.tahun',
+            'proposal.no_proposal as nomor_proposal',
+            'pic_smi.name as pic_pt_smi',
+            'form.tanggal_fsa',
+            'form.jumlah_bantuan_diajukan as jumlah_bantuan',
+            'lembaga.nama',
+            'st.status as status',
+            't.tema as tema',
+        )
+        ->whereNull('form.deleted_at');
+        
+    // Jika tidak punya permission tjsl-fsa-change-pic, filter berdasarkan PIC login
+    if (!$permission->contains('tjsl-fsa-change-pic')) {
+        $query->where('form.users_pic_id', $curUser->id);
+    }
+
+    // Filter by search term if provided
+    if ($request->has('search') && !empty($request->input("search"))) {
+        $search = $request->input('search');
+        $query->where(function ($q) use ($search) {
+            $q->where('proposal.tahun', 'like', '%' . $search . '%')
+                ->orWhere('proposal.no_proposal', 'like', '%' . $search . '%')
+                ->orWhere('lembaga.nama', 'like', '%' . $search . '%')
+                ->orWhere('form.tanggal_fsa', 'like', '%' . $search . '%')
+                ->orWhere('form.jumlah_bantuan_diajukan', 'like', '%' . $search . '%')
+                ->orWhere('pic_smi.name', 'like', '%' . $search . '%');
+        });
+    }
+    // Filter by PIC
+    if ($request->has('pic') && !empty($request->input('pic'))) {
+        $query->where('form.users_pic_id', $request->input('pic'));
+    }
+    // Filter by year if provided
+    if ($request->has('year') && !empty($request->input('year'))) {
+        $query->where('proposal.tahun', $request->input('year'));
+    }
+    if ($request->has('status') && !empty($request->input('status'))) {
+        $query->where('st.status', $request->input('status'));
+    }
+
+    // Sort by request if exist
+    if ($request->has('sortColumn') && !empty($request->input('sortColumn'))) {
+        $query->orderBy($request->input('sortColumn'), $request->input("sortOrder"));
+    } else {
+        $query->orderBy('form.updated_at', "DESC");
+    }
+
+    $data = $query->paginate($request->get('per_page', 10));
+    return [
+        'data' => $data
+    ];
+}
 
     public function create()
     {

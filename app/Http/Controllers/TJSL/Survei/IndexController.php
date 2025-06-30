@@ -246,7 +246,7 @@ class IndexController extends Controller
                 'lokasi_alamat'  => json_encode($lokasi_alamat),
                 'longitude'      => $formData['longitude'],
                 'latitude'       => $formData['latitude'],
-                'kegiatan_survey'=> $formData['kegiatan_survei'],
+                'kegiatan_survey'=> $formData['kegiatan_survey'],
                 'dokument'       => json_encode($fileNames ?? []),
                 'dokumen_hasil_survey' => json_encode($fileNamesHasilSurvey ?? []), 
                 'users_pic_id'   => $proposal_tjsl->users_pic_id ,
