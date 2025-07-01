@@ -218,7 +218,6 @@ class IndexController extends Controller
                     'lokasi_alamat'    => $formData['lokasi_alamat'] ?? '',
                     'lokasi_longitude' => $formData['lokasi_longitude'] ?? '',
                     'lokasi_latitude'  => $formData['lokasi_latitude'] ?? '',
-                    'dokument'          => implode(',', $fileNames ?? []),
                     'users_pic_id'     => $users_pic_id,
                 ]);
             }
@@ -325,7 +324,6 @@ class IndexController extends Controller
                         'lokasi_survei'    => $formData['lokasi_survei'] ?? '',
                         'lokasi_longitude' => $formData['lokasi_longitude'] ?? '',
                         'lokasi_latitude'  => $formData['lokasi_latitude'] ?? '',
-                        'dokumen_survei'          => implode(',', $fileNames ?? []),
                         'users_pic_id'     => $proposal_tjsl->users_pic_id ?? null,
                     ]);
                 }
