@@ -18,6 +18,7 @@ interface FormState {
     no_proposal: string;
     nama_lembaga: string;
     pic_pt_smi: string;
+    users_pic_id: number | string;
     tema: string;
     tanggal_fsa: string;
     jumlah_bantuan_diajukan: string;
@@ -83,6 +84,7 @@ const Edit = ({
         no_proposal: details.no_proposal || "",
         nama_lembaga: details.nama_lembaga || "",
         pic_pt_smi: details.pic_pt_smi || "",
+        users_pic_id: details.users_pic_id || "",
         tema: details.tema ? getSektorIdByTema(details.tema) : "",
         tanggal_fsa: details.tanggal_fsa || "",
         jumlah_bantuan_diajukan: details.jumlah_bantuan_diajukan || "",
@@ -108,13 +110,11 @@ const Edit = ({
             sektor_tjsl.length > 0 &&
             formState.tema
         ) {
-            // Cari berdasarkan id sektor
             const sektor = sektor_tjsl.find(
                 (s) => String(s.id) === String(formState.tema),
             );
             setSelectedSektor(sektor || null);
         }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [sektor_tjsl, formState.tema]);
     const [proposalList, setProposalList] = useState<any>([]);
     const [loading, setLoading] = useState<boolean>(false);
@@ -164,9 +164,7 @@ const Edit = ({
                         data.jumlah_bantuan || prev.jumlah_bantuan_diajukan,
                     alamat: data.alamat_lembaga_penerima_bantuan || prev.alamat,
                 }));
-            } catch (err) {
-                // Handle error jika perlu
-            }
+            } catch (err) {}
         }
     };
 
@@ -179,11 +177,9 @@ const Edit = ({
 
     const handleFileChange = (selectedFiles: any[] | null) => {
         setFormState((prevState) => {
-            // Ambil file lama yang masih berupa objek {name, url}
             const oldFiles = (prevState.dokument || []).filter(
                 (f: any) => !(f instanceof File),
             );
-            // Gabungkan file lama dan file baru (File instance)
             const newFiles = selectedFiles || [];
             return {
                 ...prevState,
@@ -487,18 +483,11 @@ const Edit = ({
                                 addClass="ml-2"
                                 redirectUrl={RouteTJSL.Assessment}
                                 requiredFields={[
-                                    "no_proposal",
-                                    "tahun",
                                     "tanggal_assessment",
-                                    "nama_lembaga",
-                                    "alamat",
                                     "jumlah_bantuan_disetujui",
-                                    "pic_pt_smi",
                                     "tema",
                                     "termin_pencairan",
                                     "memo_penyaluran_ke",
-                                    "jumlah_bantuan_diajukan",
-                                    "program_kegiatan",
                                     "dokument",
                                     "sdgs",
                                 ]}

@@ -20,7 +20,7 @@ interface DetailProps {
     details: {
         id: number;
         status: { status: string };
-        tanggal_survey: string;
+        tanggal_survei: string;
         lokasi_alamat: string;
         dokument: string;
         kegiatan_survey: string;
@@ -194,7 +194,7 @@ const Detail = () => {
                         },
                         {
                             label: "Lokasi Survei",
-                            key: "lokasi_survei",
+                            key: "lokasi_alamat",
                         },
                         {
                             label: "Kegiatan Survei",
@@ -214,9 +214,9 @@ const Detail = () => {
                         program_kegiatan: details.fsa.proposal.program_kegiatan,
                         nominal_bantuan: details.fsa.jumlah_bantuan_diajukan,
                         tanggal_survei: formatTanggalFSA(
-                            details.tanggal_survey || "Tidak ada survei",
+                            details.tanggal_survei || "Tidak ada survei",
                         ),
-                        lokasi_survei: (() => {
+                        lokasi_alamat: (() => {
                             const formatList = (arr: string[]) => {
                                 return arr
                                     .filter(Boolean)

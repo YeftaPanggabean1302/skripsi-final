@@ -121,25 +121,29 @@ const Detail = () => {
                     <div className="col-6 d-flex justify-content-end">
                         {PermissionCheck([PermissionTJSL.tjslFsaChangePic]) ? (
                             <>
-                                {/* Hanya tampil Edit PIC PT SMI dan Download */}
+                                {/* Hanya tampil Edit PIC PT SMI dan Download jika ada file */}
                                 <EditPicButton
                                     url={`${EndPointRouteTJSL.FSAEditPic}/${details.id}`}
                                     picOptions={picOptions}
                                     onSuccess={refreshDetails}
                                     currentPic={details.users?.name}
                                 />
-                                <DownloadButton
-                                    addClass="ml-2"
-                                    url={`${EndPointRouteTJSL.FSADownload}/${details.id}`}
-                                />
+                                {dokument.length > 0 && firstFileName && (
+                                    <DownloadButton
+                                        addClass="ml-2"
+                                        url={`${EndPointRouteTJSL.FSADownload}/${details.id}`}
+                                    />
+                                )}
                             </>
                         ) : (
                             <>
-                                {/* Tampil Download, Edit, dan Delete */}
-                                <DownloadButton
-                                    addClass="ml-2"
-                                    url={`${EndPointRouteTJSL.FSADownload}/${details.id}`}
-                                />
+                                {/* Tampil Download, Edit, dan Delete jika ada file */}
+                                {dokument.length > 0 && firstFileName && (
+                                    <DownloadButton
+                                        addClass="ml-2"
+                                        url={`${EndPointRouteTJSL.FSADownload}/${details.id}`}
+                                    />
+                                )}
                                 <EditButton
                                     label="Form Screening Awal"
                                     addClass="ml-2"

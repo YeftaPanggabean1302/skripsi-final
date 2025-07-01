@@ -20,13 +20,13 @@ const Index = () => {
         >
             <TableTJSL
                 showPicFilter={canChangePic}
-                linkAdd={`${RouteTJSL.CreateFSA}`}
+                linkAdd={!canChangePic ? `${RouteTJSL.CreateFSA}` : undefined}
                 linkDetail={`${RouteTJSL.DetailFSA}`}
                 columns={selectedColumns}
                 apiEndpoint={`${EndPointRouteTJSL.FSAList}`}
                 yearFormatColumn={["tahun"]}
                 dateFormatColumn={["tanggal_fsa"]}
-                showButtonAdd={true}
+                showButtonAdd={!canChangePic}
                 toCurrencyColumn={["jumlah_bantuan"]}
                 picOptions={[]}
             />

@@ -19,36 +19,36 @@ interface FormState {
     no_proposal: string;
     fsa_id?: number | string;
     lokasi_alamat: string[];
-    tanggal_survey: string;
-    kegiatan_survey: string;
+    tanggal_survei: string;
+    kegiatan_survei: string;
     nama: string;
     nama_pic: string;
     tema: string;
     tanggal_fsa: string;
-    dokument: File[] | null;
+    dokumen_survei: File[] | null;
     longitude: number | null;
     latitude: number | null;
     status: string;
-    dokumen_hasil_survei?: File[];
+    dokumen_hasil_survey?: File[];
 }
 
 interface EditForm {
     details: {
         id: number;
         proposal_id: number;
-        tanggal_survey: string;
+        tanggal_survei: string;
         lokasi_alamat: string[];
         fsa_id?: number | string;
         tahun: string;
         no_proposal: string;
-        kegiatan_survey: string;
+        kegiatan_survei: string;
         nama: string;
         nama_pic: string;
         latitude: number;
         longitude: number;
         tema: string;
         tanggal_fsa: string;
-        dokument: File[] | null;
+        dokumen_survei: File[] | null;
         status: string;
         dokumen_hasil_survey?: File[] | null;
     };
@@ -66,8 +66,7 @@ const Edit = ({
     >(null);
     const [loading, setLoading] = useState<boolean>(false);
     const [errors, setErrors] = useState<{
-        [key: string]: any;
-        lokasi_alamat: (string | null)[];
+        [key: string]: string | null;
     }>({
         tahun_usulan: null,
         no_proposal: null,
@@ -79,22 +78,22 @@ const Edit = ({
         tahapan: null,
         program_kegiatan: null,
         dokumen_survei: null,
-        lokasi_alamat: [],
+        lokasi_alamat: null,
         latitude: null,
         longitude: null,
         status: null,
         tanggal_survei: null,
         kegiatan_survei: null,
-        dokumen_hasil_survei: null,
+        dokumen_hasil_survey: null,
     });
 
     // Parse dokument properly
     const dokumentSurveiParsed =
-        details.dokument &&
-        typeof details.dokument === "string" &&
-        details.dokument !== "" &&
-        details.dokument !== "undefined"
-            ? JSON.parse(details.dokument)
+        details.dokumen_survei &&
+        typeof details.dokumen_survei === "string" &&
+        details.dokumen_survei !== "" &&
+        details.dokumen_survei !== "undefined"
+            ? JSON.parse(details.dokumen_survei)
             : [];
     const dokumentHasilSurveiParsed =
         details.dokumen_hasil_survey &&
@@ -103,7 +102,7 @@ const Edit = ({
         details.dokumen_hasil_survey !== "undefined"
             ? JSON.parse(details.dokumen_hasil_survey)
             : [];
-    const lokasiAlamatParsed = React.useMemo(() => {
+    const lokasiSurveiParsed = React.useMemo(() => {
         if (!details.lokasi_alamat) return [""];
         if (Array.isArray(details.lokasi_alamat)) return details.lokasi_alamat;
         if (typeof details.lokasi_alamat === "string") {
@@ -121,12 +120,12 @@ const Edit = ({
         id: details.id || "",
         proposal_id: details.proposal_id || "",
         lokasi_alamat:
-            lokasiAlamatParsed && lokasiAlamatParsed.length > 0
-                ? lokasiAlamatParsed
+            lokasiSurveiParsed && lokasiSurveiParsed.length > 0
+                ? lokasiSurveiParsed
                 : [""],
         fsa_id: details.fsa_id || "",
-        kegiatan_survey: details.kegiatan_survey || "",
-        tanggal_survey: details.tanggal_survey || "",
+        kegiatan_survei: details.kegiatan_survei || "",
+        tanggal_survei: details.tanggal_survei || "",
         tahun: details.tahun || "",
         no_proposal: details.no_proposal || "",
         nama: details.nama || "",
@@ -135,9 +134,10 @@ const Edit = ({
         tanggal_fsa: details.tanggal_fsa || "",
         latitude: details.latitude || null,
         longitude: details.longitude || null,
-        dokument: dokumentSurveiParsed.length > 0 ? dokumentSurveiParsed : null,
+        dokumen_survei:
+            dokumentSurveiParsed.length > 0 ? dokumentSurveiParsed : null,
         status: details.status || "",
-        dokumen_hasil_survei:
+        dokumen_hasil_survey:
             dokumentHasilSurveiParsed.length > 0
                 ? dokumentHasilSurveiParsed
                 : null,
@@ -154,7 +154,7 @@ const Edit = ({
         }
     }, [proposals]);
 
-    const setFieldError = (field: string, message: string | string[]) => {
+    const setFieldError = (field: string, message: string) => {
         setErrors((prevErrors) => ({
             ...prevErrors,
             [field]: message,
@@ -164,29 +164,27 @@ const Edit = ({
     // Validasi sebelum submit
     const validate = () => {
         let valid = true;
-        // Validasi lokasi_alamat
-        const lokasiErrors: (string | null)[] = [];
-        formState.lokasi_alamat.forEach((lokasi, idx) => {
-            if (!lokasi || lokasi.trim() === "") {
-                lokasiErrors[idx] = "Lokasi survei wajib diisi";
-                valid = false;
-            } else {
-                lokasiErrors[idx] = null;
-            }
-        });
-        setErrors((prev) => ({
-            ...prev,
-            lokasi_alamat: lokasiErrors,
-        }));
-        // Validasi field lain jika perlu...
+        if (
+            !formState.lokasi_alamat ||
+            formState.lokasi_alamat.length === 0 ||
+            formState.lokasi_alamat.some(
+                (lokasi) => !lokasi || lokasi.trim() === "",
+            )
+        ) {
+            setErrors((prev) => ({
+                ...prev,
+                lokasi_alamat: '"Lokasi survei" dibutuhkan',
+            }));
+            valid = false;
+        } else {
+            setErrors((prev) => ({ ...prev, lokasi_alamat: null }));
+        }
         return valid;
     };
 
-    // Custom validator untuk validasi lokasi_alamat
     const customValidate = () => {
-        // Pastikan semua lokasi_alamat terisi dan tidak kosong
         if (!formState.lokasi_alamat || formState.lokasi_alamat.length === 0) {
-            setFieldError("lokasi_alamat", ['"Lokasi Survei" dibutuhkan']);
+            setFieldError("lokasi_alamat", '"Lokasi Survei" dibutuhkan');
             return false;
         }
         const lokasiErrors = formState.lokasi_alamat.map((lokasi) =>
@@ -196,7 +194,7 @@ const Edit = ({
         );
         const hasError = lokasiErrors.some((err) => err !== null);
         if (hasError) {
-            setFieldError("lokasi_alamat", lokasiErrors);
+            setFieldError("lokasi_alamat", lokasiErrors[0] || "");
             return false;
         }
         return true;
@@ -251,7 +249,7 @@ const Edit = ({
     const handleFileChange = (selectedFiles: File[] | null) => {
         setFormState((prevState) => ({
             ...prevState,
-            dokument: selectedFiles,
+            dokumen_survei: selectedFiles,
         }));
     };
     const handleFileHasilSurveyChange = (selectedFiles: File[] | null) => {
@@ -266,10 +264,7 @@ const Edit = ({
             ...prev,
             lokasi_alamat: [...prev.lokasi_alamat, ""],
         }));
-        setErrors((prev) => ({
-            ...prev,
-            lokasi_alamat: [...(prev.lokasi_alamat || []), null],
-        }));
+        setErrors((prev) => ({ ...prev, lokasi_alamat: null }));
     };
 
     const handleLokasiSurveiChange = (index: number, value: string) => {
@@ -278,6 +273,15 @@ const Edit = ({
             lokasiBaru[index] = value;
             return { ...prev, lokasi_alamat: lokasiBaru };
         });
+        // Validasi langsung saat perubahan
+        if (!value || value.trim() === "") {
+            setErrors((prev) => ({
+                ...prev,
+                lokasi_alamat: '"Lokasi survei" dibutuhkan',
+            }));
+        } else {
+            setErrors((prev) => ({ ...prev, lokasi_alamat: null }));
+        }
     };
 
     const handleHapusLokasi = (index: number) => {
@@ -285,12 +289,7 @@ const Edit = ({
             const lokasiBaru = prev.lokasi_alamat.filter((_, i) => i !== index);
             return { ...prev, lokasi_alamat: lokasiBaru };
         });
-        setErrors((prev) => {
-            const lokasiBaru = (prev.lokasi_alamat || []).filter(
-                (_, i) => i !== index,
-            );
-            return { ...prev, lokasi_alamat: lokasiBaru };
-        });
+        setErrors((prev) => ({ ...prev, lokasi_alamat: null }));
     };
 
     const handleGoogleAddressChange =
@@ -314,25 +313,57 @@ const Edit = ({
                     longitude: value.lng ?? prev.longitude,
                 };
             });
-            setErrors((prev) => {
-                const lokasiBaru = [...(prev.lokasi_alamat || [])];
-                lokasiBaru[index] =
-                    value.address && value.address.trim() !== ""
-                        ? null
-                        : '"Lokasi survei" wajib diisi';
-                return { ...prev, lokasi_alamat: lokasiBaru };
-            });
+            if (!value.address || value.address.trim() === "") {
+                setErrors((prev) => ({
+                    ...prev,
+                    lokasi_alamat: '"Lokasi survei" dibutuhkan',
+                }));
+            } else {
+                setErrors((prev) => ({ ...prev, lokasi_alamat: null }));
+            }
         };
 
-    // Handler submit (contoh, sesuaikan dengan kebutuhan submit Anda)
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        if (validate()) {
-            // Lakukan submit data
-            // ...
+        let valid = true;
+        if (
+            !formState.lokasi_alamat ||
+            formState.lokasi_alamat.length === 0 ||
+            formState.lokasi_alamat.some(
+                (lokasi) => !lokasi || lokasi.trim() === "",
+            )
+        ) {
+            setErrors((prev) => ({
+                ...prev,
+                lokasi_alamat: '"Lokasi survei" dibutuhkan',
+            }));
+            valid = false;
+        } else {
+            setErrors((prev) => ({ ...prev, lokasi_alamat: null }));
         }
+        if (!valid) return;
+        let dokumentToSend = formState.dokumen_survei;
+        if (
+            dokumentToSend === null ||
+            (Array.isArray(dokumentToSend) &&
+                dokumentToSend.filter((f: any) => {
+                    if (!f) return false;
+                    if (typeof f === "string") return f.trim() !== "";
+                    if (f instanceof File) return true;
+                    return true;
+                }).length === 0)
+        ) {
+            dokumentToSend =
+                details.dokumen_survei &&
+                typeof details.dokumen_survei === "string"
+                    ? JSON.parse(details.dokumen_survei)
+                    : details.dokumen_survei || [];
+        }
+        const dataToSubmit = {
+            ...formState,
+            dokument: dokumentToSend,
+        };
     };
-
     return (
         <MainTJSL
             header="Survei"
@@ -398,8 +429,8 @@ const Edit = ({
                                 label="Tanggal Survei"
                                 placeholder="Pilih tanggal Survei"
                                 name="tanggal_survei"
-                                onChange={handleChange("tanggal_survey")}
-                                value={formState.tanggal_survey}
+                                onChange={handleChange("tanggal_survei")}
+                                value={formState.tanggal_survei}
                                 addClassLabel="text-primary-tjsl fs-8"
                                 required={true}
                                 className="fs-9"
@@ -444,14 +475,8 @@ const Edit = ({
                                         maxLength={255}
                                         addClassLabel="text-primary-tjsl fs-8"
                                         className="fs-9 pe-5"
-                                        errorMessage={
-                                            errors.lokasi_alamat &&
-                                            errors.lokasi_alamat[index]
-                                                ? errors.lokasi_alamat[index]
-                                                : undefined
-                                        }
+                                        errorMessage={errors.lokasi_alamat}
                                     />
-
                                     {formState.lokasi_alamat.length > 1 && (
                                         <button
                                             type="button"
@@ -492,8 +517,8 @@ const Edit = ({
                                 label="Kegiatan Survei"
                                 placeholder="Masukkan Kegiatan Survei"
                                 name="kegiatan_survei"
-                                onChange={handleChange("kegiatan_survey")}
-                                value={formState.kegiatan_survey}
+                                onChange={handleChange("kegiatan_survei")}
+                                value={formState.kegiatan_survei}
                                 addClassLabel="text-primary-tjsl fs-8"
                                 className="fs-9"
                                 required={true}
@@ -518,7 +543,7 @@ const Edit = ({
                             <FileInputForms
                                 label="Dokumen Survei"
                                 placeholder={"Masukan dokumen Survei"}
-                                value={details.dokument}
+                                value={details.dokumen_survei}
                                 onChange={handleFileChange}
                                 acceptTypes={"both"}
                                 addClassLabel="text-primary-tjsl fs-8"
@@ -533,8 +558,8 @@ const Edit = ({
                         {formState.status === "Survey" && (
                             <div className="col-6">
                                 <FileInputForms
-                                    label="Dokumen Hasil Survey"
-                                    placeholder={"Masukan dokumen hasil survey"}
+                                    label="Dokumen Hasil Survei"
+                                    placeholder={"Masukan dokumen hasil survei"}
                                     value={details.dokumen_hasil_survey}
                                     onChange={handleFileHasilSurveyChange}
                                     acceptTypes={"pdf"}
@@ -543,7 +568,7 @@ const Edit = ({
                                     multiple={true}
                                     maxSize={10}
                                     required={false}
-                                    errorMessage={errors.dokumen_hasil_survei}
+                                    errorMessage={errors.dokumen_hasil_survey}
                                 />
                             </div>
                         )}
@@ -562,11 +587,9 @@ const Edit = ({
                                     addClass="ml-2"
                                     redirectUrl={RouteTJSL.Survei}
                                     requiredFields={[
-                                        "no_proposal",
-                                        "tanggal_survey",
-                                        "lokasi_alamat",
+                                        "tanggal_survei",
                                         "kegiatan_survei",
-                                        "dokument",
+                                        "dokumen_survei",
                                     ]}
                                     url={EndPointRouteTJSL.SurveiUpdate}
                                     setFieldError={setFieldError}

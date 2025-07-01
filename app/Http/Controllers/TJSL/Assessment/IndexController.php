@@ -77,7 +77,7 @@ class IndexController extends Controller
         }
         // Filter by PIC 
             if ($request->has('pic') && !empty($request->input('pic'))) {
-                $query->where('proposal.users_pic_id', $request->input('pic'));
+                $query->where('assessment.users_pic_id', $request->input('pic'));
         }
             // Filter by year if provided
             if ($request->has('year') && !empty($request->input('year'))) {
@@ -312,6 +312,7 @@ class IndexController extends Controller
                 'assessment.memo_penyaluran_ke',
                 'assessment.sdgs',
                 'assessment.dokument',
+                'assessment.users_pic_id', 
                 'proposal.id as proposal_id',
                 'proposal.tahun',
                 'proposal.program_kegiatan',
@@ -341,12 +342,9 @@ class IndexController extends Controller
                 $details->sdgs_ids = [$decoded];
             }
         }
-        // Ambil list proposal untuk dropdown
         $proposals = Proposal::whereNull('deleted_at')
             ->select('id as proposal_id', 'no_proposal')
             ->get();
-
-        // Ambil sektor tema
         $sektors = DB::table('tema_tjsl')
             ->whereNull('deleted_at')
             ->select('id', 'tema')
@@ -398,7 +396,6 @@ class IndexController extends Controller
         // Inisialisasi default fileNames
         $fileNames = [];
 
-        // Jika ada file baru diupload, proses seperti biasa
         if (!empty($fileData)) {
             if (is_array($fileData)) {
                 foreach ($fileData as $file) {
@@ -410,7 +407,6 @@ class IndexController extends Controller
                 $fileData->storeAs('tjsl/uploads/assessment', $fileData->getClientOriginalName(), 'public');
             }
         } else {
-            // Tidak ada file baru → gunakan file lama dari $formData
             if (!empty($formData['dokument']) && is_array($formData['dokument'])) {
                 $fileNames = $formData['dokument'];
             }
@@ -426,7 +422,7 @@ class IndexController extends Controller
         $proposal_tjsl = DB::table('proposal_tjsl')->where('id', $proposal)->first();
         if ($proposal_tjsl) {
             $proposal_id = $proposal_tjsl->id;
-            $users_pic_id = $formData['users_pic_id'];
+            $users_pic_id = $formData['users_pic_id']; 
         } else {
             return redirect()->route("tjsl.assessment.index")->with('error', 'nomor proposal not found!');
         }
@@ -517,7 +513,6 @@ class IndexController extends Controller
         $files = json_decode($search->dokument);
 
         if (empty($files)) return redirect()->route("tjsl.assessment.index")->with('error', 'No file can be downloaded!');
-        // dd($files);
         foreach ($files as $key => $file) :
 
             // Check if exist files
@@ -568,14 +563,11 @@ class IndexController extends Controller
         ]);
 
         $user = Auth::user();
-
-        // Ambil data Assessment
         $assessment = AssessmentTJSL::find($id);
         if (!$assessment) {
             return response()->json(['success' => false, 'message' => 'Data not found!'], 404);
         }
 
-        // Update users_pic_id di assessment_tjsl
         $assessment->users_pic_id = $request->input('users_pic_id');
         $assessment->updated_at = Carbon::now();
         $assessment->save();
@@ -583,7 +575,6 @@ class IndexController extends Controller
         $picUser = User::find($request->input('users_pic_id'));
         $picName = $picUser ? $picUser->name : $request->input('users_pic_id');
 
-        // Simpan log
         $this->saveLog(
             'assessment_tjsl',
             $id,
@@ -616,7 +607,6 @@ class IndexController extends Controller
             $assessment->updated_by = $user ? $user->id : null;
             $assessment->save();
 
-            // Simpan log
             $this->saveLog(
                 'assessment_tjsl',
                 $id,
