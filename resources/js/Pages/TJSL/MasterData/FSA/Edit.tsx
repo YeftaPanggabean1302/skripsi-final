@@ -261,7 +261,6 @@ const Edit = ({
                             onChange={handleChange("tanggal_fsa")}
                             value={formState.tanggal_fsa}
                             errorMessage={errors.tanggal_fsa}
-                            maxLength={4}
                             addClassLabel="text-primary-tjsl fs-8"
                             className="fs-9"
                         />
@@ -324,6 +323,19 @@ const Edit = ({
                                 errors.tahapan ? "form-control is-invalid" : ""
                             }`}
                         />
+                        {errors.tahapan && (
+                            <div
+                                className="fs-10"
+                                style={{
+                                    width: "100%",
+                                    color: "#dc3545",
+                                    marginTop: ".25rem",
+                                    fontSize: "80%",
+                                }}
+                            >
+                                "Tahapan" dibutuhkan
+                            </div>
+                        )}
                     </div>
                 </div>
                 <div className="row justify-content-center mt-3">
@@ -368,15 +380,8 @@ const Edit = ({
                                 addClass="ml-2"
                                 redirectUrl={RouteTJSL.FSA}
                                 requiredFields={[
-                                    "no_proposal",
-                                    "tahun",
-                                    "nama",
-                                    "nama_pic",
-                                    "tema",
                                     "tanggal_fsa",
-                                    "jumlah_bantuan_diajukan",
                                     "tahapan",
-                                    "program_kegiatan",
                                     "dokument",
                                 ]}
                                 url={EndPointRouteTJSL.FSAUpdate}

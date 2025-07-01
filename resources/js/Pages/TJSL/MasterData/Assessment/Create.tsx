@@ -83,7 +83,7 @@ const Create = () => {
         termin_pencairan: null,
         memo_penyaluran_ke: null,
         program_kegiatan: null,
-        file_assessment: null,
+        dokument: null,
         SDGs: null,
     });
 
@@ -284,19 +284,6 @@ const Create = () => {
                                 value={formAssessment.nama}
                                 readOnly
                             />
-                            {errors.nama && (
-                                <div
-                                    className="fs-10"
-                                    style={{
-                                        width: "100%",
-                                        color: "#dc3545",
-                                        marginTop: ".25rem",
-                                        fontSize: "80%",
-                                    }}
-                                >
-                                    "Nama Lembaga Penerima Bantuan" dibutuhkan.
-                                </div>
-                            )}
                         </div>
                     </div>
                     <div className="row justify-content-center mt-3">
@@ -311,20 +298,6 @@ const Create = () => {
                                 }
                                 readOnly
                             />
-                            {errors.alamat_lembaga_penerima_bantuan && (
-                                <div
-                                    className="fs-10"
-                                    style={{
-                                        width: "100%",
-                                        color: "#dc3545",
-                                        marginTop: ".25rem",
-                                        fontSize: "80%",
-                                    }}
-                                >
-                                    "Alamat Lembaga Penerima Bantuan"
-                                    dibutuhkan.
-                                </div>
-                            )}
                         </div>
                     </div>
                     <div className="row justify-content-center mt-3">
@@ -380,19 +353,6 @@ const Create = () => {
                                 value={formAssessment.program_kegiatan}
                                 readOnly
                             />
-                            {errors.program_kegiatan && (
-                                <div
-                                    className="fs-10"
-                                    style={{
-                                        width: "100%",
-                                        color: "#dc3545",
-                                        marginTop: ".25rem",
-                                        fontSize: "80%",
-                                    }}
-                                >
-                                    "Program Kegiatan" dibutuhkan.
-                                </div>
-                            )}
                         </div>
                     </div>
                     <div className="row justify-content-center mt-3">
@@ -407,12 +367,11 @@ const Create = () => {
                                 readOnly={true}
                                 value={formAssessment.jumlah_bantuan}
                                 required={true}
-                                errorMessage={errors.jumlah_bantuan_diajukan}
                                 addClassLabel="text-primary-tjsl fs-8"
                                 className="fs-9"
                                 withBadge={true}
                             />
-                            {errors.jumlah_bantuan && (
+                            {errors.jumlah_bantuan_disetujui && (
                                 <div
                                     className="fs-10"
                                     style={{
@@ -422,7 +381,7 @@ const Create = () => {
                                         fontSize: "80%",
                                     }}
                                 >
-                                    "Jumlah Bantuan Diajukan" dibutuhkan.
+                                    "Jumlah Bantuan Disetujui" dibutuhkan.
                                 </div>
                             )}
                         </div>
@@ -651,19 +610,6 @@ const Create = () => {
                                 value={formAssessment.nama_pic}
                                 readOnly
                             />
-                            {errors.nama_pic && (
-                                <div
-                                    className="fs-10"
-                                    style={{
-                                        width: "100%",
-                                        color: "#dc3545",
-                                        marginTop: ".25rem",
-                                        fontSize: "80%",
-                                    }}
-                                >
-                                    "Nama PIC PT.SMI" dibutuhkan.
-                                </div>
-                            )}
                         </div>
                     </div>
                     <div className="row mt-3">
@@ -678,7 +624,7 @@ const Create = () => {
                                 required={true}
                                 multiple={true}
                                 maxSize={10}
-                                errorMessage={errors.file_assessment}
+                                errorMessage={errors.dokument}
                             />
                         </div>
                     </div>
@@ -707,17 +653,11 @@ const Create = () => {
                                     redirectUrl={RouteTJSL.Assessment}
                                     requiredFields={[
                                         "no_proposal",
-                                        "tahun",
                                         "tanggal_assessment",
-                                        "nama",
-                                        "alamat_lembaga_penerima_bantuan",
                                         "jumlah_bantuan_disetujui",
-                                        "nama_pic",
                                         "tema",
                                         "termin_pencairan",
                                         "memo_penyaluran_ke",
-                                        "jumlah_bantuan",
-                                        "program_kegiatan",
                                         "dokument",
                                         "sdgs",
                                     ]}

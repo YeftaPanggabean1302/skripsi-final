@@ -26,7 +26,9 @@ const Index = () => {
         >
             <TableTJSL
                 showPicFilter={canChangePic}
-                linkAdd={`${RouteTJSL.CreateAssessment}`}
+                linkAdd={
+                    !canChangePic ? `${RouteTJSL.CreateAssessment}` : undefined
+                }
                 linkDetail={`${RouteTJSL.DetailAssessment}`}
                 columns={selectedColumns}
                 apiEndpoint={`${EndPointRouteTJSL.AssessmentList}`}
@@ -37,6 +39,7 @@ const Index = () => {
                     "jumlah_bantuan_diajukan",
                     "jumlah_bantuan_disetujui",
                 ]}
+                showButtonAdd={!canChangePic}
             />
         </MainTJSL>
     );

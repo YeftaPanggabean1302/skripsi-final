@@ -207,22 +207,24 @@ class IndexController extends Controller
         try {
             // Save data
             $create = FSA::create($save_data);
-            SurveyTjsl::create([
-                'fsa_id'           => $create->id,
-                'tanggal_survey'   => !empty($formData["tanggal_survey"])
-                    ? Carbon::parse($formData["tanggal_survey"])->format('Y-m-d')
-                    : null,
-                'lokasi_alamat'    => $formData['lokasi_alamat'] ?? '',
-                'lokasi_longitude' => $formData['lokasi_longitude'] ?? '',
-                'lokasi_latitude'  => $formData['lokasi_latitude'] ?? '',
-                'dokumen'          => implode(',', $fileNames ?? []),
-                'users_pic_id'     => $users_pic_id,
-            ]);
 
+            // Hanya insert ke survey_tjsl jika status selesai
+            if (strtolower($status) === 'selesai') {
+                SurveyTjsl::create([
+                    'fsa_id'           => $create->id,
+                    'tanggal_survei'   => !empty($formData["tanggal_survei"])
+                        ? Carbon::parse($formData["tanggal_survey"])->format('Y-m-d')
+                        : null,
+                    'lokasi_survei'    => $formData['lokasi_survei'] ?? '',
+                    'lokasi_longitude' => $formData['lokasi_longitude'] ?? '',
+                    'lokasi_latitude'  => $formData['lokasi_latitude'] ?? '',
+                    'dokumen_survei'          => implode(',', $fileNames ?? []),
+                    'users_pic_id'     => $users_pic_id,
+                ]);
+            }
 
             // Save Log
             $saveLog = $this->saveLog('form_survey_awal_tjsl', $create->id, "create new record status : " . $status, $curUser->id);
-
 
             DB::commit();
 
@@ -311,6 +313,24 @@ class IndexController extends Controller
             // update data
             $update = FSA::where('id', $id)->update($save_data);
 
+            // Cek status, jika selesai dan belum ada survey_tjsl, insert
+            if (strtolower($status) === 'selesai') {
+                $surveyExist = SurveyTjsl::where('fsa_id', $id)->exists();
+                if (!$surveyExist) {
+                    SurveyTjsl::create([
+                        'fsa_id'           => $id,
+                        'tanggal_survei'   => !empty($formData["tanggal_survei"])
+                            ? Carbon::parse($formData["tanggal_survei"])->format('Y-m-d')
+                            : null,
+                        'lokasi_survei'    => $formData['lokasi_survei'] ?? '',
+                        'lokasi_longitude' => $formData['lokasi_longitude'] ?? '',
+                        'lokasi_latitude'  => $formData['lokasi_latitude'] ?? '',
+                        'dokumen_survei'          => implode(',', $fileNames ?? []),
+                        'users_pic_id'     => $proposal_tjsl->users_pic_id ?? null,
+                    ]);
+                }
+            }
+
             // Save Log
             $saveLog = $this->saveLog('form_survey_awal_tjsl', $id, "update record status : " . $status, $curUser->id);
 
@@ -363,7 +383,7 @@ class IndexController extends Controller
         // Tidak boleh dihapus jika ada survey_tjsl status "survey"
         return response()->json([
             'success' => false,
-            'message' => 'Data tidak dapat dihapus karena status survei masih "survey".'
+            'messages' => 'Data sudah digunakan di Survei!'
         ], 403);
     }
 

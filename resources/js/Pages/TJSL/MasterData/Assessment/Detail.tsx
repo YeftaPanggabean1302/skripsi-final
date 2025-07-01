@@ -158,27 +158,29 @@ const Detail = () => {
                             PermissionTJSL.tjslAssessmentChangePic,
                         ]) ? (
                             <>
-                                {/* Hanya tampil Edit PIC PT SMI dan Download */}
                                 <EditPicButton
                                     url={`${EndPointRouteTJSL.AssessmentEditPic}/${details.id}`}
                                     picOptions={picOptions}
                                     onSuccess={refreshDetails}
                                     currentPic={details.users?.name}
                                 />
-                                <DownloadButton
-                                    addClass="ml-2"
-                                    url={`${EndPointRouteTJSL.AssessmentDownload}/${details.id}`}
-                                />
+                                {dokument.length > 0 && firstFileName && (
+                                    <DownloadButton
+                                        addClass="ml-2"
+                                        url={`${EndPointRouteTJSL.AssessmentDownload}/${details.id}`}
+                                    />
+                                )}
                             </>
                         ) : (
                             <>
-                                {/* Tampil Download, Edit, dan Delete */}
-                                <DownloadButton
-                                    addClass="ml-2"
-                                    url={`${EndPointRouteTJSL.AssessmentDownload}/${details.id}`}
-                                />
+                                {dokument.length > 0 && firstFileName && (
+                                    <DownloadButton
+                                        addClass="ml-2"
+                                        url={`${EndPointRouteTJSL.AssessmentDownload}/${details.id}`}
+                                    />
+                                )}
                                 <EditButton
-                                    label="Form Screening Awal"
+                                    label="Assessment"
                                     addClass="ml-2"
                                     url={`${RouteTJSL.EditAssessment}/${details.id}`}
                                 />

@@ -31,26 +31,35 @@ class IndexController extends Controller
     public function list(Request $request)
     {
         $curUser = Auth::user();
+        $user = Auth::user();
+        $curUser = Auth::user();
+        // Always ensure $permission is a collection
+        $permission = collect();
+        if (!empty($curUser) && !empty($curUser->role) && !empty($curUser->role->permissions)) {
+            $permission = $curUser->role->permissions->pluck('key');
+        }
         $query = DB::table('survey_tjsl as survei')
         ->leftJoin('form_survey_awal_tjsl as form', 'survei.fsa_id', '=', 'form.id')
         ->leftJoin('proposal_tjsl as proposal', 'form.proposal_id', '=', 'proposal.id')
         ->leftJoin('lembaga_penerima_bantuan_tjsl as lembaga', 'proposal.lembaga_penerima_bantuan_id', '=', 'lembaga.id')
         ->leftJoin('tema_tjsl as t','proposal.tema_id','=','t.id')
         ->leftJoin('status_tjsl as st', 'survei.status_id', '=', 'st.id') 
-        ->leftJoin('users as pic_smi', 'form.users_pic_id', '=', 'pic_smi.id')
+        ->leftJoin('users as survei_pic', 'survei.users_pic_id', '=', 'survei_pic.id')
+        ->leftJoin('users as form_pic', 'form.users_pic_id', '=', 'form_pic.id')
         ->select(
             'survei.id',
             'proposal.tahun',
             'proposal.no_proposal as nomor_proposal',
             'lembaga.nama as nama_lembaga_penerima_bantuan',
             'form.tanggal_fsa as tanggal_fsa',
-            'survei.tanggal_survey as tanggal_survei',
-            'pic_smi.name as pic_pt_smi',
+            'survei.tanggal_survei as tanggal_survei',
+            DB::raw('COALESCE(survei_pic.name, form_pic.name) as pic_pt_smi'),
             'st.status as status',
         )
-            ->whereNull('form.deleted_at')
-            ->where('survei.users_pic_id', $curUser->id);
-            
+            ->whereNull('form.deleted_at');
+                if (!$permission->contains('tjsl-survey-change-pic')) {
+            $query->where('survei.users_pic_id', $curUser->id);
+                }
             if ($request->has('search') && !empty($request->input("search"))) {
             $search = $request->input('search');
             $query->where(function ($q) use ($search) {
@@ -58,14 +67,13 @@ class IndexController extends Controller
                     ->orWhere('proposal.no_proposal', 'like', '%' . $search . '%')
                     ->orWhere('lembaga.nama', 'like', '%' . $search . '%')
                     ->orWhere('form.tanggal_fsa', 'like', '%' . $search . '%')
-                    ->orWhere('survei.tanggal_survey', 'like', '%' . $search . '%')
+                    ->orWhere('survei.tanggal_survei', 'like', '%' . $search . '%')
                     ->orWhere('pic_smi.name', 'like', '%' . $search . '%');
-                    
             });
         }
     // Filter by PIC 
         if ($request->has('pic') && !empty($request->input('pic'))) {
-            $query->where('proposal.users_pic_id', $request->input('pic'));
+            $query->where('form.users_pic_id', $request->input('pic'));
         }
             // Filter by year if provided
         if ($request->has('year') && !empty($request->input('year'))) {
@@ -135,7 +143,7 @@ class IndexController extends Controller
             'lembaga.nama as nama',
             't.tema as tema',
             'st.status as status'
-)
+        )
             ->where('survei.id', $id)
             ->first();
             if (empty($details)) {
@@ -169,7 +177,7 @@ class IndexController extends Controller
 
     public function update(Request $request){
         $formData = $request->input('form');
-        $fileData = $request->file('form.dokument');
+        $fileData = $request->file('form.dokumen_survei');
         $fileHasilSurvey = $request->file('form.dokumen_hasil_survey'); 
         $proposal = $formData['proposal_id'] ?? null;
         $status   = $request->input('status');
@@ -182,24 +190,25 @@ class IndexController extends Controller
 
         // Simpan file jika ada
         $fileNames = [];
-            if (!empty($fileData)) {
-                if (is_array($fileData)) {
-                    foreach ($fileData as $file) {
-                        $filename = $file->getClientOriginalName();
-                        $file->storeAs('tjsl/uploads/survei', $filename, 'public');
-                        $fileNames[] = $filename;
-                    }
-            } else {
-                    $filename = $fileData->getClientOriginalName();
-                    $fileData->storeAs('tjsl/uploads/survei', $filename, 'public');
+        if (!empty($fileData)) {
+            if (is_array($fileData)) {
+                foreach ($fileData as $file) {
+                    $filename = $file->getClientOriginalName();
+                    $file->storeAs('tjsl/uploads/survei', $filename, 'public');
                     $fileNames[] = $filename;
-            }} else {
-                $oldDokumen = $formData['dokument'] ?? [];
-                    if (is_string($oldDokumen)) {
-                    $oldDokumen = json_decode($oldDokumen, true) ?? [];
                 }
-                $fileNames = $oldDokumen;
-                }
+            } else {
+                $filename = $fileData->getClientOriginalName();
+                $fileData->storeAs('tjsl/uploads/survei', $filename, 'public');
+                $fileNames[] = $filename;
+            }
+        } else {
+            $oldDokumen = $formData['dokumen_survei'] ?? [];
+            if (is_string($oldDokumen)) {
+                $oldDokumen = json_decode($oldDokumen, true) ?? [];
+            }
+            $fileNames = $oldDokumen;
+        }
             $fileNamesHasilSurvey = [];
             if (!empty($fileHasilSurvey)) {
                 if (is_array($fileHasilSurvey)) {
@@ -236,18 +245,18 @@ class IndexController extends Controller
             return redirect()->route("tjsl.survei.index")->with('error', 'Nomor proposal not found!');
         }
         $proposal_id = $proposal_tjsl->id;
-        $lokasi_alamat = array_filter($formData['lokasi_alamat'] ?? [], function($v) {
+        $lokasi_survei = array_filter($formData['lokasi_survei'] ?? [], function($v) {
             return !empty($v) && trim($v) !== '';
         });
         // Data yang disimpan
             $save_data = [
-                'fsa_id'         => $formData['fsa_id'], // pastikan field ini dikirim
-                'tanggal_survey' => Carbon::parse($formData['tanggal_survey'])->format('Y-m-d'),
-                'lokasi_alamat'  => json_encode($lokasi_alamat),
+                'fsa_id'         => $formData['fsa_id'],
+                'tanggal_survei' => Carbon::parse($formData['tanggal_survei'])->format('Y-m-d'),
+                'lokasi_survei'  => json_encode($lokasi_survei),
                 'longitude'      => $formData['longitude'],
                 'latitude'       => $formData['latitude'],
-                'kegiatan_survey'=> $formData['kegiatan_survey'],
-                'dokument'       => json_encode($fileNames ?? []),
+                'kegiatan_survei'=> $formData['kegiatan_survei'],
+                'dokumen_survei' => json_encode($fileNames ?? []),
                 'dokumen_hasil_survey' => json_encode($fileNamesHasilSurvey ?? []), 
                 'users_pic_id'   => $proposal_tjsl->users_pic_id ,
                 'status_id'      => $status_id,
@@ -340,7 +349,7 @@ class IndexController extends Controller
     }
 
     // Ambil file survei
-    $filesSurvei = json_decode($survei->dokument ?? '[]');
+    $filesSurvei = json_decode($survei->dokumen_survei ?? '[]');
 
     // Ambil data FSA (form_survey_awal_tjsl)
     $fsa = $survei->fsa;
