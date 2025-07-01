@@ -21,9 +21,9 @@ interface DetailProps {
         id: number;
         status: { status: string };
         tanggal_survei: string;
-        lokasi_survei: string;
-        dokumen_survei: string;
-        kegiatan_survei: string;
+        lokasi_alamat: string;
+        dokument: string;
+        kegiatan_survey: string;
         users: { name: string };
         fsa: {
             tanggal_fsa: string;
@@ -73,12 +73,12 @@ const Detail = () => {
     }
 
     let dokumentSurvei: string[] = [];
-    if (details.dokumen_survei) {
+    if (details.dokument) {
         try {
-            const parsed = JSON.parse(details.dokumen_survei);
+            const parsed = JSON.parse(details.dokument);
             dokumentSurvei = Array.isArray(parsed) ? parsed : [parsed];
         } catch {
-            dokumentSurvei = [details.dokumen_survei];
+            dokumentSurvei = [details.dokument];
         }
     }
     const textDokumentSurvei = dokumentSurvei.join(",");
@@ -194,7 +194,7 @@ const Detail = () => {
                         },
                         {
                             label: "Lokasi Survei",
-                            key: "lokasi_survei",
+                            key: "lokasi_alamat",
                         },
                         {
                             label: "Kegiatan Survei",
@@ -216,7 +216,7 @@ const Detail = () => {
                         tanggal_survei: formatTanggalFSA(
                             details.tanggal_survei || "Tidak ada survei",
                         ),
-                        lokasi_survei: (() => {
+                        lokasi_alamat: (() => {
                             const formatList = (arr: string[]) => {
                                 return arr
                                     .filter(Boolean)
@@ -227,17 +227,17 @@ const Detail = () => {
                                     ));
                             };
 
-                            if (Array.isArray(details.lokasi_survei)) {
-                                return formatList(details.lokasi_survei);
+                            if (Array.isArray(details.lokasi_alamat)) {
+                                return formatList(details.lokasi_alamat);
                             }
 
                             if (
-                                typeof details.lokasi_survei === "string" &&
-                                details.lokasi_survei.startsWith("[")
+                                typeof details.lokasi_alamat === "string" &&
+                                details.lokasi_alamat.startsWith("[")
                             ) {
                                 try {
                                     const arr = JSON.parse(
-                                        details.lokasi_survei,
+                                        details.lokasi_alamat,
                                     );
                                     if (Array.isArray(arr)) {
                                         return formatList(arr);
@@ -245,15 +245,15 @@ const Detail = () => {
                                 } catch {}
                             }
 
-                            return details.lokasi_survei ? (
-                                <div>1. {details.lokasi_survei}</div>
+                            return details.lokasi_alamat ? (
+                                <div>1. {details.lokasi_alamat}</div>
                             ) : (
                                 "Tidak ada survei"
                             );
                         })(),
 
                         kegiatan_survei:
-                            details.kegiatan_survei || "Tidak ada survei",
+                            details.kegiatan_survey || "Tidak ada survei",
                         dokumentSurvei:
                             dokumentSurvei.length > 0
                                 ? textDokumentSurvei

@@ -212,13 +212,13 @@ class IndexController extends Controller
             if (strtolower($status) === 'selesai') {
                 SurveyTjsl::create([
                     'fsa_id'           => $create->id,
-                    'tanggal_survei'   => !empty($formData["tanggal_survei"])
-                        ? Carbon::parse($formData["tanggal_survey"])->format('Y-m-d')
+                    'tanggal_survey'   => !empty($formData["tanggal_survei"])
+                        ? Carbon::parse($formData["tanggal_survei"])->format('Y-m-d')
                         : null,
-                    'lokasi_survei'    => $formData['lokasi_survei'] ?? '',
+                    'lokasi_alamat'    => $formData['lokasi_alamat'] ?? '',
                     'lokasi_longitude' => $formData['lokasi_longitude'] ?? '',
                     'lokasi_latitude'  => $formData['lokasi_latitude'] ?? '',
-                    'dokumen_survei'          => implode(',', $fileNames ?? []),
+                    'dokument'          => implode(',', $fileNames ?? []),
                     'users_pic_id'     => $users_pic_id,
                 ]);
             }
