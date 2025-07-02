@@ -105,4 +105,5 @@ export enum PermissionTJSL {
     // PKS
     tjslPksView = 'tjsl-pks-view',
     tjslPksEdit = 'tjsl-pks-edit',
+    tjslPksChangePic = 'tjsl-pks-change-pic',
 }
