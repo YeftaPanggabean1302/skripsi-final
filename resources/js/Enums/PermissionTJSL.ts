@@ -94,4 +94,15 @@ export enum PermissionTJSL {
     tjslMasterSdgCreate = 'tjsl-master-sdg-create',
     tjslMasterSdgEdit = 'tjsl-master-sdg-edit',
     tjslMasterSdgDelete = 'tjsl-master-sdg-delete',
+
+    // FPKK
+    tjslFpkkView = 'tjsl-fpkk-view',
+    tjslFpkkCreate = 'tjsl-fpkk-create',
+    tjslFpkkEdit = 'tjsl-fpkk-edit',
+    tjslFpkkDelete = 'tjsl-fpkk-delete',
+    tjslFpkkChangePic = 'tjsl-fpkk-change-pic',
+
+    // PKS
+    tjslPksView = 'tjsl-pks-view',
+    tjslPksEdit = 'tjsl-pks-edit',
 }

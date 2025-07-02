@@ -133,15 +133,14 @@ class IndexController extends Controller
         ->leftJoin('lembaga_penerima_bantuan_tjsl as lembaga', 'proposal.lembaga_penerima_bantuan_id', '=', 'lembaga.id')
         ->leftJoin('tema_tjsl as t','proposal.tema_id','=','t.id')
         ->leftJoin('status_tjsl as st', 'survei.status_id', '=', 'st.id') 
-        ->leftJoin('users as pic_smi', 'proposal.users_pic_id', '=', 'pic_smi.id')
+        ->leftJoin('users as pic_smi', 'survei.users_pic_id', '=', 'pic_smi.id')
             ->select(
             'survei.id',
             'survei.dokument as dokumen_survei',
-            'survei.dokument as dokumen_hasil_survey',
             'survei.tanggal_survey as tanggal_survei',
             'survei.lokasi_alamat as lokasi_alamat',
             'survei.kegiatan_survey as kegiatan_survei',
-            'survei.dokumen_hasil_survey',
+            'survei.dokumen_hasil_survey as dokumen_hasil_survei',
             'form.id as fsa_id', 
             'proposal.id as proposal_id', 
             'proposal.no_proposal',
@@ -354,75 +353,89 @@ class IndexController extends Controller
         ];
     }
 
-     public function download($id)
-{
-    $curUser = Auth::user();
-    $fileNotExist = [];
+    public function download($id){
+        $curUser = Auth::user();
+        $fileNotExist = [];
 
-    // Ambil data survei
-    $survei = SurveyTjsl::with('fsa')->find($id);
-    if (empty($survei)) {
-        return redirect()->route("tjsl.survei.index")->with('error', 'Data survei tidak ditemukan!');
-    }
-
-    // Ambil file survei
-    $filesSurvei = json_decode($survei->dokument ?? '[]');
-
-    // Ambil data FSA (form_survey_awal_tjsl)
-    $fsa = $survei->fsa;
-    $filesFsa = [];
-    if ($fsa && !empty($fsa->dokument)) {
-        $filesFsa = json_decode($fsa->dokument);
-    }
-
-    // Gabungkan file dan cek keberadaan
-    $files = [];
-    foreach ($filesSurvei as $file) {
-        $fullPath = public_path('storage/tjsl/uploads/survei/' . $file);
-        if (File::exists($fullPath)) {
-            $files[] = [
-                'path' => $fullPath,
-                'name' => 'survei/' . basename($file)
-            ];
-        } else {
-            $fileNotExist[] = $file;
+        // Ambil data survei
+        $survei = SurveyTjsl::with('fsa')->find($id);
+        if (empty($survei)) {
+            return redirect()->route("tjsl.survei.index")->with('error', 'Data survei tidak ditemukan!');
         }
-    }
-    foreach ($filesFsa as $file) {
-        $fullPath = public_path('storage/tjsl/uploads/fsa/' . $file);
-        if (File::exists($fullPath)) {
-            $files[] = [
-                'path' => $fullPath,
-                'name' => 'fsa/' . basename($file)
-            ];
-        } else {
-            $fileNotExist[] = $file;
+
+        // Ambil file survei
+        $filesSurvei = json_decode($survei->dokument ?? '[]');
+
+        // Ambil file hasil survey
+        $filesHasilSurvey = json_decode($survei->dokumen_hasil_survey ?? '[]');
+
+        // Ambil data FSA (form_survey_awal_tjsl)
+        $fsa = $survei->fsa;
+        $filesFsa = [];
+        if ($fsa && !empty($fsa->dokument)) {
+            $filesFsa = json_decode($fsa->dokument);
         }
-    }
 
-    if (empty($files)) {
-        return redirect()->route("tjsl.survei.index")->with('error', 'No file can be downloaded!');
-    }
+        // Gabungkan file dan cek keberadaan
+        $files = [];
+        foreach ($filesSurvei as $file) {
+            $fullPath = public_path('storage/tjsl/uploads/survei/' . $file);
+            if (File::exists($fullPath)) {
+                $files[] = [
+                    'path' => $fullPath,
+                    'name' => 'survei/' . basename($file)
+                ];
+            } else {
+                $fileNotExist[] = $file;
+            }
+        }
+        // Tambahkan file hasil survey jika ada
+        foreach ($filesHasilSurvey as $file) {
+            $fullPath = public_path('storage/tjsl/uploads/survei/hasil/' . $file);
+            if (File::exists($fullPath)) {
+                $files[] = [
+                    'path' => $fullPath,
+                    'name' => 'survei/hasil/' . basename($file)
+                ];
+            } else {
+                $fileNotExist[] = $file;
+            }
+        }
+        foreach ($filesFsa as $file) {
+            $fullPath = public_path('storage/tjsl/uploads/fsa/' . $file);
+            if (File::exists($fullPath)) {
+                $files[] = [
+                    'path' => $fullPath,
+                    'name' => 'fsa/' . basename($file)
+                ];
+            } else {
+                $fileNotExist[] = $file;
+            }
+        }
 
-    // Buat ZIP
-    $zip = new ZipArchive();
-    $zipFileName = 'dokumen_survei_fsa_' . '.zip';
-    $zipFilePath = storage_path('app/public/' . $zipFileName);
+        if (empty($files)) {
+            return redirect()->route("tjsl.survei.index")->with('error', 'No file can be downloaded!');
+        }
 
-    if ($zip->open($zipFilePath, ZipArchive::CREATE) !== TRUE) {
-        return redirect()->route("tjsl.survei.index")->with('error', 'Failed to create zip file!');
-    }
+        // Buat ZIP
+        $zip = new ZipArchive();
+        $zipFileName = 'dokumen_survei_fsa_' . '.zip';
+        $zipFilePath = storage_path('app/public/' . $zipFileName);
 
-    foreach ($files as $file) {
-        $zip->addFile($file['path'], $file['name']);
-    }
-    $zip->close();
+        if ($zip->open($zipFilePath, ZipArchive::CREATE) !== TRUE) {
+            return redirect()->route("tjsl.survei.index")->with('error', 'Failed to create zip file!');
+        }
 
-    // Log jika perlu
-    $this->saveLog('survey_tjsl', $id, "download dokumen survei & fsa", $curUser->id);
-    $this->auditCustomLog(SurveyTjsl::class, "Download All", $id);
+        foreach ($files as $file) {
+            $zip->addFile($file['path'], $file['name']);
+        }
+        $zip->close();
 
-    return response()->download($zipFilePath)->deleteFileAfterSend(true);
+        // Log jika perlu
+        $this->saveLog('survey_tjsl', $id, "download dokumen survei & fsa", $curUser->id);
+        $this->auditCustomLog(SurveyTjsl::class, "Download All", $id);
+
+        return response()->download($zipFilePath)->deleteFileAfterSend(true);
     }
 
    public function EditPic(Request $request, $id){
@@ -443,6 +456,24 @@ class IndexController extends Controller
         $survei->updated_at = Carbon::now();
         $survei->save();
 
+        // Update assessment_tjsl juga jika ada proposal terkait
+        $fsa_id = $survei->fsa_id;
+        $proposal_id = null;
+        if ($fsa_id) {
+            $fsa = DB::table('form_survey_awal_tjsl')->where('id', $fsa_id)->first();
+            if ($fsa && $fsa->proposal_id) {
+                $proposal_id = $fsa->proposal_id;
+                // Update semua assessment_tjsl yang terkait proposal ini
+                DB::table('assessment_tjsl')
+                    ->where('proposal_id', $proposal_id)
+                    ->whereNull('deleted_at')
+                    ->update([
+                        'users_pic_id' => $request->input('users_pic_id'),
+                        'updated_at' => Carbon::now(),
+                    ]);
+            }
+        }
+
         $picUser = User::find($request->input('users_pic_id'));
         $picName = $picUser ? $picUser->name : $request->input('users_pic_id');
 
@@ -454,16 +485,16 @@ class IndexController extends Controller
             $user ? $user->id : null
         );
 
-    return response()->json(['success' => true, 'message' => 'PIC berhasil diupdate.']);
-        } catch (\Throwable $th) {
-            Log::error('Error updating users_pic_id: ' . $th->getMessage());
-            return response()->json([
-                'success' => false,
-                'message' => 'Failed to update PIC.',
-                'error' => $th->getMessage()
-            ], 500);
-        }
+        return response()->json(['success' => true, 'message' => 'PIC berhasil diupdate.']);
+    } catch (\Throwable $th) {
+        Log::error('Error updating users_pic_id: ' . $th->getMessage());
+        return response()->json([
+            'success' => false,
+            'message' => 'Failed to update PIC.',
+            'error' => $th->getMessage()
+        ], 500);
     }
+}
 
 
 
