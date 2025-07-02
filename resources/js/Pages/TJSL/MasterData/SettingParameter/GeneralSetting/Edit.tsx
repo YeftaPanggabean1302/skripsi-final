@@ -32,14 +32,14 @@ const Edit = ({ details }: IEditProps) => {
         name: details.name,
         type: details.type || "",
         value: details.value || "",
-        options: details.options || [""]
+        options: details.options || [""],
     });
 
     const [errors, setErrors] = useState<{ [key: string]: string | null }>({
-        name: null,
+        nama_general_setting: null,
         type: null,
         value: null,
-        options: null
+        options: null,
     });
 
     const setFieldError = (field: string, message: string) => {
@@ -49,12 +49,13 @@ const Edit = ({ details }: IEditProps) => {
         }));
     };
 
-    const handleChange = (key: keyof IFormState) => (value: string | number) => {
-        setFormState((prevState) => ({
-            ...prevState,
-            [key]: value,
-        }));
-    };
+    const handleChange =
+        (key: keyof IFormState) => (value: string | number) => {
+            setFormState((prevState) => ({
+                ...prevState,
+                [key]: value,
+            }));
+        };
 
     // Handler untuk input option
     const handleOptionChange = (idx: number) => (val: string) => {
@@ -77,7 +78,7 @@ const Edit = ({ details }: IEditProps) => {
     const TypeSetting = [
         { value: "text", label: "text" },
         { value: "textarea", label: "textarea" },
-        { value: "option", label: "option" }
+        { value: "option", label: "option" },
     ];
 
     return (
@@ -85,7 +86,10 @@ const Edit = ({ details }: IEditProps) => {
             header="General Setting"
             title="Daftar General Setting"
             secondTitle={["Lihat General Setting", "Edit General Setting"]}
-            titleLinks={[RouteTJSL.GeneralSetting,`${RouteTJSL.DetailGeneralSetting}/${formState.id}`,]}
+            titleLinks={[
+                RouteTJSL.GeneralSetting,
+                `${RouteTJSL.DetailGeneralSetting}/${formState.id}`,
+            ]}
         >
             <CardForm formTitle="Edit General Setting">
                 <div className="row justify-content-center">
@@ -94,11 +98,11 @@ const Edit = ({ details }: IEditProps) => {
                             type="text"
                             label="Nama General Setting"
                             placeholder={"Masukan nama general setting"}
-                            name="name"
+                            name="nama_general_setting"
                             onChange={handleChange("name")}
                             value={formState.name}
                             required={true}
-                            errorMessage={errors.name}
+                            errorMessage={errors.nama_general_setting}
                             addClassLabel="text-primary-tjsl fs-8"
                             className="fs-9"
                         />
@@ -154,11 +158,18 @@ const Edit = ({ details }: IEditProps) => {
                     <div className="row justify-content-center">
                         <div className="col-12">
                             {formState.options.map((opt, idx) => (
-                                <div key={idx} className="row align-items-center mb-2">
+                                <div
+                                    key={idx}
+                                    className="row align-items-center mb-2"
+                                >
                                     <div className="col-10">
                                         <InputForm
                                             type="text"
-                                            label={idx === 0 ? "Value Option" : undefined}
+                                            label={
+                                                idx === 0
+                                                    ? "Value Option"
+                                                    : undefined
+                                            }
                                             placeholder="Masukan value option"
                                             name={`option_${idx}`}
                                             onChange={handleOptionChange(idx)}
@@ -169,20 +180,23 @@ const Edit = ({ details }: IEditProps) => {
                                             className="fs-9"
                                         />
                                     </div>
-                                    {formState.options.length > 1 && idx !== 0 && (
-                                        <div className="col-2">
-                                            <button
-                                                type="button"
-                                                className="btn btn-link text-danger"
-                                                style={{ fontSize: 20 }}
-                                                onClick={() => handleDeleteOption(idx)}
-                                                tabIndex={-1}
-                                                aria-label="Hapus Option"
-                                            >
-                                                <i className="fa fa-trash" />
-                                            </button>
-                                        </div>
-                                    )}
+                                    {formState.options.length > 1 &&
+                                        idx !== 0 && (
+                                            <div className="col-2">
+                                                <button
+                                                    type="button"
+                                                    className="btn btn-link text-danger"
+                                                    style={{ fontSize: 20 }}
+                                                    onClick={() =>
+                                                        handleDeleteOption(idx)
+                                                    }
+                                                    tabIndex={-1}
+                                                    aria-label="Hapus Option"
+                                                >
+                                                    <i className="fa fa-trash" />
+                                                </button>
+                                            </div>
+                                        )}
                                 </div>
                             ))}
                             <button
@@ -190,7 +204,8 @@ const Edit = ({ details }: IEditProps) => {
                                 className="btn btn-sm btn-primary mt-2"
                                 onClick={handleAddOption}
                             >
-                                <i className="fa fa-plus mr-1" />Tambah Option
+                                <i className="fa fa-plus mr-1" />
+                                Tambah Option
                             </button>
                         </div>
                     </div>
@@ -211,8 +226,12 @@ const Edit = ({ details }: IEditProps) => {
                                     "name",
                                     "type",
                                     formState.type === "text" ? "value" : "",
-                                    formState.type === "textarea" ? "value" : "",
-                                    formState.type === "option" ? "options" : ""
+                                    formState.type === "textarea"
+                                        ? "value"
+                                        : "",
+                                    formState.type === "option"
+                                        ? "options"
+                                        : "",
                                 ].filter(Boolean)}
                             />
                         </div>

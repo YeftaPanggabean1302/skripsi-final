@@ -31,10 +31,12 @@ const Edit = ({ details }: IEditProps) => {
     });
 
     const [errors, setErrors] = useState<{ [key: string]: string | null }>({
-        nama: null,
+        nama_SDGs: null,
     });
 
-    const [previewUrl, setPreviewUrl] = useState<string | undefined>(details.image_url);
+    const [previewUrl, setPreviewUrl] = useState<string | undefined>(
+        details.image_url,
+    );
 
     const setFieldError = (field: string, message: string) => {
         setErrors((prevErrors) => ({
@@ -43,12 +45,13 @@ const Edit = ({ details }: IEditProps) => {
         }));
     };
 
-    const handleChange = (key: keyof IFormState) => (value: string | number) => {
-        setFormState((prevState) => ({
-            ...prevState,
-            [key]: value,
-        }));
-    };
+    const handleChange =
+        (key: keyof IFormState) => (value: string | number) => {
+            setFormState((prevState) => ({
+                ...prevState,
+                [key]: value,
+            }));
+        };
 
     const handleFileChange = (selectedFiles: File[] | null) => {
         setFormState((prevState) => ({
@@ -69,7 +72,10 @@ const Edit = ({ details }: IEditProps) => {
             header="SDGs"
             title="Daftar SDGs"
             secondTitle={["Lihat Detil Sdgs", "Edit Sdgs"]}
-            titleLinks={[RouteTJSL.Sdgs,`${RouteTJSL.DetailSdgs}/${formState.id}`,]}
+            titleLinks={[
+                RouteTJSL.Sdgs,
+                `${RouteTJSL.DetailSdgs}/${formState.id}`,
+            ]}
         >
             <CardForm formTitle="Edit SDGs">
                 <div className="row justify-content-center">
@@ -78,11 +84,11 @@ const Edit = ({ details }: IEditProps) => {
                             type="text"
                             label="Nama SDGs"
                             placeholder={"Masukan nama SDGs"}
-                            name="nama"
+                            name="nama_SDGs"
                             onChange={handleChange("nama")}
                             value={formState.nama}
                             required={true}
-                            errorMessage={errors.nama}
+                            errorMessage={errors.nama_SDGs}
                             addClassLabel="text-primary-tjsl fs-8"
                             className="fs-9"
                         />
@@ -118,10 +124,7 @@ const Edit = ({ details }: IEditProps) => {
                                 url={EndPointRouteTJSL.SdgsUpdate}
                                 addClass="ml-2 fs-8"
                                 setFieldError={setFieldError}
-                                requiredFields={[
-                                    "nama",
-                                    "images",
-                                ]}
+                                requiredFields={["nama", "images"]}
                             />
                         </div>
                     </div>

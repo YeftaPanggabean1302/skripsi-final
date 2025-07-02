@@ -24,7 +24,7 @@ interface FormState {
     jumlah_bantuan_diajukan: string;
     tahapan: string;
     program_kegiatan: string;
-    dokument: File[] | null;
+    dokument: File[];
     memo_penyaluran_ke: string;
     termin_pencairan: string;
     jumlah_bantuan_disetujui: string;
@@ -38,7 +38,7 @@ interface FormState {
 interface EditForm {
     details: any;
     proposals?: any[];
-    dokument: File[] | null;
+    dokument: File[];
     sdgs_tjsl: Array<{ id: number; nama: string; image_url: string }>;
     sektor_tjsl?: any[];
 }
@@ -62,7 +62,7 @@ const Edit = ({
         jumlah_bantuan_diajukan: null,
         tahapan: null,
         program_kegiatan: null,
-        file_assessment: null,
+        dokument: null,
         memo_penyaluran_ke: null,
         termin_pencairan: null,
         jumlah_bantuan_disetujui: null,
@@ -90,7 +90,7 @@ const Edit = ({
         jumlah_bantuan_diajukan: details.jumlah_bantuan_diajukan || "",
         tahapan: details.tahapan || "",
         program_kegiatan: details.program_kegiatan || "",
-        dokument: dokumentParsed.length > 0 ? dokumentParsed : null,
+        dokument: dokumentParsed.length > 0 ? dokumentParsed : [],
         memo_penyaluran_ke: details.memo_penyaluran_ke || "",
         termin_pencairan: details.termin_pencairan || "",
         jumlah_bantuan_disetujui: details.jumlah_bantuan_disetujui || "",
@@ -175,24 +175,18 @@ const Edit = ({
         }));
     };
 
-    const handleFileChange = (selectedFiles: any[] | null) => {
-        setFormState((prevState) => {
-            const oldFiles = (prevState.dokument || []).filter(
-                (f: any) => !(f instanceof File),
-            );
-            const newFiles = selectedFiles || [];
-            return {
-                ...prevState,
-                dokument: [...oldFiles, ...newFiles],
-            };
-        });
+    const handleFileChange = (selectedFiles: File[] | null) => {
+        setFormState((prevState) => ({
+            ...prevState,
+            dokument: selectedFiles,
+        }));
     };
 
-    const terminOptions = Array.from({ length: 10 }, (_, i) => ({
+    const terminOptions = Array.from({ length: 4 }, (_, i) => ({
         label: ` ${i + 1}`,
         value: String(i + 1),
     }));
-    const memoOptions = Array.from({ length: 5 }, (_, i) => ({
+    const memoOptions = Array.from({ length: 10 }, (_, i) => ({
         label: `${i + 1}`,
         value: String(i + 1),
     }));
@@ -383,6 +377,18 @@ const Edit = ({
                             }}
                             required={true}
                         />
+                        {errors.termin_pencairan && (
+                            <div
+                                className="fs-10"
+                                style={{
+                                    color: "#dc3545",
+                                    marginTop: ".25rem",
+                                    fontSize: "80%",
+                                }}
+                            >
+                                "Termin Pencairan" dibutuhkan.
+                            </div>
+                        )}
                     </div>
                     <div className="col-6">
                         <label className="text-primary-tjsl fs-8">
@@ -402,6 +408,7 @@ const Edit = ({
                                     sdgs: ids,
                                 }));
                             }}
+                            errorMessage={errors.sdgs}
                         />
                     </div>
                 </div>
@@ -438,6 +445,18 @@ const Edit = ({
                             }}
                             required={true}
                         />
+                        {errors.memo_penyaluran_ke && (
+                            <div
+                                className="fs-10"
+                                style={{
+                                    color: "#dc3545",
+                                    marginTop: ".25rem",
+                                    fontSize: "80%",
+                                }}
+                            >
+                                {errors.memo_penyaluran_ke}
+                            </div>
+                        )}
                     </div>
                     <div className="col-6">
                         <InputForm
@@ -458,7 +477,7 @@ const Edit = ({
                         <FileInputForms
                             label="Upload File Assessment"
                             placeholder={"Masukan File Assessment"}
-                            value={formState.dokument}
+                            value={details.dokument}
                             onChange={handleFileChange}
                             acceptTypes={"both"}
                             addClassLabel="text-primary-tjsl fs-8"
@@ -466,7 +485,7 @@ const Edit = ({
                             multiple={true}
                             maxSize={10}
                             required={true}
-                            errorMessage={errors.file_assessment}
+                            errorMessage={errors.dokument}
                         />
                     </div>
                 </div>

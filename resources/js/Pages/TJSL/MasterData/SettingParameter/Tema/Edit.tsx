@@ -21,11 +21,11 @@ interface IEditProps {
 const Edit = ({ details }: IEditProps) => {
     const [formState, setFormState] = useState<IFormState>({
         id: details.id,
-        nama: details.nama
+        nama: details.nama,
     });
 
     const [errors, setErrors] = useState<{ [key: string]: string | null }>({
-        nama: null,
+        nama_tema: null,
     });
 
     const setFieldError = (field: string, message: string) => {
@@ -35,19 +35,23 @@ const Edit = ({ details }: IEditProps) => {
         }));
     };
 
-    const handleChange = (key: keyof IFormState) => (value: string | number) => {
-        setFormState((prevState) => ({
-            ...prevState,
-            [key]: value,
-        }));
-    };
+    const handleChange =
+        (key: keyof IFormState) => (value: string | number) => {
+            setFormState((prevState) => ({
+                ...prevState,
+                [key]: value,
+            }));
+        };
 
     return (
         <MainTJSL
             header="Tema"
             title="Daftar Tema"
             secondTitle={["Lihat Detil Tema", "Edit Tema"]}
-            titleLinks={[RouteTJSL.Tema,`${RouteTJSL.DetailTema}/${formState.id}`,]}
+            titleLinks={[
+                RouteTJSL.Tema,
+                `${RouteTJSL.DetailTema}/${formState.id}`,
+            ]}
         >
             <CardForm formTitle="Edit Tema">
                 <div className="row justify-content-center">
@@ -56,11 +60,11 @@ const Edit = ({ details }: IEditProps) => {
                             type="text"
                             label="Nama Tema"
                             placeholder={"Masukan nama tema"}
-                            name="nama"
+                            name="nama_tema"
                             onChange={handleChange("nama")}
                             value={formState.nama}
                             required={true}
-                            errorMessage={errors.nama}
+                            errorMessage={errors.nama_tema}
                             addClassLabel="text-primary-tjsl fs-8"
                             className="fs-9"
                             maxLength={150}
@@ -80,9 +84,7 @@ const Edit = ({ details }: IEditProps) => {
                                 url={EndPointRouteTJSL.TemaUpdate}
                                 addClass="ml-2 fs-8"
                                 setFieldError={setFieldError}
-                                requiredFields={[
-                                    "nama",
-                                ]}
+                                requiredFields={["nama"]}
                             />
                         </div>
                     </div>

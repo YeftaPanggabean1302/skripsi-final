@@ -9,25 +9,25 @@ import MainTJSL from "@/Layouts/MainTJSL";
 import React, { useState, useEffect } from "react";
 
 interface FormState {
-    name: string;
-    type: string;
+    nama_general_setting: string;
+    tipe: string;
     value: string;
     options: string[];
 }
 
 const Create = () => {
     const [formState, setFormState] = useState<FormState>({
-        name: "",
-        type: "",
+        nama_general_setting: "",
+        tipe: "",
         value: "",
-        options: [""]
+        options: [""],
     });
 
     const [errors, setErrors] = useState<{ [key: string]: string | null }>({
-        name: null,
-        type: null,
+        nama_general_setting: null,
+        tipe: null,
         value: null,
-        options: null
+        options: null,
     });
 
     const setFieldError = (field: string, message: string) => {
@@ -65,7 +65,7 @@ const Create = () => {
     const TypeSetting = [
         { value: "text", label: "text" },
         { value: "textarea", label: "textarea" },
-        { value: "option", label: "option" }
+        { value: "option", label: "option" },
     ];
 
     return (
@@ -82,11 +82,11 @@ const Create = () => {
                             type="text"
                             label="Nama General Setting"
                             placeholder={"Masukan nama general setting"}
-                            name="name"
-                            onChange={handleChange("name")}
-                            value={formState.name}
+                            name="nama_general_setting"
+                            onChange={handleChange("nama_general_setting")}
+                            value={formState.nama_general_setting}
                             required={true}
-                            errorMessage={errors.name}
+                            errorMessage={errors.nama_general_setting}
                             addClassLabel="text-primary-tjsl fs-8"
                             className="fs-9"
                         />
@@ -95,16 +95,16 @@ const Create = () => {
                         <SelectForm
                             label="Tipe"
                             items={TypeSetting}
-                            onChange={handleChange("type")}
-                            value={formState.type}
+                            onChange={handleChange("tipe")}
+                            value={formState.tipe}
                             required={true}
-                            errorMessage={errors.type}
+                            errorMessage={errors.tipe}
                             addClassLabel="text-primary-pumk fs-8"
                             addClassSelect="fs-9"
                         />
                     </div>
                 </div>
-                {formState.type === "text" && (
+                {formState.tipe === "text" && (
                     <div className="row justify-content-center">
                         <div className="col-12">
                             <InputForm
@@ -122,7 +122,7 @@ const Create = () => {
                         </div>
                     </div>
                 )}
-                {formState.type === "textarea" && (
+                {formState.tipe === "textarea" && (
                     <div className="row justify-content-center">
                         <div className="col-12">
                             <TextAreaForm
@@ -138,15 +138,22 @@ const Create = () => {
                         </div>
                     </div>
                 )}
-                {formState.type === "option" && (
+                {formState.tipe === "option" && (
                     <div className="row justify-content-center">
                         <div className="col-12">
                             {formState.options.map((opt, idx) => (
-                                <div key={idx} className="row align-items-center mb-2">
+                                <div
+                                    key={idx}
+                                    className="row align-items-center mb-2"
+                                >
                                     <div className="col-10">
                                         <InputForm
                                             type="text"
-                                            label={idx === 0 ? "Value Option" : undefined}
+                                            label={
+                                                idx === 0
+                                                    ? "Value Option"
+                                                    : undefined
+                                            }
                                             placeholder="Masukan value option"
                                             name={`option_${idx}`}
                                             onChange={handleOptionChange(idx)}
@@ -157,20 +164,23 @@ const Create = () => {
                                             className="fs-9"
                                         />
                                     </div>
-                                    {formState.options.length > 1 && idx !== 0 && (
-                                        <div className="col-2">
-                                            <button
-                                                type="button"
-                                                className="btn btn-link text-danger"
-                                                style={{ fontSize: 20 }}
-                                                onClick={() => handleDeleteOption(idx)}
-                                                tabIndex={-1}
-                                                aria-label="Hapus Option"
-                                            >
-                                                <i className="fa fa-trash" />
-                                            </button>
-                                        </div>
-                                    )}
+                                    {formState.options.length > 1 &&
+                                        idx !== 0 && (
+                                            <div className="col-2">
+                                                <button
+                                                    type="button"
+                                                    className="btn btn-link text-danger"
+                                                    style={{ fontSize: 20 }}
+                                                    onClick={() =>
+                                                        handleDeleteOption(idx)
+                                                    }
+                                                    tabIndex={-1}
+                                                    aria-label="Hapus Option"
+                                                >
+                                                    <i className="fa fa-trash" />
+                                                </button>
+                                            </div>
+                                        )}
                                 </div>
                             ))}
                             <button
@@ -178,7 +188,8 @@ const Create = () => {
                                 className="btn btn-sm btn-primary mt-2"
                                 onClick={handleAddOption}
                             >
-                                <i className="fa fa-plus mr-1" />Tambah Option
+                                <i className="fa fa-plus mr-1" />
+                                Tambah Option
                             </button>
                         </div>
                     </div>
@@ -193,11 +204,15 @@ const Create = () => {
                                 addClass="ml-2 fs-8"
                                 setFieldError={setFieldError}
                                 requiredFields={[
-                                    "name",
-                                    "type",
-                                    formState.type === "text" ? "value" : "",
-                                    formState.type === "textarea" ? "value" : "",
-                                    formState.type === "option" ? "options" : ""
+                                    "nama_general_setting",
+                                    "tipe",
+                                    formState.tipe === "text" ? "value" : "",
+                                    formState.tipe === "textarea"
+                                        ? "value"
+                                        : "",
+                                    formState.tipe === "option"
+                                        ? "options"
+                                        : "",
                                 ].filter(Boolean)}
                             />
                         </div>
