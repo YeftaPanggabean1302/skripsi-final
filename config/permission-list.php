@@ -397,4 +397,15 @@ return [
         PermissionConstant::TJSL_MASTER_SDG_EDIT,
         PermissionConstant::TJSL_MASTER_SDG_DELETE,
     ],
+    'TJSL - FPKK' => [
+        PermissionConstant::TJSL_FPKK_VIEW,
+        PermissionConstant::TJSL_FPKK_CREATE,
+        PermissionConstant::TJSL_FPKK_EDIT,
+        PermissionConstant::TJSL_FPKK_DELETE,
+        PermissionConstant::TJSL_FPKK_CHANGE_PIC,
+    ],
+    'TJSL - PKS' => [
+        PermissionConstant::TJSL_PKS_VIEW,
+        PermissionConstant::TJSL_PKS_EDIT,
+    ],
 ];
