@@ -407,5 +407,6 @@ return [
     'TJSL - PKS' => [
         PermissionConstant::TJSL_PKS_VIEW,
         PermissionConstant::TJSL_PKS_EDIT,
+        PermissionConstant::TJSL_PKS_CHANGE_PIC,
     ],
 ];

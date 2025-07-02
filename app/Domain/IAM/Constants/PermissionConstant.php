@@ -367,4 +367,5 @@ class PermissionConstant
 
     const TJSL_PKS_VIEW = 'tjsl-pks-view';
     const TJSL_PKS_EDIT = 'tjsl-pks-edit';
+    const TJSL_PKS_CHANGE_PIC = 'tjsl-pks-change-pic';
 }
