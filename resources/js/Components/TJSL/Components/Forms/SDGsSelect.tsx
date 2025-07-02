@@ -11,14 +11,28 @@ interface SDGsSelectProps {
     options: SDGsOption[];
     values: SDGsOption[];
     onChange: (values: SDGsOption[]) => void;
-    error?: string;
+    errorMessage?: string; // New: error message prop
+    label?: string; // New: label prop
+    className?: string; // New: wrapper class
+    addClassLabel?: string; // New: label class
+    addClassSelect?: string; // New: select class
+    required?: boolean; // New: required field
+    disabled?: boolean; // New: disable select
+    placeholderOptions?: string; // New: placeholder
 }
 
 const SDGsSelect: React.FC<SDGsSelectProps> = ({
     options,
     values,
     onChange,
-    error,
+    errorMessage,
+    label,
+    className = "",
+    addClassLabel = "",
+    addClassSelect = "",
+    required = false,
+    disabled = false,
+    placeholderOptions = "Pilih SDGs",
 }) => {
     const allSelected = values.length === options.length && options.length > 0;
 
@@ -35,22 +49,34 @@ const SDGsSelect: React.FC<SDGsSelectProps> = ({
     };
 
     return (
-        <div>
+        <div className={"form-group mb-0 " + className}>
+            {label && (
+                <label className={`text-primary-tjsl fs-8 ${addClassLabel}`}>
+                    <span>{label}</span>
+                    {required && <span style={{ color: "red" }}> *</span>}
+                </label>
+            )}
             <Select
                 multi
-                placeholder="Pilih SDGs"
+                placeholder={placeholderOptions}
                 options={customOptions}
                 values={values}
                 onChange={handleChange}
                 labelField="nama"
                 valueField="id"
-                className="px-2 text-primary-tjsl"
+                className={
+                    "px-2 text-primary-tjsl " +
+                    addClassSelect +
+                    (errorMessage ? " is-invalid" : "")
+                }
                 style={{
                     minWidth: "17vw",
                     backgroundColor: "#FFFFFF",
                     borderRadius: "8px",
                     fontSize: "0.9rem",
+                    cursor: disabled ? "not-allowed" : "pointer",
                 }}
+                disabled={disabled}
                 itemRenderer={({
                     item,
                     methods,
@@ -111,7 +137,9 @@ const SDGsSelect: React.FC<SDGsSelectProps> = ({
                 }) => (
                     <div className="d-flex flex-wrap">
                         {state.values.length === 0 ? (
-                            <span className="text-muted">Pilih SDGs</span>
+                            <span className="text-muted">
+                                {placeholderOptions}
+                            </span>
                         ) : (
                             state.values.map((item: SDGsOption) => (
                                 <div
@@ -181,7 +209,7 @@ const SDGsSelect: React.FC<SDGsSelectProps> = ({
                     </div>
                 )}
             />
-            {error && (
+            {errorMessage && (
                 <div
                     className="fs-10"
                     style={{
@@ -191,7 +219,7 @@ const SDGsSelect: React.FC<SDGsSelectProps> = ({
                         fontSize: "80%",
                     }}
                 >
-                    {error}
+                    {errorMessage}
                 </div>
             )}
         </div>

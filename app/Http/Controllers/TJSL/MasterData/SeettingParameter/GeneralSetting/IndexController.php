@@ -71,12 +71,12 @@ class IndexController extends Controller
     public function store(Request $request)
     {
         $messages = [
-            'form.name.required' => 'Nama wajib diisi.',
-            'form.name.string' => 'Nama harus berupa teks.',
-            'form.name.max' => 'Nama maksimal 255 karakter.',
-            'form.type.required' => 'Tipe wajib diisi.',
-            'form.type.string' => 'Tipe harus berupa teks.',
-            'form.type.max' => 'Tipe maksimal 255 karakter.',
+            'form.nama_general_setting.required' => 'Nama wajib diisi.',
+            'form.nama_general_setting.string' => 'Nama harus berupa teks.',
+            'form.nama_general_setting.max' => 'Nama maksimal 255 karakter.',
+            'form.tipe.required' => 'Tipe wajib diisi.',
+            'form.tipe.string' => 'Tipe harus berupa teks.',
+            'form.tipe.max' => 'Tipe maksimal 255 karakter.',
             'form.value.required' => 'Value wajib diisi.',
             'form.value.string' => 'Value harus berupa teks.',
             'form.value.max' => 'Value maksimal 255 karakter.',
@@ -86,16 +86,16 @@ class IndexController extends Controller
         ];
 
         $rules = [
-            'form.name' => 'required|string|max:255',
-            'form.type' => 'required|string|max:255',
+            'form.nama_general_setting' => 'required|string|max:255',
+            'form.tipe' => 'required|string|max:255',
         ];
 
-        if ($request->input('form.type') === 'option') {
+        if ($request->input('form.tipe') === 'option') {
             $rules['form.options'] = 'required|array|max:255';
             $values = json_encode((array) $request->input('form.options'), JSON_UNESCAPED_UNICODE);
         }
 
-        if ($request->input('form.type') === 'text' || $request->input('form.type') === 'textarea') {
+        if ($request->input('form.tipe') === 'text' || $request->input('form.tipe') === 'textarea') {
             $rules['form.value'] = 'required|string|max:255';
             $values = $request->input('form.value');
         }
@@ -105,8 +105,8 @@ class IndexController extends Controller
         DB::beginTransaction();
         try {
             $data = [
-                'name' => $request->input('form.name'),
-                'type' => $request->input('form.type'),
+                'name' => $request->input('form.nama_general_setting'),
+                'type' => $request->input('form.tipe'),
                 'value' => $values ?? null,
                 'created_by' => auth()->user()->id ?? null,
                 'updated_by' => auth()->user()->id ?? null,

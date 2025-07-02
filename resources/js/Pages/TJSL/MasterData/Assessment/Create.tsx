@@ -34,6 +34,7 @@ interface Assessment {
     program_kegiatan: string;
     memo_penyaluran_ke: string;
     dokument: File[] | null;
+    sdgs: number[] | null;
 }
 
 const Create = () => {
@@ -67,6 +68,7 @@ const Create = () => {
         memo_penyaluran_ke: null,
         program_kegiatan: "",
         dokument: null,
+        sdgs: null,
     });
 
     const [errors, setErrors] = useState<{ [key: string]: string | null }>({
@@ -84,7 +86,7 @@ const Create = () => {
         memo_penyaluran_ke: null,
         program_kegiatan: null,
         dokument: null,
-        SDGs: null,
+        sdgs: null,
     });
 
     const setFieldError = (field: string, message: string) => {
@@ -232,7 +234,6 @@ const Create = () => {
                                     options={proposalList ? proposalList : []}
                                     loading={loading}
                                     clearOnBlur={true}
-                                    className="px-2 text-primary-tjsl"
                                     style={{
                                         minWidth: "17vw",
                                         backgroundColor: "#FFFFFF",
@@ -243,6 +244,11 @@ const Create = () => {
                                     valueField="id"
                                     searchable={true}
                                     searchBy="no_proposal"
+                                    className={`${
+                                        errors.no_proposal
+                                            ? "form-control is-invalid"
+                                            : ""
+                                    }`}
                                 />
                                 {errors.no_proposal && (
                                     <div
@@ -322,19 +328,20 @@ const Create = () => {
                                 valueField="id"
                                 searchable={true}
                                 searchBy="tema"
-                                className="px-2 text-primary-tjsl"
                                 style={{
                                     minWidth: "17vw",
                                     backgroundColor: "#FFFFFF",
                                     borderRadius: "8px",
                                     fontSize: "0.9rem",
                                 }}
+                                className={`${
+                                    errors.tema ? "form-control is-invalid" : ""
+                                }`}
                             />
                             {errors.tema && (
                                 <div
                                     className="fs-10"
                                     style={{
-                                        width: "100%",
                                         color: "#dc3545",
                                         marginTop: ".25rem",
                                         fontSize: "80%",
@@ -371,19 +378,6 @@ const Create = () => {
                                 className="fs-9"
                                 withBadge={true}
                             />
-                            {errors.jumlah_bantuan_disetujui && (
-                                <div
-                                    className="fs-10"
-                                    style={{
-                                        width: "100%",
-                                        color: "#dc3545",
-                                        marginTop: ".25rem",
-                                        fontSize: "80%",
-                                    }}
-                                >
-                                    "Jumlah Bantuan Disetujui" dibutuhkan.
-                                </div>
-                            )}
                         </div>
                         <div className="col-6">
                             <InputDecimalNumber
@@ -395,10 +389,10 @@ const Create = () => {
                                 )}
                                 value={formAssessment.jumlah_bantuan_disetujui}
                                 required={true}
-                                errorMessage={errors.jumlah_bantuan_disetujui}
                                 addClassLabel="text-primary-tjsl fs-8"
                                 className="fs-9"
                                 withBadge={true}
+                                errorMessage={errors.jumlah_bantuan_disetujui}
                             />
                         </div>
                     </div>
@@ -450,30 +444,6 @@ const Create = () => {
                                         id: "4",
                                         termin_pencairan: "4",
                                     },
-                                    {
-                                        id: "5",
-                                        termin_pencairan: "5",
-                                    },
-                                    {
-                                        id: "6",
-                                        termin_pencairan: "6",
-                                    },
-                                    {
-                                        id: "7",
-                                        termin_pencairan: "7",
-                                    },
-                                    {
-                                        id: "8",
-                                        termin_pencairan: "8",
-                                    },
-                                    {
-                                        id: "9",
-                                        termin_pencairan: "9",
-                                    },
-                                    {
-                                        id: "10",
-                                        termin_pencairan: "10",
-                                    },
                                 ]}
                                 required={true}
                                 loading={loading}
@@ -485,19 +455,22 @@ const Create = () => {
                                     borderRadius: "8px",
                                     fontSize: "0.9rem",
                                 }}
-                                className="px-2 text-primary-tjsl"
+                                className={`${
+                                    errors.termin_pencairan
+                                        ? "form-control is-invalid"
+                                        : ""
+                                }`}
                             />
                             {errors.termin_pencairan && (
                                 <div
                                     className="fs-10"
                                     style={{
-                                        width: "100%",
                                         color: "#dc3545",
                                         marginTop: ".25rem",
                                         fontSize: "80%",
                                     }}
                                 >
-                                    "Termin Pencairan" dibutuhkan
+                                    "Termin Pencairan" dibutuhkan.
                                 </div>
                             )}
                         </div>
@@ -521,7 +494,7 @@ const Create = () => {
                                         sdgs: values.map((v) => v.id),
                                     }));
                                 }}
-                                error={errors.SDGs}
+                                errorMessage={errors.sdgs}
                             />
                         </div>
                     </div>
@@ -574,6 +547,26 @@ const Create = () => {
                                         id: "5",
                                         memo_penyaluran_ke: "5",
                                     },
+                                    {
+                                        id: "6",
+                                        memo_penyaluran_ke: "6",
+                                    },
+                                    {
+                                        id: "7",
+                                        memo_penyaluran_ke: "7",
+                                    },
+                                    {
+                                        id: "8",
+                                        memo_penyaluran_ke: "8",
+                                    },
+                                    {
+                                        id: "9",
+                                        memo_penyaluran_ke: "9",
+                                    },
+                                    {
+                                        id: "10",
+                                        memo_penyaluran_ke: "10",
+                                    },
                                 ]}
                                 required={true}
                                 loading={loading}
@@ -585,19 +578,22 @@ const Create = () => {
                                     borderRadius: "8px",
                                     fontSize: "0.9rem",
                                 }}
-                                className="px-2 text-primary-tjsl"
+                                className={`${
+                                    errors.memo_penyaluran_ke
+                                        ? "form-control is-invalid"
+                                        : ""
+                                }`}
                             />
                             {errors.memo_penyaluran_ke && (
                                 <div
                                     className="fs-10"
                                     style={{
-                                        width: "100%",
                                         color: "#dc3545",
                                         marginTop: ".25rem",
                                         fontSize: "80%",
                                     }}
                                 >
-                                    "Memo Penyaluran" dibutuhkan
+                                    "Memo Penyaluran Ke-" dibutuhkan.
                                 </div>
                             )}
                         </div>

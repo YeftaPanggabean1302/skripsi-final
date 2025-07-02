@@ -104,14 +104,13 @@ class IndexController extends Controller
 
     $proposals = Proposal::whereNull('proposal_tjsl.deleted_at')
         ->where('status_proposal_id', 5)
-        ->where('users_pic_id', $curUser->id)
         ->whereNotExists(function ($query) {
             $query->select(DB::raw(1))
                 ->from('assessment_tjsl')
                 ->whereRaw('assessment_tjsl.proposal_id = proposal_tjsl.id')
                 ->whereNull('assessment_tjsl.deleted_at');
         })
-        ->whereExists(function ($query) {
+        ->whereExists(function ($query) use ($curUser) {
             $query->select(DB::raw(1))
                 ->from('form_survey_awal_tjsl')
                 ->join('survey_tjsl', 'survey_tjsl.fsa_id', '=', 'form_survey_awal_tjsl.id')
@@ -119,7 +118,8 @@ class IndexController extends Controller
                 ->whereNull('form_survey_awal_tjsl.deleted_at')
                 ->whereNull('survey_tjsl.deleted_at')
                 ->where('form_survey_awal_tjsl.status_id', 4)
-                ->where('survey_tjsl.status_id', 7);
+                ->whereIn('survey_tjsl.status_id', [7, 8])
+                ->where('survey_tjsl.users_pic_id', $curUser->id); 
         })
         ->select('id', 'no_proposal')
         ->get();
@@ -220,7 +220,7 @@ class IndexController extends Controller
             'created_at'                 => Carbon::now(),
             'updated_at'                 => Carbon::now(),
             'status_id'                  => $status_id,
-            'sdgs'                       => json_encode($sdgsValue), // simpan sebagai text (JSON)
+            'sdgs'                       => json_encode($sdgsValue), 
         ];
 
         DB::beginTransaction();
@@ -255,18 +255,16 @@ class IndexController extends Controller
     if (empty($id)) {
         return redirect()->route("tjsl.assessment.index");
     }
-    // Ambil detail assessment, users langsung dari assessment_tjsl
     $details = AssessmentTJSL::with([
         'proposal.lembagaPenerimaBantuan',
         'tema',
         'status',
-        'users' // ambil dari assessment_tjsl.users_pic_id
+        'users'
     ])->where("id", $id)->first();
 
     if (empty($details)) {
         return redirect()->route("tjsl.assessment.index");
     }
-    // Ambil semua SDGs
     $sdgs = Sdgs::select('id', 'nama', 'images')->get()->map(function ($item) {
         $images = json_decode($item->images, true);
         $item->image_url = is_array($images) && count($images) > 0
@@ -275,7 +273,6 @@ class IndexController extends Controller
         return $item;
     });
 
-    // Ambil array id SDGs dari field text (JSON)
     $sdgs_ids = [];
     if (!empty($details->sdgs)) {
         $decoded = json_decode($details->sdgs, true);
@@ -331,8 +328,6 @@ class IndexController extends Controller
             return redirect()->route("tjsl.assessment.index");
         }
 
-       
-        // Parsing sdgs field ke array of ids
         $details->sdgs_ids = [];
         if (!empty($details->sdgs)) {
             $decoded = json_decode($details->sdgs, true);
@@ -393,7 +388,6 @@ class IndexController extends Controller
             return redirect()->route("tjsl.assessment.index")->with('error', 'ID tidak ditemukan!');
         }
 
-        // Inisialisasi default fileNames
         $fileNames = [];
 
         if (!empty($fileData)) {
@@ -475,10 +469,26 @@ class IndexController extends Controller
 
     public function getDataProposal(Request $request){
         $proposal_id = $request->input("proposal_id");
-        $proposal = Proposal::with(['lembagaPenerimaBantuan', 'tema', 'users'])->find($proposal_id);
+        $proposal = Proposal::with(['lembagaPenerimaBantuan', 'tema'])->find($proposal_id);
 
         if (!$proposal) {
             return response()->json(['error' => 'Proposal not found'], 404);
+        }
+        $survey = \DB::table('form_survey_awal_tjsl')
+            ->join('survey_tjsl', 'survey_tjsl.fsa_id', '=', 'form_survey_awal_tjsl.id')
+            ->where('form_survey_awal_tjsl.proposal_id', $proposal_id)
+            ->whereNull('form_survey_awal_tjsl.deleted_at')
+            ->whereNull('survey_tjsl.deleted_at')
+            ->where('form_survey_awal_tjsl.status_id', 4)
+            ->whereIn('survey_tjsl.status_id', [7, 8]) 
+            ->select('survey_tjsl.users_pic_id')
+            ->orderByDesc('survey_tjsl.id')
+            ->first();
+
+        $nama_pic = '';
+        if ($survey && $survey->users_pic_id) {
+            $user_pic = \DB::table('users')->where('id', $survey->users_pic_id)->first();
+            $nama_pic = $user_pic ? $user_pic->name : '';
         }
 
         return response()->json([
@@ -486,7 +496,7 @@ class IndexController extends Controller
             "no_proposal" => $proposal->no_proposal,
             "program_kegiatan" => $proposal->program_kegiatan,
             "nama" => $proposal->lembagaPenerimaBantuan->nama ?? '',
-            "nama_pic" => $proposal->users->name ?? '',
+            "nama_pic" => $nama_pic,
             "tema" => $proposal->tema->tema ?? '',
             "jumlah_bantuan" => $proposal->jumlah_bantuan,
             "alamat_lembaga_penerima_bantuan" =>$proposal->lembagaPenerimaBantuan->alamat ??'',
