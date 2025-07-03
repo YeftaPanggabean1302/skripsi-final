@@ -189,7 +189,18 @@ class IndexController extends Controller
         if ($proposal_tjsl) {
             $proposal_id = $proposal_tjsl->id;
             $jumlah_bantuan_diajukan = $proposal_tjsl->jumlah_bantuan;
-            $users_pic_id = $proposal_tjsl->users_pic_id;
+            // Ambil users_pic_id dari survey_tjsl terkait proposal
+            $survey = DB::table('form_survey_awal_tjsl')
+                ->join('survey_tjsl', 'survey_tjsl.fsa_id', '=', 'form_survey_awal_tjsl.id')
+                ->where('form_survey_awal_tjsl.proposal_id', $proposal_id)
+                ->whereNull('form_survey_awal_tjsl.deleted_at')
+                ->whereNull('survey_tjsl.deleted_at')
+                ->where('form_survey_awal_tjsl.status_id', 4)
+                ->whereIn('survey_tjsl.status_id', [7, 8])
+                ->select('survey_tjsl.users_pic_id')
+                ->orderByDesc('survey_tjsl.id')
+                ->first();
+            $users_pic_id = $survey ? $survey->users_pic_id : null;
         } else {
             return redirect()->route("tjsl.assessment.index")->with('error', 'nomor proposal not found!');
         }
@@ -634,6 +645,5 @@ class IndexController extends Controller
             ], 500);
         }
     }
-
-   
+  
 }

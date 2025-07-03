@@ -701,8 +701,8 @@ const Table = ({
                                                                       )
                                                                     ? "badge-primary-tjsl-survei"
                                                                     : [
-                                                                          "Tidak Survey",
-                                                                          "tidak survey",
+                                                                          "Tidak Survei",
+                                                                          "tidak survei",
                                                                       ].includes(
                                                                           row[
                                                                               col
@@ -711,8 +711,8 @@ const Table = ({
                                                                       )
                                                                     ? "badge-secondary-tjsl-survei"
                                                                     : [
-                                                                          "Survey",
-                                                                          "survey",
+                                                                          "Survei",
+                                                                          "survei",
                                                                       ].includes(
                                                                           row[
                                                                               col

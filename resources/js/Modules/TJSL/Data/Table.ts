@@ -143,3 +143,13 @@ export const TableGeneralSettingColumns = [
     { header: "Nilai", accessorKey: "value" },
     { header: "Aksi", accessorKey: "id" }
 ];
+export const TableMemoPenyaluranColumns = [
+    { header: "Tahun Penyaluran", accessorKey: "tahun_penyaluran" },
+    { header: "Nomor Memo Payung", accessorKey: "nomor_memo_payung" },
+    { header: "Nomor Memo Penyaluran", accessorKey: "nomor_memo_penyaluran" },
+    { header: "Memo Penyaluran Ke-", accessorKey: "memo_penyaluran_ke" },
+    { header: "Tanggal Memo Penyaluran", accessorKey: "tanggal_memo_penyaluran" },
+    { header: "Jumlah Anggaran Total", accessorKey: "jumlah_anggaran_total" },
+    { header: "Status", accessorKey: "status" },
+    { header: "Aksi", accessorKey: "id" }
+];
