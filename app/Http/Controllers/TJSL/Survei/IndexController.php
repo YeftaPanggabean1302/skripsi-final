@@ -1,6 +1,7 @@
 <?php
 
 namespace App\Http\Controllers\TJSL\Survei;
+
 use Inertia\Inertia;
 
 use App\Domain\TJSL\LogHistory\Traits\LogHistoryTjslTraits;
@@ -39,30 +40,30 @@ class IndexController extends Controller
             $permission = $curUser->role->permissions->pluck('key');
         }
         $query = DB::table('survey_tjsl as survei')
-        ->leftJoin('form_survey_awal_tjsl as form', 'survei.fsa_id', '=', 'form.id')
-        ->leftJoin('proposal_tjsl as proposal', 'form.proposal_id', '=', 'proposal.id')
-        ->leftJoin('lembaga_penerima_bantuan_tjsl as lembaga', 'proposal.lembaga_penerima_bantuan_id', '=', 'lembaga.id')
-        ->leftJoin('tema_tjsl as t','proposal.tema_id','=','t.id')
-        ->leftJoin('status_tjsl as st', 'survei.status_id', '=', 'st.id') 
-        ->leftJoin('users as survei_pic', 'survei.users_pic_id', '=', 'survei_pic.id')
-        ->leftJoin('users as form_pic', 'form.users_pic_id', '=', 'form_pic.id')
-        ->select(
-            'survei.id',
-            'survei.tanggal_survey as tanggal_survei',
-            'survei.lokasi_alamat ',
-            'survei.kegiatan_survey as kegiatan_survei',
-            'proposal.tahun',
-            'proposal.no_proposal as nomor_proposal',
-            'lembaga.nama as nama_lembaga_penerima_bantuan',
-            'form.tanggal_fsa as tanggal_fsa',
-            DB::raw('COALESCE(survei_pic.name, form_pic.name) as pic_pt_smi'),
-            'st.status as status',
-        )
+            ->leftJoin('form_survey_awal_tjsl as form', 'survei.fsa_id', '=', 'form.id')
+            ->leftJoin('proposal_tjsl as proposal', 'form.proposal_id', '=', 'proposal.id')
+            ->leftJoin('lembaga_penerima_bantuan_tjsl as lembaga', 'proposal.lembaga_penerima_bantuan_id', '=', 'lembaga.id')
+            ->leftJoin('tema_tjsl as t', 'proposal.tema_id', '=', 't.id')
+            ->leftJoin('status_tjsl as st', 'survei.status_id', '=', 'st.id')
+            ->leftJoin('users as survei_pic', 'survei.users_pic_id', '=', 'survei_pic.id')
+            ->leftJoin('users as form_pic', 'form.users_pic_id', '=', 'form_pic.id')
+            ->select(
+                'survei.id',
+                'survei.tanggal_survey as tanggal_survei',
+                'survei.lokasi_alamat ',
+                'survei.kegiatan_survey as kegiatan_survei',
+                'proposal.tahun',
+                'proposal.no_proposal as nomor_proposal',
+                'lembaga.nama as nama_lembaga_penerima_bantuan',
+                'form.tanggal_fsa as tanggal_fsa',
+                DB::raw('COALESCE(survei_pic.name, form_pic.name) as pic_pt_smi'),
+                'st.status as status',
+            )
             ->whereNull('form.deleted_at');
-                if (!$permission->contains('tjsl-survey-change-pic')) {
+        if (!$permission->contains('tjsl-survey-change-pic')) {
             $query->where('survei.users_pic_id', $curUser->id);
-                }
-            if ($request->has('search') && !empty($request->input("search"))) {
+        }
+        if ($request->has('search') && !empty($request->input("search"))) {
             $search = $request->input('search');
             $query->where(function ($q) use ($search) {
                 $q->where('proposal.tahun', 'like', '%' . $search . '%')
@@ -73,11 +74,11 @@ class IndexController extends Controller
                     ->orWhere('survei_pic.name', 'like', '%' . $search . '%');
             });
         }
-    // Filter by PIC 
+        // Filter by PIC 
         if ($request->has('pic') && !empty($request->input('pic'))) {
             $query->where('form.users_pic_id', $request->input('pic'));
         }
-            // Filter by year if provided
+        // Filter by year if provided
         if ($request->has('year') && !empty($request->input('year'))) {
             $query->where('proposal.tahun', $request->input('year'));
         }
@@ -85,28 +86,29 @@ class IndexController extends Controller
             $query->where('st.status', $request->input('status'));
         }
 
-    // Sort by request if exist
+        // Sort by request if exist
         if ($request->has('sortColumn') && !empty($request->input('sortColumn'))) {
             $query->orderBy($request->input('sortColumn'), $request->input("sortOrder"));
         } else {
             $query->orderBy('survei.updated_at', "DESC");
         }
-      
-            $data = $query->paginate($request->get('per_page', 10));
-            
+
+        $data = $query->paginate($request->get('per_page', 10));
+
         return [
             'data' => $data
         ];
     }
 
-    public function detail($id){
+    public function detail($id)
+    {
         if (empty($id)) :
             return redirect()->route("tjsl.survei.index");
         endif;
         // Get Detail FSA
-        $details = SurveyTjsl::with(['fsa.proposal', 'fsa.proposal.lembagaPenerimaBantuan','fsa.proposal.tema','users','status'])
-        ->where("id", $id)->first();
-    
+        $details = SurveyTjsl::with(['fsa.proposal', 'fsa.proposal.lembagaPenerimaBantuan', 'fsa.proposal.tema', 'users', 'status'])
+            ->where("id", $id)->first();
+
         if (empty($details)) :
             return redirect()->route("tjsl.survei.index");
         endif;
@@ -117,44 +119,43 @@ class IndexController extends Controller
         return Inertia::render("TJSL/Survei/Detail", [
             "details" => $details
         ]);
-        
     }
 
     public function edit($id)
     {
-           
+
         if (empty($id)) {
             return redirect()->route("tjsl.survei.index");
         }
-        
+
         $details = DB::table('survey_tjsl as survei')
-        ->leftJoin('form_survey_awal_tjsl as form', 'survei.fsa_id', '=', 'form.id')
-        ->leftJoin('proposal_tjsl as proposal', 'form.proposal_id', '=', 'proposal.id')
-        ->leftJoin('lembaga_penerima_bantuan_tjsl as lembaga', 'proposal.lembaga_penerima_bantuan_id', '=', 'lembaga.id')
-        ->leftJoin('tema_tjsl as t','proposal.tema_id','=','t.id')
-        ->leftJoin('status_tjsl as st', 'survei.status_id', '=', 'st.id') 
-        ->leftJoin('users as pic_smi', 'survei.users_pic_id', '=', 'pic_smi.id')
+            ->leftJoin('form_survey_awal_tjsl as form', 'survei.fsa_id', '=', 'form.id')
+            ->leftJoin('proposal_tjsl as proposal', 'form.proposal_id', '=', 'proposal.id')
+            ->leftJoin('lembaga_penerima_bantuan_tjsl as lembaga', 'proposal.lembaga_penerima_bantuan_id', '=', 'lembaga.id')
+            ->leftJoin('tema_tjsl as t', 'proposal.tema_id', '=', 't.id')
+            ->leftJoin('status_tjsl as st', 'survei.status_id', '=', 'st.id')
+            ->leftJoin('users as pic_smi', 'survei.users_pic_id', '=', 'pic_smi.id')
             ->select(
-            'survei.id',
-            'survei.dokument as dokumen_survei',
-            'survei.tanggal_survey as tanggal_survei',
-            'survei.lokasi_alamat as lokasi_alamat',
-            'survei.kegiatan_survey as kegiatan_survei',
-            'survei.dokumen_hasil_survey as dokumen_hasil_survei',
-            'form.id as fsa_id', 
-            'proposal.id as proposal_id', 
-            'proposal.no_proposal',
-            'proposal.tahun',
-            'proposal.program_kegiatan',
-            'pic_smi.name as nama_pic',
-            'survei.users_pic_id as users_pic_id', // Tambahkan agar ID PIC tersedia di frontend
-            'lembaga.nama as nama',
-            't.tema as tema',
-            'st.status as status'
-        )
+                'survei.id',
+                'survei.dokument as dokumen_survei',
+                'survei.tanggal_survey as tanggal_survei',
+                'survei.lokasi_alamat as lokasi_alamat',
+                'survei.kegiatan_survey as kegiatan_survei',
+                'survei.dokumen_hasil_survey as dokumen_hasil_survei',
+                'form.id as fsa_id',
+                'proposal.id as proposal_id',
+                'proposal.no_proposal',
+                'proposal.tahun',
+                'proposal.program_kegiatan',
+                'pic_smi.name as nama_pic',
+                'survei.users_pic_id as users_pic_id', // Tambahkan agar ID PIC tersedia di frontend
+                'lembaga.nama as nama',
+                't.tema as tema',
+                'st.status as status'
+            )
             ->where('survei.id', $id)
             ->first();
-            if (empty($details)) {
+        if (empty($details)) {
             return redirect()->route("tjsl.survei.index");
         }
         $proposals = Proposal::whereNull('deleted_at')
@@ -180,13 +181,13 @@ class IndexController extends Controller
             "no_proposal" => $proposal->no_proposal,
             "nama" => $proposal->lembagaPenerimaBantuan->nama ?? '',
         ]);
-        
     }
 
-    public function update(Request $request){
+    public function update(Request $request)
+    {
         $formData = $request->input('form');
-        $fileData = $request->file('form.dokumen_survei'); 
-        $fileHasilSurvey = $request->file('form.dokumen_hasil_survey'); 
+        $fileData = $request->file('form.dokumen_survei');
+        $fileHasilSurvey = $request->file('form.dokumen_hasil_survey');
         $proposal = $formData['proposal_id'] ?? null;
         $status   = $request->input('status');
         $id       = $request->input('id');
@@ -263,7 +264,7 @@ class IndexController extends Controller
             return redirect()->route("tjsl.survei.index")->with('error', 'Nomor proposal not found!');
         }
         $proposal_id = $proposal_tjsl->id;
-        $lokasi_alamat = array_filter($formData['lokasi_alamat'] ?? [], function($v) {
+        $lokasi_alamat = array_filter($formData['lokasi_alamat'] ?? [], function ($v) {
             return !empty($v) && trim($v) !== '';
         });
         // Data yang disimpan
@@ -273,10 +274,10 @@ class IndexController extends Controller
             'lokasi_alamat'  => json_encode($lokasi_alamat),
             'longitude'      => $formData['longitude'],
             'latitude'       => $formData['latitude'],
-            'kegiatan_survey'=> $formData['kegiatan_survei'],
+            'kegiatan_survey' => $formData['kegiatan_survei'],
             'dokument' => json_encode($fileNames ?? []),
-            'dokumen_hasil_survey' => json_encode($fileNamesHasilSurvey ?? []), 
-            'users_pic_id'   => $formData['users_pic_id'], 
+            'dokumen_hasil_survey' => json_encode($fileNamesHasilSurvey ?? []),
+            'users_pic_id'   => $formData['users_pic_id'],
             'status_id'      => $status_id,
             'updated_by'     => $curUser->id,
             'updated_at'     => Carbon::now(),
@@ -305,16 +306,16 @@ class IndexController extends Controller
 
     public function setTidakSurvei(Request $request, $id)
     {
-    $survei = SurveyTJSL::findOrFail($id);
-    $survei->status_id = $request->input('status_id', 8);
-    $survei->save();
+        $survei = SurveyTJSL::findOrFail($id);
+        $survei->status_id = $request->input('status_id', 8);
+        $survei->save();
 
-    return response()->json([
-        'success' => true,
-        'message' => 'Status berhasil diubah menjadi Tidak Survei.',
-        'data' => $survei,
-    ]);
-}
+        return response()->json([
+            'success' => true,
+            'message' => 'Status berhasil diubah menjadi Tidak Survei.',
+            'data' => $survei,
+        ]);
+    }
 
     public function refreshDetail($id)
     {
@@ -354,7 +355,8 @@ class IndexController extends Controller
         ];
     }
 
-    public function download($id){
+    public function download($id)
+    {
         $curUser = Auth::user();
         $fileNotExist = [];
 
@@ -439,64 +441,62 @@ class IndexController extends Controller
         return response()->download($zipFilePath)->deleteFileAfterSend(true);
     }
 
-   public function EditPic(Request $request, $id){
-    try {
-        $request->validate([
-            'users_pic_id' => 'required|exists:users,id',
-        ]);
+    public function EditPic(Request $request, $id)
+    {
+        try {
+            $request->validate([
+                'users_pic_id' => 'required|exists:users,id',
+            ]);
 
-        $user = Auth::user();
+            $user = Auth::user();
 
-        // Ambil data Survey
-        $survei = SurveyTjsl::find($id);
-        if (!$survei) {
-            return response()->json(['success' => false, 'message' => 'Data not found!'], 404);
-        }
-
-        $survei->users_pic_id = $request->input('users_pic_id');
-        $survei->updated_at = Carbon::now();
-        $survei->save();
-
-        // Update assessment_tjsl juga jika ada proposal terkait
-        $fsa_id = $survei->fsa_id;
-        $proposal_id = null;
-        if ($fsa_id) {
-            $fsa = DB::table('form_survey_awal_tjsl')->where('id', $fsa_id)->first();
-            if ($fsa && $fsa->proposal_id) {
-                $proposal_id = $fsa->proposal_id;
-                // Update semua assessment_tjsl yang terkait proposal ini
-                DB::table('assessment_tjsl')
-                    ->where('proposal_id', $proposal_id)
-                    ->whereNull('deleted_at')
-                    ->update([
-                        'users_pic_id' => $request->input('users_pic_id'),
-                        'updated_at' => Carbon::now(),
-                    ]);
+            // Ambil data Survey
+            $survei = SurveyTjsl::find($id);
+            if (!$survei) {
+                return response()->json(['success' => false, 'message' => 'Data not found!'], 404);
             }
+
+            $survei->users_pic_id = $request->input('users_pic_id');
+            $survei->updated_at = Carbon::now();
+            $survei->save();
+
+            // Update assessment_tjsl juga jika ada proposal terkait
+            $fsa_id = $survei->fsa_id;
+            $proposal_id = null;
+            if ($fsa_id) {
+                $fsa = DB::table('form_survey_awal_tjsl')->where('id', $fsa_id)->first();
+                if ($fsa && $fsa->proposal_id) {
+                    $proposal_id = $fsa->proposal_id;
+                    // Update semua assessment_tjsl yang terkait proposal ini
+                    DB::table('assessment_tjsl')
+                        ->where('proposal_id', $proposal_id)
+                        ->whereNull('deleted_at')
+                        ->update([
+                            'users_pic_id' => $request->input('users_pic_id'),
+                            'updated_at' => Carbon::now(),
+                        ]);
+                }
+            }
+
+            $picUser = User::find($request->input('users_pic_id'));
+            $picName = $picUser ? $picUser->name : $request->input('users_pic_id');
+
+            // Simpan log
+            $this->saveLog(
+                'survey_tjsl',
+                $id,
+                "update user pic to: " . $picName,
+                $user ? $user->id : null
+            );
+
+            return response()->json(['success' => true, 'message' => 'PIC berhasil diupdate.']);
+        } catch (\Throwable $th) {
+            Log::error('Error updating users_pic_id: ' . $th->getMessage());
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to update PIC.',
+                'error' => $th->getMessage()
+            ], 500);
         }
-
-        $picUser = User::find($request->input('users_pic_id'));
-        $picName = $picUser ? $picUser->name : $request->input('users_pic_id');
-
-        // Simpan log
-        $this->saveLog(
-            'survey_tjsl',
-            $id,
-            "update user pic to: " . $picName,
-            $user ? $user->id : null
-        );
-
-        return response()->json(['success' => true, 'message' => 'PIC berhasil diupdate.']);
-    } catch (\Throwable $th) {
-        Log::error('Error updating users_pic_id: ' . $th->getMessage());
-        return response()->json([
-            'success' => false,
-            'message' => 'Failed to update PIC.',
-            'error' => $th->getMessage()
-        ], 500);
     }
-}
-
-
-
 }
