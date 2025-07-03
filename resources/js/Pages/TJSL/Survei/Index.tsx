@@ -29,7 +29,7 @@ const Index = () => {
                 columns={selectedColumns}
                 apiEndpoint={`${EndPointRouteTJSL.SurveiList}`}
                 yearFormatColumn={["tahun"]}
-                dateFormatColumn={["tanggal_fsa", "tanggal_survei"]}
+                // dateFormatColumn={["tanggal_fsa", "tanggal_survei"]}
                 showButtonAdd={false}
                 picOptions={[]}
             />
