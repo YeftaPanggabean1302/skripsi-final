@@ -358,4 +358,14 @@ class PermissionConstant
     const TJSL_MASTER_SDG_CREATE = 'tjsl-master-sdg-create';
     const TJSL_MASTER_SDG_EDIT = 'tjsl-master-sdg-edit';
     const TJSL_MASTER_SDG_DELETE = 'tjsl-master-sdg-delete';
+
+    const TJSL_FPKK_VIEW = 'tjsl-fpkk-view';
+    const TJSL_FPKK_CREATE = 'tjsl-fpkk-create';
+    const TJSL_FPKK_EDIT = 'tjsl-fpkk-edit';
+    const TJSL_FPKK_DELETE = 'tjsl-fpkk-delete';
+    const TJSL_FPKK_CHANGE_PIC = 'tjsl-fpkk-change-pic';
+
+    const TJSL_PKS_VIEW = 'tjsl-pks-view';
+    const TJSL_PKS_EDIT = 'tjsl-pks-edit';
+    const TJSL_PKS_CHANGE_PIC = 'tjsl-pks-change-pic';
 }
