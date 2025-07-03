@@ -399,7 +399,7 @@ const Edit = ({
         >
             <CardForm
                 formTitle={
-                    formState.status === "Survey"
+                    formState.status === "Survei"
                         ? "Edit Survei"
                         : "Form Survei"
                 }
@@ -582,7 +582,7 @@ const Edit = ({
                         </div>
                     </div>
                     <div className="row mt-3">
-                        {formState.status === "Survey" && (
+                        {formState.status === "Survei" && (
                             <div className="col-6">
                                 <FileInputForms
                                     label="Dokumen Hasil Survei"
@@ -608,7 +608,7 @@ const Edit = ({
                                 <SubmitButton
                                     data={{
                                         form: formState,
-                                        status: "Survey",
+                                        status: "Survei",
                                         id: details.id,
                                     }}
                                     addClass="ml-2"
