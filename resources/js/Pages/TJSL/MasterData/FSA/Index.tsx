@@ -25,7 +25,6 @@ const Index = () => {
                 columns={selectedColumns}
                 apiEndpoint={`${EndPointRouteTJSL.FSAList}`}
                 yearFormatColumn={["tahun"]}
-                dateFormatColumn={["tanggal_fsa"]}
                 showButtonAdd={!canChangePic}
                 toCurrencyColumn={["jumlah_bantuan"]}
                 picOptions={[]}

@@ -23,6 +23,7 @@ interface FormState {
     kegiatan_survei: string;
     nama: string;
     nama_pic: string;
+    users_pic_id?: number | string; // Tambahkan field ID PIC
     tema: string;
     tanggal_fsa: string;
     dokumen_survei: File[] | null;
@@ -34,6 +35,7 @@ interface FormState {
 
 interface EditForm {
     details: {
+        users_pic_id: string;
         id: number;
         proposal_id: number;
         tanggal_survei: string;
@@ -88,27 +90,45 @@ const Edit = ({
     });
 
     // Parse dokument properly
-    const dokumentSurveiParsed =
-        details.dokumen_survei &&
-        typeof details.dokumen_survei === "string" &&
-        details.dokumen_survei !== "" &&
-        details.dokumen_survei !== "undefined"
-            ? JSON.parse(details.dokumen_survei)
-            : [];
-    const dokumentHasilSurveiParsed =
-        details.dokumen_hasil_survei &&
-        typeof details.dokumen_hasil_survei === "string" &&
-        details.dokumen_hasil_survei !== "" &&
-        details.dokumen_hasil_survei !== "undefined"
-            ? JSON.parse(details.dokumen_hasil_survei)
-            : [];
+    const dokumentSurveiParsed = React.useMemo(() => {
+        if (!details.dokumen_survei) return [];
+        if (Array.isArray(details.dokumen_survei))
+            return details.dokumen_survei;
+        if (typeof details.dokumen_survei === "string") {
+            try {
+                const parsed = JSON.parse(details.dokumen_survei);
+                return Array.isArray(parsed) ? parsed : [parsed];
+            } catch {
+                const val = String(details.dokumen_survei);
+                return val.trim() !== "" && val !== "undefined" ? [val] : [];
+            }
+        }
+        return [];
+    }, [details.dokumen_survei]);
+
+    const dokumentHasilSurveiParsed = React.useMemo(() => {
+        if (!details.dokumen_hasil_survei) return [];
+        if (Array.isArray(details.dokumen_hasil_survei))
+            return details.dokumen_hasil_survei;
+        if (typeof details.dokumen_hasil_survei === "string") {
+            try {
+                const parsed = JSON.parse(details.dokumen_hasil_survei);
+                return Array.isArray(parsed) ? parsed : [parsed];
+            } catch {
+                const val = String(details.dokumen_hasil_survei);
+                return val.trim() !== "" && val !== "undefined" ? [val] : [];
+            }
+        }
+        return [];
+    }, [details.dokumen_hasil_survei]);
+
     const lokasiSurveiParsed = React.useMemo(() => {
         if (!details.lokasi_alamat) return [""];
         if (Array.isArray(details.lokasi_alamat)) return details.lokasi_alamat;
         if (typeof details.lokasi_alamat === "string") {
             try {
                 const parsed = JSON.parse(details.lokasi_alamat);
-                return Array.isArray(parsed) ? parsed : [details.lokasi_alamat];
+                return Array.isArray(parsed) ? parsed : [parsed];
             } catch {
                 return [details.lokasi_alamat];
             }
@@ -130,6 +150,7 @@ const Edit = ({
         no_proposal: details.no_proposal || "",
         nama: details.nama || "",
         nama_pic: details.nama_pic || "",
+        users_pic_id: details.users_pic_id || "", // Set dari backend jika ada
         tema: details.tema || "",
         tanggal_fsa: details.tanggal_fsa || "",
         latitude: details.latitude || null,
