@@ -69,8 +69,8 @@ class IndexController extends Controller
                     ->orWhere('proposal.no_proposal', 'like', '%' . $search . '%')
                     ->orWhere('lembaga.nama', 'like', '%' . $search . '%')
                     ->orWhere('form.tanggal_fsa', 'like', '%' . $search . '%')
-                    ->orWhere('survei.tanggal_survei', 'like', '%' . $search . '%')
-                    ->orWhere('pic_smi.name', 'like', '%' . $search . '%');
+                    ->orWhere('survei.tanggal_survey', 'like', '%' . $search . '%')
+                    ->orWhere('survei_pic.name', 'like', '%' . $search . '%');
             });
         }
     // Filter by PIC 
@@ -147,6 +147,7 @@ class IndexController extends Controller
             'proposal.tahun',
             'proposal.program_kegiatan',
             'pic_smi.name as nama_pic',
+            'survei.users_pic_id as users_pic_id', // Tambahkan agar ID PIC tersedia di frontend
             'lembaga.nama as nama',
             't.tema as tema',
             'st.status as status'
@@ -275,7 +276,7 @@ class IndexController extends Controller
             'kegiatan_survey'=> $formData['kegiatan_survei'],
             'dokument' => json_encode($fileNames ?? []),
             'dokumen_hasil_survey' => json_encode($fileNamesHasilSurvey ?? []), 
-            'users_pic_id'   => $proposal_tjsl->users_pic_id ,
+            'users_pic_id'   => $formData['users_pic_id'], 
             'status_id'      => $status_id,
             'updated_by'     => $curUser->id,
             'updated_at'     => Carbon::now(),
