@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Domain\IAM\Constants\PermissionConstant;
 use App\Domain\PUMK\MasterData\Models\Assessment;
+use App\Domain\TJSL\MasterData\Models\MemoPenyaluran;
 use App\Http\Controllers\TJSL\DashboardController;
 use App\Http\Controllers\TJSL\MemoPayung\IndexController as MemoPayungController;
 use App\Http\Controllers\TJSL\Proposal\IndexController as Proposal;
@@ -11,6 +12,7 @@ use App\Http\Controllers\TJSL\FSA\IndexController as FSAController;
 use App\Http\Controllers\TJSL\Assessment\IndexController as AssessmentController;
 use App\Http\Controllers\TJSL\Stakeholder\IndexController as Stakeholder;
 use App\Http\Controllers\TJSL\Survei\IndexController as SurveiController;
+use App\Http\Controllers\TJSL\MemoPenyaluran\IndexController as MemoPenyaluranController;
 use App\Http\Controllers\TJSL\MasterData\SeettingParameter\Partai\IndexController as PartaiController;
 use App\Http\Controllers\TJSL\MasterData\SeettingParameter\StakeholderType\IndexController as StakeholderTypeController;
 use App\Http\Controllers\TJSL\MasterData\SeettingParameter\Tema\IndexController as TemaController;
@@ -18,6 +20,7 @@ use App\Http\Controllers\TJSL\MasterData\SeettingParameter\Sdgs\IndexController 
 use App\Http\Controllers\TJSL\MasterData\SeettingParameter\GeneralSetting\IndexController as GeneralSettingController;
 use App\Http\Controllers\TJSL\FPKK\IndexController as FpkkController;
 use App\Http\Controllers\TJSL\MasterData\SuratPernyataan\IndexController as SuratPernyataanController;
+
 
 Route::middleware('auth')->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
@@ -144,6 +147,7 @@ Route::middleware('auth')->group(function () {
         Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_ASSESSMENT_EDIT)->get("/edit/{id}", [AssessmentController::class, 'edit'])->name("assessment.edit");
         Route::get("historylog/{id}", [AssessmentController::class, 'getHistoryLogs']);
         Route::get('/download/{id}', [AssessmentController::class, 'download']);
+        
 
         Route::post('/get-proposal', [AssessmentController::class, 'getDataProposal'])->name('assessment.get-proposal');
         Route::post('/create', [AssessmentController::class, 'store'])->name('assessment.store');
@@ -152,6 +156,20 @@ Route::middleware('auth')->group(function () {
         Route::post('/edit-pic/{id}', [AssessmentController::class, 'editPic'])->name('tjsl.assessment.edit-pic');
         Route::post('/delete/{id}', [AssessmentController::class, 'delete']);
     });
+
+        Route::prefix('memo-penyaluran')->group(function(){
+        Route::get('/',[MemoPenyaluranController::class,'index'])->name('memo-penyaluran.index');
+        Route::get('/list',[MemoPenyaluranController::class,'list'])->name('memo-penyaluran.list');
+        Route::get('/sektor',[MemoPenyaluranController::class,'sektorList'])->name('memo-penyaluran.sektor-list');
+        Route::get('/create',[MemoPenyaluranController::class,'create'])->name('memo-penyaluran.create');
+        Route::get('/detail/{id}', [MemoPenyaluranController::class,'detail'])->name('memo-penyaluran.detail');
+        Route::get('/sektor',[MemoPenyaluranController::class,'sektorList'])->name('memo-penyaluran.sektor-list');
+        Route::get('/sektors-names', [MemoPenyaluranController::class, 'getSektor']);
+        Route::get("historylog/{id}",[MemoPenyaluranController::class,'getHistoryLogs']);
+
+        Route::post('/get-memo-payung', [MemoPenyaluranController::class, 'getDataMemoPayung'])->name('memo-penyaluran.get-memoPayung');       
+        Route::post('/create',[MemoPenyaluranController::class, 'store'])->name('memo-penyaluran.store');
+        });
 
     //Seetting Parameter Routes
     Route::prefix('setting-parameter')->group(function () {

@@ -75,17 +75,19 @@ export const RouteTJSL = {
     EditGeneralSetting: "/tjsl/setting-parameter/general-setting/edit",
     DeleteGeneralSetting: "/tjsl/setting-parameter/general-setting/delete",
 
+    MemoPenyaluran: "/tjsl/memo-penyaluran",
+    CreateMemoPenyaluran: "/tjsl/memo-penyaluran/create",
+    DetailMemoPenyaluran: "/tjsl/memo-penyaluran/detail",
+    DetailMemoPenyaluranSektor: "/tjsl/memo-penyaluran/sektor",
+    EditMemoPenyaluran: "/tjsl/memo-penyaluran/edit",
+    DeleteMemoPenyaluran: "/tjsl/memo-penyaluran/delete",
+    SektorTjslFilter:"tjsl/memo-penyaluran/sektor",
+
     SuratPernyataan: "/tjsl/surat-pernyataan",
     CreateSuratPernyataan: "/tjsl/surat-pernyataan/create",
     DetailSuratPernyataan: "/tjsl/surat-pernyataan/detail",
     EditSuratPernyataan: "/tjsl/surat-pernyataan/edit",
     DeleteSuratPernyataan: "/tjsl/surat-pernyataan/delete",
-
-    MemoPenyaluran: "/tjsl/memo-penyaluran",
-    CreateMemoPenyaluran: "/tjsl/memo-penyaluran/create",
-    DetailMemoPenyaluran: "/tjsl/memo-penyaluran/detail",
-    EditMemoPenyaluran: "/tjsl/memo-penyaluran/edit",
-    DeleteMemoPenyaluran: "/tjsl/memo-penyaluran/delete",
 
     Fpkk : "/tjsl/fpkk",
     CreateFpkk : "/tjsl/fpkk/create",
@@ -216,8 +218,11 @@ export const EndPointRouteTJSL = {
     MemoPenyaluranUpdate : "/tjsl/memo-penyaluran/edit",
     MemoPenyaluranHistoryLog : "/tjsl/memo-penyaluran/historylog",
     MemoPenyaluranList:"/tjsl/memo-penyaluran/list",
-    MemoPenyaluranGetDataProposal: "/tjsl/memo-penyaluran/get-proposal",
+    MemoPenyaluranGetDataMemoPayung: "/tjsl/memo-penyaluran/get-memo-payung",
     MemoPenyaluranDownload : "/tjsl/memo-penyaluran/download",
+    MemoPenyaluranRefreshDetail: "/tjsl/memo-penyaluran/refresh-detail",
+    MemoPenyaluranGetSektorName:"/tjsl/memo-penyaluran/sektors-names",
+    MemoPenyaluranGetDataProposal: "/tjsl/memo-penyaluran/get-proposal",
 
     FpkkList: "/tjsl/fpkk/list",
     fpkkStore: "/tjsl/fpkk/create",
