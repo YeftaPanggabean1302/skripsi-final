@@ -13,6 +13,7 @@ use Spatie\Activitylog\Traits\LogsActivity;
 use App\Domain\MasterData\Models\Beneficiary;
 use App\Domain\MasterData\Models\Stakeholder;
 use App\Domain\Monitoring\Models\ProgramMonitoring;
+use App\Domain\TJSL\MasterData\Models\SuratPernyataan;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -203,5 +204,10 @@ class Proposal extends Model
     public function programMonitoring(): HasOne
     {
         return $this->hasOne(ProgramMonitoring::class);
+    }
+
+    public function suratPernyataan(): HasOne
+    {
+        return $this->hasOne(SuratPernyataan::class, 'proposal_id', 'id');
     }
 }

@@ -78,6 +78,12 @@ export const RouteTJSL = {
     DetailGeneralSetting: "/tjsl/setting-parameter/general-setting/detail",
     EditGeneralSetting: "/tjsl/setting-parameter/general-setting/edit",
     DeleteGeneralSetting: "/tjsl/setting-parameter/general-setting/delete",
+
+    SuratPernyataan: "/tjsl/surat-pernyataan",
+    CreateSuratPernyataan: "/tjsl/surat-pernyataan/create",
+    DetailSuratPernyataan: "/tjsl/surat-pernyataan/detail",
+    EditSuratPernyataan: "/tjsl/surat-pernyataan/edit",
+    DeleteSuratPernyataan: "/tjsl/surat-pernyataan/delete",
     
     MemoPenyaluran: "/tjsl/memo-penyaluran",
     CreateMemoPenyaluran: "/tjsl/memo-penyaluran/create",
@@ -196,6 +202,17 @@ export const EndPointRouteTJSL = {
     GeneralSettingStore: "/tjsl/setting-parameter/general-setting/create",
     GeneralSettingDelete: "/tjsl/setting-parameter/general-setting/delete",
     GeneralSettingUpdate: "/tjsl/setting-parameter/general-setting/update",
+
+    SuratPernyataanList: "/tjsl/surat-pernyataan/list",
+    SuratPernyataanStore: "/tjsl/surat-pernyataan/create",
+    SuratPernyataanDelete: "/tjsl/surat-pernyataan/delete",
+    SuratPernyataanUpdate: "/tjsl/surat-pernyataan/update",
+    SuratPernyataanGetDataProposal: "/tjsl/surat-pernyataan/get-proposal",
+    SuratPernyataanHistoryLog: "/tjsl/surat-pernyataan/historylog",
+    SuratPernyataanEditPic: "/tjsl/surat-pernyataan/edit-pic",
+    SuratPernyataanGetPicName: "/tjsl/surat-pernyataan/pic-names",
+    SuratPernyataanDownload: "/tjsl/surat-pernyataan/download",
+    SuratPernyataanRefreshDetail: "/tjsl/surat-pernyataan",
 
     MemoPenyaluranStore : "/tjsl/memo-penyaluran/create",
     MemoPenyaluranUpdate : "/tjsl/memo-penyaluran/edit",
