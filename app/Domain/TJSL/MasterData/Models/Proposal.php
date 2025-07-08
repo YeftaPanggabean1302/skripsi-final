@@ -16,15 +16,18 @@ class Proposal extends Model
 
     protected $guarded = ['id'];
 
-    public function approvals() {
+    public function approvals()
+    {
         return $this->morphMany(Approval::class, 'requestable');
     }
 
-    public function users() {
+    public function users()
+    {
         return $this->belongsTo(User::class, 'users_pic_id', 'id');
     }
 
-    public function tema() {
+    public function tema()
+    {
         return $this->belongsTo(Tema::class, 'tema_id', 'id');
     }
 
@@ -33,7 +36,8 @@ class Proposal extends Model
         return $this->belongsTo(Wilayah::class, 'wilayah_id', 'id');
     }
 
-    public function status() {
+    public function status()
+    {
         return $this->belongsTo(StatusTJSL::class, 'status_proposal_id', 'id');
     }
 
@@ -52,13 +56,19 @@ class Proposal extends Model
         return $this->belongsTo(LembagaPenerimaBantuan::class, 'lembaga_penerima_bantuan_id', 'id');
     }
 
-    public function fsa(){
+    public function fsa()
+    {
         return $this->hasMany(FSA::class, 'proposal_id', 'id');
     }
 
     public function assessment()
     {
         return $this->hasOne(AssessmentTJSL::class, 'proposal_id', 'id');
+    }
+
+    public function fpkk()
+    {
+        return $this->hasOne(FPKK::class, 'proposal_id', 'id');
     }
 
     public function suratPernyataan()
