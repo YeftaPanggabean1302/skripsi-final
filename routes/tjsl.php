@@ -16,6 +16,7 @@ use App\Http\Controllers\TJSL\MasterData\SeettingParameter\StakeholderType\Index
 use App\Http\Controllers\TJSL\MasterData\SeettingParameter\Tema\IndexController as TemaController;
 use App\Http\Controllers\TJSL\MasterData\SeettingParameter\Sdgs\IndexController as SdgsController;
 use App\Http\Controllers\TJSL\MasterData\SeettingParameter\GeneralSetting\IndexController as GeneralSettingController;
+use App\Http\Controllers\TJSL\MasterData\SuratPernyataan\IndexController as SuratPernyataanController;
 
 Route::middleware('auth')->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
@@ -250,5 +251,29 @@ Route::middleware('auth')->group(function () {
             Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_GENERAL_SETTING_DELETE)
             ->post('/delete/{id}', [GeneralSettingController::class, 'destroy'])->name('setting-parameter.general-setting.delete');
         });
+    });
+
+    Route::prefix('surat-pernyataan')->group(function () {
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_SURAT_PERNYATAAN_VIEW)
+            ->get('/', [SuratPernyataanController::class, 'index'])->name("surat-pernyataan.index");
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_SURAT_PERNYATAAN_VIEW)
+            ->get('/list', [SuratPernyataanController::class, 'list'])->name("surat-pernyataan.list");
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_SURAT_PERNYATAAN_CREATE)
+            ->get('/create', [SuratPernyataanController::class, 'create'])->name("surat-pernyataan.create");
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_MASTER_SDG_CREATE)
+            ->post("/create", [SuratPernyataanController::class, 'store'])->name("surat-pernyataan.store");  
+        Route::post('/get-proposal', [SuratPernyataanController::class, 'getDataProposal'])->name('surat-pernyataan.get-proposal');
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_SURAT_PERNYATAAN_EDIT)
+            ->get('/edit/{id}', [SuratPernyataanController::class, 'edit'])->name("surat-pernyataan.edit");
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_SURAT_PERNYATAAN_EDIT)
+            ->get('/detail/{id}', [SuratPernyataanController::class, 'detail'])->name("surat-pernyataan.detail");
+        Route::get("historylog/{id}",[SuratPernyataanController::class,'getHistoryLogs']);
+        Route::get('/download/{id}', [SuratPernyataanController::class, 'download']);
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_SURAT_PERNYATAAN_EDIT)
+            ->get('/edit', [SuratPernyataanController::class, 'edit'])->name("surat-pernyataan.edit");
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_SURAT_PERNYATAAN_EDIT)
+            ->post('/update', [SuratPernyataanController::class, 'update'])->name("surat-pernyataan.update");
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_SURAT_PERNYATAAN_DELETE)
+            ->post('/delete/{id}', [SuratPernyataanController::class, 'destroy'])->name("surat-pernyataan.delete");
     });
 });
