@@ -5,6 +5,7 @@ namespace App\Domain\TJSL\Traits;
 use App\Domain\TJSL\MasterData\Models\Proposal as ProposalModel;
 use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\Log;
 
 trait Proposal
 {
@@ -37,5 +38,32 @@ trait Proposal
         $code = "PROP-{$numberPadded}/TJSL/SMI/{$mmyy}";
 
         return $code;
+    }
+
+    // Get select options for proposals
+    public function getSelectOptions($key = null, $value = null)
+    {
+        try {
+            if ($key === 'tahun' && $value) {
+                $query = ProposalModel::select('*')->whereYear('tahun', $value);
+
+                return $query;
+            }
+        } catch (\Exception $e) {
+            // If parsing fails, default to current year
+            Log::error('Error get data proposal code: ' . $e->getMessage());
+            return false;
+        }
+    }
+
+    public function getProposalById($id)
+    {
+        try {
+            $proposal = ProposalModel::find($id);
+            return $proposal;
+        } catch (\Exception $e) {
+            Log::error('Error fetching proposal by ID: ' . $e->getMessage());
+            return null;
+        }
     }
 }

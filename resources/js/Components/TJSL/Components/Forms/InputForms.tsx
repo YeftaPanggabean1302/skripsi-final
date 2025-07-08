@@ -137,9 +137,12 @@ const InputForm: React.FC<InputFormProperty> = ({
         }
     };
 
-    const updatedPlaceholder = maxLength
-        ? `${placeholder} (max ${maxLength} characters)`
-        : placeholder;
+    const updatedPlaceholder =
+        !placeholder || placeholder.trim() === ""
+            ? ""
+            : maxLength
+            ? `${placeholder} (max ${maxLength} characters)`
+            : placeholder;
 
     return (
         <div className="form-group m-0">
