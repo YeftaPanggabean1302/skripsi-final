@@ -33,8 +33,8 @@ export const StatusLembagaList = [
 
 export const StatusSurveiList=[
     {value:"Baru", label: "Baru"},
-    {value:"Tidak Survey", label: "Tidak Survei"},
-    {value:"Survey", label: "Survei"},
+    {value:"Tidak Survei", label: "Tidak Survei"},
+    {value:"Survei", label: "Survei"},
 ];
 
 export const StatusProposalTL = [

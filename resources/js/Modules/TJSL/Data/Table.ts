@@ -1,5 +1,3 @@
-import { head } from "lodash";
-
 export const TableMemoPayungColumns = [
     { header: "Tahun Memo Payung", accessorKey: "tahun" },
     { header: "Nomor Memo", accessorKey: "nomor_memo" },
@@ -73,7 +71,7 @@ export const TableFSAColumnsPIC = [
 ];
 
 export const TableSurveiColumns = [
-    {header: "Tahun Usulan Proposal", accessorKey: "tahun" },
+    { header: "Tahun Usulan Proposal", accessorKey: "tahun" },
     { header: "No. Proposal", accessorKey: "nomor_proposal" },
     { header: "Nama Lembaga Penerima Bantuan", accessorKey: "nama_lembaga_penerima_bantuan" },
     { header: "Tanggal FSA", accessorKey: "tanggal_fsa" },
@@ -82,7 +80,7 @@ export const TableSurveiColumns = [
     { header: "Aksi", accessorKey: "id" },
 ];
 export const TableSurveiViewColumns = [
-    {header: "Tahun Usulan Proposal", accessorKey: "tahun" },
+    { header: "Tahun Usulan Proposal", accessorKey: "tahun" },
     { header: "No. Proposal", accessorKey: "nomor_proposal" },
     { header: "Nama Lembaga Penerima Bantuan", accessorKey: "nama_lembaga_penerima_bantuan" },
     { header: "Tanggal FSA", accessorKey: "tanggal_fsa" },
@@ -92,10 +90,10 @@ export const TableSurveiViewColumns = [
     { header: "Aksi", accessorKey: "id" },
 ];
 
-export const TableAssessmentPicColumns=[
+export const TableAssessmentPicColumns = [
     { header: "Tahun Usulan Proposal", accessorKey: "tahun" },
     { header: "Nomor Proposal", accessorKey: "nomor_proposal" },
-    { header: "Tanggal Assessment", accessorKey: "tanggal_assessment"},
+    { header: "Tanggal Assessment", accessorKey: "tanggal_assessment" },
     { header: "Nama Lembaga Penerima Bantuan", accessorKey: "nama_lembaga_penerima_bantuan" },
     { header: "Jumlah Bantuan Diajukan", accessorKey: "jumlah_bantuan_diajukan" },
     { header: "Jumlah Bantuan Disetujui", accessorKey: "jumlah_bantuan_disetujui" },
@@ -104,10 +102,10 @@ export const TableAssessmentPicColumns=[
     { header: "Aksi", accessorKey: "id" },
 ];
 
-export const TableAssessmentColumns=[
+export const TableAssessmentColumns = [
     { header: "Tahun Usulan Proposal", accessorKey: "tahun" },
     { header: "Nomor Proposal", accessorKey: "nomor_proposal" },
-    { header: "Tanggal Assessment", accessorKey: "tanggal_assessment"},
+    { header: "Tanggal Assessment", accessorKey: "tanggal_assessment" },
     { header: "Nama Lembaga Penerima Bantuan", accessorKey: "nama_lembaga_penerima_bantuan" },
     { header: "Jumlah Bantuan Diajukan", accessorKey: "jumlah_bantuan_diajukan" },
     { header: "Jumlah Bantuan Disetujui", accessorKey: "jumlah_bantuan_disetujui" },
@@ -143,19 +141,54 @@ export const TableGeneralSettingColumns = [
     { header: "Nilai", accessorKey: "value" },
     { header: "Aksi", accessorKey: "id" }
 ];
-export const TableMemoPenyaluranColumns = [
-    { header: "Tahun Penyaluran", accessorKey: "tahun" },
-    { header: "Nomor Memo Payung", accessorKey: "nomor_memo" },
-    { header: "Nomor Memo Penyaluran", accessorKey: "nomor_penyaluran" },
-    { header: "Memo Penyaluran Ke-", accessorKey: "penyaluran_ke" },
-    { header: "Tanggal Memo Penyaluran", accessorKey: "tanggal" },
-    { header: "Jumlah Anggaran Total", accessorKey: "anggaran_program_tjsl" },
-    { header: "Status", accessorKey: "status" },
-    { header: "Aksi", accessorKey: "id" }
-];
 export const TableFilterSektor = [
     { header: "Nomor Proposal", accessorKey: "no_proposal" },
     { header: "Nama Lembaga Penerima Bantuan", accessorKey: "nama_lembaga_penerima_bantuan" },
     { header: "Sektor TJSL", accessorKey: "tema" },
     { header: "Anggaran Yang Disetujui", accessorKey: "anggaran_yang_disetujui" },
+];
+
+export const TableSuratPernyataanColumns = [
+    { header: "Tahun Penerimaan Bantuan", accessorKey: "tahun_penerimaan_bantuan" },
+    { header: "Nomor Proposal", accessorKey: "nomor_proposal" },
+    { header: "Nama Lembaga Penerima Bantuan", accessorKey: "nama_lembaga_penerima_bantuan" },
+    { header: "Sektor TJSL", accessorKey: "sektor" },
+    { header: "Tanggal Surat Pernyataan", accessorKey: "tanggal_surat_pernyataan" },
+    { header: "Status", accessorKey: "status" },
+    { header: "Aksi", accessorKey: "id" }
+];
+
+export const TableMemoPenyaluranColumns = [
+    { header: "Tahun Penyaluran", accessorKey: "tahun_penyaluran" },
+    { header: "Nomor Memo Payung", accessorKey: "nomor_memo_payung" },
+    { header: "Nomor Memo Penyaluran", accessorKey: "nomor_memo_penyaluran" },
+    { header: "Memo Penyaluran Ke-", accessorKey: "memo_penyaluran_ke" },
+    { header: "Tanggal Memo Penyaluran", accessorKey: "tanggal_memo_penyaluran" },
+    { header: "Jumlah Anggaran Total", accessorKey: "jumlah_anggaran_total" },
+    { header: "Status", accessorKey: "status" },
+    { header: "Aksi", accessorKey: "id" }
+];
+
+export const TableFpkksColumns = [
+    { header: "Tahun Penyaluran", accessorKey: "tahun" },
+    { header: "Nomor Proposal", accessorKey: "nomor_proposal" },
+    { header: "Nama Lembaga Penerima Bantuan", accessorKey: "nama_lembaga_penerima_bantuan" },
+    { header: "Nilai Pencairan", accessorKey: "nilai_pencairan" },
+    { header: "Nomor FPKK", accessorKey: "nomor_fpkk" },
+    { header: "Tanggal FPKK", accessorKey: "tanggal" },
+    { header: "Status", accessorKey: "status" },
+    { header: "Aksi", accessorKey: "id" }
+];
+
+
+export const TableFpkksPicColumns = [
+    { header: "Tahun Penyaluran", accessorKey: "tahun" },
+    { header: "Nomor Proposal", accessorKey: "nomor_proposal" },
+    { header: "Nama Lembaga Penerima Bantuan", accessorKey: "nama_lembaga_penerima_bantuan" },
+    { header: "Nilai Pencairan", accessorKey: "nilai_pencairan" },
+    { header: "Nomor FPKK", accessorKey: "nomor_fpkk" },
+    { header: "Tanggal FPKK", accessorKey: "tanggal" },
+    { header: "PIC PT.SMI", accessorKey: "pic_pt_smi" },
+    { header: "Status", accessorKey: "status" },
+    { header: "Aksi", accessorKey: "id" }
 ];

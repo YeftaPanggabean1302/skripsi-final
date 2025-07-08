@@ -18,6 +18,8 @@ use App\Http\Controllers\TJSL\MasterData\SeettingParameter\StakeholderType\Index
 use App\Http\Controllers\TJSL\MasterData\SeettingParameter\Tema\IndexController as TemaController;
 use App\Http\Controllers\TJSL\MasterData\SeettingParameter\Sdgs\IndexController as SdgsController;
 use App\Http\Controllers\TJSL\MasterData\SeettingParameter\GeneralSetting\IndexController as GeneralSettingController;
+use App\Http\Controllers\TJSL\FPKK\IndexController as FpkkController;
+use App\Http\Controllers\TJSL\MasterData\SuratPernyataan\IndexController as SuratPernyataanController;
 
 
 Route::middleware('auth')->group(function () {
@@ -39,12 +41,12 @@ Route::middleware('auth')->group(function () {
     });
 
     Route::prefix('proposal')->group(function () {
-        Route::middleware('permissiontjsl:'. PermissionConstant::TJSL_PROPOSAL_VIEW)->get('/', [Proposal::class, 'index'])->name('proposal.index');
-        Route::middleware('permissiontjsl:'. PermissionConstant::TJSL_PROPOSAL_VIEW_ONLY)->get('/view', [Proposal::class, 'index_view']);
-        Route::middleware('permissiontjsl:'. PermissionConstant::TJSL_PROPOSAL_CREATE)->get('/create', [Proposal::class, 'create'])->name('proposal.create');
-        Route::middleware('permissiontjsl:'. PermissionConstant::TJSL_PROPOSAL_EDIT)->get('/edit/{id}', [Proposal::class, 'edit'])->name('proposal.edit');
-        Route::middleware('permissiontjsl:'. PermissionConstant::TJSL_PROPOSAL_VIEW)->get('/detail/{id}', [Proposal::class, 'detail'])->name('proposal.detail');
-        Route::middleware('permissiontjsl:'. PermissionConstant::TJSL_PROPOSAL_VIEW_ONLY)->get('/detail/view/{id}', [Proposal::class, 'detail_view']);
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_PROPOSAL_VIEW)->get('/', [Proposal::class, 'index'])->name('proposal.index');
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_PROPOSAL_VIEW_ONLY)->get('/view', [Proposal::class, 'index_view']);
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_PROPOSAL_CREATE)->get('/create', [Proposal::class, 'create'])->name('proposal.create');
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_PROPOSAL_EDIT)->get('/edit/{id}', [Proposal::class, 'edit'])->name('proposal.edit');
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_PROPOSAL_VIEW)->get('/detail/{id}', [Proposal::class, 'detail'])->name('proposal.detail');
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_PROPOSAL_VIEW_ONLY)->get('/detail/view/{id}', [Proposal::class, 'detail_view']);
 
 
         Route::post('/store', [Proposal::class, 'store']);
@@ -104,58 +106,56 @@ Route::middleware('auth')->group(function () {
         Route::post('/suggestion', [Stakeholder::class, 'getSuggestion']);
     });
 
-    Route::prefix('fsa')->group(function(){
-        Route::middleware('permissiontjsl:'.PermissionConstant::TJSL_FSA_VIEW)->get('/',[FSAController::class, 'index'])->name('fsa.index');
-        Route::middleware('permissiontjsl:'.PermissionConstant::TJSL_FSA_CREATE)->get('/create',[FSAController::class, 'create'])->name('fsa.create');
-        Route::middleware('permissiontjsl:'.PermissionConstant::TJSL_FSA_VIEW)->get('/list',[FSAController::class, 'list'])->name('fsa.list');
-        Route::middleware('permissiontjsl:'.PermissionConstant::TJSL_FSA_VIEW)->get('/detail/{id}',[FSAController::class, 'detail'])->name('fsa.detail');
-        Route::middleware('permissiontjsl:'.PermissionConstant::TJSL_FSA_EDIT)->get("/edit/{id}", [FSAController::class, 'edit'])->name("fsa.edit");
-        Route::get("historylog/{id}",[FSAController::class,'getHistoryLogs']);
+    Route::prefix('fsa')->group(function () {
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_FSA_VIEW)->get('/', [FSAController::class, 'index'])->name('fsa.index');
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_FSA_CREATE)->get('/create', [FSAController::class, 'create'])->name('fsa.create');
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_FSA_VIEW)->get('/list', [FSAController::class, 'list'])->name('fsa.list');
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_FSA_VIEW)->get('/detail/{id}', [FSAController::class, 'detail'])->name('fsa.detail');
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_FSA_EDIT)->get("/edit/{id}", [FSAController::class, 'edit'])->name("fsa.edit");
+        Route::get("historylog/{id}", [FSAController::class, 'getHistoryLogs']);
         Route::get('/download/{id}', [FSAController::class, 'download']);
-       
+
         Route::post("/edit", [FSAController::class, 'update'])->name("fsa.update");
         Route::post('/delete/{id}', [FSAController::class, 'delete']);
         Route::post('/get-proposal', [FSAController::class, 'getDataProposal'])->name('fsa.get-proposal');
-        Route::post('/create',[FSAController::class, 'store'])->name('fsa.store');
+        Route::post('/create', [FSAController::class, 'store'])->name('fsa.store');
         Route::post('/edit-pic/{id}', [FSAController::class, 'editPic'])->name('tjsl.fsa.edit-pic');
         Route::get('/pic-names', [FSAController::class, 'getAllPicNames']);
         Route::post('/refresh-detail/{id}', [FSAController::class, 'refreshDetail'])->name('fsa.refresh-detail');
     });
 
     Route::prefix('survei')->group(function () {
-        Route::middleware('permissiontjsl:'.PermissionConstant::TJSL_SURVEY_VIEW)->get('/', [SurveiController::class, 'index'])->name('survei.index');
-        Route::middleware('permissiontjsl:'.PermissionConstant::TJSL_SURVEY_EDIT)->get("/edit/{id}", [SurveiController::class, 'edit'])->name("survei.edit");
-        Route::middleware('permissiontjsl:'.PermissionConstant::TJSL_SURVEY_VIEW)->get('/list',[SurveiController::class, 'list'])->name('survei.list');
-        Route::middleware('permissiontjsl:'.PermissionConstant::TJSL_SURVEY_VIEW)->get('/detail/{id}', [SurveiController::class, 'detail'])->name('survei.detail');
-        Route::get("historylog/{id}",[SurveiController::class,'getHistoryLogs']);
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_SURVEY_VIEW)->get('/', [SurveiController::class, 'index'])->name('survei.index');
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_SURVEY_EDIT)->get("/edit/{id}", [SurveiController::class, 'edit'])->name("survei.edit");
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_SURVEY_VIEW)->get('/list', [SurveiController::class, 'list'])->name('survei.list');
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_SURVEY_VIEW)->get('/detail/{id}', [SurveiController::class, 'detail'])->name('survei.detail');
+        Route::get("historylog/{id}", [SurveiController::class, 'getHistoryLogs']);
         Route::get('/download/{id}', [SurveiController::class, 'download']);
 
         Route::post('/get-proposal', [SurveiController::class, 'getDataProposal'])->name('survei.get-proposal');
         Route::post("/edit", [SurveiController::class, 'update'])->name("survei.update");
-        Route::post('/set-tidak-survey/{id}', [SurveiController::class,'setTidakSurvei']);
+        Route::post('/set-tidak-survey/{id}', [SurveiController::class, 'setTidakSurvei']);
         Route::post('/refresh-detail/{id}', [SurveiController::class, 'refreshDetail'])->name('survei.refresh-detail');
         Route::post('/edit-pic/{id}', [SurveiController::class, 'editPic'])->name('tjsl.survei.edit-pic');
-        
     });
 
-        Route::prefix('assessment')->group(function(){
-        Route::middleware('permissiontjsl:'.PermissionConstant::TJSL_ASSESSMENT_VIEW)->get('/',[AssessmentController::class,'index'])->name('assessment.index');
-        Route::middleware('permissiontjsl:'.PermissionConstant::TJSL_ASSESSMENT_VIEW)->get('/list',[AssessmentController::class,'list'])->name('assessment.list');
-        Route::middleware('permissiontjsl:'.PermissionConstant::TJSL_ASSESSMENT_CREATE)->get('/create',[AssessmentController::class, 'create'])->name('assessment.create');
-        Route::middleware('permissiontjsl:'.PermissionConstant::TJSL_ASSESSMENT_VIEW)->get('/detail/{id}',[AssessmentController::class, 'detail'])->name('assessment.detail');
-        Route::middleware('permissiontjsl:'.PermissionConstant::TJSL_ASSESSMENT_EDIT)->get("/edit/{id}", [AssessmentController::class, 'edit'])->name("assessment.edit");
-        Route::get("historylog/{id}",[AssessmentController::class,'getHistoryLogs']);
+    Route::prefix('assessment')->group(function () {
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_ASSESSMENT_VIEW)->get('/', [AssessmentController::class, 'index'])->name('assessment.index');
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_ASSESSMENT_VIEW)->get('/list', [AssessmentController::class, 'list'])->name('assessment.list');
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_ASSESSMENT_CREATE)->get('/create', [AssessmentController::class, 'create'])->name('assessment.create');
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_ASSESSMENT_VIEW)->get('/detail/{id}', [AssessmentController::class, 'detail'])->name('assessment.detail');
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_ASSESSMENT_EDIT)->get("/edit/{id}", [AssessmentController::class, 'edit'])->name("assessment.edit");
+        Route::get("historylog/{id}", [AssessmentController::class, 'getHistoryLogs']);
         Route::get('/download/{id}', [AssessmentController::class, 'download']);
         
 
         Route::post('/get-proposal', [AssessmentController::class, 'getDataProposal'])->name('assessment.get-proposal');
-        Route::post('/create',[AssessmentController::class, 'store'])->name('assessment.store');
-        Route::post('/get-proposal',[AssessmentController::class,'getDataProposal']);
-        Route::post('/edit',[AssessmentController::class,'update'])->name('assessment.update');
+        Route::post('/create', [AssessmentController::class, 'store'])->name('assessment.store');
+        Route::post('/get-proposal', [AssessmentController::class, 'getDataProposal']);
+        Route::post('/edit', [AssessmentController::class, 'update'])->name('assessment.update');
         Route::post('/edit-pic/{id}', [AssessmentController::class, 'editPic'])->name('tjsl.assessment.edit-pic');
         Route::post('/delete/{id}', [AssessmentController::class, 'delete']);
-        
-        });
+    });
 
         Route::prefix('memo-penyaluran')->group(function(){
         Route::get('/',[MemoPenyaluranController::class,'index'])->name('memo-penyaluran.index');
@@ -176,97 +176,131 @@ Route::middleware('auth')->group(function () {
 
         Route::prefix('partai')->group(function () {
             Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_MASTER_PARTAI_VIEW)
-            ->get("/", [PartaiController::class, 'index'])->name("setting-parameter.partai.index");
+                ->get("/", [PartaiController::class, 'index'])->name("setting-parameter.partai.index");
             Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_MASTER_PARTAI_VIEW)
-            ->get('/list', [PartaiController::class, 'list'])->name('setting-parameter.partai.list');
+                ->get('/list', [PartaiController::class, 'list'])->name('setting-parameter.partai.list');
             Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_MASTER_PARTAI_CREATE)
-            ->get("/create", [PartaiController::class, 'create'])->name("setting-parameter.partai.create");
+                ->get("/create", [PartaiController::class, 'create'])->name("setting-parameter.partai.create");
             Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_MASTER_PARTAI_CREATE)
-            ->post("/create", [PartaiController::class, 'store'])->name("setting-parameter.partai.store");
+                ->post("/create", [PartaiController::class, 'store'])->name("setting-parameter.partai.store");
             Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_MASTER_PARTAI_EDIT)
-            ->get('/detail/{id}', [PartaiController::class, 'detail'])->name('setting-parameter.partai.detail');
+                ->get('/detail/{id}', [PartaiController::class, 'detail'])->name('setting-parameter.partai.detail');
             Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_MASTER_PARTAI_EDIT)
-            ->get('/edit/{id}', [PartaiController::class, 'edit'])->name('setting-parameter.partai.edit');
+                ->get('/edit/{id}', [PartaiController::class, 'edit'])->name('setting-parameter.partai.edit');
             Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_MASTER_PARTAI_EDIT)
-            ->post('/update', [PartaiController::class, 'update'])->name('setting-parameter.partai.update');
+                ->post('/update', [PartaiController::class, 'update'])->name('setting-parameter.partai.update');
             Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_MASTER_PARTAI_DELETE)
-            ->post('/delete/{id}', [PartaiController::class, 'destroy'])->name('setting-parameter.partai.delete');
+                ->post('/delete/{id}', [PartaiController::class, 'destroy'])->name('setting-parameter.partai.delete');
         });
 
         Route::prefix('stakeholder-type')->group(function () {
             Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_MASTER_JENIS_STAKEHOLDER_VIEW)
-            ->get("/", [StakeholderTypeController::class, 'index'])->name("setting-parameter.stakeholder-type.index");
+                ->get("/", [StakeholderTypeController::class, 'index'])->name("setting-parameter.stakeholder-type.index");
             Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_MASTER_JENIS_STAKEHOLDER_VIEW)
-            ->get('/list', [StakeholderTypeController::class, 'list'])->name('setting-parameter.stakeholder-type.list');
+                ->get('/list', [StakeholderTypeController::class, 'list'])->name('setting-parameter.stakeholder-type.list');
             Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_MASTER_JENIS_STAKEHOLDER_CREATE)
-            ->get("/create", [StakeholderTypeController::class, 'create'])->name("setting-parameter.stakeholder-type.create");
+                ->get("/create", [StakeholderTypeController::class, 'create'])->name("setting-parameter.stakeholder-type.create");
             Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_MASTER_JENIS_STAKEHOLDER_CREATE)
-            ->post("/create", [StakeholderTypeController::class, 'store'])->name("setting-parameter.stakeholder-type.store");            
+                ->post("/create", [StakeholderTypeController::class, 'store'])->name("setting-parameter.stakeholder-type.store");
             Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_MASTER_JENIS_STAKEHOLDER_EDIT)
-            ->get('/detail/{id}', [StakeholderTypeController::class, 'detail'])->name('setting-parameter.stakeholder-type.detail');
+                ->get('/detail/{id}', [StakeholderTypeController::class, 'detail'])->name('setting-parameter.stakeholder-type.detail');
             Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_MASTER_JENIS_STAKEHOLDER_EDIT)
-            ->get('/edit/{id}', [StakeholderTypeController::class, 'edit'])->name('setting-parameter.stakeholder-type.edit');
+                ->get('/edit/{id}', [StakeholderTypeController::class, 'edit'])->name('setting-parameter.stakeholder-type.edit');
             Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_MASTER_JENIS_STAKEHOLDER_EDIT)
-            ->post('/update', [StakeholderTypeController::class, 'update'])->name('setting-parameter.stakeholder-type.update');
+                ->post('/update', [StakeholderTypeController::class, 'update'])->name('setting-parameter.stakeholder-type.update');
             Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_MASTER_JENIS_STAKEHOLDER_DELETE)
-            ->post('/delete/{id}', [StakeholderTypeController::class, 'destroy'])->name('setting-parameter.stakeholder-type.delete');
+                ->post('/delete/{id}', [StakeholderTypeController::class, 'destroy'])->name('setting-parameter.stakeholder-type.delete');
         });
 
         Route::prefix('tema')->group(function () {
             Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_MASTER_TEMA_VIEW)
-            ->get("/", [TemaController::class, 'index'])->name("setting-parameter.tema.index");
+                ->get("/", [TemaController::class, 'index'])->name("setting-parameter.tema.index");
             Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_MASTER_TEMA_VIEW)
-            ->get('/list', [TemaController::class, 'list'])->name('setting-parameter.tema.list');
+                ->get('/list', [TemaController::class, 'list'])->name('setting-parameter.tema.list');
             Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_MASTER_TEMA_CREATE)
-            ->get("/create", [TemaController::class, 'create'])->name("setting-parameter.tema.create");
+                ->get("/create", [TemaController::class, 'create'])->name("setting-parameter.tema.create");
             Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_MASTER_TEMA_CREATE)
-            ->post("/create", [TemaController::class, 'store'])->name("setting-parameter.tema.store");
+                ->post("/create", [TemaController::class, 'store'])->name("setting-parameter.tema.store");
             Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_MASTER_TEMA_EDIT)
-            ->get('/detail/{id}', [TemaController::class, 'detail'])->name('setting-parameter.tema.detail');
+                ->get('/detail/{id}', [TemaController::class, 'detail'])->name('setting-parameter.tema.detail');
             Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_MASTER_TEMA_EDIT)
-            ->get('/edit/{id}', [TemaController::class, 'edit'])->name('setting-parameter.tema.edit');
+                ->get('/edit/{id}', [TemaController::class, 'edit'])->name('setting-parameter.tema.edit');
             Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_MASTER_TEMA_EDIT)
-            ->post('/update', [TemaController::class, 'update'])->name('setting-parameter.tema.update');
+                ->post('/update', [TemaController::class, 'update'])->name('setting-parameter.tema.update');
             Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_MASTER_TEMA_DELETE)
-            ->post('/delete/{id}', [TemaController::class, 'destroy'])->name('setting-parameter.tema.delete');
+                ->post('/delete/{id}', [TemaController::class, 'destroy'])->name('setting-parameter.tema.delete');
         });
 
         Route::prefix('sdgs')->group(function () {
             Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_MASTER_SDG_VIEW)
-            ->get("/", [SdgsController::class, 'index'])->name("setting-parameter.sdgs.index");
+                ->get("/", [SdgsController::class, 'index'])->name("setting-parameter.sdgs.index");
             Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_MASTER_SDG_VIEW)
-            ->get('/list', [SdgsController::class, 'list'])->name('setting-parameter.sdgs.list');
+                ->get('/list', [SdgsController::class, 'list'])->name('setting-parameter.sdgs.list');
             Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_MASTER_SDG_CREATE)
-            ->get("/create", [SdgsController::class, 'create'])->name("setting-parameter.sdgs.create");
+                ->get("/create", [SdgsController::class, 'create'])->name("setting-parameter.sdgs.create");
             Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_MASTER_SDG_CREATE)
-            ->post("/create", [SdgsController::class, 'store'])->name("setting-parameter.sdgs.store");            
+                ->post("/create", [SdgsController::class, 'store'])->name("setting-parameter.sdgs.store");
             Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_MASTER_SDG_EDIT)
-            ->get('/detail/{id}', [SdgsController::class, 'detail'])->name('setting-parameter.sdgs.detail');
+                ->get('/detail/{id}', [SdgsController::class, 'detail'])->name('setting-parameter.sdgs.detail');
             Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_MASTER_SDG_EDIT)
-            ->get('/edit/{id}', [SdgsController::class, 'edit'])->name('setting-parameter.sdgs.edit');
+                ->get('/edit/{id}', [SdgsController::class, 'edit'])->name('setting-parameter.sdgs.edit');
             Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_MASTER_SDG_EDIT)
-            ->post('/update', [SdgsController::class, 'update'])->name('setting-parameter.sdgs.update');
+                ->post('/update', [SdgsController::class, 'update'])->name('setting-parameter.sdgs.update');
             Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_MASTER_SDG_DELETE)
-            ->post('/delete/{id}', [SdgsController::class, 'destroy'])->name('setting-parameter.sdgs.delete');
+                ->post('/delete/{id}', [SdgsController::class, 'destroy'])->name('setting-parameter.sdgs.delete');
         });
 
         Route::prefix('general-setting')->group(function () {
             Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_GENERAL_SETTING_VIEW)
-            ->get("/", [GeneralSettingController::class, 'index'])->name("setting-parameter.general-setting.index");
+                ->get("/", [GeneralSettingController::class, 'index'])->name("setting-parameter.general-setting.index");
             Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_GENERAL_SETTING_VIEW)
-            ->get('/list', [GeneralSettingController::class, 'list'])->name('setting-parameter.general-setting.list');
+                ->get('/list', [GeneralSettingController::class, 'list'])->name('setting-parameter.general-setting.list');
             Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_GENERAL_SETTING_CREATE)
-            ->get("/create", [GeneralSettingController::class, 'create'])->name("setting-parameter.general-setting.create");
+                ->get("/create", [GeneralSettingController::class, 'create'])->name("setting-parameter.general-setting.create");
             Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_GENERAL_SETTING_CREATE)
-            ->post("/create", [GeneralSettingController::class, 'store'])->name("setting-parameter.general-setting.store");            
+                ->post("/create", [GeneralSettingController::class, 'store'])->name("setting-parameter.general-setting.store");
             Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_GENERAL_SETTING_EDIT)
-            ->get('/detail/{id}', [GeneralSettingController::class, 'detail'])->name('setting-parameter.general-setting.detail');
+                ->get('/detail/{id}', [GeneralSettingController::class, 'detail'])->name('setting-parameter.general-setting.detail');
             Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_GENERAL_SETTING_EDIT)
-            ->get('/edit/{id}', [GeneralSettingController::class, 'edit'])->name('setting-parameter.general-setting.edit');
+                ->get('/edit/{id}', [GeneralSettingController::class, 'edit'])->name('setting-parameter.general-setting.edit');
             Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_GENERAL_SETTING_EDIT)
-            ->post('/update', [GeneralSettingController::class, 'update'])->name('setting-parameter.general-setting.update');
+                ->post('/update', [GeneralSettingController::class, 'update'])->name('setting-parameter.general-setting.update');
             Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_GENERAL_SETTING_DELETE)
-            ->post('/delete/{id}', [GeneralSettingController::class, 'destroy'])->name('setting-parameter.general-setting.delete');
+                ->post('/delete/{id}', [GeneralSettingController::class, 'destroy'])->name('setting-parameter.general-setting.delete');
         });
+    });
+
+    Route::prefix('fpkk')->group(function () {
+        Route::get('/', [FpkkController::class, 'index'])->name('fpkk.index');
+        Route::get('/create', [FpkkController::class, 'create'])->name('fpkk.create');
+        Route::get('/detail/{id}', [FpkkController::class, 'detail'])->name('fpkk.detail');
+        Route::get('/edit/{id}', [FpkkController::class, 'edit'])->name('fpkk.edit');
+        Route::post('/store', [FpkkController::class, 'store'])->name('fpkk.store');
+        Route::post('/update', [FpkkController::class, 'update'])->name('fpkk.update');
+        Route::post('/delete/{id}', [FpkkController::class, 'delete']);
+    });
+
+    Route::prefix('surat-pernyataan')->group(function () {
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_SURAT_PERNYATAAN_VIEW)
+            ->get('/', [SuratPernyataanController::class, 'index'])->name("surat-pernyataan.index");
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_SURAT_PERNYATAAN_VIEW)
+            ->get('/list', [SuratPernyataanController::class, 'list'])->name("surat-pernyataan.list");
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_SURAT_PERNYATAAN_CREATE)
+            ->get('/create', [SuratPernyataanController::class, 'create'])->name("surat-pernyataan.create");
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_MASTER_SDG_CREATE)
+            ->post("/create", [SuratPernyataanController::class, 'store'])->name("surat-pernyataan.store");
+        Route::post('/get-proposal', [SuratPernyataanController::class, 'getDataProposal'])->name('surat-pernyataan.get-proposal');
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_SURAT_PERNYATAAN_EDIT)
+            ->get('/edit/{id}', [SuratPernyataanController::class, 'edit'])->name("surat-pernyataan.edit");
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_SURAT_PERNYATAAN_EDIT)
+            ->get('/detail/{id}', [SuratPernyataanController::class, 'detail'])->name("surat-pernyataan.detail");
+        Route::get("historylog/{id}", [SuratPernyataanController::class, 'getHistoryLogs']);
+        Route::get('/download/{id}', [SuratPernyataanController::class, 'download']);
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_SURAT_PERNYATAAN_EDIT)
+            ->get('/edit', [SuratPernyataanController::class, 'edit'])->name("surat-pernyataan.edit");
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_SURAT_PERNYATAAN_EDIT)
+            ->post('/update', [SuratPernyataanController::class, 'update'])->name("surat-pernyataan.update");
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_SURAT_PERNYATAAN_DELETE)
+            ->post('/delete/{id}', [SuratPernyataanController::class, 'destroy'])->name("surat-pernyataan.delete");
     });
 });

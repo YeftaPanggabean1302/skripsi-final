@@ -20,7 +20,7 @@ interface DetailProps {
     details: {
         id: number;
         status: { status: string };
-        tanggal_survei: string;
+        tanggal_survey: string;
         lokasi_alamat: string;
         dokument: string;
         kegiatan_survey: string;
@@ -214,7 +214,7 @@ const Detail = () => {
                         program_kegiatan: details.fsa.proposal.program_kegiatan,
                         nominal_bantuan: details.fsa.jumlah_bantuan_diajukan,
                         tanggal_survei: formatTanggalFSA(
-                            details.tanggal_survei || "Tidak ada survei",
+                            details.tanggal_survey || "Tidak ada survei",
                         ),
                         lokasi_alamat: (() => {
                             const formatList = (arr: string[]) => {
@@ -286,7 +286,7 @@ const Detail = () => {
                             >
                                 Baru
                             </button>
-                        ) : details.status?.status === "Tidak Survey" ? (
+                        ) : details.status?.status === "Tidak Survei" ? (
                             <button
                                 type="button"
                                 className=" badge-secondary-tjsl-survei ml-2"
@@ -347,7 +347,7 @@ const Detail = () => {
                                 ]) && (
                                     <>
                                         {details.status?.status ===
-                                            "Survey" && (
+                                            "Survei" && (
                                             <EditButton
                                                 label=" Survei"
                                                 addClass="ml-2"
@@ -356,7 +356,7 @@ const Detail = () => {
                                         )}
 
                                         {details.status?.status ===
-                                            "Tidak Survey" && (
+                                            "Tidak Survei" && (
                                             <EditButtonSurvei
                                                 label="Butuh survei"
                                                 addClass="ml-2"
@@ -364,9 +364,9 @@ const Detail = () => {
                                             />
                                         )}
 
-                                        {details.status?.status !== "Survey" &&
+                                        {details.status?.status !== "Survei" &&
                                             details.status?.status !==
-                                                "Tidak Survey" && (
+                                                "Tidak Survei" && (
                                                 <>
                                                     <EditButtonSurvei
                                                         label="Butuh survei"

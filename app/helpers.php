@@ -6,6 +6,7 @@ use App\Domain\IAM\Models\User;
 use Illuminate\Database\Eloquent\Collection;
 use App\Domain\MasterData\Models\TemplateForm;
 use App\Domain\Notification\Models\ReminderLog;
+use App\Domain\TJSL\MasterData\Models\GeneralSetting;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Log;
 
@@ -323,5 +324,18 @@ if (!function_exists('formatDate')) {
         $unixId = $uploader . '_' . $timestamp . '_' . $originalName;
 
         return $unixId;
+    }
+}
+
+if (!function_exists('getSettingTJSL')) {
+
+    function getSettingTJSL(?string $key): ?string
+    {
+        if (empty($key)) {
+            return null;
+        }
+        $setting = GeneralSetting::where('name', $key)->first();
+
+        return $setting;
     }
 }

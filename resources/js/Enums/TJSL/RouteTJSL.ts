@@ -1,5 +1,3 @@
-import Detail from "@/Pages/Notifications/Detail";
-
 export const RouteTJSL = {
     Dashboard: "/tjsl",
 
@@ -28,7 +26,6 @@ export const RouteTJSL = {
     DetailLembagaPenerimaBantuan: "/tjsl/lembaga-penerima-bantuan/detail",
     DetailViewLembagaPenerimaBantuan: "/tjsl/lembaga-penerima-bantuan/detail/view",
     EditLembagaPenerimaBantuan: "/tjsl/lembaga-penerima-bantuan/edit",
-//  DeleteLembagaPenerimaBantuan: "/tjsl/lembaga-penerima-bantuan/delete",
 
     FSA: "/tjsl/fsa",
     CreateFSA: "/tjsl/fsa/create",
@@ -65,7 +62,6 @@ export const RouteTJSL = {
     DetailTema: "/tjsl/setting-parameter/tema/detail",
     EditTema: "/tjsl/setting-parameter/tema/edit",
     DeleteTema: "/tjsl/setting-parameter/tema/delete",
-    
 
     Sdgs: "/tjsl/setting-parameter/sdgs",
     CreateSdgs: "/tjsl/setting-parameter/sdgs/create",
@@ -86,6 +82,17 @@ export const RouteTJSL = {
     EditMemoPenyaluran: "/tjsl/memo-penyaluran/edit",
     DeleteMemoPenyaluran: "/tjsl/memo-penyaluran/delete",
     SektorTjslFilter:"tjsl/memo-penyaluran/sektor",
+
+    SuratPernyataan: "/tjsl/surat-pernyataan",
+    CreateSuratPernyataan: "/tjsl/surat-pernyataan/create",
+    DetailSuratPernyataan: "/tjsl/surat-pernyataan/detail",
+    EditSuratPernyataan: "/tjsl/surat-pernyataan/edit",
+    DeleteSuratPernyataan: "/tjsl/surat-pernyataan/delete",
+
+    Fpkk : "/tjsl/fpkk",
+    CreateFpkk : "/tjsl/fpkk/create",
+    DetailFpkk : "/tjsl/fpkk/detail",
+    EditFpkk : "/tjsl/fpkk/edit",
 };
 
 export const EndPointRouteTJSL = {
@@ -121,8 +128,6 @@ export const EndPointRouteTJSL = {
     StakeholderSuggestion: "/tjsl/stakeholder/suggestion",
 
     LembagaPenerimaBantuanList: "/tjsl/lembaga-penerima-bantuan/list",
-    //ini dulu
-
 
     StakeholderList: "/tjsl/stakeholder/get-list-stakeholder",
 
@@ -173,7 +178,6 @@ export const EndPointRouteTJSL = {
     AssessmentEditPic: "/tjsl/assessment/edit-pic",
     AssessmentDelete: "/tjsl/assessment/delete",
 
-
     PartaiList: "/tjsl/setting-parameter/partai/list",
     PartaiStore: "/tjsl/setting-parameter/partai/create",
     PartaiDelete: "/tjsl/setting-parameter/partai/delete",
@@ -188,7 +192,7 @@ export const EndPointRouteTJSL = {
     TemaStore: "/tjsl/setting-parameter/tema/create",
     TemaDelete: "/tjsl/setting-parameter/tema/delete",
     TemaUpdate: "/tjsl/setting-parameter/tema/update",
-    
+
     SdgsList: "/tjsl/setting-parameter/sdgs/list",
     SdgsStore: "/tjsl/setting-parameter/sdgs/create",
     SdgsDelete: "/tjsl/setting-parameter/sdgs/delete",
@@ -199,6 +203,17 @@ export const EndPointRouteTJSL = {
     GeneralSettingDelete: "/tjsl/setting-parameter/general-setting/delete",
     GeneralSettingUpdate: "/tjsl/setting-parameter/general-setting/update",
 
+    SuratPernyataanList: "/tjsl/surat-pernyataan/list",
+    SuratPernyataanStore: "/tjsl/surat-pernyataan/create",
+    SuratPernyataanDelete: "/tjsl/surat-pernyataan/delete",
+    SuratPernyataanUpdate: "/tjsl/surat-pernyataan/update",
+    SuratPernyataanGetDataProposal: "/tjsl/surat-pernyataan/get-proposal",
+    SuratPernyataanHistoryLog: "/tjsl/surat-pernyataan/historylog",
+    SuratPernyataanEditPic: "/tjsl/surat-pernyataan/edit-pic",
+    SuratPernyataanGetPicName: "/tjsl/surat-pernyataan/pic-names",
+    SuratPernyataanDownload: "/tjsl/surat-pernyataan/download",
+    SuratPernyataanRefreshDetail: "/tjsl/surat-pernyataan",
+
     MemoPenyaluranStore : "/tjsl/memo-penyaluran/create",
     MemoPenyaluranUpdate : "/tjsl/memo-penyaluran/edit",
     MemoPenyaluranHistoryLog : "/tjsl/memo-penyaluran/historylog",
@@ -207,4 +222,13 @@ export const EndPointRouteTJSL = {
     MemoPenyaluranDownload : "/tjsl/memo-penyaluran/download",
     MemoPenyaluranRefreshDetail: "/tjsl/memo-penyaluran/refresh-detail",
     MemoPenyaluranGetSektorName:"/tjsl/memo-penyaluran/sektors-names",
+    MemoPenyaluranGetDataProposal: "/tjsl/memo-penyaluran/get-proposal",
+
+    FpkkList: "/tjsl/fpkk/list",
+    fpkkStore: "/tjsl/fpkk/create",
+    fpkkUpdate: "/tjsl/fpkk/edit",
+    fpkkHistoryLog: "/tjsl/fpkk/historylog",
+    fpkkGetDataProposal: "/tjsl/fpkk/get-proposal",
+    fpkkGetPicName: "/tjsl/fpkk/pic-names",
+    fpkkDownload: "/tjsl/fpkk/download",
 };

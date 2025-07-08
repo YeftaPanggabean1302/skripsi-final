@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 
 interface SelectBoxItem {
+    id?: string | number; // Optional id for backward compatibility
     value: string | number;
     label: string | number;
 }
@@ -75,7 +76,7 @@ const SelectForm: React.FC<SelectFormProps> = ({
                 </option>{" "}
                 {/* Placeholder option */}
                 {items.map((item) => (
-                    <option key={item.value} value={item.value}>
+                    <option key={item.value} value={item.id !== undefined ? item.id : item.value}>
                         {item.label}
                     </option>
                 ))}
