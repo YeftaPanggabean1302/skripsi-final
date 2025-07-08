@@ -78,6 +78,14 @@ export const RouteTJSL = {
     DetailGeneralSetting: "/tjsl/setting-parameter/general-setting/detail",
     EditGeneralSetting: "/tjsl/setting-parameter/general-setting/edit",
     DeleteGeneralSetting: "/tjsl/setting-parameter/general-setting/delete",
+
+    MemoPenyaluran: "/tjsl/memo-penyaluran",
+    CreateMemoPenyaluran: "/tjsl/memo-penyaluran/create",
+    DetailMemoPenyaluran: "/tjsl/memo-penyaluran/detail",
+    DetailMemoPenyaluranSektor: "/tjsl/memo-penyaluran/sektor",
+    EditMemoPenyaluran: "/tjsl/memo-penyaluran/edit",
+    DeleteMemoPenyaluran: "/tjsl/memo-penyaluran/delete",
+    SektorTjslFilter:"tjsl/memo-penyaluran/sektor",
 };
 
 export const EndPointRouteTJSL = {
@@ -190,4 +198,13 @@ export const EndPointRouteTJSL = {
     GeneralSettingStore: "/tjsl/setting-parameter/general-setting/create",
     GeneralSettingDelete: "/tjsl/setting-parameter/general-setting/delete",
     GeneralSettingUpdate: "/tjsl/setting-parameter/general-setting/update",
+
+    MemoPenyaluranStore : "/tjsl/memo-penyaluran/create",
+    MemoPenyaluranUpdate : "/tjsl/memo-penyaluran/edit",
+    MemoPenyaluranHistoryLog : "/tjsl/memo-penyaluran/historylog",
+    MemoPenyaluranList:"/tjsl/memo-penyaluran/list",
+    MemoPenyaluranGetDataMemoPayung: "/tjsl/memo-penyaluran/get-memo-payung",
+    MemoPenyaluranDownload : "/tjsl/memo-penyaluran/download",
+    MemoPenyaluranRefreshDetail: "/tjsl/memo-penyaluran/refresh-detail",
+    MemoPenyaluranGetSektorName:"/tjsl/memo-penyaluran/sektors-names",
 };

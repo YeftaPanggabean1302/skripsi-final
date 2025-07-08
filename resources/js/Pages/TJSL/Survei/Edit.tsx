@@ -437,7 +437,7 @@ const Edit = ({
                         <div className="col-6">
                             <InputForm
                                 type="text"
-                                label="Nama Lembaga Penyalur Bantuan"
+                                label="Nama Lembaga Penerima Bantuan"
                                 name="nama"
                                 value={formState.nama}
                                 readOnly={true}

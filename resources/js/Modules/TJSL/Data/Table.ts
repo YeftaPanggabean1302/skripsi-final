@@ -143,3 +143,19 @@ export const TableGeneralSettingColumns = [
     { header: "Nilai", accessorKey: "value" },
     { header: "Aksi", accessorKey: "id" }
 ];
+export const TableMemoPenyaluranColumns = [
+    { header: "Tahun Penyaluran", accessorKey: "tahun" },
+    { header: "Nomor Memo Payung", accessorKey: "nomor_memo" },
+    { header: "Nomor Memo Penyaluran", accessorKey: "nomor_penyaluran" },
+    { header: "Memo Penyaluran Ke-", accessorKey: "penyaluran_ke" },
+    { header: "Tanggal Memo Penyaluran", accessorKey: "tanggal" },
+    { header: "Jumlah Anggaran Total", accessorKey: "anggaran_program_tjsl" },
+    { header: "Status", accessorKey: "status" },
+    { header: "Aksi", accessorKey: "id" }
+];
+export const TableFilterSektor = [
+    { header: "Nomor Proposal", accessorKey: "no_proposal" },
+    { header: "Nama Lembaga Penerima Bantuan", accessorKey: "nama_lembaga_penerima_bantuan" },
+    { header: "Sektor TJSL", accessorKey: "tema" },
+    { header: "Anggaran Yang Disetujui", accessorKey: "anggaran_yang_disetujui" },
+];
