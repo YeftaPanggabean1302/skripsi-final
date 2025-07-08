@@ -1,5 +1,3 @@
-import Detail from "@/Pages/Notifications/Detail";
-
 export const RouteTJSL = {
     Dashboard: "/tjsl",
 
@@ -28,7 +26,6 @@ export const RouteTJSL = {
     DetailLembagaPenerimaBantuan: "/tjsl/lembaga-penerima-bantuan/detail",
     DetailViewLembagaPenerimaBantuan: "/tjsl/lembaga-penerima-bantuan/detail/view",
     EditLembagaPenerimaBantuan: "/tjsl/lembaga-penerima-bantuan/edit",
-//  DeleteLembagaPenerimaBantuan: "/tjsl/lembaga-penerima-bantuan/delete",
 
     FSA: "/tjsl/fsa",
     CreateFSA: "/tjsl/fsa/create",
@@ -65,7 +62,6 @@ export const RouteTJSL = {
     DetailTema: "/tjsl/setting-parameter/tema/detail",
     EditTema: "/tjsl/setting-parameter/tema/edit",
     DeleteTema: "/tjsl/setting-parameter/tema/delete",
-    
 
     Sdgs: "/tjsl/setting-parameter/sdgs",
     CreateSdgs: "/tjsl/setting-parameter/sdgs/create",
@@ -78,12 +74,17 @@ export const RouteTJSL = {
     DetailGeneralSetting: "/tjsl/setting-parameter/general-setting/detail",
     EditGeneralSetting: "/tjsl/setting-parameter/general-setting/edit",
     DeleteGeneralSetting: "/tjsl/setting-parameter/general-setting/delete",
-    
+
     MemoPenyaluran: "/tjsl/memo-penyaluran",
     CreateMemoPenyaluran: "/tjsl/memo-penyaluran/create",
     DetailMemoPenyaluran: "/tjsl/memo-penyaluran/detail",
     EditMemoPenyaluran: "/tjsl/memo-penyaluran/edit",
     DeleteMemoPenyaluran: "/tjsl/memo-penyaluran/delete",
+
+    Fpkk : "/tjsl/fpkk",
+    CreateFpkk : "/tjsl/fpkk/create",
+    DetailFpkk : "/tjsl/fpkk/detail",
+    EditFpkk : "/tjsl/fpkk/edit",
 };
 
 export const EndPointRouteTJSL = {
@@ -119,8 +120,6 @@ export const EndPointRouteTJSL = {
     StakeholderSuggestion: "/tjsl/stakeholder/suggestion",
 
     LembagaPenerimaBantuanList: "/tjsl/lembaga-penerima-bantuan/list",
-    //ini dulu
-
 
     StakeholderList: "/tjsl/stakeholder/get-list-stakeholder",
 
@@ -171,7 +170,6 @@ export const EndPointRouteTJSL = {
     AssessmentEditPic: "/tjsl/assessment/edit-pic",
     AssessmentDelete: "/tjsl/assessment/delete",
 
-
     PartaiList: "/tjsl/setting-parameter/partai/list",
     PartaiStore: "/tjsl/setting-parameter/partai/create",
     PartaiDelete: "/tjsl/setting-parameter/partai/delete",
@@ -186,7 +184,7 @@ export const EndPointRouteTJSL = {
     TemaStore: "/tjsl/setting-parameter/tema/create",
     TemaDelete: "/tjsl/setting-parameter/tema/delete",
     TemaUpdate: "/tjsl/setting-parameter/tema/update",
-    
+
     SdgsList: "/tjsl/setting-parameter/sdgs/list",
     SdgsStore: "/tjsl/setting-parameter/sdgs/create",
     SdgsDelete: "/tjsl/setting-parameter/sdgs/delete",
@@ -203,4 +201,12 @@ export const EndPointRouteTJSL = {
     MemoPenyaluranList:"/tjsl/memo-penyaluran/list",
     MemoPenyaluranGetDataProposal: "/tjsl/memo-penyaluran/get-proposal",
     MemoPenyaluranDownload : "/tjsl/memo-penyaluran/download",
+
+    FpkkList: "/tjsl/fpkk/list",
+    fpkkStore: "/tjsl/fpkk/create",
+    fpkkUpdate: "/tjsl/fpkk/edit",
+    fpkkHistoryLog: "/tjsl/fpkk/historylog",
+    fpkkGetDataProposal: "/tjsl/fpkk/get-proposal",
+    fpkkGetPicName: "/tjsl/fpkk/pic-names",
+    fpkkDownload: "/tjsl/fpkk/download",
 };

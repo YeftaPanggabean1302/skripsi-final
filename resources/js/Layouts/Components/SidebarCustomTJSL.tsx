@@ -261,18 +261,17 @@ const SidebarCustomTJSL = () => {
                                         //     //     PermissionPUMK.pumkPerjanjianKerjasamaView.toString(),
                                         //     // ]),
                                         // },
-                                        // {
-                                        //     text: "FPKK",
-                                        //     link: "/tjsl/fpkk",
-                                        //     isActive: RouteActiveCheck(
-                                        //         urlAfterTjsl,
-                                        //         ["fpkk"],
-                                        //     ),
-                                        //     havePermission: true,
-                                        //     // havePermission: PermissionCheck([
-                                        //     //     PermissionPUMK.pumkVerifikasiView.toString(),
-                                        //     // ]),
-                                        // },
+                                        {
+                                            text: "FPKK",
+                                            link: "/tjsl/fpkk",
+                                            isActive: RouteActiveCheck(
+                                                urlAfterTjsl,
+                                                ["fpkk"],
+                                            ),
+                                            havePermission: PermissionCheck([
+                                                PermissionTJSL.tjslFpkkView.toString(),
+                                            ]),
+                                        },
                                         // {
                                         //     text: "SPM/PUM",
                                         //     link: "/tjsl/spm-pum",

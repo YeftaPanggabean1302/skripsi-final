@@ -55,4 +55,13 @@ class Proposal extends Model
     public function fsa(){
         return $this->hasMany(FSA::class, 'proposal_id', 'id');
     }
+
+    public function assessment()  {
+        return $this->hasOne(AssessmentTJSL::class, 'proposal_id', 'id');
+    }
+
+    public function fpkk()
+    {
+        return $this->hasOne(FPKK::class, 'proposal_id', 'id');
+    }
 }
