@@ -23,6 +23,7 @@ interface DetailProps {
         termin_pencairan: string;
         memo_penyaluran_ke: string;
         jumlah_bantuan_disetujui: string | number;
+        nama_file: string;
         dokument: string;
         users: {
             name: string;
@@ -219,6 +220,10 @@ const Detail = () => {
                                         key: "no_proposal",
                                     },
                                     {
+                                        label: "Nama File Assessment",
+                                        key: "file_assessment",
+                                    },
+                                    {
                                         label: "Tanggal Assessment",
                                         key: "tanggal_assessment",
                                     },
@@ -270,6 +275,7 @@ const Detail = () => {
                                     tanggal_assessment: formatTanggalAssessment(
                                         details.tanggal_assessment,
                                     ),
+                                    file_assessment: details.nama_file || "-",
                                     alamat_lembaga:
                                         details.proposal
                                             ?.lembaga_penerima_bantuan

@@ -296,8 +296,8 @@ Route::middleware('auth')->group(function () {
             ->get('/detail/{id}', [SuratPernyataanController::class, 'detail'])->name("surat-pernyataan.detail");
         Route::get("historylog/{id}", [SuratPernyataanController::class, 'getHistoryLogs']);
         Route::get('/download/{id}', [SuratPernyataanController::class, 'download']);
-        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_SURAT_PERNYATAAN_EDIT)
-            ->get('/edit', [SuratPernyataanController::class, 'edit'])->name("surat-pernyataan.edit");
+        // Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_SURAT_PERNYATAAN_EDIT)
+        //     ->get('/edit', [SuratPernyataanController::class, 'edit'])->name("surat-pernyataan.edit");
         Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_SURAT_PERNYATAAN_EDIT)
             ->post('/update', [SuratPernyataanController::class, 'update'])->name("surat-pernyataan.update");
         Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_SURAT_PERNYATAAN_DELETE)
