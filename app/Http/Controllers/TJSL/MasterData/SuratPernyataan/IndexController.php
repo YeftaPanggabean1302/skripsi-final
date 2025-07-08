@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\TJSL\MasterData\SuratPernyataan;
 
+use App\Domain\IAM\Models\User;
 use App\Domain\TJSL\LogHistory\Traits\LogHistoryTjslTraits;
 use App\Domain\TJSL\MasterData\Models\GeneralSetting;
 use App\Domain\TJSL\MasterData\Models\SuratPernyataan;
@@ -38,6 +39,7 @@ class IndexController extends Controller
             ->leftJoin('status_tjsl as st', 'surat_pernyataan_tjsl.status_id', '=', 'st.id')
             ->leftJoin('assessment_tjsl', 'proposal_tjsl.id', '=', 'assessment_tjsl.proposal_id')
             ->leftJoin('tema_tjsl', 'assessment_tjsl.tema_id', '=', 'tema_tjsl.id')
+            ->leftJoin('users', 'surat_pernyataan_tjsl.users_pic_id', '=', 'users.id')
             ->select(
                 'surat_pernyataan_tjsl.id',
                 'surat_pernyataan_tjsl.proposal_id',
@@ -48,7 +50,8 @@ class IndexController extends Controller
                 'st.status as status',
                 'surat_pernyataan_tjsl.created_at',
                 'surat_pernyataan_tjsl.updated_at',
-                'tema_tjsl.tema as sektor'
+                'tema_tjsl.tema as sektor',
+                'users.name as pic_pt_smi'
             )->when(
                 !in_array('tjsl-surat-pernyataan-change-pic', $perissions),
                 function ($q) use ($users_pic_id) {
@@ -65,6 +68,10 @@ class IndexController extends Controller
                     ->orWhere('surat_pernyataan_tjsl.tahun', 'like', "%$search%")
                     ->orWhere('st.status', 'like', "%$search%");
             });
+        }
+
+        if ($request->has('pic') && !empty($request->input('pic'))) {
+            $query->where('surat_pernyataan_tjsl.users_pic_id', $request->input('pic'));
         }
 
         if ($request->has('year') && !empty($request->input('year'))) {
@@ -537,5 +544,94 @@ class IndexController extends Controller
         $this->auditCustomLog(SuratPernyataan::class, "Download", $id);
 
         return response()->download($zipFilePath)->deleteFileAfterSend(true);
+    }
+
+    public function editPic(Request $request, $id)
+    {
+        try {
+            $request->validate([
+                'users_pic_id' => 'required|exists:users,id',
+            ]);
+
+            $user = Auth::user();
+            $suratPernyataan = SuratPernyataan::find($id);
+            if (!$suratPernyataan) {
+                return response()->json(['success' => false, 'message' => 'Data not found!'], 404);
+            }
+
+            $suratPernyataan->users_pic_id = $request->input('users_pic_id');
+            $suratPernyataan->updated_at = Carbon::now();
+            $suratPernyataan->save();
+
+            $picUser = User::find($request->input('users_pic_id'));
+            $picName = $picUser ? $picUser->name : $request->input('users_pic_id');
+
+            $this->saveLog(
+                'surat_pernyataan_tjsl',
+                $id,
+                "update user pic to: " . $picName,
+                $user ? $user->id : null
+            );
+
+            return response()->json(['success' => true, 'message' => 'PIC berhasil diupdate.']);
+        } catch (\Throwable $th) {
+            Log::error('Error updating users_pic_id: ' . $th->getMessage());
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to update PIC.',
+                'error' => $th->getMessage()
+            ], 500);
+        }
+    }
+
+    public function refreshDetail($id)
+    {
+        if (empty($id)) {
+            return redirect()->route("tjsl.surat-pernyataan.index");
+        }
+
+        $details = SuratPernyataan::with([
+            'proposal.lembagaPenerimaBantuan',
+            'proposal.assessment',
+            'status',
+            'users'
+        ])->where("id", $id)->first();
+
+        if (empty($details)) {
+            return redirect()->route("tjsl.surat-pernyataan.index");
+        }
+
+        // Decode dokument field
+        $dokuments = [];
+        if (!empty($details->dokument)) {
+            $decoded = json_decode($details->dokument, true);
+            if (is_array($decoded)) {
+                $dokuments = $decoded;
+            } elseif (!empty($decoded)) {
+                $dokuments = [$decoded];
+            }
+        }
+        $details->dokuments = $dokuments;
+
+        $dokumentsAssesment = [];
+        if (!empty($details->proposal->assessment->dokument)) {
+            $decodedAssesment = json_decode($details->proposal->assessment->dokument, true);
+            if (is_array($decodedAssesment)) {
+                $dokumentsAssesment = $decodedAssesment;
+            } elseif (!empty($decodedAssesment)) {
+                $dokumentsAssesment = [$decodedAssesment];
+            }
+        }
+        $details->dokuments_assesment = $dokumentsAssesment;
+
+        // Prepare the first file name for display
+        // Create logs
+        $this->auditCustomLog(SuratPernyataan::class, "Open Detail Tab", $id);
+
+        // Kembalikan JSON, bukan Inertia
+        return response()->json([
+            'success' => true,
+            'details' => $details
+        ]);
     }
 }

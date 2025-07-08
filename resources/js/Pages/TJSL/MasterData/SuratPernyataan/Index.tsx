@@ -1,10 +1,18 @@
 import React from "react";
-import TableTJSL from "@/Components/TJSL/Components/Table/TableTJSL";
+import TableTJSL from "@/Components/TJSL/Components/Table/Assessment/TableTJSL";
 import { EndPointRouteTJSL, RouteTJSL } from "@/Enums/TJSL/RouteTJSL";
 import MainTJSL from "@/Layouts/MainTJSL";
-import { TableSuratPernyataanColumns } from "@/Modules/TJSL/Data/Table";
+import { TableSuratPernyataanColumns, TableSuratPernyataanPicColumns } from "@/Modules/TJSL/Data/Table";
+import { PermissionCheck } from "@/Utils/PermissionCheck";
+import { PermissionTJSL } from "@/Enums/PermissionTJSL";
 
 const Index = () => {
+    const canChangePic = PermissionCheck([
+        PermissionTJSL.tjslSuratPernyataanChangePic,
+    ]);
+    const selectedColumns = canChangePic
+        ? TableSuratPernyataanPicColumns
+        : TableSuratPernyataanColumns;
 
     return (
         <MainTJSL
@@ -14,14 +22,18 @@ const Index = () => {
             hasSecondTitle={false}
         >
             <TableTJSL
-                linkAdd={`${RouteTJSL.CreateSuratPernyataan}`}
+                showPicFilter={canChangePic}
+                linkAdd={
+                    !canChangePic ? `${RouteTJSL.CreateSuratPernyataan}` : undefined
+                }
                 linkDetail={`${RouteTJSL.DetailSuratPernyataan}`}
-                columns={TableSuratPernyataanColumns}
+                columns={selectedColumns}
                 apiEndpoint={`${EndPointRouteTJSL.SuratPernyataanList}`}
-                showYearFilter={true}
-                showStatusFilter={true}
-                showButtonAdd={true}
-                yearFormatColumn={["tahun_penerimaan_bantuan", "tanggal_surat_pernyataan", "nama_lembaga_penerima_bantuan", "sektor", "nomor_proposal"]}
+                yearFormatColumn={["tahun_penerimaan_bantuan",
+                    "tanggal_surat_pernyataan", "nama_lembaga_penerima_bantuan",
+                    "sektor", "pic_pt_smi", "nomor_proposal"]}
+                picOptions={[]}
+                showButtonAdd={!canChangePic}
             />
         </MainTJSL>
     );

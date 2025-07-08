@@ -212,7 +212,7 @@ export const EndPointRouteTJSL = {
     SuratPernyataanEditPic: "/tjsl/surat-pernyataan/edit-pic",
     SuratPernyataanGetPicName: "/tjsl/surat-pernyataan/pic-names",
     SuratPernyataanDownload: "/tjsl/surat-pernyataan/download",
-    SuratPernyataanRefreshDetail: "/tjsl/surat-pernyataan",
+    SuratPernyataanRefreshDetail: "/tjsl/surat-pernyataan/refresh-detail",
 
     MemoPenyaluranStore : "/tjsl/memo-penyaluran/create",
     MemoPenyaluranUpdate : "/tjsl/memo-penyaluran/edit",

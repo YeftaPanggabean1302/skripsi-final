@@ -148,6 +148,17 @@ export const TableFilterSektor = [
     { header: "Anggaran Yang Disetujui", accessorKey: "anggaran_yang_disetujui" },
 ];
 
+export const TableSuratPernyataanPicColumns = [
+    { header: "Tahun Penerimaan Bantuan", accessorKey: "tahun_penerimaan_bantuan" },
+    { header: "Nomor Proposal", accessorKey: "nomor_proposal" },
+    { header: "Nama Lembaga Penerima Bantuan", accessorKey: "nama_lembaga_penerima_bantuan" },
+    { header: "Sektor TJSL", accessorKey: "sektor" },
+    { header: "Tanggal Surat Pernyataan", accessorKey: "tanggal_surat_pernyataan" },
+    { header: "PIC PT.SMI", accessorKey: "pic_pt_smi" },
+    { header: "Status", accessorKey: "status" },
+    { header: "Aksi", accessorKey: "id" }
+];
+
 export const TableSuratPernyataanColumns = [
     { header: "Tahun Penerimaan Bantuan", accessorKey: "tahun_penerimaan_bantuan" },
     { header: "Nomor Proposal", accessorKey: "nomor_proposal" },
