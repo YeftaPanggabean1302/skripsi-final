@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { Link } from "@inertiajs/inertia-react";
 import { YearList } from "@/Enums/YearList";
 import { StatusList } from "@/Enums/StatusList";
@@ -7,11 +7,6 @@ import TableMemo from "./MemoPenyaluran/TableMemo";
 import { EndPointRouteTJSL } from "@/Enums/TJSL/RouteTJSL";
 import axios from "axios";
 import Select from "react-dropdown-select";
-
-interface SektorOption {
-    id: number;
-    tema: string;
-}
 
 interface TableProps {
     apiModalEndpoint?: string;
@@ -30,7 +25,7 @@ interface TableProps {
     showButtonAdd?: boolean;
     disableButtonAdd?: boolean;
     showYearFilter?: boolean;
-    sektorOption: SektorOption[];
+    sektorOption: { value: string; label: string }[];
     showStatusFilter?: boolean;
     truncateColumns?: { accessorKey: string; maxLength: number }[];
     centerTextColumns?: string[];
@@ -52,30 +47,14 @@ const TableMemoPenyaluran = ({
     addClassTable = "",
     isPagination = true,
     truncateColumns = [],
+    sektorOption,
 }: TableProps) => {
     const [searchTerm, setSearchTerm] = useState("");
-    const [sektorOption, setSektorOption] = useState<SektorOption[]>([]);
     const [sektorFilter, setSektorFilter] = useState<string | number>("");
-
-    useEffect(() => {
-        const fetchSektorOption = async () => {
-            try {
-                const response = await axios.get(
-                    EndPointRouteTJSL.MemoPenyaluranGetSektorName,
-                );
-                const data = response.data;
-                setSektorOption(data);
-            } catch (error) {
-                console.error("Gagal mengambil data Sektor:", error);
-            }
-        };
-
-        fetchSektorOption();
-    }, []);
 
     const sektorOptions = [
         { value: "", label: "Semua Sektor" },
-        ...sektorOption.map((item) => ({ value: item.tema, label: item.tema })),
+        ...sektorOption,
     ];
 
     return (

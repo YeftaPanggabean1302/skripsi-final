@@ -25,6 +25,7 @@ interface FormState {
     tahapan: string;
     program_kegiatan: string;
     dokument: File[];
+    nama_file: string;
     memo_penyaluran_ke: string;
     termin_pencairan: string;
     jumlah_bantuan_disetujui: string;
@@ -65,6 +66,7 @@ const Edit = ({
         dokument: null,
         memo_penyaluran_ke: null,
         termin_pencairan: null,
+        nama_file: null,
         jumlah_bantuan_disetujui: null,
         alamat: null,
         tanggal_assessment: null,
@@ -93,6 +95,7 @@ const Edit = ({
         dokument: dokumentParsed.length > 0 ? dokumentParsed : [],
         memo_penyaluran_ke: details.memo_penyaluran_ke || "",
         termin_pencairan: details.termin_pencairan || "",
+        nama_file: details.nama_file || "",
         jumlah_bantuan_disetujui: details.jumlah_bantuan_disetujui || "",
         alamat: details.alamat || "",
         tanggal_assessment: details.tanggal_assessment || "",
@@ -230,6 +233,17 @@ const Edit = ({
                 <div className="row justify-content-center mt-3">
                     <div className="col-6">
                         <InputForm
+                            type="text"
+                            label="Nama File Assessment"
+                            value={formState.nama_file}
+                            onChange={handleChange("nama_file")}
+                            name="nama_file"
+                            addClassLabel="text-primary-tjsl fs-8"
+                            className="fs-9"
+                        />
+                    </div>
+                    <div className="col-6">
+                        <InputForm
                             type="date"
                             label="Tanggal Assessment"
                             name="tanggal_assessment"
@@ -240,19 +254,6 @@ const Edit = ({
                             addClassLabel="text-primary-tjsl fs-8"
                             className="fs-9"
                             required={true}
-                        />
-                    </div>
-                    <div className="col-6">
-                        <InputForm
-                            type="text"
-                            label="Nama Lembaga Penerima Bantuan"
-                            name="nama_lembaga"
-                            value={formState.nama_lembaga}
-                            readOnly={true}
-                            errorMessage={null}
-                            maxLength={100}
-                            addClassLabel="text-primary-tjsl fs-8"
-                            className="fs-9"
                         />
                     </div>
                 </div>
@@ -272,6 +273,19 @@ const Edit = ({
                     </div>
                 </div>
                 <div className="row justify-content-center mt-3">
+                    <div className="col-6">
+                        <InputForm
+                            type="text"
+                            label="Nama Lembaga Penerima Bantuan"
+                            name="nama_lembaga"
+                            value={formState.nama_lembaga}
+                            readOnly={true}
+                            errorMessage={null}
+                            maxLength={100}
+                            addClassLabel="text-primary-tjsl fs-8"
+                            className="fs-9"
+                        />
+                    </div>
                     <div className="col-6">
                         <label className="text-primary-tjsl fs-8">
                             <span>Sektor TJSL</span>
@@ -301,6 +315,8 @@ const Edit = ({
                             }}
                         />
                     </div>
+                </div>
+                <div className="row justify-content-center mt-3">
                     <div className="col-6">
                         <InputForm
                             type="text"
@@ -315,8 +331,6 @@ const Edit = ({
                             readOnly={true}
                         />
                     </div>
-                </div>
-                <div className="row justify-content-center mt-3">
                     <div className="col-6">
                         <InputDecimalNumber
                             type="text"
@@ -330,6 +344,8 @@ const Edit = ({
                             withBadge={true}
                         />
                     </div>
+                </div>
+                <div className="row justify-content-center mt-3">
                     <div className="col-6">
                         <InputDecimalNumber
                             type="text"
@@ -344,8 +360,6 @@ const Edit = ({
                             withBadge={true}
                         />
                     </div>
-                </div>
-                <div className="row justify-content-center mt-3">
                     <div className="col-6">
                         <label className="text-primary-tjsl fs-8">
                             <span>Termin Pencairan</span>
@@ -390,6 +404,8 @@ const Edit = ({
                             </div>
                         )}
                     </div>
+                </div>
+                <div className="row justify-content-center mt-3">
                     <div className="col-6">
                         <label className="text-primary-tjsl fs-8">
                             <span>SDGs</span>
@@ -411,8 +427,6 @@ const Edit = ({
                             errorMessage={errors.sdgs}
                         />
                     </div>
-                </div>
-                <div className="row justify-content-center mt-3">
                     <div className="col-6">
                         <label className="text-primary-tjsl fs-8">
                             <span>Memo Penyaluran Ke-</span>
@@ -458,6 +472,8 @@ const Edit = ({
                             </div>
                         )}
                     </div>
+                </div>
+                <div className="row justify-content-center mt-3">
                     <div className="col-6">
                         <InputForm
                             type="text"
@@ -471,9 +487,7 @@ const Edit = ({
                             className="fs-9"
                         />
                     </div>
-                </div>
-                <div className="row justify-content-center mt-3">
-                    <div className="col-12">
+                    <div className="col-6">
                         <FileInputForms
                             label="Upload File Assessment"
                             placeholder={"Masukan File Assessment"}

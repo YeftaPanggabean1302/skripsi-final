@@ -56,7 +56,6 @@ class IndexController extends Controller
         )
         ->whereNull('form.deleted_at');
         
-    // Jika tidak punya permission tjsl-fsa-change-pic, filter berdasarkan PIC login
     if (!$permission->contains('tjsl-fsa-change-pic')) {
         $query->where('form.users_pic_id', $curUser->id);
     }
@@ -102,7 +101,7 @@ class IndexController extends Controller
     {
 
         $curUser = Auth::user();
-        $proposals = Proposal::whereNull('deleted_at')
+        $proposals = Proposal::whereNull('proposal_tjsl.deleted_at')
             ->where('status_proposal_id', 5)
             ->where('users_pic_id', $curUser->id)
             ->whereNotExists(function ($query) {
@@ -111,14 +110,15 @@ class IndexController extends Controller
                     ->whereRaw('form_survey_awal_tjsl.proposal_id = proposal_tjsl.id')
                     ->whereNull('form_survey_awal_tjsl.deleted_at');
             })
-            ->select('id', 'no_proposal')
+            ->leftJoin('lembaga_penerima_bantuan_tjsl', 'proposal_tjsl.lembaga_penerima_bantuan_id', '=', 'lembaga_penerima_bantuan_tjsl.id')
+            ->select('proposal_tjsl.id', 'proposal_tjsl.no_proposal', 'lembaga_penerima_bantuan_tjsl.nama as nama_lembaga')
             ->get();
 
         $dataProposals = [];
         foreach ($proposals as $value) {
             $dataProposals[] = [
                 "id" => $value->id,
-                "no_proposal" => $value->no_proposal,
+                "no_proposal" => $value->no_proposal . ' - ' . ($value->nama_lembaga ?? ''),
             ];
         }
 
@@ -360,8 +360,6 @@ class IndexController extends Controller
 
         // Create logs
         $this->auditCustomLog(FSA::class, "Open Detail Tab", $id);
-
-        dd($details);
         return Inertia::render("TJSL/MasterData/FSA/Detail", [
             "details" => $details
         ]);

@@ -27,6 +27,7 @@ interface Assessment {
     nama: string;
     nama_pic: string;
     tanggal_assessment: string;
+    nama_file_assessment: string;
     alamat_lembaga_penerima_bantuan: string;
     jumlah_bantuan: string;
     jumlah_bantuan_disetujui: number;
@@ -62,6 +63,7 @@ const Create = () => {
         alamat_lembaga_penerima_bantuan: "",
         tema: "",
         tanggal_assessment: "",
+        nama_file_assessment: "",
         jumlah_bantuan: "",
         jumlah_bantuan_disetujui: null,
         termin_pencairan: null,
@@ -77,6 +79,7 @@ const Create = () => {
         no_proposal: null,
         nama_lembaga_penerima_bantuan: null,
         tanggal_assessment: null,
+        nama_file_assessment: null,
         nama_pic: null,
         tema: null,
         jumlah_bantuan_diajukan: null,
@@ -269,6 +272,22 @@ const Create = () => {
                     <div className="row justify-content-center mt-3">
                         <div className="col-6">
                             <InputFormNoMaxNum
+                                placeholder="Masukkan Nama File Assessment"
+                                type="text"
+                                label="Nama File Assessment"
+                                name="nama_file_assessment"
+                                value={
+                                    formAssessment.nama_file_assessment || ""
+                                }
+                                onChange={handleAssessmentChange(
+                                    "nama_file_assessment",
+                                )}
+                                required={true}
+                                errorMessage={errors.nama_file_assessment}
+                            />
+                        </div>
+                        <div className="col-6">
+                            <InputFormNoMaxNum
                                 type="date"
                                 label="Tanggal Assessment"
                                 placeholder="Pilih tanggal Assessment"
@@ -279,16 +298,6 @@ const Create = () => {
                                 value={formAssessment.tanggal_assessment}
                                 required={true}
                                 errorMessage={errors.tanggal_assessment}
-                            />
-                        </div>
-                        <div className="col-6">
-                            <InputFormNoMaxNum
-                                placeholder="Masukkan Nama Lembaga Penerima Bantuan"
-                                type="text"
-                                label="Nama Lembaga Penerima Bantuan"
-                                name="nama"
-                                value={formAssessment.nama}
-                                readOnly
                             />
                         </div>
                     </div>
@@ -307,6 +316,16 @@ const Create = () => {
                         </div>
                     </div>
                     <div className="row justify-content-center mt-3">
+                        <div className="col-6">
+                            <InputFormNoMaxNum
+                                placeholder="Masukkan Nama Lembaga Penerima Bantuan"
+                                type="text"
+                                label="Nama Lembaga Penerima Bantuan"
+                                name="nama"
+                                value={formAssessment.nama}
+                                readOnly
+                            />
+                        </div>
                         <div className="col-6">
                             <label className={`text-primary-tjsl fs-8 `}>
                                 <span>{"Sektor TJSL"}</span>
@@ -351,6 +370,8 @@ const Create = () => {
                                 </div>
                             )}
                         </div>
+                    </div>
+                    <div className="row justify-content-center mt-3">
                         <div className="col-6">
                             <InputFormNoMaxNum
                                 placeholder="Masukkan Program Kegiatan"
@@ -361,8 +382,6 @@ const Create = () => {
                                 readOnly
                             />
                         </div>
-                    </div>
-                    <div className="row justify-content-center mt-3">
                         <div className="col-6">
                             <InputDecimalNumber
                                 label="Jumlah Bantuan Diajukan"
@@ -379,6 +398,8 @@ const Create = () => {
                                 withBadge={true}
                             />
                         </div>
+                    </div>
+                    <div className="row justify-content-center mt-3">
                         <div className="col-6">
                             <InputDecimalNumber
                                 label="Jumlah Bantuan Disetujui"
@@ -395,8 +416,6 @@ const Create = () => {
                                 errorMessage={errors.jumlah_bantuan_disetujui}
                             />
                         </div>
-                    </div>
-                    <div className="row justify-content-center mt-3">
                         <div className="col-6">
                             <label className={`text-primary-tjsl fs-8 `}>
                                 <span>{"Termin Pencairan"}</span>
@@ -474,7 +493,8 @@ const Create = () => {
                                 </div>
                             )}
                         </div>
-
+                    </div>
+                    <div className="row justify-content-center mt-3">
                         <div className="col-6">
                             <label className={`text-primary-tjsl fs-8 `}>
                                 <span>{"SDGs"}</span>
@@ -497,9 +517,6 @@ const Create = () => {
                                 errorMessage={errors.sdgs}
                             />
                         </div>
-                    </div>
-
-                    <div className="row justify-content-center mt-3">
                         <div className="col-6">
                             <label className={`text-primary-tjsl fs-8 `}>
                                 <span>{"Memo Penyaluran Ke-"}</span>
@@ -597,6 +614,8 @@ const Create = () => {
                                 </div>
                             )}
                         </div>
+                    </div>
+                    <div className="row mt-3">
                         <div className="col-6">
                             <InputFormNoMaxNum
                                 placeholder="Masukkan Nama PIC PT.SMI"
@@ -607,8 +626,6 @@ const Create = () => {
                                 readOnly
                             />
                         </div>
-                    </div>
-                    <div className="row mt-3">
                         <div className="col-6">
                             <FileInputForms
                                 label="Upload File Assessment"
@@ -624,7 +641,6 @@ const Create = () => {
                             />
                         </div>
                     </div>
-
                     <div className="row justify-content-center mt-4">
                         <div className="col-12">
                             <div className="form-group">

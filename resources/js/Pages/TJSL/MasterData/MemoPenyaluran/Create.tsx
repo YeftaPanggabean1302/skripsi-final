@@ -32,7 +32,7 @@ interface MemoPenyaluran {
     perihal_memo_penyaluran: string;
     tanggal_memo_penyaluran: string;
     jumlah_anggaran_total: string;
-    file_assessment: File[] | null;
+    file_memo_penyaluran: File[] | null;
 }
 
 const Create = () => {
@@ -61,18 +61,19 @@ const Create = () => {
     );
     const [assessmentList, setAssessmentList] = useState<any[]>([]);
     const [tableApiEndpoint, setTableApiEndpoint] = useState<string>("");
+    const [sektorOption, setSektorOption] = useState<any[]>([]);
 
     const [formMemoPenyaluran, setFormMemoPenyaluran] =
         useState<MemoPenyaluran>({
             memo_payung_id: 0,
             tahun: "",
             nomor_memo: "",
-            penyaluran_ke: 0,
+            penyaluran_ke: null,
             nomor_memo_penyaluran: "",
             perihal_memo_penyaluran: "",
             tanggal_memo_penyaluran: "",
             jumlah_anggaran_total: "",
-            file_assessment: null,
+            file_memo_penyaluran: null,
         });
 
     const [errors, setErrors] = useState<{ [key: string]: string | null }>({
@@ -85,7 +86,7 @@ const Create = () => {
         tema: null,
         tanggal_memo_penyaluran: null,
         jumlah_anggaran_total: null,
-        file_assessment: null,
+        file_memo_penyaluran: null,
     });
 
     const setFieldError = (field: string, message: string) => {
@@ -175,12 +176,10 @@ const Create = () => {
         }
     };
 
-    // Ambil data jumlah anggaran per termin dari props
     const jumlahAnggaranPerTermin = Array.isArray(props.jumlahAnggaranPerTermin)
         ? props.jumlahAnggaranPerTermin
         : [];
 
-    // Saat termin (penyaluran_ke) berubah, set jumlah_anggaran_total otomatis
     const handlePenyaluranKeChange = async (selected) => {
         const value = selected?.[0]?.value || null;
         handleMemoPenyaluranChange("penyaluran_ke")(value);
@@ -188,7 +187,6 @@ const Create = () => {
             setTableApiEndpoint(
                 `/tjsl/memo-penyaluran/sektor?penyaluran_ke=${value}`,
             );
-            // Cari jumlah anggaran total dari props
             const found = jumlahAnggaranPerTermin.find(
                 (item) => String(item.penyaluran_ke) === String(value),
             );
@@ -200,6 +198,24 @@ const Create = () => {
             handleMemoPenyaluranChange("jumlah_anggaran_total")("");
         }
     };
+
+    useEffect(() => {
+        if (formMemoPenyaluran.penyaluran_ke) {
+            Axios.get(
+                `${EndPointRouteTJSL.MemoPenyaluranGetSektorName}?penyaluran_ke=${formMemoPenyaluran.penyaluran_ke}`,
+            )
+                .then((res) => {
+                    const sektorOptions = (res.data || []).map((item) => ({
+                        value: item.tema,
+                        label: item.tema,
+                    }));
+                    setSektorOption(sektorOptions);
+                })
+                .catch(() => setSektorOption([]));
+        } else {
+            setSektorOption([]);
+        }
+    }, [formMemoPenyaluran.penyaluran_ke]);
 
     return (
         <>
@@ -432,18 +448,18 @@ const Create = () => {
                     <div className="row mt-3">
                         <div className="col-6">
                             <FileInputForms
-                                label="Upload File Assessment"
-                                placeholder={"Masukkan File Assessment"}
+                                label="Upload File Memo Penyaluran"
+                                placeholder={"Masukkan File Memo Penyaluran"}
                                 onChange={(files) =>
                                     handleMemoPenyaluranChange(
-                                        "file_assessment",
+                                        "file_memo_penyaluran",
                                     )(files)
                                 }
                                 acceptTypes={"both"}
                                 required={true}
                                 multiple={true}
-                                maxSize={10}
-                                errorMessage={errors.file_assessment}
+                                maxSize={25}
+                                errorMessage={errors.file_memo_penyaluran}
                             />
                         </div>
                     </div>
@@ -475,16 +491,16 @@ const Create = () => {
                                     key={tableApiEndpoint}
                                     columns={TableFilterSektor}
                                     showSearch={true}
-                                    toCurrencyColumn={["jumlah_anggaran_total"]}
+                                    toCurrencyColumn={[
+                                        "anggaran_yang_disetujui",
+                                    ]}
                                     toCurrencyOnlyColumn={[]}
-                                    dateFormatColumn={[]}
-                                    yearFormatColumn={[]}
                                     isPagination={true}
                                     disableButtonAdd={false}
                                     linkDetail={`${RouteTJSL.DetailMemoPenyaluranSektor}`}
                                     apiEndpoint={tableApiEndpoint}
                                     showSektorFilter={true}
-                                    sektorOption={[]}
+                                    sektorOption={sektorOption}
                                 />
                             ) : null}
                         </div>
@@ -524,7 +540,7 @@ const Create = () => {
                                         "nomor_memo_penyaluran",
                                         "perihal_memo_penyaluran",
                                         "tanggal_memo_penyaluran",
-                                        "file_assessment",
+                                        "file_memo_penyaluran",
                                     ]}
                                     url={EndPointRouteTJSL.MemoPenyaluranStore}
                                     redirectUrl={RouteTJSL.MemoPenyaluran}
