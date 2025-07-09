@@ -32,7 +32,7 @@ interface MemoPenyaluran {
     perihal_memo_penyaluran: string;
     tanggal_memo_penyaluran: string;
     jumlah_anggaran_total: string;
-    file_assessment: File[] | null;
+    file_memo_penyaluran: File[] | null;
 }
 
 const Create = () => {
@@ -61,18 +61,19 @@ const Create = () => {
     );
     const [assessmentList, setAssessmentList] = useState<any[]>([]);
     const [tableApiEndpoint, setTableApiEndpoint] = useState<string>("");
+    const [sektorOption, setSektorOption] = useState<any[]>([]);
 
     const [formMemoPenyaluran, setFormMemoPenyaluran] =
         useState<MemoPenyaluran>({
             memo_payung_id: 0,
             tahun: "",
             nomor_memo: "",
-            penyaluran_ke: 0,
+            penyaluran_ke: null,
             nomor_memo_penyaluran: "",
             perihal_memo_penyaluran: "",
             tanggal_memo_penyaluran: "",
             jumlah_anggaran_total: "",
-            file_assessment: null,
+            file_memo_penyaluran: null,
         });
 
     const [errors, setErrors] = useState<{ [key: string]: string | null }>({
@@ -200,6 +201,25 @@ const Create = () => {
             handleMemoPenyaluranChange("jumlah_anggaran_total")("");
         }
     };
+
+    useEffect(() => {
+        if (formMemoPenyaluran.penyaluran_ke) {
+            Axios.get(
+                `${EndPointRouteTJSL.MemoPenyaluranGetSektorName}?penyaluran_ke=${formMemoPenyaluran.penyaluran_ke}`,
+            )
+                .then((res) => {
+                    // Map ke format { value, label }
+                    const sektorOptions = (res.data || []).map((item) => ({
+                        value: item.tema,
+                        label: item.tema,
+                    }));
+                    setSektorOption(sektorOptions);
+                })
+                .catch(() => setSektorOption([]));
+        } else {
+            setSektorOption([]);
+        }
+    }, [formMemoPenyaluran.penyaluran_ke]);
 
     return (
         <>
@@ -432,18 +452,18 @@ const Create = () => {
                     <div className="row mt-3">
                         <div className="col-6">
                             <FileInputForms
-                                label="Upload File Assessment"
-                                placeholder={"Masukkan File Assessment"}
+                                label="Upload File Memo Penyaluran"
+                                placeholder={"Masukkan File Memo Penyaluran"}
                                 onChange={(files) =>
                                     handleMemoPenyaluranChange(
-                                        "file_assessment",
+                                        "file_memo_penyaluran",
                                     )(files)
                                 }
                                 acceptTypes={"both"}
                                 required={true}
                                 multiple={true}
-                                maxSize={10}
-                                errorMessage={errors.file_assessment}
+                                maxSize={25}
+                                errorMessage={errors.file_memo_penyaluran}
                             />
                         </div>
                     </div>
@@ -477,14 +497,12 @@ const Create = () => {
                                     showSearch={true}
                                     toCurrencyColumn={["jumlah_anggaran_total"]}
                                     toCurrencyOnlyColumn={[]}
-                                    dateFormatColumn={[]}
-                                    yearFormatColumn={[]}
                                     isPagination={true}
                                     disableButtonAdd={false}
                                     linkDetail={`${RouteTJSL.DetailMemoPenyaluranSektor}`}
                                     apiEndpoint={tableApiEndpoint}
                                     showSektorFilter={true}
-                                    sektorOption={[]}
+                                    sektorOption={sektorOption}
                                 />
                             ) : null}
                         </div>

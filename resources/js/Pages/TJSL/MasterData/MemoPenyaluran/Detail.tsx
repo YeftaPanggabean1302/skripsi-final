@@ -2,22 +2,18 @@ import DeleteButton from "@/Components/TJSL/Components/Buttons/DeleteButton";
 import DownloadButton from "@/Components/TJSL/Components/Buttons/DownloadButton";
 import EditButton from "@/Components/TJSL/Components/Buttons/EditButton";
 import CardNoHeader from "@/Components/TJSL/Components/Cards/CardNoHeader";
-import PdfPreview from "@/Components/TJSL/Components/IFrame/PdfPreview";
 import WorkLogHistory from "@/Components/TJSL/Components/LogHistoryAno/WorkLogHistory";
 import VerticalTableTJSL from "@/Components/TJSL/Components/Table/VerticalTableTJSL";
 import { EndPointRouteTJSL, RouteTJSL } from "@/Enums/TJSL/RouteTJSL";
 import DetailTJSL from "@/Layouts/Components/DetailTJSL";
 import MainTJSL from "@/Layouts/MainTJSL";
-import { dateFormat } from "@/Utils/utils";
 import { useState } from "react";
-import { PermissionCheck } from "@/Utils/PermissionCheck";
-import { PermissionTJSL } from "@/Enums/PermissionTJSL";
 import axios from "axios";
-import React from "react";
-import EditPicButton from "@/Components/TJSL/Components/Buttons/EditPicButton";
+import React, { useEffect } from "react";
 import { usePage } from "@inertiajs/inertia-react";
 import TableMemoPenyaluran from "@/Components/TJSL/Components/Table/TableMemoPenyaluran";
 import { TableFilterSektor } from "@/Modules/TJSL/Data/Table";
+import { Table } from "antd";
 
 interface DetailProps {
     details: {
@@ -76,12 +72,31 @@ const Detail = () => {
     };
 
     const [tableApiEndpoint, setTableApiEndpoint] = useState<string>("");
+    const [sektorOption, setSektorOption] = React.useState<
+        { value: string; label: string }[]
+    >([]);
 
     React.useEffect(() => {
         if (details && details.penyaluran_ke) {
             setTableApiEndpoint(
-                `/tjsl/memo-penyaluran/sektors-names?penyaluran_ke=${details.penyaluran_ke}`,
+                `${RouteTJSL.DetailMemoPenyaluranSektor}?penyaluran_ke=${details.penyaluran_ke}`,
             );
+            // Fetch sektor sesuai penyaluran_ke
+            axios
+                .get(
+                    `${EndPointRouteTJSL.MemoPenyaluranGetSektorName}?penyaluran_ke=${details.penyaluran_ke}`,
+                )
+                .then((res) => {
+                    const sektorOptions = (res.data || []).map((item: any) => ({
+                        value: item.tema,
+                        label: item.tema,
+                    }));
+                    setSektorOption(sektorOptions);
+                })
+                .catch(() => setSektorOption([]));
+        } else {
+            setTableApiEndpoint("");
+            setSektorOption([]);
         }
     }, [details]);
     return (
@@ -217,23 +232,14 @@ const Detail = () => {
                             </div>
                             <div className="row justify-content-center mt-3">
                                 <div className="col-12">
-                                    <TableMemoPenyaluran
-                                        key={tableApiEndpoint}
-                                        columns={TableFilterSektor}
-                                        showSearch={true}
-                                        toCurrencyColumn={[
-                                            "jumlah_anggaran_total",
-                                        ]}
-                                        toCurrencyOnlyColumn={[]}
-                                        dateFormatColumn={[]}
-                                        yearFormatColumn={[]}
-                                        isPagination={true}
-                                        disableButtonAdd={false}
-                                        linkDetail={`${RouteTJSL.DetailMemoPenyaluranSektor}`}
-                                        apiEndpoint={tableApiEndpoint}
-                                        showSektorFilter={true}
-                                        sektorOption={[]}
-                                    />
+                                    {tableApiEndpoint && (
+                                        <TableMemoPenyaluran
+                                            apiEndpoint={tableApiEndpoint}
+                                            linkDetail={""}
+                                            columns={TableFilterSektor}
+                                            sektorOption={sektorOption}
+                                        />
+                                    )}
                                 </div>
                             </div>
                         </CardNoHeader>

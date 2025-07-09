@@ -163,12 +163,15 @@ Route::middleware('auth')->group(function () {
         Route::get('/sektor',[MemoPenyaluranController::class,'sektorList'])->name('memo-penyaluran.sektor-list');
         Route::get('/create',[MemoPenyaluranController::class,'create'])->name('memo-penyaluran.create');
         Route::get('/detail/{id}', [MemoPenyaluranController::class,'detail'])->name('memo-penyaluran.detail');
-        Route::get('/sektor',[MemoPenyaluranController::class,'sektorList'])->name('memo-penyaluran.sektor-list');
         Route::get('/sektors-names', [MemoPenyaluranController::class, 'getSektor']);
         Route::get("historylog/{id}",[MemoPenyaluranController::class,'getHistoryLogs']);
-
+        Route::get('/download/{id}', [MemoPenyaluranController::class, 'download']);
+        Route::get("/edit/{id}", [MemoPenyaluranController::class, 'edit'])->name("memo-penyaluran.edit");
+        
+        Route::post('/edit', [MemoPenyaluranController::class, 'update'])->name('memo-penyaluran.update');
         Route::post('/get-memo-payung', [MemoPenyaluranController::class, 'getDataMemoPayung'])->name('memo-penyaluran.get-memoPayung');       
         Route::post('/create',[MemoPenyaluranController::class, 'store'])->name('memo-penyaluran.store');
+        Route::post('/delete/{id}', [MemoPenyaluranController::class, 'delete']);
         });
 
     //Seetting Parameter Routes
@@ -296,8 +299,6 @@ Route::middleware('auth')->group(function () {
             ->get('/detail/{id}', [SuratPernyataanController::class, 'detail'])->name("surat-pernyataan.detail");
         Route::get("historylog/{id}", [SuratPernyataanController::class, 'getHistoryLogs']);
         Route::get('/download/{id}', [SuratPernyataanController::class, 'download']);
-        // Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_SURAT_PERNYATAAN_EDIT)
-        //     ->get('/edit', [SuratPernyataanController::class, 'edit'])->name("surat-pernyataan.edit");
         Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_SURAT_PERNYATAAN_EDIT)
             ->post('/update', [SuratPernyataanController::class, 'update'])->name("surat-pernyataan.update");
         Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_SURAT_PERNYATAAN_DELETE)

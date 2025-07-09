@@ -360,8 +360,6 @@ class IndexController extends Controller
 
         // Create logs
         $this->auditCustomLog(FSA::class, "Open Detail Tab", $id);
-
-        dd($details);
         return Inertia::render("TJSL/MasterData/FSA/Detail", [
             "details" => $details
         ]);
