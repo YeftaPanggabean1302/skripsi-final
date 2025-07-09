@@ -27,30 +27,31 @@ class IndexController extends Controller
 
     public function list(Request $request)
     {
-         $query = MemoPenyaluran::query()
+        $query = MemoPenyaluran::query()
             ->select([
-                    'memo_penyaluran_tjsl.id',
-                    'memo_penyaluran_tjsl.penyaluran_ke',
-                    'memo_penyaluran_tjsl.nomor_penyaluran',
-                    'memo_penyaluran_tjsl.tanggal',
-                    'memo_payung_tjsl.tahun',
-                    'memo_payung_tjsl.nomor_memo',
-                    'memo_payung_tjsl.anggaran_program_tjsl',
-                    'status_tjsl.status',
+                'memo_penyaluran_tjsl.id',
+                'memo_penyaluran_tjsl.penyaluran_ke',
+                'memo_penyaluran_tjsl.nomor_penyaluran',
+                'memo_penyaluran_tjsl.tanggal',
+                'memo_payung_tjsl.tahun',
+                'memo_payung_tjsl.nomor_memo',
+                'status_tjsl.status',
             ])
             ->leftJoin('memo_payung_tjsl', 'memo_penyaluran_tjsl.memo_payung_id', '=', 'memo_payung_tjsl.id')
             ->leftJoin('status_tjsl', 'memo_penyaluran_tjsl.status_id', '=', 'status_tjsl.id');
 
-            if ($request->has('search') && !empty($request->input("search"))) {
-                $search = $request->input('search');
-                $query->where(function ($q) use ($search) {
-                    $q->where('memo_payung_tjsl.tahun', 'like', '%' . $search . '%')
-                        ->orWhere('memo_payung_tjsl.nomor_memo', 'like', '%' . $search . '%')
-                        ->orWhere('memo_payung_tjsl.anggaran_program_tjsl', 'like', '%' . $search . '%')
-                        ->orWhere('memo_penyaluran_tjsl.penyaluran_ke', 'like', '%' . $search . '%')
-                        ->orWhere('memo_penyaluran_tjsl.nomor_penyaluran', 'like', '%' . $search . '%');
-                });
-            }
+
+        // Filter by search term if provided
+        if ($request->has('search') && !empty($request->input("search"))) {
+            $search = $request->input('search');
+            $query->where(function ($q) use ($search) {
+                $q->where('memo_penyaluran_tjsl.penyaluran_ke', 'like', '%' . $search . '%')
+                    ->orWhere('memo_payung_tjsl.nomor_memo', 'like', '%' . $search . '%')
+                    ->orWhere('memo_penyaluran_tjsl.nomor_penyaluran', 'like', '%' . $search . '%')
+                    ->orWhere('memo_payung_tjsl.tahun', 'like', '%' . $search . '%')
+                    ->orWhere('memo_penyaluran_tjsl.tanggal', 'like', '%' . $search . '%');
+            });
+        }
             // Filter by year if provided
             if ($request->has('year') && !empty($request->input('year'))) {
                 $query->where('memo_payung_tjsl.tahun', $request->input('year'));
@@ -66,12 +67,29 @@ class IndexController extends Controller
                 $query->orderBy('memo_penyaluran_tjsl.updated_at', "DESC");
             }
 
-        $data = $query->paginate($request->get('per_page', 10));
-        return [
-            'data' => $data
+            $data = $query->paginate($request->get('per_page', 10));
+
+            $jumlahAnggaranPerTermin = AssessmentTJSL::query()
+                ->whereNotNull('memo_penyaluran_ke')
+                ->select('memo_penyaluran_ke as penyaluran_ke', DB::raw('SUM(jumlah_bantuan_disetujui) as anggaran_program_tjsl'))
+                ->groupBy('memo_penyaluran_ke')
+                ->orderBy('memo_penyaluran_ke')
+                ->get()
+                ->keyBy('penyaluran_ke');
+
+            // Mapping in to the item list
+            $data->getCollection()->transform(function ($item) use ($jumlahAnggaranPerTermin) {
+                $item->anggaran_program_tjsl = $jumlahAnggaranPerTermin[$item->penyaluran_ke]->anggaran_program_tjsl ?? 0;
+                return $item;
+            });
+
+            return [
+            'data' => $data,
+            'jumlahAnggaranPerTermin' => $jumlahAnggaranPerTermin->values(),
         ];
     }
-   public function sektorList(Request $request)
+
+    public function sektorList(Request $request)
     {
         $query = AssessmentTJSL::query()
             ->select([
@@ -119,7 +137,6 @@ class IndexController extends Controller
                 ->pluck('memo_penyaluran_ke')
                 ->toArray();
 
-        // Ambil total jumlah_bantuan_disetujui per penyaluran_ke
         $jumlahAnggaranPerTermin = AssessmentTJSL::query()
             ->whereNotNull('memo_penyaluran_ke')
             ->select('memo_penyaluran_ke as penyaluran_ke', DB::raw('SUM(jumlah_bantuan_disetujui) as jumlah_anggaran_total'))
@@ -133,12 +150,7 @@ class IndexController extends Controller
         ]);
     }
 
-    
-
-    
-
-
-     public function detail($id)
+    public function detail($id)
     {
 
         if (empty($id)) :
@@ -156,8 +168,7 @@ class IndexController extends Controller
                 'memo_payung_tjsl.tahun',
                 'status_tjsl.status',
                 'memo_payung_tjsl.nomor_memo',
-                'memo_payung_tjsl.anggaran_program_tjsl',
-                
+                'memo_payung_tjsl.anggaran_program_tjsl', // tetap diambil jika perlu, tapi tidak dikirim ke frontend
             )
             ->leftJoin('memo_payung_tjsl', 'memo_penyaluran_tjsl.memo_payung_id', '=', 'memo_payung_tjsl.id')
             ->leftJoin('status_tjsl','memo_penyaluran_tjsl.status_id','=','status_tjsl.id')
@@ -168,8 +179,18 @@ class IndexController extends Controller
         endif;
         // Create logs
         $this->auditCustomLog(MemoPenyaluran::class, "Open Detail Tab", $id);
+
+        // Ambil jumlahAnggaranPerTermin seperti di create
+        $jumlahAnggaranPerTermin = AssessmentTJSL::query()
+            ->whereNotNull('memo_penyaluran_ke')
+            ->select('memo_penyaluran_ke as penyaluran_ke', DB::raw('SUM(jumlah_bantuan_disetujui) as jumlah_anggaran_total'))
+            ->groupBy('memo_penyaluran_ke')
+            ->orderBy('memo_penyaluran_ke')
+            ->get();
+
         return Inertia::render("TJSL/MasterData/MemoPenyaluran/Detail", [
-            "details" => $details
+            "details" => $details,
+            "jumlahAnggaranPerTermin" => $jumlahAnggaranPerTermin,
         ]);
     }
 
@@ -179,8 +200,8 @@ class IndexController extends Controller
         if (empty($id)) {
             return redirect()->route("tjsl.memo-penyaluran.index");
         }
-    $details = MemoPenyaluran::query()
-     ->select(
+        $details = MemoPenyaluran::query()
+        ->select(
                 'memo_penyaluran_tjsl.id',
                 'memo_penyaluran_tjsl.penyaluran_ke',
                 'memo_penyaluran_tjsl.nomor_penyaluran as nomor_memo_penyaluran',
@@ -197,18 +218,17 @@ class IndexController extends Controller
         ->where('memo_penyaluran_tjsl.id', $id)
         ->first();
 
-    if (empty($details)) {
-        return redirect()->route("tjsl.memo_penyaluran.index");
-    }
+        if (empty($details)) {
+            return redirect()->route("tjsl.memo_penyaluran.index");
+        }
     
-    $assessmentPenyaluranKe = AssessmentTJSL::query()
-    ->whereNotNull('memo_penyaluran_ke')
-    ->distinct()
-    ->orderBy('memo_penyaluran_ke')
-    ->pluck('memo_penyaluran_ke')
-    ->toArray();
+        $assessmentPenyaluranKe = AssessmentTJSL::query()
+        ->whereNotNull('memo_penyaluran_ke')
+        ->distinct()
+        ->orderBy('memo_penyaluran_ke')
+        ->pluck('memo_penyaluran_ke')
+        ->toArray();
 
-        // Ambil total jumlah_bantuan_disetujui per penyaluran_ke
         $jumlahAnggaranPerTermin = AssessmentTJSL::query()
             ->whereNotNull('memo_penyaluran_ke')
             ->select('memo_penyaluran_ke as penyaluran_ke', DB::raw('SUM(jumlah_bantuan_disetujui) as jumlah_anggaran_total'))
@@ -294,9 +314,6 @@ class IndexController extends Controller
         }
     }
 
-
-    
-
     public function refreshDetail($id)
     {
         if (empty($id)) {
@@ -381,7 +398,7 @@ class IndexController extends Controller
         }
     }
 
-     public function getDataMemoPayung(Request $request)
+    public function getDataMemoPayung(Request $request)
     {
         $memo_payung_id = $request->input("memo_payung_id");
         $memoPayung = MemoPayung::find($memo_payung_id);
@@ -441,21 +458,17 @@ class IndexController extends Controller
 
     public function download($id)
     {
-        // Find data
         $search = MemoPenyaluran::find($id);
         $curUser = Auth::user();
         $fileNotExist = [];
 
         if (empty($search)) return redirect()->route("tjsl.memo-penyaluran.index")->with('error', 'Data not found!');
 
-        // Check if file exist
+
         $files = json_decode($search->dokument);
 
         if (empty($files)) return redirect()->route("tjsl.memo-penyaluran.index")->with('error', 'No file can be downloaded!');
-        // dd($files);
         foreach ($files as $key => $file) :
-
-            // Check if exist files
             $fullPath = public_path('storage/tjsl/uploads/memo_penyaluran/' . $file);
 
             if (!File::exists($fullPath)) :

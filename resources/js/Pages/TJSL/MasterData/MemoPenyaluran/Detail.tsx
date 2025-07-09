@@ -37,13 +37,23 @@ const formatTanggalMemo = (tanggal: string | null | undefined) => {
 };
 
 const Detail = () => {
-    const { details: initialDetails, picOptions } = usePage().props as any as {
+    const { details: initialDetails, jumlahAnggaranPerTermin } = usePage()
+        .props as any as {
         details: DetailProps["details"];
         picOptions: any;
+        jumlahAnggaranPerTermin: {
+            penyaluran_ke: string;
+            jumlah_anggaran_total: number;
+        }[];
     };
     let dokument: string[] = [];
 
     const [details, setDetails] = React.useState(initialDetails);
+
+    const jumlahAnggaran =
+        jumlahAnggaranPerTermin?.find(
+            (item) => item.penyaluran_ke == details.penyaluran_ke,
+        )?.jumlah_anggaran_total || 0;
 
     if (details.dokument) {
         try {
@@ -55,7 +65,6 @@ const Detail = () => {
     }
     const textDokument = dokument.join(",");
     const firstFileName = dokument[0];
-    const pdfSource = `storage/tjsl/uploads/memo-penyaluran/${firstFileName}`;
     const refreshDetails = async () => {
         try {
             const res = await axios.post(
@@ -81,7 +90,6 @@ const Detail = () => {
             setTableApiEndpoint(
                 `${RouteTJSL.DetailMemoPenyaluranSektor}?penyaluran_ke=${details.penyaluran_ke}`,
             );
-            // Fetch sektor sesuai penyaluran_ke
             axios
                 .get(
                     `${EndPointRouteTJSL.MemoPenyaluranGetSektorName}?penyaluran_ke=${details.penyaluran_ke}`,
@@ -202,8 +210,7 @@ const Detail = () => {
                                     nomor_memo: details.nomor_penyaluran,
                                     perihal: details.perihal,
                                     tanggal: formatTanggalMemo(details.tanggal),
-                                    jumlah_anggaran_total:
-                                        details.anggaran_program_tjsl,
+                                    jumlah_anggaran_total: jumlahAnggaran,
                                     dokument:
                                         dokument.length > 0 ? textDokument : "",
                                 }}

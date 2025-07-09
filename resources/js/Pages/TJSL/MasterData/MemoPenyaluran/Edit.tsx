@@ -96,7 +96,6 @@ const Edit = ({
             setTableApiEndpoint(
                 `${RouteTJSL.DetailMemoPenyaluranSektor}?penyaluran_ke=${formState.memo_penyaluran_ke}`,
             );
-            // Fetch sektor sesuai penyaluran_ke
             axios
                 .get(
                     `${EndPointRouteTJSL.MemoPenyaluranGetSektorName}?penyaluran_ke=${formState.memo_penyaluran_ke}`,

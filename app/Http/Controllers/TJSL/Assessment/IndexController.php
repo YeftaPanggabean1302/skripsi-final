@@ -123,13 +123,15 @@ class IndexController extends Controller
                     ->whereIn('survey_tjsl.status_id', [7, 8])
                     ->where('survey_tjsl.users_pic_id', $curUser->id);
             })
-            ->select('id', 'no_proposal')
+            ->leftJoin('lembaga_penerima_bantuan_tjsl', 'proposal_tjsl.lembaga_penerima_bantuan_id', '=', 'lembaga_penerima_bantuan_tjsl.id')
+            ->select('proposal_tjsl.id', 'proposal_tjsl.no_proposal', 'lembaga_penerima_bantuan_tjsl.nama as nama_lembaga')
             ->get();
 
         $dataProposals = $proposals->map(function ($value) {
             return [
                 "id" => $value->id,
-                "no_proposal" => $value->no_proposal,
+                // Gabungkan nomor proposal dan nama lembaga
+                "no_proposal" => $value->no_proposal . ' - ' . ($value->nama_lembaga ?? ''),
             ];
         });
 

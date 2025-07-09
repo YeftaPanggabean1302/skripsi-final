@@ -86,7 +86,7 @@ const Create = () => {
         tema: null,
         tanggal_memo_penyaluran: null,
         jumlah_anggaran_total: null,
-        file_assessment: null,
+        file_memo_penyaluran: null,
     });
 
     const setFieldError = (field: string, message: string) => {
@@ -176,12 +176,10 @@ const Create = () => {
         }
     };
 
-    // Ambil data jumlah anggaran per termin dari props
     const jumlahAnggaranPerTermin = Array.isArray(props.jumlahAnggaranPerTermin)
         ? props.jumlahAnggaranPerTermin
         : [];
 
-    // Saat termin (penyaluran_ke) berubah, set jumlah_anggaran_total otomatis
     const handlePenyaluranKeChange = async (selected) => {
         const value = selected?.[0]?.value || null;
         handleMemoPenyaluranChange("penyaluran_ke")(value);
@@ -189,7 +187,6 @@ const Create = () => {
             setTableApiEndpoint(
                 `/tjsl/memo-penyaluran/sektor?penyaluran_ke=${value}`,
             );
-            // Cari jumlah anggaran total dari props
             const found = jumlahAnggaranPerTermin.find(
                 (item) => String(item.penyaluran_ke) === String(value),
             );
@@ -208,7 +205,6 @@ const Create = () => {
                 `${EndPointRouteTJSL.MemoPenyaluranGetSektorName}?penyaluran_ke=${formMemoPenyaluran.penyaluran_ke}`,
             )
                 .then((res) => {
-                    // Map ke format { value, label }
                     const sektorOptions = (res.data || []).map((item) => ({
                         value: item.tema,
                         label: item.tema,
@@ -542,7 +538,7 @@ const Create = () => {
                                         "nomor_memo_penyaluran",
                                         "perihal_memo_penyaluran",
                                         "tanggal_memo_penyaluran",
-                                        "file_assessment",
+                                        "file_memo_penyaluran",
                                     ]}
                                     url={EndPointRouteTJSL.MemoPenyaluranStore}
                                     redirectUrl={RouteTJSL.MemoPenyaluran}
