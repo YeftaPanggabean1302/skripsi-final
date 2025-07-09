@@ -243,6 +243,9 @@ const Detail = () => {
                                         <TableMemoPenyaluran
                                             apiEndpoint={tableApiEndpoint}
                                             linkDetail={""}
+                                            toCurrencyColumn={[
+                                                "anggaran_yang_disetujui",
+                                            ]}
                                             columns={TableFilterSektor}
                                             sektorOption={sektorOption}
                                         />

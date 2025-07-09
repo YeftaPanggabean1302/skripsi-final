@@ -491,7 +491,9 @@ const Create = () => {
                                     key={tableApiEndpoint}
                                     columns={TableFilterSektor}
                                     showSearch={true}
-                                    toCurrencyColumn={["jumlah_anggaran_total"]}
+                                    toCurrencyColumn={[
+                                        "anggaran_yang_disetujui",
+                                    ]}
                                     toCurrencyOnlyColumn={[]}
                                     isPagination={true}
                                     disableButtonAdd={false}

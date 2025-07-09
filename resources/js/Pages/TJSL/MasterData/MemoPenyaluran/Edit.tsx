@@ -343,7 +343,7 @@ const Edit = ({
                             <TableMemoPenyaluran
                                 key={tableApiEndpoint}
                                 columns={TableFilterSektor}
-                                toCurrencyColumn={["jumlah_anggaran_total"]}
+                                toCurrencyColumn={["anggaran_yang_disetujui"]}
                                 isPagination={true}
                                 linkDetail={`${RouteTJSL.DetailMemoPenyaluranSektor}`}
                                 apiEndpoint={tableApiEndpoint}
