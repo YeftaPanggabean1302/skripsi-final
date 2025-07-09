@@ -27,9 +27,13 @@ export const TableDetail: React.FC<TableDetailProps> = ({
     const didMount = useRef(false);
 
     useEffect(() => {
-        // Initialize rows based on numberOfRows parameter
+        // Initialize rows based on numberOfRows parameter or initialData length if readOnly
+        let rows = numberOfRows;
+        if (readOnly && initialData && initialData.length > 0) {
+            rows = initialData.length;
+        }
         const initData: TerminData[] = [];
-        for (let i = 0; i < numberOfRows; i++) {
+        for (let i = 0; i < rows; i++) {
             initData.push({
                 id: i + 1,
                 tanggal_termin: initialData[i]?.tanggal_termin || "",
@@ -48,15 +52,15 @@ export const TableDetail: React.FC<TableDetailProps> = ({
             setTerminData(initData);
             didMount.current = false; // Reset so next effect skips callback
         }
-    }, [numberOfRows, initialData]);
+    }, [numberOfRows, initialData, readOnly]);
 
     useEffect(() => {
-        if (didMount.current && onDataChange) {
+        if (didMount.current && onDataChange && !readOnly) {
             onDataChange(terminData);
         } else {
             didMount.current = true;
         }
-    }, [terminData, onDataChange]);
+    }, [terminData, onDataChange, readOnly]);
 
     const formatNumber = (value: string | number): string => {
         if (!value) return "";
@@ -69,22 +73,30 @@ export const TableDetail: React.FC<TableDetailProps> = ({
         );
     };
 
-    const handleDateChange = useCallback((id: number, value: string) => {
-        setTerminData((prev) =>
-            prev.map((item) =>
-                item.id === id ? { ...item, tanggal_termin: value } : item,
-            ),
-        );
-    }, []);
+    const handleDateChange = useCallback(
+        (id: number, value: string) => {
+            if (readOnly) return;
+            setTerminData((prev) =>
+                prev.map((item) =>
+                    item.id === id ? { ...item, tanggal_termin: value } : item,
+                ),
+            );
+        },
+        [readOnly],
+    );
 
-    const handleNominalChange = useCallback((id: number, value: string) => {
-        const numericValue = value.replace(/[^\d]/g, "");
-        setTerminData((prev) =>
-            prev.map((item) =>
-                item.id === id ? { ...item, nominal: numericValue } : item,
-            ),
-        );
-    }, []);
+    const handleNominalChange = useCallback(
+        (id: number, value: string) => {
+            if (readOnly) return;
+            const numericValue = value.replace(/[^\d]/g, "");
+            setTerminData((prev) =>
+                prev.map((item) =>
+                    item.id === id ? { ...item, nominal: numericValue } : item,
+                ),
+            );
+        },
+        [readOnly],
+    );
 
     const calculateTotal = (): number => {
         return terminData.reduce((total, item) => {
@@ -165,112 +177,168 @@ export const TableDetail: React.FC<TableDetailProps> = ({
                                     {item.id}
                                 </td>
                                 <td className="text-center align-middle">
-                                    <div style={{ position: "relative" }}>
-                                        <input
-                                            type="date"
-                                            className="form-control text-center"
-                                            value={item.tanggal_termin}
-                                            onChange={(e) =>
-                                                handleDateChange(
-                                                    item.id,
-                                                    e.target.value,
-                                                )
-                                            }
-                                            readOnly={readOnly}
-                                            style={{
-                                                fontSize: "0.9rem",
-                                                padding: "0.5rem",
-                                                background: readOnly
-                                                    ? "#f9fbfe"
-                                                    : "transparent",
-                                                border: "none",
-                                                color: item.tanggal_termin
-                                                    ? "#212529"
-                                                    : "transparent",
-                                                paddingRight:
-                                                    item.tanggal_termin
-                                                        ? "2.5rem"
-                                                        : "0.5rem",
-                                            }}
-                                        />
-                                        {/* Show placeholder when no date selected */}
-                                        {!item.tanggal_termin && (
-                                            <div
-                                                style={{
-                                                    position: "absolute",
-                                                    left: 0,
-                                                    right: 0,
-                                                    top: "50%",
-                                                    transform:
-                                                        "translateY(-50%)",
-                                                    color: "#6c757d",
-                                                    pointerEvents: "none",
-                                                    fontSize: "0.9rem",
-                                                    textAlign: "center",
-                                                }}
-                                            >
-                                                Pilih tanggal termin
-                                            </div>
-                                        )}
-                                        {/* Show blue calendar icon when date is selected */}
-                                        {item.tanggal_termin && (
-                                            <div
-                                                style={{
-                                                    position: "absolute",
-                                                    right: "0.5rem",
-                                                    top: "50%",
-                                                    transform:
-                                                        "translateY(-50%)",
-                                                    pointerEvents: "none",
-                                                }}
-                                            >
-                                                <svg
-                                                    width="16"
-                                                    height="16"
-                                                    viewBox="0 0 16 16"
-                                                    fill="none"
+                                    <div
+                                        style={{
+                                            position: "relative",
+                                            display: "flex",
+                                            alignItems: "center",
+                                            justifyContent: "center",
+                                        }}
+                                    >
+                                        {readOnly ? (
+                                            <>
+                                                <span>
+                                                    {item.tanggal_termin
+                                                        ? item.tanggal_termin
+                                                        : "-"}
+                                                </span>
+                                                {/* Inline SVG calendar icon */}
+                                                <span
+                                                    style={{
+                                                        marginLeft: "2em",
+                                                        display: "inline-flex",
+                                                        alignItems: "center",
+                                                    }}
                                                 >
-                                                    <rect
-                                                        x="2"
-                                                        y="3"
-                                                        width="12"
-                                                        height="11"
-                                                        rx="2"
-                                                        stroke="#007bff"
-                                                        strokeWidth="1"
+                                                    <svg
+                                                        width="28"
+                                                        height="16"
+                                                        viewBox="0 0 28 30"
                                                         fill="none"
-                                                    />
-                                                    <path
-                                                        d="M5 1v2M11 1v2M2 7h12"
-                                                        stroke="#007bff"
-                                                        strokeWidth="1"
-                                                    />
-                                                    <rect
-                                                        x="4"
-                                                        y="9"
-                                                        width="2"
-                                                        height="2"
-                                                        rx="0.5"
-                                                        fill="#007bff"
-                                                    />
-                                                    <rect
-                                                        x="7"
-                                                        y="9"
-                                                        width="2"
-                                                        height="2"
-                                                        rx="0.5"
-                                                        fill="#007bff"
-                                                    />
-                                                    <rect
-                                                        x="10"
-                                                        y="9"
-                                                        width="2"
-                                                        height="2"
-                                                        rx="0.5"
-                                                        fill="#007bff"
-                                                    />
-                                                </svg>
-                                            </div>
+                                                        xmlns="http://www.w3.org/2000/svg"
+                                                    >
+                                                        <rect
+                                                            x="2"
+                                                            y="5"
+                                                            width="24"
+                                                            height="22"
+                                                            rx="3"
+                                                            stroke="#183B56"
+                                                            strokeWidth="2"
+                                                        />
+                                                        <path
+                                                            d="M2 10H26"
+                                                            stroke="#183B56"
+                                                            strokeWidth="2"
+                                                        />
+                                                        <rect
+                                                            x="7"
+                                                            y="15"
+                                                            width="2.5"
+                                                            height="2.5"
+                                                            rx="1.25"
+                                                            fill="#183B56"
+                                                        />
+                                                        <rect
+                                                            x="13"
+                                                            y="15"
+                                                            width="2.5"
+                                                            height="2.5"
+                                                            rx="1.25"
+                                                            fill="#183B56"
+                                                        />
+                                                        <rect
+                                                            x="19"
+                                                            y="15"
+                                                            width="2.5"
+                                                            height="2.5"
+                                                            rx="1.25"
+                                                            fill="#183B56"
+                                                        />
+                                                        <rect
+                                                            x="7"
+                                                            y="21"
+                                                            width="2.5"
+                                                            height="2.5"
+                                                            rx="1.25"
+                                                            fill="#183B56"
+                                                        />
+                                                        <rect
+                                                            x="13"
+                                                            y="21"
+                                                            width="2.5"
+                                                            height="2.5"
+                                                            rx="1.25"
+                                                            fill="#183B56"
+                                                        />
+                                                        <rect
+                                                            x="19"
+                                                            y="21"
+                                                            width="2.5"
+                                                            height="2.5"
+                                                            rx="1.25"
+                                                            fill="#183B56"
+                                                        />
+                                                        <rect
+                                                            x="7"
+                                                            y="3"
+                                                            width="2"
+                                                            height="4"
+                                                            rx="1"
+                                                            fill="#183B56"
+                                                        />
+                                                        <rect
+                                                            x="19"
+                                                            y="3"
+                                                            width="2"
+                                                            height="4"
+                                                            rx="1"
+                                                            fill="#183B56"
+                                                        />
+                                                    </svg>
+                                                </span>
+                                            </>
+                                        ) : (
+                                            <>
+                                                <input
+                                                    type="date"
+                                                    className="form-control text-center"
+                                                    value={item.tanggal_termin}
+                                                    onChange={(e) =>
+                                                        handleDateChange(
+                                                            item.id,
+                                                            e.target.value,
+                                                        )
+                                                    }
+                                                    readOnly={readOnly}
+                                                    style={{
+                                                        fontSize: "0.9rem",
+                                                        padding: "0.5rem",
+                                                        background: readOnly
+                                                            ? "#f9fbfe"
+                                                            : "transparent",
+                                                        border: "none",
+                                                        color: item.tanggal_termin
+                                                            ? "#212529"
+                                                            : "transparent",
+                                                        paddingRight:
+                                                            item.tanggal_termin
+                                                                ? "2.5rem"
+                                                                : "0.5rem",
+                                                    }}
+                                                />
+                                                {/* Show placeholder when no date selected */}
+                                                {!item.tanggal_termin && (
+                                                    <div
+                                                        style={{
+                                                            position:
+                                                                "absolute",
+                                                            left: 0,
+                                                            right: 0,
+                                                            top: "50%",
+                                                            transform:
+                                                                "translateY(-50%)",
+                                                            color: "#6c757d",
+                                                            pointerEvents:
+                                                                "none",
+                                                            fontSize: "0.9rem",
+                                                            textAlign: "center",
+                                                        }}
+                                                    >
+                                                        Pilih tanggal termin
+                                                    </div>
+                                                )}
+                                            </>
                                         )}
                                     </div>
                                 </td>
@@ -279,28 +347,42 @@ export const TableDetail: React.FC<TableDetailProps> = ({
                                         <span className="input-group-text fs-9 border-0 bg-transparent">
                                             Rp
                                         </span>
-                                        <input
-                                            type="text"
-                                            className="form-control fs-9 border-left-0 border-right-0 border-top-0 bg-transparent text-right border-bottom-0"
-                                            value={formatNumber(item.nominal)}
-                                            onChange={(e) =>
-                                                handleNominalChange(
-                                                    item.id,
-                                                    e.target.value,
-                                                )
-                                            }
-                                            placeholder="Masukan nominal"
-                                            readOnly={readOnly}
-                                            style={{
-                                                fontSize: "0.9rem",
-                                                background: readOnly
-                                                    ? "#f9fbfe"
-                                                    : undefined,
-                                                border: readOnly
-                                                    ? "none"
-                                                    : undefined,
-                                            }}
-                                        />
+                                        {readOnly ? (
+                                            <span
+                                                className="form-control fs-9 border-left-0 border-right-0 border-top-0 bg-transparent text-right border-bottom-0"
+                                                style={{
+                                                    background: "#f9fbfe",
+                                                    border: "none",
+                                                }}
+                                            >
+                                                {formatNumber(item.nominal)}
+                                            </span>
+                                        ) : (
+                                            <input
+                                                type="text"
+                                                className="form-control fs-9 border-left-0 border-right-0 border-top-0 bg-transparent text-right border-bottom-0"
+                                                value={formatNumber(
+                                                    item.nominal,
+                                                )}
+                                                onChange={(e) =>
+                                                    handleNominalChange(
+                                                        item.id,
+                                                        e.target.value,
+                                                    )
+                                                }
+                                                placeholder="Masukan nominal"
+                                                readOnly={readOnly}
+                                                style={{
+                                                    fontSize: "0.9rem",
+                                                    background: readOnly
+                                                        ? "#f9fbfe"
+                                                        : undefined,
+                                                    border: readOnly
+                                                        ? "none"
+                                                        : undefined,
+                                                }}
+                                            />
+                                        )}
                                     </div>
                                 </td>
                             </tr>

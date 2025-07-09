@@ -225,8 +225,9 @@ export const EndPointRouteTJSL = {
     MemoPenyaluranGetDataProposal: "/tjsl/memo-penyaluran/get-proposal",
 
     FpkkList: "/tjsl/fpkk/list",
-    fpkkStore: "/tjsl/fpkk/create",
-    fpkkUpdate: "/tjsl/fpkk/edit",
+    fpkkStore: "/tjsl/fpkk/store",
+    fpkkUpdate: "/tjsl/fpkk/update",
+    fpkkDelete: "/tjsl/fpkk/delete",
     fpkkHistoryLog: "/tjsl/fpkk/historylog",
     fpkkGetDataProposal: "/tjsl/fpkk/get-proposal",
     fpkkGetPicName: "/tjsl/fpkk/pic-names",

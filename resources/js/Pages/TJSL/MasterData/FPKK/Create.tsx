@@ -1,6 +1,6 @@
 import { CancelButton } from "@/Components/TJSL/Components/Buttons/CancelButton";
 import { DraftButton } from "@/Components/TJSL/Components/Buttons/DraftButtons";
-import { SubmitButton } from "@/Components/TJSL/Components/Buttons/SubmitButton";
+import { SubmitButton } from "@/Components/TJSL/Components/Buttons/FPKK/SubmitButton";
 import { CardForm } from "@/Components/TJSL/Components/Cards/CardForm";
 import FileInputForms from "@/Components/TJSL/Components/Forms/FileInputForms";
 import InputDecimalNumber from "@/Components/TJSL/Components/Forms/InputDecimalNumber";
@@ -8,13 +8,13 @@ import InputForm from "@/Components/TJSL/Components/Forms/InputForms";
 import { EndPointRouteTJSL, RouteTJSL } from "@/Enums/TJSL/RouteTJSL";
 import MainTJSL from "@/Layouts/MainTJSL";
 import { usePage } from "@inertiajs/inertia-react";
-import Axios from "axios";
 import React, { useEffect, useState } from "react";
 import Select from "react-dropdown-select";
 import TableDetail from "@/Components/TJSL/Components/Table/FPKK/TableDetail";
 
 interface FPKK {
     proposal_id?: number;
+    users_pic_id?: number;
     tahun: string;
     nama_lembaga_penerima_bantuan: string;
     no_proposal: string;
@@ -39,6 +39,7 @@ const Create = () => {
     >(null);
     const [formFPKK, setFormFPKK] = useState<FPKK>({
         proposal_id: 0,
+        users_pic_id: 0,
         nama_lembaga_penerima_bantuan: "",
         tahun: "",
         no_proposal: "",
@@ -68,6 +69,9 @@ const Create = () => {
     });
     const [terminData, setTerminData] = useState([]);
     const [numberOfTermins, setNumberOfTermins] = useState(3); // Default to 3 rows
+    const [tableDetailError, setTableDetailError] = useState<string | null>(
+        null,
+    );
 
     const setFieldError = (field: string, message: string) => {
         setErrors((prevErrors) => ({
@@ -87,18 +91,29 @@ const Create = () => {
             (p) => String(p.value) === String(selectedProposalId),
         );
         if (selected) {
-            console.log(selected);
-
             setFormFPKK((prev) => ({
                 ...prev,
                 proposal_id: selected.value,
                 tahun: selected.data_tahun || "",
                 no_proposal: selected.label?.split("|")[0]?.trim() || "",
                 nama_lembaga_penerima_bantuan: selected.data_nama_lembaga || "",
-                nama_file_assessment: selected.data_nama_assessment || "", // <-- fix here
+                nama_file_assessment: selected.data_nama_assessment || "",
                 nilai_pencairan: selected.data_nilai_pencairan || "",
                 termin_pencairan: selected.data_termin || "",
-                nama_pic: selected.data_pic_name || "", // <-- fix here
+                nama_pic: selected.data_pic_name || "",
+                users_pic_id: selected.data_pic_id || 0,
+            }));
+
+            // Reset numberOfTermins and terminData when proposal changes
+            const terminCount = Number(selected.data_termin) || 0;
+            setNumberOfTermins(terminCount);
+            setTerminData([]); // Reset terminData so TableDetail re-initializes
+
+            // Reset errors related to proposal selection
+            setErrors((prevErrors) => ({
+                ...prevErrors,
+                proposal_id: null,
+                no_proposal: null,
             }));
         }
     }, [selectedProposalId, proposalList]);
@@ -108,33 +123,6 @@ const Create = () => {
             ...prevState,
             [key]: value,
         }));
-    };
-
-    const handleProposalChange = async (proposal_id) => {
-        if (!proposal_id) return;
-
-        setLoading(true);
-
-        try {
-            const response = await Axios.post(
-                `${EndPointRouteTJSL.fpkkGetDataProposal}`,
-                { proposal_id },
-            );
-            const data = response.data;
-
-            setFormFPKK((prev) => ({
-                ...prev,
-                proposal_id: proposal_id,
-                tahun: data.tahun || "",
-                no_proposal: data.no_proposal || "",
-                nama_kegiatan: data.nama_kegiatan || "",
-                nama_pic: data.nama_pic || "",
-            }));
-        } catch (error) {
-            // handle error
-        } finally {
-            setLoading(false);
-        }
     };
 
     const handleTerminDataChange = (data) => {
@@ -365,7 +353,7 @@ const Create = () => {
                                 label="Upload File FPKK"
                                 placeholder={"Masukkan file FPKK"}
                                 onChange={handleFPKKChange("dokument")}
-                                acceptTypes={"both"}
+                                acceptTypes={"pdf"}
                                 required={true}
                                 errorMessage={errors.dokument}
                                 addClassLabel="text-primary-tjsl fs-8"
@@ -406,12 +394,35 @@ const Create = () => {
                             <div className="row mt-3">
                                 <div className="col-12">
                                     <TableDetail
-                                        totalTermin={0}
+                                        totalTermin={
+                                            formFPKK.nilai_pencairan
+                                                ? Number(
+                                                      formFPKK.nilai_pencairan,
+                                                  )
+                                                : 0
+                                        }
                                         numberOfRows={numberOfTermins}
                                         onDataChange={handleTerminDataChange}
+                                        initialData={terminData}
                                     />
                                 </div>
                             </div>
+
+                            {/* Show error below TableDetail if exists */}
+                            {tableDetailError && (
+                                <div
+                                    className="fs-10"
+                                    style={{
+                                        width: "100%",
+                                        color: "#dc3545",
+                                        marginTop: ".25rem",
+                                        fontSize: "80%",
+                                        textAlign: "left",
+                                    }}
+                                >
+                                    {tableDetailError}
+                                </div>
+                            )}
                         </>
                     )}
 
@@ -422,7 +433,7 @@ const Create = () => {
                                 <DraftButton
                                     data={{
                                         form: formFPKK,
-                                        status: "draft",
+                                        status: 2, // Assuming 3 is the status for "Draft"
                                     }}
                                     url={EndPointRouteTJSL.fpkkStore}
                                     addClass="ml-2"
@@ -432,7 +443,8 @@ const Create = () => {
                                 <SubmitButton
                                     data={{
                                         form: formFPKK,
-                                        status: "selesai",
+                                        status: 4, // Assuming 4 is the status for "Diterima"
+                                        terminData: terminData, // Pass terminData for validation
                                     }}
                                     addClass="ml-2"
                                     redirectUrl={RouteTJSL.Fpkk}
@@ -446,6 +458,7 @@ const Create = () => {
                                     ]}
                                     url={EndPointRouteTJSL.fpkkStore}
                                     setFieldError={setFieldError}
+                                    onTableDetailError={setTableDetailError} // New prop for error callback
                                 />
                             </div>
                         </div>

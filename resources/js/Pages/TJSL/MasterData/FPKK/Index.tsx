@@ -29,9 +29,9 @@ const Index = () => {
                 columns={selectedColumns}
                 apiEndpoint={`${EndPointRouteTJSL.FpkkList}`}
                 yearFormatColumn={["tahun"]}
-                dateFormatColumn={["tanggal_fpkk"]}
+                dateFormatColumn={["tanggal"]}
                 picOptions={[]}
-                toCurrencyColumn={[]}
+                toCurrencyColumn={["nilai_pencairan"]}
                 showButtonAdd={!canChangePic}
             />
         </MainTJSL>

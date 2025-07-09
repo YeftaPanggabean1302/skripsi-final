@@ -182,7 +182,7 @@ export const TableMemoPenyaluranColumns = [
 
 export const TableFpkksColumns = [
     { header: "Tahun Penyaluran", accessorKey: "tahun" },
-    { header: "Nomor Proposal", accessorKey: "nomor_proposal" },
+    { header: "Nomor Proposal", accessorKey: "no_proposal" },
     { header: "Nama Lembaga Penerima Bantuan", accessorKey: "nama_lembaga_penerima_bantuan" },
     { header: "Nilai Pencairan", accessorKey: "nilai_pencairan" },
     { header: "Nomor FPKK", accessorKey: "nomor_fpkk" },
@@ -194,7 +194,7 @@ export const TableFpkksColumns = [
 
 export const TableFpkksPicColumns = [
     { header: "Tahun Penyaluran", accessorKey: "tahun" },
-    { header: "Nomor Proposal", accessorKey: "nomor_proposal" },
+    { header: "Nomor Proposal", accessorKey: "no_proposal" },
     { header: "Nama Lembaga Penerima Bantuan", accessorKey: "nama_lembaga_penerima_bantuan" },
     { header: "Nilai Pencairan", accessorKey: "nilai_pencairan" },
     { header: "Nomor FPKK", accessorKey: "nomor_fpkk" },
