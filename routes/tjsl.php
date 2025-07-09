@@ -295,7 +295,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/get-proposal', [SuratPernyataanController::class, 'getDataProposal'])->name('surat-pernyataan.get-proposal');
         Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_SURAT_PERNYATAAN_EDIT)
             ->get('/edit/{id}', [SuratPernyataanController::class, 'edit'])->name("surat-pernyataan.edit");
-        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_SURAT_PERNYATAAN_EDIT)
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_SURAT_PERNYATAAN_VIEW)
             ->get('/detail/{id}', [SuratPernyataanController::class, 'detail'])->name("surat-pernyataan.detail");
         Route::get("historylog/{id}", [SuratPernyataanController::class, 'getHistoryLogs']);
         Route::get('/download/{id}', [SuratPernyataanController::class, 'download']);
@@ -303,5 +303,10 @@ Route::middleware('auth')->group(function () {
             ->post('/update', [SuratPernyataanController::class, 'update'])->name("surat-pernyataan.update");
         Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_SURAT_PERNYATAAN_DELETE)
             ->post('/delete/{id}', [SuratPernyataanController::class, 'destroy'])->name("surat-pernyataan.delete");
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_SURAT_PERNYATAAN_CHANGE_PIC)
+            ->post('edit-pic/{id}', [SuratPernyataanController::class, 'editPic'])->name("surat-pernyataan.edit-pic");
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_SURAT_PERNYATAAN_CHANGE_PIC)
+            ->post('/refresh-detail/{id}', [SuratPernyataanController::class, 'refreshDetail'])->name('surat-pernyataan.refresh-detail');
+        
     });
 });
