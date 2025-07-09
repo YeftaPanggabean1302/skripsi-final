@@ -147,7 +147,7 @@ Route::middleware('auth')->group(function () {
         Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_ASSESSMENT_EDIT)->get("/edit/{id}", [AssessmentController::class, 'edit'])->name("assessment.edit");
         Route::get("historylog/{id}", [AssessmentController::class, 'getHistoryLogs']);
         Route::get('/download/{id}', [AssessmentController::class, 'download']);
-        
+
 
         Route::post('/get-proposal', [AssessmentController::class, 'getDataProposal'])->name('assessment.get-proposal');
         Route::post('/create', [AssessmentController::class, 'store'])->name('assessment.store');
@@ -167,7 +167,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/sektors-names', [MemoPenyaluranController::class, 'getSektor']);
         Route::get("historylog/{id}",[MemoPenyaluranController::class,'getHistoryLogs']);
 
-        Route::post('/get-memo-payung', [MemoPenyaluranController::class, 'getDataMemoPayung'])->name('memo-penyaluran.get-memoPayung');       
+        Route::post('/get-memo-payung', [MemoPenyaluranController::class, 'getDataMemoPayung'])->name('memo-penyaluran.get-memoPayung');
         Route::post('/create',[MemoPenyaluranController::class, 'store'])->name('memo-penyaluran.store');
         });
 
@@ -271,13 +271,14 @@ Route::middleware('auth')->group(function () {
     });
 
     Route::prefix('fpkk')->group(function () {
-        Route::get('/', [FpkkController::class, 'index'])->name('fpkk.index');
-        Route::get('/create', [FpkkController::class, 'create'])->name('fpkk.create');
-        Route::get('/detail/{id}', [FpkkController::class, 'detail'])->name('fpkk.detail');
-        Route::get('/edit/{id}', [FpkkController::class, 'edit'])->name('fpkk.edit');
-        Route::post('/store', [FpkkController::class, 'store'])->name('fpkk.store');
-        Route::post('/update', [FpkkController::class, 'update'])->name('fpkk.update');
-        Route::post('/delete/{id}', [FpkkController::class, 'delete']);
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_FPKK_VIEW)->get('/', [FpkkController::class, 'index'])->name('fpkk.index');
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_FPKK_CREATE)->get('/create', [FpkkController::class, 'create'])->name('fpkk.create');
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_FPKK_VIEW)->get('/detail/{id}', [FpkkController::class, 'detail'])->name('fpkk.detail');
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_FPKK_EDIT)->get('/edit/{id}', [FpkkController::class, 'edit'])->name('fpkk.edit');
+        Route::post('/store', [FpkkController::class, 'store']);
+        Route::post('/update', [FpkkController::class, 'update']);
+        Route::get('/list', [FpkkController::class, 'list']);
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_FPKK_DELETE)->post('/delete/{id}', [FpkkController::class, 'delete']);
     });
 
     Route::prefix('surat-pernyataan')->group(function () {
@@ -304,6 +305,6 @@ Route::middleware('auth')->group(function () {
             ->post('edit-pic/{id}', [SuratPernyataanController::class, 'editPic'])->name("surat-pernyataan.edit-pic");
         Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_SURAT_PERNYATAAN_CHANGE_PIC)
             ->post('/refresh-detail/{id}', [SuratPernyataanController::class, 'refreshDetail'])->name('surat-pernyataan.refresh-detail');
-        
+
     });
 });
