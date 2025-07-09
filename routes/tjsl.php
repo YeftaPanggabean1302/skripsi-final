@@ -157,19 +157,22 @@ Route::middleware('auth')->group(function () {
         Route::post('/delete/{id}', [AssessmentController::class, 'delete']);
     });
 
-        Route::prefix('memo-penyaluran')->group(function(){
-        Route::get('/',[MemoPenyaluranController::class,'index'])->name('memo-penyaluran.index');
-        Route::get('/list',[MemoPenyaluranController::class,'list'])->name('memo-penyaluran.list');
-        Route::get('/sektor',[MemoPenyaluranController::class,'sektorList'])->name('memo-penyaluran.sektor-list');
-        Route::get('/create',[MemoPenyaluranController::class,'create'])->name('memo-penyaluran.create');
-        Route::get('/detail/{id}', [MemoPenyaluranController::class,'detail'])->name('memo-penyaluran.detail');
-        Route::get('/sektor',[MemoPenyaluranController::class,'sektorList'])->name('memo-penyaluran.sektor-list');
+    Route::prefix('memo-penyaluran')->group(function () {
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_MEMO_PENYALURAN_VIEW)->get('/', [MemoPenyaluranController::class, 'index'])->name('memo-penyaluran.index');
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_MEMO_PENYALURAN_VIEW)->get('/list', [MemoPenyaluranController::class, 'list'])->name('memo-penyaluran.list');
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_MEMO_PENYALURAN_EDIT)->get("/edit/{id}", [MemoPenyaluranController::class, 'edit'])->name("memo-penyaluran.edit");
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_MEMO_PENYALURAN_CREATE)->get('/create', [MemoPenyaluranController::class, 'create'])->name('memo-penyaluran.create');
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_MEMO_PENYALURAN_VIEW)->get('/detail/{id}', [MemoPenyaluranController::class, 'detail'])->name('memo-penyaluran.detail');
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_MEMO_PENYALURAN_DELETE)->post('/delete/{id}', [MemoPenyaluranController::class, 'delete']);
+        Route::get('/sektor', [MemoPenyaluranController::class, 'sektorList'])->name('memo-penyaluran.sektor-list');
         Route::get('/sektors-names', [MemoPenyaluranController::class, 'getSektor']);
-        Route::get("historylog/{id}",[MemoPenyaluranController::class,'getHistoryLogs']);
+        Route::get("historylog/{id}", [MemoPenyaluranController::class, 'getHistoryLogs']);
+        Route::get('/download/{id}', [MemoPenyaluranController::class, 'download']);
 
+        Route::post('/edit', [MemoPenyaluranController::class, 'update'])->name('memo-penyaluran.update');
         Route::post('/get-memo-payung', [MemoPenyaluranController::class, 'getDataMemoPayung'])->name('memo-penyaluran.get-memoPayung');
-        Route::post('/create',[MemoPenyaluranController::class, 'store'])->name('memo-penyaluran.store');
-        });
+        Route::post('/create', [MemoPenyaluranController::class, 'store'])->name('memo-penyaluran.store');
+    });
 
     //Seetting Parameter Routes
     Route::prefix('setting-parameter')->group(function () {
@@ -305,6 +308,5 @@ Route::middleware('auth')->group(function () {
             ->post('edit-pic/{id}', [SuratPernyataanController::class, 'editPic'])->name("surat-pernyataan.edit-pic");
         Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_SURAT_PERNYATAAN_CHANGE_PIC)
             ->post('/refresh-detail/{id}', [SuratPernyataanController::class, 'refreshDetail'])->name('surat-pernyataan.refresh-detail');
-
     });
 });

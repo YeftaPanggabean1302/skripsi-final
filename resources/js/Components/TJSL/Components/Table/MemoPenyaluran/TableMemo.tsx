@@ -150,11 +150,19 @@ const Table = ({
                         </thead>
                         <tbody style={{ fontSize: "0.8rem" }}>
                             {loading && (
-                                <tr>
+                                <tr
+                                    style={{
+                                        height:
+                                            typeof minHeight === "number"
+                                                ? `${minHeight - 200}px`
+                                                : minHeight
+                                                ? `calc(${minHeight} - 200px)`
+                                                : "500px",
+                                    }}
+                                >
                                     <td
                                         colSpan={columns.length}
                                         className="text-center align-middle"
-                                        style={{ height: "300px" }}
                                     >
                                         <div className="d-flex justify-content-center align-items-center h-100">
                                             <i className="fa fa-spinner fa-pulse fa-3x fa-fw"></i>

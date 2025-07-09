@@ -123,13 +123,15 @@ class IndexController extends Controller
                     ->whereIn('survey_tjsl.status_id', [7, 8])
                     ->where('survey_tjsl.users_pic_id', $curUser->id);
             })
-            ->select('id', 'no_proposal')
+            ->leftJoin('lembaga_penerima_bantuan_tjsl', 'proposal_tjsl.lembaga_penerima_bantuan_id', '=', 'lembaga_penerima_bantuan_tjsl.id')
+            ->select('proposal_tjsl.id', 'proposal_tjsl.no_proposal', 'lembaga_penerima_bantuan_tjsl.nama as nama_lembaga')
             ->get();
 
         $dataProposals = $proposals->map(function ($value) {
             return [
                 "id" => $value->id,
-                "no_proposal" => $value->no_proposal,
+                // Gabungkan nomor proposal dan nama lembaga
+                "no_proposal" => $value->no_proposal . ' - ' . ($value->nama_lembaga ?? ''),
             ];
         });
 
@@ -225,6 +227,7 @@ class IndexController extends Controller
             'tema_id'                    => is_array($formData['tema']) ? $formData['tema']['id'] : $formData['tema'],
             'termin_pencairan'           => $formData['termin_pencairan'],
             'memo_penyaluran_ke'         => $formData['memo_penyaluran_ke'],
+            'nama_file'                  => $formData['nama_file_assessment'] ?? '',
             'jumlah_bantuan_disetujui'   => is_string($formData['jumlah_bantuan_disetujui'])
                 ? (float)str_replace('.', '', $formData['jumlah_bantuan_disetujui'])
                 : $formData['jumlah_bantuan_disetujui'],
@@ -321,6 +324,7 @@ class IndexController extends Controller
             ->select(
                 'assessment.id',
                 'assessment.tanggal_assessment',
+                'assessment.nama_file',
                 'assessment.jumlah_bantuan_disetujui',
                 'assessment.termin_pencairan',
                 'assessment.memo_penyaluran_ke',
@@ -446,6 +450,7 @@ class IndexController extends Controller
                 ? Carbon::parse($formData["tanggal_assessment"])->format('Y-m-d')
                 : null,
             'tema_id'                => is_array($formData['tema']) ? $formData['tema']['id'] : $formData['tema'],
+            'nama_file'             => $formData['nama_file'],
             'termin_pencairan'       => $formData['termin_pencairan'],
             'memo_penyaluran_ke'     => $formData['memo_penyaluran_ke'],
             'jumlah_bantuan_disetujui' => is_string($formData['jumlah_bantuan_disetujui'])

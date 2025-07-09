@@ -169,7 +169,7 @@ const Edit = ({
             ]}
             titleLinks={[RouteTJSL.FSA, `${RouteTJSL.DetailFSA}/${details.id}`]}
         >
-            <CardForm formTitle="Tambah Baru Form Screening Awal">
+            <CardForm formTitle="Edit Form Screening Awal">
                 <div className="row justify-content-center">
                     <div className="col-6">
                         <InputForm
