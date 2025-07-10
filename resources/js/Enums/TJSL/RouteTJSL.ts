@@ -232,4 +232,5 @@ export const EndPointRouteTJSL = {
     fpkkGetDataProposal: "/tjsl/fpkk/get-proposal",
     fpkkGetPicName: "/tjsl/fpkk/pic-names",
     fpkkDownload: "/tjsl/fpkk/download",
+    fpkkChangePic: "/tjsl/fpkk/change-pic",
 };

@@ -66,7 +66,11 @@ const EditPicButton: React.FC<EditPicButtonProps> = ({
                 icon: "success",
                 title: "PIC berhasil diupdate",
                 showConfirmButton: false,
-                timer: 1500,
+                timer: 3000,
+                timerProgressBar: true,
+                didClose: () => {
+                    window.location.reload();
+                },
             });
         } catch (err) {
             setError("Gagal mengupdate PIC. Coba lagi.");
@@ -74,7 +78,8 @@ const EditPicButton: React.FC<EditPicButtonProps> = ({
                 icon: "error",
                 title: "Gagal update PIC",
                 showConfirmButton: false,
-                timer: 1500,
+                timer: 3000,
+                timerProgressBar: true,
             });
         } finally {
             setLoading(false);
@@ -89,8 +94,8 @@ const EditPicButton: React.FC<EditPicButtonProps> = ({
                 style={{
                     borderRadius: "8px",
                     fontSize: "14px",
-                    background: "#007BC8",
-                    borderColor: "#007BC8",
+                    background: "#00A1A5",
+                    borderColor: "#00A1A5",
                 }}
                 onClick={handleShowModal}
             >
@@ -106,7 +111,7 @@ const EditPicButton: React.FC<EditPicButtonProps> = ({
                         fill="white"
                     />
                 </svg>
-                Edit PIC PT SMI
+                Edit PIC
             </button>
 
             <Modal

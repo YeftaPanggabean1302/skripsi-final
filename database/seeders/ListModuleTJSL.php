@@ -16,8 +16,14 @@ class ListModuleTJSL extends Seeder
     {
         $data = [
             ['table_name' => 'proposal_tjsl', 'name' => 'Proposal'],
-            ['table_name' => 'lembaga_penerima_bantuan', 'name' => 'Lembaga Penerima Bantuan'],
-            ['table_name' => 'fsa', 'name' => 'Fsa'],
+            ['table_name' => 'lembaga_penerima_bantuan_tjsl', 'name' => 'Lembaga Penerima Bantuan'],
+            ['table_name' => 'form_survey_awal_tjsl', 'name' => 'Fsa'],
+            ['table_name' => 'fpkk_tjsl', 'name' => 'Fpkk'],
+            ['table_name' => 'assessment_tjsl', 'name' => 'Assessment'],
+            ['table_name' => 'surat_pernyataan_tjsl', 'name' => 'Surat Pernyataan'],
+            ['table_name' => 'survey_tjsl', 'name' => 'Survey'],
+            ['table_name' => 'perjanjian_kerjasama_tjsl', 'name' => 'PKS'],
+            ['table_name' => 'spm_pum_tjsl', 'name' => 'SPM PUM'],
         ];
 
         foreach ($data as $row) {
