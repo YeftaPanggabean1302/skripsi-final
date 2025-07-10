@@ -278,10 +278,13 @@ Route::middleware('auth')->group(function () {
         Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_FPKK_CREATE)->get('/create', [FpkkController::class, 'create'])->name('fpkk.create');
         Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_FPKK_VIEW)->get('/detail/{id}', [FpkkController::class, 'detail'])->name('fpkk.detail');
         Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_FPKK_EDIT)->get('/edit/{id}', [FpkkController::class, 'edit'])->name('fpkk.edit');
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_FPKK_DELETE)->post('/delete/{id}', [FpkkController::class, 'delete']);
+
         Route::post('/store', [FpkkController::class, 'store']);
         Route::post('/update', [FpkkController::class, 'update']);
         Route::get('/list', [FpkkController::class, 'list']);
-        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_FPKK_DELETE)->post('/delete/{id}', [FpkkController::class, 'delete']);
+        Route::get("/historylog/{id}", [FpkkController::class, 'getHistoryLogs']);
+        Route::get('/download/{id}', [FpkkController::class, 'download']);
     });
 
     Route::prefix('surat-pernyataan')->group(function () {

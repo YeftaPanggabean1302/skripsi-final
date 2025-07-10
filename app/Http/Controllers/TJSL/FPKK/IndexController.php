@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\TJSL\FPKK;
 
+use App\Domain\TJSL\LogHistory\Models\LogHistoryTjsl;
 use App\Domain\TJSL\LogHistory\Traits\LogHistoryTjslTraits;
 use App\Domain\TJSL\MasterData\Models\Proposal;
 use App\Domain\TJSL\MasterData\Models\FPKK;
@@ -53,7 +54,6 @@ class IndexController extends Controller
                 'st.status as status',
             );
 
-        dd($query->get());
 
         if (!$permission->contains('tjsl-assessment-change-pic')) {
             $query->where('fpkk_tjsl.users_pic_id', $curUser->id);
@@ -120,7 +120,7 @@ class IndexController extends Controller
             'tanggal_fpkk' => $fpkk->tanggal,
             'nama_kegiatan' => $fpkk->nama_kegiatan,
             'pic_pt_smi' => optional($fpkk->usersPic)->name ?? '-',
-            'file_fpkk' => $fpkk->dokument,
+            'file_fpkk' => implode(', ', json_decode($fpkk->dokument, true)) ?? "-",
             'status' => optional($fpkk->status)->status ?? '-',
         ];
 
@@ -145,15 +145,22 @@ class IndexController extends Controller
 
     public function create()
     {
-        // Get Proposal that has assessment (status_id = 5), and has not been used by other FPKK
+        // Get Proposal that has assessment (status_id = 4), and has not been used by other FPKK
         // Use chunking and select only necessary fields to optimize performance for large datasets
         $proposalOptions = [];
+
         Proposal::with([
             'lembagaPenerimaBantuan',
-            'assessment'
+            'assessment',
+            'suratPernyataan',
         ])
             ->whereHas('assessment', function ($query) {
                 $query->where('status_id', 4);
+            })
+            ->whereHas('suratPernyataan', function ($query) {
+                $curUser = Auth::user();
+
+                $query->where('users_pic_id', $curUser->id)->where('status_id', 4);
             })
             ->whereDoesntHave('fpkk')
             ->select('id', 'no_proposal', 'lembaga_penerima_bantuan_id', 'tahun')
@@ -185,6 +192,98 @@ class IndexController extends Controller
         ]);
     }
 
+    public function edit($id)
+    {
+        // Find the FPKK to edit
+        $fpkk = FPKK::with([
+            'proposal.lembagaPenerimaBantuan',
+            'proposal.assessment',
+            'proposal.suratPernyataan',
+        ])->findOrFail($id);
+
+        $currentProposalId = $fpkk->proposal_id;
+
+        // Get all proposals that are not used by any FPKK, or the one currently used by this FPKK
+        $proposalOptions = [];
+
+        Proposal::with([
+            'lembagaPenerimaBantuan',
+            'assessment',
+            'suratPernyataan',
+            'fpkk'
+        ])
+            ->whereHas('assessment', function ($query) {
+                $query->where('status_id', 4);
+            })
+            ->whereHas('suratPernyataan', function ($query) {
+                $curUser = Auth::user();
+                $query->where('users_pic_id', $curUser->id)->where('status_id', 4);
+            })
+            ->where(function ($query) use ($currentProposalId) {
+                $query->whereDoesntHave('fpkk')
+                      ->orWhere('id', $currentProposalId);
+            })
+            ->select('id', 'no_proposal', 'lembaga_penerima_bantuan_id', 'tahun')
+            ->chunk(1000, function ($proposals) use (&$proposalOptions) {
+                foreach ($proposals as $proposal) {
+                    $namaLembaga = $proposal->lembagaPenerimaBantuan ? $proposal->lembagaPenerimaBantuan->nama : '';
+                    $namaPIC = $proposal->assessment && $proposal->assessment->users
+                        ? $proposal->assessment->users->name
+                        : '-';
+                    $proposalOptions[] = [
+                        'label' => $proposal->no_proposal . ' | ' . $namaLembaga,
+                        'value' => $proposal->id,
+                        'data_tahun' => $proposal->tahun ?? null,
+                        'data_nama_assessment' => $proposal->assessment->nama ? $proposal->assessment->nama : '-',
+                        'data_nama_lembaga' => $namaLembaga,
+                        'data_nilai_pencairan' => $proposal->assessment ? $proposal->assessment->jumlah_bantuan_disetujui : null,
+                        'data_termin' => $proposal->assessment ? $proposal->assessment->termin_pencairan : null,
+                        'data_pic_name' => $namaPIC,
+                        'data_pic_id' => $proposal->assessment
+                            ? $proposal->assessment->users_pic_id
+                            : null,
+                    ];
+                }
+            });
+
+        // Prepare initial form data for the frontend
+        $formFPKK = [
+            'proposal_id' => $fpkk->proposal_id,
+            'users_pic_id' => $fpkk->users_pic_id,
+            'tahun' => optional($fpkk->proposal)->tahun ?? '',
+            'nama_lembaga_penerima_bantuan' => optional($fpkk->proposal->lembagaPenerimaBantuan)->nama ?? '',
+            'no_proposal' => optional($fpkk->proposal)->no_proposal ?? '',
+            'nama_file_assessment' => optional($fpkk->proposal->assessment)->nama ?? '',
+            'tanggal_fpkk' => $fpkk->tanggal,
+            'nama_kegiatan' => $fpkk->nama_kegiatan,
+            'nama_pic' => $fpkk->nama_pic,
+            'dokument' => $fpkk->dokument, // File input is handled on frontend
+            'nilai_pencairan' => optional($fpkk->proposal->assessment)->jumlah_bantuan_disetujui ?? '',
+            'termin_pencairan' => optional($fpkk->proposal->assessment)->termin_pencairan ?? '',
+            'nama_file_fpkk' => $fpkk->nama_file,
+            'nomor_fpkk' => $fpkk->nomor_fpkk,
+        ];
+
+        // Prepare termin detail data for TableDetail
+        $terminData = [];
+        if ($fpkk->termins && $fpkk->termins->count() > 0) {
+            $terminData = $fpkk->termins->map(function ($item, $idx) {
+                return [
+                    'id' => $idx + 1,
+                    'tanggal_termin' => $item->tanggal,
+                    'nominal' => $item->nominal,
+                ];
+            })->toArray();
+        }
+
+        return Inertia::render('TJSL/MasterData/FPKK/Edit', [
+            'active' => 'fpkk',
+            'proposals' => $proposalOptions,
+            'formFPKK' => $formFPKK,
+            'terminData' => $terminData,
+        ]);
+    }
+
     public function store(Request $request)
     {
         $formData = $request->input('form');
@@ -193,7 +292,7 @@ class IndexController extends Controller
         $terminData = $request->input("terminData", []);
         $curUser = Auth::user();
         $statusString = StatusTJSL::find($status);
-        $fileName = null;
+        $fileName = [];
 
         if (empty($formData)) {
             return back()->with('error', 'Form data is required.');
@@ -202,8 +301,8 @@ class IndexController extends Controller
         // Handle file upload
         if (!empty($fileData) && isset($fileData['dokument'])) {
             $file = $fileData['dokument'][0];
-            $fileName = $file->getClientOriginalName();
-            $file->storeAs('tjsl/uploads/fpkk', $fileName, 'public');
+            $fileName[] = $file->getClientOriginalName();
+            $file->storeAs('tjsl/uploads/fpkk', $fileName[0], 'public');
         }
 
         $save_data = [
@@ -220,7 +319,7 @@ class IndexController extends Controller
             'nama_file' => $formData['nama_file_fpkk'],
             'nomor_fpkk' => $formData['nomor_fpkk'],
             'users_pic_id' => $formData['users_pic_id'],
-            'dokument' => $fileName,
+            'dokument' => json_encode($fileName),
             'status_id' => $status,
             'created_by' => $curUser->id,
             'updated_by' => $curUser->id,
@@ -255,6 +354,138 @@ class IndexController extends Controller
             Log::error('Error create FPKK: ' . $th->getMessage());
 
             return redirect()->route("tjsl.fpkk.index")->with('error', 'Something went wrong!');
+        }
+    }
+
+    public function update(Request $request)
+    {
+        $formData = $request->input('form');
+        $fileData = $request->file('form');
+        $status = $request->input("status");
+        $terminData = $request->input("terminData", []);
+        $curUser = Auth::user();
+        $statusString = StatusTJSL::find($status);
+        $fileName = [];
+
+        if (empty($formData) || empty($formData['id'])) {
+            return back()->with('error', 'Form data or ID is required.');
+        }
+
+        $fpkk = FPKK::findOrFail($formData['id']);
+
+        // Handle file upload if new file is provided
+        if (!empty($fileData) && isset($fileData['dokument'])) {
+            $file = $fileData['dokument'][0];
+            $fileName[] = $file->getClientOriginalName();
+            $file->storeAs('tjsl/uploads/fpkk', $fileName[0], 'public');
+        } else {
+            $fileName[] = $fpkk->dokument;
+        }
+
+        $update_data = [
+            'proposal_id' => $formData['proposal_id'] ?? $fpkk->proposal_id,
+            'tahun' => $formData['tahun'] ?? $fpkk->tahun,
+            'nama_lembaga_penerima_bantuan' => $formData['nama_lembaga_penerima_bantuan'] ?? $fpkk->nama_lembaga_penerima_bantuan,
+            'no_proposal' => $formData['no_proposal'] ?? $fpkk->no_proposal,
+            'nama_file_assessment' => $formData['nama_file_assessment'] ?? $fpkk->nama_file_assessment,
+            'tanggal' => isset($formData['tanggal_fpkk']) ? \Carbon\Carbon::parse($formData['tanggal_fpkk'])->format('Y-m-d') : $fpkk->tanggal,
+            'nama_kegiatan' => $formData['nama_kegiatan'] ?? $fpkk->nama_kegiatan,
+            'nama_pic' => $formData['nama_pic'] ?? $fpkk->nama_pic,
+            'nilai_pencairan' => $formData['nilai_pencairan'] ?? $fpkk->nilai_pencairan,
+            'termin_pencairan' => $formData['termin_pencairan'] ?? $fpkk->termin_pencairan,
+            'nama_file' => $formData['nama_file_fpkk'] ?? $fpkk->nama_file,
+            'nomor_fpkk' => $formData['nomor_fpkk'] ?? $fpkk->nomor_fpkk,
+            'users_pic_id' => $formData['users_pic_id'] ?? $fpkk->users_pic_id,
+            'dokument' => json_encode($fileName),
+            'status_id' => $status,
+            'updated_by' => $curUser->id,
+            'updated_at' => now(),
+        ];
+
+        DB::beginTransaction();
+
+        try {
+            // Update FPKK
+            $fpkk->update($update_data);
+
+            // Update termin detail: delete old and insert new
+            $fpkk->termins()->delete();
+            if (is_array($terminData) && count($terminData) > 0) {
+                foreach ($terminData as $row) {
+                    $fpkk->termins()->create([
+                        'fpkk_id' => $fpkk->id,
+                        'tanggal' => \Carbon\Carbon::parse($row['tanggal_termin'])->format('Y-m-d'),
+                        'nominal' => $row['nominal'],
+                        'created_by' => $curUser->id,
+                        'updated_by' => $curUser->id,
+                    ]);
+                }
+            }
+
+            $this->saveLog('fpkk_tjsl', $fpkk->id, "update record status : " . ($statusString ? $statusString->status : ''), $curUser->id);
+
+            DB::commit();
+
+            return redirect()->route('tjsl.fpkk.index')->with('success', 'Data updated successfully!');
+        } catch (\Throwable $th) {
+            DB::rollBack();
+            Log::error('Error update FPKK: ' . $th->getMessage());
+
+            return redirect()->route("tjsl.fpkk.index")->with('error', 'Something went wrong!');
+        }
+    }
+
+    public function getHistoryLogs($id)
+    {
+        $query = LogHistoryTjsl::where('ids_primary_module', $id)->where("modules", "fpkk_tjsl")->orderBy("created_at", "DESC")->get();
+
+        return [
+            'data' => $query
+        ];
+    }
+
+    public function download($id)
+    {
+        $fpkk = FPKK::findOrFail($id);
+
+        if (empty($fpkk) || empty($fpkk->dokument)) {
+            return redirect()->route("tjsl.fpkk.detail", ['id' => $id])->with('error', 'No file can be downloaded!');
+        }
+
+        $filePath = public_path('storage/tjsl/uploads/fpkk/' . $fpkk->dokument);
+
+        if (!File::exists($filePath)) {
+            return redirect()->route("tjsl.fpkk.detail", ['id' => $id])->with('error', 'File not found!');
+        }
+
+        return response()->download($filePath, $fpkk->dokument);
+    }
+
+    public function delete($id)
+    {
+        $fpkk = FPKK::findOrFail($id);
+
+        if (!$fpkk) return;
+
+        DB::beginTransaction();
+        try {
+
+            // Delete Proposal
+            $fpkk->delete();
+
+            // Delete approval tjsl
+            $fpkk->termins()->delete();
+
+            // Delete log
+            $this->deleteLog('fpkk_tjsl', $id);
+
+            DB::commit();
+
+            return true;
+        } catch (\Exception $e) {
+            DB::rollback();
+            Log::error('Error deleting FPKK : ' . $e->getMessage());
+            return false;
         }
     }
 }

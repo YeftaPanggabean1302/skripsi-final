@@ -134,23 +134,25 @@ const MainTJSL: React.FC<MainProps> = ({
         if (props?.success) {
             Toast.fire({
                 icon: "success", // Icon type: success
-                iconColor: "var(--primary-pumk)",
+                iconColor: "#016a4b",
                 title: props?.success,
             });
         }
 
         // If there's an error message, show an error toast
         if (props?.error) {
-
             // If error is an object with 'errors' array, show each error as a toast
             if (
                 typeof props.error === "object" &&
                 props.error !== null &&
                 "errors" in props.error
             ) {
-                const errors = (props.error as { errors?: string[] }).errors || [];
+                const errors =
+                    (props.error as { errors?: string[] }).errors || [];
                 forEach(errors, (i: string) => {
-                    const errorMessage = i.includes('.') ? i.substring(i.indexOf('.') + 1) : i;
+                    const errorMessage = i.includes(".")
+                        ? i.substring(i.indexOf(".") + 1)
+                        : i;
                     Toast.fire({
                         icon: "error",
                         title: errorMessage,
