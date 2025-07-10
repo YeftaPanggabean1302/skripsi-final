@@ -5,12 +5,13 @@
 
 .colored-toast.swal2-icon-success {
     background-color: #a5dc86 !important;
-    color: var(--primary-pumk);
+    color: #016a4b;
 }
 
 .colored-toast .swal2-success-ring {
-    border-color: var(--primary-pumk) !important;
+    border-color: #016a4b;
 }
+
 
 .colored-toast.swal2-icon-error {
     background-color: #f27474 !important;

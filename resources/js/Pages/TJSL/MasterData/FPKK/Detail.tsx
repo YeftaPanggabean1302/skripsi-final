@@ -48,7 +48,6 @@ const Detail = () => {
                     </div>
                     <div className="col-6 d-flex justify-content-end">
                         <DownloadButton
-                            addClass="mr-2"
                             url={`${EndPointRouteTJSL.fpkkDownload}/${details.id}`}
                         />
 
