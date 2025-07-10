@@ -15,7 +15,7 @@ import { PermissionTJSL } from "@/Enums/PermissionTJSL";
 import TableDetail from "@/Components/TJSL/Components/Table/FPKK/TableDetail";
 
 const Detail = () => {
-    const { details, termin_detail } = usePage().props as any;
+    const { details, termin_detail, picOptions = [] } = usePage().props as any;
 
     return (
         <MainTJSL
@@ -55,12 +55,12 @@ const Detail = () => {
                             PermissionTJSL.tjslFpkkChangePic.toString(),
                         ]) ? (
                             <>
-                                {/* <EditPicButton
-                                    url={`${EndPointRouteTJSL.AssessmentEditPic}/${details.id}`}
+                                <EditPicButton
+                                    addClass="ml-2"
+                                    url={`${EndPointRouteTJSL.fpkkChangePic}/${details.id}`}
                                     picOptions={picOptions}
-                                    onSuccess={refreshDetails}
-                                    currentPic={details.users?.name}
-                                /> */}
+                                    currentPic={details.pic_pt_smi}
+                                />
                             </>
                         ) : (
                             <>

@@ -285,6 +285,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/list', [FpkkController::class, 'list']);
         Route::get("/historylog/{id}", [FpkkController::class, 'getHistoryLogs']);
         Route::get('/download/{id}', [FpkkController::class, 'download']);
+        Route::post('/change-pic/{id}', [FpkkController::class, 'editPic']);
     });
 
     Route::prefix('surat-pernyataan')->group(function () {

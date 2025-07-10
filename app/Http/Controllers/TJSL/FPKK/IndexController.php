@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\TJSL\FPKK;
 
+use App\Domain\IAM\Models\User;
 use App\Domain\TJSL\LogHistory\Models\LogHistoryTjsl;
 use App\Domain\TJSL\LogHistory\Traits\LogHistoryTjslTraits;
 use App\Domain\TJSL\MasterData\Models\Proposal;
@@ -52,6 +53,7 @@ class IndexController extends Controller
                 'fpkk_tjsl.nomor_fpkk',
                 'fpkk_tjsl.tanggal',
                 'st.status as status',
+                'pic_smi.name as pic_pt_smi',
             );
 
 
@@ -221,7 +223,7 @@ class IndexController extends Controller
             })
             ->where(function ($query) use ($currentProposalId) {
                 $query->whereDoesntHave('fpkk')
-                      ->orWhere('id', $currentProposalId);
+                    ->orWhere('id', $currentProposalId);
             })
             ->select('id', 'no_proposal', 'lembaga_penerima_bantuan_id', 'tahun')
             ->chunk(1000, function ($proposals) use (&$proposalOptions) {
@@ -479,6 +481,8 @@ class IndexController extends Controller
             // Delete log
             $this->deleteLog('fpkk_tjsl', $id);
 
+            $this->deleteLogPic(4, $id);
+
             DB::commit();
 
             return true;
@@ -486,6 +490,58 @@ class IndexController extends Controller
             DB::rollback();
             Log::error('Error deleting FPKK : ' . $e->getMessage());
             return false;
+        }
+    }
+
+    public function editPic(Request $request, $id)
+    {
+
+        $request->validate([
+            'users_pic_id' => 'required|exists:users,id',
+        ]);
+
+        $user = Auth::user();
+        $fpkk = FPKK::find($id);
+        $oldPic = 0;
+
+        if (!$fpkk) {
+            return response()->json(['success' => false, 'message' => 'Data not found!'], 404);
+        }
+
+        $oldPic = $fpkk->users_pic_id;
+
+        DB::beginTransaction();
+
+        try {
+            $fpkk->users_pic_id = $request->input('users_pic_id');
+            $fpkk->updated_at = Carbon::now();
+            $fpkk->save();
+
+            $picUser = User::find($request->input('users_pic_id'));
+            $picName = $picUser ? $picUser->name : $request->input('users_pic_id');
+
+            $this->saveLog(
+                'fpkk_tjsl',
+                $id,
+                "update user pic to: " . $picName,
+                $user ? $user->id : null
+            );
+
+            $this->saveLogPic(4, $id, $oldPic, $fpkk->users_pic_id, $user ? $user->id : null);
+
+            DB::commit();
+
+            return response()->json(['success' => true, 'message' => 'PIC berhasil diupdate.']);
+        } catch (\Throwable $th) {
+
+            DB::rollBack();
+
+            Log::error('Error updating users_pic_id: ' . $th->getMessage());
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to update PIC.',
+                'error' => $th->getMessage()
+            ], 500);
         }
     }
 }
