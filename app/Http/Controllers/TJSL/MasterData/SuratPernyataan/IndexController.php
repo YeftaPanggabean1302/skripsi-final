@@ -7,6 +7,7 @@ use App\Domain\TJSL\LogHistory\Traits\LogHistoryTjslTraits;
 use App\Domain\TJSL\MasterData\Models\GeneralSetting;
 use App\Domain\TJSL\MasterData\Models\SuratPernyataan;
 use App\Domain\TJSL\LogHistory\Models\LogHistoryTjsl;
+use App\Domain\TJSL\MasterData\Models\PksTjsl;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -66,7 +67,9 @@ class IndexController extends Controller
                 $q->where('lembaga_penerima_bantuan_tjsl.nama', 'like', "%$search%")
                     ->orWhere('proposal_tjsl.no_proposal', 'like', "%$search%")
                     ->orWhere('surat_pernyataan_tjsl.tahun', 'like', "%$search%")
-                    ->orWhere('st.status', 'like', "%$search%");
+                    ->orWhere('st.status', 'like', "%$search%")
+                    ->orWhere('tema_tjsl.tema', 'like', "%$search%")
+                    ->orWhere('surat_pernyataan_tjsl.tanggal_surat', 'like', "%$search%");
             });
         }
 
@@ -129,9 +132,12 @@ class IndexController extends Controller
                 ];
             });
 
+        $suratPernyataanMemerlukanPKS = json_decode(getSettingTJSL('suratPernyataanMemerlukanPKS'), true);
+
         return Inertia::render('TJSL/MasterData/SuratPernyataan/Create', [
             'tahunPenerimaanBantuan' => $tahunPenerimaanBantuan,
             'proposals' => $proposals,
+            'suratPernyataanMemerlukanPKS' => $suratPernyataanMemerlukanPKS['value'] ?? 0,
         ]);
     }
 
@@ -169,13 +175,24 @@ class IndexController extends Controller
                 'proposal_id' => $forms['proposal_id'],
                 'tahun' => $forms['tahun_penerimaan_bantuan'] ?? null, // Optional field
                 'tanggal_surat' => Carbon::parse($forms['tanggal_surat_pernyataan'])->format('Y-m-d'),
-                'pks' => $forms['diperlukan_pks'] ? 1 : 0, // Default to 'tidak' if not set
+                'pks' => $forms['diperlukan_pks'] === 'ya' ? 1 : 0, // Default to 'tidak' if not set
                 'dokument' => json_encode($fileNames),
                 'users_pic_id' => Auth::user()->id,
                 'created_by' => Auth::user()->id,
                 'updated_by' => Auth::user()->id,
                 'status_id' => $status_id,
             ]);
+
+            if ($status == 'Selesai' && $forms['diperlukan_pks'] === 'ya') {
+                $baruStatus = DB::table('status_tjsl')->where('status', 'Baru')->first();
+                $newPks = PksTjsl::create([
+                    'surat_pernyataan_id' => $suratPernyataan->id,
+                    'status_id' => $baruStatus->id,
+                    'created_by' => auth()->user()->id,
+                ]);
+
+                $this->saveLog('perjanjian_kerjasama_tjsl', $newPks->id, "create new record status : " . ($baruStatus->status ?? ''), Auth::user()->id);
+            }
 
             DB::commit();
             $this->saveLog('surat_pernyataan_tjsl', $suratPernyataan->id, "create new record status : " . ($statusString->status ?? ''), Auth::user()->id);
@@ -256,7 +273,7 @@ class IndexController extends Controller
             'no_proposal' => $getDataSP->proposal->no_proposal ?? '',
             'nama_lembaga_penerima_bantuan' => $getDataSP->proposal->lembagaPenerimaBantuan->nama ?? '',
             'alamat_lembaga_penerima_bantuan' => $getDataSP->proposal->lembagaPenerimaBantuan->alamat ?? '',
-            'nama_file_assessment' => $getDataSP->proposal->assessment ? json_decode($getDataSP->proposal->assessment->dokument, true)[0] : '',
+            'nama_file_assessment' => $getDataSP->proposal->assessment ? $getDataSP->proposal->assessment->nama_file : '',
             'nominal_yang_disetujui' => $getDataSP->proposal->assessment ? $getDataSP->proposal->assessment->jumlah_bantuan_disetujui : 0,
             'tahun_penerimaan_bantuan' => $getDataSP->tahun,
             'tanggal_surat_pernyataan' => $getDataSP->tanggal_surat ? Carbon::parse($getDataSP->tanggal_surat)->format('Y-m-d') : '',
@@ -264,6 +281,7 @@ class IndexController extends Controller
             'sektor_tjsl' => $getDataSP->proposal->assessment->tema->tema ?? '',
             'program_kegiatan' => $getDataSP->proposal->program_kegiatan ?? '',
             'pic_pt_smi' => $getDataSP->users->name ?? '',
+            'status' => $getDataSP->status->status ?? '',
         ];
 
         if (empty($details)) {
@@ -307,10 +325,13 @@ class IndexController extends Controller
                 ];
             });
 
+        $suratPernyataanMemerlukanPKS = json_decode(getSettingTJSL('suratPernyataanMemerlukanPKS'), true);
+
         return Inertia::render("TJSL/MasterData/SuratPernyataan/Edit", [
             "details" => $details,
             "tahunPenerimaanBantuan" => $tahunPenerimaanBantuan,
             "proposals" => $proposals,
+            'suratPernyataanMemerlukanPKS' => $suratPernyataanMemerlukanPKS['value'] ?? 0,
         ]);
     }
 
@@ -374,6 +395,16 @@ class IndexController extends Controller
                 'updated_by' => Auth::user()->id,
                 'status_id' => $status_id,
             ]);
+
+            if ($status == 'Selesai' && $forms['diperlukan_pks'] === 'ya') {
+                $baruStatus = DB::table('status_tjsl')->where('status', 'Baru')->first();
+                $newPks = PksTjsl::create([
+                    'surat_pernyataan_id' => $suratPernyataan->id,
+                    'status_id' => $baruStatus->id,
+                    'created_by' => auth()->user()->id,
+                ]);
+                $this->saveLog('perjanjian_kerjasama_tjsl', $newPks->id, "create new record status : " . ($baruStatus->status ?? ''), Auth::user()->id);
+            }
 
             $this->saveLog('surat_pernyataan_tjsl', $details, "update record : ", Auth::user()->id);
 
@@ -452,8 +483,12 @@ class IndexController extends Controller
             $suratPernyataanMemerlukanPKS = getSettingTJSL('suratPernyataanMemerlukanPKS');
             $suratPernyataanMemerlukanPKS = json_decode($suratPernyataanMemerlukanPKS, true);
 
-            if ($getData->assessment->jumlah_bantuan_disetujui >= $suratPernyataanMemerlukanPKS['value']) {
-                $surat_pernyataan_memerlukan_pks = 'ya';
+            if ($getData->suratPernyataan) {
+                $surat_pernyataan_memerlukan_pks = $getData->suratPernyataan->pks === 1 ? 'ya' : 'tidak';
+            } else {
+                if ($getData->assessment->jumlah_bantuan_disetujui >= $suratPernyataanMemerlukanPKS['value']) {
+                    $surat_pernyataan_memerlukan_pks = 'ya';
+                }
             }
 
             $data = [
@@ -461,7 +496,7 @@ class IndexController extends Controller
                 'no_proposal' => $getData->no_proposal,
                 'nama_lembaga_penerima_bantuan' => $getData->lembagaPenerimaBantuan ? $getData->lembagaPenerimaBantuan->nama : null,
                 'alamat_lembaga_penerima_bantuan' => $getData->lembagaPenerimaBantuan ? $getData->lembagaPenerimaBantuan->alamat : null,
-                'nama_file_assessment' => $getData->assessment ? json_decode($getData->assessment->dokument, true)[0] : null,
+                'nama_file_assessment' => $getData->assessment ? $getData->assessment->nama_file : null,
                 'nominal_yang_disetujui' => $getData->assessment ? $getData->assessment->jumlah_bantuan_disetujui : null,
                 'tanggal_assessment' => $getData->assessment && $getData->assessment->created_at
                     ? Carbon::parse($getData->assessment->created_at)->format('Y-m-d')

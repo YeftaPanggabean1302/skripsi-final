@@ -249,18 +249,17 @@ const SidebarCustomTJSL = () => {
                                                 PermissionTJSL.tjslSuratPernyataanView.toString(),
                                             ]),
                                         },
-                                        // {
-                                        //     text: "PKS",
-                                        //     link: "/tjsl/pks",
-                                        //     isActive: RouteActiveCheck(
-                                        //         urlAfterTjsl,
-                                        //         ["pks"],
-                                        //     ),
-                                        //     havePermission: true,
-                                        //     // havePermission: PermissionCheck([
-                                        //     //     PermissionPUMK.pumkPerjanjianKerjasamaView.toString(),
-                                        //     // ]),
-                                        // },
+                                        {
+                                            text: "PKS",
+                                            link: "/tjsl/pks",
+                                            isActive: RouteActiveCheck(
+                                                urlAfterTjsl,
+                                                ["pks"],
+                                            ),
+                                            havePermission: PermissionCheck([
+                                                PermissionTJSL.tjslPksView.toString(),
+                                            ]),
+                                        },
                                         {
                                             text: "FPKK",
                                             link: "/tjsl/fpkk",

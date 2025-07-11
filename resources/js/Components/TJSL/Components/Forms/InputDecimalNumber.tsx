@@ -16,6 +16,7 @@ interface InputFormProperty {
     badge?: string;
     badgePosition?: string;
     withBadge?: boolean;
+    wording?: string; // Optional prop for additional wording
 }
 
 const InputDecimalNumber: React.FC<InputFormProperty> = ({
@@ -33,6 +34,7 @@ const InputDecimalNumber: React.FC<InputFormProperty> = ({
     badge = "Rp",
     badgePosition = "front",
     withBadge = false,
+    wording = "", // Optional prop for additional wording
 }) => {
     const [error, setError] = useState<string | null>(null);
 
@@ -48,9 +50,9 @@ const InputDecimalNumber: React.FC<InputFormProperty> = ({
         return isNaN(numberValue)
             ? ""
             : numberValue.toLocaleString("id-ID", {
-                  minimumFractionDigits: 0,
-                  maximumFractionDigits: 2,
-              });
+                minimumFractionDigits: 0,
+                maximumFractionDigits: 2,
+            });
     };
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -141,7 +143,12 @@ const InputDecimalNumber: React.FC<InputFormProperty> = ({
                     </div>
                 )}{" "}
                 {/* Display error message */}
-            </div>
+            </div >
+            {wording && (
+                <div className="form-text fs-10" style={{ color: "#6c757d", marginLeft: "0" }}>
+                    {wording}
+                </div>
+            )}
         </>
     );
 };

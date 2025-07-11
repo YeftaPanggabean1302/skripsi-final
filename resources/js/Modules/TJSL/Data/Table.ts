@@ -203,3 +203,25 @@ export const TableFpkksPicColumns = [
     { header: "Status", accessorKey: "status" },
     { header: "Aksi", accessorKey: "id" }
 ];
+
+export const TablePksColumns = [
+    { header: "Tahun Penerima bantuan", accessorKey: "tahun_penyaluran" },
+    { header: "Nomor Proposal", accessorKey: "nomor_proposal" },
+    { header: "Nama Lembaga Penerima Bantuan", accessorKey: "nama_lembaga_penerima_bantuan" },
+    { header: "Nomor PKS", accessorKey: "nomor_pks" },
+    { header: "Tanggal PKS", accessorKey: "tanggal" },
+    { header: "Status", accessorKey: "status" },
+    { header: "Aksi", accessorKey: "id" }
+];
+
+
+export const TablePksPicColumns = [
+    { header: "Tahun Penerima bantuan", accessorKey: "tahun_penyaluran" },
+    { header: "Nomor Proposal", accessorKey: "nomor_proposal" },
+    { header: "Nama Lembaga Penerima Bantuan", accessorKey: "nama_lembaga_penerima_bantuan" },
+    { header: "Nomor PKS", accessorKey: "nomor_pks" },
+    { header: "Tanggal PKS", accessorKey: "tanggal" },
+    { header: "PIC PT.SMI", accessorKey: "pic_pt_smi" },
+    { header: "Status", accessorKey: "status" },
+    { header: "Aksi", accessorKey: "id" }
+];

@@ -315,16 +315,17 @@ if (!function_exists('formatDate')) {
 
         return Carbon::parse($date)->translatedFormat($toFormat);
     }
+}
 
+if (!function_exists('fileUploadNameUnix')) {
     function fileUploadNameUnix(?string $name): ?string
-    {
-        $uploader = auth()->user()->name ?? 'anonymous';
-        $timestamp = now()->format('YmdHis');
-        $originalName = $name;
-        $unixId = $uploader . '_' . $timestamp . '_' . $originalName;
+        {
+            $timestamp = now()->format('YmdHis');
+            $originalName = $name;
+            $unixId = $originalName . '_' . $timestamp ;
 
-        return $unixId;
-    }
+            return $unixId;
+        }
 }
 
 if (!function_exists('getSettingTJSL')) {

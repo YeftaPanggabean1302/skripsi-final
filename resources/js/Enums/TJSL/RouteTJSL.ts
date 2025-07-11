@@ -93,6 +93,11 @@ export const RouteTJSL = {
     CreateFpkk : "/tjsl/fpkk/create",
     DetailFpkk : "/tjsl/fpkk/detail",
     EditFpkk : "/tjsl/fpkk/edit",
+
+    Pks : "/tjsl/pks",
+    CreatePks : "/tjsl/pks/create",
+    DetailPks : "/tjsl/pks/detail",
+    EditPks : "/tjsl/pks/edit",
 };
 
 export const EndPointRouteTJSL = {
@@ -233,4 +238,14 @@ export const EndPointRouteTJSL = {
     fpkkGetPicName: "/tjsl/fpkk/pic-names",
     fpkkDownload: "/tjsl/fpkk/download",
     fpkkChangePic: "/tjsl/fpkk/change-pic",
+
+    PksList: "/tjsl/pks/list",
+    PksStore: "/tjsl/pks/create",
+    PksUpdate: "/tjsl/pks/update",
+    PksHistoryLog: "/tjsl/pks/historylog",
+    PksGetDataProposal: "/tjsl/pks/get-proposal",
+    PksGetPicName: "/tjsl/pks/pic-names",
+    PksEditPic: "/tjsl/pks/edit-pic",
+    PksDownload: "/tjsl/pks/download",
+    PksRefreshDetail: "/tjsl/pks/refresh-detail",
 };

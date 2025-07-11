@@ -218,8 +218,13 @@ const Detail = () => {
                                     nominal_yang_disetujui:
                                         details.proposal?.assessment?.jumlah_bantuan_disetujui ||
                                         0,
-                                    tanggal_assessment: details.proposal?.assessment?.tanggal_assessment || "-",
-                                    tanggal_surat_pernyataan: details.tanggal_surat || "-",
+                                    tanggal_assessment: details.proposal?.assessment?.tanggal_assessment
+                                        ? new Date(details.proposal.assessment.tanggal_assessment)
+                                            .toLocaleDateString("id-ID", { day: "2-digit", month: "2-digit", year: "numeric" })
+                                        : "-",
+                                    tanggal_surat_pernyataan: details.tanggal_surat
+                                        ? new Date(details.tanggal_surat).toLocaleDateString("id-ID", { day: "2-digit", month: "2-digit", year: "numeric" })
+                                        : "-",
                                     pic_pt_smi: details.users?.name || "-",
                                     diperlukan_pks:
                                         details.pks === "1" ? 'Ya' :
