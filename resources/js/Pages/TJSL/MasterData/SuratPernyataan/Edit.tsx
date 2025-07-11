@@ -36,6 +36,8 @@ interface ISuratPernyataanDetails {
     pic_pt_smi?: string;
     diperlukan_pks?: number;
     dokument?: string[];
+    wording?: string;
+    status?: string;
     [key: string]: string | number | string[] | undefined;
 }
 
@@ -55,6 +57,7 @@ interface IFormState {
 }
 
 const Edit = () => {
+    const { props } = usePage();
     // Fix: force type-cast with unknown for Inertia.js props
     const { details, tahunPenerimaanBantuan, proposals } = (usePage().props as unknown as IPageProps);
 
@@ -121,6 +124,18 @@ const Edit = () => {
         id: p.proposal_id,
     }));
 
+    const formatValue = (value: string | number) => {
+        const numberValue = parseFloat(
+            String(value).replace(/\./g, "").replace(/,/g, "."),
+        );
+        return isNaN(numberValue)
+            ? ""
+            : numberValue.toLocaleString("id-ID", {
+                minimumFractionDigits: 0,
+                maximumFractionDigits: 2,
+            });
+    };
+
     // Fetch proposal details when proposal_id changes
     React.useEffect(() => {
         if (!formState.proposal_id) return;
@@ -135,11 +150,13 @@ const Edit = () => {
                 const data = response.data;
 
                 // jika data.surat_pernyataan_memerlukan_pks == ya, set diperlukan_pks to "ya"
+                let wording = "";
                 if (data.surat_pernyataan_memerlukan_pks === "ya") {
                     setFormState((prev) => ({
                         ...prev,
                         diperlukan_pks: "ya",
                     }));
+                    wording = "Perjanjian Kerja Sama harus dibuat jika nominal yang disetujui diatas Rp. " + formatValue(props.suratPernyataanMemerlukanPKS as string | number);
                 } else {
                     setFormState((prev) => ({
                         ...prev,
@@ -170,6 +187,7 @@ const Edit = () => {
                     program_kegiatan: data.program_kegiatan || "",
                     pic_pt_smi: data.pic_pt_smi || "",
                     dokument: data.dokument || [],
+                    wording: wording || "",
                 }));
 
             } catch (error) {
@@ -207,7 +225,7 @@ const Edit = () => {
                             placeholderOptions="Pilih tahun penerimaan bantuan"
                             required={true}
                             value={formState.tahun_penerimaan_bantuan}
-                            errorMessage={errors.tahun_penerimaan_bantuan}
+                            // errorMessage={errors.tahun_penerimaan_bantuan}
                             addClassLabel="text-primary-tjsl fs-8"
                             addClassSelect="fs-9"
                             disabled={true}
@@ -240,9 +258,11 @@ const Edit = () => {
                                 clearOnBlur={true}
                                 style={{
                                     minWidth: "17vw",
-                                    backgroundColor: "#FFFFFF",
+                                    backgroundColor: details.status === "Selesai" ? "#e9ecef" : "#FFFFFF",
                                     borderRadius: "8px",
                                     fontSize: "0.9rem",
+                                    pointerEvents: details.status === "Selesai" ? "none" : "auto",
+                                    opacity: details.status === "Selesai" ? 1 : undefined,
                                 }}
                                 labelField="no_proposal"
                                 valueField="id"
@@ -252,6 +272,7 @@ const Edit = () => {
                                     ? "form-control is-invalid"
                                     : ""
                                     }`}
+                                disabled={details.status === "Selesai" ? true : false}
                             />
                             {errors.no_proposal && (
                                 <div
@@ -319,6 +340,7 @@ const Edit = () => {
                             addClassLabel="text-primary-tjsl fs-8"
                             className="fs-9"
                             withBadge={true}
+                            wording={detailsState.wording ?? ""}
                         />
                     </div>
                 </div>

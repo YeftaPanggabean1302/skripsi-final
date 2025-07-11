@@ -1,6 +1,7 @@
 import { CancelButton } from "@/Components/TJSL/Components/Buttons/CancelButton";
 import { SubmitButton } from "@/Components/TJSL/Components/Buttons/SubmitButton";
 import { CardForm } from "@/Components/TJSL/Components/Cards/CardForm";
+import { DraftButton } from "@/Components/TJSL/Components/Buttons/DraftButtons";
 import FileInputForms from "@/Components/TJSL/Components/Forms/FileInputForms";
 import InputForm from "@/Components/TJSL/Components/Forms/InputForms";
 import { EndPointRouteTJSL, RouteTJSL } from "@/Enums/TJSL/RouteTJSL";
@@ -37,6 +38,7 @@ interface SuratPernyataan {
     program_kegiatan?: string;
     pic_pt_smi?: string;
     images: File[] | null; // Assuming this is the file input for the document
+    wording?: string; // Assuming this is a typo and should be "working" or similar
 }
 
 const Create = () => {
@@ -70,6 +72,7 @@ const Create = () => {
         program_kegiatan: "",
         pic_pt_smi: "",
         images: null, // Initialize with null or an empty array
+        wording: "",
     });
 
     const [errors, setErrors] = useState<{ [key: string]: string | null }>({
@@ -107,13 +110,6 @@ const Create = () => {
             ...prevState,
             images: selectedFiles, // Update the upload_files in the state
         }));
-        // if (selectedFiles && selectedFiles.length > 0) {
-        //     const file = selectedFiles[0];
-        //     const url = URL.createObjectURL(file);
-        //     setPreviewUrl(url);
-        // } else {
-        //     setPreviewUrl(undefined);
-        // }
     };
 
     useEffect(() => {
@@ -124,67 +120,18 @@ const Create = () => {
         handleProposalChange(selectedProposalId);
     }, [selectedProposalId]);
 
-    // const handleChangeTahunPenerimaanBantuan = (key: keyof FormState) => async (value: any) => {
-    //     setFormState((prevState) => ({
-    //         ...prevState,
-    //         tahun_penerimaan_bantuan: value,
-    //         proposal_id: 0, // Reset proposal_id when year changes
-    //         no_proposal: "", // Reset no_proposal as well
-    //     }));
-    //     setSelectedProposalId(null); // Ensure selectedProposalId is reset immediately
 
-    //     if (value) {
-    //         setLoading(true);
-    //         try {
-    //             const response = await Axios.post(
-    //                 `${EndPointRouteTJSL.SuratPernyataanGetDataProposal}`,
-    //                 { tahun: value }
-    //             );
-    //             const data = response.data;
-    //             setProposalList(data.proposals || []);
-    //             setSuratPernyataan((prev) => ({
-    //                 ...prev,
-    //                 proposal_id: 0,
-    //                 no_proposal: "",
-    //                 nama_lembaga_penerima_bantuan: "",
-    //                 alamat_lembaga_penerima_bantuan: "",
-    //                 nama_file_assessment: "",
-    //                 nominal_yang_disetujui: "",
-    //                 tanggal_assessment: "",
-    //                 sektor_tjsl: "",
-    //                 program_kegiatan: "",
-    //                 pic_pt_smi: "",
-    //                 images: null,
-    //             }));
-    //             // reset memerlukan_pks
-    //             setFormState((prev) => ({
-    //                 ...prev,
-    //                 diperlukan_pks: "",
-    //             }));
-
-    //         } catch (error) {
-    //             console.error("Error fetching proposal list:", error);
-    //         } finally {
-    //             setLoading(false);
-    //         }
-    //     } else {
-    //         setProposalList([]);
-    //         setSuratPernyataan((prev) => ({
-    //             ...prev,
-    //             proposal_id: 0,
-    //             no_proposal: "",
-    //             nama_lembaga_penerima_bantuan: "",
-    //             alamat_lembaga_penerima_bantuan: "",
-    //             nama_file_assessment: "",
-    //             nominal_yang_disetujui: "",
-    //             tanggal_assessment: "",
-    //             sektor_tjsl: "",
-    //             program_kegiatan: "",
-    //             pic_pt_smi: "",
-    //             images: null,
-    //         }));
-    //     }
-    // };
+    const formatValue = (value: string | number) => {
+        const numberValue = parseFloat(
+            String(value).replace(/\./g, "").replace(/,/g, "."),
+        );
+        return isNaN(numberValue)
+            ? ""
+            : numberValue.toLocaleString("id-ID", {
+                minimumFractionDigits: 0,
+                maximumFractionDigits: 2,
+            });
+    };
 
     const handleProposalChange = async (proposal_id) => {
         if (!proposal_id) return;
@@ -199,11 +146,13 @@ const Create = () => {
             const data = response.data;
 
             // jika data.surat_pernyataan_memerlukan_pks == ya, set diperlukan_pks to "ya"
+            let wording = "";
             if (data.surat_pernyataan_memerlukan_pks === "ya") {
                 setFormState((prev) => ({
                     ...prev,
                     diperlukan_pks: "ya",
                 }));
+                wording = "Perjanjian Kerja Sama harus dibuat jika nominal yang disetujui diatas Rp. " + formatValue(props.suratPernyataanMemerlukanPKS as string | number);
             } else {
                 setFormState((prev) => ({
                     ...prev,
@@ -219,6 +168,7 @@ const Create = () => {
                 tahun_penerimaan_bantuan: data.tahun || "",
             }));
 
+
             setSuratPernyataan((prev) => ({
                 ...prev,
                 proposal_id: formState.proposal_id || 0,
@@ -231,7 +181,9 @@ const Create = () => {
                 sektor_tjsl: data.sektor_tjsl || "",
                 program_kegiatan: data.program_kegiatan || "",
                 pic_pt_smi: data.pic_pt_smi || "",
+                wording: wording || "", // Set the wording based on the condition
             }));
+
         } catch (error) {
             // handle error
         } finally {
@@ -256,7 +208,7 @@ const Create = () => {
                             placeholderOptions="Pilih tahun penerimaan bantuan"
                             required={true}
                             value={formState.tahun_penerimaan_bantuan}
-                            errorMessage={errors.tahun_penerimaan_bantuan}
+                            // errorMessage={errors.tahun_penerimaan_bantuan}
                             addClassLabel="text-primary-tjsl fs-8"
                             addClassSelect="fs-9"
                             disabled={true}
@@ -369,6 +321,7 @@ const Create = () => {
                             addClassLabel="text-primary-tjsl fs-8"
                             className="fs-9"
                             withBadge={true}
+                            wording={formSuratPernyataan.wording ?? ""}
                         />
                     </div>
                 </div>
@@ -484,6 +437,24 @@ const Create = () => {
                     <div className="col-12">
                         <div className="form-group">
                             <CancelButton addClass="fs-8" />
+                            <DraftButton
+                                data={{
+                                    form: formState,
+                                    status: "Draft",
+                                }}
+                                url={`${EndPointRouteTJSL.SuratPernyataanStore}`}
+                                addClass="ml-2 text-[#00558D]"
+                                requiredFields={[
+                                    "proposal_id",
+                                    "no_proposal",
+                                    "tahun_penerimaan_bantuan",
+                                    "tanggal_surat_pernyataan",
+                                    "images",
+                                    "diperlukan_pks",
+                                ]}
+                                setFieldError={setFieldError}
+                                disabled={false}
+                            />
                             <SubmitButton
                                 data={{ form: formState, status: "Selesai" }}
                                 url={EndPointRouteTJSL.SuratPernyataanStore}

@@ -20,6 +20,7 @@ use App\Http\Controllers\TJSL\MasterData\SeettingParameter\Sdgs\IndexController 
 use App\Http\Controllers\TJSL\MasterData\SeettingParameter\GeneralSetting\IndexController as GeneralSettingController;
 use App\Http\Controllers\TJSL\FPKK\IndexController as FpkkController;
 use App\Http\Controllers\TJSL\MasterData\SuratPernyataan\IndexController as SuratPernyataanController;
+use App\Http\Controllers\TJSL\MasterData\Pks\IndexController as PksController;
 
 
 Route::middleware('auth')->group(function () {
@@ -312,5 +313,26 @@ Route::middleware('auth')->group(function () {
             ->post('edit-pic/{id}', [SuratPernyataanController::class, 'editPic'])->name("surat-pernyataan.edit-pic");
         Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_SURAT_PERNYATAAN_CHANGE_PIC)
             ->post('/refresh-detail/{id}', [SuratPernyataanController::class, 'refreshDetail'])->name('surat-pernyataan.refresh-detail');
+    });
+
+    Route::prefix('pks')->group(function () {
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_PKS_VIEW)
+            ->get('/', [PksController::class, 'index'])->name("pks.index");
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_PKS_VIEW)
+            ->get('/list', [PksController::class, 'list'])->name("pks.list");
+
+        //detail
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_PKS_VIEW)
+            ->get('/detail/{id}', [PksController::class, 'detail'])->name("pks.detail");
+        Route::get("historylog/{id}", [PksController::class, 'getHistoryLogs']);
+        Route::get('/download/{id}', [PksController::class, 'download']);
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_PKS_EDIT)
+            ->get('/edit/{id}', [PksController::class, 'edit'])->name("pks.edit");
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_SURAT_PERNYATAAN_EDIT)
+            ->post('/update', [PksController::class, 'update'])->name("pks.edit");
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_SURAT_PERNYATAAN_CHANGE_PIC)
+            ->post('edit-pic/{id}', [PksController::class, 'editPic'])->name("pks.edit-pic");
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_SURAT_PERNYATAAN_CHANGE_PIC)
+            ->post('/refresh-detail/{id}', [PksController::class, 'refreshDetail'])->name('pks.refresh-detail');
     });
 });
