@@ -455,7 +455,7 @@ const Create = () => {
                                         "file_memo_penyaluran",
                                     )(files)
                                 }
-                                acceptTypes={"both"}
+                                acceptTypes={"pdf"}
                                 required={true}
                                 multiple={true}
                                 maxSize={25}

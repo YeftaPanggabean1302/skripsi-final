@@ -36,6 +36,7 @@ class IndexController extends Controller
                 'memo_payung_tjsl.tahun',
                 'memo_payung_tjsl.nomor_memo',
                 'status_tjsl.status',
+                DB::raw('(SELECT SUM(jumlah_bantuan_disetujui) FROM assessment_tjsl WHERE assessment_tjsl.memo_penyaluran_ke = memo_penyaluran_tjsl.penyaluran_ke) as jumlah_anggaran_total'),
             ])
             ->leftJoin('memo_payung_tjsl', 'memo_penyaluran_tjsl.memo_payung_id', '=', 'memo_payung_tjsl.id')
             ->leftJoin('status_tjsl', 'memo_penyaluran_tjsl.status_id', '=', 'status_tjsl.id');
@@ -49,7 +50,8 @@ class IndexController extends Controller
                     ->orWhere('memo_payung_tjsl.nomor_memo', 'like', '%' . $search . '%')
                     ->orWhere('memo_penyaluran_tjsl.nomor_penyaluran', 'like', '%' . $search . '%')
                     ->orWhere('memo_payung_tjsl.tahun', 'like', '%' . $search . '%')
-                    ->orWhere('memo_penyaluran_tjsl.tanggal', 'like', '%' . $search . '%');
+                    ->orWhere('memo_penyaluran_tjsl.tanggal', 'like', '%' . $search . '%')
+                    ->orWhereRaw('(SELECT SUM(jumlah_bantuan_disetujui) FROM assessment_tjsl WHERE assessment_tjsl.memo_penyaluran_ke = memo_penyaluran_tjsl.penyaluran_ke) like ?', ['%' . $search . '%']);
             });
         }
             // Filter by year if provided
