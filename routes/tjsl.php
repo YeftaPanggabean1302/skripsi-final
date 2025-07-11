@@ -329,7 +329,7 @@ Route::middleware('auth')->group(function () {
         Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_PKS_EDIT)
             ->get('/edit/{id}', [PksController::class, 'edit'])->name("pks.edit");
         Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_SURAT_PERNYATAAN_EDIT)
-            ->post('/update', [PksController::class, 'update'])->name("pks.edit");
+            ->post('/update', [PksController::class, 'update'])->name("pks.update");
         Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_SURAT_PERNYATAAN_CHANGE_PIC)
             ->post('edit-pic/{id}', [PksController::class, 'editPic'])->name("pks.edit-pic");
         Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_SURAT_PERNYATAAN_CHANGE_PIC)
