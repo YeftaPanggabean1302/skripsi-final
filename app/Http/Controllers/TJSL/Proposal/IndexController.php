@@ -2,16 +2,13 @@
 
 namespace App\Http\Controllers\TJSL\Proposal;
 
-use App\Domain\IAM\Models\User;
+use App\Domain\Common\Models\MaxFlowUser;
 use App\Domain\PUMK\MasterData\Traits\NumbersFormat;
 use App\Domain\TJSL\LogHistory\Models\LogHistoryTjsl;
 use App\Domain\TJSL\LogHistory\Traits\LogHistoryTjslTraits;
 use App\Domain\TJSL\MasterData\Models\JenisStakeholder;
 use App\Domain\TJSL\MasterData\Models\LembagaPenerimaBantuan;
-use App\Domain\TJSL\MasterData\Models\MasterLembagaPenyalur;
 use App\Domain\TJSL\MasterData\Models\Proposal as ProposalModels;
-use App\Domain\TJSL\MasterData\Models\ProposalLembagaPenerima;
-use App\Domain\TJSL\MasterData\Models\ProposalLembagaPenyalur;
 use App\Domain\TJSL\MasterData\Models\Stakeholder;
 use App\Domain\TJSL\MasterData\Models\StatusTJSL;
 use App\Domain\TJSL\MasterData\Models\Tema;
@@ -27,9 +24,7 @@ use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
 use ZipArchive;
 use Illuminate\Support\Facades\File;
-use Illuminate\Support\Facades\Response;
-use Barryvdh\DomPDF\Facade\Pdf; // <-- add this for DomPDF
-use App\Services\PrivyServices;
+use Barryvdh\DomPDF\Facade\Pdf;
 
 class IndexController extends Controller
 {
@@ -421,7 +416,6 @@ class IndexController extends Controller
         ]);
     }
 
-
     public function detail_view($id)
     {
         $proposal = ProposalModels::find($id);
@@ -708,8 +702,8 @@ class IndexController extends Controller
 
         $render = [
             "id" => $proposal->id,
-            "stakeholder_id" => $proposal->stakeholder_id,
             "status" => $proposal->Status->status,
+            "status_tandatangan" => $proposal->status_tandatangan?->status, // <-- added
             "stakeholder" => $jenisStakeholder,
             "stakeholder_section" => $stakeholder_section,
             "nomor_proposal" => $proposal->no_proposal,
@@ -722,10 +716,9 @@ class IndexController extends Controller
             "email_pic" => $proposal->users->email,
             "nama_pic_pt_smi" => $proposal->users->name,
             "dokument" => (empty($proposal->dokument)) ? "" : implode(";", json_decode($proposal->dokument)),
-            "tanggal_proposal" => $proposal->tanggal_proposal ? \Carbon\Carbon::parse($proposal->tanggal_proposal)->format('Y-m-d') : '',
+            "tanggal_proposal" => Carbon::parse($proposal->tanggal_proposal)->format('d-m-Y'),
             "users_pic_id" => $proposal->users_pic_id,
             "nama_lembaga_penerima_bantuan" => $proposal->lembagaPenerimaBantuan->nama ?? '',
-            "lembaga_penerima_bantuan_id" => $proposal->lembaga_penerima_bantuan_id ?? '',
             "email_lembaga_penerima_bantuan" => $proposal->lembagaPenerimaBantuan->email ?? '',
             "program_kegiatan" => $proposal->program_kegiatan ?? '',
             "lembaga_penerima_section" => $lembaga_penerima_section,
@@ -795,9 +788,7 @@ class IndexController extends Controller
 
         // Status Information
         $statusString = StatusTJSL::find($status);
-        $usersPic = empty($forms['email_pic_pt_smi'])
-            ? Auth::user()
-            : User::where('email', $forms['email_pic_pt_smi'])->first();
+        $usersPic = checkUserFromMaxFlow($forms['email_pic_pt_smi'] ?? null);
 
         // Stakeholder handling (if needed, create or use existing)
         $stakeholderId = null;
@@ -894,9 +885,7 @@ class IndexController extends Controller
 
         // Status Information
         $statusString = StatusTJSL::find($status);
-        $usersPic = empty($forms['email_pic_pt_smi'])
-            ? Auth::user()
-            : User::where('email', $forms['email_pic_pt_smi'])->first();
+        $usersPic = checkUserFromMaxFlow($forms['email_pic_pt_smi'] ?? null);
 
         // Stakeholder handling (use existing)
         $stakeholderId = !empty($forms['stakeholder_id']) ? $forms['stakeholder_id'] : null;
@@ -1212,10 +1201,18 @@ class IndexController extends Controller
         ]);
     }
 
-    public function getLdapUser(Request $request)
+    public function getMaxFlowUser(Request $request)
     {
         $q = $request->query('q');
-        return $this->searchEmail($q);
+
+        $findUser = MaxFlowUser::where('Email', $q)->first();
+
+        if (empty($findUser)) return;
+
+        return [
+            'name' => $findUser->Employee_Name ?? '',
+            'email' => $findUser->Email ?? '',
+        ];
     }
 
     public function getLembagaPenerimaDetail($id)

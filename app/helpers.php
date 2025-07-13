@@ -1,5 +1,6 @@
 <?php
 
+use App\Domain\Common\Models\MaxFlowUser;
 use App\Domain\IAM\Models\Role;
 use Carbon\Carbon;
 use App\Domain\IAM\Models\User;
@@ -8,7 +9,9 @@ use App\Domain\MasterData\Models\TemplateForm;
 use App\Domain\Notification\Models\ReminderLog;
 use App\Domain\TJSL\MasterData\Models\GeneralSetting;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 
 if (!function_exists('getValueOrDefault')) {
     /**
@@ -153,7 +156,7 @@ if (!function_exists('insertLogArray')) {
         $logData = $user ? [
             'description' => $description,
             'causer_name' => $user->name,
-            'causer_role' => $user->role->name ?? $user->name ,
+            'causer_role' => $user->role->name ?? $user->name,
             'created_at' => $date->format('d F Y'),
         ] : [];
 
@@ -264,11 +267,11 @@ if (!function_exists('requestLogTransaction')) {
     function requestLogTransaction(string $messageEvent, array $attributeValues = [], array $existData = []): void
     {
         $data = [];
-        if(count($attributeValues) > 0) {
+        if (count($attributeValues) > 0) {
             $data['requests'] = $attributeValues;
         }
 
-        if(count($existData) > 0) {
+        if (count($existData) > 0) {
             $data['exist'] = $existData;
         }
 
@@ -319,13 +322,13 @@ if (!function_exists('formatDate')) {
 
 if (!function_exists('fileUploadNameUnix')) {
     function fileUploadNameUnix(?string $name): ?string
-        {
-            $timestamp = now()->format('YmdHis');
-            $originalName = $name;
-            $unixId = $originalName . '_' . $timestamp ;
+    {
+        $timestamp = now()->format('YmdHis');
+        $originalName = $name;
+        $unixId = $originalName . '_' . $timestamp;
 
-            return $unixId;
-        }
+        return $unixId;
+    }
 }
 
 if (!function_exists('getSettingTJSL')) {
@@ -338,5 +341,48 @@ if (!function_exists('getSettingTJSL')) {
         $setting = GeneralSetting::where('name', $key)->first();
 
         return $setting;
+    }
+}
+
+if (!function_exists('checkUserFromMaxFlow')) {
+
+    function checkUserFromMaxFlow($email)
+    {
+        if (empty($email)) {
+            return Auth::user();
+        }
+
+        // Try to find existing user
+        $user = User::where('email', $email)->first();
+
+        if ($user) {
+            return $user;
+        }
+
+        try {
+            // Try to get user info from MaxFlow
+            $maxFlowUser = MaxFlowUser::where('Email', $email)->first();
+
+            // Suggest username based on email (before @)
+            $username = explode('@', $email)[0];
+
+            // Create new user
+            $user = User::create([
+                'name' => $maxFlowUser->Employee_Name ?? '-',
+                'email' => $email,
+                'email_verified_at' => now(),
+                'remember_token' => Str::random(10),
+                'role_id' => 5, // Default role for TJSL users
+                'username' => $username,
+                'is_active' => true,
+                'password' => bcrypt('smi1234'),
+            ]);
+
+            return $user;
+        } catch (\Exception $e) {
+            Log::error('Error creating user: ' . $e->getMessage());
+            // Return authenticated user as fallback
+            return Auth::user();
+        }
     }
 }

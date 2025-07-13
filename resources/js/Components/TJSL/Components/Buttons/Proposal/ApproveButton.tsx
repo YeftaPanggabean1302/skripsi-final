@@ -13,7 +13,9 @@ interface ApproveButtonProps {
 
 const ApproveButton = ({ addClass, proposalId }: ApproveButtonProps) => {
     const [showModal, setShowModal] = useState(false);
-    const [alasan, setAlasan] = useState("Sesuai Kriteria");
+    const [alasan, setAlasan] = useState(
+        "Sesuai Kriteria Dan Dapat Dilanjutkan",
+    );
     const [status, setStatus] = useState("");
     const [extraReason, setExtraReason] = useState("");
     const [loading, setLoading] = useState(false);
