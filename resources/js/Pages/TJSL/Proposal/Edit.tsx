@@ -7,7 +7,6 @@ import InputDecimalNumber from "@/Components/TJSL/Components/Forms/InputDecimalN
 import InputForm from "@/Components/TJSL/Components/Forms/InputForms";
 import SelectForm from "@/Components/TJSL/Components/Forms/SelectForms";
 import TextAreaForm from "@/Components/TJSL/Components/Forms/TextAreaForm";
-import SearchLdap from "@/Components/TJSL/Components/LDAP/SearchLdap";
 import { JumlahPenerimaBantuan } from "@/Enums/TJSL/JumlahPenerimaBantuan";
 import { EndPointRouteTJSL, RouteTJSL } from "@/Enums/TJSL/RouteTJSL";
 import MainTJSL from "@/Layouts/MainTJSL";
@@ -16,6 +15,7 @@ import React, { useState, useEffect } from "react";
 import Select from "react-dropdown-select";
 import axios from "axios";
 import FileInputForms from "@/Components/TJSL/Components/Forms/FileInputForms";
+import SearchEmail from "@/Components/TJSL/Components/MaxFlow/SearchEmail";
 
 // Dynamically build section map from stakeholderOptions
 const getStakeholderSectionMap = (options: any[]) => {
@@ -73,8 +73,6 @@ const Edit = () => {
               },
           ]
         : [];
-
-    console.log(lembagaSelected, proposalData);
 
     // Find stakeholder option for react-dropdown-select
     const stakeholderOptions = Array.isArray(props.stakeholders)
@@ -2085,7 +2083,7 @@ const Edit = () => {
                                 />
                             </div>
                             <div className="col-6 mb-3">
-                                <SearchLdap
+                                <SearchEmail
                                     name="email_pic_pt_smi"
                                     label="Email PIC PT SMI"
                                     placeholder="Masukkan email PIC PT SMI"
@@ -2102,7 +2100,9 @@ const Edit = () => {
                                     errorMessage={
                                         errors.proposal.email_pic_pt_smi
                                     } // <-- ensure this is set
-                                    syncApiUrl={EndPointRouteTJSL.ProposalLdap}
+                                    syncApiUrl={
+                                        EndPointRouteTJSL.ProposalSearchUserMaxflow
+                                    }
                                     onSyncSuccess={(data, id) => {
                                         if (data && (data.nama || data.name)) {
                                             handleFormChange(

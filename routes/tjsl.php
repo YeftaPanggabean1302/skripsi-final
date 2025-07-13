@@ -57,7 +57,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/lembaga-penerima-list', [Proposal::class, 'getLembagaPenerimaBantuan']);
         Route::post('/delete/{id}', [Proposal::class, 'delete']);
         Route::get("/historylog/{id}", [Proposal::class, 'getHistoryLogs']);
-        Route::get('/get-ldap-user', [Proposal::class, 'getLdapUser']);
+        Route::get('/get-max-flow-user', [Proposal::class, 'getMaxFlowUser']);
         Route::get('/list-all-task', [Proposal::class, 'list_allTask']);
         Route::get('/list-my-task', [Proposal::class, 'list_myTask']);
         Route::get('/list-view', [Proposal::class, 'list_view']);

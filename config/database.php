@@ -108,6 +108,21 @@ return [
             'trust_server_certificate' => true,
         ],
 
+        'maxflow' => [
+            'driver' => 'sqlsrv',
+            'url' => env('DB_MAXFLOW_MSSQL_URL'),
+            'host' => env('DB_MAXFLOW_MSSQL_HOST', 'localhost'),
+            'port' => env('DB_MAXFLOW_MSSQL_PORT', '1433'),
+            'database' => env('DB_MAXFLOW_MSSQL_DATABASE', 'forge'),
+            'username' => env('DB_MAXFLOW_MSSQL_USERNAME', 'forge'),
+            'password' => env('DB_MAXFLOW_MSSQL_PASSWORD', ''),
+            'charset' => 'utf8',
+            'prefix' => '',
+            'prefix_indexes' => true,
+            // reference: https://stackoverflow.com/a/71494925/2905580
+            'trust_server_certificate' => true,
+        ],
+
     ],
 
     /*

@@ -181,6 +181,26 @@ const RejectButton = ({ addClass, proposalId }: RejectButtonProps) => {
                                         addClassLabel=""
                                     />
                                 </div>
+                                {/* Keterangan Penolakan */}
+                                <div>
+                                    <TextAreaForm
+                                        addClass="mb-2"
+                                        name="alasanPenolakan"
+                                        label="Alasan Penolakan Lebih Lanjut"
+                                        placeholder="Masukan Alasan Penolakan"
+                                        value={keterangan}
+                                        onChange={(val) => {
+                                            setKeterangan(val as string);
+                                            setErrors((prev) => ({
+                                                ...prev,
+                                                keterangan: undefined,
+                                            }));
+                                        }}
+                                        required
+                                        errorMessage={errors.keterangan}
+                                    />
+                                </div>
+
                                 {/* Nomor Penolakan */}
                                 <div style={{ marginBottom: "18px" }}>
                                     <InputForm
@@ -226,24 +246,6 @@ const RejectButton = ({ addClass, proposalId }: RejectButtonProps) => {
                                         ]}
                                         errorMessage={errors.status}
                                         placeholderOptions="Pilih status lembaga penerima bantuan"
-                                    />
-                                </div>
-                                {/* Keterangan Penolakan */}
-                                <div>
-                                    <TextAreaForm
-                                        name="keterangan"
-                                        label="Keterangan Penolakan"
-                                        placeholder="Masukan keterangan penolakan"
-                                        value={keterangan}
-                                        onChange={(val) => {
-                                            setKeterangan(val as string);
-                                            setErrors((prev) => ({
-                                                ...prev,
-                                                keterangan: undefined,
-                                            }));
-                                        }}
-                                        required
-                                        errorMessage={errors.keterangan}
                                     />
                                 </div>
 
