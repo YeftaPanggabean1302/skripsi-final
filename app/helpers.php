@@ -323,9 +323,13 @@ if (!function_exists('formatDate')) {
 if (!function_exists('fileUploadNameUnix')) {
     function fileUploadNameUnix(?string $name): ?string
     {
+        if (empty($name)) {
+            return null;
+        }
         $timestamp = now()->format('YmdHis');
-        $originalName = $name;
-        $unixId = $originalName . '_' . $timestamp;
+        $filenameWithoutExt = pathinfo($name, PATHINFO_FILENAME);
+        $extension = pathinfo($name, PATHINFO_EXTENSION);
+        $unixId = $filenameWithoutExt . '_' . $timestamp . ($extension ? '.' . $extension : '');
 
         return $unixId;
     }
