@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\TJSL\Proposal;
 
 use App\Domain\Common\Models\MaxFlowUser;
+use App\Domain\IAM\Models\User;
 use App\Domain\PUMK\MasterData\Traits\NumbersFormat;
 use App\Domain\TJSL\LogHistory\Models\LogHistoryTjsl;
 use App\Domain\TJSL\LogHistory\Traits\LogHistoryTjslTraits;
@@ -1205,6 +1206,17 @@ class IndexController extends Controller
     {
         $q = $request->query('q');
 
+        // Check local User first
+        $user = User::where('email', $q)->first();
+
+        if ($user) {
+            return [
+                'name' => $user->name ?? '',
+                'email' => $user->email ?? '',
+            ];
+        }
+
+        // Fallback to MaxFlowUser if not found in User
         $findUser = MaxFlowUser::where('Email', $q)->first();
 
         if (empty($findUser)) return;
