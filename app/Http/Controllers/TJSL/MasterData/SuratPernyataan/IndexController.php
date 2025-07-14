@@ -518,7 +518,7 @@ class IndexController extends Controller
                 'pic_pt_smi' => $getData->users ? $getData->users->name : null,
                 'surat_pernyataan_memerlukan_pks' => $surat_pernyataan_memerlukan_pks ?? 'tidak',
                 'tahun' => $getData->tahun ? $getData->tahun : null,
-                'tanggal_surat_pernyataan' => $getData->suratPernyataan->tanggal_surat ? Carbon::parse($getData->suratPernyataan->tanggal_surat)->format('Y-m-d') : null,
+                'tanggal_surat_pernyataan' => ($getData->suratPernyataan && $getData->suratPernyataan->tanggal_surat) ? Carbon::parse($getData->suratPernyataan->tanggal_surat)->format('Y-m-d') : null,
                 'dokument' => $getData->suratPernyataan ? json_decode($getData->suratPernyataan->dokument, true) : [],
             ];
         }
