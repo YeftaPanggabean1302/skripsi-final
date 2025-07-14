@@ -89,15 +89,15 @@ const Edit = () => {
 
     return (
         <MainTJSL
-            header="PKS"
-            title="Daftar PKS"
-            secondTitle={["Lihat Detil PKS", "Edit PKS"]}
+            header="Perjanjian Kerja Sama"
+            title="Daftar Perjanjian Kerja Sama"
+            secondTitle={["Lihat Detil Perjanjian Kerja Sama", "Edit Perjanjian Kerja Sama"]}
             titleLinks={[
                 RouteTJSL.Pks,
                 `${RouteTJSL.DetailPks}/${details.id}`,
             ]}
         >
-            <CardForm formTitle="Edit PKS">
+            <CardForm formTitle="Edit Perjanjian Kerja Sama">
                 <div className="row justify-content-center">
                     <div className="col-6">
                         <InputForm

@@ -13,6 +13,7 @@ import Select from "react-dropdown-select";
 import TableDetail from "@/Components/TJSL/Components/Table/FPKK/TableDetail";
 
 interface FPKK {
+    id?: number;
     proposal_id?: number;
     users_pic_id?: number;
     tahun: string;
@@ -25,7 +26,6 @@ interface FPKK {
     dokument: File[] | null;
     nilai_pencairan?: string | number;
     termin_pencairan?: string;
-    nama_file_fpkk?: string;
     nomor_fpkk?: string;
 }
 
@@ -38,6 +38,7 @@ const Edit = () => {
         string | number
     >(null);
     const [formFPKK, setFormFPKK] = useState<FPKK>({
+        id: 0,
         proposal_id: 0,
         users_pic_id: 0,
         nama_lembaga_penerima_bantuan: "",
@@ -50,10 +51,10 @@ const Edit = () => {
         dokument: null,
         nilai_pencairan: "",
         termin_pencairan: "",
-        nama_file_fpkk: "",
         nomor_fpkk: "",
     });
     const [errors, setErrors] = useState<{ [key: string]: string | null }>({
+        id: null,
         proposal_id: null,
         tahun: null,
         no_proposal: null,
@@ -64,7 +65,6 @@ const Edit = () => {
         dokument: null,
         nilai_pencairan: null,
         termin_pencairan: null,
-        nama_file_fpkk: null,
         nomor_fpkk: null,
     });
     const [terminData, setTerminData] = useState([]);
@@ -166,7 +166,10 @@ const Edit = () => {
                 header="FPKK"
                 title="Daftar FPKK"
                 secondTitle={["Lihat Detil FPKK", "Edit FPKK"]}
-                titleLinks={[RouteTJSL.Fpkk, `${RouteTJSL.DetailFpkk}/1`]}
+                titleLinks={[
+                    RouteTJSL.Fpkk,
+                    `${RouteTJSL.DetailFpkk}/${formFPKK.id}`,
+                ]}
             >
                 <CardForm formTitle="Edit FPKK">
                     <div className="row justify-content-center">
@@ -341,18 +344,6 @@ const Edit = () => {
                     <div className="row justify-content-center mt-3">
                         <div className="col-6">
                             <InputForm
-                                placeholder="Nama File FPKK"
-                                type="text"
-                                label="Nama File FPKK"
-                                name="nama_file_fpkk"
-                                onChange={handleFPKKChange("nama_file_fpkk")}
-                                value={formFPKK.nama_file_fpkk || ""}
-                                required={true}
-                                errorMessage={errors.nama_file_fpkk}
-                            />
-                        </div>
-                        <div className="col-6">
-                            <InputForm
                                 placeholder="Nomor FPKK"
                                 type="text"
                                 label="Nomor FPKK"
@@ -363,9 +354,6 @@ const Edit = () => {
                                 errorMessage={errors.nomor_fpkk}
                             />
                         </div>
-                    </div>
-
-                    <div className="row justify-content-center mt-3">
                         <div className="col-6">
                             <InputForm
                                 placeholder="Tanggal FPKK"
@@ -378,6 +366,9 @@ const Edit = () => {
                                 errorMessage={errors.tanggal_fpkk}
                             />
                         </div>
+                    </div>
+
+                    <div className="row justify-content-center mt-3">
                         <div className="col-6">
                             <InputForm
                                 placeholder="Nama Kegiatan"
@@ -390,9 +381,6 @@ const Edit = () => {
                                 errorMessage={errors.nama_kegiatan}
                             />
                         </div>
-                    </div>
-
-                    <div className="row justify-content-center mt-3">
                         <div className="col-6">
                             <InputForm
                                 placeholder="Nama PIC"
@@ -406,6 +394,9 @@ const Edit = () => {
                                 readOnly
                             />
                         </div>
+                    </div>
+
+                    <div className="row mt-3">
                         <div className="col-6">
                             <FileInputForms
                                 label="Upload File FPKK"
@@ -489,16 +480,6 @@ const Edit = () => {
                         <div className="col-12">
                             <div className="form-group">
                                 <CancelButton />
-                                <DraftButton
-                                    data={{
-                                        form: formFPKK,
-                                        status: 2, // Assuming 3 is the status for "Draft"
-                                    }}
-                                    url={EndPointRouteTJSL.fpkkStore}
-                                    addClass="ml-2"
-                                    requiredFields={["no_proposal"]}
-                                    setFieldError={setFieldError}
-                                />
                                 <SubmitButton
                                     data={{
                                         form: formFPKK,
@@ -509,13 +490,12 @@ const Edit = () => {
                                     redirectUrl={RouteTJSL.Fpkk}
                                     requiredFields={[
                                         "no_proposal",
-                                        "nama_file_fpkk",
                                         "nomor_fpkk",
                                         "tanggal_fpkk",
                                         "nama_kegiatan",
                                         "dokument",
                                     ]}
-                                    url={EndPointRouteTJSL.fpkkStore}
+                                    url={EndPointRouteTJSL.fpkkUpdate}
                                     setFieldError={setFieldError}
                                     onTableDetailError={setTableDetailError} // New prop for error callback
                                 />
