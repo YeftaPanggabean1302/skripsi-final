@@ -25,7 +25,6 @@ interface FPKK {
     dokument: File[] | null;
     nilai_pencairan?: string | number;
     termin_pencairan?: string;
-    nama_file_fpkk?: string;
     nomor_fpkk?: string;
 }
 
@@ -50,7 +49,6 @@ const Create = () => {
         dokument: null,
         nilai_pencairan: "",
         termin_pencairan: "",
-        nama_file_fpkk: "",
         nomor_fpkk: "",
     });
     const [errors, setErrors] = useState<{ [key: string]: string | null }>({
@@ -64,7 +62,6 @@ const Create = () => {
         dokument: null,
         nilai_pencairan: null,
         termin_pencairan: null,
-        nama_file_fpkk: null,
         nomor_fpkk: null,
     });
     const [terminData, setTerminData] = useState([]);
@@ -283,18 +280,6 @@ const Create = () => {
                     <div className="row justify-content-center mt-3">
                         <div className="col-6">
                             <InputForm
-                                placeholder="Nama File FPKK"
-                                type="text"
-                                label="Nama File FPKK"
-                                name="nama_file_fpkk"
-                                onChange={handleFPKKChange("nama_file_fpkk")}
-                                value={formFPKK.nama_file_fpkk || ""}
-                                required={true}
-                                errorMessage={errors.nama_file_fpkk}
-                            />
-                        </div>
-                        <div className="col-6">
-                            <InputForm
                                 placeholder="Nomor FPKK"
                                 type="text"
                                 label="Nomor FPKK"
@@ -305,9 +290,6 @@ const Create = () => {
                                 errorMessage={errors.nomor_fpkk}
                             />
                         </div>
-                    </div>
-
-                    <div className="row justify-content-center mt-3">
                         <div className="col-6">
                             <InputForm
                                 placeholder="Tanggal FPKK"
@@ -320,6 +302,9 @@ const Create = () => {
                                 errorMessage={errors.tanggal_fpkk}
                             />
                         </div>
+                    </div>
+
+                    <div className="row justify-content-center mt-3">
                         <div className="col-6">
                             <InputForm
                                 placeholder="Nama Kegiatan"
@@ -332,9 +317,6 @@ const Create = () => {
                                 errorMessage={errors.nama_kegiatan}
                             />
                         </div>
-                    </div>
-
-                    <div className="row justify-content-center mt-3">
                         <div className="col-6">
                             <InputForm
                                 placeholder="Nama PIC"
@@ -348,6 +330,9 @@ const Create = () => {
                                 readOnly
                             />
                         </div>
+                    </div>
+
+                    <div className="row mt-3">
                         <div className="col-6">
                             <FileInputForms
                                 label="Upload File FPKK"
@@ -439,6 +424,7 @@ const Create = () => {
                                     addClass="ml-2"
                                     requiredFields={["no_proposal"]}
                                     setFieldError={setFieldError}
+                                    disabled={formFPKK.proposal_id === 0}
                                 />
                                 <SubmitButton
                                     data={{
@@ -450,7 +436,6 @@ const Create = () => {
                                     redirectUrl={RouteTJSL.Fpkk}
                                     requiredFields={[
                                         "no_proposal",
-                                        "nama_file_fpkk",
                                         "nomor_fpkk",
                                         "tanggal_fpkk",
                                         "nama_kegiatan",

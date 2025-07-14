@@ -67,7 +67,6 @@ class IndexController extends Controller
                 $q->where('proposal.tahun', 'like', '%' . $search . '%')
                     ->orWhere('proposal.no_proposal', 'like', '%' . $search . '%')
                     ->orWhere('lembaga.nama', 'like', '%' . $search . '%')
-                    ->orWhere('proposal.jumlah_bantuan', 'like', '%' . $search . '%')
                     ->orWhere('assessment.jumlah_bantuan_disetujui', 'like', '%' . $search . '%')
                     ->orWhere('fpkk_tjsl.tanggal', 'like', '%' . $search . '%')
                     ->orWhere('pic_smi.name', 'like', '%' . $search . '%');
@@ -114,7 +113,7 @@ class IndexController extends Controller
             'id' => $fpkk->id,
             'tahun' => optional($fpkk->proposal)->tahun ?? '-',
             'no_proposal' => optional($fpkk->proposal)->no_proposal ?? '-',
-            'nama_file_assessment' => optional($fpkk->proposal->assessment)->nama ?? '-',
+            'nama_file_assessment' => optional($fpkk->proposal->assessment)->nama_file ?? '-',
             'nama_lembaga' => optional($fpkk->proposal->lembagaPenerimaBantuan)->nama ?? '-',
             'nilai_pencairan' => optional($fpkk->proposal->assessment)->jumlah_bantuan_disetujui ?? '-',
             'termin' => optional($fpkk->proposal->assessment)->termin_pencairan ?? '-',
@@ -168,6 +167,7 @@ class IndexController extends Controller
             ->select('id', 'no_proposal', 'lembaga_penerima_bantuan_id', 'tahun')
             ->chunk(1000, function ($proposals) use (&$proposalOptions) {
                 foreach ($proposals as $proposal) {
+
                     $namaLembaga = $proposal->lembagaPenerimaBantuan ? $proposal->lembagaPenerimaBantuan->nama : '';
                     $namaPIC = $proposal->assessment && $proposal->assessment->users
                         ? $proposal->assessment->users->name
@@ -176,7 +176,7 @@ class IndexController extends Controller
                         'label' => $proposal->no_proposal . ' | ' . $namaLembaga,
                         'value' => $proposal->id,
                         'data_tahun' => $proposal->tahun ?? null,
-                        'data_nama_assessment' => $proposal->assessment->nama ? $proposal->assessment->nama : '-',
+                        'data_nama_assessment' => $proposal->assessment->nama_file ?? '-',
                         'data_nama_lembaga' => $namaLembaga,
                         'data_nilai_pencairan' => $proposal->assessment ? $proposal->assessment->jumlah_bantuan_disetujui : null,
                         'data_termin' => $proposal->assessment ? $proposal->assessment->termin_pencairan : null,
@@ -236,7 +236,7 @@ class IndexController extends Controller
                         'label' => $proposal->no_proposal . ' | ' . $namaLembaga,
                         'value' => $proposal->id,
                         'data_tahun' => $proposal->tahun ?? null,
-                        'data_nama_assessment' => $proposal->assessment->nama ? $proposal->assessment->nama : '-',
+                        'data_nama_assessment' => $proposal->assessment->nama_file ?? '-',
                         'data_nama_lembaga' => $namaLembaga,
                         'data_nilai_pencairan' => $proposal->assessment ? $proposal->assessment->jumlah_bantuan_disetujui : null,
                         'data_termin' => $proposal->assessment ? $proposal->assessment->termin_pencairan : null,
@@ -262,8 +262,8 @@ class IndexController extends Controller
             'dokument' => $fpkk->dokument, // File input is handled on frontend
             'nilai_pencairan' => optional($fpkk->proposal->assessment)->jumlah_bantuan_disetujui ?? '',
             'termin_pencairan' => optional($fpkk->proposal->assessment)->termin_pencairan ?? '',
-            'nama_file_fpkk' => $fpkk->nama_file,
             'nomor_fpkk' => $fpkk->nomor_fpkk,
+            'id' => $fpkk->id,
         ];
 
         // Prepare termin detail data for TableDetail
@@ -303,8 +303,10 @@ class IndexController extends Controller
         // Handle file upload
         if (!empty($fileData) && isset($fileData['dokument'])) {
             $file = $fileData['dokument'][0];
-            $fileName[] = $file->getClientOriginalName();
-            $file->storeAs('tjsl/uploads/fpkk', $fileName[0], 'public');
+            // Use helper function to generate unix file name
+            $newFileName = fileUploadNameUnix($file->getClientOriginalName());
+            $fileName[] = $newFileName;
+            $file->storeAs('tjsl/uploads/fpkk', $newFileName, 'public');
         }
 
         $save_data = [
@@ -318,7 +320,6 @@ class IndexController extends Controller
             'nama_pic' => $formData['nama_pic'],
             'nilai_pencairan' => $formData['nilai_pencairan'],
             'termin_pencairan' => $formData['termin_pencairan'],
-            'nama_file' => $formData['nama_file_fpkk'],
             'nomor_fpkk' => $formData['nomor_fpkk'],
             'users_pic_id' => $formData['users_pic_id'],
             'dokument' => json_encode($fileName),
@@ -378,10 +379,10 @@ class IndexController extends Controller
         // Handle file upload if new file is provided
         if (!empty($fileData) && isset($fileData['dokument'])) {
             $file = $fileData['dokument'][0];
-            $fileName[] = $file->getClientOriginalName();
-            $file->storeAs('tjsl/uploads/fpkk', $fileName[0], 'public');
-        } else {
-            $fileName[] = $fpkk->dokument;
+            // Use helper function to generate unix file name (same as store)
+            $newFileName = fileUploadNameUnix($file->getClientOriginalName());
+            $fileName[] = $newFileName;
+            $file->storeAs('tjsl/uploads/fpkk', $newFileName, 'public');
         }
 
         $update_data = [
@@ -395,14 +396,17 @@ class IndexController extends Controller
             'nama_pic' => $formData['nama_pic'] ?? $fpkk->nama_pic,
             'nilai_pencairan' => $formData['nilai_pencairan'] ?? $fpkk->nilai_pencairan,
             'termin_pencairan' => $formData['termin_pencairan'] ?? $fpkk->termin_pencairan,
-            'nama_file' => $formData['nama_file_fpkk'] ?? $fpkk->nama_file,
             'nomor_fpkk' => $formData['nomor_fpkk'] ?? $fpkk->nomor_fpkk,
             'users_pic_id' => $formData['users_pic_id'] ?? $fpkk->users_pic_id,
-            'dokument' => json_encode($fileName),
             'status_id' => $status,
             'updated_by' => $curUser->id,
             'updated_at' => now(),
         ];
+
+        // If Filename is provided, add it to update data
+        if (!empty($fileName)) :
+            $update_data['dokument'] = json_encode($fileName);
+        endif;
 
         DB::beginTransaction();
 
@@ -454,7 +458,18 @@ class IndexController extends Controller
             return redirect()->route("tjsl.fpkk.detail", ['id' => $id])->with('error', 'No file can be downloaded!');
         }
 
+        // Decode the JSON file names
+        $fileNames = json_decode($fpkk->dokument, true);
+
+        if (empty($fileNames) || !is_array($fileNames) || count($fileNames) === 0) {
+            return redirect()->route("tjsl.fpkk.detail", ['id' => $id])->with('error', 'No file can be downloaded!');
+        }
+
+        // Assuming you want to download the first file in the list
+        $fpkk->dokument = $fileNames[0];
+
         $filePath = public_path('storage/tjsl/uploads/fpkk/' . $fpkk->dokument);
+
 
         if (!File::exists($filePath)) {
             return redirect()->route("tjsl.fpkk.detail", ['id' => $id])->with('error', 'File not found!');
