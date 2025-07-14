@@ -47,3 +47,9 @@ export const StatusProposalKadiv = [
     { value: 11, label: "Menunggu Tanda Tangan" },
     { value: 10, label: "Sudah Di Tanda Tangan" },
 ];
+
+export const StatusPerjanjianKerjaSama = [
+    { value: "baru", label: "Baru" },
+    { value: "draft", label: "Draft" },
+    { value: "selesai", label: "Selesai" },
+];

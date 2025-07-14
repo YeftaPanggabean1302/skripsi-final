@@ -18,6 +18,7 @@ use App\Domain\TJSL\Traits\Proposal as ProposalTrait;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Log;
 
+
 class IndexController extends Controller
 {
     use ProposalTrait;
@@ -47,7 +48,7 @@ class IndexController extends Controller
                 'surat_pernyataan_tjsl.tahun as tahun_penerimaan_bantuan',
                 'proposal_tjsl.no_proposal as nomor_proposal',
                 'lembaga_penerima_bantuan_tjsl.nama as nama_lembaga_penerima_bantuan',
-                'surat_pernyataan_tjsl.tanggal_surat as tanggal_surat_pernyataan',
+                DB::raw("FORMAT(surat_pernyataan_tjsl.tanggal_surat, 'dd/MM/yyyy') as tanggal_surat_pernyataan"),
                 'st.status as status',
                 'surat_pernyataan_tjsl.created_at',
                 'surat_pernyataan_tjsl.updated_at',
@@ -143,13 +144,18 @@ class IndexController extends Controller
 
     public function store(Request $request)
     {
-        // Validate the request data
-        $request->validate([
-            'form.proposal_id' => 'required|exists:proposal_tjsl,id',
-            'form.tanggal_surat_pernyataan' => 'required|date',
-            'form.images' => 'required|array',
-            'form.images.*' => 'file|mimes:pdf', // Adjust file types and size as needed
-        ]);
+        if ($request->input('status') === 'Selesai') {
+            $request->validate([
+                'form.proposal_id' => 'required|exists:proposal_tjsl,id',
+                'form.tanggal_surat_pernyataan' => 'required|date',
+                'form.images' => 'required|array',
+                'form.images.*' => 'file|mimes:pdf', // Adjust file types and size as needed
+            ]);
+        } else {
+            $request->validate([
+                'form.proposal_id' => 'required|exists:proposal_tjsl,id',
+            ]);
+        }
 
         $forms      = $request->input('form');
         $fileData   = $request->file('form');
@@ -157,10 +163,12 @@ class IndexController extends Controller
 
         $fileNames  = [];
 
-        foreach ($fileData["images"] as $key => $value) :
-            $fileNames[] = fileUploadNameUnix($value->getClientOriginalName());
-            $path = $value->storeAs('tjsl/uploads/surat-pernyataan', fileUploadNameUnix($value->getClientOriginalName()), 'public'); // Store in the public/sdgs directory
-        endforeach;
+        if (isset($fileData["images"]) || !empty($fileData["images"])) {
+            foreach ($fileData["images"] as $key => $value) :
+                $fileNames[] = fileUploadNameUnix($value->getClientOriginalName());
+                $path = $value->storeAs('tjsl/uploads/surat-pernyataan', fileUploadNameUnix($value->getClientOriginalName()), 'public'); // Store in the public/sdgs directory
+            endforeach;
+        }
 
         $status_tjsl = DB::table('status_tjsl')->where('status', $status)->first();
         if ($status_tjsl) {
@@ -174,16 +182,16 @@ class IndexController extends Controller
             $suratPernyataan = SuratPernyataan::create([
                 'proposal_id' => $forms['proposal_id'],
                 'tahun' => $forms['tahun_penerimaan_bantuan'] ?? null, // Optional field
-                'tanggal_surat' => Carbon::parse($forms['tanggal_surat_pernyataan'])->format('Y-m-d'),
+                'tanggal_surat' => !empty($forms['tanggal_surat_pernyataan']) ? Carbon::parse($forms['tanggal_surat_pernyataan'])->format('Y-m-d') : null,
                 'pks' => $forms['diperlukan_pks'] === 'ya' ? 1 : 0, // Default to 'tidak' if not set
-                'dokument' => json_encode($fileNames),
+                'dokument' => !empty($fileNames) ? json_encode($fileNames) : null,
                 'users_pic_id' => Auth::user()->id,
                 'created_by' => Auth::user()->id,
                 'updated_by' => Auth::user()->id,
                 'status_id' => $status_id,
             ]);
 
-            if ($status == 'Selesai' && $forms['diperlukan_pks'] === 'ya') {
+            if ($status == 'Selesai' && $forms['diperlukan_pks'] === 'ya' && !isset($suratPernyataan->perjanjianKerjaSama)) {
                 $baruStatus = DB::table('status_tjsl')->where('status', 'Baru')->first();
                 $newPks = PksTjsl::create([
                     'surat_pernyataan_id' => $suratPernyataan->id,
@@ -277,7 +285,7 @@ class IndexController extends Controller
             'nominal_yang_disetujui' => $getDataSP->proposal->assessment ? $getDataSP->proposal->assessment->jumlah_bantuan_disetujui : 0,
             'tahun_penerimaan_bantuan' => $getDataSP->tahun,
             'tanggal_surat_pernyataan' => $getDataSP->tanggal_surat ? Carbon::parse($getDataSP->tanggal_surat)->format('Y-m-d') : '',
-            'diperlukan_pks' => $getDataSP->pks ? 'ya' : 'tidak',
+            'diperlukan_pks' => $getDataSP->pks == 1 ? 'ya' : 'tidak',
             'sektor_tjsl' => $getDataSP->proposal->assessment->tema->tema ?? '',
             'program_kegiatan' => $getDataSP->proposal->program_kegiatan ?? '',
             'pic_pt_smi' => $getDataSP->users->name ?? '',
@@ -396,7 +404,7 @@ class IndexController extends Controller
                 'status_id' => $status_id,
             ]);
 
-            if ($status == 'Selesai' && $forms['diperlukan_pks'] === 'ya') {
+            if ($status == 'Selesai' && $forms['diperlukan_pks'] === 'ya' && !isset($suratPernyataan->perjanjianKerjaSama)) {
                 $baruStatus = DB::table('status_tjsl')->where('status', 'Baru')->first();
                 $newPks = PksTjsl::create([
                     'surat_pernyataan_id' => $suratPernyataan->id,
@@ -404,6 +412,10 @@ class IndexController extends Controller
                     'created_by' => auth()->user()->id,
                 ]);
                 $this->saveLog('perjanjian_kerjasama_tjsl', $newPks->id, "create new record status : " . ($baruStatus->status ?? ''), Auth::user()->id);
+            }
+
+            if ($forms['diperlukan_pks'] === 'tidak' && isset($suratPernyataan->perjanjianKerjaSama)){
+                $suratPernyataan->perjanjianKerjaSama->delete();
             }
 
             $this->saveLog('surat_pernyataan_tjsl', $details, "update record : ", Auth::user()->id);
@@ -484,7 +496,7 @@ class IndexController extends Controller
             $suratPernyataanMemerlukanPKS = json_decode($suratPernyataanMemerlukanPKS, true);
 
             if ($getData->suratPernyataan) {
-                $surat_pernyataan_memerlukan_pks = $getData->suratPernyataan->pks === 1 ? 'ya' : 'tidak';
+                $surat_pernyataan_memerlukan_pks = (int)$getData->suratPernyataan->pks === 1 ? 'ya' : 'tidak';
             } else {
                 if ($getData->assessment->jumlah_bantuan_disetujui >= $suratPernyataanMemerlukanPKS['value']) {
                     $surat_pernyataan_memerlukan_pks = 'ya';
@@ -506,7 +518,7 @@ class IndexController extends Controller
                 'pic_pt_smi' => $getData->users ? $getData->users->name : null,
                 'surat_pernyataan_memerlukan_pks' => $surat_pernyataan_memerlukan_pks ?? 'tidak',
                 'tahun' => $getData->tahun ? $getData->tahun : null,
-                'tanggal_surat_pernyataan' => $getData->suratPernyataan ? Carbon::parse($getData->suratPernyataan->tanggal_surat)->format('Y-m-d') : null,
+                'tanggal_surat_pernyataan' => $getData->suratPernyataan->tanggal_surat ? Carbon::parse($getData->suratPernyataan->tanggal_surat)->format('Y-m-d') : null,
                 'dokument' => $getData->suratPernyataan ? json_decode($getData->suratPernyataan->dokument, true) : [],
             ];
         }
