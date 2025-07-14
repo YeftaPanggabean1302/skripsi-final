@@ -14,6 +14,8 @@ import { usePage } from "@inertiajs/inertia-react";
 import TableMemoPenyaluran from "@/Components/TJSL/Components/Table/TableMemoPenyaluran";
 import { TableFilterSektor } from "@/Modules/TJSL/Data/Table";
 import { Table } from "antd";
+import { PermissionCheck } from "@/Utils/PermissionCheck";
+import { PermissionTJSL } from "@/Enums/PermissionTJSL";
 
 interface DetailProps {
     details: {
@@ -143,16 +145,25 @@ const Detail = () => {
                                 url={`${EndPointRouteTJSL.MemoPenyaluranDownload}/${details.id}`}
                             />
                         )}
-                        <EditButton
-                            label="Memo Penyaluran"
-                            addClass="ml-2"
-                            url={`${RouteTJSL.EditMemoPenyaluran}/${details.id}`}
-                        />
-                        <DeleteButton
-                            addClass="ml-2"
-                            apiUrl={`${RouteTJSL.DeleteMemoPenyaluran}/${details.id}`}
-                            redirectUrl={`${RouteTJSL.MemoPenyaluran}`}
-                        />
+                        {PermissionCheck([
+                            PermissionTJSL.tjslMemoPenyaluranEdit,
+                        ]) && (
+                            <EditButton
+                                label="Memo Penyaluran"
+                                addClass="ml-2"
+                                url={`${RouteTJSL.EditMemoPenyaluran}/${details.id}`}
+                            />
+                        )}
+                        {PermissionCheck([
+                            PermissionTJSL.tjslMemoPenyaluranDelete,
+                        ]) &&
+                            details.status !== "Selesai" && (
+                                <DeleteButton
+                                    addClass="ml-2"
+                                    apiUrl={`${RouteTJSL.DeleteMemoPenyaluran}/${details.id}`}
+                                    redirectUrl={`${RouteTJSL.MemoPenyaluran}`}
+                                />
+                            )}
                     </div>
                     <div className="col-12 mt-3">
                         <CardNoHeader>
