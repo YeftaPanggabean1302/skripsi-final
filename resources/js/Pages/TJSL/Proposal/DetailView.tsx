@@ -58,10 +58,19 @@ interface DetailProps {
 }
 
 // Helper to convert key to label
-const toLabel = (key: string) =>
-    key === "stakeholder"
-        ? "Jenis Stakeholder"
-        : key.replace(/_/g, " ").replace(/\b\w/g, (l) => l.toUpperCase());
+const specialUppercaseKeys = ["pic_pt_smi"];
+
+const toLabel = (key: string) => {
+    let label = key.replace(/_/g, " ");
+    specialUppercaseKeys.forEach((k) => {
+        const regex = new RegExp(k.replace(/_/g, " "), "gi");
+        label = label.replace(regex, k.replace(/_/g, " ").toUpperCase());
+    });
+    if (key === "stakeholder") {
+        return "Stakeholder Pengusul";
+    }
+    return label.replace(/\b\w/g, (l) => l.toUpperCase());
+};
 
 // Dynamic table generator for section data
 function DynamicTableSection({
@@ -169,7 +178,7 @@ const DetailView = ({ proposal }: DetailProps) => {
         email_pic: proposal.email_pic,
         nama_pic_pt_smi: proposal.nama_pic_pt_smi,
         program_kegiatan: proposal.program_kegiatan,
-        dokument: proposal.dokument,
+        dokumen: proposal.dokument,
     };
 
     const stakeholderContent = (
