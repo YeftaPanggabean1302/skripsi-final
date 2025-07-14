@@ -495,45 +495,56 @@ class IndexController extends Controller
         ]);
     }
 
-    public function EditPic(Request $request, $id){
-        try {
-            $request->validate([
-                'users_pic_id' => 'required|exists:users,id',
-            ]);
+   public function EditPic(Request $request, $id){
+    try {
+        $request->validate([
+            'users_pic_id' => 'required|exists:users,id',
+        ]);
 
-            $user = Auth::user();
+        $user = Auth::user();
 
-            // Ambil data FSA
-            $fsa = FSA::find($id);
-            if (!$fsa) {
-                return response()->json(['success' => false, 'message' => 'Data not found!'], 404);
-            }
-
-            // Update users_pic_id di form_survey_awal_tjsl saja
-            $fsa->users_pic_id = $request->input('users_pic_id');
-            $fsa->updated_at = Carbon::now();
-            $fsa->save();
-
-            $picUser = User::find($request->input('users_pic_id'));
-            $picName = $picUser ? $picUser->name : $request->input('users_pic_id');
-
-            // Simpan log
-            $this->saveLog(
-                'form_survey_awal_tjsl',
-                $id,
-                "update user pic to: " . $picName,
-                $user ? $user->id : null
-            );
-
-            return response()->json(['success' => true, 'message' => 'PIC berhasil diupdate.']);
-        } catch (\Throwable $th) {
-            Log::error('Error updating users_pic_id: ' . $th->getMessage());
-            return response()->json([
-                'success' => false,
-                'message' => 'Failed to update PIC.',
-                'error' => $th->getMessage()
-            ], 500);
+        // Ambil data FSA
+        $fsa = FSA::find($id);
+        if (!$fsa) {
+            return response()->json(['success' => false, 'message' => 'Data not found!'], 404);
         }
+
+        // Update users_pic_id di form_survey_awal_tjsl
+        $fsa->users_pic_id = $request->input('users_pic_id');
+        $fsa->updated_at = Carbon::now();
+        $fsa->save();
+
+        // Update users_pic_id di survey_tjsl jika status_id 1 atau 8
+        $surveys = SurveyTjsl::where('fsa_id', $id)->get();
+        foreach ($surveys as $survey) {
+            if (in_array($survey->status_id, [1, 8])) {
+                $survey->users_pic_id = $request->input('users_pic_id');
+                $survey->updated_at = Carbon::now();
+                $survey->save();
+            }
+            // Jika status_id == 7, tidak diubah
+        }
+
+        $picUser = User::find($request->input('users_pic_id'));
+        $picName = $picUser ? $picUser->name : $request->input('users_pic_id');
+
+        // Simpan log
+        $this->saveLog(
+            'form_survey_awal_tjsl',
+            $id,
+            "update user pic to: " . $picName,
+            $user ? $user->id : null
+        );
+
+        return response()->json(['success' => true, 'message' => 'PIC berhasil diupdate.']);
+    } catch (\Throwable $th) {
+        Log::error('Error updating users_pic_id: ' . $th->getMessage());
+        return response()->json([
+            'success' => false,
+            'message' => 'Failed to update PIC.',
+            'error' => $th->getMessage()
+        ], 500);
+    }
     }
     public function getAllPicNames()
     {
