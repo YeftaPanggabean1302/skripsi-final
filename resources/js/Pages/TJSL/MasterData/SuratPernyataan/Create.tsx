@@ -449,7 +449,7 @@ const Create = () => {
                                     "no_proposal",
                                 ]}
                                 setFieldError={setFieldError}
-                                disabled={false}
+                                disabled={!formState.no_proposal}
                             />
                             <SubmitButton
                                 data={{ form: formState, status: "Selesai" }}
