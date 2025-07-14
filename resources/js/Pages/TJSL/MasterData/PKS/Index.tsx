@@ -5,6 +5,7 @@ import MainTJSL from "@/Layouts/MainTJSL";
 import { TablePksColumns, TablePksPicColumns } from "@/Modules/TJSL/Data/Table";
 import { PermissionCheck } from "@/Utils/PermissionCheck";
 import { PermissionTJSL } from "@/Enums/PermissionTJSL";
+import { StatusPerjanjianKerjaSama } from "@/Enums/StatusList";
 
 const Index = () => {
     const canChangePic = PermissionCheck([
@@ -16,8 +17,8 @@ const Index = () => {
 
     return (
         <MainTJSL
-            header="PKS"
-            title="Daftar PKS"
+            header="Perjanjian Kerja Sama"
+            title="Daftar Perjanjian Kerja Sama"
             secondTitle=""
             hasSecondTitle={false}
         >
@@ -33,6 +34,9 @@ const Index = () => {
                     "nomor_proposal", "nama_lembaga_penerima_bantuan",
                     "nomor_pks", "pic_pt_smi", "tanggal"]}
                 picOptions={[]}
+                showButtonAdd={false}
+                disableButtonAdd={true}
+                statusOptions={StatusPerjanjianKerjaSama}
             />
         </MainTJSL>
     );

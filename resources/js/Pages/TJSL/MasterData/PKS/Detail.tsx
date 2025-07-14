@@ -106,9 +106,9 @@ const Detail = () => {
 
     return (
         <MainTJSL
-            header="Surat Pernyataan"
-            title="Daftar Surat Pernyataan"
-            secondTitle="Lihat Detil Surat Pernyataan"
+            header="Perjanjian Kerja Sama"
+            title="Daftar Perjanjian Kerja Sama"
+            secondTitle="Lihat Detil Perjanjian Kerja Sama"
             titleLinks={[`${RouteTJSL.SuratPernyataan}`]}
         >
             <DetailTJSL>
@@ -256,8 +256,10 @@ const Detail = () => {
                                         0,
                                     nomor_pks:
                                         details.nomor_pks || "-",
-                                    tanggal_pks:
-                                        details.tanggal || "-",
+                                    tanggal_pks: details.tanggal
+                                        ? new Date(details.tanggal)
+                                            .toLocaleDateString("id-ID", { day: "2-digit", month: "2-digit", year: "numeric" })
+                                        : "-",
                                     nomor_pihak_kedua:
                                         details.nomer_pihak_kedua || "-",
                                     pic_pt_smi: details.surat_pernyataan.users?.name || "-",

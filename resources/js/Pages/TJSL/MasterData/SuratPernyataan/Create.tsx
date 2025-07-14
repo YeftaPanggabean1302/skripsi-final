@@ -447,10 +447,6 @@ const Create = () => {
                                 requiredFields={[
                                     "proposal_id",
                                     "no_proposal",
-                                    "tahun_penerimaan_bantuan",
-                                    "tanggal_surat_pernyataan",
-                                    "images",
-                                    "diperlukan_pks",
                                 ]}
                                 setFieldError={setFieldError}
                                 disabled={false}
