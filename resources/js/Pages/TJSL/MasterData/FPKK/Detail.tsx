@@ -47,9 +47,11 @@ const Detail = () => {
                         )}
                     </div>
                     <div className="col-6 d-flex justify-content-end">
-                        <DownloadButton
-                            url={`${EndPointRouteTJSL.fpkkDownload}/${details.id}`}
-                        />
+                        {details?.file_fpkk && (
+                            <DownloadButton
+                                url={`${EndPointRouteTJSL.fpkkDownload}/${details.id}`}
+                            />
+                        )}
 
                         {PermissionCheck([
                             PermissionTJSL.tjslFpkkChangePic.toString(),
