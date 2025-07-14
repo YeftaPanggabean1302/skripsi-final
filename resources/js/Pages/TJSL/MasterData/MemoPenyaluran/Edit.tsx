@@ -41,7 +41,8 @@ const Edit = ({
     details,
     assessmentPenyaluranKe = [],
     jumlahAnggaranPerTermin = [],
-}: EditFormProps) => {
+    usedPenyaluranKe = [], // tambahkan ini
+}: EditFormProps & { usedPenyaluranKe?: string[] }) => {
     const dokumentParsed =
         details.file_memo_penyaluran &&
         typeof details.file_memo_penyaluran === "string" &&
@@ -156,6 +157,11 @@ const Edit = ({
         }
     }, [formState.memo_penyaluran_ke, jumlahAnggaranPerTermin]);
 
+    // Pastikan string
+    const usedPenyaluranKeStr = Array.isArray(usedPenyaluranKe)
+        ? usedPenyaluranKe.map((v) => String(v))
+        : [];
+
     return (
         <MainTJSL
             header="Memo Penyaluran"
@@ -213,10 +219,21 @@ const Edit = ({
                                         : []
                                 }
                                 onChange={handlePenyaluranKeChange}
-                                options={assessmentPenyaluranKe.map((ke) => ({
-                                    value: ke,
-                                    label: ke,
-                                }))}
+                                options={assessmentPenyaluranKe
+                                    .filter(
+                                        (ke) =>
+                                            !usedPenyaluranKeStr.includes(
+                                                String(ke),
+                                            ) ||
+                                            String(ke) ===
+                                                String(
+                                                    formState.memo_penyaluran_ke,
+                                                ),
+                                    )
+                                    .map((ke) => ({
+                                        value: ke,
+                                        label: ke,
+                                    }))}
                                 loading={loading}
                                 clearOnBlur={true}
                                 className="px-2 text-primary-tjsl"

@@ -180,13 +180,24 @@ const Create = () => {
         ? props.jumlahAnggaranPerTermin
         : [];
 
+    useEffect(() => {
+        if (formMemoPenyaluran.penyaluran_ke && formMemoPenyaluran.tahun) {
+            setTableApiEndpoint(
+                `${RouteTJSL.DetailMemoPenyaluranSektor}?penyaluran_ke=${formMemoPenyaluran.penyaluran_ke}&tahun=${formMemoPenyaluran.tahun}`,
+            );
+        } else if (formMemoPenyaluran.penyaluran_ke) {
+            setTableApiEndpoint(
+                `${RouteTJSL.DetailMemoPenyaluranSektor}?penyaluran_ke=${formMemoPenyaluran.penyaluran_ke}`,
+            );
+        } else {
+            setTableApiEndpoint("");
+        }
+    }, [formMemoPenyaluran.penyaluran_ke, formMemoPenyaluran.tahun]);
+
     const handlePenyaluranKeChange = async (selected) => {
         const value = selected?.[0]?.value || null;
         handleMemoPenyaluranChange("penyaluran_ke")(value);
         if (value) {
-            setTableApiEndpoint(
-                `/tjsl/memo-penyaluran/sektor?penyaluran_ke=${value}`,
-            );
             const found = jumlahAnggaranPerTermin.find(
                 (item) => String(item.penyaluran_ke) === String(value),
             );
@@ -194,7 +205,6 @@ const Create = () => {
                 found ? found.jumlah_anggaran_total : "",
             );
         } else {
-            setTableApiEndpoint("");
             handleMemoPenyaluranChange("jumlah_anggaran_total")("");
         }
     };
@@ -216,6 +226,41 @@ const Create = () => {
             setSektorOption([]);
         }
     }, [formMemoPenyaluran.penyaluran_ke]);
+
+    const usedPenyaluranKe = Array.isArray(props.usedPenyaluranKe)
+        ? props.usedPenyaluranKe.map((v) => String(v))
+        : [];
+
+    useEffect(() => {
+        if (!tableApiEndpoint) {
+            setFormMemoPenyaluran((prev) => ({
+                ...prev,
+                jumlah_anggaran_total: "0",
+            }));
+            return;
+        }
+        setLoading(true);
+        Axios.get(tableApiEndpoint)
+            .then((res) => {
+                const data = res?.data?.data?.data || [];
+                // SUM anggaran_yang_disetujui
+                const total = data.reduce((sum, item) => {
+                    const val = parseFloat(item.anggaran_yang_disetujui || 0);
+                    return sum + (isNaN(val) ? 0 : val);
+                }, 0);
+                setFormMemoPenyaluran((prev) => ({
+                    ...prev,
+                    jumlah_anggaran_total: total.toString(),
+                }));
+            })
+            .catch(() => {
+                setFormMemoPenyaluran((prev) => ({
+                    ...prev,
+                    jumlah_anggaran_total: "0",
+                }));
+            })
+            .finally(() => setLoading(false));
+    }, [tableApiEndpoint]);
 
     return (
         <>
@@ -320,12 +365,17 @@ const Create = () => {
                                             : []
                                     }
                                     onChange={handlePenyaluranKeChange}
-                                    options={assessmentPenyaluranKe.map(
-                                        (ke) => ({
+                                    options={assessmentPenyaluranKe
+                                        .filter(
+                                            (ke) =>
+                                                !usedPenyaluranKe.includes(
+                                                    String(ke),
+                                                ),
+                                        )
+                                        .map((ke) => ({
                                             value: ke,
                                             label: ke,
-                                        }),
-                                    )}
+                                        }))}
                                     loading={loading}
                                     clearOnBlur={true}
                                     className="px-2 text-primary-tjsl"

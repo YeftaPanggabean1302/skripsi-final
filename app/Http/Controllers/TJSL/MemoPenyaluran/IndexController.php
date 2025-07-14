@@ -111,7 +111,15 @@ class IndexController extends Controller
         if ($request->has('sektor') && !empty($request->input('sektor'))) {
             $query->where('tema_tjsl.tema', $request->input('sektor'));
         }
+        // Filter by tahun proposal 
+        if ($request->has('tahun') && !empty($request->input('tahun'))) {
+            $query->where('proposal_tjsl.tahun', $request->input('tahun'));
+        }
+        // Filter by status 
+        $query->where('assessment_tjsl.status_id', 4);
+
         $data = $query->paginate($request->get('per_page', 10));
+
         return [
             'data' => $data
         ];
@@ -139,6 +147,11 @@ class IndexController extends Controller
                 ->pluck('memo_penyaluran_ke')
                 ->toArray();
 
+        $usedPenyaluranKe = MemoPenyaluran::query()
+            ->whereNotNull('penyaluran_ke')
+            ->pluck('penyaluran_ke')
+            ->toArray();
+
         $jumlahAnggaranPerTermin = AssessmentTJSL::query()
             ->whereNotNull('memo_penyaluran_ke')
             ->select('memo_penyaluran_ke as penyaluran_ke', DB::raw('SUM(jumlah_bantuan_disetujui) as jumlah_anggaran_total'))
@@ -149,6 +162,7 @@ class IndexController extends Controller
             "memoPayungs" => $dataMemoPayung,
             "assessmentPenyaluranKe" => $assessmentPenyaluranKe,
             "jumlahAnggaranPerTermin" => $jumlahAnggaranPerTermin,
+            "usedPenyaluranKe" => $usedPenyaluranKe,
         ]);
     }
 
@@ -170,10 +184,10 @@ class IndexController extends Controller
                 'memo_payung_tjsl.tahun',
                 'status_tjsl.status',
                 'memo_payung_tjsl.nomor_memo',
-                'memo_payung_tjsl.anggaran_program_tjsl', // tetap diambil jika perlu, tapi tidak dikirim ke frontend
+                'memo_payung_tjsl.anggaran_program_tjsl', 
             )
             ->leftJoin('memo_payung_tjsl', 'memo_penyaluran_tjsl.memo_payung_id', '=', 'memo_payung_tjsl.id')
-            ->leftJoin('status_tjsl','memo_penyaluran_tjsl.status_id','=','status_tjsl.id')
+            ->leftJoin('status_tjsl','memo_penyaluran_tjsl.status_id', '=', 'status_tjsl.id')
             ->where("memo_penyaluran_tjsl.id", $id)
             ->first();
         if (empty($details)) :
@@ -182,7 +196,6 @@ class IndexController extends Controller
         // Create logs
         $this->auditCustomLog(MemoPenyaluran::class, "Open Detail Tab", $id);
 
-        // Ambil jumlahAnggaranPerTermin seperti di create
         $jumlahAnggaranPerTermin = AssessmentTJSL::query()
             ->whereNotNull('memo_penyaluran_ke')
             ->select('memo_penyaluran_ke as penyaluran_ke', DB::raw('SUM(jumlah_bantuan_disetujui) as jumlah_anggaran_total'))
@@ -231,6 +244,13 @@ class IndexController extends Controller
         ->pluck('memo_penyaluran_ke')
         ->toArray();
 
+        // Ambil penyaluran_ke yang sudah dipakai di MemoPenyaluran, kecuali milik data yang sedang diedit
+        $usedPenyaluranKe = MemoPenyaluran::query()
+            ->whereNotNull('penyaluran_ke')
+            ->where('id', '!=', $id)
+            ->pluck('penyaluran_ke')
+            ->toArray();
+
         $jumlahAnggaranPerTermin = AssessmentTJSL::query()
             ->whereNotNull('memo_penyaluran_ke')
             ->select('memo_penyaluran_ke as penyaluran_ke', DB::raw('SUM(jumlah_bantuan_disetujui) as jumlah_anggaran_total'))
@@ -241,6 +261,7 @@ class IndexController extends Controller
             "details" => $details,
             "assessmentPenyaluranKe" => $assessmentPenyaluranKe,
             "jumlahAnggaranPerTermin" => $jumlahAnggaranPerTermin,
+            "usedPenyaluranKe" => $usedPenyaluranKe,
         ]);
     }
 
