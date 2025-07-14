@@ -529,10 +529,10 @@ class IndexController extends Controller
         $lembaga_penerima_section = [
             'nama_lembaga_penerima_bantuan' => $lembagaPenerima->nama ?? '',
             'nama_pengusul' => $lembagaPenerima->nama_pic ?? '',
-            'email_lembaga_penyalur_bantuan' => $lembagaPenerima->email ?? '',
+            'email_lembaga_penerima_bantuan' => $lembagaPenerima->email ?? '',
             'alamat' => $lembagaPenerima->alamat ?? '',
-            'npwp_lembaga_penyalur_bantuan' => $lembagaPenerima->npwp ?? '',
-            'nib_lembaga_penyalur_bantuan' => $lembagaPenerima->nib ?? '',
+            'npwp_lembaga_penerima_bantuan' => $lembagaPenerima->npwp ?? '',
+            'nib_lembaga_penerima_bantuan' => $lembagaPenerima->nib ?? '',
         ];
 
         // Add: jumlah_bantuan_diajukan for proposalData
@@ -779,13 +779,12 @@ class IndexController extends Controller
         // Handle file uploads
         if (!empty($fileData) && isset($fileData["dokumen_proposal"])) {
             foreach ($fileData["dokumen_proposal"] as $value) {
-                $fileNames[] = $value->getClientOriginalName();
-                $value->storeAs('tjsl/uploads/proposal', $value->getClientOriginalName(), 'public');
+                $newName = fileUploadNameUnix($value->getClientOriginalName());
+                $fileNames[] = $newName;
+                $value->storeAs('tjsl/uploads/proposal', $newName, 'public');
             }
-        } elseif (!empty($forms['dokumen_proposal']) && is_array($forms['dokumen_proposal'])) {
-            // If files are already uploaded (string names)
-            $fileNames = $forms['dokumen_proposal'];
         }
+
 
         // Status Information
         $statusString = StatusTJSL::find($status);
@@ -877,11 +876,10 @@ class IndexController extends Controller
         // Handle file uploads if any
         if (!empty($fileData) && isset($fileData["dokumen_proposal"])) {
             foreach ($fileData["dokumen_proposal"] as $value) {
-                $fileNames[] = $value->getClientOriginalName();
-                $value->storeAs('tjsl/uploads/proposal', $value->getClientOriginalName(), 'public');
+                $newName = fileUploadNameUnix($value->getClientOriginalName());
+                $fileNames[] = $newName;
+                $value->storeAs('tjsl/uploads/proposal', $newName, 'public');
             }
-        } elseif (!empty($forms['dokumen_proposal']) && is_array($forms['dokumen_proposal'])) {
-            $fileNames = $forms['dokumen_proposal'];
         }
 
         // Status Information

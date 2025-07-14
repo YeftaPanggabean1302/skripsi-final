@@ -40,15 +40,15 @@ const RejectButton = ({ addClass, proposalId }: RejectButtonProps) => {
         e.preventDefault();
         const newErrors: typeof errors = {};
         if (!nomorPenolakan)
-            newErrors.nomorPenolakan = "Nomor penolakan dibutuhkan";
+            newErrors.nomorPenolakan = '"Nomor penolakan" dibutuhkan';
         if (!status)
-            newErrors.status = "Status Lembaga Penerima Bantuan dibutuhkan";
+            newErrors.status = '"Status lembaga penerima bantuan" dibutuhkan';
         if (!keterangan)
-            newErrors.keterangan = "Keterangan penolakan dibutuhkan";
+            newErrors.keterangan = '"Keterangan penolakan" dibutuhkan';
         if (status === "2" && !extraReason)
-            newErrors.extraReason = "Alasan dicek lebih lanjut dibutuhkan";
+            newErrors.extraReason = '"Alasan dicek lebih lanjut" dibutuhkan';
         if (status === "3" && !extraReason)
-            newErrors.extraReason = "Alasan blacklist dibutuhkan";
+            newErrors.extraReason = '"Alasan blacklist" dibutuhkan';
 
         setErrors(newErrors);
         if (Object.keys(newErrors).length > 0) return;

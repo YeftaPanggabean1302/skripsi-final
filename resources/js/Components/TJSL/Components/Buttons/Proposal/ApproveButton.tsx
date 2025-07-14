@@ -40,10 +40,10 @@ const ApproveButton = ({ addClass, proposalId }: ApproveButtonProps) => {
         const newErrors: { status?: string; extraReason?: string } = {};
 
         if (!status) {
-            newErrors.status = "Status Dibutuhkan";
+            newErrors.status = '"Status Lembaga Penerima Bantuan" Dibutuhkan';
         }
         if (status === "2" && !extraReason) {
-            newErrors.extraReason = "Alasan Dibutuhkan";
+            newErrors.extraReason = '"Alasan" Dibutuhkan';
         }
         setErrors(newErrors);
 
@@ -206,7 +206,7 @@ const ApproveButton = ({ addClass, proposalId }: ApproveButtonProps) => {
                                             },
                                         ]}
                                         errorMessage={errors.status}
-                                        placeholderOptions="Pilih alasan penolakan proposal"
+                                        placeholderOptions="Pilih persetujuan proposal"
                                     />
                                 </div>
                                 {/* Alasan Dicek Lebih Lanjut */}
