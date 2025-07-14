@@ -121,7 +121,7 @@ export const EndPointRouteTJSL = {
     ProposalLembagaPenyalur : "/tjsl/proposal/lembaga-penyalur-list",
     ProposalLembagaPenerima : "/tjsl/proposal/lembaga-penerima-list",
     ProposalLembagaPenerimaDetail: "/tjsl/proposal/lembaga-penerima-detail",
-    ProposalLdap : "/tjsl/proposal/get-ldap-user",
+    ProposalSearchUserMaxflow : "/tjsl/proposal/get-max-flow-user",
     ProposalRejectLetter: "/tjsl/proposal/download-surat-penolakan",
     ProposalChangeStatus: "/tjsl/proposal/changestatus",
 

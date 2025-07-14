@@ -2,6 +2,7 @@
 
 namespace App\Domain\TJSL\Traits;
 
+use App\Domain\Common\Models\MaxFlowUser;
 use App\Domain\IAM\Models\User;
 
 trait Ldap {
@@ -37,18 +38,4 @@ trait Ldap {
 
         return $entries;
     }
-
-    public function searchEmail($email) {
-
-        $search = User::where("email", $email)->first();
-
-        if(empty($search)) return;
-
-        return [
-            'name' => $search->name,
-            'email' => $search->email,
-        ];
-
-    }
-
 }
