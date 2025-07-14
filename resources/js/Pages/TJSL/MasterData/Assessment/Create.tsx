@@ -672,6 +672,7 @@ const Create = () => {
                                         "memo_penyaluran_ke",
                                         "dokument",
                                         "sdgs",
+                                        "nama_file_assessment",
                                     ]}
                                     url={EndPointRouteTJSL.AssessmentStore}
                                     setFieldError={setFieldError}
