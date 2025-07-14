@@ -29,4 +29,9 @@ class SuratPernyataan extends Model
     {
         return $this->belongsTo(User::class, 'users_pic_id', 'id');
     }
+
+    public function perjanjianKerjaSama()
+    {
+        return $this->hasOne(PksTjsl::class, 'surat_pernyataan_id', 'id');
+    }
 }
