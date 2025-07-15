@@ -184,16 +184,18 @@ class IndexController extends Controller
 
     public function update(Request $request)
     {
-        $request->validate([
-            'id' => 'required|exists:perjanjian_kerjasama_tjsl,id',
-            'form.nomor_pks' => 'required|string|max:255',
-            'form.tanggal_pks' => 'required|date',
-            'form.nomor_pihak_kedua' => 'nullable|string|max:255',
-            'form.upload_file_legal_review' => 'nullable',
-            'form.upload_file_legal_review.*' => 'file|mimes:pdf|max:10240', // Max 10MB
-            'form.upload_file_pks' => 'nullable',
-            'form.upload_file_pks.*' => 'file|mimes:pdf|max:10240', // Max 10MB
-        ]);
+        if ($request->input('status') === 'Selesai'){
+            $request->validate([
+                'id' => 'required|exists:perjanjian_kerjasama_tjsl,id',
+                'form.nomor_pks' => 'required|string|max:255',
+                'form.tanggal_pks' => 'required|date',
+                'form.nomor_pihak_kedua' => 'nullable|string|max:255',
+                'form.upload_file_legal_review' => 'nullable',
+                'form.upload_file_legal_review.*' => 'file|mimes:pdf|max:10240', // Max 10MB
+                'form.upload_file_pks' => 'nullable',
+                'form.upload_file_pks.*' => 'file|mimes:pdf|max:10240', // Max 10MB
+            ]);
+        }
 
         $data = $request->input('form');
         $status = $request->input('status');
@@ -255,12 +257,12 @@ class IndexController extends Controller
 
             $pks = PksTjsl::findOrFail($id);
             $pks->update([
-                'nama_pks' => $data['nama_pks'],
-                'nomor_pks' => $data['nomor_pks'],
-                'tanggal' => Carbon::parse($data['tanggal_pks'])->format('Y-m-d'),
-                'nomer_pihak_kedua' => $data['nomor_pihak_kedua'],
-                'file_legal_review' => json_encode($uploadLegalReview, JSON_UNESCAPED_UNICODE),
-                'file_pks' => json_encode($uploadFilePks, JSON_UNESCAPED_UNICODE),
+                'nama_pks' => $data['nama_pks'] ?? null,
+                'nomor_pks' => $data['nomor_pks'] ?? null,
+                'tanggal' => $data['tanggal_pks'] ? Carbon::parse($data['tanggal_pks'])->format('Y-m-d') : null,
+                'nomer_pihak_kedua' => $data['nomor_pihak_kedua'] ?? null,
+                'file_legal_review' => $uploadLegalReview ? json_encode($uploadLegalReview, JSON_UNESCAPED_UNICODE) : null,
+                'file_pks' => $uploadFilePks ? json_encode($uploadFilePks, JSON_UNESCAPED_UNICODE) : null,
                 'status_id' => $status_id,
                 'updated_by' => Auth::user()->id ?? null,
             ]);
