@@ -161,7 +161,15 @@ class IndexController extends Controller
             ->whereHas('suratPernyataan', function ($query) {
                 $curUser = Auth::user();
 
-                $query->where('users_pic_id', $curUser->id)->where('status_id', 4);
+                $query->where('users_pic_id', $curUser->id)
+                    ->where('status_id', 4)
+                    ->where(function ($q) {
+                        // If PKS exists, its status_id must be 4
+                        $q->whereDoesntHave('perjanjianKerjaSama')
+                            ->orWhereHas('perjanjianKerjaSama', function ($pks) {
+                                $pks->where('status_id', 4);
+                            });
+                    });
             })
             ->whereDoesntHave('fpkk')
             ->select('id', 'no_proposal', 'lembaga_penerima_bantuan_id', 'tahun')
@@ -169,9 +177,10 @@ class IndexController extends Controller
                 foreach ($proposals as $proposal) {
 
                     $namaLembaga = $proposal->lembagaPenerimaBantuan ? $proposal->lembagaPenerimaBantuan->nama : '';
-                    $namaPIC = $proposal->assessment && $proposal->assessment->users
-                        ? $proposal->assessment->users->name
-                        : '-';
+
+                    $namaPIC = $proposal->suratPernyataan->perjanjianKerjaSama->users_pic->name ?? $proposal->suratPernyataan->users->name ?? '-';
+                    $picId = $proposal->suratPernyataan->perjanjianKerjaSama->users_pic_id ?? $proposal->suratPernyataan->users_pic_id ?? '-';
+
                     $proposalOptions[] = [
                         'label' => $proposal->no_proposal . ' | ' . $namaLembaga,
                         'value' => $proposal->id,
@@ -181,9 +190,8 @@ class IndexController extends Controller
                         'data_nilai_pencairan' => $proposal->assessment ? $proposal->assessment->jumlah_bantuan_disetujui : null,
                         'data_termin' => $proposal->assessment ? $proposal->assessment->termin_pencairan : null,
                         'data_pic_name' => $namaPIC,
-                        'data_pic_id' => $proposal->assessment
-                            ? $proposal->assessment->users_pic_id
-                            : null,
+                        // Get users_pic_id from PKS if exists, else from Surat Pernyataan
+                        'data_pic_id' => $picId,
                     ];
                 }
             });
@@ -220,6 +228,13 @@ class IndexController extends Controller
             ->whereHas('suratPernyataan', function ($query) {
                 $curUser = Auth::user();
                 $query->where('users_pic_id', $curUser->id)->where('status_id', 4);
+            })
+            // Ensure PKS (perjanjianKerjaSama) status_id = 4 if suratPernyataan exists
+            ->where(function ($query) use ($currentProposalId) {
+                $query->whereDoesntHave('suratPernyataan')
+                    ->orWhereHas('suratPernyataan.perjanjianKerjaSama', function ($q) {
+                        $q->where('status_id', 4);
+                    });
             })
             ->where(function ($query) use ($currentProposalId) {
                 $query->whereDoesntHave('fpkk')

@@ -109,7 +109,7 @@ const Detail = () => {
             header="Perjanjian Kerja Sama"
             title="Daftar Perjanjian Kerja Sama"
             secondTitle="Lihat Detil Perjanjian Kerja Sama"
-            titleLinks={[`${RouteTJSL.SuratPernyataan}`]}
+            titleLinks={[`${RouteTJSL.Pks}`]}
         >
             <DetailTJSL>
                 <div className="col-10 pl-0">

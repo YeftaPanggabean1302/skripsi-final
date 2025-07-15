@@ -272,7 +272,7 @@ const Edit = () => {
                                     ? "form-control is-invalid"
                                     : ""
                                     }`}
-                                disabled={details.status === "Selesai" ? true : false}
+                                disabled={true}
                             />
                             {errors.no_proposal && (
                                 <div

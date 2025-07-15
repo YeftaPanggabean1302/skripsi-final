@@ -5,7 +5,7 @@
 $currentUrl = parse_url(url()->current());
 $path = $currentUrl['path'] ?? '';
 if (empty($path)) {
-    $segment = explode('/', $path);
+    $segment = "";
 } else {
     $segment = explode('/', $path);
 }
@@ -19,6 +19,11 @@ if (empty($path)) {
     <script src="{{ mix('/js/app.js') }}" defer></script>
     <script src="{{ mix('/js/vendor.js') }}" defer></script>
     <script src="{{ mix('/js/manifest.js') }}" defer></script>
+
+    @if (!isset($segment[1]) || ($segment[1] != 'pumk' && $segment[1] != 'tjsl'))
+
+        <link href="{{ mix('/css/app.css') }}" rel="stylesheet" />
+    @endif
 
     @if (isset($segment[1]) && ($segment[1] == 'pumk' || $segment[1] == 'tjsl'))
         <meta name="last_activity" content="{{ session()->has('lastActivityTime') ? session('lastActivityTime') : 1 }}">
@@ -37,7 +42,7 @@ if (empty($path)) {
         @endif
 
         @if ($segment[1] == 'tjsl')
-        <link rel="stylesheet" href="{{ asset('pumk_resource/assets/css/style-tjsl.css') }}">
+            <link rel="stylesheet" href="{{ asset('pumk_resource/assets/css/style-tjsl.css') }}">
         @endif
 
         {{-- <link href='https://fonts.googleapis.com/css?family=Open+Sans:400,600,700,800' rel='stylesheet' type='text/css'> --}}
@@ -60,8 +65,6 @@ if (empty($path)) {
                 setInterval(checkSession, {{ config('expired.session.auto_logout_second') * 1000 }});
             }
         </script>
-    @else
-        <link href="{{ mix('/css/app.css') }}" rel="stylesheet" />
     @endif
 
     @inertiaHead
