@@ -163,6 +163,13 @@ class IndexController extends Controller
 
                 $query->where('users_pic_id', $curUser->id)->where('status_id', 4);
             })
+            // Ensure PKS (perjanjianKerjaSama) status_id = 4 if suratPernyataan exists
+            ->where(function ($query) {
+                $query->whereDoesntHave('suratPernyataan')
+                    ->orWhereHas('suratPernyataan.perjanjianKerjaSama', function ($q) {
+                        $q->where('status_id', 4);
+                    });
+            })
             ->whereDoesntHave('fpkk')
             ->select('id', 'no_proposal', 'lembaga_penerima_bantuan_id', 'tahun')
             ->chunk(1000, function ($proposals) use (&$proposalOptions) {
@@ -220,6 +227,13 @@ class IndexController extends Controller
             ->whereHas('suratPernyataan', function ($query) {
                 $curUser = Auth::user();
                 $query->where('users_pic_id', $curUser->id)->where('status_id', 4);
+            })
+            // Ensure PKS (perjanjianKerjaSama) status_id = 4 if suratPernyataan exists
+            ->where(function ($query) use ($currentProposalId) {
+                $query->whereDoesntHave('suratPernyataan')
+                    ->orWhereHas('suratPernyataan.perjanjianKerjaSama', function ($q) {
+                        $q->where('status_id', 4);
+                    });
             })
             ->where(function ($query) use ($currentProposalId) {
                 $query->whereDoesntHave('fpkk')
