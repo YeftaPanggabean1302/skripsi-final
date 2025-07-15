@@ -161,13 +161,14 @@ class IndexController extends Controller
             ->whereHas('suratPernyataan', function ($query) {
                 $curUser = Auth::user();
 
-                $query->where('users_pic_id', $curUser->id)->where('status_id', 4);
-            })
-            // Ensure PKS (perjanjianKerjaSama) status_id = 4 if suratPernyataan exists
-            ->where(function ($query) {
-                $query->whereDoesntHave('suratPernyataan')
-                    ->orWhereHas('suratPernyataan.perjanjianKerjaSama', function ($q) {
-                        $q->where('status_id', 4);
+                $query->where('users_pic_id', $curUser->id)
+                    ->where('status_id', 4)
+                    ->where(function ($q) {
+                        // If PKS exists, its status_id must be 4
+                        $q->whereDoesntHave('perjanjianKerjaSama')
+                          ->orWhereHas('perjanjianKerjaSama', function ($pks) {
+                              $pks->where('status_id', 4);
+                          });
                     });
             })
             ->whereDoesntHave('fpkk')
