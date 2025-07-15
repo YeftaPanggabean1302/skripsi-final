@@ -166,9 +166,9 @@ class IndexController extends Controller
                     ->where(function ($q) {
                         // If PKS exists, its status_id must be 4
                         $q->whereDoesntHave('perjanjianKerjaSama')
-                          ->orWhereHas('perjanjianKerjaSama', function ($pks) {
-                              $pks->where('status_id', 4);
-                          });
+                            ->orWhereHas('perjanjianKerjaSama', function ($pks) {
+                                $pks->where('status_id', 4);
+                            });
                     });
             })
             ->whereDoesntHave('fpkk')
@@ -177,9 +177,10 @@ class IndexController extends Controller
                 foreach ($proposals as $proposal) {
 
                     $namaLembaga = $proposal->lembagaPenerimaBantuan ? $proposal->lembagaPenerimaBantuan->nama : '';
-                    $namaPIC = $proposal->assessment && $proposal->assessment->users
-                        ? $proposal->assessment->users->name
-                        : '-';
+
+                    $namaPIC = $proposal->suratPernyataan->perjanjianKerjaSama->users_pic->name ?? $proposal->suratPernyataan->users->name ?? '-';
+                    $picId = $proposal->suratPernyataan->perjanjianKerjaSama->users_pic_id ?? $proposal->suratPernyataan->users_pic_id ?? '-';
+
                     $proposalOptions[] = [
                         'label' => $proposal->no_proposal . ' | ' . $namaLembaga,
                         'value' => $proposal->id,
@@ -189,9 +190,8 @@ class IndexController extends Controller
                         'data_nilai_pencairan' => $proposal->assessment ? $proposal->assessment->jumlah_bantuan_disetujui : null,
                         'data_termin' => $proposal->assessment ? $proposal->assessment->termin_pencairan : null,
                         'data_pic_name' => $namaPIC,
-                        'data_pic_id' => $proposal->assessment
-                            ? $proposal->assessment->users_pic_id
-                            : null,
+                        // Get users_pic_id from PKS if exists, else from Surat Pernyataan
+                        'data_pic_id' => $picId,
                     ];
                 }
             });
