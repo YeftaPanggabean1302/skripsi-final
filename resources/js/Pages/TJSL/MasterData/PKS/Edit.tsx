@@ -298,7 +298,7 @@ const Edit = () => {
                                 }}
                                 url={`${EndPointRouteTJSL.PksUpdate}`}
                                 addClass="ml-2 text-[#00558D]"
-                                requiredFields={requiredFields}
+                                requiredFields={[]}
                                 setFieldError={setFieldError}
                                 disabled={false}
                             />

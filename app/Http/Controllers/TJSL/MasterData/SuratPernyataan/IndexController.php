@@ -242,18 +242,8 @@ class IndexController extends Controller
         }
         $details->dokuments = $dokuments;
 
-        $dokumentsAssesment = [];
-        if (!empty($details->proposal->assessment->dokument)) {
-            $decodedAssesment = json_decode($details->proposal->assessment->dokument, true);
-            if (is_array($decodedAssesment)) {
-                $dokumentsAssesment = $decodedAssesment;
-            } elseif (!empty($decodedAssesment)) {
-                $dokumentsAssesment = [$decodedAssesment];
-            }
-        }
-        $details->dokuments_assesment = $dokumentsAssesment;
+        $details->dokuments_assesment = [$details->proposal->assessment->nama_file ?? ''];
 
-        // Prepare the first file name for display
         // Create logs
         $this->auditCustomLog(SuratPernyataan::class, "Open Detail Tab", $id);
 
@@ -315,24 +305,13 @@ class IndexController extends Controller
             })
             ->values();
 
-        $proposals = Proposal::with('lembagaPenerimaBantuan')
-            ->whereHas('assessment', function ($q) {
-                $q->whereHas('status', function ($s) {
-                    $s->where('status', '!=', 'draft');
-                })->where('users_pic_id', Auth::id());
-            })
-            ->where(function ($q) use ($getDataSP) {
-                $q->whereDoesntHave('suratPernyataan')
-                    ->orWhere('id', $getDataSP->proposal_id);
-            })
-            ->get()
-            ->map(function ($p) {
-                return [
-                    'proposal_id' => $p->id,
-                    'no_proposal' => $p->no_proposal . ' - ' . ($p->lembagaPenerimaBantuan->nama ?? 'Tidak Diketahui'),
-                ];
-            });
-
+        $proposals = collect([
+            [
+                'proposal_id' => $getDataSP->proposal->id,
+                'no_proposal' => $getDataSP->proposal->no_proposal . ' - ' . ($getDataSP->proposal->lembagaPenerimaBantuan->nama ?? 'Tidak Diketahui'),
+            ]
+        ]);
+        
         $suratPernyataanMemerlukanPKS = json_decode(getSettingTJSL('suratPernyataanMemerlukanPKS'), true);
 
         return Inertia::render("TJSL/MasterData/SuratPernyataan/Edit", [
@@ -515,7 +494,7 @@ class IndexController extends Controller
                     : null,
                 'sektor_tjsl' => $getData->assessment ? $getData->assessment->tema->tema : null,
                 'program_kegiatan' => $getData->program_kegiatan ? $getData->program_kegiatan : null,
-                'pic_pt_smi' => $getData->users ? $getData->users->name : null,
+                'pic_pt_smi' => $getData->suratPernyataan->users ? $getData->suratPernyataan->users->name : null,
                 'surat_pernyataan_memerlukan_pks' => $surat_pernyataan_memerlukan_pks ?? 'tidak',
                 'tahun' => $getData->tahun ? $getData->tahun : null,
                 'tanggal_surat_pernyataan' => ($getData->suratPernyataan && $getData->suratPernyataan->tanggal_surat) ? Carbon::parse($getData->suratPernyataan->tanggal_surat)->format('Y-m-d') : null,
@@ -660,18 +639,8 @@ class IndexController extends Controller
         }
         $details->dokuments = $dokuments;
 
-        $dokumentsAssesment = [];
-        if (!empty($details->proposal->assessment->dokument)) {
-            $decodedAssesment = json_decode($details->proposal->assessment->dokument, true);
-            if (is_array($decodedAssesment)) {
-                $dokumentsAssesment = $decodedAssesment;
-            } elseif (!empty($decodedAssesment)) {
-                $dokumentsAssesment = [$decodedAssesment];
-            }
-        }
-        $details->dokuments_assesment = $dokumentsAssesment;
+        $details->dokuments_assesment = [$details->proposal->assessment->nama_file ?? ''];
 
-        // Prepare the first file name for display
         // Create logs
         $this->auditCustomLog(SuratPernyataan::class, "Open Detail Tab", $id);
 
