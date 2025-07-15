@@ -53,7 +53,7 @@ const Create = () => {
     const [selectedYear, setSelectedYear] = useState("");
     const [filteredMemoPayung, setFilteredMemoPayung] = useState<any[]>([]);
     const [assessmentPenyaluranKe, setAssessmentPenyaluranKe] = useState<
-        number[]
+        { memo_penyaluran_ke: number; tahun: string }[]
     >(
         Array.isArray(props.assessmentPenyaluranKe)
             ? props.assessmentPenyaluranKe
@@ -368,13 +368,19 @@ const Create = () => {
                                     options={assessmentPenyaluranKe
                                         .filter(
                                             (ke) =>
+                                                String(ke.tahun) ===
+                                                    String(
+                                                        formMemoPenyaluran.tahun,
+                                                    ) &&
                                                 !usedPenyaluranKe.includes(
-                                                    String(ke),
+                                                    String(
+                                                        ke.memo_penyaluran_ke,
+                                                    ),
                                                 ),
                                         )
                                         .map((ke) => ({
-                                            value: ke,
-                                            label: ke,
+                                            value: ke.memo_penyaluran_ke,
+                                            label: ke.memo_penyaluran_ke,
                                         }))}
                                     loading={loading}
                                     clearOnBlur={true}

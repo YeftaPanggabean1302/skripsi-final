@@ -141,11 +141,13 @@ class IndexController extends Controller
             ];
         }
         $assessmentPenyaluranKe = AssessmentTJSL::query()
-                ->whereNotNull('memo_penyaluran_ke')
-                ->distinct()
-                ->orderBy('memo_penyaluran_ke')
-                ->pluck('memo_penyaluran_ke')
-                ->toArray();
+            ->whereNotNull('memo_penyaluran_ke')
+            ->join('proposal_tjsl', 'assessment_tjsl.proposal_id', '=', 'proposal_tjsl.id')
+            ->select('assessment_tjsl.memo_penyaluran_ke', 'proposal_tjsl.tahun')
+            ->distinct()
+            ->orderBy('assessment_tjsl.memo_penyaluran_ke')
+            ->get()
+            ->toArray();
 
         $usedPenyaluranKe = MemoPenyaluran::query()
             ->whereNotNull('penyaluran_ke')
