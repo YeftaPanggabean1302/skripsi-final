@@ -296,7 +296,7 @@ Route::middleware('auth')->group(function () {
             ->get('/list', [SuratPernyataanController::class, 'list'])->name("surat-pernyataan.list");
         Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_SURAT_PERNYATAAN_CREATE)
             ->get('/create', [SuratPernyataanController::class, 'create'])->name("surat-pernyataan.create");
-        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_MASTER_SDG_CREATE)
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_SURAT_PERNYATAAN_CREATE)
             ->post("/create", [SuratPernyataanController::class, 'store'])->name("surat-pernyataan.store");
         Route::post('/get-proposal', [SuratPernyataanController::class, 'getDataProposal'])->name('surat-pernyataan.get-proposal');
         Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_SURAT_PERNYATAAN_EDIT)
