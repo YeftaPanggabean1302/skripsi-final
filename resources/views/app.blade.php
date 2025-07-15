@@ -21,7 +21,7 @@ if (empty($path)) {
     <script src="{{ mix('/js/manifest.js') }}" defer></script>
 
     @if (!isset($segment[1]) || ($segment[1] != 'pumk' && $segment[1] != 'tjsl'))
-        @php dd($segment);  @endphp
+
         <link href="{{ mix('/css/app.css') }}" rel="stylesheet" />
     @endif
 
