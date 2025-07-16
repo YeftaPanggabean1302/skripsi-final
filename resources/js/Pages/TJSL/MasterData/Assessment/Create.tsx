@@ -145,7 +145,7 @@ const Create = () => {
             setErrors((prev) => ({
                 ...prev,
                 jumlah_bantuan_disetujui:
-                    "Jumlah disetujui tidak boleh lebih besar dari jumlah diajukan",
+                    "Jumlah bantuan yang disetujui tidak boleh melebihi dari bantuan yang diajukan",
             }));
         } else {
             setErrors((prev) => {
@@ -226,7 +226,7 @@ const Create = () => {
 
         if (disetujui > diajukan) {
             newErrors.jumlah_bantuan_disetujui =
-                "Jumlah disetujui tidak boleh lebih besar dari jumlah diajukan";
+                "Jumlah bantuan yang disetujui tidak boleh melebihi dari bantuan yang diajukan";
         }
 
         return newErrors;
@@ -741,7 +741,7 @@ const Create = () => {
                                         if (disetujui > diajukan) {
                                             setFieldError(
                                                 "jumlah_bantuan_disetujui",
-                                                "Jumlah disetujui tidak boleh lebih besar dari jumlah diajukan",
+                                                "Jumlah bantuan yang disetujui tidak boleh melebihi dari bantuan yang diajukan",
                                             );
                                             return false;
                                         }
