@@ -213,15 +213,19 @@ class IndexController extends Controller
                 $fileData->storeAs('tjsl/uploads/survei', $filename, 'public');
                 $fileNames[] = $filename;
             }
-        } else {
+            } else {
             $oldDokumen = $formData['dokumen_survei'] ?? [];
-            if (is_string($oldDokumen)) {
-                $oldDokumen = json_decode($oldDokumen, true) ?? [];
-            }
-            if (is_array($oldDokumen)) {
-                $fileNames = $oldDokumen;
-            } else if (!empty($oldDokumen)) {
-                $fileNames = [$oldDokumen];
+            if (empty($oldDokumen)) {
+                $fileNames = [];
+            } else {
+                if (is_string($oldDokumen)) {
+                    $oldDokumen = json_decode($oldDokumen, true) ?? [];
+                }
+                if (is_array($oldDokumen)) {
+                    $fileNames = $oldDokumen;
+                } else {
+                    $fileNames = [$oldDokumen];
+                }
             }
         }
 
