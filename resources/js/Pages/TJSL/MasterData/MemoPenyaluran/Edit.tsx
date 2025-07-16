@@ -361,6 +361,7 @@ const Edit = ({
                                 key={tableApiEndpoint}
                                 columns={TableFilterSektor}
                                 toCurrencyColumn={["anggaran_yang_disetujui"]}
+                                yearFormatColumn={["no_proposal"]}
                                 isPagination={true}
                                 linkDetail={`${RouteTJSL.DetailMemoPenyaluranSektor}`}
                                 apiEndpoint={tableApiEndpoint}

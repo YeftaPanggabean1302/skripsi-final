@@ -643,7 +643,7 @@ const Table = ({
                                                               toCurrencyOnlyColumn.includes(
                                                                   col.accessorKey,
                                                               )
-                                                            ? "text-right align-middle"
+                                                            ? "text-right align-middle pr-4"
                                                             : col.accessorKey ===
                                                               "alasan"
                                                             ? "align-middle break-word"

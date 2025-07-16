@@ -30,6 +30,8 @@ const Table = ({
     data: dataProp,
     toCurrencyColumn = [],
     toCurrencyOnlyColumn = [],
+    dateFormatColumn = [],
+    yearFormatColumn = [],
     isPagination = true,
     addStyle = {},
     minHeight = "600px",
@@ -123,293 +125,310 @@ const Table = ({
     return (
         <>
             {/* Table & Pagination Wrapper */}
-            <div
+
+            <table
+                className="table mb-0 mt-3"
                 style={{
-                    display: "flex",
-                    flexDirection: "column",
-                    minHeight: minHeight,
-                    height: "100%",
+                    borderCollapse: "separate",
+                    borderSpacing: 0,
+                    borderRadius: "12px",
+                    overflow: "hidden",
+                    border: "1px solid #dee2e6",
                 }}
             >
-                <div className="table-container" style={{ flex: 1 }}>
-                    <table
-                        className={`table ${addClassTable}`}
-                        style={addStyle}
-                    >
-                        <thead className="fs-9">
-                            <tr>
-                                {columns.map((col) => (
-                                    <th
-                                        key={col.header}
-                                        className={"text-center align-middle"}
-                                    >
-                                        {col.header}
-                                    </th>
-                                ))}
-                            </tr>
-                        </thead>
-                        <tbody style={{ fontSize: "0.8rem" }}>
-                            {loading && (
-                                <tr
+                <thead
+                    className="fs-9"
+                    style={{
+                        background: "#F9FBFE",
+                    }}
+                >
+                    <tr>
+                        {columns.map((col, idx) => (
+                            <th
+                                key={col.header}
+                                className="text-center align-middle"
+                                style={{
+                                    // Border radius only for first and last th
+                                    borderTopLeftRadius:
+                                        idx === 0 ? "12px" : undefined,
+                                    borderTopRightRadius:
+                                        idx === columns.length - 1
+                                            ? "12px"
+                                            : undefined,
+                                    border: "none",
+                                }}
+                            >
+                                {col.header}
+                            </th>
+                        ))}
+                    </tr>
+                </thead>
+                <tbody style={{ fontSize: "0.8rem" }}>
+                    {loading && (
+                        <tr
+                            style={{
+                                height:
+                                    typeof minHeight === "number"
+                                        ? `${minHeight - 200}px`
+                                        : minHeight
+                                        ? `calc(${minHeight} - 200px)`
+                                        : "500px",
+                            }}
+                        >
+                            <td
+                                colSpan={columns.length}
+                                className="text-center align-middle"
+                            >
+                                <div className="d-flex justify-content-center align-items-center h-100">
+                                    <i className="fa fa-spinner fa-pulse fa-3x fa-fw"></i>
+                                </div>
+                            </td>
+                        </tr>
+                    )}
+                    {!loading && data.length === 0 ? (
+                        <tr>
+                            <td
+                                colSpan={columns.length}
+                                className="text-center align-middle"
+                                style={{
+                                    height: "300px",
+                                    verticalAlign: "middle",
+                                    borderStyle: "none",
+                                    fontSize: "1.3rem",
+                                    fontWeight: "bold",
+                                    padding: 0,
+                                }}
+                            >
+                                <div
                                     style={{
-                                        height:
-                                            typeof minHeight === "number"
-                                                ? `${minHeight - 200}px`
-                                                : minHeight
-                                                ? `calc(${minHeight} - 200px)`
-                                                : "500px",
+                                        display: "flex",
+                                        alignItems: "center",
+                                        justifyContent: "center",
+                                        height: "100%",
+                                        width: "100%",
                                     }}
                                 >
-                                    <td
-                                        colSpan={columns.length}
-                                        className="text-center align-middle"
+                                    Data Tidak Ditemukan
+                                </div>
+                            </td>
+                        </tr>
+                    ) : (
+                        !loading &&
+                        data.map((row, index) => (
+                            <tr key={index}>
+                                {columns.map((col) => {
+                                    let value = row[col.accessorKey];
+                                    // Currency formatting
+                                    if (
+                                        toCurrencyColumn.includes(
+                                            col.accessorKey,
+                                        )
+                                    ) {
+                                        value = renderCurrency(value);
+                                    } else if (
+                                        toCurrencyOnlyColumn.includes(
+                                            col.accessorKey,
+                                        )
+                                    ) {
+                                        value = renderCurrencyOnly(value);
+                                    }
+                                    // Truncate if needed
+                                    const truncate = truncateColumns.find(
+                                        (tc) =>
+                                            tc.accessorKey === col.accessorKey,
+                                    );
+                                    if (truncate) {
+                                        value = truncateValue(
+                                            value,
+                                            truncate.maxLength,
+                                        );
+                                    }
+                                    return (
+                                        <td
+                                            key={col.accessorKey}
+                                            className={
+                                                col.accessorKey === "id" ||
+                                                col.accessorKey === "status" ||
+                                                col.accessorKey ===
+                                                    "no_proposal" ||
+                                                yearFormatColumn.includes(
+                                                    col.accessorKey,
+                                                ) ||
+                                                dateFormatColumn.includes(
+                                                    col.accessorKey,
+                                                )
+                                                    ? "text-center align-middle"
+                                                    : toCurrencyColumn.includes(
+                                                          col.accessorKey,
+                                                      ) ||
+                                                      toCurrencyOnlyColumn.includes(
+                                                          col.accessorKey,
+                                                      )
+                                                    ? "text-right align-middle pr-5"
+                                                    : col.accessorKey ===
+                                                      "anggaran_yang_disetujui"
+                                                    ? "align-middle break-word"
+                                                    : "align-middle"
+                                            }
+                                        >
+                                            {value}
+                                        </td>
+                                    );
+                                })}
+                            </tr>
+                        ))
+                    )}
+                </tbody>
+            </table>
+
+            {/* Pagination */}
+            {isPagination && (
+                <div style={{ marginTop: "auto" }}>
+                    <div className="d-flex justify-content-between mt-4 flex-wrap">
+                        <nav style={{ fontSize: "0.8rem" }}>
+                            <ul className="pagination">
+                                <li
+                                    className={`page-item mt-1 fs-9 ${
+                                        page > 1 ? "active" : ""
+                                    }`}
+                                >
+                                    <span
+                                        className="prev-page"
+                                        onClick={() =>
+                                            setPage((prev) =>
+                                                Math.max(prev - 1, 1),
+                                            )
+                                        }
                                     >
-                                        <div className="d-flex justify-content-center align-items-center h-100">
-                                            <i className="fa fa-spinner fa-pulse fa-3x fa-fw"></i>
-                                        </div>
-                                    </td>
-                                </tr>
-                            )}
-                            {!loading && data.length === 0 ? (
-                                <tr>
-                                    <td
-                                        colSpan={columns.length}
-                                        className="text-center align-middle"
+                                        Prev
+                                    </span>
+                                </li>
+                                {(() => {
+                                    const paginationItems = [];
+                                    let startPage = Math.max(1, page - 2);
+                                    const endPage = Math.min(
+                                        totalPages,
+                                        startPage + 4,
+                                    );
+
+                                    if (endPage - startPage < 4) {
+                                        startPage = Math.max(1, endPage - 4);
+                                    }
+
+                                    for (let i = startPage; i <= endPage; i++) {
+                                        paginationItems.push(
+                                            <li
+                                                key={i}
+                                                className={`page-item ${
+                                                    page === i ? "active" : ""
+                                                }`}
+                                            >
+                                                <button
+                                                    className="page-link fs-9 "
+                                                    onClick={() => setPage(i)}
+                                                >
+                                                    {i}
+                                                </button>
+                                            </li>,
+                                        );
+                                    }
+
+                                    if (endPage < totalPages) {
+                                        paginationItems.push(
+                                            <li
+                                                className="page-item disabled"
+                                                key="ellipsis"
+                                            >
+                                                <span className="page-link">
+                                                    ...
+                                                </span>
+                                            </li>,
+                                        );
+                                        paginationItems.push(
+                                            <li className="page-item">
+                                                <button
+                                                    className="page-link"
+                                                    onClick={() =>
+                                                        setPage(totalPages)
+                                                    }
+                                                >
+                                                    {totalPages}
+                                                </button>
+                                            </li>,
+                                        );
+                                    }
+
+                                    return paginationItems;
+                                })()}
+                                <li
+                                    className={`page-item mt-1 ${
+                                        (page > 1 && page < totalPages) ||
+                                        page === 1
+                                            ? "active"
+                                            : ""
+                                    }`}
+                                >
+                                    <span
+                                        className="next-page"
+                                        onClick={() =>
+                                            setPage((prev) =>
+                                                Math.min(prev + 1, totalPages),
+                                            )
+                                        }
+                                    >
+                                        Next
+                                    </span>
+                                </li>
+                            </ul>
+                        </nav>
+                        <div className="d-flex">
+                            {showEntries && (
+                                <>
+                                    <span
+                                        className="p-2"
                                         style={{
-                                            height: "300px",
-                                            verticalAlign: "middle",
-                                            borderStyle: "none",
-                                            fontSize: "1.3rem",
-                                            fontWeight: "bold",
-                                            padding: 0,
+                                            fontSize: "0.8rem",
                                         }}
                                     >
-                                        <div
-                                            style={{
-                                                display: "flex",
-                                                alignItems: "center",
-                                                justifyContent: "center",
-                                                height: "100%",
-                                                width: "100%",
-                                            }}
-                                        >
-                                            Data Tidak Ditemukan
-                                        </div>
-                                    </td>
-                                </tr>
-                            ) : (
-                                !loading &&
-                                data.map((row, index) => (
-                                    <tr key={index}>
-                                        {columns.map((col) => {
-                                            let value = row[col.accessorKey];
-                                            // Currency formatting
-                                            if (
-                                                toCurrencyColumn.includes(
-                                                    col.accessorKey,
-                                                )
-                                            ) {
-                                                value = renderCurrency(value);
-                                            } else if (
-                                                toCurrencyOnlyColumn.includes(
-                                                    col.accessorKey,
-                                                )
-                                            ) {
-                                                value =
-                                                    renderCurrencyOnly(value);
-                                            }
-                                            // Truncate if needed
-                                            const truncate =
-                                                truncateColumns.find(
-                                                    (tc) =>
-                                                        tc.accessorKey ===
-                                                        col.accessorKey,
-                                                );
-                                            if (truncate) {
-                                                value = truncateValue(
-                                                    value,
-                                                    truncate.maxLength,
-                                                );
-                                            }
-                                            return (
-                                                <td
-                                                    key={col.accessorKey}
-                                                    className="text-center align-middle"
-                                                >
-                                                    {value}
-                                                </td>
-                                            );
-                                        })}
-                                    </tr>
-                                ))
+                                        Show
+                                    </span>
+                                    <SelectBox
+                                        items={DataPerPage}
+                                        onChange={(value) =>
+                                            setDataPerPage(value)
+                                        }
+                                        defaultValue={dataPerPage}
+                                        placeholderOptions={""}
+                                        showPlaceHolder={false}
+                                        addStyle={{
+                                            width: "34%",
+                                            borderRadius: "9px",
+                                            borderColor: "var(--primary-tjsl)",
+                                            paddingLeft: "14px",
+                                            cursor: "pointer",
+                                        }}
+                                    />
+                                    <span
+                                        className="p-2"
+                                        style={{
+                                            fontSize: "0.8rem",
+                                        }}
+                                    >
+                                        Entries
+                                    </span>
+                                </>
                             )}
-                        </tbody>
-                    </table>
-                </div>
-                {/* Pagination */}
-                {isPagination && (
-                    <div style={{ marginTop: "auto" }}>
-                        <div className="d-flex justify-content-between mt-4 flex-wrap">
-                            <nav style={{ fontSize: "0.8rem" }}>
-                                <ul className="pagination">
-                                    <li
-                                        className={`page-item mt-1 fs-9 ${
-                                            page > 1 ? "active" : ""
-                                        }`}
-                                    >
-                                        <span
-                                            className="prev-page"
-                                            onClick={() =>
-                                                setPage((prev) =>
-                                                    Math.max(prev - 1, 1),
-                                                )
-                                            }
-                                        >
-                                            Prev
-                                        </span>
-                                    </li>
-                                    {(() => {
-                                        const paginationItems = [];
-                                        let startPage = Math.max(1, page - 2);
-                                        const endPage = Math.min(
-                                            totalPages,
-                                            startPage + 4,
-                                        );
-
-                                        if (endPage - startPage < 4) {
-                                            startPage = Math.max(
-                                                1,
-                                                endPage - 4,
-                                            );
-                                        }
-
-                                        for (
-                                            let i = startPage;
-                                            i <= endPage;
-                                            i++
-                                        ) {
-                                            paginationItems.push(
-                                                <li
-                                                    key={i}
-                                                    className={`page-item ${
-                                                        page === i
-                                                            ? "active"
-                                                            : ""
-                                                    }`}
-                                                >
-                                                    <button
-                                                        className="page-link fs-9 "
-                                                        onClick={() =>
-                                                            setPage(i)
-                                                        }
-                                                    >
-                                                        {i}
-                                                    </button>
-                                                </li>,
-                                            );
-                                        }
-
-                                        if (endPage < totalPages) {
-                                            paginationItems.push(
-                                                <li
-                                                    className="page-item disabled"
-                                                    key="ellipsis"
-                                                >
-                                                    <span className="page-link">
-                                                        ...
-                                                    </span>
-                                                </li>,
-                                            );
-                                            paginationItems.push(
-                                                <li className="page-item">
-                                                    <button
-                                                        className="page-link"
-                                                        onClick={() =>
-                                                            setPage(totalPages)
-                                                        }
-                                                    >
-                                                        {totalPages}
-                                                    </button>
-                                                </li>,
-                                            );
-                                        }
-
-                                        return paginationItems;
-                                    })()}
-                                    <li
-                                        className={`page-item mt-1 ${
-                                            (page > 1 && page < totalPages) ||
-                                            page === 1
-                                                ? "active"
-                                                : ""
-                                        }`}
-                                    >
-                                        <span
-                                            className="next-page"
-                                            onClick={() =>
-                                                setPage((prev) =>
-                                                    Math.min(
-                                                        prev + 1,
-                                                        totalPages,
-                                                    ),
-                                                )
-                                            }
-                                        >
-                                            Next
-                                        </span>
-                                    </li>
-                                </ul>
-                            </nav>
-                            <div className="d-flex">
-                                {showEntries && (
-                                    <>
-                                        <span
-                                            className="p-2"
-                                            style={{
-                                                fontSize: "0.8rem",
-                                            }}
-                                        >
-                                            Show
-                                        </span>
-                                        <SelectBox
-                                            items={DataPerPage}
-                                            onChange={(value) =>
-                                                setDataPerPage(value)
-                                            }
-                                            defaultValue={dataPerPage}
-                                            placeholderOptions={""}
-                                            showPlaceHolder={false}
-                                            addStyle={{
-                                                width: "34%",
-                                                borderRadius: "9px",
-                                                borderColor:
-                                                    "var(--primary-tjsl)",
-                                                paddingLeft: "14px",
-                                                cursor: "pointer",
-                                            }}
-                                        />
-                                        <span
-                                            className="p-2"
-                                            style={{
-                                                fontSize: "0.8rem",
-                                            }}
-                                        >
-                                            Entries
-                                        </span>
-                                    </>
-                                )}
-                                <span
-                                    style={{
-                                        fontSize: "0.8rem",
-                                        padding: ".5rem",
-                                        whiteSpace: "nowrap",
-                                    }}
-                                >{`Menampilkan ${fromPages} - ${toPages} dari ${totalData} data`}</span>
-                            </div>
+                            <span
+                                style={{
+                                    fontSize: "0.8rem",
+                                    padding: ".5rem",
+                                    whiteSpace: "nowrap",
+                                }}
+                            >{`Menampilkan ${fromPages} - ${toPages} dari ${totalData} data`}</span>
                         </div>
                     </div>
-                )}
-            </div>
+                </div>
+            )}
         </>
     );
 };

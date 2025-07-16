@@ -549,7 +549,7 @@ const Create = () => {
                                     toCurrencyColumn={[
                                         "anggaran_yang_disetujui",
                                     ]}
-                                    toCurrencyOnlyColumn={[]}
+                                    yearFormatColumn={["no_proposal"]}
                                     isPagination={true}
                                     disableButtonAdd={false}
                                     linkDetail={`${RouteTJSL.DetailMemoPenyaluranSektor}`}
