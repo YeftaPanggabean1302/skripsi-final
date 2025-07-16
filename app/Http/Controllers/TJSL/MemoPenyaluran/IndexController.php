@@ -150,10 +150,10 @@ class IndexController extends Controller
             ->get()
             ->toArray();
 
-        // $usedPenyaluranKe = MemoPenyaluran::query()
-        //     ->whereNotNull('penyaluran_ke')
-        //     ->pluck('penyaluran_ke')
-        //     ->toArray();
+        $usedPenyaluranKe = MemoPenyaluran::query()
+            ->whereNotNull('penyaluran_ke')
+            ->pluck('penyaluran_ke')
+            ->toArray();
 
         $jumlahAnggaranPerTermin = AssessmentTJSL::query()
             ->whereNotNull('memo_penyaluran_ke')
@@ -165,7 +165,7 @@ class IndexController extends Controller
             "memoPayungs" => $dataMemoPayung,
             "assessmentPenyaluranKe" => $assessmentPenyaluranKe,
             "jumlahAnggaranPerTermin" => $jumlahAnggaranPerTermin,
-            // "usedPenyaluranKe" => $usedPenyaluranKe,
+            "usedPenyaluranKe" => $usedPenyaluranKe,
         ]);
     }
 
