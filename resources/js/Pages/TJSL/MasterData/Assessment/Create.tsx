@@ -251,7 +251,6 @@ const Create = () => {
                     <div className="row justify-content-center">
                         <div className="col-6">
                             <InputFormNoMaxNum
-                                placeholder="Masukkan Tahun Usulan Proposal"
                                 type="text"
                                 label="Tahun Usulan Proposal"
                                 name="tahun_usulan_proposal"
@@ -357,7 +356,6 @@ const Create = () => {
                     <div className="row justify-content-center mt-3">
                         <div className="col-12">
                             <InputFormNoMaxNum
-                                placeholder="Alamat Lembaga Penerima Bantuan"
                                 type="text"
                                 label="Alamat Lembaga Penerima Bantuan"
                                 name="alamat_lembaga_penerima_bantuan"
@@ -371,7 +369,6 @@ const Create = () => {
                     <div className="row justify-content-center mt-3">
                         <div className="col-6">
                             <InputFormNoMaxNum
-                                placeholder="Masukkan Nama Lembaga Penerima Bantuan"
                                 type="text"
                                 label="Nama Lembaga Penerima Bantuan"
                                 name="nama"
@@ -427,7 +424,6 @@ const Create = () => {
                     <div className="row justify-content-center mt-3">
                         <div className="col-6">
                             <InputFormNoMaxNum
-                                placeholder="Masukkan Program Kegiatan"
                                 type="text"
                                 label="Program Kegiatan"
                                 name="program_kegiatan"
@@ -438,7 +434,6 @@ const Create = () => {
                         <div className="col-6">
                             <InputDecimalNumber
                                 label="Jumlah Bantuan Diajukan"
-                                placeholder="Masukan Jumlah Bantuan Diajukan"
                                 name="jumlah_bantuan"
                                 onChange={handleAssessmentChange(
                                     "jumlah_bantuan",
@@ -671,7 +666,6 @@ const Create = () => {
                     <div className="row mt-3">
                         <div className="col-6">
                             <InputFormNoMaxNum
-                                placeholder="Masukkan Nama PIC PT.SMI"
                                 type="text"
                                 label="Nama PIC PT.SMI"
                                 name="nama_pic"

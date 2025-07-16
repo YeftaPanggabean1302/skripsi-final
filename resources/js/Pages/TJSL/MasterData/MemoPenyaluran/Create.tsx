@@ -335,7 +335,6 @@ const Create = () => {
                         </div>
                         <div className="col-6">
                             <InputFormNoMaxNum
-                                placeholder="Nomor Memo Payung"
                                 type="text"
                                 label="Nomor Memo Payung"
                                 name="nomor_memo"
