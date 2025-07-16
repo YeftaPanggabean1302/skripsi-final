@@ -10,6 +10,8 @@ import React, { useState, useEffect } from "react";
 import Select from "react-dropdown-select";
 import InputDecimalNumber from "@/Components/TJSL/Components/Forms/InputDecimalNumber";
 import SDGsSelect from "@/Components/TJSL/Components/Forms/SDGsSelect";
+import { Input } from "antd";
+import InputValidationJumlah from "@/Components/TJSL/Components/Forms/InputValidationJumlah";
 
 interface FormState {
     id: number | string;
@@ -25,7 +27,7 @@ interface FormState {
     tahapan: string;
     program_kegiatan: string;
     dokument: File[];
-    nama_file: string;
+    nama_file_assessment: string;
     memo_penyaluran_ke: string;
     termin_pencairan: string;
     jumlah_bantuan_disetujui: string;
@@ -66,7 +68,7 @@ const Edit = ({
         dokument: null,
         memo_penyaluran_ke: null,
         termin_pencairan: null,
-        nama_file: null,
+        nama_file_assessment: null,
         jumlah_bantuan_disetujui: null,
         alamat: null,
         tanggal_assessment: null,
@@ -95,7 +97,7 @@ const Edit = ({
         dokument: dokumentParsed.length > 0 ? dokumentParsed : [],
         memo_penyaluran_ke: details.memo_penyaluran_ke || "",
         termin_pencairan: details.termin_pencairan || "",
-        nama_file: details.nama_file || "",
+        nama_file_assessment: details.nama_file_assessment || "",
         jumlah_bantuan_disetujui: details.jumlah_bantuan_disetujui || "",
         alamat: details.alamat || "",
         tanggal_assessment: details.tanggal_assessment || "",
@@ -119,6 +121,7 @@ const Edit = ({
             setSelectedSektor(sektor || null);
         }
     }, [sektor_tjsl, formState.tema]);
+
     const [proposalList, setProposalList] = useState<any>([]);
     const [loading, setLoading] = useState<boolean>(false);
 
@@ -139,6 +142,27 @@ const Edit = ({
             [field]: message,
         }));
     };
+
+    useEffect(() => {
+        const parseNumber = (val: any): number =>
+            Number(String(val).replace(/\./g, "").replace(/,/g, ""));
+
+        const disetujui = parseNumber(formState.jumlah_bantuan_disetujui || 0);
+        const diajukan = parseNumber(formState.jumlah_bantuan_diajukan || 0);
+
+        if (disetujui > diajukan) {
+            setErrors((prev) => ({
+                ...prev,
+                jumlah_bantuan_disetujui:
+                    "Jumlah disetujui tidak boleh lebih besar dari jumlah diajukan",
+            }));
+        } else {
+            setErrors((prev) => {
+                const { jumlah_bantuan_disetujui, ...rest } = prev;
+                return rest;
+            });
+        }
+    }, [formState.jumlah_bantuan_disetujui, formState.jumlah_bantuan_diajukan]);
 
     const handleProposalChange = async (selected: any[]) => {
         const selectedId = selected[0]?.id || null;
@@ -193,6 +217,7 @@ const Edit = ({
         label: `${i + 1}`,
         value: String(i + 1),
     }));
+
     return (
         <MainTJSL
             header="Assessment"
@@ -235,11 +260,12 @@ const Edit = ({
                         <InputForm
                             type="text"
                             label="Nama File Assessment"
-                            value={formState.nama_file}
-                            onChange={handleChange("nama_file")}
+                            value={formState.nama_file_assessment}
+                            onChange={handleChange("nama_file_assessment")}
                             name="nama_file"
                             addClassLabel="text-primary-tjsl fs-8"
                             className="fs-9"
+                            errorMessage={errors.nama_file_assessment}
                         />
                     </div>
                     <div className="col-6">
@@ -347,7 +373,7 @@ const Edit = ({
                 </div>
                 <div className="row justify-content-center mt-3">
                     <div className="col-6">
-                        <InputDecimalNumber
+                        <InputValidationJumlah
                             type="text"
                             label="Jumlah Bantuan Disetujui"
                             name="jumlah_bantuan_disetujui"
@@ -523,9 +549,34 @@ const Edit = ({
                                     "memo_penyaluran_ke",
                                     "dokument",
                                     "sdgs",
+                                    "nama_file_assessment",
                                 ]}
                                 url={EndPointRouteTJSL.AssessmentUpdate}
                                 setFieldError={setFieldError}
+                                beforeSubmit={() => {
+                                    const parseNumber = (val: any): number =>
+                                        Number(
+                                            String(val)
+                                                .replace(/\./g, "")
+                                                .replace(/,/g, ""),
+                                        );
+
+                                    const disetujui = parseNumber(
+                                        formState.jumlah_bantuan_disetujui || 0,
+                                    );
+                                    const diajukan = parseNumber(
+                                        formState.jumlah_bantuan_diajukan || 0,
+                                    );
+
+                                    if (disetujui > diajukan) {
+                                        setFieldError(
+                                            "jumlah_bantuan_disetujui",
+                                            "Jumlah disetujui tidak boleh lebih besar dari jumlah diajukan",
+                                        );
+                                        return false;
+                                    }
+                                    return true;
+                                }}
                             />
                         </div>
                     </div>

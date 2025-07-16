@@ -13,6 +13,7 @@ import { usePage } from "@inertiajs/inertia-react";
 import Axios from "axios";
 import React, { useEffect, useState } from "react";
 import Select from "react-dropdown-select";
+import InputValidationJumlah from "@/Components/TJSL/Components/Forms/InputValidationJumlah";
 
 interface FormState {
     proposal_id: number;
@@ -117,14 +118,45 @@ const Create = () => {
         setProposalList(props.proposals);
         setSektorList(props.sektor_tjsl as any[]);
     }, []);
+    const parseNumber = (val: any): number => {
+        return Number(String(val).replace(/\./g, "").replace(/,/g, ""));
+    };
 
     const handleAssessmentChange = (key: keyof Assessment) => (value: any) => {
+        let updatedValue = value;
+
+        if (key === "jumlah_bantuan" || key === "jumlah_bantuan_disetujui") {
+            updatedValue = parseNumber(value);
+        }
+
         setFormAssessment((prevState) => ({
             ...prevState,
-            [key]:
-                key === "tema" && typeof value === "object" ? value.id : value,
+            [key]: updatedValue,
         }));
     };
+
+    useEffect(() => {
+        const disetujui = parseNumber(
+            formAssessment.jumlah_bantuan_disetujui || 0,
+        );
+        const diajukan = parseNumber(formAssessment.jumlah_bantuan || 0);
+
+        if (disetujui > diajukan) {
+            setErrors((prev) => ({
+                ...prev,
+                jumlah_bantuan_disetujui:
+                    "Jumlah bantuan yang disetujui tidak boleh melebihi dari bantuan yang diajukan",
+            }));
+        } else {
+            setErrors((prev) => {
+                const { jumlah_bantuan_disetujui, ...rest } = prev;
+                return rest;
+            });
+        }
+    }, [
+        formAssessment.jumlah_bantuan_disetujui,
+        formAssessment.jumlah_bantuan,
+    ]);
 
     useEffect(() => {
         setProposalList(props.proposals);
@@ -186,6 +218,27 @@ const Create = () => {
             setLoading(false);
         }
     };
+    const validateFormAssessment = (values: typeof formAssessment) => {
+        const newErrors: { [key: string]: string } = {};
+
+        const disetujui = Number(values.jumlah_bantuan_disetujui || 0);
+        const diajukan = Number(values.jumlah_bantuan || 0);
+
+        if (disetujui > diajukan) {
+            newErrors.jumlah_bantuan_disetujui =
+                "Jumlah bantuan yang disetujui tidak boleh melebihi dari bantuan yang diajukan";
+        }
+
+        return newErrors;
+    };
+    useEffect(() => {
+        const currentErrors = validateFormAssessment(formAssessment);
+        setErrors((prev) => ({ ...prev, ...currentErrors }));
+    }, [
+        formAssessment.jumlah_bantuan,
+        formAssessment.jumlah_bantuan_disetujui,
+    ]);
+
     return (
         <>
             <MainTJSL
@@ -198,7 +251,6 @@ const Create = () => {
                     <div className="row justify-content-center">
                         <div className="col-6">
                             <InputFormNoMaxNum
-                                placeholder="Masukkan Tahun Usulan Proposal"
                                 type="text"
                                 label="Tahun Usulan Proposal"
                                 name="tahun_usulan_proposal"
@@ -304,7 +356,6 @@ const Create = () => {
                     <div className="row justify-content-center mt-3">
                         <div className="col-12">
                             <InputFormNoMaxNum
-                                placeholder="Alamat Lembaga Penerima Bantuan"
                                 type="text"
                                 label="Alamat Lembaga Penerima Bantuan"
                                 name="alamat_lembaga_penerima_bantuan"
@@ -318,7 +369,6 @@ const Create = () => {
                     <div className="row justify-content-center mt-3">
                         <div className="col-6">
                             <InputFormNoMaxNum
-                                placeholder="Masukkan Nama Lembaga Penerima Bantuan"
                                 type="text"
                                 label="Nama Lembaga Penerima Bantuan"
                                 name="nama"
@@ -374,7 +424,6 @@ const Create = () => {
                     <div className="row justify-content-center mt-3">
                         <div className="col-6">
                             <InputFormNoMaxNum
-                                placeholder="Masukkan Program Kegiatan"
                                 type="text"
                                 label="Program Kegiatan"
                                 name="program_kegiatan"
@@ -385,7 +434,6 @@ const Create = () => {
                         <div className="col-6">
                             <InputDecimalNumber
                                 label="Jumlah Bantuan Diajukan"
-                                placeholder="Masukan Jumlah Bantuan Diajukan"
                                 name="jumlah_bantuan"
                                 onChange={handleAssessmentChange(
                                     "jumlah_bantuan",
@@ -401,7 +449,7 @@ const Create = () => {
                     </div>
                     <div className="row justify-content-center mt-3">
                         <div className="col-6">
-                            <InputDecimalNumber
+                            <InputValidationJumlah
                                 label="Jumlah Bantuan Disetujui"
                                 placeholder="Masukan Jumlah Bantuan Disetujui"
                                 name="jumlah_bantuan_disetujui"
@@ -618,7 +666,6 @@ const Create = () => {
                     <div className="row mt-3">
                         <div className="col-6">
                             <InputFormNoMaxNum
-                                placeholder="Masukkan Nama PIC PT.SMI"
                                 type="text"
                                 label="Nama PIC PT.SMI"
                                 name="nama_pic"
@@ -676,6 +723,24 @@ const Create = () => {
                                     ]}
                                     url={EndPointRouteTJSL.AssessmentStore}
                                     setFieldError={setFieldError}
+                                    beforeSubmit={() => {
+                                        const disetujui = parseNumber(
+                                            formAssessment.jumlah_bantuan_disetujui ||
+                                                0,
+                                        );
+                                        const diajukan = parseNumber(
+                                            formAssessment.jumlah_bantuan || 0,
+                                        );
+
+                                        if (disetujui > diajukan) {
+                                            setFieldError(
+                                                "jumlah_bantuan_disetujui",
+                                                "Jumlah bantuan yang disetujui tidak boleh melebihi dari bantuan yang diajukan",
+                                            );
+                                            return false;
+                                        }
+                                        return true;
+                                    }}
                                 />
                             </div>
                         </div>
