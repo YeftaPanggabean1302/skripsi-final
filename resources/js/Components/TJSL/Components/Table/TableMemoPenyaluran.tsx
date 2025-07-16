@@ -96,22 +96,20 @@ const TableMemoPenyaluran = ({
                 </div>
             </div>
             {/* Table */}
-            <div className="card card-border mt-3">
-                <TableMemo
-                    columns={columns}
-                    apiEndpoint={apiEndpoint}
-                    linkDetail={linkDetail}
-                    sektorFilter={sektorFilter}
-                    toCurrencyColumn={toCurrencyColumn}
-                    toCurrencyOnlyColumn={toCurrencyOnlyColumn}
-                    dateFormatColumn={dateFormatColumn}
-                    yearFormatColumn={yearFormatColumn}
-                    addClassTable={addClassTable}
-                    isPagination={isPagination}
-                    truncateColumns={truncateColumns}
-                    showSektorFilter={showSektorFilter}
-                />
-            </div>
+            <TableMemo
+                columns={columns}
+                apiEndpoint={apiEndpoint}
+                linkDetail={linkDetail}
+                sektorFilter={sektorFilter}
+                toCurrencyColumn={toCurrencyColumn}
+                toCurrencyOnlyColumn={toCurrencyOnlyColumn}
+                dateFormatColumn={dateFormatColumn}
+                yearFormatColumn={yearFormatColumn}
+                addClassTable={addClassTable}
+                isPagination={isPagination}
+                truncateColumns={truncateColumns}
+                showSektorFilter={showSektorFilter}
+            />
         </>
     );
 };

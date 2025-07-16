@@ -23,7 +23,12 @@ const Index = () => {
                 linkDetail={`${RouteTJSL.DetailMemoPenyaluran}`}
                 columns={TableMemoPenyaluranColumns}
                 apiEndpoint={`${EndPointRouteTJSL.MemoPenyaluranList}`}
-                yearFormatColumn={["tahun"]}
+                yearFormatColumn={[
+                    "tahun",
+                    "nomor_memo",
+                    "penyaluran_ke",
+                    "tanggal",
+                ]}
                 showButtonAdd={canCreate}
                 toCurrencyColumn={["anggaran_program_tjsl"]}
             />

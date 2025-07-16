@@ -176,12 +176,14 @@ class IndexController extends Controller
             $fileNames = [];
             if (is_array($fileData)) {
                 foreach ($fileData as $file) {
-                    $fileNames[] = $file->getClientOriginalName();
-                    $file->storeAs('tjsl/uploads/assessment', $file->getClientOriginalName(), 'public');
+                    $newFileName = fileUploadNameUnix($file->getClientOriginalName());
+                    $fileNames[] = $newFileName;
+                    $file->storeAs('tjsl/uploads/assessment', $newFileName, 'public');
                 }
             } else {
-                $fileNames[] = $fileData->getClientOriginalName();
-                $fileData->storeAs('tjsl/uploads/assessment', $fileData->getClientOriginalName(), 'public');
+                $newFileName = fileUploadNameUnix($fileData->getClientOriginalName());
+                $fileNames[] = $newFileName;
+                $fileData->storeAs('tjsl/uploads/assessment', $newFileName, 'public');
             }
         }
         $status_tjsl = DB::table('status_tjsl')->where('status', $status)->first();
@@ -411,16 +413,17 @@ class IndexController extends Controller
         }
 
         $fileNames = [];
-
         if (!empty($fileData)) {
             if (is_array($fileData)) {
                 foreach ($fileData as $file) {
-                    $fileNames[] = $file->getClientOriginalName();
-                    $file->storeAs('tjsl/uploads/assessment', $file->getClientOriginalName(), 'public');
+                    $newFileName = fileUploadNameUnix($file->getClientOriginalName());
+                    $fileNames[] = $newFileName;
+                    $file->storeAs('tjsl/uploads/assessment', $newFileName, 'public');
                 }
-            } else {
-                $fileNames[] = $fileData->getClientOriginalName();
-                $fileData->storeAs('tjsl/uploads/assessment', $fileData->getClientOriginalName(), 'public');
+            }else {
+                $newFileName = fileUploadNameUnix($fileData->getClientOriginalName());
+                $fileNames[] = $newFileName;
+                $fileData->storeAs('tjsl/uploads/assessment', $newFileName, 'public');
             }
         } else {
             if (!empty($formData['dokument']) && is_array($formData['dokument'])) {
@@ -450,7 +453,7 @@ class IndexController extends Controller
                 ? Carbon::parse($formData["tanggal_assessment"])->format('Y-m-d')
                 : null,
             'tema_id'                => is_array($formData['tema']) ? $formData['tema']['id'] : $formData['tema'],
-            'nama_file'                  => $formData['nama_file_assessment'] ?? '',
+             'nama_file'                  => $formData['nama_file_assessment'] ?? '',
              'termin_pencairan'       => $formData['termin_pencairan'],
             'memo_penyaluran_ke'     => $formData['memo_penyaluran_ke'],
             'jumlah_bantuan_disetujui' => is_string($formData['jumlah_bantuan_disetujui'])

@@ -203,15 +203,15 @@ class IndexController extends Controller
             if (is_array($fileData)) {
                 foreach ($fileData as $file) {
                     if ($file) {
-                        $filename = $file->getClientOriginalName();
-                        $file->storeAs('tjsl/uploads/survei', $filename, 'public');
-                        $fileNames[] = $filename;
+                        $newFileName = fileUploadNameUnix($file->getClientOriginalName());
+                        $fileNames[] = $newFileName;
+                        $file->storeAs('tjsl/uploads/survei', $newFileName, 'public');
                     }
                 }
             } else {
-                $filename = $fileData->getClientOriginalName();
-                $fileData->storeAs('tjsl/uploads/survei', $filename, 'public');
-                $fileNames[] = $filename;
+                $newFileName = fileUploadNameUnix($fileData->getClientOriginalName());
+                $fileNames[] = $newFileName;
+                $fileData->storeAs('tjsl/uploads/survei', $newFileName, 'public');
             }
             } else {
             $oldDokumen = $formData['dokumen_survei'] ?? [];
@@ -234,15 +234,15 @@ class IndexController extends Controller
             if (is_array($fileHasilSurvey)) {
                 foreach ($fileHasilSurvey as $file) {
                     if ($file) {
-                        $filename = $file->getClientOriginalName();
-                        $file->storeAs('tjsl/uploads/survei/hasil', $filename, 'public');
-                        $fileNamesHasilSurvey[] = $filename;
+                        $newFileName = fileUploadNameUnix($file->getClientOriginalName());
+                        $fileNames[] = $newFileName;
+                        $file->storeAs('tjsl/uploads/survei/hasil', $newFileName, 'public');
                     }
                 }
             } else {
-                $filename = $fileHasilSurvey->getClientOriginalName();
-                $fileHasilSurvey->storeAs('tjsl/uploads/survei/hasil', $filename, 'public');
-                $fileNamesHasilSurvey[] = $filename;
+                $newFileName = fileUploadNameUnix($fileData->getClientOriginalName());
+                $fileNames[] = $newFileName;
+                $fileData->storeAs('tjsl/uploads/survei/hasil', $newFileName, 'public');
             }
         } else {
             $oldDokumenHasil = $formData['dokumen_hasil_survey'] ?? [];

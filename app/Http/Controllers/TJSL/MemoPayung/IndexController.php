@@ -100,8 +100,9 @@ class IndexController extends Controller
         if (!empty($fileData)):
 
             foreach ($fileData["dokumen_memo"] as $key => $value) :
-                $fileNames[] = $value->getClientOriginalName();
-                $path = $value->storeAs('tjsl/uploads/memo_payung_tjsl', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
+                $newFileName = fileUploadNameUnix($value->getClientOriginalName());
+                $fileNames[] = $newFileName;
+                $path = $value->storeAs('tjsl/uploads/memo_payung_tjsl', $newFileName, 'public'); // Store in the public/uploads directory
             endforeach;
 
         endif;
@@ -256,8 +257,9 @@ class IndexController extends Controller
         if (!empty($fileData)):
 
             foreach ($fileData["dokumen_memo"] as $key => $value) :
-                $fileNames[] = $value->getClientOriginalName();
-                $path = $value->storeAs('tjsl/uploads/memo_payung_tjsl', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
+                $newFileName = fileUploadNameUnix($value->getClientOriginalName());
+                $fileNames[] = $newFileName;
+                $path = $value->storeAs('tjsl/uploads/memo_payung_tjsl', $newFileName, 'public'); // Store in the public/uploads directory
             endforeach;
 
             $save_data["dokument"] = json_encode($fileNames);
