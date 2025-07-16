@@ -494,7 +494,7 @@ class IndexController extends Controller
                     : null,
                 'sektor_tjsl' => $getData->assessment ? $getData->assessment->tema->tema : null,
                 'program_kegiatan' => $getData->program_kegiatan ? $getData->program_kegiatan : null,
-                'pic_pt_smi' => $getData->suratPernyataan->users ? $getData->suratPernyataan->users->name : null,
+                'pic_pt_smi' => $getData->suratPernyataan ? $getData->suratPernyataan->users->name : Auth::user()->name,
                 'surat_pernyataan_memerlukan_pks' => $surat_pernyataan_memerlukan_pks ?? 'tidak',
                 'tahun' => $getData->tahun ? $getData->tahun : null,
                 'tanggal_surat_pernyataan' => ($getData->suratPernyataan && $getData->suratPernyataan->tanggal_surat) ? Carbon::parse($getData->suratPernyataan->tanggal_surat)->format('Y-m-d') : null,
