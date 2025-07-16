@@ -219,74 +219,29 @@ const Edit = () => {
             <CardForm formTitle="Edit Surat Pernyataan">
                 <div className="row justify-content-center">
                     <div className="col-6">
-                        <SelectForm
+                        <InputForm
+                            type="text"
                             label="Tahun Penerimaan Bantuan"
-                            items={tahunOptions}
-                            placeholderOptions="Pilih tahun penerimaan bantuan"
-                            required={true}
-                            value={formState.tahun_penerimaan_bantuan}
-                            // errorMessage={errors.tahun_penerimaan_bantuan}
+                            name="tahun_penerimaan_bantuan"
+                            value={detailsState.tahun_penerimaan_bantuan || ""}
+                            errorMessage={errors.tahun_penerimaan_bantuan}
                             addClassLabel="text-primary-tjsl fs-8"
-                            addClassSelect="fs-9"
-                            disabled={true}
+                            className="fs-9"
+                            readOnly={true}
                         />
                     </div>
                     <div className="col-6">
                         <div className="form-group mb-0">
-                            <label className={`text-primary-tjsl fs-8 `}>
-                                <span>{"Nomor Proposal"}</span>
-                                <span style={{ color: "red" }}> *</span>
-                            </label>
-                            <Select
-                                multi={false}
-                                placeholder="Pilih nomor proposal"
-                                values={
-                                    formState.proposal_id
-                                        ? [
-                                            proposalOptions.find(
-                                                (p) => String(p.id) === String(formState.proposal_id)
-                                            )
-                                        ].filter(Boolean) as (IProposalOption & { id: number })[]
-                                        : []
-                                }
-                                onChange={(selected) => {
-                                    const selectedId = selected[0]?.id || null;
-                                    handleChangeSelectedProposal(selectedId);
-                                }}
-                                options={proposalOptions ? proposalOptions : []}
-                                loading={loading}
-                                clearOnBlur={true}
-                                style={{
-                                    minWidth: "17vw",
-                                    backgroundColor: details.status === "Selesai" ? "#e9ecef" : "#FFFFFF",
-                                    borderRadius: "8px",
-                                    fontSize: "0.9rem",
-                                    pointerEvents: details.status === "Selesai" ? "none" : "auto",
-                                    opacity: details.status === "Selesai" ? 1 : undefined,
-                                }}
-                                labelField="no_proposal"
-                                valueField="id"
-                                searchable={true}
-                                searchBy="no_proposal"
-                                className={`${errors.no_proposal
-                                    ? "form-control is-invalid"
-                                    : ""
-                                    }`}
-                                disabled={true}
+                            <InputForm
+                                type="text"
+                                label="Nomor Proposal"
+                                name="no_proposal"
+                                value={detailsState.no_proposal || ""}
+                                errorMessage={errors.no_proposal}
+                                addClassLabel="text-primary-tjsl fs-8"
+                                className="fs-9"
+                                readOnly={true}
                             />
-                            {errors.no_proposal && (
-                                <div
-                                    className="fs-10"
-                                    style={{
-                                        width: "100%",
-                                        color: "#dc3545",
-                                        marginTop: ".25rem",
-                                        fontSize: "80%",
-                                    }}
-                                >
-                                    "Nomor Proposal" dibutuhkan.
-                                </div>
-                            )}
                         </div>
                     </div>
                 </div>

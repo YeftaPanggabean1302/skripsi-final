@@ -36,33 +36,33 @@ class IndexController extends Controller
             ->leftJoin('status_tjsl as st', 'perjanjian_kerjasama_tjsl.status_id', '=', 'st.id')
             ->leftJoin('users', 'surat_pernyataan_tjsl.users_pic_id', '=', 'users.id')
             ->select(
-            'perjanjian_kerjasama_tjsl.id',
-            'surat_pernyataan_tjsl.tahun as tahun_penyaluran',
-            'proposal_tjsl.no_proposal as nomor_proposal',
-            'lembaga_penerima_bantuan_tjsl.nama as nama_lembaga_penerima_bantuan',
-            'perjanjian_kerjasama_tjsl.nomor_pks as nomor_pks',
-            DB::raw("FORMAT(perjanjian_kerjasama_tjsl.tanggal, 'dd/MM/yyyy') as tanggal"),
-            'st.status as status',
-            'perjanjian_kerjasama_tjsl.created_at',
-            'perjanjian_kerjasama_tjsl.updated_at',
-            'users.name as pic_pt_smi'
+                'perjanjian_kerjasama_tjsl.id',
+                'surat_pernyataan_tjsl.tahun as tahun_penyaluran',
+                'proposal_tjsl.no_proposal as nomor_proposal',
+                'lembaga_penerima_bantuan_tjsl.nama as nama_lembaga_penerima_bantuan',
+                'perjanjian_kerjasama_tjsl.nomor_pks as nomor_pks',
+                DB::raw("FORMAT(perjanjian_kerjasama_tjsl.tanggal, 'dd/MM/yyyy') as tanggal"),
+                'st.status as status',
+                'perjanjian_kerjasama_tjsl.created_at',
+                'perjanjian_kerjasama_tjsl.updated_at',
+                'users.name as pic_pt_smi'
             )->when(
-            !in_array('tjsl-pks-change-pic', $permissions),
-            function ($q) use ($users_pic_id) {
-                $q->where('surat_pernyataan_tjsl.users_pic_id', $users_pic_id);
-            }
+                !in_array('tjsl-pks-change-pic', $permissions),
+                function ($q) use ($users_pic_id) {
+                    $q->where('surat_pernyataan_tjsl.users_pic_id', $users_pic_id);
+                }
             );
 
         // Filter by search term if provided
         if ($request->has('search') && !empty($request->input("search"))) {
             $search = $request->input('search');
             $query->where(function ($q) use ($search) {
-            $q->where('lembaga_penerima_bantuan_tjsl.nama', 'like', "%$search%")
-                ->orWhere('proposal_tjsl.no_proposal', 'like', "%$search%")
-                ->orWhere('surat_pernyataan_tjsl.tahun', 'like', "%$search%")
-                ->orWhere('st.status', 'like', "%$search%")
-                ->orWhere('perjanjian_kerjasama_tjsl.nomor_pks', 'like', "%$search%")
-                ->orWhere(DB::raw("FORMAT(perjanjian_kerjasama_tjsl.tanggal, 'dd/MM/yyyy')"), 'like', "%$search%");
+                $q->where('lembaga_penerima_bantuan_tjsl.nama', 'like', "%$search%")
+                    ->orWhere('proposal_tjsl.no_proposal', 'like', "%$search%")
+                    ->orWhere('surat_pernyataan_tjsl.tahun', 'like', "%$search%")
+                    ->orWhere('st.status', 'like', "%$search%")
+                    ->orWhere('perjanjian_kerjasama_tjsl.nomor_pks', 'like', "%$search%")
+                    ->orWhere(DB::raw("FORMAT(perjanjian_kerjasama_tjsl.tanggal, 'dd/MM/yyyy')"), 'like', "%$search%");
             });
         }
 
@@ -86,9 +86,14 @@ class IndexController extends Controller
 
         $data = $query->paginate($request->get('per_page', 10));
 
-        // Add index number to each item
+        // Add index number to each item and replace null with '-'
         $data->getCollection()->transform(function ($item, $key) use ($data) {
             $item->index = $data->firstItem() + $key;
+            foreach ($item->getAttributes() as $attr => $value) {
+                if (is_null($value)) {
+                    $item->$attr = '-';
+                }
+            }
             return $item;
         });
 
