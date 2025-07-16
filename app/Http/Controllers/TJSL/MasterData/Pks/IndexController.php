@@ -141,11 +141,7 @@ class IndexController extends Controller
             'tahun_penerima_bantuan' => $getDataSP->suratPernyataan->tahun ?? null,
             'nomor_proposal' => $getDataSP->suratPernyataan->proposal->no_proposal ?? null,
             'lembaga_penerima_bantuan' => $getDataSP->suratPernyataan->proposal->lembagaPenerimaBantuan->nama ?? null,
-            'nama_file_assesment' => !empty($getDataSP->suratPernyataan->proposal->assessment->dokument)
-                ? json_encode(is_array(json_decode($getDataSP->suratPernyataan->proposal->assessment->dokument, true))
-                    ? (json_decode($getDataSP->suratPernyataan->proposal->assessment->dokument, true)[0] ?? null)
-                    : json_decode($getDataSP->suratPernyataan->proposal->assessment->dokument, true))
-                : null,
+            'nama_file_assesment' => $getDataSP->suratPernyataan->proposal->assessment->nama_file ?? null,
             'sektor_tjsl' => $getDataSP->suratPernyataan->proposal->assessment->tema->tema ?? null,
             'program_kegiatan' => $getDataSP->suratPernyataan->proposal->program_kegiatan ?? null,
             'nominal_bantuan' => $getDataSP->suratPernyataan->proposal->assessment->jumlah_bantuan_disetujui ?? null,
@@ -366,7 +362,16 @@ class IndexController extends Controller
         }
 
         // Check if file exists
-        $files = json_decode($surat->file_pks);
+        $files = [];
+        $filePks = json_decode($surat->file_pks, true);
+        $fileLegalReview = json_decode($surat->file_legal_review, true);
+
+        if (is_array($filePks)) {
+            $files = array_merge($files, $filePks);
+        }
+        if (is_array($fileLegalReview)) {
+            $files = array_merge($files, $fileLegalReview);
+        }
 
         if (empty($files)) {
             return redirect()->route("tjsl.pks.index")->with('error', 'No file can be downloaded!');
