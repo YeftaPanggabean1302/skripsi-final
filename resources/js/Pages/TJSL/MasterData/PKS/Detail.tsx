@@ -186,7 +186,7 @@ const Detail = () => {
                                     }}
                                 >
                                     <b style={{ color: "var(--blue-navtabs)" }}>
-                                        Detil Perjanjian Kerjasama Sama
+                                        Detil Perjanjian Kerja Sama
                                     </b>
                                 </label>
                             </div>

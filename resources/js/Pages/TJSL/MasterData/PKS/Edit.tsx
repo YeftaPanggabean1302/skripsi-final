@@ -98,7 +98,7 @@ const Edit = () => {
             ]}
         >
             <CardForm formTitle="Edit Perjanjian Kerja Sama">
-                <div className="row justify-content-center">
+                <div className="row justify-content-center mt-2">
                     <div className="col-6">
                         <InputForm
                             type="text"
@@ -122,7 +122,7 @@ const Edit = () => {
                         />
                     </div>
                 </div>
-                <div className="row justify-content-center">
+                <div className="row justify-content-center mt-2">
                     <div className="col-6">
                         <InputForm
                             type="text"
@@ -146,7 +146,7 @@ const Edit = () => {
                         />
                     </div>
                 </div>
-                <div className="row justify-content-center">
+                <div className="row justify-content-center mt-2">
                     <div className="col-6">
                         <InputForm
                             type="text"
@@ -170,7 +170,7 @@ const Edit = () => {
                         />
                     </div>
                 </div>
-                <div className="row justify-content-center">
+                <div className="row justify-content-center mt-2">
                     <div className="col-6">
                         <InputDecimalNumber
                             type="text"
@@ -199,7 +199,7 @@ const Edit = () => {
                         />
                     </div>
                 </div>
-                <div className="row justify-content-center">
+                <div className="row justify-content-center mt-2">
                     <div className="col-6">
                         <InputForm
                             type="text"
@@ -266,7 +266,7 @@ const Edit = () => {
                             acceptTypes="pdf"
                             errorMessage={errors.upload_file_legal_review}
                             multiple={false}
-                            addClassLabel="text-primary-tjsl fs-8 mt-2"
+                            addClassLabel="text-primary-tjsl fs-8"
                             maxSize={10}
                             value={details.upload_file_legal_review || []}
                         />
@@ -280,13 +280,13 @@ const Edit = () => {
                             acceptTypes="pdf"
                             errorMessage={errors.upload_file_pks}
                             multiple={false}
-                            addClassLabel="text-primary-tjsl fs-8 mt-2"
+                            addClassLabel="text-primary-tjsl fs-8"
                             maxSize={10}
                             value={details.upload_file_pks || []}
                         />
                     </div>
                 </div>
-                <div className="row justify-content-center mt-4">
+                <div className="row justify-content-center mt-2">
                     <div className="col-12">
                         <div className="form-group">
                             <CancelButton addClass="fs-8" />
