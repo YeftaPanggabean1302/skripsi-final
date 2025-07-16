@@ -47,6 +47,7 @@ interface DetailProps {
                     id: number;
                     jumlah_bantuan_disetujui: number;
                     dokument: string[];
+                    nama_file: string;
                     tema?: {
                         id: number;
                         tema: string;
@@ -76,9 +77,8 @@ const Detail = () => {
     const dokument = details.file_pks || [];
     const firstFileName = dokument[0];
 
-    const dokAssessment = details.surat_pernyataan?.proposal?.assessment?.dokument || [];
-    const parsed = typeof dokAssessment === "string" ? JSON.parse(dokAssessment) : dokAssessment;
-    const firstFileNameAssesment = Array.isArray(parsed) && parsed.length > 0 ? parsed[0] : "-";
+    const dokAssessment = details.surat_pernyataan?.proposal?.assessment?.nama_file || "";
+    const firstFileNameAssesment = dokAssessment;
 
     const dokFileLegasReview = details.file_legal_review || [];
     const parsedFileLegalReview = typeof dokFileLegasReview === "string" ? JSON.parse(dokFileLegasReview) : dokFileLegasReview;
