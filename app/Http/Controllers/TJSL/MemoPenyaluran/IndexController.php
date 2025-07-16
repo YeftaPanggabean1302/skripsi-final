@@ -285,12 +285,14 @@ class IndexController extends Controller
         if (!empty($fileData)) {
             if (is_array($fileData)) {
                 foreach ($fileData as $file) {
-                    $fileNames[] = $file->getClientOriginalName();
-                    $file->storeAs('tjsl/uploads/memo_penyaluran', $file->getClientOriginalName(), 'public');
+                     $newFileName = fileUploadNameUnix($file->getClientOriginalName());
+                    $fileNames[] = $newFileName;
+                    $file->storeAs('tjsl/uploads/memo_penyaluran', $newFileName, 'public');
                 }
             } else {
-                $fileNames[] = $fileData->getClientOriginalName();
-                $fileData->storeAs('tjsl/uploads/memo_penyaluran', $fileData->getClientOriginalName(), 'public');
+                $newFileName = fileUploadNameUnix($fileData->getClientOriginalName());
+                $fileNames[] = $newFileName;
+                $fileData->storeAs('tjsl/uploads/memo_penyaluran', $newFileName, 'public');
             }
         } else {
             $fileNames = $memoPenyaluran->dokument ? json_decode($memoPenyaluran->dokument, true) : [];
@@ -369,12 +371,14 @@ class IndexController extends Controller
             $fileNames = [];
             if (is_array($fileData)) {
                 foreach ($fileData as $file) {
-                    $fileNames[] = $file->getClientOriginalName();
-                    $file->storeAs('tjsl/uploads/memo_penyaluran', $file->getClientOriginalName(), 'public');
+                    $newFileName = fileUploadNameUnix($file->getClientOriginalName());
+                    $fileNames[] = $newFileName;
+                    $file->storeAs('tjsl/uploads/memo_penyaluran', $newFileName, 'public');
                 }
             } else {
-                $fileNames[] = $fileData->getClientOriginalName();
-                $fileData->storeAs('tjsl/uploads/memo_penyaluran', $fileData->getClientOriginalName(), 'public');
+                $newFileName = fileUploadNameUnix($fileData->getClientOriginalName());
+                $fileNames[] = $newFileName;
+                $fileData->storeAs('tjsl/uploads/memo_penyaluran', $newFileName, 'public');
             }
         }
         $status_tjsl = DB::table('status_tjsl')->where('status', $status)->first();

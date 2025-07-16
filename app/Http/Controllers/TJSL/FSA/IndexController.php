@@ -160,13 +160,14 @@ class IndexController extends Controller
             // Jika multiple file
             if (is_array($fileData)) {
                 foreach ($fileData as $file) {
-                    $fileNames[] = $file->getClientOriginalName();
-                    $file->storeAs('tjsl/uploads/fsa', $file->getClientOriginalName(), 'public');
+                    $newFileName = fileUploadNameUnix($file->getClientOriginalName());
+                    $fileNames[] = $newFileName;
+                    $file->storeAs('tjsl/uploads/fsa', $newFileName, 'public');
                 }
             } else {
-                // Jika single file
-                $fileNames[] = $fileData->getClientOriginalName();
-                $fileData->storeAs('tjsl/uploads/fsa', $fileData->getClientOriginalName(), 'public');
+                $newFileName = fileUploadNameUnix($fileData->getClientOriginalName());
+                $fileNames[] = $newFileName;
+                $fileData->storeAs('tjsl/uploads/fsa', $newFileName, 'public');
             }
         }
         $status_tjsl = DB::table('status_tjsl')->where('status', $status)->first();
@@ -266,15 +267,16 @@ class IndexController extends Controller
         if (!empty($fileData)) {
             if (is_array($fileData)) {
                 foreach ($fileData as $file) {
-                    $fileNames[] = $file->getClientOriginalName();
-                    $file->storeAs('tjsl/uploads/fsa', $file->getClientOriginalName(), 'public');
+                    $newFileName = fileUploadNameUnix($file->getClientOriginalName());
+                    $fileNames[] = $newFileName;
+                    $file->storeAs('tjsl/uploads/fsa', $newFileName, 'public');
                 }
             } else {
-                $fileNames[] = $fileData->getClientOriginalName();
-                $fileData->storeAs('tjsl/uploads/fsa', $fileData->getClientOriginalName(), 'public');
+                $newFileName = fileUploadNameUnix($fileData->getClientOriginalName());
+                $fileNames[] = $newFileName;
+                $fileData->storeAs('tjsl/uploads/fsa', $newFileName, 'public');
             }
         } else {
-            // Tidak ada file baru → gunakan file lama dari $formData
             if (!empty($formData['dokument']) && is_array($formData['dokument'])) {
                 $fileNames = $formData['dokument'];
             }
