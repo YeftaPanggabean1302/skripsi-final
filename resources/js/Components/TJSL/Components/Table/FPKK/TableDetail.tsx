@@ -12,6 +12,7 @@ interface TableDetailProps {
     onDataChange?: (data: TerminData[]) => void;
     initialData?: TerminData[];
     readOnly?: boolean;
+    errorMessage?: string | null; // <-- add this line
 }
 
 export const TableDetail: React.FC<TableDetailProps> = ({
@@ -20,6 +21,7 @@ export const TableDetail: React.FC<TableDetailProps> = ({
     onDataChange,
     initialData = [],
     readOnly = false,
+    errorMessage = null, // <-- add this line
 }) => {
     const [terminData, setTerminData] = useState<TerminData[]>([]);
     const [totalTerminState, setTotalTerminState] =
@@ -420,6 +422,9 @@ export const TableDetail: React.FC<TableDetailProps> = ({
                                             background: "#f9fbfe",
                                             border: "none",
                                             fontWeight: "bold",
+                                            color: errorMessage
+                                                ? "#FF0000"
+                                                : undefined, // <-- red if error
                                         }}
                                     />
                                 </div>
@@ -428,6 +433,21 @@ export const TableDetail: React.FC<TableDetailProps> = ({
                     </tbody>
                 </table>
             </div>
+            {/* Show error below TableDetail if exists */}
+            {errorMessage && (
+                <div
+                    className="fs-10"
+                    style={{
+                        width: "100%",
+                        color: "#FF0000",
+                        marginTop: ".25rem",
+                        fontSize: "80%",
+                        textAlign: "left",
+                    }}
+                >
+                    {errorMessage}
+                </div>
+            )}
         </>
     );
 };

@@ -116,8 +116,8 @@ const Edit = () => {
                 nama_file_assessment: selected.data_nama_assessment || "",
                 nilai_pencairan: selected.data_nilai_pencairan || "",
                 termin_pencairan: selected.data_termin || "",
-                nama_pic: selected.data_pic_name || "",
-                users_pic_id: selected.data_pic_id || 0,
+                // nama_pic: selected.data_pic_name || "",
+                // users_pic_id: selected.data_pic_id || 0,
             }));
 
             // Only reset terminData if proposal is changed from the original
@@ -454,25 +454,10 @@ const Edit = () => {
                                         numberOfRows={numberOfTermins}
                                         onDataChange={handleTerminDataChange}
                                         initialData={terminData}
+                                        errorMessage={tableDetailError} // <-- pass error to TableDetail
                                     />
                                 </div>
                             </div>
-
-                            {/* Show error below TableDetail if exists */}
-                            {tableDetailError && (
-                                <div
-                                    className="fs-10"
-                                    style={{
-                                        width: "100%",
-                                        color: "#dc3545",
-                                        marginTop: ".25rem",
-                                        fontSize: "80%",
-                                        textAlign: "left",
-                                    }}
-                                >
-                                    {tableDetailError}
-                                </div>
-                            )}
                         </>
                     )}
 

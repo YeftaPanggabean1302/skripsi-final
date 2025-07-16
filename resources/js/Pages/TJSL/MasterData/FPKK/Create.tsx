@@ -389,25 +389,10 @@ const Create = () => {
                                         numberOfRows={numberOfTermins}
                                         onDataChange={handleTerminDataChange}
                                         initialData={terminData}
+                                        errorMessage={tableDetailError} // <-- pass error to TableDetail
                                     />
                                 </div>
                             </div>
-
-                            {/* Show error below TableDetail if exists */}
-                            {tableDetailError && (
-                                <div
-                                    className="fs-10"
-                                    style={{
-                                        width: "100%",
-                                        color: "#dc3545",
-                                        marginTop: ".25rem",
-                                        fontSize: "80%",
-                                        textAlign: "left",
-                                    }}
-                                >
-                                    {tableDetailError}
-                                </div>
-                            )}
                         </>
                     )}
 

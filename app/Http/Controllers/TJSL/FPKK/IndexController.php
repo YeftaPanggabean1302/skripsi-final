@@ -273,7 +273,7 @@ class IndexController extends Controller
             'nama_file_assessment' => optional($fpkk->proposal->assessment)->nama ?? '',
             'tanggal_fpkk' => $fpkk->tanggal,
             'nama_kegiatan' => $fpkk->nama_kegiatan,
-            'nama_pic' => $fpkk->nama_pic,
+            'nama_pic' => $fpkk->usersPic->name ?? '-',
             'dokument' => $fpkk->dokument, // File input is handled on frontend
             'nilai_pencairan' => optional($fpkk->proposal->assessment)->jumlah_bantuan_disetujui ?? '',
             'termin_pencairan' => optional($fpkk->proposal->assessment)->termin_pencairan ?? '',
@@ -310,6 +310,8 @@ class IndexController extends Controller
         $curUser = Auth::user();
         $statusString = StatusTJSL::find($status);
         $fileName = [];
+
+        dd($formData, $fileData, $status, $terminData);
 
         if (empty($formData)) {
             return back()->with('error', 'Form data is required.');
