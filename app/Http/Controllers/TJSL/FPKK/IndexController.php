@@ -311,8 +311,6 @@ class IndexController extends Controller
         $statusString = StatusTJSL::find($status);
         $fileName = [];
 
-        dd($formData, $fileData, $status, $terminData);
-
         if (empty($formData)) {
             return back()->with('error', 'Form data is required.');
         }
