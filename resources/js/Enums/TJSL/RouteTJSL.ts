@@ -98,6 +98,11 @@ export const RouteTJSL = {
     CreatePks : "/tjsl/pks/create",
     DetailPks : "/tjsl/pks/detail",
     EditPks : "/tjsl/pks/edit",
+
+    SPM_PUM: "/tjsl/spm-pum",
+    CreateSPM_PUM: "/tjsl/spm-pum/create",
+    DetailSPM_PUM: "/tjsl/spm-pum/detail",
+    EditSPM_PUM: "/tjsl/spm-pum/edit",
 };
 
 export const EndPointRouteTJSL = {
@@ -248,4 +253,14 @@ export const EndPointRouteTJSL = {
     PksEditPic: "/tjsl/pks/edit-pic",
     PksDownload: "/tjsl/pks/download",
     PksRefreshDetail: "/tjsl/pks/refresh-detail",
+
+    SPM_PUMList: "/tjsl/spm-pum/list",
+    SPM_PUMStore: "/tjsl/spm-pum/create",
+    SPM_PUMUpdate: "/tjsl/spm-pum/update",
+    SPM_PUMHistoryLog: "/tjsl/spm-pum/historylog",
+    SPM_PUMGetDataProposal: "/tjsl/spm-pum/get-proposal",
+    SPM_PUMGetPicName: "/tjsl/spm-pum/pic-names",
+    SPM_PUMEditPic: "/tjsl/spm-pum/edit-pic",
+    SPM_PUMDownload: "/tjsl/spm-pum/download",
+    SPM_PUMRefreshDetail: "/tjsl/spm-pum/refresh-detail",
 };

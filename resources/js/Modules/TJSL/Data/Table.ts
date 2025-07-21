@@ -225,3 +225,15 @@ export const TablePksPicColumns = [
     { header: "Status", accessorKey: "status" },
     { header: "Aksi", accessorKey: "id" }
 ];
+
+export const TableSpmPumColumns = [
+    { header: "Tahun Penyaluran", accessorKey: "tahun" },
+    { header: "Nomor Proposal", accessorKey: "nomor_proposal" },
+    { header: "Lembaga Penerima Bantuan", accessorKey: "nama_lembaga_penerima_bantuan" },
+    { header: "Sektor TJSL", accessorKey: "sektor_tjsl" },
+    { header: "Nilai Pencairan", accessorKey: "nilai_pencairan" },
+    { header: "Termin", accessorKey: "termin" },
+    { header: "Status", accessorKey: "status" },
+    { header: "Aksi", accessorKey: "id" }
+];  
+
