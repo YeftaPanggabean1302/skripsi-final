@@ -106,4 +106,18 @@ export enum PermissionTJSL {
     tjslPksView = 'tjsl-pks-view',
     tjslPksEdit = 'tjsl-pks-edit',
     tjslPksChangePic = 'tjsl-pks-change-pic',
+
+    // SPM/PUM
+    tjslSpmPumView = 'tjsl-spm-pum-view',
+    tjslSpmPumCreate = 'tjsl-spm-pum-create',
+    tjslSpmPumEdit = 'tjsl-spm-pum-edit',
+    tjslSpmPumDelete = 'tjsl-spm-pum-delete',
+    tjslSpmPumChangePic = 'tjsl-spm-pum-change-pic',
+
+    // BAST
+    tjslBastView = 'tjsl-bast-view',
+    tjslBastCreate = 'tjsl-bast-create',
+    tjslBastEdit = 'tjsl-bast-edit',
+    tjslBastDelete = 'tjsl-bast-delete',
+    tjslBastChangePic = 'tjsl-bast-change-pic',
 }
