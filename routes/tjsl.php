@@ -339,6 +339,9 @@ Route::middleware('auth')->group(function () {
 
      Route::prefix('spm-pum')->group(function () {
         Route::get('/', [SPM_PUMIndexController::class, 'index'])->name('spm_pum.index');
+        Route::get('/list', [SPM_PUMIndexController::class, 'list'])->name('spm_pum.list');
         Route::get('/create', [SPM_PUMIndexController::class, 'create'])->name('spm_pum.create');
+        Route::get('/detail/{id}', [SPM_PUMIndexController::class, 'detail'])->name('spm_pum.detail');
+        Route::get('/edit/{id}', [SPM_PUMIndexController::class, 'edit'])->name('spm_pum.edit');
      });
 });
