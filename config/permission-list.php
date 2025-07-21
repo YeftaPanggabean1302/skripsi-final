@@ -409,4 +409,18 @@ return [
         PermissionConstant::TJSL_PKS_EDIT,
         PermissionConstant::TJSL_PKS_CHANGE_PIC,
     ],
+    'TJSL - SPM PUM' => [
+        PermissionConstant::TJSL_SPM_PUM_VIEW,
+        PermissionConstant::TJSL_SPM_PUM_CREATE,
+        PermissionConstant::TJSL_SPM_PUM_EDIT,
+        PermissionConstant::TJSL_SPM_PUM_DELETE,
+        PermissionConstant::TJSL_SPM_PUM_CHANGE_PIC,
+    ],
+    'TJSL - BAST' => [
+        PermissionConstant::TJSL_BAST_VIEW,
+        PermissionConstant::TJSL_BAST_CREATE,
+        PermissionConstant::TJSL_BAST_EDIT,
+        PermissionConstant::TJSL_BAST_DELETE,
+        PermissionConstant::TJSL_BAST_CHANGE_PIC,
+    ],
 ];
