@@ -9,6 +9,7 @@ use App\Domain\TJSL\MasterData\Models\Proposal;
 use App\Domain\TJSL\MasterData\Models\FPKK;
 use App\Domain\TJSL\MasterData\Models\StatusTJSL;
 use App\Http\Controllers\Controller;
+use App\Services\NotificationService;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Illuminate\Support\Facades\Auth;
@@ -118,7 +119,7 @@ class IndexController extends Controller
             'nilai_pencairan' => optional($fpkk->proposal->assessment)->jumlah_bantuan_disetujui ?? '-',
             'termin' => optional($fpkk->proposal->assessment)->termin_pencairan ?? '-',
             'nomor_fpkk' => $fpkk->nomor_fpkk,
-            'tanggal_fpkk' => $fpkk->tanggal,
+            'tanggal_fpkk' => $fpkk->tanggal ? \Carbon\Carbon::parse($fpkk->tanggal)->format('d-m-Y') : '-',
             'nama_kegiatan' => $fpkk->nama_kegiatan,
             'pic_pt_smi' => optional($fpkk->usersPic)->name ?? '-',
             'file_fpkk' => implode(', ', json_decode($fpkk->dokument, true)) ?? "-",
@@ -129,9 +130,15 @@ class IndexController extends Controller
         $termin_detail = [];
         if ($fpkk->termins && $fpkk->termins->count() > 0) {
             $termin_detail = $fpkk->termins->map(function ($item, $idx) {
+                // Convert tanggal (Y-m-d) to Y-m for frontend
+                $monthYear = '';
+                if (!empty($item->tanggal)) {
+                    $dt = \Carbon\Carbon::parse($item->tanggal);
+                    $monthYear = $dt->format('Y-m');
+                }
                 return [
                     'id' => $idx + 1,
-                    'tanggal_termin' => $item->tanggal,
+                    'tanggal_termin' => $monthYear,
                     'nominal' => $item->nominal,
                 ];
             })->toArray();
@@ -211,58 +218,6 @@ class IndexController extends Controller
             'proposal.suratPernyataan',
         ])->findOrFail($id);
 
-        $currentProposalId = $fpkk->proposal_id;
-
-        // Get all proposals that are not used by any FPKK, or the one currently used by this FPKK
-        $proposalOptions = [];
-
-        Proposal::with([
-            'lembagaPenerimaBantuan',
-            'assessment',
-            'suratPernyataan',
-            'fpkk'
-        ])
-            ->whereHas('assessment', function ($query) {
-                $query->where('status_id', 4);
-            })
-            ->whereHas('suratPernyataan', function ($query) {
-                $curUser = Auth::user();
-                $query->where('users_pic_id', $curUser->id)->where('status_id', 4);
-            })
-            // Ensure PKS (perjanjianKerjaSama) status_id = 4 if suratPernyataan exists
-            ->where(function ($query) use ($currentProposalId) {
-                $query->whereDoesntHave('suratPernyataan')
-                    ->orWhereHas('suratPernyataan.perjanjianKerjaSama', function ($q) {
-                        $q->where('status_id', 4);
-                    });
-            })
-            ->where(function ($query) use ($currentProposalId) {
-                $query->whereDoesntHave('fpkk')
-                    ->orWhere('id', $currentProposalId);
-            })
-            ->select('id', 'no_proposal', 'lembaga_penerima_bantuan_id', 'tahun')
-            ->chunk(1000, function ($proposals) use (&$proposalOptions) {
-                foreach ($proposals as $proposal) {
-                    $namaLembaga = $proposal->lembagaPenerimaBantuan ? $proposal->lembagaPenerimaBantuan->nama : '';
-                    $namaPIC = $proposal->assessment && $proposal->assessment->users
-                        ? $proposal->assessment->users->name
-                        : '-';
-                    $proposalOptions[] = [
-                        'label' => $proposal->no_proposal . ' | ' . $namaLembaga,
-                        'value' => $proposal->id,
-                        'data_tahun' => $proposal->tahun ?? null,
-                        'data_nama_assessment' => $proposal->assessment->nama_file ?? '-',
-                        'data_nama_lembaga' => $namaLembaga,
-                        'data_nilai_pencairan' => $proposal->assessment ? $proposal->assessment->jumlah_bantuan_disetujui : null,
-                        'data_termin' => $proposal->assessment ? $proposal->assessment->termin_pencairan : null,
-                        'data_pic_name' => $namaPIC,
-                        'data_pic_id' => $proposal->assessment
-                            ? $proposal->assessment->users_pic_id
-                            : null,
-                    ];
-                }
-            });
-
         // Prepare initial form data for the frontend
         $formFPKK = [
             'proposal_id' => $fpkk->proposal_id,
@@ -285,17 +240,24 @@ class IndexController extends Controller
         $terminData = [];
         if ($fpkk->termins && $fpkk->termins->count() > 0) {
             $terminData = $fpkk->termins->map(function ($item, $idx) {
+                // Format tanggal_termin as "Y-m" for month picker
+                $monthYear = '';
+                if (!empty($item->tanggal)) {
+                    $dt = \Carbon\Carbon::parse($item->tanggal);
+                    $monthYear = $dt->format('Y-m');
+                }
                 return [
                     'id' => $idx + 1,
-                    'tanggal_termin' => $item->tanggal,
+                    'tanggal_termin' => $monthYear,
                     'nominal' => $item->nominal,
+                    'uid' => $item->id, // Use the actual DB id for editing
                 ];
             })->toArray();
         }
 
         return Inertia::render('TJSL/MasterData/FPKK/Edit', [
             'active' => 'fpkk',
-            'proposals' => $proposalOptions,
+            'proposals' => [],
             'formFPKK' => $formFPKK,
             'terminData' => $terminData,
         ]);
@@ -353,9 +315,15 @@ class IndexController extends Controller
             // Save termin detail if provided
             if (is_array($terminData) && count($terminData) > 0) {
                 foreach ($terminData as $row) {
+                    // $row['tanggal_termin'] is "YYYY-MM"
+                    $tanggal = null;
+                    if (!empty($row['tanggal_termin'])) {
+                        $dt = \Carbon\Carbon::createFromFormat('Y-m', $row['tanggal_termin'])->endOfMonth();
+                        $tanggal = $dt->format('Y-m-d');
+                    }
                     $fpkk->termins()->create([
                         'fpkk_id' => $fpkk->id,
-                        'tanggal' => Carbon::parse($row['tanggal_termin'])->format('Y-m-d'),
+                        'tanggal' => $tanggal,
                         'nominal' => $row['nominal'],
                         'created_by' => $curUser->id,
                         'updated_by' => $curUser->id,
@@ -429,17 +397,36 @@ class IndexController extends Controller
             // Update FPKK
             $fpkk->update($update_data);
 
-            // Update termin detail: delete old and insert new
-            $fpkk->termins()->delete();
+            // Efficiently update termin detail: update existing by primary key, add new if needed, do not delete
             if (is_array($terminData) && count($terminData) > 0) {
+                // Collect all provided termin IDs for batch lookup
+                $providedIds = collect($terminData)->pluck('uid')->filter()->all();
+
+                // Fetch all existing termins for this FPKK in one query
+                $existingTermins = $fpkk->termins()
+                    ->whereIn('id', $providedIds)
+                    ->get()
+                    ->keyBy('id');
+
+                $now = now();
+
                 foreach ($terminData as $row) {
-                    $fpkk->termins()->create([
-                        'fpkk_id' => $fpkk->id,
-                        'tanggal' => \Carbon\Carbon::parse($row['tanggal_termin'])->format('Y-m-d'),
-                        'nominal' => $row['nominal'],
-                        'created_by' => $curUser->id,
-                        'updated_by' => $curUser->id,
-                    ]);
+                    $tanggal = null;
+                    if (!empty($row['tanggal_termin'])) {
+                        $dt = \Carbon\Carbon::createFromFormat('Y-m', $row['tanggal_termin'])->endOfMonth();
+                        $tanggal = $dt->format('Y-m-d');
+                    }
+                    $rowId = $row['uid'] ?? null;
+
+                    if ($rowId && isset($existingTermins[$rowId])) :
+                        // Update existing
+                        $termin = $existingTermins[$rowId];
+                        $termin->tanggal = $tanggal;
+                        $termin->nominal = $row['nominal'];
+                        $termin->updated_by = $curUser->id;
+                        $termin->updated_at = $now;
+                        $termin->save();
+                    endif;
                 }
             }
 
@@ -525,6 +512,11 @@ class IndexController extends Controller
 
     public function editPic(Request $request, $id)
     {
+
+        $sendNotification = new NotificationService();
+
+        // Example for notifications change PIC Services
+        // dd($sendNotification->sendPicChangedNotification('licknos.dragonestkaylea@gmail.com', 'AASHH-122_asdas', 'Lembaga Test', 'Stakeholder Test', 'Mail', 'Jajang', 'Mail'));
 
         $request->validate([
             'users_pic_id' => 'required|exists:users,id',

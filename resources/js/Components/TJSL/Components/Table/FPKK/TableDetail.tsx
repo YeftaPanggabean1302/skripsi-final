@@ -4,6 +4,7 @@ interface TerminData {
     id: number;
     tanggal_termin: string;
     nominal: number | string;
+    uid?: number; // Optional, used for editing
 }
 
 interface TableDetailProps {
@@ -40,6 +41,7 @@ export const TableDetail: React.FC<TableDetailProps> = ({
                 id: i + 1,
                 tanggal_termin: initialData[i]?.tanggal_termin || "",
                 nominal: initialData[i]?.nominal || "",
+                uid: initialData[i]?.uid || 0, // Use uid if available
             });
         }
         // Only update state if data actually changed
@@ -75,6 +77,29 @@ export const TableDetail: React.FC<TableDetailProps> = ({
         );
     };
 
+    // Helper to format month-year string (e.g., "2024-06" => "Juni 2024")
+    const formatMonthYear = (value: string) => {
+        if (!value) return "-";
+        const [year, month] = value.split("-");
+        if (!year || !month) return "-";
+        const monthNames = [
+            "",
+            "Januari",
+            "Februari",
+            "Maret",
+            "April",
+            "Mei",
+            "Juni",
+            "Juli",
+            "Agustus",
+            "September",
+            "Oktober",
+            "November",
+            "Desember",
+        ];
+        return `${monthNames[parseInt(month, 10)]} ${year}`;
+    };
+
     const handleDateChange = useCallback(
         (id: number, value: string) => {
             if (readOnly) return;
@@ -108,10 +133,6 @@ export const TableDetail: React.FC<TableDetailProps> = ({
                     : item.nominal;
             return total + nominal;
         }, 0);
-    };
-
-    const calculateSisa = (): number => {
-        return totalTerminState - calculateTotal();
     };
 
     return (
@@ -191,7 +212,9 @@ export const TableDetail: React.FC<TableDetailProps> = ({
                                             <>
                                                 <span>
                                                     {item.tanggal_termin
-                                                        ? item.tanggal_termin
+                                                        ? formatMonthYear(
+                                                              item.tanggal_termin,
+                                                          )
                                                         : "-"}
                                                 </span>
                                                 {/* Inline SVG calendar icon */}
@@ -293,7 +316,7 @@ export const TableDetail: React.FC<TableDetailProps> = ({
                                         ) : (
                                             <>
                                                 <input
-                                                    type="date"
+                                                    type="month"
                                                     className="form-control text-center"
                                                     value={item.tanggal_termin}
                                                     onChange={(e) =>
@@ -337,7 +360,7 @@ export const TableDetail: React.FC<TableDetailProps> = ({
                                                             textAlign: "center",
                                                         }}
                                                     >
-                                                        Pilih tanggal termin
+                                                        Pilih bulan termin
                                                     </div>
                                                 )}
                                             </>
