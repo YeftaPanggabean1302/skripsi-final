@@ -255,7 +255,7 @@ export const EndPointRouteTJSL = {
     PksRefreshDetail: "/tjsl/pks/refresh-detail",
 
     SPM_PUMList: "/tjsl/spm-pum/list",
-    SPM_PUMStore: "/tjsl/spm-pum/create",
+    SPM_PUMStore: "/tjsl/spm-pum/store",
     SPM_PUMUpdate: "/tjsl/spm-pum/update",
     SPM_PUMHistoryLog: "/tjsl/spm-pum/historylog",
     SPM_PUMGetDataProposal: "/tjsl/spm-pum/get-proposal",

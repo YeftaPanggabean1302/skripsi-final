@@ -2,8 +2,6 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Domain\IAM\Constants\PermissionConstant;
-use App\Domain\PUMK\MasterData\Models\Assessment;
-use App\Domain\TJSL\MasterData\Models\MemoPenyaluran;
 use App\Http\Controllers\TJSL\DashboardController;
 use App\Http\Controllers\TJSL\MemoPayung\IndexController as MemoPayungController;
 use App\Http\Controllers\TJSL\Proposal\IndexController as Proposal;
@@ -343,5 +341,8 @@ Route::middleware('auth')->group(function () {
         Route::get('/create', [SPM_PUMIndexController::class, 'create'])->name('spm_pum.create');
         Route::get('/detail/{id}', [SPM_PUMIndexController::class, 'detail'])->name('spm_pum.detail');
         Route::get('/edit/{id}', [SPM_PUMIndexController::class, 'edit'])->name('spm_pum.edit');
+        
+        Route::post("/store", [SPM_PUMIndexController::class, 'store'])->name("spm_pum.store");
+
      });
 });

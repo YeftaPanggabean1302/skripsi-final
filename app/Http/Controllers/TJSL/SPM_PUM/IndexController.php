@@ -7,17 +7,25 @@ use App\Domain\TJSL\MasterData\Models\Proposal;
 use App\Domain\TJSL\MasterData\Models\FPKK;
 use App\Http\Controllers\Controller;
 use Inertia\Inertia;
+use App\Domain\TJSL\MasterData\Models\StatusTJSL;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use App\Domain\TJSL\LogHistory\Traits\LogHistoryTjslTraits;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class IndexController extends Controller
-{
+{   
+    use LogHistoryTjslTraits;
+
     public function index()
     {
         return Inertia::render('TJSL/MasterData/SPM_PUM/Index');
     }
 
-    public function list(Request $request){
+    public function list(Request $request)
+    {
       
         $query = Spm_Pum::query()
             ->leftJoin('proposal_tjsl as proposal', 'spm_pum_tjsl.proposal_id', '=', 'proposal.id')
@@ -37,6 +45,19 @@ class IndexController extends Controller
                 'st.status as status',
                 'pic_smi.name as pic_pt_smi',
             );
+
+            if ($request->has('search') && !empty($request->input("search"))) {
+                $search = $request->input('search');
+                $query->where(function ($q) use ($search) {
+                    $q->where('proposal.tahun', 'like', '%' . $search . '%')
+                        ->orWhere('proposal.no_proposal', 'like', '%' . $search . '%')
+                        ->orWhere('lembaga.nama', 'like', '%' . $search . '%')
+                        ->orWhere('sektor.tema', 'like', '%' . $search . '%')
+                        ->orWhere('assessment.termin_pencairan', 'like', '%' . $search . '%')
+                        ->orWhere('assessment.jumlah_bantuan_disetujui', 'like', '%' . $search . '%')
+                        ->orWhere('pic_smi.name', 'like', '%' . $search . '%');
+                });
+            }
             
             if ($request->has('pic') && !empty($request->input('pic'))) {
             $query->where('spm_pum_tjsl.users_pic_id', $request->input('pic'));
@@ -102,9 +123,9 @@ class IndexController extends Controller
             //                 });
             //         });
             // })
-            ->whereHas('fpkk', function ($query) {
-                $query->where('status_id', 4);
-            })
+            // ->whereHas('fpkk', function ($query) {
+            //     $query->where('status_id', 4);
+            // })
             ->select('id', 'no_proposal', 'lembaga_penerima_bantuan_id', 'tahun','program_kegiatan','tema_id','users_pic_id')
             ->chunk(1000, function ($proposals) use (&$proposalOptions) {
                 foreach ($proposals as $proposal) {
@@ -145,6 +166,117 @@ class IndexController extends Controller
            return Inertia::render('TJSL/MasterData/SPM_PUM/Create', [
             'active' => 'fpkk',
             'proposals' => $proposalOptions,
+        ]);
+    }
+    public function store(Request $request)
+    {
+        $formData = $request->input('form');
+        $status = $request->input("status");
+
+        $curUser = Auth::user();
+        $statusString = StatusTJSL::find($status);
+
+        if (empty($formData)) {
+            return back()->with('error', 'Form data is required.');
+        }
+        $save_data = [
+            'proposal_id' => $formData['proposal_id'],
+            'no_proposal' => $formData['no_proposal'],
+            'users_pic_id' => $formData['users_pic_id'],
+            'status_id' => $status,
+            'created_by' => $curUser->id,
+            'updated_by' => $curUser->id,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ];
+
+        DB::beginTransaction();
+        try {
+            $terminData = $request->input("terminData", []);
+            // Save SPM/PUM
+            $spm_pum = Spm_Pum::create($save_data);
+
+            // Save termin detail if provided
+            if (is_array($terminData) && count($terminData) > 0) {
+                foreach ($terminData as $i => $row) {
+                    
+                    $kwitansi = $request->file("terminData.$i.kwitansi");
+                    $kwitansiName = $kwitansi ? $kwitansi->getClientOriginalName() : null;
+                        if ($kwitansi) {
+                            $kwitansi->storeAs('tjsl/uploads/spm_pum/kwitansi', $kwitansiName, 'public');
+                        }
+                    $invoice = $request->file("terminData.$i.invoice");
+                    $invoiceName = $invoice ? $invoice->getClientOriginalName() : null;
+                        if ($invoice) { 
+                            $invoice->storeAs('tjsl/uploads/spm_pum/invoice', $invoiceName, 'public');
+                        }
+                    $spm_pum->termins()->create([
+                        'spm_pum_id' => $spm_pum->id,
+                        'tanggal' => Carbon::parse($row['tanggal_termin'])->format('Y-m-d'),
+                        'nominal' => $row['nominal'],
+                        'kwitansi' => $kwitansiName,
+                        'invoice' => $invoiceName,
+                        'created_by' => $curUser->id,
+                        'updated_by' => $curUser->id,
+                    ]);
+                }
+            }
+
+            $this->saveLog('spm_pum_tjsl', $spm_pum->id, "create new record status : " . $statusString->status, $curUser->id);
+
+            DB::commit();
+            return redirect()->route('tjsl.spm_pum.index')->with('success', 'Data saved successfully!!');
+        } catch (\Throwable $th) {
+            DB::rollBack();
+            Log::error('Error create SPUM/PUM: ' . $th->getMessage());
+
+            return redirect()->route("tjsl.spm_pum.index")->with('error', 'Something went wrong!');
+        }
+    }
+
+    public function detail(Request $request, $id)
+    {
+        $spm_pum = Spm_Pum::with([
+            'proposal',
+            'proposal.assessment',
+            'proposal.assessment.users',
+            'proposal.tema',
+            'status',
+            'usersPic',
+            'termins', // <-- add this to eager load termin details
+        ])->findOrFail($id);
+
+        // Prepare detail data for frontend
+        $details = [
+            'id' => $spm_pum->id,
+            'tahun' => optional($spm_pum->proposal)->tahun ?? '-',
+            'no_proposal' => optional($spm_pum->proposal)->no_proposal ?? '-',
+            'nama_file_assessment' => optional($spm_pum->proposal->assessment)->nama_file ?? '-',
+            'nilai_pencairan' => optional($spm_pum->proposal->assessment)->jumlah_bantuan_disetujui ?? '-',
+            'termin' => optional($spm_pum->proposal->assessment)->termin_pencairan ?? '-',
+            'sektor_tjsl' => optional($spm_pum->proposal->tema)->tema ?? '-',
+            'program_kegiatan' => $spm_pum->proposal->program_kegiatan ?? '-',
+            'pic_pt_smi' => optional($spm_pum->usersPic)->name ?? '-',
+            'status' => optional($spm_pum->status)->status ?? '-',
+        ];
+
+        // Prepare termin detail data for TableDetail
+        $termin_detail = [];
+        if ($spm_pum->termins && $spm_pum->termins->count() > 0) {
+            $termin_detail = $spm_pum->termins->map(function ($item, $idx) {
+                return [
+                    'id' => $idx + 1,
+                    'tanggal_termin' => $item->tanggal,
+                    'nominal' => $item->nominal,
+                    'kwitansi' => $item->kwitansi,
+                    'invoice' => $item->invoice ?? null,
+                ];
+            })->toArray();
+        }
+        return Inertia::render("TJSL/MasterData/SPM_PUM/Detail", [
+            "active" => "fpkk",
+            "details" => $details,
+            "termin_detail" => $termin_detail,
         ]);
     }
 

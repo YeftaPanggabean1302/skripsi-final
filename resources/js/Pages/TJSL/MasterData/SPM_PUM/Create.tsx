@@ -2,15 +2,16 @@ import { CancelButton } from "@/Components/TJSL/Components/Buttons/CancelButton"
 import { DraftButton } from "@/Components/TJSL/Components/Buttons/DraftButtons";
 import { SubmitButton } from "@/Components/TJSL/Components/Buttons/FPKK/SubmitButton";
 import { CardForm } from "@/Components/TJSL/Components/Cards/CardForm";
-import FileInputForms from "@/Components/TJSL/Components/Forms/FileInputForms";
 import InputDecimalNumber from "@/Components/TJSL/Components/Forms/InputDecimalNumber";
 import InputForm from "@/Components/TJSL/Components/Forms/InputForms";
 import { EndPointRouteTJSL, RouteTJSL } from "@/Enums/TJSL/RouteTJSL";
 import MainTJSL from "@/Layouts/MainTJSL";
+import { Inertia } from "@inertiajs/inertia";
 import { usePage } from "@inertiajs/inertia-react";
 import React, { useEffect, useState } from "react";
 import Select from "react-dropdown-select";
 import TableDetail from "@/Components/TJSL/Components/Table/SPM_PUM/TableDetail";
+import axios from "axios";
 
 interface SPM_PUM {
     proposal_id?: number;
@@ -56,7 +57,6 @@ const Create = () => {
         tahun: null,
         no_proposal: null,
         nama_file_assessment: null,
-        tanggal_fpkk: null,
         nama_kegiatan: null,
         nama_pic: null,
         dokument: null,
@@ -140,6 +140,33 @@ const Create = () => {
     };
     const handleTerminDataChange = (data) => {
         setTerminData(data);
+    };
+    const handleSubmit = async () => {
+        const formData = new FormData();
+        // Kirim data form utama
+        Object.entries(formSpmPum).forEach(([key, value]) => {
+            formData.append(`form[${key}]`, value ?? "");
+        });
+
+        // Kirim terminData
+        terminData.forEach((row, i) => {
+            formData.append(
+                `terminData[${i}][tanggal_termin]`,
+                row.tanggal_termin,
+            );
+            formData.append(`terminData[${i}][nominal]`, row.nominal);
+            if (row.kwitansi instanceof File) {
+                formData.append(`terminData[${i}][kwitansi]`, row.kwitansi);
+            }
+            if (row.invoice instanceof File) {
+                formData.append(`terminData[${i}][invoice]`, row.invoice);
+            }
+        });
+
+        // Submit ke backend
+        await axios.post("/endpoint", formData, {
+            headers: { "Content-Type": "multipart/form-data" },
+        });
     };
 
     return (
@@ -357,7 +384,7 @@ const Create = () => {
                                         form: formSpmPum,
                                         status: 2, // Assuming 3 is the status for "Draft"
                                     }}
-                                    url={EndPointRouteTJSL.fpkkStore}
+                                    url={EndPointRouteTJSL.SPM_PUMStore}
                                     addClass="ml-2"
                                     requiredFields={["no_proposal"]}
                                     setFieldError={setFieldError}
@@ -366,18 +393,13 @@ const Create = () => {
                                 <SubmitButton
                                     data={{
                                         form: formSpmPum,
+                                        terminData,
                                         status: 4,
                                     }}
                                     addClass="ml-2"
-                                    redirectUrl={RouteTJSL.Fpkk}
-                                    requiredFields={[
-                                        "no_proposal",
-                                        "nomor_fpkk",
-                                        "tanggal_fpkk",
-                                        "nama_kegiatan",
-                                        "dokument",
-                                    ]}
-                                    url={EndPointRouteTJSL.fpkkStore}
+                                    redirectUrl={RouteTJSL.SPM_PUM}
+                                    requiredFields={["no_proposal"]}
+                                    url={EndPointRouteTJSL.SPM_PUMStore}
                                     setFieldError={setFieldError}
                                     onTableDetailError={setTableDetailError}
                                 />
