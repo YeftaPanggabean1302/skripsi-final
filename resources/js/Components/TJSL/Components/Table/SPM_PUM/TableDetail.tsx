@@ -151,7 +151,7 @@ export const TableDetail: React.FC<TableDetailProps> = ({
                             <th
                                 className="text-center align-middle"
                                 style={{
-                                    width: "40%",
+                                    width: "20%",
                                     // Remove border here
                                 }}
                             >
@@ -160,7 +160,7 @@ export const TableDetail: React.FC<TableDetailProps> = ({
                             <th
                                 className="text-center align-middle"
                                 style={{
-                                    width: "50%",
+                                    width: "20%",
                                     borderTopRightRadius: "12px",
                                     // Remove border here
                                 }}
@@ -170,7 +170,7 @@ export const TableDetail: React.FC<TableDetailProps> = ({
                             <th
                                 className="text-center align-middle"
                                 style={{
-                                    width: "50%",
+                                    width: "25%",
                                     borderTopRightRadius: "12px",
                                     // Remove border here
                                 }}
@@ -180,7 +180,7 @@ export const TableDetail: React.FC<TableDetailProps> = ({
                             <th
                                 className="text-center align-middle"
                                 style={{
-                                    width: "50%",
+                                    width: "25%",
                                     borderTopRightRadius: "12px",
                                     // Remove border here
                                 }}
@@ -205,7 +205,15 @@ export const TableDetail: React.FC<TableDetailProps> = ({
                                     <span className="input-group-text fs-9 border-0 bg-transparent">
                                         Rp
                                     </span>
-                                    {item.nominal}
+                                    <span
+                                        className="form-control fs-9 border-left-0 border-right-0 border-top-0 bg-transparent text-right border-bottom-0"
+                                        style={{
+                                            background: "#f9fbfe",
+                                            border: "none",
+                                        }}
+                                    >
+                                        {formatNumber(item.nominal)}
+                                    </span>
                                 </td>
                                 <td className="text-center align-middle">
                                     {readOnly ? (
@@ -256,10 +264,19 @@ export const TableDetail: React.FC<TableDetailProps> = ({
                                                 hidden
                                                 onChange={(e) =>
                                                     e.target.files?.[0] &&
-                                                    handleDateChange(
-                                                        item.id,
-                                                        e.target.files[0],
-                                                        "invoice",
+                                                    setTerminData((prev) =>
+                                                        prev.map((itm) =>
+                                                            itm.id === item.id
+                                                                ? {
+                                                                      ...itm,
+                                                                      invoice:
+                                                                          e
+                                                                              .target
+                                                                              .files?.[0] ||
+                                                                          null,
+                                                                  }
+                                                                : itm,
+                                                        ),
                                                     )
                                                 }
                                             />

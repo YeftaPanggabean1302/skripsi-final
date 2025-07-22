@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\TJSL\SPM_PUM;
 
 use App\Domain\TJSL\MasterData\Models\Spm_Pum;
+use App\Domain\TJSL\MasterData\Models\Proposal;
+use App\Domain\TJSL\MasterData\Models\FPKK;
 use App\Http\Controllers\Controller;
 use Inertia\Inertia;
 use Illuminate\Http\Request;
@@ -62,7 +64,89 @@ class IndexController extends Controller
 
     public function create()
     {
-        
-        return Inertia::render('TJSL/MasterData/SPM_PUM/Create');
+        // Get Proposal that has assessment (status_id = 4), and has not been used by other FPKK
+        // Use chunking and select only necessary fields to optimize performance for large datasets
+
+        $fpkk = FPKK::with([
+            'proposal.lembagaPenerimaBantuan',
+            'proposal.assessment.users',
+            'status',
+            'usersPic',
+            'termins', // <-- add this to eager load termin details
+        ])->first();
+
+        $proposalOptions = [];
+
+        Proposal::with([
+            'lembagaPenerimaBantuan',
+            'assessment',
+            'suratPernyataan',
+            'fpkk',
+            'tema',
+            'users'
+
+        ])
+            ->whereHas('assessment', function ($query) {
+                $query->where('status_id', 4);
+            })
+            // ->whereHas('suratPernyataan', function ($query) {
+            //     $curUser = Auth::user();
+
+            //     $query->where('users_pic_id', $curUser->id)
+            //         ->where('status_id', 4)
+            //         ->where(function ($q) {
+            //             // If PKS exists, its status_id must be 4
+            //             $q->whereDoesntHave('perjanjianKerjaSama')
+            //                 ->orWhereHas('perjanjianKerjaSama', function ($pks) {
+            //                     $pks->where('status_id', 4);
+            //                 });
+            //         });
+            // })
+            ->whereHas('fpkk', function ($query) {
+                $query->where('status_id', 4);
+            })
+            ->select('id', 'no_proposal', 'lembaga_penerima_bantuan_id', 'tahun','program_kegiatan','tema_id','users_pic_id')
+            ->chunk(1000, function ($proposals) use (&$proposalOptions) {
+                foreach ($proposals as $proposal) {
+                    $data_termin_detail = [];
+                            if ($proposal->fpkk && $proposal->fpkk->termins && $proposal->fpkk->termins->count() > 0) {
+                                $data_termin_detail = $proposal->fpkk->termins->map(function ($item, $idx) {
+                                    return [
+                                        'id' => $idx + 1,
+                                        'tanggal_termin' => $item->tanggal,
+                                        'nominal' => $item->nominal,
+                                    ];
+                                })->toArray();
+                            }
+                    
+                    $namaLembaga = $proposal->lembagaPenerimaBantuan ? $proposal->lembagaPenerimaBantuan->nama : '';
+
+                    $namaPIC = $proposal->users_pic->name ?? $proposal->users->name ?? '-';
+                    $picId = $proposal->suratPernyataan->perjanjianKerjaSama->users_pic_id ?? $proposal->suratPernyataan->users_pic_id ?? '-';
+
+                    $proposalOptions[] = [
+                        'label' => $proposal->no_proposal . ' | ' . $namaLembaga,   
+                        'value' => $proposal->id,
+                        'data_tahun' => $proposal->tahun ?? null,
+                        'data_nama_assessment' => $proposal->assessment->nama_file ?? '-',
+                        'data_nama_lembaga' => $namaLembaga,
+                        'data_program_kegiatan' => $proposal->program_kegiatan ?? '-', 
+                        'data_nilai_pencairan' => $proposal->assessment ? $proposal->assessment->jumlah_bantuan_disetujui : null,
+                        'data_termin' => $proposal->assessment ? $proposal->assessment->termin_pencairan : null,
+                        'data_sektor_tjsl' => $proposal->tema ? $proposal->tema->tema : '-',
+                        'data_pic_name' => $namaPIC,
+                        'data_pic_id' => $picId,
+                        'data_termin_detail' => $data_termin_detail, 
+
+                    ];
+                }
+            });
+               
+           return Inertia::render('TJSL/MasterData/SPM_PUM/Create', [
+            'active' => 'fpkk',
+            'proposals' => $proposalOptions,
+        ]);
     }
+
+    
 }

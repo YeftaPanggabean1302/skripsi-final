@@ -19,13 +19,13 @@ interface SPM_PUM {
     nama_lembaga_penerima_bantuan: string;
     no_proposal: string;
     nama_file_assessment: string;
-    tanggal_fpkk: string;
+    program_kegiatan: string;
     nama_kegiatan: string;
     nama_pic: string;
     dokument: File[] | null;
     nilai_pencairan?: string | number;
     termin_pencairan?: string;
-    nomor_fpkk?: string;
+    sektor_tjsl: string;
 }
 
 const Create = () => {
@@ -43,13 +43,13 @@ const Create = () => {
         tahun: "",
         no_proposal: "",
         nama_file_assessment: "",
-        tanggal_fpkk: "",
+        program_kegiatan: "",
         nama_kegiatan: "",
         nama_pic: "",
         dokument: null,
         nilai_pencairan: "",
         termin_pencairan: "",
-        nomor_fpkk: "",
+        sektor_tjsl: "",
     });
     const [errors, setErrors] = useState<{ [key: string]: string | null }>({
         proposal_id: null,
@@ -63,6 +63,7 @@ const Create = () => {
         nilai_pencairan: null,
         termin_pencairan: null,
         nomor_fpkk: null,
+        sektor_tjsl: null,
     });
     const [terminData, setTerminData] = useState([]);
     const [numberOfTermins, setNumberOfTermins] = useState(3); // Default to 3 rows
@@ -79,7 +80,15 @@ const Create = () => {
 
     useEffect(() => {
         setProposalList(props.proposals || []);
-    }, [props.proposals]);
+        // Set terminData dari props.termin_detail jika ada
+        if (
+            Array.isArray(props.termin_detail) &&
+            props.termin_detail.length > 0
+        ) {
+            setTerminData(props.termin_detail as any[]);
+            setNumberOfTermins(props.termin_detail.length);
+        }
+    }, [props.proposals, props.termin_detail]);
 
     // Populate form fields when a proposal is selected
     useEffect(() => {
@@ -95,15 +104,26 @@ const Create = () => {
                 no_proposal: selected.label?.split("|")[0]?.trim() || "",
                 nama_lembaga_penerima_bantuan: selected.data_nama_lembaga || "",
                 nama_file_assessment: selected.data_nama_assessment || "",
+                program_kegiatan: selected.data_program_kegiatan || "",
                 nilai_pencairan: selected.data_nilai_pencairan || "",
                 termin_pencairan: selected.data_termin || "",
+                sektor_tjsl: selected.data_sektor_tjsl || "",
                 nama_pic: selected.data_pic_name || "",
                 users_pic_id: selected.data_pic_id || 0,
             }));
             const terminCount = Number(selected.data_termin) || 0;
             setNumberOfTermins(terminCount);
-            setTerminData([]); // Reset terminData so TableDetail re-initializes
-            // Reset errors related to proposal selection
+
+            // Tambahkan ini:
+            if (
+                selected.data_termin_detail &&
+                Array.isArray(selected.data_termin_detail)
+            ) {
+                setTerminData(selected.data_termin_detail);
+            } else {
+                setTerminData([]); // Reset jika tidak ada data termin
+            }
+
             setErrors((prevErrors) => ({
                 ...prevErrors,
                 proposal_id: null,
@@ -242,11 +262,13 @@ const Create = () => {
                             <InputForm
                                 type="text"
                                 label="Program Kegiatan"
-                                name="tahun"
-                                onChange={handleSpmPumChange("tahun")}
-                                value={formSpmPum.tahun || ""}
+                                name="program_kegiatan"
+                                onChange={handleSpmPumChange(
+                                    "program_kegiatan",
+                                )}
+                                value={formSpmPum.program_kegiatan || ""}
                                 required={true}
-                                errorMessage={errors.tahun}
+                                errorMessage={errors.program_kegiatan}
                                 readOnly
                             />
                         </div>
@@ -254,13 +276,11 @@ const Create = () => {
                             <InputForm
                                 type="text"
                                 label="Sektor TJSL"
-                                name="termin_pencairan"
-                                onChange={handleSpmPumChange(
-                                    "termin_pencairan",
-                                )}
-                                value={formSpmPum.termin_pencairan || ""}
+                                name="sektor_tjsl"
+                                onChange={handleSpmPumChange("sektor_tjsl")}
+                                value={formSpmPum.sektor_tjsl || ""}
                                 required={true}
-                                errorMessage={errors.termin_pencairan}
+                                errorMessage={errors.sektor_tjsl}
                                 readOnly
                             />
                         </div>
@@ -269,32 +289,62 @@ const Create = () => {
                     <div className="row mt-3">
                         <div className="col-6">
                             <InputForm
+                                placeholder="Nama PIC"
                                 type="text"
-                                label="Nama PIC PT SMI"
-                                name="tahun"
-                                onChange={handleSpmPumChange("tahun")}
-                                value={formSpmPum.tahun || ""}
+                                label="Nama PIC"
+                                name="nama_pic"
+                                onChange={handleSpmPumChange("nama_pic")}
+                                value={formSpmPum.nama_pic || ""}
                                 required={true}
-                                errorMessage={errors.tahun}
+                                errorMessage={errors.nama_pic}
                                 readOnly
                             />
                         </div>
                     </div>
-
-                    <div className="row mt-3">
-                        <div className="col-12">
-                            <TableDetail
-                                totalTermin={
-                                    formSpmPum.nilai_pencairan
-                                        ? Number(formSpmPum.nilai_pencairan)
-                                        : 0
-                                }
-                                numberOfRows={numberOfTermins}
-                                onDataChange={handleTerminDataChange}
-                                initialData={terminData}
-                            />
-                        </div>
-                    </div>
+                    {formSpmPum.no_proposal && (
+                        <>
+                            <div
+                                className="col-12 px-1 mb-1 text-center"
+                                style={{
+                                    overflow: "hidden",
+                                    paddingLeft: "1.1em",
+                                }}
+                            >
+                                <svg
+                                    width="100%"
+                                    height="1"
+                                    viewBox="0.5 0 90 1.6"
+                                    preserveAspectRatio="none"
+                                    fill="none"
+                                    xmlns="http://www.w3.org/2000/svg"
+                                >
+                                    <line
+                                        y1="0.5"
+                                        x2="100"
+                                        y2="0.5"
+                                        stroke="#C6C6C9"
+                                        strokeDasharray="1 1"
+                                    />
+                                </svg>
+                            </div>
+                            <div className="row mt-3">
+                                <div className="col-12">
+                                    <TableDetail
+                                        totalTermin={
+                                            formSpmPum.nilai_pencairan
+                                                ? Number(
+                                                      formSpmPum.nilai_pencairan,
+                                                  )
+                                                : 0
+                                        }
+                                        numberOfRows={numberOfTermins}
+                                        onDataChange={handleTerminDataChange}
+                                        initialData={terminData}
+                                    />
+                                </div>
+                            </div>
+                        </>
+                    )}
 
                     {/* Show error below TableDetail if exists */}
 
