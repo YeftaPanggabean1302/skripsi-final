@@ -368,4 +368,16 @@ class PermissionConstant
     const TJSL_PKS_VIEW = 'tjsl-pks-view';
     const TJSL_PKS_EDIT = 'tjsl-pks-edit';
     const TJSL_PKS_CHANGE_PIC = 'tjsl-pks-change-pic';
+
+    const TJSL_SPM_PUM_VIEW = 'tjsl-spmpum-view';
+    const TJSL_SPM_PUM_CREATE = 'tjsl-spmpum-create';
+    const TJSL_SPM_PUM_EDIT = 'tjsl-spmpum-edit';
+    const TJSL_SPM_PUM_DELETE = 'tjsl-spmpum-delete';
+    const TJSL_SPM_PUM_CHANGE_PIC = 'tjsl-spmpum-change-pic';
+
+    const TJSL_BAST_VIEW = 'tjsl-bast-view';
+    const TJSL_BAST_CREATE = 'tjsl-bast-create';
+    const TJSL_BAST_EDIT = 'tjsl-bast-edit';
+    const TJSL_BAST_DELETE = 'tjsl-bast-delete';
+    const TJSL_BAST_CHANGE_PIC = 'tjsl-bast-change-pic';
 }
