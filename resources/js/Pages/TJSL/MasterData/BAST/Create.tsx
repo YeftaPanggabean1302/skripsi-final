@@ -1,0 +1,382 @@
+import { CancelButton } from "@/Components/TJSL/Components/Buttons/CancelButton";
+import { SubmitButton } from "@/Components/TJSL/Components/Buttons/SubmitButton";
+import { CardForm } from "@/Components/TJSL/Components/Cards/CardForm";
+import { DraftButton } from "@/Components/TJSL/Components/Buttons/DraftButtons";
+import FileInputForms from "@/Components/TJSL/Components/Forms/FileInputForms";
+import InputForm from "@/Components/TJSL/Components/Forms/InputForms";
+import { EndPointRouteTJSL, RouteTJSL } from "@/Enums/TJSL/RouteTJSL";
+import MainTJSL from "@/Layouts/MainTJSL";
+import React, { useState, useEffect } from "react";
+import { usePage } from "@inertiajs/inertia-react";
+import Select from "react-dropdown-select";
+import Axios from "axios";
+import SelectForm from "@/Components/PUMK/Components/Forms/SelectForms";
+import { YearList } from "@/Enums/YearList";
+import InputDecimalNumber from "@/Components/TJSL/Components/Forms/InputDecimalNumber";
+import SelectRadio from "@/Components/TJSL/Components/Forms/SelectRadio";
+
+interface FormState {
+    proposal_id: number;
+    no_proposal: string;
+    tahun_penyaluran?: string;
+    tanggal_bast?: string;
+    images?: File[] | null;
+    diperlukan_pks?: string;
+}
+
+interface Bast {
+    proposal_id?: number;
+    tahun_penyaluran?: string;
+    no_proposal?: string;
+    nama_lembaga_penerima_bantuan?: string;
+    alamat_lembaga_penerima_bantuan?: string;
+    nama_file_assessment?: string;
+    nominal_yang_disetujui?: string;
+    tanggal_assessment?: string;
+    tanggal_bast?: string;
+    sektor_tjsl?: string;
+    program_kegiatan?: string;
+    pic_pt_smi?: string;
+    images: File[] | null;
+    wording?: string;
+}
+
+const Create = () => {
+    const { props } = usePage();
+
+    const [formState, setFormState] = useState<FormState>({
+        proposal_id: 0,
+        no_proposal: "",
+        tahun_penyaluran: "",
+        tanggal_bast: "",
+        images: null,
+    });
+
+    const [proposalList, setProposalList] = useState<any>([]);
+    const [loading, setLoading] = useState(false);
+    const [selectedProposalId, setSelectedProposalId] = useState<string | number>(null);
+
+    const [formBast, setBast] = useState<Bast>({
+        proposal_id: 0,
+        tahun_penyaluran: "",
+        no_proposal: "",
+        nama_lembaga_penerima_bantuan: "",
+        alamat_lembaga_penerima_bantuan: "",
+        nama_file_assessment: "",
+        nominal_yang_disetujui: "",
+        tanggal_assessment: "",
+        tanggal_bast: "",
+        sektor_tjsl: "",
+        program_kegiatan: "",
+        pic_pt_smi: "",
+        images: null,
+        wording: "",
+    });
+
+    const [errors, setErrors] = useState<{ [key: string]: string | null }>({
+        proposal_id: null,
+        tahun_penyaluran: null,
+        no_proposal: null,
+        nama_lembaga_penerima_bantuan: null,
+        alamat_lembaga_penerima_bantuan: null,
+        nama_file_assessment: null,
+        nominal_yang_disetujui: null,
+        tanggal_assessment: null,
+        tanggal_bast: null,
+        sektor_tjsl: null,
+        program_kegiatan: null,
+        pic_pt_smi: null,
+        images: null,
+    });
+
+    const setFieldError = (field: string, message: string) => {
+        setErrors((prevErrors) => ({
+            ...prevErrors,
+            [field]: message,
+        }));
+    };
+
+    const handleChange = (key: keyof FormState) => (value: any) => {
+        setFormState((prevState) => ({
+            ...prevState,
+            [key]: value,
+        }));
+    };
+
+    const handleFileChange = (selectedFiles: File[] | null) => {
+        setFormState((prevState) => ({
+            ...prevState,
+            images: selectedFiles,
+        }));
+    };
+
+    useEffect(() => {
+        setProposalList(props.proposals);
+    }, []);
+
+    useEffect(() => {
+        handleProposalChange(selectedProposalId);
+    }, [selectedProposalId]);
+
+    const handleProposalChange = async (proposal_id) => {
+        if (!proposal_id) return;
+        setLoading(true);
+        try {
+            const response = await Axios.post(
+                `${EndPointRouteTJSL.SuratPernyataanGetDataProposal}`,
+                { proposal_id: proposal_id },
+            );
+            const data = response.data;
+            setFormState((prev) => ({
+                ...prev,
+                proposal_id: data.proposal_id || 0,
+                no_proposal: data.no_proposal || "",
+                tahun_penyaluran: data.tahun || "",
+            }));
+            setBast((prev) => ({
+                ...prev,
+                proposal_id: data.proposal_id || 0,
+                tahun_penyaluran: data.tahun || "",
+                no_proposal: data.no_proposal || "",
+                nama_lembaga_penerima_bantuan: data.nama_lembaga_penerima_bantuan || "",
+                alamat_lembaga_penerima_bantuan: data.alamat_lembaga_penerima_bantuan || "",
+                nama_file_assessment: data.nama_file_assessment || "",
+                nominal_yang_disetujui: data.nominal_yang_disetujui || "",
+                tanggal_assessment: data.tanggal_assessment || "",
+                sektor_tjsl: data.sektor_tjsl || "",
+                program_kegiatan: data.program_kegiatan || "",
+                pic_pt_smi: data.pic_pt_smi || "",
+                wording: "",
+            }));
+        } catch (error) {
+            // handle error
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    return (
+        <MainTJSL
+            header="BAST"
+            title="Daftar BAST"
+            secondTitle="Tambah Baru BAST"
+            titleLinks={[RouteTJSL.Bast]}
+        >
+            <CardForm formTitle="Tambah Baru BAST">
+                <div className="row justify-content-center">
+                    <div className="col-6">
+                        <InputForm
+                            type="text"
+                            label="Tahun Penyaluran"
+                            name="tahun_penyaluran"
+                            value={formBast.tahun_penyaluran}
+                            errorMessage={errors.tahun_penyaluran}
+                            addClassLabel="text-primary-tjsl fs-8"
+                            className="fs-9"
+                            readOnly={true}
+                        />
+                    </div>
+                    <div className="col-6">
+                        <div className="form-group mb-0">
+                            <label className={`text-primary-tjsl fs-8 `}>
+                                <span>{"Nomor Proposal"}</span>
+                                <span style={{ color: "red" }}> *</span>
+                            </label>
+                            <Select
+                                multi={false}
+                                placeholder="Pilih nomor proposal"
+                                values={
+                                    selectedProposalId
+                                        ? [
+                                            proposalList.find(
+                                                (p) => String(p.id) === String(selectedProposalId)
+                                            ) || {},
+                                        ]
+                                        : []
+                                }
+                                onChange={(selected) => {
+                                    const selectedId = selected[0]?.id || null;
+                                    setSelectedProposalId(selectedId);
+                                }}
+                                options={proposalList ? proposalList : []}
+                                loading={loading}
+                                clearOnBlur={true}
+                                style={{
+                                    minWidth: "17vw",
+                                    backgroundColor: "#FFFFFF",
+                                    borderRadius: "8px",
+                                    fontSize: "0.9rem",
+                                }}
+                                labelField="no_proposal"
+                                valueField="id"
+                                searchable={true}
+                                searchBy="no_proposal"
+                                className={`${errors.no_proposal
+                                    ? "form-control is-invalid"
+                                    : ""
+                                    }`}
+                            />
+                            {errors.no_proposal && (
+                                <div
+                                    className="fs-10"
+                                    style={{
+                                        width: "100%",
+                                        color: "#dc3545",
+                                        marginTop: ".25rem",
+                                        fontSize: "80%",
+                                    }}
+                                >
+                                    "Nomor Proposal" dibutuhkan.
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                </div>
+                <div className="row justify-content-center mt-2">
+                    <div className="col-6">
+                        <InputForm
+                            type="text"
+                            label="Nama File Assessment"
+                            name="nama_file_assessment"
+                            value={formBast.nama_file_assessment}
+                            errorMessage={errors.nama_file_assessment}
+                            addClassLabel="text-primary-tjsl fs-8"
+                            className="fs-9"
+                            readOnly={true}
+                        />
+                    </div>
+                    <div className="col-6">
+                        <InputDecimalNumber
+                            type="text"
+                            label="Nominal Yang Disetujui"
+                            name="nominal_yang_disetujui"
+                            value={formBast.nominal_yang_disetujui}
+                            readOnly={true}
+                            errorMessage={null}
+                            addClassLabel="text-primary-tjsl fs-8"
+                            className="fs-9"
+                            withBadge={true}
+                            wording={formBast.wording ?? ""}
+                        />
+                    </div>
+                </div>
+                <div className="row justify-content-center mt-2">
+                    <div className="col-6">
+                        <InputForm
+                            type="text"
+                            label="Nama Lembaga Penerima Bantuan"
+                            name="nama_lembaga_penerima_bantuan"
+                            value={formBast.nama_lembaga_penerima_bantuan}
+                            errorMessage={errors.nama_lembaga_penerima_bantuan}
+                            addClassLabel="text-primary-tjsl fs-8"
+                            className="fs-9"
+                            readOnly={true}
+                        />
+                    </div>
+                    <div className="col-6">
+                        <InputForm
+                            type="text"
+                            label="Sektor TJSL"
+                            name="sektor_tjsl"
+                            value={formBast.sektor_tjsl}
+                            errorMessage={errors.sektor_tjsl}
+                            addClassLabel="text-primary-tjsl fs-8"
+                            className="fs-9"
+                            readOnly={true}
+                        />
+                    </div>
+                </div>
+                <div className="row justify-content-center mt-2">
+                    <div className="col-6">
+                        <InputForm
+                            type="text"
+                            label="PIC PT.SMI"
+                            name="pic_pt_smi"
+                            value={formBast.pic_pt_smi}
+                            errorMessage={errors.pic_pt_smi}
+                            addClassLabel="text-primary-tjsl fs-8"
+                            className="fs-9"
+                            readOnly={true}
+                        />
+                    </div>
+                    <div className="col-6">
+                        <InputForm
+                            type="text"
+                            label="Program Kegiatan"
+                            name="program_kegiatan"
+                            value={formBast.program_kegiatan}
+                            errorMessage={errors.program_kegiatan}
+                            addClassLabel="text-primary-tjsl fs-8"
+                            className="fs-9"
+                            readOnly={true}
+                        />
+                    </div>
+                </div>
+                <div className="row justify-content-center mt-2">
+                    <div className="col-6">
+                        <InputForm
+                            type="date"
+                            label="Tanggal BAST"
+                            name="tanggal_bast"
+                            placeholder="Pilih tanggal BAST"
+                            value={formState.tanggal_bast}
+                            onChange={handleChange("tanggal_bast")}
+                            errorMessage={errors.tanggal_bast}
+                            addClassLabel="text-primary-tjsl fs-8"
+                            className="fs-9"
+                            required={true}
+                        />
+                    </div>
+                    <div className="col-6">
+                        <FileInputForms
+                            label="Upload Dokumen BAST"
+                            placeholder="Masukan file BAST"
+                            onChange={handleFileChange}
+                            required={true}
+                            acceptTypes="pdf"
+                            errorMessage={errors.images}
+                            multiple={false}
+                            addClassLabel="text-primary-tjsl fs-8 mt-2"
+                            maxSize={10}
+                        />
+                    </div>
+                </div>
+                <div className="row justify-content-center mt-4">
+                    <div className="col-12">
+                        <div className="form-group">
+                            <CancelButton addClass="fs-8" />
+                            <DraftButton
+                                data={{
+                                    form: formState,
+                                    status: "Draft",
+                                }}
+                                url={`${EndPointRouteTJSL.BastStore}`}
+                                addClass="ml-2 text-[#00558D]"
+                                requiredFields={[
+                                    "proposal_id",
+                                    "no_proposal",
+                                ]}
+                                setFieldError={setFieldError}
+                                disabled={!formState.no_proposal}
+                            />
+                            <SubmitButton
+                                data={{ form: formState, status: "Selesai" }}
+                                url={EndPointRouteTJSL.BastStore}
+                                addClass="ml-2 fs-8"
+                                setFieldError={setFieldError}
+                                requiredFields={[
+                                    "proposal_id",
+                                    "no_proposal",
+                                    "tanggal_bast",
+                                    "images",
+                                ]}
+                            />
+                        </div>
+                    </div>
+                </div>
+            </CardForm>
+        </MainTJSL >
+    );
+};
+
+export default Create;
