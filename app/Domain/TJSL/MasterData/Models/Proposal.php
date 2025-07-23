@@ -75,4 +75,9 @@ class Proposal extends Model
     {
         return $this->hasOne(SuratPernyataan::class, 'proposal_id', 'id');
     }
+
+    public function bast()
+    {
+        return $this->hasOne(BastTjsl::class, 'proposal_id', 'id');
+    }
 }

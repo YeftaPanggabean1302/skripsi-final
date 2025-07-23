@@ -237,3 +237,23 @@ export const TableSpmPumColumns = [
     { header: "Aksi", accessorKey: "id" }
 ];  
 
+export const TableBastColumns = [
+    { header: "Tahun Penyaluran", accessorKey: "tahun_penyaluran" },
+    { header: "Nomor Proposal", accessorKey: "nomor_proposal" },
+    { header: "Nama File Assessment", accessorKey: "nama_assessment" },
+    { header: "Lembaga Penerima Bantuan", accessorKey: "lembaga_penerima_bantuan" },
+    { header: "Tanggal BAST", accessorKey: "tanggal_bast" },
+    { header: "Status", accessorKey: "status" },
+    { header: "Aksi", accessorKey: "id" }
+];
+
+export const TableBastPicColumns = [
+    { header: "Tahun Penyaluran", accessorKey: "tahun_penyaluran" },
+    { header: "Nomor Proposal", accessorKey: "nomor_proposal" },
+    { header: "Nama File Assessment", accessorKey: "nama_assessment" },
+    { header: "Lembaga Penerima Bantuan", accessorKey: "lembaga_penerima_bantuan" },
+    { header: "Tanggal BAST", accessorKey: "tanggal_bast" },
+    { header: "PIC PT.SMI", accessorKey: "pic_pt_smi" },
+    { header: "Status", accessorKey: "status" },
+    { header: "Aksi", accessorKey: "id" }
+];

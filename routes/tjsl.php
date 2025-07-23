@@ -22,6 +22,7 @@ use App\Http\Controllers\TJSL\FPKK\IndexController as FpkkController;
 use App\Http\Controllers\TJSL\MasterData\SuratPernyataan\IndexController as SuratPernyataanController;
 use App\Http\Controllers\TJSL\MasterData\Pks\IndexController as PksController;
 use App\Http\Controllers\TJSL\SPM_PUM\IndexController as SPM_PUMIndexController;
+use App\Http\Controllers\TJSL\MasterData\Bast\IndexController as BastController;
 
 
 Route::middleware('auth')->group(function () {
@@ -344,4 +345,31 @@ Route::middleware('auth')->group(function () {
         Route::get('/detail/{id}', [SPM_PUMIndexController::class, 'detail'])->name('spm_pum.detail');
         Route::get('/edit/{id}', [SPM_PUMIndexController::class, 'edit'])->name('spm_pum.edit');
      });
+
+
+    Route::prefix('bast')->group(function () {
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_BAST_VIEW)
+            ->get('/', [BastController::class, 'index'])->name("bast.index");
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_BAST_VIEW)
+            ->get('/list', [BastController::class, 'list'])->name("bast.list");
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_BAST_CREATE)
+            ->get('/create', [BastController::class, 'create'])->name("bast.create");
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_BAST_CREATE)
+            ->post("/create", [BastController::class, 'store'])->name("bast.store");
+        Route::post('/get-proposal', [BastController::class, 'getDataProposal'])->name('bast.get-proposal');
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_BAST_EDIT)
+            ->get('/edit/{id}', [BastController::class, 'edit'])->name("bast.edit");
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_BAST_VIEW)
+            ->get('/detail/{id}', [BastController::class, 'detail'])->name("bast.detail");
+        Route::get("historylog/{id}", [BastController::class, 'getHistoryLogs']);
+        Route::get('/download/{id}', [BastController::class, 'download']);
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_BAST_EDIT)
+            ->post('/update', [BastController::class, 'update'])->name("bast.update");
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_BAST_DELETE)
+            ->post('/delete/{id}', [BastController::class, 'destroy'])->name("bast.delete");
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_BAST_CHANGE_PIC)
+            ->post('edit-pic/{id}', [BastController::class, 'editPic'])->name("bast.edit-pic");
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_BAST_CHANGE_PIC)
+            ->post('/refresh-detail/{id}', [BastController::class, 'refreshDetail'])->name('bast.refresh-detail');
+    });
 });
