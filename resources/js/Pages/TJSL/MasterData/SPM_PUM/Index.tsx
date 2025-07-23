@@ -1,5 +1,5 @@
 import React from "react";
-import TableTJSL from "@/Components/TJSL/Components/Table/LembagaPenyalur/TableTJSL";
+import TableTJSL from "@/Components/TJSL/Components/Table/Assessment/TableTJSL";
 import { EndPointRouteTJSL, RouteTJSL } from "@/Enums/TJSL/RouteTJSL";
 import MainTJSL from "@/Layouts/MainTJSL";
 import { TableSpmPumColumns } from "@/Modules/TJSL/Data/Table";
@@ -17,8 +17,10 @@ const Index = () => {
                 linkDetail={`${RouteTJSL.DetailSPM_PUM}`}
                 columns={TableSpmPumColumns}
                 apiEndpoint={`${EndPointRouteTJSL.SPM_PUMList}`}
-                yearFormatColumn={["tahun"]}
+                yearFormatColumn={["tahun", "termin"]}
+                toCurrencyColumn={["nilai_pencairan"]}
                 showButtonAdd={true}
+                picOptions={[]}
             />
         </MainTJSL>
     );

@@ -2,8 +2,6 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Domain\IAM\Constants\PermissionConstant;
-use App\Domain\PUMK\MasterData\Models\Assessment;
-use App\Domain\TJSL\MasterData\Models\MemoPenyaluran;
 use App\Http\Controllers\TJSL\DashboardController;
 use App\Http\Controllers\TJSL\MemoPayung\IndexController as MemoPayungController;
 use App\Http\Controllers\TJSL\Proposal\IndexController as Proposal;
@@ -30,10 +28,10 @@ Route::middleware('auth')->group(function () {
 
     Route::prefix("memo-payung")->group(function () {
 
-        Route::get("/", [MemoPayungController::class, 'index'])->name("memo-payung.index");
-        Route::get("/create", [MemoPayungController::class, 'create'])->name("memo-payung.create");
-        Route::get("/detail/{id}", [MemoPayungController::class, 'detail'])->name("memo-payung.detail");
-        Route::get("/edit/{id}", [MemoPayungController::class, 'edit'])->name("memo-payung.edit");
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_MEMO_PAYUNG_VIEW)->get("/", [MemoPayungController::class, 'index'])->name("memo-payung.index");
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_MEMO_PAYUNG_CREATE)->get("/create", [MemoPayungController::class, 'create'])->name("memo-payung.create");
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_MEMO_PAYUNG_VIEW)->get("/detail/{id}", [MemoPayungController::class, 'detail'])->name("memo-payung.detail");
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_MEMO_PAYUNG_EDIT)->get("/edit/{id}", [MemoPayungController::class, 'edit'])->name("memo-payung.edit");
         Route::post("/delete/{id}", [MemoPayungController::class, 'delete']);
 
         Route::get("/list", [MemoPayungController::class, 'list'])->name("memo-payung.list");
@@ -344,6 +342,12 @@ Route::middleware('auth')->group(function () {
         Route::get('/create', [SPM_PUMIndexController::class, 'create'])->name('spm_pum.create');
         Route::get('/detail/{id}', [SPM_PUMIndexController::class, 'detail'])->name('spm_pum.detail');
         Route::get('/edit/{id}', [SPM_PUMIndexController::class, 'edit'])->name('spm_pum.edit');
+        Route::get("/historylog/{id}", [SPM_PUMIndexController::class, 'getHistoryLogs']);
+       
+        
+        Route::post("/store", [SPM_PUMIndexController::class, 'store'])->name("spm_pum.store");
+        Route::post("/update", [SPM_PUMIndexController::class, 'update'])->name("spm_pum.update");
+
      });
 
 
