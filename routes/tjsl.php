@@ -28,10 +28,10 @@ Route::middleware('auth')->group(function () {
 
     Route::prefix("memo-payung")->group(function () {
 
-        Route::get("/", [MemoPayungController::class, 'index'])->name("memo-payung.index");
-        Route::get("/create", [MemoPayungController::class, 'create'])->name("memo-payung.create");
-        Route::get("/detail/{id}", [MemoPayungController::class, 'detail'])->name("memo-payung.detail");
-        Route::get("/edit/{id}", [MemoPayungController::class, 'edit'])->name("memo-payung.edit");
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_MEMO_PAYUNG_VIEW)->get("/", [MemoPayungController::class, 'index'])->name("memo-payung.index");
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_MEMO_PAYUNG_CREATE)->get("/create", [MemoPayungController::class, 'create'])->name("memo-payung.create");
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_MEMO_PAYUNG_VIEW)->get("/detail/{id}", [MemoPayungController::class, 'detail'])->name("memo-payung.detail");
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_MEMO_PAYUNG_EDIT)->get("/edit/{id}", [MemoPayungController::class, 'edit'])->name("memo-payung.edit");
         Route::post("/delete/{id}", [MemoPayungController::class, 'delete']);
 
         Route::get("/list", [MemoPayungController::class, 'list'])->name("memo-payung.list");
