@@ -283,6 +283,17 @@ const SidebarCustomTJSL = () => {
                                         //     //     PermissionPUMK.pumkSpmPumView.toString(),
                                         //     // ]),
                                         // },
+                                        {
+                                            text: "BAST",
+                                            link: "/tjsl/bast",
+                                            isActive: RouteActiveCheck(
+                                                urlAfterTjsl,
+                                                ["bast"],
+                                            ),
+                                            havePermission: PermissionCheck([
+                                                PermissionTJSL.tjslBastView.toString(),
+                                            ]),
+                                        },
                                     ],
                                     havePermission: PermissionCheck(
                                         [
