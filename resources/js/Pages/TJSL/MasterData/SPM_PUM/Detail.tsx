@@ -61,7 +61,7 @@ const Detail = () => {
                             <>
                                 <EditPicButton
                                     addClass="ml-2"
-                                    url={`${EndPointRouteTJSL.fpkkChangePic}/${details.id}`}
+                                    url={`${EndPointRouteTJSL.SPM_PUMEditPic}/${details.id}`}
                                     picOptions={picOptions}
                                     currentPic={details.pic_pt_smi}
                                 />
@@ -69,16 +69,16 @@ const Detail = () => {
                         ) : (
                             <>
                                 <EditButton
-                                    label="FPKK"
+                                    label="SPM/PUM"
                                     addClass="ml-2"
-                                    url={`${RouteTJSL.EditFpkk}/${details.id}`}
+                                    url={`${RouteTJSL.EditSPM_PUM}/${details.id}`}
                                 />
 
                                 {details?.status === "Draft" && (
                                     <DeleteButton
                                         addClass="ml-2"
-                                        apiUrl={`${EndPointRouteTJSL.fpkkDelete}/${details.id}`}
-                                        redirectUrl={`${RouteTJSL.Fpkk}`}
+                                        apiUrl={`${EndPointRouteTJSL.SPM_PUMDelete}/${details.id}`}
+                                        redirectUrl={`${RouteTJSL.SPM_PUM}`}
                                     />
                                 )}
                             </>
@@ -166,9 +166,9 @@ const Detail = () => {
 
                 <div className="col-2 px-0">
                     <WorkLogHistory
-                        header={"FPKK"}
+                        header={"SPM/PUM"}
                         message={"log history"}
-                        apiEndpoint={`${EndPointRouteTJSL.fpkkHistoryLog}/${
+                        apiEndpoint={`${EndPointRouteTJSL.SPM_PUMHistoryLog}/${
                             details?.id ?? 1
                         }`}
                     />

@@ -1,6 +1,6 @@
 import { CancelButton } from "@/Components/TJSL/Components/Buttons/CancelButton";
 import { DraftButton } from "@/Components/TJSL/Components/Buttons/DraftButtons";
-import { SubmitButton } from "@/Components/TJSL/Components/Buttons/FPKK/SubmitButton";
+import { SubmitButton } from "@/Components/TJSL/Components/Buttons/SPM_PUM/SubmitButton";
 import { CardForm } from "@/Components/TJSL/Components/Cards/CardForm";
 import InputDecimalNumber from "@/Components/TJSL/Components/Forms/InputDecimalNumber";
 import InputForm from "@/Components/TJSL/Components/Forms/InputForms";
@@ -316,7 +316,6 @@ const Create = () => {
                     <div className="row mt-3">
                         <div className="col-6">
                             <InputForm
-                                placeholder="Nama PIC"
                                 type="text"
                                 label="Nama PIC"
                                 name="nama_pic"
@@ -330,30 +329,6 @@ const Create = () => {
                     </div>
                     {formSpmPum.no_proposal && (
                         <>
-                            <div
-                                className="col-12 px-1 mb-1 text-center"
-                                style={{
-                                    overflow: "hidden",
-                                    paddingLeft: "1.1em",
-                                }}
-                            >
-                                <svg
-                                    width="100%"
-                                    height="1"
-                                    viewBox="0.5 0 90 1.6"
-                                    preserveAspectRatio="none"
-                                    fill="none"
-                                    xmlns="http://www.w3.org/2000/svg"
-                                >
-                                    <line
-                                        y1="0.5"
-                                        x2="100"
-                                        y2="0.5"
-                                        stroke="#C6C6C9"
-                                        strokeDasharray="1 1"
-                                    />
-                                </svg>
-                            </div>
                             <div className="row mt-3">
                                 <div className="col-12">
                                     <TableDetail
@@ -367,6 +342,7 @@ const Create = () => {
                                         numberOfRows={numberOfTermins}
                                         onDataChange={handleTerminDataChange}
                                         initialData={terminData}
+                                        errorMessage={tableDetailError}
                                     />
                                 </div>
                             </div>

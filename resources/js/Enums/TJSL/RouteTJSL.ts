@@ -263,4 +263,5 @@ export const EndPointRouteTJSL = {
     SPM_PUMEditPic: "/tjsl/spm-pum/edit-pic",
     SPM_PUMDownload: "/tjsl/spm-pum/download",
     SPM_PUMRefreshDetail: "/tjsl/spm-pum/refresh-detail",
+    SPM_PUMDelete: "/tjsl/spm-pum/delete",
 };

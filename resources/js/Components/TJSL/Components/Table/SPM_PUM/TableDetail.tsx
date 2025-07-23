@@ -6,6 +6,7 @@ interface TerminData {
     nominal: number | string;
     kwitansi?: File;
     invoice?: File | null;
+    uid?: number; // Optional, used for editing
 }
 
 interface TableDetailProps {
@@ -14,6 +15,7 @@ interface TableDetailProps {
     onDataChange?: (data: TerminData[]) => void;
     initialData?: TerminData[];
     readOnly?: boolean;
+    errorMessage?: string | null; // <-- add this line
 }
 
 export const TableDetail: React.FC<TableDetailProps> = ({
@@ -22,6 +24,7 @@ export const TableDetail: React.FC<TableDetailProps> = ({
     onDataChange,
     initialData = [],
     readOnly = false,
+    errorMessage = null, // <-- add this line
 }) => {
     const [terminData, setTerminData] = useState<TerminData[]>([]);
     const [totalTerminState, setTotalTerminState] =
@@ -42,6 +45,7 @@ export const TableDetail: React.FC<TableDetailProps> = ({
                 nominal: initialData[i]?.nominal || "",
                 kwitansi: initialData[i]?.kwitansi ?? undefined,
                 invoice: initialData[i]?.invoice ?? undefined,
+                uid: initialData[i]?.uid || 0, // Use uid if available
             });
         }
         // Only update state if data actually changed
@@ -75,6 +79,28 @@ export const TableDetail: React.FC<TableDetailProps> = ({
         return new Intl.NumberFormat("id-ID").format(
             parseInt(numericValue) || 0,
         );
+    };
+    // Helper to format month-year string (e.g., "2024-06" => "Juni 2024")
+    const formatMonthYear = (value: string) => {
+        if (!value) return "-";
+        const [year, month] = value.split("-");
+        if (!year || !month) return "-";
+        const monthNames = [
+            "",
+            "Januari",
+            "Februari",
+            "Maret",
+            "April",
+            "Mei",
+            "Juni",
+            "Juli",
+            "Agustus",
+            "September",
+            "Oktober",
+            "November",
+            "Desember",
+        ];
+        return `${monthNames[parseInt(month, 10)]} ${year}`;
     };
 
     const handleTerminDataChange = (data, value: string) => {
@@ -173,6 +199,7 @@ export const TableDetail: React.FC<TableDetailProps> = ({
                                 }}
                             >
                                 Kwitansi
+                                <span style={{ color: "red" }}> *</span>
                             </th>
                             <th
                                 className="text-center align-middle"
@@ -212,77 +239,202 @@ export const TableDetail: React.FC<TableDetailProps> = ({
                                         {formatNumber(item.nominal)}
                                     </span>
                                 </td>
-                                <td className="text-center align-middle">
+                                <td className="align-middle">
                                     {readOnly ? (
                                         <span>
                                             {typeof item.kwitansi === "string"
                                                 ? item.kwitansi
                                                 : item.kwitansi?.name ?? "-"}
                                         </span>
-                                    ) : (
-                                        //taro disini
-                                        <label
-                                            className="text-primary"
-                                            style={{ cursor: "pointer" }}
+                                    ) : item.kwitansi ? (
+                                        // Jika sudah upload, nama file di kiri, tombol di kanan
+                                        <div
+                                            className="d-flex justify-content-between align-items-center"
+                                            style={{ width: "100%" }}
                                         >
-                                            Upload file
-                                            <input
-                                                type="file"
-                                                hidden
-                                                onChange={(e) =>
-                                                    e.target.files?.[0] &&
-                                                    setTerminData((prev) =>
-                                                        prev.map((itm) =>
-                                                            itm.id === item.id
-                                                                ? {
-                                                                      ...itm,
-                                                                      kwitansi:
-                                                                          e
-                                                                              .target
-                                                                              .files?.[0],
-                                                                  }
-                                                                : itm,
-                                                        ),
-                                                    )
-                                                }
-                                            />
-                                        </label>
+                                            <span
+                                                style={{
+                                                    fontSize: "0.95em",
+                                                    overflow: "hidden",
+                                                    textOverflow: "ellipsis",
+                                                    whiteSpace: "nowrap",
+                                                    maxWidth: "70%",
+                                                }}
+                                            >
+                                                {typeof item.kwitansi ===
+                                                "string"
+                                                    ? item.kwitansi
+                                                    : item.kwitansi.name}
+                                            </span>
+                                            <label
+                                                className="text-primary"
+                                                style={{
+                                                    cursor: "pointer",
+                                                    marginBottom: 0,
+                                                    marginLeft: "8px",
+                                                    fontWeight: "bold",
+                                                }}
+                                            >
+                                                Upload file
+                                                <input
+                                                    type="file"
+                                                    hidden
+                                                    onChange={(e) =>
+                                                        e.target.files?.[0] &&
+                                                        setTerminData((prev) =>
+                                                            prev.map((itm) =>
+                                                                itm.id ===
+                                                                item.id
+                                                                    ? {
+                                                                          ...itm,
+                                                                          kwitansi:
+                                                                              e
+                                                                                  .target
+                                                                                  .files?.[0],
+                                                                      }
+                                                                    : itm,
+                                                            ),
+                                                        )
+                                                    }
+                                                />
+                                            </label>
+                                        </div>
+                                    ) : (
+                                        // Jika belum upload, tombol di tengah
+                                        <div
+                                            className="d-flex justify-content-center align-items-center"
+                                            style={{ width: "100%" }}
+                                        >
+                                            <label
+                                                className="text-primary"
+                                                style={{
+                                                    cursor: "pointer",
+                                                    marginBottom: 0,
+                                                    fontWeight: "bold",
+                                                }}
+                                            >
+                                                Upload file
+                                                <input
+                                                    type="file"
+                                                    hidden
+                                                    onChange={(e) =>
+                                                        e.target.files?.[0] &&
+                                                        setTerminData((prev) =>
+                                                            prev.map((itm) =>
+                                                                itm.id ===
+                                                                item.id
+                                                                    ? {
+                                                                          ...itm,
+                                                                          kwitansi:
+                                                                              e
+                                                                                  .target
+                                                                                  .files?.[0],
+                                                                      }
+                                                                    : itm,
+                                                            ),
+                                                        )
+                                                    }
+                                                />
+                                            </label>
+                                        </div>
                                     )}
                                 </td>
-                                <td className="text-center align-middle">
+                                <td className="align-middle">
                                     {readOnly ? (
                                         <span>
                                             {typeof item.invoice === "string"
                                                 ? item.invoice
                                                 : item.invoice?.name ?? "-"}
                                         </span>
-                                    ) : (
-                                        <label
-                                            className="text-primary"
-                                            style={{ cursor: "pointer" }}
+                                    ) : item.invoice ? (
+                                        <div
+                                            className="d-flex justify-content-between align-items-center"
+                                            style={{ width: "100%" }}
                                         >
-                                            Upload file
-                                            <input
-                                                type="file"
-                                                hidden
-                                                onChange={(e) =>
-                                                    e.target.files?.[0] &&
-                                                    setTerminData((prev) =>
-                                                        prev.map((itm) =>
-                                                            itm.id === item.id
-                                                                ? {
-                                                                      ...itm,
-                                                                      invoice:
-                                                                          e
-                                                                              .target
-                                                                              .files?.[0],
-                                                                  }
-                                                                : itm,
-                                                        ),
-                                                    )
-                                                }
-                                            />
-                                        </label>
+                                            <span
+                                                style={{
+                                                    fontSize: "0.95em",
+                                                    overflow: "hidden",
+                                                    textOverflow: "ellipsis",
+                                                    whiteSpace: "nowrap",
+                                                    maxWidth: "70%",
+                                                }}
+                                            >
+                                                {typeof item.invoice ===
+                                                "string"
+                                                    ? item.invoice
+                                                    : item.invoice.name}
+                                            </span>
+                                            <label
+                                                className="text-primary"
+                                                style={{
+                                                    cursor: "pointer",
+                                                    marginBottom: 0,
+                                                    marginLeft: "8px",
+                                                    fontWeight: "bold",
+                                                }}
+                                            >
+                                                Upload file
+                                                <input
+                                                    type="file"
+                                                    hidden
+                                                    onChange={(e) =>
+                                                        e.target.files?.[0] &&
+                                                        setTerminData((prev) =>
+                                                            prev.map((itm) =>
+                                                                itm.id ===
+                                                                item.id
+                                                                    ? {
+                                                                          ...itm,
+                                                                          invoice:
+                                                                              e
+                                                                                  .target
+                                                                                  .files?.[0],
+                                                                      }
+                                                                    : itm,
+                                                            ),
+                                                        )
+                                                    }
+                                                />
+                                            </label>
+                                        </div>
+                                    ) : (
+                                        <div
+                                            className="d-flex justify-content-center align-items-center"
+                                            style={{ width: "100%" }}
+                                        >
+                                            <label
+                                                className="text-primary"
+                                                style={{
+                                                    cursor: "pointer",
+                                                    marginBottom: 0,
+                                                    fontWeight: "bold",
+                                                }}
+                                            >
+                                                Upload file
+                                                <input
+                                                    type="file"
+                                                    hidden
+                                                    onChange={(e) =>
+                                                        e.target.files?.[0] &&
+                                                        setTerminData((prev) =>
+                                                            prev.map((itm) =>
+                                                                itm.id ===
+                                                                item.id
+                                                                    ? {
+                                                                          ...itm,
+                                                                          invoice:
+                                                                              e
+                                                                                  .target
+                                                                                  .files?.[0],
+                                                                      }
+                                                                    : itm,
+                                                            ),
+                                                        )
+                                                    }
+                                                />
+                                            </label>
+                                        </div>
                                     )}
                                 </td>
                             </tr>
@@ -374,6 +526,21 @@ export const TableDetail: React.FC<TableDetailProps> = ({
                     </tbody>
                 </table>
             </div>
+            {/* Error Message */}
+            {errorMessage && (
+                <div
+                    className="fs-10"
+                    style={{
+                        width: "100%",
+                        color: "#FF0000",
+                        marginTop: ".25rem",
+                        fontSize: "80%",
+                        textAlign: "left",
+                    }}
+                >
+                    {errorMessage}
+                </div>
+            )}
         </>
     );
 };

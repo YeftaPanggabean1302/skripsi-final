@@ -341,8 +341,11 @@ Route::middleware('auth')->group(function () {
         Route::get('/create', [SPM_PUMIndexController::class, 'create'])->name('spm_pum.create');
         Route::get('/detail/{id}', [SPM_PUMIndexController::class, 'detail'])->name('spm_pum.detail');
         Route::get('/edit/{id}', [SPM_PUMIndexController::class, 'edit'])->name('spm_pum.edit');
+        Route::get("/historylog/{id}", [SPM_PUMIndexController::class, 'getHistoryLogs']);
+       
         
         Route::post("/store", [SPM_PUMIndexController::class, 'store'])->name("spm_pum.store");
+        Route::post("/update", [SPM_PUMIndexController::class, 'update'])->name("spm_pum.update");
 
      });
 });
