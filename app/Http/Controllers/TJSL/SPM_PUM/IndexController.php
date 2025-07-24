@@ -147,8 +147,7 @@ class IndexController extends Controller
                     $namaLembaga = $proposal->lembagaPenerimaBantuan ? $proposal->lembagaPenerimaBantuan->nama : '';
 
                     $namaPIC = $proposal->users_pic->name ?? $proposal->users->name ?? '-';
-                    $picId = $proposal->suratPernyataan->perjanjianKerjaSama->users_pic_id ?? $proposal->suratPernyataan->users_pic_id ?? '-';
-
+                    $picId = $proposal->fpkk->users_pic_id ?? null;
                     $proposalOptions[] = [
                         'label' => $proposal->no_proposal . ' | ' . $namaLembaga,   
                         'value' => $proposal->id,
