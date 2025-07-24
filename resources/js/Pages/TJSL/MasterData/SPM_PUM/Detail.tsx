@@ -16,8 +16,6 @@ import TableDetailTotalNominal from "@/Components/TJSL/Components/Table/SPM_PUM/
 
 const Detail = () => {
     const { details, termin_detail, picOptions = [] } = usePage().props as any;
-    console.log("details", details);
-    console.log("termin_detail", termin_detail);
 
     return (
         <MainTJSL
@@ -49,40 +47,38 @@ const Detail = () => {
                         )}
                     </div>
                     <div className="col-6 d-flex justify-content-end">
-                        {details?.file_fpkk && (
-                            <DownloadButton
-                                url={`${EndPointRouteTJSL.SPM_PUMDownload}/${details.id}`}
-                            />
-                        )}
+                        <DownloadButton
+                            url={`${EndPointRouteTJSL.fpkkDownload}/${details.id}`}
+                        />
 
-                        {PermissionCheck([
-                            PermissionTJSL.tjslFpkkChangePic.toString(),
+                        {/* {PermissionCheck([
+                            PermissionTJSL.tjslSpmPumChangePic.toString(),
                         ]) ? (
-                            <>
-                                <EditPicButton
-                                    addClass="ml-2"
-                                    url={`${EndPointRouteTJSL.SPM_PUMEditPic}/${details.id}`}
-                                    picOptions={picOptions}
-                                    currentPic={details.pic_pt_smi}
-                                />
-                            </>
-                        ) : (
-                            <>
-                                <EditButton
-                                    label="SPM/PUM"
-                                    addClass="ml-2"
-                                    url={`${RouteTJSL.EditSPM_PUM}/${details.id}`}
-                                />
+                            <> */}
+                        <EditPicButton
+                            addClass="ml-2"
+                            url={`${EndPointRouteTJSL.SPM_PUMEditPic}/${details.id}`}
+                            picOptions={picOptions}
+                            currentPic={details.pic_pt_smi}
+                        />
+                        {/* </>
+                        ) : ( */}
+                        <>
+                            <EditButton
+                                label="SPM/PUM"
+                                addClass="ml-2"
+                                url={`${RouteTJSL.EditSPM_PUM}/${details.id}`}
+                            />
 
-                                {details?.status === "Draft" && (
-                                    <DeleteButton
-                                        addClass="ml-2"
-                                        apiUrl={`${EndPointRouteTJSL.SPM_PUMDelete}/${details.id}`}
-                                        redirectUrl={`${RouteTJSL.SPM_PUM}`}
-                                    />
-                                )}
-                            </>
-                        )}
+                            {details?.status === "Draft" && (
+                                <DeleteButton
+                                    addClass="ml-2"
+                                    apiUrl={`${EndPointRouteTJSL.SPM_PUMDelete}/${details.id}`}
+                                    redirectUrl={`${RouteTJSL.SPM_PUM}`}
+                                />
+                            )}
+                        </>
+                        {/* )} */}
                     </div>
                     <div className="col-12 mt-3">
                         <CardNoHeader>

@@ -347,6 +347,7 @@ Route::middleware('auth')->group(function () {
         
         Route::post("/store", [SPM_PUMIndexController::class, 'store'])->name("spm_pum.store");
         Route::post("/update", [SPM_PUMIndexController::class, 'update'])->name("spm_pum.update");
+        Route::post('/edit-pic/{id}', [SPM_PUMIndexController::class, 'editPic'])->name("spm_pum.edit-pic");
 
      });
 

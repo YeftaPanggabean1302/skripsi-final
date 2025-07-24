@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\TJSL\SPM_PUM;
 
+use App\Domain\IAM\Models\User as ModelsUser;
 use App\Domain\TJSL\MasterData\Models\Spm_Pum;
 use App\Domain\TJSL\MasterData\Models\Proposal;
 use App\Domain\TJSL\MasterData\Models\FPKK;
@@ -15,6 +16,8 @@ use App\Domain\TJSL\LogHistory\Models\LogHistoryTjsl;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use App\Services\NotificationService;
+use App\Models\User;
 
 class IndexController extends Controller
 {   
@@ -27,6 +30,14 @@ class IndexController extends Controller
 
     public function list(Request $request)
     {
+        //  $curUser = Auth::user();
+
+        // // Always ensure $permission is a collection
+        // $permission = collect();
+        // if (!empty($curUser) && !empty($curUser->role) && !empty($curUser->role->permissions)) {
+        //     $permission = $curUser->role->permissions->pluck('key');
+        // }
+
       
         $query = Spm_Pum::query()
             ->leftJoin('proposal_tjsl as proposal', 'spm_pum_tjsl.proposal_id', '=', 'proposal.id')
@@ -46,6 +57,10 @@ class IndexController extends Controller
                 'st.status as status',
                 'pic_smi.name as pic_pt_smi',
             );
+
+            // if (!$permission->contains('tjsl-spmpum-change-pic')) {
+            // $query->where('spm_pum_tjsl.users_pic_id', $curUser->id);
+            // }
 
             if ($request->has('search') && !empty($request->input("search"))) {
                 $search = $request->input('search');
@@ -86,8 +101,7 @@ class IndexController extends Controller
 
     public function create()
     {
-        // Get Proposal that has assessment (status_id = 4), and has not been used by other FPKK
-        // Use chunking and select only necessary fields to optimize performance for large datasets
+         $usedProposalIds = Spm_Pum::pluck('proposal_id')->toArray();
 
         $fpkk = FPKK::with([
             'proposal.lembagaPenerimaBantuan',
@@ -108,40 +122,25 @@ class IndexController extends Controller
             'users'
 
         ])
-            ->whereHas('assessment', function ($query) {
+            ->whereHas('fpkk', function ($query) {
                 $query->where('status_id', 4);
             })
-            // ->whereHas('suratPernyataan', function ($query) {
-            //     $curUser = Auth::user();
-
-            //     $query->where('users_pic_id', $curUser->id)
-            //         ->where('status_id', 4)
-            //         ->where(function ($q) {
-            //             // If PKS exists, its status_id must be 4
-            //             $q->whereDoesntHave('perjanjianKerjaSama')
-            //                 ->orWhereHas('perjanjianKerjaSama', function ($pks) {
-            //                     $pks->where('status_id', 4);
-            //                 });
-            //         });
-            // })
-            // ->whereHas('fpkk', function ($query) {
-            //     $query->where('status_id', 4);
-            // })
+            ->whereNotIn('id', $usedProposalIds) 
             ->select('id', 'no_proposal', 'lembaga_penerima_bantuan_id', 'tahun','program_kegiatan','tema_id','users_pic_id')
             ->chunk(1000, function ($proposals) use (&$proposalOptions) {
                 foreach ($proposals as $proposal) {
                     $data_termin_detail = [];
-                            if ($proposal->fpkk && $proposal->fpkk->termins && $proposal->fpkk->termins->count() > 0) {
-                                    $data_termin_detail = $proposal->fpkk->termins->map(function ($item, $idx) {
-                                        return [
-                                            'id' => $idx + 1,
-                                            'tanggal_termin' => $item->tanggal,
-                                            'nominal' => $item->nominal,
-                                            'kwitansi' => null, 
-                                            'invoice' => null,  
-                                        ];
-                                    })->toArray();
-                                }
+                        if ($proposal->fpkk && $proposal->fpkk->termins && $proposal->fpkk->termins->count() > 0) {
+                            $data_termin_detail = $proposal->fpkk->termins->map(function ($item, $idx) {
+                                return [
+                                    'id' => $idx + 1,
+                                    'tanggal_termin' => $item->tanggal,
+                                    'nominal' => $item->nominal,
+                                    'kwitansi' => null, 
+                                    'invoice' => null,  
+                                ];
+                            })->toArray();
+                        }
                     
                     $namaLembaga = $proposal->lembagaPenerimaBantuan ? $proposal->lembagaPenerimaBantuan->nama : '';
 
@@ -165,7 +164,7 @@ class IndexController extends Controller
                     ];
                 }
             });
-               
+
            return Inertia::render('TJSL/MasterData/SPM_PUM/Create', [
             'active' => 'fpkk',
             'proposals' => $proposalOptions,
@@ -198,6 +197,12 @@ class IndexController extends Controller
             $terminData = $request->input("terminData", []);
             // Save SPM/PUM
             $spm_pum = Spm_Pum::create($save_data);
+            $proposal = Proposal::find($formData['proposal_id']);
+            $fpkk_id = $proposal && $proposal->fpkk ? $proposal->fpkk->id : null;
+            if (!$fpkk_id) {
+                DB::rollBack();
+                return back()->with('error', 'FPKK tidak ditemukan untuk proposal ini.');
+            }
 
             // Save termin detail if provided
             if (is_array($terminData) && count($terminData) > 0) {
@@ -214,7 +219,7 @@ class IndexController extends Controller
                             $invoice->storeAs('tjsl/uploads/spm_pum/invoice', $invoiceName, 'public');
                         }
                     $spm_pum->termins()->create([
-                        'spm_pum_id' => $spm_pum->id,
+                        'fpkk_id' => $fpkk_id,
                         'tanggal' => Carbon::parse($row['tanggal_termin'])->format('Y-m-d'),
                         'nominal' => $row['nominal'],
                         'kwitansi' => $kwitansiName,
@@ -439,6 +444,59 @@ class IndexController extends Controller
             Log::error('Error update SPM/PUM: ' . $th->getMessage());
 
             return redirect()->route("tjsl.spm_pum.index")->with('error', 'Something went wrong!');
+        }
+    }
+
+    public function editPic(Request $request, $id)
+    {
+
+        $request->validate([
+            'users_pic_id' => 'required|exists:users,id',
+        ]);
+
+        $user = Auth::user();
+        $spm_pum = Spm_Pum::find($id);
+        $oldPic = 0;
+
+        if (!$spm_pum) {
+            return response()->json(['success' => false, 'message' => 'Data not found!'], 404);
+        }
+
+        $oldPic = $spm_pum->users_pic_id;
+
+        DB::beginTransaction();
+
+        try {
+            $spm_pum->users_pic_id = $request->input('users_pic_id');
+            $spm_pum->updated_at = Carbon::now();
+            $spm_pum->save();
+
+            $picUser = ModelsUser::find($request->input('users_pic_id'));
+            $picName = $picUser ? $picUser->name : $request->input('users_pic_id');
+
+            $this->saveLog(
+                'spm_pum_tjsl',
+                $id,
+                "update user pic to: " . $picName,
+                $user ? $user->id : null
+            );
+
+            $this->saveLogPic(4, $id, $oldPic, $spm_pum->users_pic_id, $user ? $user->id : null);
+
+            DB::commit();
+
+            return response()->json(['success' => true, 'message' => 'PIC berhasil diupdate.']);
+        } catch (\Throwable $th) {
+
+            DB::rollBack();
+
+
+            Log::error('Error updating users_pic_id: ' . $th->getMessage());
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to update PIC.',
+                'error' => $th->getMessage()
+            ], 500);
         }
     }
 

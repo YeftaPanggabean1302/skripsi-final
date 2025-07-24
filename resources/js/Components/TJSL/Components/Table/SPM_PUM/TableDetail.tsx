@@ -223,7 +223,9 @@ export const TableDetail: React.FC<TableDetailProps> = ({
                                     {item.id}
                                 </td>
                                 <td className="text-center align-middle">
-                                    {item.tanggal_termin}
+                                    {item.tanggal_termin
+                                        ? formatMonthYear(item.tanggal_termin)
+                                        : "-"}
                                 </td>
                                 <td className="input-group">
                                     <span className="input-group-text fs-9 border-0 bg-transparent">

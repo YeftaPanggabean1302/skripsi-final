@@ -2,9 +2,19 @@ import React from "react";
 import TableTJSL from "@/Components/TJSL/Components/Table/Assessment/TableTJSL";
 import { EndPointRouteTJSL, RouteTJSL } from "@/Enums/TJSL/RouteTJSL";
 import MainTJSL from "@/Layouts/MainTJSL";
-import { TableSpmPumColumns } from "@/Modules/TJSL/Data/Table";
+import {
+    TableSpmPumColumns,
+    TableSpmPumPicColumns,
+} from "@/Modules/TJSL/Data/Table";
+import { PermissionCheck } from "@/Utils/PermissionCheck";
+import { PermissionTJSL } from "@/Enums/PermissionTJSL";
 
 const Index = () => {
+    const canChangePic = PermissionCheck([PermissionTJSL.tjslSpmPumChangePic]);
+    const selectedColumns = canChangePic
+        ? TableSpmPumPicColumns
+        : TableSpmPumColumns;
+
     return (
         <MainTJSL
             header="SPM/PUM"
@@ -13,14 +23,17 @@ const Index = () => {
             hasSecondTitle={false}
         >
             <TableTJSL
-                linkAdd={`${RouteTJSL.CreateSPM_PUM}`}
+                showPicFilter={canChangePic}
+                linkAdd={
+                    !canChangePic ? `${RouteTJSL.CreateSPM_PUM}` : undefined
+                }
                 linkDetail={`${RouteTJSL.DetailSPM_PUM}`}
-                columns={TableSpmPumColumns}
+                columns={selectedColumns}
                 apiEndpoint={`${EndPointRouteTJSL.SPM_PUMList}`}
                 yearFormatColumn={["tahun", "termin"]}
                 toCurrencyColumn={["nilai_pencairan"]}
-                showButtonAdd={true}
                 picOptions={[]}
+                showButtonAdd={!canChangePic}
             />
         </MainTJSL>
     );
