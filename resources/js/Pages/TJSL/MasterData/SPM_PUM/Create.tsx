@@ -150,6 +150,10 @@ const Create = () => {
 
         // Kirim terminData
         terminData.forEach((row, i) => {
+            const terminId = row.uid || row.id;
+            if (terminId) {
+                formData.append(`terminData[${i}][uid]`, terminId);
+            }
             formData.append(
                 `terminData[${i}][tanggal_termin]`,
                 row.tanggal_termin,
@@ -162,7 +166,6 @@ const Create = () => {
                 formData.append(`terminData[${i}][invoice]`, row.invoice);
             }
         });
-
         // Submit ke backend
         await axios.post("/endpoint", formData, {
             headers: { "Content-Type": "multipart/form-data" },
