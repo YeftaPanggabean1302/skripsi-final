@@ -13,7 +13,8 @@ interface SubmitButtonProps {
     redirectUrl?: string;
     setFieldError?: (field: string, message: string) => void;
     disabled?: boolean;
-    beforeSubmit?: () => boolean | Promise<boolean>; // <-- added
+    beforeSubmit?: () => boolean | Promise<boolean>;
+    method?: "post" | "put" | "delete"; // <-- added
 }
 
 export const SubmitButton = ({
@@ -26,6 +27,7 @@ export const SubmitButton = ({
     setFieldError = () => {},
     disabled = false,
     beforeSubmit,
+    method = "post", // <-- added
 }: SubmitButtonProps) => {
     const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -251,13 +253,32 @@ export const SubmitButton = ({
             if (result.isConfirmed) {
                 e.preventDefault();
                 setIsSubmitting(true);
-                Inertia.post(url, data, {
-                    onSuccess: (response) => {
-                        if (onSuccess) {
-                            onSuccess(response);
-                        }
-                    },
-                });
+                if (method === "post") {
+                    Inertia.post(url, data, {
+                        onSuccess: (response) => {
+                            if (onSuccess) {
+                                onSuccess(response);
+                            }
+                        },
+                    });
+                } else if (method === "put") {
+                    Inertia.put(url, data, {
+                        onSuccess: (response) => {
+                            if (onSuccess) {
+                                onSuccess(response);
+                            }
+                        },
+                    });
+                } else if (method === "delete") {
+                    Inertia.delete(url, {
+                        data,
+                        onSuccess: (response) => {
+                            if (onSuccess) {
+                                onSuccess(response);
+                            }
+                        },
+                    });
+                }
             }
         });
     };

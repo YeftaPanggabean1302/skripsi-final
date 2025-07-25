@@ -21,6 +21,7 @@ use App\Http\Controllers\TJSL\MasterData\SuratPernyataan\IndexController as Sura
 use App\Http\Controllers\TJSL\MasterData\Pks\IndexController as PksController;
 use App\Http\Controllers\TJSL\SPM_PUM\IndexController as SPM_PUMIndexController;
 use App\Http\Controllers\TJSL\MasterData\Bast\IndexController as BastController;
+use App\Http\Controllers\TJSL\UserManagement\IndexController  as UserManagementController;
 
 
 Route::middleware('auth')->group(function () {
@@ -336,21 +337,20 @@ Route::middleware('auth')->group(function () {
             ->post('/refresh-detail/{id}', [PksController::class, 'refreshDetail'])->name('pks.refresh-detail');
     });
 
-     Route::prefix('spm-pum')->group(function () {
+    Route::prefix('spm-pum')->group(function () {
         Route::get('/', [SPM_PUMIndexController::class, 'index'])->name('spm_pum.index');
         Route::get('/list', [SPM_PUMIndexController::class, 'list'])->name('spm_pum.list');
         Route::get('/create', [SPM_PUMIndexController::class, 'create'])->name('spm_pum.create');
         Route::get('/detail/{id}', [SPM_PUMIndexController::class, 'detail'])->name('spm_pum.detail');
         Route::get('/edit/{id}', [SPM_PUMIndexController::class, 'edit'])->name('spm_pum.edit');
         Route::get("/historylog/{id}", [SPM_PUMIndexController::class, 'getHistoryLogs']);
-       
-        
+
+
         Route::post("/store", [SPM_PUMIndexController::class, 'store'])->name("spm_pum.store");
         Route::post("/update", [SPM_PUMIndexController::class, 'update'])->name("spm_pum.update");
         Route::post('/edit-pic/{id}', [SPM_PUMIndexController::class, 'editPic'])->name("spm_pum.edit-pic");
 
      });
-
 
     Route::prefix('bast')->group(function () {
         Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_BAST_VIEW)
@@ -377,4 +377,28 @@ Route::middleware('auth')->group(function () {
         Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_BAST_CHANGE_PIC)
             ->post('/refresh-detail/{id}', [BastController::class, 'refreshDetail'])->name('bast.refresh-detail');
     });
+
+    Route::prefix('user-management')->group(function () {
+        Route::prefix('users')->group(function () {
+            Route::get('/', [UserManagementController::class, 'index'])->name('users-management.index');
+            Route::get('/create', [UserManagementController::class, 'create'])->name('users-management.create');
+            Route::post('/store', [UserManagementController::class, 'store'])->name('users-management.store');
+            Route::get('/edit/{id}', [UserManagementController::class, 'edit'])->name('users-management.edit');
+            Route::get('/detail/{id}', [UserManagementController::class, 'detail'])->name('users-management.detail');
+        });
+
+        Route::prefix('roles')->group(function () {
+            Route::middleware('permissiontjsl:' . PermissionConstant::DAFTAR_ROLE)->get('/', [UserManagementController::class, 'rolesIndex'])->name('users-management.roles.index');
+            Route::middleware('permissiontjsl:' . PermissionConstant::TAMBAH_ROLE)->get('/create', [UserManagementController::class, 'rolesCreate'])->name('users-management.roles.create');
+            Route::middleware('permissiontjsl:' . PermissionConstant::EDIT_ROLE)->get('/edit/{id}', [UserManagementController::class, 'rolesEdit'])->name('users-management.roles.edit');
+            Route::middleware('permissiontjsl:' . PermissionConstant::DETAIL_ROLE)->get('/detail/{id}', [UserManagementController::class, 'rolesDetail'])->name('users-management.roles.detail');
+
+            Route::middleware('permissiontjsl:' . PermissionConstant::DAFTAR_ROLE)->get('/list', [UserManagementController::class, 'rolesList']);
+            Route::middleware('permissiontjsl:' . PermissionConstant::TAMBAH_ROLE)->post('/create', [UserManagementController::class, 'rolesStore']);
+            Route::middleware('permissiontjsl:' . PermissionConstant::EDIT_ROLE)->post('/update/{id}', [UserManagementController::class, 'rolesUpdate']);
+            Route::middleware('permissiontjsl:' . PermissionConstant::HAPUS_ROLE)->delete('/delete/{id}', [UserManagementController::class, 'rolesDelete']);
+        });
+    });
+
+
 });

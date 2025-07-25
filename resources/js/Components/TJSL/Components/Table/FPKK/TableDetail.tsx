@@ -5,6 +5,7 @@ interface TerminData {
     tanggal_termin: string;
     nominal: number | string;
     uid?: number; // Optional, used for editing
+    disabled?: boolean; // <-- add this
 }
 
 interface TableDetailProps {
@@ -41,7 +42,8 @@ export const TableDetail: React.FC<TableDetailProps> = ({
                 id: i + 1,
                 tanggal_termin: initialData[i]?.tanggal_termin || "",
                 nominal: initialData[i]?.nominal || "",
-                uid: initialData[i]?.uid || 0, // Use uid if available
+                uid: initialData[i]?.uid || 0,
+                disabled: initialData[i]?.disabled || false, // <-- add this
             });
         }
         // Only update state if data actually changed
@@ -102,19 +104,22 @@ export const TableDetail: React.FC<TableDetailProps> = ({
 
     const handleDateChange = useCallback(
         (id: number, value: string) => {
-            if (readOnly) return;
+            // Find if this row is disabled
+            const row = terminData.find((item) => item.id === id);
+            if (readOnly || row?.disabled) return;
             setTerminData((prev) =>
                 prev.map((item) =>
                     item.id === id ? { ...item, tanggal_termin: value } : item,
                 ),
             );
         },
-        [readOnly],
+        [readOnly, terminData],
     );
 
     const handleNominalChange = useCallback(
         (id: number, value: string) => {
-            if (readOnly) return;
+            const row = terminData.find((item) => item.id === id);
+            if (readOnly || row?.disabled) return;
             const numericValue = value.replace(/[^\d]/g, "");
             setTerminData((prev) =>
                 prev.map((item) =>
@@ -122,7 +127,7 @@ export const TableDetail: React.FC<TableDetailProps> = ({
                 ),
             );
         },
-        [readOnly],
+        [readOnly, terminData],
     );
 
     const calculateTotal = (): number => {
@@ -192,9 +197,7 @@ export const TableDetail: React.FC<TableDetailProps> = ({
                         {terminData.map((item) => (
                             <tr
                                 key={item.id}
-                                style={{
-                                    borderBottom: "1px solid #dee2e6",
-                                }}
+                                style={{ borderBottom: "1px solid #dee2e6" }}
                             >
                                 <td className="text-center align-middle">
                                     {item.id}
@@ -325,13 +328,19 @@ export const TableDetail: React.FC<TableDetailProps> = ({
                                                             e.target.value,
                                                         )
                                                     }
-                                                    readOnly={readOnly}
+                                                    readOnly={
+                                                        readOnly ||
+                                                        item.disabled
+                                                    }
+                                                    disabled={item.disabled}
                                                     style={{
                                                         fontSize: "0.9rem",
                                                         padding: "0.5rem",
-                                                        background: readOnly
-                                                            ? "#f9fbfe"
-                                                            : "transparent",
+                                                        background:
+                                                            readOnly ||
+                                                            item.disabled
+                                                                ? "#f9fbfe"
+                                                                : "transparent",
                                                         border: "none",
                                                         color: item.tanggal_termin
                                                             ? "#212529"
@@ -396,15 +405,22 @@ export const TableDetail: React.FC<TableDetailProps> = ({
                                                     )
                                                 }
                                                 placeholder="Masukan nominal"
-                                                readOnly={readOnly}
+                                                readOnly={
+                                                    readOnly || item.disabled
+                                                }
+                                                disabled={item.disabled}
                                                 style={{
                                                     fontSize: "0.9rem",
-                                                    background: readOnly
-                                                        ? "#f9fbfe"
-                                                        : undefined,
-                                                    border: readOnly
-                                                        ? "none"
-                                                        : undefined,
+                                                    background:
+                                                        readOnly ||
+                                                        item.disabled
+                                                            ? "#f9fbfe"
+                                                            : undefined,
+                                                    border:
+                                                        readOnly ||
+                                                        item.disabled
+                                                            ? "none"
+                                                            : undefined,
                                                 }}
                                             />
                                         )}

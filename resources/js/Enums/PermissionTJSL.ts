@@ -1,6 +1,21 @@
 /* eslint-disable @typescript-eslint/naming-convention */
 // This file should always be the same with app/Domain/IAM/Constants/PermissionConstant.php
 export enum PermissionTJSL {
+
+    // USER MANAGEMENT - USER
+    daftarUser = "daftar-user",
+    tambahUser = "tambah-user",
+    editUser = "edit-user",
+    detailUser = "detail-user",
+    hapusUser = "hapus-user",
+
+    // USER MANAGEMENT - ROLE
+    daftarRole = "daftar-role",
+    tambahRole = "tambah-role",
+    detailRole = "detail-role",
+    editRole = "edit-role",
+    hapusRole = "hapus-role",
+
     // Proposal
     tjslProposalViewOnly = 'tjsl-proposal-view-only',
     tjslProposalView = 'tjsl-proposal-view',
