@@ -16,6 +16,7 @@ use App\Domain\TJSL\MasterData\Models\Sdgs;
 use AssessmentTjslTable;
 use Carbon\Carbon;
 use App\Domain\IAM\Models\User;
+use App\Domain\TJSL\MasterData\Models\StatusTJSL;
 use ZipArchive;
 use Illuminate\Support\Facades\File;
 use Illuminate\Http\Request;
@@ -140,8 +141,10 @@ class IndexController extends Controller
             ->select('id', 'tema')
             ->get();
 
+        $status = DB::table('status_tjsl')->where('status', 'Aktif')->first();
         $sdgs = DB::table('sdgs_tjsl')
             ->whereNull('deleted_at')
+            ->where('status_id', $status->id) // Only active SDGs
             ->select('id', 'nama', 'images')
             ->get()
             ->map(function ($item) {
@@ -333,6 +336,7 @@ class IndexController extends Controller
                 'assessment.sdgs',
                 'assessment.dokument',
                 'assessment.users_pic_id',
+                'assessment.tema_id', // <-- add this line
                 'proposal.id as proposal_id',
                 'proposal.tahun',
                 'proposal.program_kegiatan',
@@ -368,23 +372,45 @@ class IndexController extends Controller
             ->select('id', 'tema')
             ->get();
 
-        $sdgs = DB::table('sdgs_tjsl')
+        $statusNonAktif = DB::table('status_tjsl')->where('status', 'Non-Aktif')->first();
+
+        $status = StatusTJSL::where('status', 'Aktif')->first();
+        // Ambil semua SDGs aktif
+        $sdgsList = DB::table('sdgs_tjsl')
+            ->where('status_id', $status->id)
             ->whereNull('deleted_at')
             ->select('id', 'nama', 'images')
-            ->get()
-            ->map(function ($item) {
-                $images = json_decode($item->images, true);
-                $filename = null;
-                if (is_array($images) && count($images) > 0) {
-                    $filename = is_array($images[0]) ? ($images[0][0] ?? null) : $images[0];
-                }
-                if ($filename) {
-                    $item->image_url = url('/storage/uploads/sdgs/' . $filename);
-                } else {
-                    $item->image_url = asset('sdgs/notfound.png');
-                }
-                return $item;
-            });
+            ->get();
+
+        // Ambil SDGs nonaktif yang ada di details->sdgs_ids
+        $sdgsNonActiveFromDetails = [];
+        if (!empty($details->sdgs_ids)) {
+            $sdgsNonActiveFromDetails = DB::table('sdgs_tjsl')
+                ->where('status_id', $statusNonAktif->id)
+                ->whereNull('deleted_at')
+                ->whereIn('id', $details->sdgs_ids)
+                ->select('id', 'nama', 'images')
+                ->get();
+        }
+
+        // Gabungkan SDGs aktif dan SDGs nonaktif yang dipilih di details
+        $sdgsCombined = $sdgsList->concat($sdgsNonActiveFromDetails)->unique('id')->values();
+
+        // Map untuk menambah image_url
+        $sdgs = $sdgsCombined->map(function ($item) {
+            $images = json_decode($item->images, true);
+            $filename = null;
+            if (is_array($images) && count($images) > 0) {
+                $filename = is_array($images[0]) ? ($images[0][0] ?? null) : $images[0];
+            }
+            if ($filename) {
+                $item->image_url = url('/storage/uploads/sdgs/' . $filename);
+            } else {
+                $item->image_url = asset('sdgs/notfound.png');
+            }
+            return $item;
+        });
+
         if (!empty($details->dokument)) {
             $decodedDokument = json_decode($details->dokument, true);
             $details->dokument = is_array($decodedDokument) ? $decodedDokument : [];
@@ -420,7 +446,7 @@ class IndexController extends Controller
                     $fileNames[] = $newFileName;
                     $file->storeAs('tjsl/uploads/assessment', $newFileName, 'public');
                 }
-            }else {
+            } else {
                 $newFileName = fileUploadNameUnix($fileData->getClientOriginalName());
                 $fileNames[] = $newFileName;
                 $fileData->storeAs('tjsl/uploads/assessment', $newFileName, 'public');
@@ -453,8 +479,8 @@ class IndexController extends Controller
                 ? Carbon::parse($formData["tanggal_assessment"])->format('Y-m-d')
                 : null,
             'tema_id'                => is_array($formData['tema']) ? $formData['tema']['id'] : $formData['tema'],
-             'nama_file'                  => $formData['nama_file_assessment'] ?? '',
-             'termin_pencairan'       => $formData['termin_pencairan'],
+            'nama_file'                  => $formData['nama_file_assessment'] ?? '',
+            'termin_pencairan'       => $formData['termin_pencairan'],
             'memo_penyaluran_ke'     => $formData['memo_penyaluran_ke'],
             'jumlah_bantuan_disetujui' => is_string($formData['jumlah_bantuan_disetujui'])
                 ? (float)str_replace('.', '', $formData['jumlah_bantuan_disetujui'])

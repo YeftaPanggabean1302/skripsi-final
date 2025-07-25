@@ -572,6 +572,8 @@ class IndexController extends Controller
 
     public function edit($id)
     {
+        $status = StatusTJSL::where('status', 'Aktif')->first();
+
         $proposal = ProposalModels::find($id);
 
         if (!$proposal) {
@@ -582,13 +584,31 @@ class IndexController extends Controller
         $wilayah = Wilayah::get(['id as value', 'nama as label'])->toArray();
 
         // Get Tema List
-        $tema = Tema::get(['id as value', 'tema as label'])->toArray();
+        $tema = Tema::where('status_id', $status->id)->get(['id as value', 'tema as label'])->toArray();
 
         // Get List Stakholder
-        $stakeholders = JenisStakeholder::get(['id as value', 'nama as label'])->toArray();
+        $stakeholders = JenisStakeholder::where('status_id', $status->id)->get(['id as value', 'nama as label'])->toArray();
 
         // Get list lembaga penerima bantuan
         $lembagaPenerimaBantuan = LembagaPenerimaBantuan::get(['id as value', 'nama as label'])->toArray();
+
+        if ($proposal->stakeholder) {
+            if (!in_array($proposal->stakeholder->jenis_stakeholder_id, array_column($stakeholders, 'value'))) {
+                array_unshift($partai, [
+                    "value" => $proposal->stakeholder->jenis_stakeholder_id,
+                    "label" => $proposal->stakeholder->jenis_stakeholder->nama ?? ''
+                ]);
+            }
+        }
+
+        if ($proposal->tema) {
+            if (!in_array($proposal->tema->id, array_column($tema, 'value'))) {
+                array_unshift($tema, [
+                    "value" => $proposal->tema->id,
+                    "label" => $proposal->tema->tema
+                ]);
+            }
+        }
 
         // Prepare proposal data for frontend (reuse from detail)
         $jenisStakeholder = $proposal->stakeholder->jenis_stakeholder->nama ?? '';
@@ -741,14 +761,16 @@ class IndexController extends Controller
 
     public function create()
     {
+        $status = StatusTJSL::where('status', 'Aktif')->first();
+
         // Get Wilayah List
         $wilayah = Wilayah::get(['id as value', 'nama as label'])->toArray();
 
         // Get Tema List
-        $tema = Tema::get(['id as value', 'tema as label'])->toArray();
+        $tema = Tema::where('status_id', $status->id)->get(['id as value', 'tema as label'])->toArray();
 
         // Get List Stakholder
-        $stakeholders = JenisStakeholder::get(['id as value', 'nama as label'])->toArray();
+        $stakeholders = JenisStakeholder::where('status_id', $status->id)->get(['id as value', 'nama as label'])->toArray();
 
         $uniqueCode = $this->generateProposalCode();
 

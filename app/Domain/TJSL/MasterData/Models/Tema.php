@@ -20,6 +20,11 @@ class Tema extends Model
         return $this->hasMany(Proposal::class, 'tema_id', 'id');
     }
 
+    function status()
+    {
+        return $this->belongsTo(StatusTJSL::class, 'status_id', 'id');
+    }
+
     protected static function boot()
     {
         parent::boot();

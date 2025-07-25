@@ -12,6 +12,7 @@ interface DetailProps {
     details: {
         id: number;
         tema: string;
+        status: string;
     };
     disableButtonDelete: boolean;
 }
@@ -38,7 +39,17 @@ const Detail = ({ details, disableButtonDelete }: DetailProps) => {
                             readOnly={true}
                         />
                     </div>
-                    <div className="col-6"></div>
+                    <div className="col-6">
+                        <InputForm
+                            type="text"
+                            label="Status"
+                            name="status"
+                            value={details.status}
+                            addClassLabel="text-primary-tjsl fs-8"
+                            className="fs-9 disabled"
+                            readOnly={true}
+                        />
+                    </div>
                 </div>
                 <div className="row justify-content-center mt-4">
                     <div className="col-12">
