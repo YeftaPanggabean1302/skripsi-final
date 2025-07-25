@@ -21,6 +21,11 @@ class JenisStakeholder extends Model
         return $this->hasMany(Stakeholder::class, 'jenis_stakeholder_id', 'id');
     }
 
+    function status()
+    {
+        return $this->belongsTo(StatusTJSL::class, 'status_id', 'id');
+    }
+
     protected static function boot()
     {
         parent::boot();

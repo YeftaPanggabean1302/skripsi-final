@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Domain\TJSL\MasterData\Models\GeneralSetting;
+use App\Domain\TJSL\MasterData\Models\StatusTJSL;
 use Illuminate\Database\Seeder;
 
 class GeneralSettingSeeders extends Seeder
@@ -14,6 +15,27 @@ class GeneralSettingSeeders extends Seeder
      */
     public function run()
     {
+        // Check if the status 'Aktif' already exists
+        if (StatusTJSL::where('status', 'Aktif')->exists()) {
+            // Status already exists, no need to create
+        } else {
+            StatusTJSL::create([
+                'status' => 'Aktif',
+                'created_by' => 1,
+            ]);
+        }
+
+        // Check if the status Non-Aktif already exists
+        if (StatusTJSL::where('status', 'Non-Aktif')->exists()) {
+            // Status already exists, no need to create
+        } else {
+            StatusTJSL::create([
+                'status' => 'Non-Aktif',
+                'created_by' => 1,
+            ]);
+        }
+
+
         if (GeneralSetting::where('name', 'suratPernyataanMemerlukanPKS')->exists()) {
         } else {
             GeneralSetting::create([

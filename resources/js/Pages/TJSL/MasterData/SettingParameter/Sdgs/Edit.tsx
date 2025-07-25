@@ -7,11 +7,13 @@ import MainTJSL from "@/Layouts/MainTJSL";
 import React, { useState } from "react";
 import ImageShow from "@/Components/TJSL/Components/images/ImageShow";
 import FileInputForms from "@/Components/PUMK/Components/Forms/FileInputForms";
+import SelectForm from "@/Components/TJSL/Components/Forms/SelectForms";
 
 interface IFormState {
     id: number;
     nama: string;
     images: File[] | null; // Optional field for uploaded files
+    status: string;
 }
 
 interface IEditProps {
@@ -20,6 +22,7 @@ interface IEditProps {
         nama: string;
         images?: File[] | null; // Optional field for uploaded files
         image_url?: string;
+        status: string;
     };
 }
 
@@ -28,10 +31,12 @@ const Edit = ({ details }: IEditProps) => {
         id: details.id,
         nama: details.nama,
         images: details.images || null, // Initialize with existing images or null
+        status: details.status,
     });
 
     const [errors, setErrors] = useState<{ [key: string]: string | null }>({
         nama_SDGs: null,
+        status: null,
     });
 
     const [previewUrl, setPreviewUrl] = useState<string | undefined>(
@@ -112,6 +117,25 @@ const Edit = ({ details }: IEditProps) => {
                         />
                     </div>
                 </div>
+                <div className="row justify-content-center">
+                    <div className="col-6">
+                        <SelectForm
+                            label="Status"
+                            value={formState.status}
+                            onChange={handleChange("status")}
+                            items={[
+                                { value: "Aktif", label: "Aktif" },
+                                { value: "Non-Aktif", label: "Non-Aktif" },
+                            ]}
+                            required={true}
+                            errorMessage={errors.status}
+                            addClassLabel="text-primary-tjsl fs-8"
+                            addClassSelect="fs-9"
+                        />
+                    </div>
+                    <div className="col-6">
+                    </div>
+                </div>
                 <div className="row justify-content-center mt-4">
                     <div className="col-12">
                         <div className="form-group">
@@ -124,7 +148,7 @@ const Edit = ({ details }: IEditProps) => {
                                 url={EndPointRouteTJSL.SdgsUpdate}
                                 addClass="ml-2 fs-8"
                                 setFieldError={setFieldError}
-                                requiredFields={["nama", "images"]}
+                                requiredFields={["nama", "images", "status"]} // Ensure all required fields are included
                             />
                         </div>
                     </div>

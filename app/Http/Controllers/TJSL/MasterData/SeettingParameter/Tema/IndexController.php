@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\TJSL\MasterData\SeettingParameter\Tema;
 
 use App\Domain\TJSL\LogHistory\Traits\LogHistoryTjslTraits;
+use App\Domain\TJSL\MasterData\Models\StatusTJSL;
 use App\Domain\TJSL\MasterData\Models\Tema;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
@@ -20,11 +21,17 @@ class IndexController extends Controller
 
     public function list(Request $request)
     {
-        $query = Tema::query()
+        $query = Tema::leftJoin('status_tjsl as st', 'tema_tjsl.status_id', '=', 'st.id')
             ->select(
                 'tema_tjsl.id',
                 'tema_tjsl.tema',
+                'st.status as status'
             );
+
+        // Filter by status if provided
+        if ($request->has('status') && !empty($request->input('status'))) {
+            $query->where('st.status', $request->input('status'));
+        }
 
         // Filter by search term if provided
         if ($request->has('search') && !empty($request->input("search"))) {
@@ -64,6 +71,8 @@ class IndexController extends Controller
         $request->validate([
             'form.nama_tema' => 'required|string|max:255',
         ]);
+
+        $status = StatusTJSL::where('status', 'Aktif')->first();
     
         DB::beginTransaction();
         try {
@@ -71,6 +80,7 @@ class IndexController extends Controller
                 'tema' => $request->input('form.nama_tema'),
                 'created_by' => auth()->user()->id ?? null,
                 'updated_by' => auth()->user()->id ?? null,
+                'status_id' => $status->id ?? null,
             ]);
             DB::commit();
             return redirect()->route('tjsl.setting-parameter.tema.index')->with('success', 'Data saved successfully!!');
@@ -89,9 +99,11 @@ class IndexController extends Controller
 
         // Get Detail Tema
         $details = Tema::where("tema_tjsl.id", $id)
+            ->leftJoin('status_tjsl as st', 'tema_tjsl.status_id', '=', 'st.id')
             ->select(
                 'tema_tjsl.id',
-                'tema_tjsl.tema'
+                'tema_tjsl.tema',
+                'st.status as status'
             )
             ->first();
 
@@ -120,9 +132,11 @@ class IndexController extends Controller
 
         // Get Detail Tema
         $details = Tema::where("tema_tjsl.id", $id)
+            ->leftJoin('status_tjsl as st', 'tema_tjsl.status_id', '=', 'st.id')
             ->select(
             'tema_tjsl.id',
-            'tema_tjsl.tema as nama'
+            'tema_tjsl.tema as nama',
+            'st.status as status'
             )
             ->first();
 
@@ -153,11 +167,14 @@ class IndexController extends Controller
             'form.nama' => 'required|string|max:255',
         ], $messages);
 
+        $status = StatusTJSL::where('status', $request->input('form.status'))->first();
+
         DB::beginTransaction();
         try {
             $tema = Tema::findOrFail($request->input('form.id'));
             $tema->tema = $request->input('form.nama');
             $tema->updated_by = auth()->user()->id ?? null;
+            $tema->status_id = $status ? $status->id : null;
             $tema->save();
             DB::commit();
             return redirect()->route('tjsl.setting-parameter.tema.index')->with('success', 'Data updated successfully!!');

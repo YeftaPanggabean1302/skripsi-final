@@ -11,6 +11,7 @@ interface SelectRadioProps {
     addClassRadio?: string;
     addClassRadioLabel?: string;
     required?: boolean;
+    disabled?: boolean; // Optional prop to disable the radio buttons
 }
 
 const SelectRadio: React.FC<SelectRadioProps> = ({
@@ -24,6 +25,7 @@ const SelectRadio: React.FC<SelectRadioProps> = ({
     addClassRadio = "",
     addClassRadioLabel = "",
     required = false,
+    disabled = false, // Default to false if not provided
 }) => {
     return (
         <div className="form-group">
@@ -43,6 +45,7 @@ const SelectRadio: React.FC<SelectRadioProps> = ({
                             checked={value === option.value}
                             onChange={() => onChange(option.value)}
                             required={required}
+                            disabled={disabled} // Disable if required
                         />
                         <label className={"form-check-label " + addClassRadioLabel} htmlFor={`${name}_${option.value}`}>
                             {option.label}

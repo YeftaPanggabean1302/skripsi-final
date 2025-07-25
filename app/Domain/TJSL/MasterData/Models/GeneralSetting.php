@@ -14,6 +14,11 @@ class GeneralSetting extends Model
 
     protected $guarded = ['id'];
 
+    function status()
+    {
+        return $this->belongsTo(StatusTJSL::class, 'status_id', 'id');
+    }
+
     protected static function boot()
     {
         parent::boot();

@@ -22,6 +22,7 @@ interface FormState {
     tanggal_surat_pernyataan?: string;
     images?: File[] | null; // Assuming this is the file input for the document
     diperlukan_pks?: string;
+    disabledRadio?: boolean;
 }
 
 interface SuratPernyataan {
@@ -50,6 +51,7 @@ const Create = () => {
         tahun_penerimaan_bantuan: "",
         tanggal_surat_pernyataan: "",
         images: null, // Initialize with null or an empty array
+        disabledRadio: false,
     });
 
     const [proposalList, setProposalList] = useState<any>([]);
@@ -151,12 +153,14 @@ const Create = () => {
                 setFormState((prev) => ({
                     ...prev,
                     diperlukan_pks: "ya",
+                    disabledRadio: true,
                 }));
                 wording = "Perjanjian Kerja Sama harus dibuat jika nominal yang disetujui diatas Rp. " + formatValue(props.suratPernyataanMemerlukanPKS as string | number);
             } else {
                 setFormState((prev) => ({
                     ...prev,
                     diperlukan_pks: "tidak",
+                    disabledRadio: false,
                 }));
             }
 
@@ -427,6 +431,7 @@ const Create = () => {
                             addClassLabel="text-primary-tjsl fs-8"
                             addClassRadioLabel="fs-9 fs-9"
                             required={true}
+                            disabled={formState.disabledRadio}
                         />
                     </div>
                     <div className="col-6">

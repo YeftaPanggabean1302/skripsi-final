@@ -21,6 +21,11 @@ class PartaiTJSL extends Model
         return $this->hasMany(Stakeholder::class, 'partai_id', 'id');
     }
 
+    public function status()
+    {
+        return $this->belongsTo(StatusTJSL::class, 'status_id', 'id');
+    }
+
     protected static function boot()
     {
         parent::boot();
@@ -28,7 +33,7 @@ class PartaiTJSL extends Model
         static::deleting(function ($partai) {
             if ($partai->stakeholders()->count() > 0) {
                 Log::error('Jenis Stakeholder digunakan: id=' . $partai->id .
-             ' Count='. $partai->stakeholders()->count());
+                    ' Count=' . $partai->stakeholders()->count());
                 throw new \Exception('Partai tidak bisa dihapus karena memiliki stakeholder.');
             }
         });

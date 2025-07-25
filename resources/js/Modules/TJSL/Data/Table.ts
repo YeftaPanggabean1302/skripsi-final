@@ -111,27 +111,31 @@ export const TableAssessmentColumns = [
     { header: "Jumlah Bantuan Disetujui", accessorKey: "jumlah_bantuan_disetujui" },
     { header: "Status", accessorKey: "status" },
     { header: "Aksi", accessorKey: "id" },
-]
+];
 
 
 export const TablePartaiColumns = [
     { header: "Nama Partai", accessorKey: "nama" },
+    { header: "Status", accessorKey: "status" },
     { header: "Aksi", accessorKey: "id" }
 ];
 
 export const TableStakeholderType = [
     { header: "Nama Jenis Stakeholder", accessorKey: "nama" },
+    { header: "Status", accessorKey: "status" },
     { header: "Aksi", accessorKey: "id" }
 ];
 
 export const TableTema = [
     { header: "Tema", accessorKey: "tema" },
+    { header: "Status", accessorKey: "status" },
     { header: "Aksi", accessorKey: "id" }
 ];
 
 export const TableSdgs = [
     { header: "Gambar", accessorKey: "image_url" },
     { header: "Nama", accessorKey: "nama" },
+    { header: "Status", accessorKey: "status" },
     { header: "Aksi", accessorKey: "id" }
 ];
 
@@ -139,6 +143,7 @@ export const TableGeneralSettingColumns = [
     { header: "Nama", accessorKey: "name" },
     { header: "Tipe", accessorKey: "type" },
     { header: "Nilai", accessorKey: "value" },
+    // { header: "Status", accessorKey: "status" },
     { header: "Aksi", accessorKey: "id" }
 ];
 export const TableFilterSektor = [
