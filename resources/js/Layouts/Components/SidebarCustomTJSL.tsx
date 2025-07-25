@@ -271,18 +271,17 @@ const SidebarCustomTJSL = () => {
                                                 PermissionTJSL.tjslFpkkView.toString(),
                                             ]),
                                         },
-                                        // {
-                                        //     text: "SPM/PUM",
-                                        //     link: "/tjsl/spm-pum",
-                                        //     isActive: RouteActiveCheck(
-                                        //         urlAfterTjsl,
-                                        //         ["spm-pum"],
-                                        //     ),
-                                        //     havePermission: true,
-                                        //     // havePermission: PermissionCheck([
-                                        //     //     PermissionPUMK.pumkSpmPumView.toString(),
-                                        //     // ]),
-                                        // },
+                                        {
+                                            text: "SPM/PUM",
+                                            link: "/tjsl/spm-pum",
+                                            isActive: RouteActiveCheck(
+                                                urlAfterTjsl,
+                                                ["spm-pum"],
+                                            ),
+                                            havePermission: PermissionCheck([
+                                                PermissionTJSL.tjslSpmPumView.toString(),
+                                            ]),
+                                        },
                                         {
                                             text: "BAST",
                                             link: "/tjsl/bast",

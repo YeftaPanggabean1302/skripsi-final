@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers\TJSL\SPM_PUM;
 
+use App\Domain\IAM\Models\User as ModelsUser;
 use App\Domain\TJSL\MasterData\Models\Spm_Pum;
 use App\Domain\TJSL\MasterData\Models\Proposal;
 use App\Domain\TJSL\MasterData\Models\FPKK;
+use App\Domain\TJSL\MasterData\Models\FPKKTermin;
 use App\Http\Controllers\Controller;
 use Inertia\Inertia;
 use App\Domain\TJSL\MasterData\Models\StatusTJSL;
@@ -15,6 +17,8 @@ use App\Domain\TJSL\LogHistory\Models\LogHistoryTjsl;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use App\Services\NotificationService;
+use App\Models\User;
 
 class IndexController extends Controller
 {   
@@ -27,6 +31,14 @@ class IndexController extends Controller
 
     public function list(Request $request)
     {
+        //  $curUser = Auth::user();
+
+        // // Always ensure $permission is a collection
+        // $permission = collect();
+        // if (!empty($curUser) && !empty($curUser->role) && !empty($curUser->role->permissions)) {
+        //     $permission = $curUser->role->permissions->pluck('key');
+        // }
+
       
         $query = Spm_Pum::query()
             ->leftJoin('proposal_tjsl as proposal', 'spm_pum_tjsl.proposal_id', '=', 'proposal.id')
@@ -46,6 +58,10 @@ class IndexController extends Controller
                 'st.status as status',
                 'pic_smi.name as pic_pt_smi',
             );
+
+            // if (!$permission->contains('tjsl-spmpum-change-pic')) {
+            // $query->where('spm_pum_tjsl.users_pic_id', $curUser->id);
+            // }
 
             if ($request->has('search') && !empty($request->input("search"))) {
                 $search = $request->input('search');
@@ -86,8 +102,7 @@ class IndexController extends Controller
 
     public function create()
     {
-        // Get Proposal that has assessment (status_id = 4), and has not been used by other FPKK
-        // Use chunking and select only necessary fields to optimize performance for large datasets
+         $usedProposalIds = Spm_Pum::pluck('proposal_id')->toArray();
 
         $fpkk = FPKK::with([
             'proposal.lembagaPenerimaBantuan',
@@ -108,46 +123,31 @@ class IndexController extends Controller
             'users'
 
         ])
-            ->whereHas('assessment', function ($query) {
+            ->whereHas('fpkk', function ($query) {
                 $query->where('status_id', 4);
             })
-            // ->whereHas('suratPernyataan', function ($query) {
-            //     $curUser = Auth::user();
-
-            //     $query->where('users_pic_id', $curUser->id)
-            //         ->where('status_id', 4)
-            //         ->where(function ($q) {
-            //             // If PKS exists, its status_id must be 4
-            //             $q->whereDoesntHave('perjanjianKerjaSama')
-            //                 ->orWhereHas('perjanjianKerjaSama', function ($pks) {
-            //                     $pks->where('status_id', 4);
-            //                 });
-            //         });
-            // })
-            // ->whereHas('fpkk', function ($query) {
-            //     $query->where('status_id', 4);
-            // })
+            ->whereNotIn('id', $usedProposalIds) 
             ->select('id', 'no_proposal', 'lembaga_penerima_bantuan_id', 'tahun','program_kegiatan','tema_id','users_pic_id')
             ->chunk(1000, function ($proposals) use (&$proposalOptions) {
                 foreach ($proposals as $proposal) {
                     $data_termin_detail = [];
-                            if ($proposal->fpkk && $proposal->fpkk->termins && $proposal->fpkk->termins->count() > 0) {
-                                    $data_termin_detail = $proposal->fpkk->termins->map(function ($item, $idx) {
-                                        return [
-                                            'id' => $idx + 1,
-                                            'tanggal_termin' => $item->tanggal,
-                                            'nominal' => $item->nominal,
-                                            'kwitansi' => null, 
-                                            'invoice' => null,  
-                                        ];
-                                    })->toArray();
-                                }
+                        if ($proposal->fpkk && $proposal->fpkk->termins && $proposal->fpkk->termins->count() > 0) {
+                            $data_termin_detail = $proposal->fpkk->termins->map(function ($item, $idx) {
+                                return [
+                                    'id' => $idx + 1,
+                                    'uid' => $item->id, 
+                                    'tanggal_termin' => $item->tanggal,
+                                    'nominal' => $item->nominal,
+                                    'kwitansi' => null, 
+                                    'invoice' => null,  
+                                ];
+                            })->toArray();
+                        }
                     
                     $namaLembaga = $proposal->lembagaPenerimaBantuan ? $proposal->lembagaPenerimaBantuan->nama : '';
 
                     $namaPIC = $proposal->users_pic->name ?? $proposal->users->name ?? '-';
-                    $picId = $proposal->suratPernyataan->perjanjianKerjaSama->users_pic_id ?? $proposal->suratPernyataan->users_pic_id ?? '-';
-
+                    $picId = $proposal->fpkk->users_pic_id ?? null;
                     $proposalOptions[] = [
                         'label' => $proposal->no_proposal . ' | ' . $namaLembaga,   
                         'value' => $proposal->id,
@@ -165,7 +165,7 @@ class IndexController extends Controller
                     ];
                 }
             });
-               
+
            return Inertia::render('TJSL/MasterData/SPM_PUM/Create', [
             'active' => 'fpkk',
             'proposals' => $proposalOptions,
@@ -197,31 +197,55 @@ class IndexController extends Controller
         try {
             $terminData = $request->input("terminData", []);
             // Save SPM/PUM
-            $spm_pum = Spm_Pum::create($save_data);
+            
+            $spm_pum = Spm_Pum::findOrFail($formData['id']);
+            $proposal = Proposal::with('fpkk')->findOrFail($spm_pum->proposal_id);
+            $fpkk_id = $proposal->fpkk->id ?? null;
 
+                if (!$proposal->fpkk) {
+                    DB::rollBack();
+                    return back()->with('error', 'FPKK tidak ditemukan untuk proposal ini.');
+                }
             // Save termin detail if provided
-            if (is_array($terminData) && count($terminData) > 0) {
+            if (is_array($terminData) && count($terminData) > 0 && $fpkk_id) {
+                $providedIds = collect($terminData)->pluck('uid')->filter()->all();
+                $existingTermins = FPKKTermin::where('fpkk_id', $fpkk_id)
+                    ->whereIn('id', $providedIds)
+                    ->get()
+                    ->keyBy('id');
+
+                $now = now();
+
                 foreach ($terminData as $i => $row) {
-                    
-                    $kwitansi = $request->file("terminData.$i.kwitansi");
-                    $kwitansiName = $kwitansi ? $kwitansi->getClientOriginalName() : null;
-                        if ($kwitansi) {
-                            $kwitansi->storeAs('tjsl/uploads/spm_pum/kwitansi', $kwitansiName, 'public');
-                        }
-                    $invoice = $request->file("terminData.$i.invoice");
-                    $invoiceName = $invoice ? $invoice->getClientOriginalName() : null;
-                        if ($invoice) { 
-                            $invoice->storeAs('tjsl/uploads/spm_pum/invoice', $invoiceName, 'public');
-                        }
-                    $spm_pum->termins()->create([
-                        'spm_pum_id' => $spm_pum->id,
-                        'tanggal' => Carbon::parse($row['tanggal_termin'])->format('Y-m-d'),
-                        'nominal' => $row['nominal'],
-                        'kwitansi' => $kwitansiName,
-                        'invoice' => $invoiceName,
-                        'created_by' => $curUser->id,
-                        'updated_by' => $curUser->id,
-                    ]);
+                    $tanggal = $row['tanggal_termin'] ?? null;
+                    $rowId = $row['uid'] ?? null;
+
+                    $kwitansiFile = $request->file("terminData.$i.kwitansi");
+                    $invoiceFile = $request->file("terminData.$i.invoice");
+
+                    $kwitansiName = $row['kwitansi'] ?? null;
+                    $invoiceName = $row['invoice'] ?? null;
+
+                    if ($kwitansiFile) {
+                        $kwitansiName = time() . '_' . $kwitansiFile->getClientOriginalName();
+                        $kwitansiFile->storeAs('tjsl/uploads/spm_pum/kwitansi', $kwitansiName, 'public');
+                    }
+
+                    if ($invoiceFile) {
+                        $invoiceName = time() . '_' . $invoiceFile->getClientOriginalName();
+                        $invoiceFile->storeAs('tjsl/uploads/spm_pum/invoice', $invoiceName, 'public');
+                    }
+
+                    if ($rowId && isset($existingTermins[$rowId])) {
+                        $termin = $existingTermins[$rowId];
+                        $termin->tanggal = $tanggal;
+                        $termin->nominal = $row['nominal'];
+                        if ($kwitansiName) $termin->kwitansi = $kwitansiName;
+                        if ($invoiceName) $termin->invoice = $invoiceName;
+                        $termin->updated_by = $curUser->id;
+                        $termin->updated_at = $now;
+                        $termin->save();
+                    }
                 }
             }
 
@@ -241,12 +265,12 @@ class IndexController extends Controller
     {
         $spm_pum = Spm_Pum::with([
             'proposal',
+            'proposal.fpkk.termins', 
             'proposal.assessment',
             'proposal.assessment.users',
             'proposal.tema',
             'status',
             'usersPic',
-            'termins', // <-- add this to eager load termin details
         ])->findOrFail($id);
 
         // Prepare detail data for frontend
@@ -264,25 +288,31 @@ class IndexController extends Controller
         ];
 
         // Prepare termin detail data for TableDetail
-        $termin_detail = [];
-        if ($spm_pum->termins && $spm_pum->termins->count() > 0) {
-            $termin_detail = $spm_pum->termins->map(function ($item, $idx) {
-                return [
-                    'id' => $idx + 1,
-                    'tanggal_termin' => $item->tanggal,
-                    'nominal' => $item->nominal,
-                    'kwitansi' => $item->kwitansi,
-                    'invoice' => $item->invoice ?? null,
-                ];
-            })->toArray();
-        }
-        return Inertia::render("TJSL/MasterData/SPM_PUM/Detail", [
-            "active" => "fpkk",
-            "details" => $details,
-            "termin_detail" => $termin_detail,
-        ]);
+            $termin_detail = [];
+            if (
+                $spm_pum->proposal &&
+                $spm_pum->proposal->fpkk &&
+                $spm_pum->proposal->fpkk->termins &&
+                $spm_pum->proposal->fpkk->termins->count() > 0
+            ) {
+                $termin_detail = $spm_pum->proposal->fpkk->termins->map(function ($item, $idx) {
+                    return [
+                        'id' => $idx + 1,
+                        'tanggal_termin' => $item->tanggal,
+                        'nominal' => $item->nominal,
+                        'kwitansi' => $item->kwitansi,
+                        'invoice' => $item->invoice ?? null,
+                    ];
+                })->toArray();
+            }
+                    return Inertia::render("TJSL/MasterData/SPM_PUM/Detail", [
+                        "active" => "fpkk",
+                        "details" => $details,
+                        "termin_detail" => $termin_detail,
+                    ]);
     }
-    
+
+
     public function edit($id)
     {
         // Find the SPM PUM to edit
@@ -290,9 +320,10 @@ class IndexController extends Controller
             'proposal.lembagaPenerimaBantuan',
             'proposal.assessment',
             'proposal.suratPernyataan',
+            'proposal.fpkk.termins', 
+            'usersPic',
         ])->findOrFail($id);
 
-        // Prepare initial form data for the frontend
         $formSPM_PUM = [
             'proposal_id' => $spm_pum->proposal_id,
             'users_pic_id' => $spm_pum->users_pic_id,
@@ -300,7 +331,7 @@ class IndexController extends Controller
             'nama_lembaga_penerima_bantuan' => optional($spm_pum->proposal->lembagaPenerimaBantuan)->nama ?? '',
             'no_proposal' => optional($spm_pum->proposal)->no_proposal ?? '',
             'nama_file_assessment' => optional($spm_pum->proposal->assessment)->nama_file ?? '',
-            'nama_pic' => $spm_pum->usersPic->name ?? '-',
+            'nama_pic' => optional($spm_pum->usersPic)->name ?? '-',
             'nilai_pencairan' => optional($spm_pum->proposal->assessment)->jumlah_bantuan_disetujui ?? '',
             'program_kegiatan' => $spm_pum->proposal->program_kegiatan ?? '',
             'termin_pencairan' => optional($spm_pum->proposal->assessment)->termin_pencairan ?? '',
@@ -310,12 +341,17 @@ class IndexController extends Controller
 
         // Prepare termin detail data for TableDetail
         $terminData = [];
-        if ($spm_pum->termins && $spm_pum->termins->count() > 0) {
-            $terminData = $spm_pum->termins->map(function ($item, $idx) {
+        if (
+            $spm_pum->proposal &&
+            $spm_pum->proposal->fpkk &&
+            $spm_pum->proposal->fpkk->termins &&
+            $spm_pum->proposal->fpkk->termins->count() > 0
+        ) {
+            $terminData = $spm_pum->proposal->fpkk->termins->map(function ($item, $idx) {
                 // Format tanggal_termin as "Y-m" for month picker
                 $monthYear = '';
                 if (!empty($item->tanggal)) {
-                    $dt = \Carbon\Carbon::parse($item->tanggal);
+                    $dt = Carbon::parse($item->tanggal);
                     $monthYear = $dt->format('Y-m');
                 }
                 return [
@@ -328,21 +364,13 @@ class IndexController extends Controller
                 ];
             })->toArray();
         }
+
         return Inertia::render('TJSL/MasterData/SPM_PUM/Edit', [
             'active' => 'fpkk',
             'proposals' => [],
             'formSPM_PUM' => $formSPM_PUM,
             'terminData' => $terminData,
         ]);
-    }
-
-    public function getHistoryLogs($id)
-    {
-        $query = LogHistoryTjsl::where('ids_primary_module', $id)->where("modules", "spm_pum_tjsl")->orderBy("created_at", "DESC")->get();
-
-        return [
-            'data' => $query
-        ];
     }
 
     public function update(Request $request)
@@ -387,46 +415,57 @@ class IndexController extends Controller
                 $providedIds = collect($terminData)->pluck('uid')->filter()->all();
 
                 // Fetch all existing termins for this SPM_PUM in one query
-                $existingTermins = $spm_pum->termins()
-                    ->whereIn('id', $providedIds)
-                    ->get()
-                    ->keyBy('id');
+                $proposal = Proposal::with('fpkk')->findOrFail($spm_pum->proposal_id);
+                    $fpkk_id = $proposal->fpkk->id ?? null;
 
+                    if ($fpkk_id) {
+                        $existingTermins = FPKKTermin::where('fpkk_id', $fpkk_id)
+                            ->whereIn('id', $providedIds)
+                            ->get()
+                            ->keyBy('id');
+                    } else {
+                        $existingTermins = collect();
+                    }
                 $now = now();
 
                 foreach ($terminData as $i => $row) {
-                    $tanggal = null;
+                   $tanggal = null;
                     if (!empty($row['tanggal_termin'])) {
                         $dt = \Carbon\Carbon::createFromFormat('Y-m', $row['tanggal_termin'])->endOfMonth();
                         $tanggal = $dt->format('Y-m-d');
                     }
-                        $rowId = $row['uid'] ?? null;
+                    $rowId = $row['uid'] ?? null;
 
-                    // Handle file upload
+                    // Ambil file dari FormData (bukan dari $row)
                     $kwitansiFile = $request->file("terminData.$i.kwitansi");
                     $invoiceFile = $request->file("terminData.$i.invoice");
 
-                    $kwitansiName = $kwitansiFile ? $kwitansiFile->getClientOriginalName() : ($row['kwitansi'] ?? null);
+                    $kwitansiName = $row['kwitansi'] ?? null;
+                    $invoiceName = $row['invoice'] ?? null;
+
                     if ($kwitansiFile) {
+                        $kwitansiName = $kwitansiFile->getClientOriginalName();
                         $kwitansiFile->storeAs('tjsl/uploads/spm_pum/kwitansi', $kwitansiName, 'public');
                     }
-                    $invoiceName = $invoiceFile ? $invoiceFile->getClientOriginalName() : ($row['invoice'] ?? null);
+
                     if ($invoiceFile) {
+                        $invoiceName = $invoiceFile->getClientOriginalName();
                         $invoiceFile->storeAs('tjsl/uploads/spm_pum/invoice', $invoiceName, 'public');
                     }
-                   if ($rowId && isset($existingTermins[$rowId])) {
-                    $termin = $existingTermins[$rowId];
-                    if ($kwitansiFile) {
-                        $termin->kwitansi = $kwitansiName;
-                    }
-                    if ($invoiceFile) {
-                        $termin->invoice = $invoiceName;
-                    }
+
+                    if ($rowId && isset($existingTermins[$rowId])) {
+                        $termin = $existingTermins[$rowId];
+                        $termin->tanggal = $tanggal;
+                        $termin->nominal = $row['nominal'];
+                        if ($kwitansiName) $termin->kwitansi = $kwitansiName;
+                        if ($invoiceName) $termin->invoice = $invoiceName;
                         $termin->updated_by = $curUser->id;
                         $termin->updated_at = $now;
                         $termin->save();
                     }
                 }
+
+
             }
 
             $this->saveLog('spm_pum_tjsl', $spm_pum->id, "update record status : " . ($statusString ? $statusString->status : ''), $curUser->id);
@@ -439,6 +478,68 @@ class IndexController extends Controller
             Log::error('Error update SPM/PUM: ' . $th->getMessage());
 
             return redirect()->route("tjsl.spm_pum.index")->with('error', 'Something went wrong!');
+        }
+    }
+
+    public function getHistoryLogs($id)
+    {
+        $query = LogHistoryTjsl::where('ids_primary_module', $id)->where("modules", "spm_pum_tjsl")->orderBy("created_at", "DESC")->get();
+
+        return [
+            'data' => $query
+        ];
+    }
+
+    public function editPic(Request $request, $id)
+    {
+
+        $request->validate([
+            'users_pic_id' => 'required|exists:users,id',
+        ]);
+
+        $user = Auth::user();
+        $spm_pum = Spm_Pum::find($id);
+        $oldPic = 0;
+
+        if (!$spm_pum) {
+            return response()->json(['success' => false, 'message' => 'Data not found!'], 404);
+        }
+
+        $oldPic = $spm_pum->users_pic_id;
+
+        DB::beginTransaction();
+
+        try {
+            $spm_pum->users_pic_id = $request->input('users_pic_id');
+            $spm_pum->updated_at = Carbon::now();
+            $spm_pum->save();
+
+            $picUser = ModelsUser::find($request->input('users_pic_id'));
+            $picName = $picUser ? $picUser->name : $request->input('users_pic_id');
+
+            $this->saveLog(
+                'spm_pum_tjsl',
+                $id,
+                "update user pic to: " . $picName,
+                $user ? $user->id : null
+            );
+
+            $this->saveLogPic(4, $id, $oldPic, $spm_pum->users_pic_id, $user ? $user->id : null);
+
+            DB::commit();
+
+            return response()->json(['success' => true, 'message' => 'PIC berhasil diupdate.']);
+        } catch (\Throwable $th) {
+
+            DB::rollBack();
+
+
+            Log::error('Error updating users_pic_id: ' . $th->getMessage());
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to update PIC.',
+                'error' => $th->getMessage()
+            ], 500);
         }
     }
 

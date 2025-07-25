@@ -76,6 +76,27 @@ export const TableDetailTotalNominal: React.FC<TableDetailProps> = ({
             parseInt(numericValue) || 0,
         );
     };
+    const formatMonthYear = (value: string) => {
+        if (!value) return "-";
+        const [year, month] = value.split("-");
+        if (!year || !month) return "-";
+        const monthNames = [
+            "",
+            "Januari",
+            "Februari",
+            "Maret",
+            "April",
+            "Mei",
+            "Juni",
+            "Juli",
+            "Agustus",
+            "September",
+            "Oktober",
+            "November",
+            "Desember",
+        ];
+        return `${monthNames[parseInt(month, 10)]} ${year}`;
+    };
 
     const handleTerminDataChange = (data, value: string) => {
         // Pastikan setiap row punya kwitansi dan invoice
@@ -182,7 +203,9 @@ export const TableDetailTotalNominal: React.FC<TableDetailProps> = ({
                                     {item.id}
                                 </td>
                                 <td className="text-center align-middle">
-                                    {item.tanggal_termin}
+                                    {item.tanggal_termin
+                                        ? formatMonthYear(item.tanggal_termin)
+                                        : "-"}
                                 </td>
                                 <td className="input-group">
                                     <span className="input-group-text fs-9 border-0 bg-transparent">
