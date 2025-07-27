@@ -32,12 +32,6 @@ const Create = () => {
         }));
     };
 
-    // Prepare data for submit
-    const submitData = {
-        name: roleName,
-        permissions: permissions,
-    };
-
     return (
         <MainTJSL
             header="Roles"
@@ -52,11 +46,15 @@ const Create = () => {
                             placeholder="Masukkan nama roles"
                             type="text"
                             label="Roles"
-                            name="roles"
+                            name="roles" // changed from "roles" to "name"
                             value={roleName}
-                            // onChange={setRoleName}
+                            onChange={(val) =>
+                                setRoleName(
+                                    typeof val === "string" ? val : String(val),
+                                )
+                            }
                             required={true}
-                            errorMessage={errors?.name}
+                            errorMessage={errors?.roles}
                         />
                     </div>
                 </div>
@@ -76,10 +74,13 @@ const Create = () => {
                         <div className="form-group">
                             <CancelButton />
                             <SubmitButton
-                                data={submitData}
+                                data={{
+                                    form: { roles: roleName },
+                                    permissions,
+                                }}
                                 addClass="ml-2"
                                 redirectUrl={RouteTJSL.Roles}
-                                requiredFields={[]}
+                                requiredFields={["roles"]}
                                 url={EndPointRouteTJSL.RoleMasterStore}
                                 setFieldError={setFieldError}
                             />

@@ -8,7 +8,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Illuminate\Support\Facades\Log;
-use App\Http\Requests\IAM\RolePermission\RolePermissionUpdateRequest;
+use Illuminate\Support\Str;
 
 class IndexController extends Controller
 {
@@ -67,6 +67,9 @@ class IndexController extends Controller
     {
         $role = Role::with('permissions')->findOrFail($id);
 
+        // Get Status if the role is used or not for ensure it can be deleted
+        $isUsed = $role->users()->exists();
+
         return Inertia::render('TJSL/UserManagement/Roles/Detail', [
             'role' => $role,
             'details' => [
@@ -74,6 +77,7 @@ class IndexController extends Controller
                 'role' => $role->name,
                 // Send permissions as array
                 'permissions' => $role->permissions->pluck('name')->toArray(),
+                'isUsed' => $isUsed
             ],
         ]);
     }
@@ -98,6 +102,7 @@ class IndexController extends Controller
     public function rolesUpdate($id, Request $request)
     {
         $roleId = $id;
+        $roleName = $request->input('form.roles', null);
         $permissionList = $request->input('permissions', []);
 
         $role = Role::findOrFail($roleId);
@@ -116,6 +121,12 @@ class IndexController extends Controller
 
         // Update role permissions with try and catch for error handling
         try {
+
+            // Update role name if provided
+            if (!empty($roleName)) {
+                $role->name = $roleName;
+                $role->save();
+            }
 
             if (!empty($permissionsToAdd)) {
                 $listIds = Permission::whereIn('key', $permissionsToAdd)->get()->pluck('id')->toArray();
@@ -147,21 +158,26 @@ class IndexController extends Controller
     public function rolesStore(Request $request)
     {
         $request->validate([
-            'name' => 'required|string|max:255|unique:roles,name',
+            'form.roles' => 'required|string|max:255',
             'permissions' => 'array',
             'permissions.*' => 'string'
         ]);
 
+        $roleName = $request->input('form.roles');
+        $permissionList = $request->input('permissions', []);
+
         try {
             // Create the role
             $role = Role::create([
-                'name' => $request->input('name'),
+                'name' => $roleName,
+                'key' => Str::slug($roleName, '-'), // Make the key is lowercase and separated by -
             ]);
 
             // Attach permissions if any
-            $permissions = $request->input('permissions', []);
-            if (!empty($permissions)) {
-                $permissionIds = Permission::whereIn('key', $permissions)->pluck('id')->toArray();
+            if (!empty($permissionList)) {
+
+                // Get the list of permission IDs based on the keys
+                $permissionIds = Permission::whereIn('key', $permissionList)->pluck('id')->toArray();
                 $role->permissions()->sync($permissionIds);
             }
 
@@ -169,6 +185,29 @@ class IndexController extends Controller
         } catch (\Exception $e) {
             Log::error("Failed to create role: " . $e->getMessage());
             return redirect()->back()->withErrors(['error' => 'Failed to create role.']);
+        }
+    }
+
+    public function rolesDelete($id)
+    {
+        $role = Role::find($id);
+
+        if (!$role) {
+            Log::error("Role with ID {$id} not found.");
+            return redirect()->back()->withErrors(['error' => 'Role not found.']);
+        }
+
+        try {
+
+            $role->delete();
+
+            // Detach all permissions associated with the role
+            $role->permissions()->detach();
+
+            return redirect()->route("tjsl.users-management.roles.index")->with('success', 'Role deleted successfully.');
+        } catch (\Exception $e) {
+            Log::error("Failed to delete role ID {$id}: " . $e->getMessage());
+            return redirect()->back()->withErrors(['error' => 'Failed to delete role.']);
         }
     }
 }
