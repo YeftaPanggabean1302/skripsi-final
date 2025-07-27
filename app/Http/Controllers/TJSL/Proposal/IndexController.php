@@ -17,6 +17,7 @@ use App\Domain\TJSL\MasterData\Models\Wilayah;
 use App\Domain\TJSL\Traits\Ldap;
 use App\Domain\TJSL\Traits\Proposal;
 use App\Http\Controllers\Controller;
+use App\Services\NotificationService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -1138,9 +1139,35 @@ class IndexController extends Controller
 
         DB::beginTransaction();
         try {
+            $oldPic = $proposal->users; // Get the old PIC
             // Update the proposal with the new user ID
             $proposal->users_pic_id = Auth::user()->id;
             $proposal->save();
+
+            $newPic = Auth::user();
+            $sendNotification = new NotificationService();
+
+            // send notificationFrom
+            $sendNotification->sendPicChangedNotification(
+                $oldPic->email, 
+                $proposal->no_proposal, 
+                $proposal->lembagaPenerimaBantuan->nama, 
+                $proposal->stakeholder->nama, 
+                $oldPic->name, 
+                $newPic->name, 
+                $oldPic->name
+            );
+
+            // send notificationTo
+            $sendNotification->sendPicChangedNotification(
+                $newPic->email, 
+                $proposal->no_proposal, 
+                $proposal->lembagaPenerimaBantuan->nama, 
+                $proposal->stakeholder->nama, 
+                $oldPic->name, 
+                $newPic->name, 
+                $newPic->name
+            );
 
             // Save Log
             $saveLog = $this->saveLog('proposal_tjsl', $id, "takeover proposal", Auth::user()->id);

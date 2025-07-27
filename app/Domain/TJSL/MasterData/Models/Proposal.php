@@ -127,14 +127,6 @@ class Proposal extends Model
                         $proposal->suratPernyataan->users_pic_id = $proposal->users_pic_id;
                         $proposal->suratPernyataan->save();
                     }
-
-                    // update perjanjian kerja sama if exists
-                    if ($proposal->suratPernyataan->perjanjianKerjaSama) {
-                        if ($proposal->suratPernyataan->perjanjianKerjaSama->users_pic_id !== $proposal->users_pic_id) {
-                            $proposal->suratPernyataan->perjanjianKerjaSama->users_pic_id = $proposal->users_pic_id;
-                            $proposal->suratPernyataan->perjanjianKerjaSama->save();
-                        }
-                    }
                 }
             }
 
