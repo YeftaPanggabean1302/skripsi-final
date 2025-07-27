@@ -75,7 +75,7 @@ class IndexController extends Controller
         }
 
         if ($request->has('year') && !empty($request->input('year'))) {
-            $query->where('bast_tjsl.tahun', $request->input('year'));
+            $query->where('proposal_tjsl.tahun', $request->input('year'));
         }
         if ($request->has('status') && !empty($request->input('status'))) {
             $query->where('st.status', $request->input('status'));
