@@ -34,4 +34,19 @@ class SuratPernyataan extends Model
     {
         return $this->hasOne(PksTjsl::class, 'surat_pernyataan_id', 'id');
     }
+
+    protected static function boot()
+    {
+        parent::boot();
+
+        static::updated(function ($sp) {
+            if ($sp->wasChanged('users_pic_id')) {
+                // update proposal users_pic_id
+                if ($sp->proposal && $sp->proposal->users_pic_id !== $sp->users_pic_id) {
+                    $sp->proposal->users_pic_id = $sp->users_pic_id;
+                    $sp->proposal->save();
+                }
+            }
+        });
+    }
 }
