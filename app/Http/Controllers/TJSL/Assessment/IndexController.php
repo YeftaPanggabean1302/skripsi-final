@@ -17,6 +17,7 @@ use AssessmentTjslTable;
 use Carbon\Carbon;
 use App\Domain\IAM\Models\User;
 use App\Domain\TJSL\MasterData\Models\StatusTJSL;
+use App\Services\NotificationService;
 use ZipArchive;
 use Illuminate\Support\Facades\File;
 use Illuminate\Http\Request;
@@ -630,6 +631,7 @@ class IndexController extends Controller
 
             $user = Auth::user();
             $assessment = AssessmentTJSL::find($id);
+            $oldPic = $assessment->users;
             if (!$assessment) {
                 return response()->json(['success' => false, 'message' => 'Data not found!'], 404);
             }
@@ -640,6 +642,32 @@ class IndexController extends Controller
 
             $picUser = User::find($request->input('users_pic_id'));
             $picName = $picUser ? $picUser->name : $request->input('users_pic_id');
+
+            $newPic = $picUser; 
+
+            $sendNotification = new NotificationService();
+
+            // send notificationFrom
+            $sendNotification->sendPicChangedNotification(
+                $oldPic->email, 
+                $assessment->proposal->no_proposal, 
+                $assessment->proposal->lembagaPenerimaBantuan->nama, 
+                $assessment->proposal->stakeholder->nama, 
+                $oldPic->name, 
+                $newPic->name, 
+                $oldPic->name
+            );
+
+            // send notificationTo
+            $sendNotification->sendPicChangedNotification(
+                $newPic->email, 
+                $assessment->proposal->no_proposal, 
+                $assessment->proposal->lembagaPenerimaBantuan->nama, 
+                $assessment->proposal->stakeholder->nama, 
+                $oldPic->name, 
+                $newPic->name, 
+                $newPic->name
+            );
 
             $this->saveLog(
                 'assessment_tjsl',
