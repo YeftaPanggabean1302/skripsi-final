@@ -210,14 +210,14 @@ const SidebarCustomTJSL = () => {
                                     ],
                                     false,
                                 ) && {
-                                    text: "User & Role",
+                                    text: "Peran & Pengguna",
                                     subMenuOpen:
                                         showUserManagement.includes(
                                             currentRoutesTwo,
                                         ),
                                     submenuItems: [
                                         {
-                                            text: "User",
+                                            text: "Pengguna",
                                             link: "/tjsl/user-management/users",
                                             isActive: RouteActiveCheck(
                                                 urlAfterUserManagement,
@@ -228,7 +228,7 @@ const SidebarCustomTJSL = () => {
                                             ]),
                                         },
                                         {
-                                            text: "Role",
+                                            text: "Peran",
                                             link: "/tjsl/user-management/roles",
                                             isActive: RouteActiveCheck(
                                                 urlAfterUserManagement,

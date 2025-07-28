@@ -394,9 +394,9 @@ Route::middleware('auth')->group(function () {
             Route::middleware('permissiontjsl:' . PermissionConstant::DETAIL_ROLE)->get('/detail/{id}', [UserManagementController::class, 'rolesDetail'])->name('users-management.roles.detail');
 
             Route::middleware('permissiontjsl:' . PermissionConstant::DAFTAR_ROLE)->get('/list', [UserManagementController::class, 'rolesList']);
-            Route::middleware('permissiontjsl:' . PermissionConstant::TAMBAH_ROLE)->post('/create', [UserManagementController::class, 'rolesStore']);
+            Route::middleware('permissiontjsl:' . PermissionConstant::TAMBAH_ROLE)->post('/store', [UserManagementController::class, 'rolesStore']);
             Route::middleware('permissiontjsl:' . PermissionConstant::EDIT_ROLE)->post('/update/{id}', [UserManagementController::class, 'rolesUpdate']);
-            Route::middleware('permissiontjsl:' . PermissionConstant::HAPUS_ROLE)->delete('/delete/{id}', [UserManagementController::class, 'rolesDelete']);
+            Route::middleware('permissiontjsl:' . PermissionConstant::HAPUS_ROLE)->post('/delete/{id}', [UserManagementController::class, 'rolesDelete']);
         });
     });
 

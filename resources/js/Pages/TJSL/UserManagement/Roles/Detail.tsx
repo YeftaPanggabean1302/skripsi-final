@@ -36,13 +36,14 @@ const Detail = () => {
 
                         {PermissionCheck([
                             PermissionTJSL.hapusRole.toString(),
-                        ]) && (
-                            <DeleteButton
-                                apiUrl={`${EndPointRouteTJSL.RoleMasterDelete}/${details.id}`}
-                                addClass="ml-2"
-                                redirectUrl={`${RouteTJSL.Roles}`}
-                            />
-                        )}
+                        ]) &&
+                            details.isUsed === false && (
+                                <DeleteButton
+                                    apiUrl={`${EndPointRouteTJSL.RoleMasterDelete}/${details.id}`}
+                                    addClass="ml-2"
+                                    redirectUrl={`${RouteTJSL.Roles}`}
+                                />
+                            )}
                     </div>
                     <div className="col-12 mt-3">
                         <CardNoHeader>
