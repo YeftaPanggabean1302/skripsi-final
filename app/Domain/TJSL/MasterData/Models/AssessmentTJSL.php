@@ -31,4 +31,19 @@ class AssessmentTJSL extends Model
     public function users() {
         return $this->belongsTo(User::class, 'users_pic_id', 'id');
     }
+
+    protected static function boot()
+    {
+        parent::boot();
+
+        static::updated(function ($assessment) {
+            if ($assessment->wasChanged('users_pic_id')) {
+                // update proposal users_pic_id
+                if ($assessment->proposal && $assessment->proposal->users_pic_id !== $assessment->users_pic_id) {
+                    $assessment->proposal->users_pic_id = $assessment->users_pic_id;
+                    $assessment->proposal->save();
+                }
+            }
+        });
+    }
 }

@@ -25,4 +25,23 @@ class FSA extends Model
     public function users() {
         return $this->belongsTo(User::class, 'users_pic_id', 'id');
     }
+    public function survey()
+    {
+        return $this->hasOne(SurveyTjsl::class, 'id', 'fsa_id');
+    }
+
+    protected static function boot()
+    {
+        parent::boot();
+
+        static::updated(function ($fsa) {
+            if ($fsa->wasChanged('users_pic_id')) {
+                // update proposal users_pic_id
+                if ($fsa->proposal && $fsa->proposal->users_pic_id !== $fsa->users_pic_id) {
+                    $fsa->proposal->users_pic_id = $fsa->users_pic_id;
+                    $fsa->proposal->save();
+                }
+            }
+        });
+    }
 }

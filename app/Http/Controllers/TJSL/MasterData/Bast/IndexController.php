@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use App\Domain\TJSL\Traits\Proposal as ProposalTrait;
 use App\Domain\TJSL\LogHistory\Traits\LogHistoryTjslTraits;
+use App\Services\NotificationService;
 use Inertia\Inertia;
 
 class IndexController extends Controller
@@ -448,6 +449,7 @@ class IndexController extends Controller
 
             $user = Auth::user();
             $bast = BastTjsl::find($id);
+            $oldPicEmail = $bast->users;
             if (!$bast) {
                 return response()->json(['success' => false, 'message' => 'Data not found!'], 404);
             }
@@ -458,6 +460,30 @@ class IndexController extends Controller
 
             $picUser = User::find($request->input('users_pic_id'));
             $picName = $picUser ? $picUser->name : $request->input('users_pic_id');
+
+            $newPic = $picUser; 
+            $sendNotification = new NotificationService();
+            // send notificationFrom
+            $sendNotification->sendPicChangedNotification(
+                $oldPicEmail->email, 
+                $bast->proposal->no_proposal, 
+                $bast->proposal->lembagaPenerimaBantuan->nama, 
+                $bast->proposal->stakeholder->nama, 
+                $oldPicEmail->name, 
+                $newPic->name, 
+                $oldPicEmail->name
+            );
+
+            // send notificationTo
+            $sendNotification->sendPicChangedNotification(
+                $newPic->email, 
+                $bast->proposal->no_proposal, 
+                $bast->proposal->lembagaPenerimaBantuan->nama, 
+                $bast->proposal->stakeholder->nama, 
+                $oldPicEmail->name, 
+                $newPic->name, 
+                $newPic->name
+            );
 
             $this->saveLog(
                 'bast_tjsl',

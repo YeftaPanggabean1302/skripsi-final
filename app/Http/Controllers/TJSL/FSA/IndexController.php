@@ -19,6 +19,7 @@ use ZipArchive;
 use Illuminate\Support\Facades\File;
 use PDO;
 use App\Domain\IAM\Models\User;
+use App\Services\NotificationService;
 
 class IndexController extends Controller
 {
@@ -507,6 +508,8 @@ class IndexController extends Controller
 
         // Ambil data FSA
         $fsa = FSA::find($id);
+        $oldPic = $fsa->users;
+
         if (!$fsa) {
             return response()->json(['success' => false, 'message' => 'Data not found!'], 404);
         }
@@ -529,6 +532,32 @@ class IndexController extends Controller
 
         $picUser = User::find($request->input('users_pic_id'));
         $picName = $picUser ? $picUser->name : $request->input('users_pic_id');
+
+        $newPic = $picUser; 
+
+        $sendNotification = new NotificationService();
+
+            // send notificationFrom
+            $sendNotification->sendPicChangedNotification(
+                $oldPic->email, 
+                $fsa->proposal->no_proposal, 
+                $fsa->proposal->lembagaPenerimaBantuan->nama, 
+                $fsa->proposal->stakeholder->nama, 
+                $oldPic->name, 
+                $newPic->name, 
+                $oldPic->name
+            );
+
+            // send notificationTo
+            $sendNotification->sendPicChangedNotification(
+                $newPic->email, 
+                $fsa->proposal->no_proposal, 
+                $fsa->proposal->lembagaPenerimaBantuan->nama, 
+                $fsa->proposal->stakeholder->nama, 
+                $oldPic->name, 
+                $newPic->name, 
+                $newPic->name
+            );
 
         // Simpan log
         $this->saveLog(

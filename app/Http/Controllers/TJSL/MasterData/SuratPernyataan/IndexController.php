@@ -17,6 +17,7 @@ use Inertia\Inertia;
 use App\Domain\TJSL\Traits\Proposal as ProposalTrait;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Log;
+use App\Services\NotificationService;
 
 
 class IndexController extends Controller
@@ -578,12 +579,14 @@ class IndexController extends Controller
             $request->validate([
                 'users_pic_id' => 'required|exists:users,id',
             ]);
-
+            
             $user = Auth::user();
             $suratPernyataan = SuratPernyataan::find($id);
             if (!$suratPernyataan) {
                 return response()->json(['success' => false, 'message' => 'Data not found!'], 404);
             }
+            
+            $oldPic = $suratPernyataan->users;
 
             $suratPernyataan->users_pic_id = $request->input('users_pic_id');
             $suratPernyataan->updated_at = Carbon::now();
@@ -591,6 +594,31 @@ class IndexController extends Controller
 
             $picUser = User::find($request->input('users_pic_id'));
             $picName = $picUser ? $picUser->name : $request->input('users_pic_id');
+
+            $newPic = $picUser;
+            $sendNotification = new NotificationService();
+
+            // send notificationFrom
+            $sendNotification->sendPicChangedNotification(
+                $oldPic->email, 
+                $suratPernyataan->proposal->no_proposal, 
+                $suratPernyataan->proposal->lembagaPenerimaBantuan->nama, 
+                $suratPernyataan->proposal->stakeholder->nama, 
+                $oldPic->name, 
+                $newPic->name, 
+                $oldPic->name
+            );
+
+            // send notificationTo
+            $sendNotification->sendPicChangedNotification(
+                $newPic->email, 
+                $suratPernyataan->proposal->no_proposal, 
+                $suratPernyataan->proposal->lembagaPenerimaBantuan->nama, 
+                $suratPernyataan->proposal->stakeholder->nama, 
+                $oldPic->name, 
+                $newPic->name, 
+                $newPic->name
+            );
 
             $this->saveLog(
                 'surat_pernyataan_tjsl',
