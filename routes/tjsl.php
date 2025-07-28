@@ -337,12 +337,17 @@ Route::middleware('auth')->group(function () {
             ->post('/refresh-detail/{id}', [PksController::class, 'refreshDetail'])->name('pks.refresh-detail');
     });
 
-    Route::prefix('spmpum')->group(function () {
-        Route::get('/', [SPM_PUMIndexController::class, 'index'])->name('spm_pum.index');
-        Route::get('/list', [SPM_PUMIndexController::class, 'list'])->name('spm_pum.list');
-        Route::get('/create', [SPM_PUMIndexController::class, 'create'])->name('spm_pum.create');
-        Route::get('/detail/{id}', [SPM_PUMIndexController::class, 'detail'])->name('spm_pum.detail');
-        Route::get('/edit/{id}', [SPM_PUMIndexController::class, 'edit'])->name('spm_pum.edit');
+    Route::prefix('spm-pum')->group(function () {
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_SPM_PUM_VIEW)
+            ->get('/', [SPM_PUMIndexController::class, 'index'])->name('spm_pum.index');
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_SPM_PUM_VIEW)
+            ->get('/list', [SPM_PUMIndexController::class, 'list'])->name('spm_pum.list');
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_SPM_PUM_CREATE)
+            ->get('/create',     [SPM_PUMIndexController::class, 'create'])->name('spm_pum.create');
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_SPM_PUM_VIEW)
+            ->get('/detail/{id}', [SPM_PUMIndexController::class, 'detail'])->name('spm_pum.detail');
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_SPM_PUM_EDIT)
+            ->get('/edit/{id}', [SPM_PUMIndexController::class, 'edit'])->name('spm_pum.edit');
         Route::get("/historylog/{id}", [SPM_PUMIndexController::class, 'getHistoryLogs']);
 
 
