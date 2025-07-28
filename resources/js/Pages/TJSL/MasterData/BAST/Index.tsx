@@ -28,7 +28,7 @@ const Index = () => {
                 linkDetail={`${RouteTJSL.DetailBast}`}
                 columns={selectedColumns}
                 apiEndpoint={`${EndPointRouteTJSL.BastList}`}
-                yearFormatColumn={["tahun_penyaluran", "nomor_proposal", "nama_assessment", "tanggal_bast", "lembaga_penerima_bantuan"]}
+                yearFormatColumn={["tahun_penyaluran", "tanggal_bast"]}
                 dateFormatColumn={["tanggal"]}
                 picOptions={[]}
                 showButtonAdd={!canChangePic}

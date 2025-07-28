@@ -54,6 +54,7 @@ interface IFormState {
     tanggal_surat_pernyataan?: string;
     images?: File[] | null;
     diperlukan_pks?: string;
+    disabledRadio?: boolean;
 }
 
 const Edit = () => {
@@ -69,6 +70,7 @@ const Edit = () => {
         tanggal_surat_pernyataan: details.tanggal_surat_pernyataan || "",
         images: null, // new upload only
         diperlukan_pks: details.diperlukan_pks === 1 ? "ya" : "tidak",
+        disabledRadio: details.diperlukan_pks === 1 ? true : false, // Disable radio if sudah ada PKS
     });
 
     // For showing existing files (not used as prop)
@@ -155,12 +157,14 @@ const Edit = () => {
                     setFormState((prev) => ({
                         ...prev,
                         diperlukan_pks: "ya",
+                        disabledRadio: true,
                     }));
                     wording = "Perjanjian Kerja Sama harus dibuat jika nominal yang disetujui diatas Rp. " + formatValue(props.suratPernyataanMemerlukanPKS as string | number);
                 } else {
                     setFormState((prev) => ({
                         ...prev,
                         diperlukan_pks: "tidak",
+                        disabledRadio: false,
                     }));
                 }
 
@@ -396,6 +400,7 @@ const Edit = () => {
                             addClassLabel="text-primary-tjsl fs-8"
                             addClassRadioLabel="fs-9 fs-9"
                             required={true}
+                            disabled={formState.disabledRadio}
                         />
                     </div>
                     <div className="col-6"></div>

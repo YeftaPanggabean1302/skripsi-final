@@ -140,16 +140,11 @@ const Detail = () => {
                                         url={`${EndPointRouteTJSL.BastDownload}/${details.id}`}
                                     />
                                 )}
-                                <EditButton
-                                    label="BAST"
-                                    addClass="ml-1 btn-sm"
-                                    url={`${RouteTJSL.EditBast}/${details.id}`}
-                                />
                                 {details.status?.status === "Draft" && (
-                                    <DeleteButton
+                                    <EditButton
+                                        label="BAST"
                                         addClass="ml-1 btn-sm"
-                                        apiUrl={`${EndPointRouteTJSL.BastDelete}/${details.id}`}
-                                        redirectUrl={`${RouteTJSL.Bast}`}
+                                        url={`${RouteTJSL.EditBast}/${details.id}`}
                                     />
                                 )}
                             </>

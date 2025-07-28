@@ -111,7 +111,7 @@ const EditPicButton: React.FC<EditPicButtonProps> = ({
                         fill="white"
                     />
                 </svg>
-                Edit PIC
+                Edit PIC PT.SMI
             </button>
 
             <Modal
