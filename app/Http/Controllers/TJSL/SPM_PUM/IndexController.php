@@ -12,13 +12,13 @@ use Inertia\Inertia;
 use App\Domain\TJSL\MasterData\Models\StatusTJSL;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
 use App\Domain\TJSL\LogHistory\Traits\LogHistoryTjslTraits;
 use App\Domain\TJSL\LogHistory\Models\LogHistoryTjsl;
 use Carbon\Carbon;
+
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use App\Services\NotificationService;
-use App\Models\User;
 
 class IndexController extends Controller
 {   
@@ -146,7 +146,7 @@ class IndexController extends Controller
                     
                     $namaLembaga = $proposal->lembagaPenerimaBantuan ? $proposal->lembagaPenerimaBantuan->nama : '';
 
-                    $namaPIC = $proposal->users_pic->name ?? $proposal->users->name ?? '-';
+                    $namaPIC = $proposal->fpkk && $proposal->fpkk->usersPic ? $proposal->fpkk->usersPic->name : '-';
                     $picId = $proposal->fpkk->users_pic_id ?? null;
                     $proposalOptions[] = [
                         'label' => $proposal->no_proposal . ' | ' . $namaLembaga,   
@@ -198,8 +198,9 @@ class IndexController extends Controller
             $terminData = $request->input("terminData", []);
             // Save SPM/PUM
             
-            $spm_pum = Spm_Pum::findOrFail($formData['id']);
-            $proposal = Proposal::with('fpkk')->findOrFail($spm_pum->proposal_id);
+            $spm_pum = Spm_Pum::create($save_data);
+            $proposal = Proposal::with('fpkk')->findOrFail($formData['proposal_id']);
+
             $fpkk_id = $proposal->fpkk->id ?? null;
 
                 if (!$proposal->fpkk) {
@@ -311,7 +312,6 @@ class IndexController extends Controller
                         "termin_detail" => $termin_detail,
                     ]);
     }
-
 
     public function edit($id)
     {
@@ -543,4 +543,52 @@ class IndexController extends Controller
         }
     }
 
+    public function delete($id)
+    {
+        $spm_pum = Spm_Pum::findOrFail($id);
+
+        if (!$spm_pum) return;
+
+        DB::beginTransaction();
+        try {
+            $proposal = $spm_pum->proposal;
+            if ($proposal && $proposal->fpkk) {
+                // Ambil semua termin FPKK terkait
+                $termins = $proposal->fpkk->termins;
+                foreach ($termins as $termin) {
+                    // Hapus file kwitansi jika ada
+                    if ($termin->kwitansi && Storage::disk('public')->exists('tjsl/uploads/spm_pum/kwitansi/' . $termin->kwitansi)) {
+                        Storage::disk('public')->delete('tjsl/uploads/spm_pum/kwitansi/' . $termin->kwitansi);
+                    }
+                    // Hapus file invoice jika ada
+                    if ($termin->invoice && Storage::disk('public')->exists('tjsl/uploads/spm_pum/invoice/' . $termin->invoice)) {
+                        Storage::disk('public')->delete('tjsl/uploads/spm_pum/invoice/' . $termin->invoice);
+                    }
+                    // Kosongkan data kwitansi dan invoice di database
+                    $termin->kwitansi = null;
+                    $termin->invoice = null;
+                    $termin->save();
+                }
+            }
+
+            // Delete SPM_PUM
+            $spm_pum->delete();
+
+            // Delete approval tjsl
+            $spm_pum->termins()->delete();
+
+            // Delete log
+            $this->deleteLog('spm_pum_tjsl', $id);
+
+            $this->deleteLogPic(4, $id);
+
+            DB::commit();
+
+            return true;
+        } catch (\Exception $e) {
+            DB::rollback();
+            Log::error('Error deleting SPM/PUM : ' . $e->getMessage());
+            return false;
+        }
+    }
 }

@@ -338,18 +338,27 @@ Route::middleware('auth')->group(function () {
     });
 
     Route::prefix('spm-pum')->group(function () {
-        Route::get('/', [SPM_PUMIndexController::class, 'index'])->name('spm_pum.index');
-        Route::get('/list', [SPM_PUMIndexController::class, 'list'])->name('spm_pum.list');
-        Route::get('/create', [SPM_PUMIndexController::class, 'create'])->name('spm_pum.create');
-        Route::get('/detail/{id}', [SPM_PUMIndexController::class, 'detail'])->name('spm_pum.detail');
-        Route::get('/edit/{id}', [SPM_PUMIndexController::class, 'edit'])->name('spm_pum.edit');
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_SPM_PUM_VIEW)
+            ->get('/', [SPM_PUMIndexController::class, 'index'])->name('spm_pum.index');
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_SPM_PUM_VIEW)
+            ->get('/list', [SPM_PUMIndexController::class, 'list'])->name('spm_pum.list');
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_SPM_PUM_CREATE)
+            ->get('/create',     [SPM_PUMIndexController::class, 'create'])->name('spm_pum.create');
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_SPM_PUM_VIEW)
+            ->get('/detail/{id}', [SPM_PUMIndexController::class, 'detail'])->name('spm_pum.detail');
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_SPM_PUM_EDIT)
+            ->get('/edit/{id}', [SPM_PUMIndexController::class, 'edit'])->name('spm_pum.edit');
         Route::get("/historylog/{id}", [SPM_PUMIndexController::class, 'getHistoryLogs']);
 
 
-        Route::post("/store", [SPM_PUMIndexController::class, 'store'])->name("spm_pum.store");
-        Route::post("/update", [SPM_PUMIndexController::class, 'update'])->name("spm_pum.update");
-        Route::post('/edit-pic/{id}', [SPM_PUMIndexController::class, 'editPic'])->name("spm_pum.edit-pic");
-
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_SPM_PUM_CREATE)
+            ->post("/store", [SPM_PUMIndexController::class, 'store'])->name("spm_pum.store");
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_SPM_PUM_EDIT)
+            ->post("/update", [SPM_PUMIndexController::class, 'update'])->name("spm_pum.update");
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_SPM_PUM_CHANGE_PIC)
+            ->post('/edit-pic/{id}', [SPM_PUMIndexController::class, 'editPic'])->name("spm_pum.edit-pic");
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_SPM_PUM_DELETE)
+            ->post('/delete/{id}', [SPM_PUMIndexController::class, 'delete'])->name("spm_pum.delete");
      });
 
     Route::prefix('bast')->group(function () {

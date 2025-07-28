@@ -70,13 +70,13 @@ const Detail = () => {
                                 url={`${RouteTJSL.EditSPM_PUM}/${details.id}`}
                             />
 
-                            {details?.status === "Draft" && (
-                                <DeleteButton
-                                    addClass="ml-2"
-                                    apiUrl={`${EndPointRouteTJSL.SPM_PUMDelete}/${details.id}`}
-                                    redirectUrl={`${RouteTJSL.SPM_PUM}`}
-                                />
-                            )}
+                            {/* {details?.status === "Draft" && ( */}
+                            <DeleteButton
+                                addClass="ml-2"
+                                apiUrl={`${EndPointRouteTJSL.SPM_PUMDelete}/${details.id}`}
+                                redirectUrl={`${RouteTJSL.SPM_PUM}`}
+                            />
+                            {/* )} */}
                         </>
                         {/* )} */}
                     </div>
