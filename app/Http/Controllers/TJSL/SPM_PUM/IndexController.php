@@ -198,8 +198,9 @@ class IndexController extends Controller
             $terminData = $request->input("terminData", []);
             // Save SPM/PUM
             
-            $spm_pum = Spm_Pum::findOrFail($formData['id']);
-            $proposal = Proposal::with('fpkk')->findOrFail($spm_pum->proposal_id);
+            $spm_pum = Spm_Pum::create($save_data);
+            $proposal = Proposal::with('fpkk')->findOrFail($formData['proposal_id']);
+
             $fpkk_id = $proposal->fpkk->id ?? null;
 
                 if (!$proposal->fpkk) {
@@ -556,17 +557,21 @@ class IndexController extends Controller
                 $termins = $proposal->fpkk->termins;
                 foreach ($termins as $termin) {
                     // Hapus file kwitansi jika ada
-                    if ($termin->kwitansi) {
+                    if ($termin->kwitansi && Storage::disk('public')->exists('tjsl/uploads/spm_pum/kwitansi/' . $termin->kwitansi)) {
                         Storage::disk('public')->delete('tjsl/uploads/spm_pum/kwitansi/' . $termin->kwitansi);
                     }
                     // Hapus file invoice jika ada
-                    if ($termin->invoice) {
+                    if ($termin->invoice && Storage::disk('public')->exists('tjsl/uploads/spm_pum/invoice/' . $termin->invoice)) {
                         Storage::disk('public')->delete('tjsl/uploads/spm_pum/invoice/' . $termin->invoice);
                     }
+                    // Kosongkan data kwitansi dan invoice di database
+                    $termin->kwitansi = null;
+                    $termin->invoice = null;
+                    $termin->save();
                 }
             }
 
-            // Delete Proposal
+            // Delete SPM_PUM
             $spm_pum->delete();
 
             // Delete approval tjsl
