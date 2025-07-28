@@ -129,7 +129,7 @@ const Edit = () => {
                     <div className="col-6">
                         <InputDecimalNumber
                             type="text"
-                            label="Nilai Pencairan"
+                            label="Nominal Pencairan"
                             name="nilai_pencairan"
                             value={details.nilai_pencairan || ""}
                             readOnly={true}
@@ -210,7 +210,7 @@ const Edit = () => {
                     </div>
                     <div className="col-6">
                         <FileInputForms
-                            label="Upload Dokumen BAST"
+                            label="Upload File BAST"
                             placeholder={"Masukan file BAST"}
                             onChange={handleFileChange}
                             acceptTypes={"pdf"}
@@ -227,18 +227,6 @@ const Edit = () => {
                     <div className="col-12">
                         <div className="form-group">
                             <CancelButton addClass="fs-8" />
-                            <DraftButton
-                                data={{
-                                    form: formState,
-                                    status: "Draft",
-                                    id: details.id
-                                }}
-                                url={`${EndPointRouteTJSL.BastUpdate}`}
-                                addClass="ml-2 text-[#00558D]"
-                                requiredFields={["no_proposal"]}
-                                setFieldError={setFieldError}
-                                disabled={false}
-                            />
                             <SubmitButton
                                 data={{ form: formState, status: 'Selesai', id: details.id }}
                                 url={`${EndPointRouteTJSL.BastUpdate}`}
