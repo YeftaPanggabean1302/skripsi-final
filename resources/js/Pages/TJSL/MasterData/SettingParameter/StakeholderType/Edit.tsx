@@ -1,3 +1,4 @@
+import SelectForm from "@/Components/PUMK/Components/Forms/SelectForms";
 import { CancelButton } from "@/Components/TJSL/Components/Buttons/CancelButton";
 import { SubmitButton } from "@/Components/TJSL/Components/Buttons/SubmitButton";
 import { CardForm } from "@/Components/TJSL/Components/Cards/CardForm";
@@ -9,23 +10,27 @@ import React, { useState } from "react";
 interface IFormState {
     id: number;
     jenis_stakeholder: string;
+    status: string;
 }
 
 interface IEditProps {
     details: {
         id: number;
         jenis_stakeholder: string;
+        status: string;
     };
 }
 
 const Edit = ({ details }: IEditProps) => {
     const [formState, setFormState] = useState<IFormState>({
         id: details.id,
-        jenis_stakeholder: details.jenis_stakeholder
+        jenis_stakeholder: details.jenis_stakeholder,
+        status: details.status,
     });
 
     const [errors, setErrors] = useState<{ [key: string]: string | null }>({
         jenis_stakeholder: null,
+        status: null,
     });
 
     const setFieldError = (field: string, message: string) => {
@@ -66,7 +71,21 @@ const Edit = ({ details }: IEditProps) => {
                             minLength={2}
                         />
                     </div>
-                    <div className="col-6"></div>
+                    <div className="col-6">
+                        <SelectForm
+                            label="Status"
+                            value={formState.status}
+                            onChange={handleChange("status")}
+                            items={[
+                                { value: "Aktif", label: "Aktif" },
+                                { value: "Non-Aktif", label: "Non-Aktif" },
+                            ]}
+                            required={true}
+                            errorMessage={errors.status}
+                            addClassLabel="text-primary-tjsl fs-8"
+                            addClassSelect="fs-9"
+                        />
+                    </div>
                 </div>
                 <div className="row justify-content-center mt-4">
                     <div className="col-12">
@@ -82,6 +101,7 @@ const Edit = ({ details }: IEditProps) => {
                                 setFieldError={setFieldError}
                                 requiredFields={[
                                     "jenis_stakeholder",
+                                    "status",
                                 ]}
                             />
                         </div>

@@ -8,6 +8,7 @@ use App\Domain\TJSL\MasterData\Models\JenisStakeholder;
 use App\Domain\TJSL\MasterData\Models\PartaiTJSL;
 use App\Domain\TJSL\MasterData\Models\Proposal;
 use App\Domain\TJSL\MasterData\Models\Stakeholder;
+use App\Domain\TJSL\MasterData\Models\StatusTJSL;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -28,14 +29,17 @@ class IndexController extends Controller
 
     public function create()
     {
+        $status = StatusTJSL::where('status', 'Aktif')->first();
         // Get List of Stakeholder Types
         $jenisStakeholder = JenisStakeholder::query(['id', 'nama'])
             ->orderBy('id')
+            ->where('status_id', $status->id) // Only active jenis_stakeholder
             ->get()->toArray();
 
         // Get Partai List
         $partai = PartaiTJSL::query(['id', 'nama'])
             ->orderBy('id')
+            ->where('status_id', $status->id) // Only active partai
             ->get()->toArray();
 
         return Inertia::render('TJSL/Stakeholder/Create', [
@@ -368,18 +372,34 @@ class IndexController extends Controller
 
     public function edit($id)
     {
+        $status = StatusTJSL::where('status', 'Aktif')->first();
         // Get List of Stakeholder Types
+
+        $stakeholder = Stakeholder::findOrFail($id);
+
         $jenisStakeholder = JenisStakeholder::query(['id', 'nama'])
-            ->orderBy('id')
+            ->orderBy('id') // Only active jenis_stakeholder
             ->get()->toArray();
 
         // Get Partai List
         $partai = PartaiTJSL::query(['id', 'nama'])
             ->orderBy('id')
+            ->where('status_id', $status->id) // Only active partai
             ->get()->toArray();
 
-        // Get Stakeholder Data
-        $stakeholder = Stakeholder::findOrFail($id);
+        // array push partai to the beginning of the array
+        if (!in_array($stakeholder->partai_id, array_column($partai, 'id'))) {
+            array_unshift($partai, [
+                "id" => $stakeholder->partai->id,
+                "nama" => $stakeholder->partai->nama,
+                "created_at" => $stakeholder->partai->created_at,
+                "updated_at" => $stakeholder->partai->updated_at,
+                "deleted_at" => $stakeholder->partai->deleted_at,
+                "created_by" => $stakeholder->partai->created_by,
+                "updated_by" => $stakeholder->partai->updated_by,
+                "deleted_by" => $stakeholder->partai->deleted_by
+            ]);
+        }
 
         // If type is 4, 6, or 7, pre-populate nama_lembaga for the form
         if (in_array($stakeholder->jenis_stakeholder_id, [4, 6, 7])) {

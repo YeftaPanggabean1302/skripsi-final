@@ -1,6 +1,17 @@
 export const RouteTJSL = {
     Dashboard: "/tjsl",
 
+    UserManagement: "/tjsl/user-management",
+    Users: "/tjsl/user-management/users",
+    CreateUser: "/tjsl/user-management/users/create",
+    DetailUser: "/tjsl/user-management/users/detail",
+    EditUser: "/tjsl/user-management/users/edit",
+
+    Roles: "/tjsl/user-management/roles",
+    CreateRole: "/tjsl/user-management/roles/create",
+    DetailRole: "/tjsl/user-management/roles/detail",
+    EditRole: "/tjsl/user-management/roles/edit",
+
     MemoPayung: "/tjsl/memo-payung",
     CreateMemoPayung: "/tjsl/memo-payung/create",
     DetailMemoPayung: "/tjsl/memo-payung/detail",
@@ -111,6 +122,18 @@ export const RouteTJSL = {
 };
 
 export const EndPointRouteTJSL = {
+
+    UserMasterList: "/tjsl/user-management/users/list",
+    UserMasterStore: "/tjsl/user-management/users/store",
+    UserMasterUpdate: "/tjsl/user-management/users/update",
+    UserMasterDelete: "/tjsl/user-management/users/delete",
+    UserMasterCheckEmail: "/tjsl/user-management/users/check-email",
+
+    RoleMasterList: "/tjsl/user-management/roles/list",
+    RoleMasterStore: "/tjsl/user-management/roles/store",
+    RoleMasterUpdate: "/tjsl/user-management/roles/update",
+    RoleMasterDelete: "/tjsl/user-management/roles/delete",
+
     MemoPayungList: "/tjsl/memo-payung/list",
     MemoPayungStore: "/tjsl/memo-payung/create",
     MemoPayungUpdate: "/tjsl/memo-payung/edit",

@@ -21,11 +21,16 @@ class IndexController extends Controller
 
     public function list(Request $request)
     {
-        $query = JenisStakeholder::query()
+        $query = JenisStakeholder::leftJoin('status_tjsl as st', 'jenis_stakeholder_tjsl.status_id', '=', 'st.id')
             ->select(
                 'jenis_stakeholder_tjsl.id',
                 'jenis_stakeholder_tjsl.nama',
+                'st.status as status'
             );
+        // Filter by status if provided
+        if ($request->has('status') && !empty($request->input('status'))) {
+            $query->where('st.status', $request->input('status'));
+        }
 
         // Filter by search term if provided
         if ($request->has('search') && !empty($request->input("search"))) {
@@ -90,10 +95,12 @@ class IndexController extends Controller
 
         // Get Detail Jenis Stakeholder
         $details = JenisStakeholder::where("jenis_stakeholder_tjsl.id", $id)
+            ->leftJoin('status_tjsl as st', 'jenis_stakeholder_tjsl.status_id', '=', 'st.id')
             ->with('stakeholders')
             ->select(
                 'jenis_stakeholder_tjsl.id',
-                'jenis_stakeholder_tjsl.nama'
+                'jenis_stakeholder_tjsl.nama',
+                'st.status as status'
             )
             ->first();
 
@@ -122,9 +129,11 @@ class IndexController extends Controller
 
         // Get Detail Partai
         $details = JenisStakeholder::where("jenis_stakeholder_tjsl.id", $id)
+            ->leftJoin('status_tjsl as st', 'jenis_stakeholder_tjsl.status_id', '=', 'st.id')
             ->select(
                 'jenis_stakeholder_tjsl.id',
-                'jenis_stakeholder_tjsl.nama as jenis_stakeholder'
+                'jenis_stakeholder_tjsl.nama as jenis_stakeholder',
+                'st.status as status'
             )
             ->first();
 
@@ -153,12 +162,16 @@ class IndexController extends Controller
         $request->validate([
             'form.id' => 'required|exists:jenis_stakeholder_tjsl,id',
             'form.jenis_stakeholder' => 'required|string|max:255',
+            'form.status' => 'required|string',
         ], $messages);
+
+        $status = \App\Domain\TJSL\MasterData\Models\StatusTJSL::where('status', $request->input('form.status'))->first();
 
         DB::beginTransaction();
         try {
             $stakeholderType = JenisStakeholder::findOrFail($request->input('form.id'));
             $stakeholderType->nama = $request->input('form.jenis_stakeholder');
+            $stakeholderType->status_id = $status ? $status->id : null;
             $stakeholderType->updated_by = auth()->user()->id ?? null;
             $stakeholderType->save();
             DB::commit();

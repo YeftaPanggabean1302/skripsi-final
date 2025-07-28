@@ -5,6 +5,7 @@ namespace App\Http\Controllers\TJSL\MasterData\SeettingParameter\Partai;
 use App\Domain\TJSL\LogHistory\Traits\LogHistoryTjslTraits;
 use App\Domain\TJSL\MasterData\Models\MemoPayung;
 use App\Domain\TJSL\MasterData\Models\PartaiTJSL;
+use App\Domain\TJSL\MasterData\Models\StatusTJSL;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -22,10 +23,11 @@ class IndexController extends Controller
 
     public function list(Request $request)
     {
-        $query = PartaiTJSL::query()
+        $query = PartaiTJSL::leftJoin('status_tjsl as st', 'partai_tjsl.status_id', '=', 'st.id')
             ->select(
                 'partai_tjsl.id',
                 'partai_tjsl.nama',
+                'st.status as status'
             );
 
         // Filter by search term if provided
@@ -34,6 +36,10 @@ class IndexController extends Controller
             $query->where(function ($q) use ($search) {
                 $q->where('partai_tjsl.nama', 'like', "%$search%");
             });
+        }
+
+         if ($request->has('status') && !empty($request->input('status'))) {
+            $query->where('st.status', $request->input('status'));
         }
 
         // Sort by request if exist
@@ -46,10 +52,11 @@ class IndexController extends Controller
         $data = $query->paginate($request->get('per_page', 10));
 
         // Add index number to each item
-        $data->getCollection()->transform(function ($item, $key) use ($data) {
+        $items = collect($data->items())->map(function ($item, $key) use ($data) {
             $item->index = $data->firstItem() + $key;
             return $item;
         });
+        $data->setCollection($items);
 
         return [
             'data' => $data
@@ -61,17 +68,13 @@ class IndexController extends Controller
         return Inertia::render('TJSL/MasterData/SettingParameter/Partai/Create');
     }
 
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\RedirectResponse
-     */
     public function store(Request $request)
     {
         $request->validate([
             'form.nama_partai' => 'required|string|max:255',
         ]);
+
+        $status = StatusTJSL::where('status', 'Aktif')->first();
 
         DB::beginTransaction();
         try {
@@ -79,6 +82,7 @@ class IndexController extends Controller
                 'nama' => $request->input('form.nama_partai'),
                 'created_by' => auth()->user()->id ?? null,
                 'updated_by' => auth()->user()->id ?? null,
+                'status_id' => $status->id, // Assuming 1 is the ID for 'Aktif' status
             ]);
             DB::commit();
             return redirect()->route('tjsl.setting-parameter.partai.index')->with('success', 'Data saved successfully!!');
@@ -89,7 +93,6 @@ class IndexController extends Controller
         }
     }
 
-
     public function detail($id)
     {
         if (empty($id)) :
@@ -97,10 +100,12 @@ class IndexController extends Controller
         endif;
 
         $details = PartaiTJSL::where("partai_tjsl.id", $id)
+            ->leftJoin('status_tjsl as st', 'partai_tjsl.status_id', '=', 'st.id')
             ->with('stakeholders')
             ->select(
                 'partai_tjsl.id',
-                'partai_tjsl.nama'
+                'partai_tjsl.nama',
+                'st.status as status'
             )
             ->first();
 
@@ -129,9 +134,11 @@ class IndexController extends Controller
 
         // Get Detail Partai
         $details = PartaiTJSL::where("partai_tjsl.id", $id)
+            ->leftJoin('status_tjsl as st', 'partai_tjsl.status_id', '=', 'st.id')
             ->select(
                 'partai_tjsl.id',
-                'partai_tjsl.nama'
+                'partai_tjsl.nama',
+                'st.status as status'
             )
             ->first();
 
@@ -147,12 +154,6 @@ class IndexController extends Controller
         ]);
     }
 
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\RedirectResponse
-     */
     public function update(Request $request)
     {
         $messages = [
@@ -168,11 +169,14 @@ class IndexController extends Controller
             'form.nama' => 'required|string|max:255',
         ], $messages);
 
+        $status = StatusTJSL::where('status', $request->input('form.status'))->first();
+
         DB::beginTransaction();
         try {
             $partai = PartaiTJSL::findOrFail($request->input('form.id'));
             $partai->nama = $request->input('form.nama');
             $partai->updated_by = auth()->user()->id ?? null;
+            $partai->status_id = $status->id; // Assuming status is valid and exists
             $partai->save();
 
             DB::commit();

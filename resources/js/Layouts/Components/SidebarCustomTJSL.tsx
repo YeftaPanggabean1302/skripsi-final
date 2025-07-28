@@ -12,6 +12,8 @@ const SidebarCustomTJSL = () => {
     const urlAfterTjsl = window.location.pathname.split("/tjsl/")[1] ?? "";
     const urlAfterSettings =
         window.location.pathname.split("/setting-parameter/")[1] ?? "";
+    const urlAfterUserManagement =
+        window.location.pathname.split("/user-management/")[1] ?? "";
     const currentRoutes = segment[2];
     const currentRoutesTwo = segment[3];
 
@@ -30,6 +32,7 @@ const SidebarCustomTJSL = () => {
         "smp-pum",
         "bast",
         "setting-parameter",
+        "user-management",
     ];
 
     const showDokumenPenyalur = [
@@ -42,6 +45,8 @@ const SidebarCustomTJSL = () => {
         "smp-pum",
         "bast",
     ];
+
+    const showUserManagement = ["users", "roles"];
 
     const showSettingParameter = [
         "partai",
@@ -197,6 +202,44 @@ const SidebarCustomTJSL = () => {
                                     havePermission: PermissionCheck([
                                         PermissionTJSL.tjslProposalViewOnly.toString(),
                                     ]),
+                                },
+                                PermissionCheck(
+                                    [
+                                        PermissionTJSL.daftarRole.toString(),
+                                        PermissionTJSL.daftarRole.toString(),
+                                    ],
+                                    false,
+                                ) && {
+                                    text: "User & Role",
+                                    subMenuOpen:
+                                        showUserManagement.includes(
+                                            currentRoutesTwo,
+                                        ),
+                                    submenuItems: [
+                                        {
+                                            text: "User",
+                                            link: "/tjsl/user-management/users",
+                                            isActive: RouteActiveCheck(
+                                                urlAfterUserManagement,
+                                                ["users"],
+                                            ),
+                                            havePermission: PermissionCheck([
+                                                PermissionTJSL.daftarRole.toString(),
+                                            ]),
+                                        },
+                                        {
+                                            text: "Role",
+                                            link: "/tjsl/user-management/roles",
+                                            isActive: RouteActiveCheck(
+                                                urlAfterUserManagement,
+                                                ["roles"],
+                                            ),
+                                            havePermission: PermissionCheck([
+                                                PermissionTJSL.daftarRole.toString(),
+                                            ]),
+                                        },
+                                    ],
+                                    havePermission: true,
                                 },
                                 {
                                     text: "Dokumen Penyaluran",

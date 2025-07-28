@@ -659,6 +659,7 @@ const Table = ({
                                                                     "Selesai",
                                                                     "tepat waktu",
                                                                     "active",
+                                                                    "Aktif",
                                                                     "Disetujui",
                                                                     "Sudah Di Tanda Tangan",
                                                                 ].includes(
@@ -672,6 +673,7 @@ const Table = ({
                                                                           "terlambat",
                                                                           "inactive",
                                                                           "Ditolak",
+                                                                          "Non-Aktif",
                                                                       ].includes(
                                                                           row[
                                                                               col

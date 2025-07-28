@@ -14,6 +14,7 @@ interface DetailProps {
         id: number;
         nama: string;
         image_url?: string;
+        status: string;
     };
     disableButtonDelete: boolean;
 }
@@ -47,6 +48,21 @@ const Detail = ({ details, disableButtonDelete }: DetailProps) => {
                             label="Gambar SDGs"
                             addClassLabel="text-primary-tjsl fs-8"
                         />
+                    </div>
+                </div>
+                <div className="row justify-content-center">
+                    <div className="col-6">
+                        <InputForm
+                            type="text"
+                            label="Status"
+                            name="status"
+                            value={details.status}
+                            addClassLabel="text-primary-tjsl fs-8"
+                            className="fs-9"
+                            readOnly={true}
+                        />
+                    </div>
+                    <div className="col-6">
                     </div>
                 </div>
                 <div className="row justify-content-center mt-4">

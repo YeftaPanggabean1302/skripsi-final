@@ -251,6 +251,7 @@ class IndexController extends Controller
                     'tanggal_termin' => $monthYear,
                     'nominal' => $item->nominal,
                     'uid' => $item->id, // Use the actual DB id for editing
+                    'disabled' => ($item->kwitansi || $item->invoice) ? true : false, // Disable if kwitansi or invoice exists
                 ];
             })->toArray();
         }
