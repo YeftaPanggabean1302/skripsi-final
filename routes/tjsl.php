@@ -337,7 +337,7 @@ Route::middleware('auth')->group(function () {
             ->post('/refresh-detail/{id}', [PksController::class, 'refreshDetail'])->name('pks.refresh-detail');
     });
 
-    Route::prefix('spm-pum')->group(function () {
+    Route::prefix('spmpum')->group(function () {
         Route::get('/', [SPM_PUMIndexController::class, 'index'])->name('spm_pum.index');
         Route::get('/list', [SPM_PUMIndexController::class, 'list'])->name('spm_pum.list');
         Route::get('/create', [SPM_PUMIndexController::class, 'create'])->name('spm_pum.create');
