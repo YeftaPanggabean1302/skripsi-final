@@ -36,7 +36,9 @@ const Edit = () => {
 
     // Prepare data for submit
     const submitData = {
-        name: roleName,
+        form: {
+            roles: roleName,
+        },
         permissions: permissions,
     };
 
@@ -57,11 +59,15 @@ const Edit = () => {
                             placeholder="Masukkan nama roles"
                             type="text"
                             label="Roles"
-                            name="roles"
+                            name="name" // changed from "roles" to "name"
                             value={roleName}
-                            onChange={setRoleName}
+                            onChange={(val) =>
+                                setRoleName(
+                                    typeof val === "string" ? val : String(val),
+                                )
+                            }
                             required={true}
-                            errorMessage={errors?.name}
+                            errorMessage={errors?.roles}
                         />
                     </div>
                 </div>
@@ -84,7 +90,7 @@ const Edit = () => {
                                 data={submitData}
                                 addClass="ml-2"
                                 redirectUrl={RouteTJSL.Roles}
-                                requiredFields={[]}
+                                requiredFields={["roles"]}
                                 url={`${EndPointRouteTJSL.RoleMasterUpdate}/${role?.id}`}
                                 setFieldError={setFieldError}
                             />
