@@ -29,7 +29,7 @@ const SidebarCustomTJSL = () => {
         "surat-pernyataan",
         "pks",
         "fpkk",
-        "smp-pum",
+        "spm-pum",
         "bast",
         "setting-parameter",
         "user-management",
@@ -42,7 +42,7 @@ const SidebarCustomTJSL = () => {
         "surat-pernyataan",
         "pks",
         "fpkk",
-        "smp-pum",
+        "spm-pum",
         "bast",
     ];
 
