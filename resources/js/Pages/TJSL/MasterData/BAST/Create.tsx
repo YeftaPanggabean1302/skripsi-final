@@ -248,7 +248,7 @@ const Create = () => {
                     <div className="col-6">
                         <InputDecimalNumber
                             type="text"
-                            label="Nominal Yang Disetujui"
+                            label="Nominal Pencairan"
                             name="nominal_yang_disetujui"
                             value={formBast.nominal_yang_disetujui}
                             readOnly={true}
@@ -329,7 +329,7 @@ const Create = () => {
                     </div>
                     <div className="col-6">
                         <FileInputForms
-                            label="Upload Dokumen BAST"
+                            label="Upload File BAST"
                             placeholder="Masukan file BAST"
                             onChange={handleFileChange}
                             required={true}
