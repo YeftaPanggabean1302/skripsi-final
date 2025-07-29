@@ -196,12 +196,13 @@ export const TableDetail: React.FC<TableDetailProps> = ({
                             </th>
                         </tr>
                         {terminData.map((item, idx) => {
-                            // Enable upload kwitansi hanya jika kwitansi termin sebelumnya sudah diupload
+                            // Check if previous kwitansi is uploaded
                             const prevKwitansiUploaded =
                                 idx === 0 || !!terminData[idx - 1]?.kwitansi;
-                            // Enable upload invoice hanya jika invoice termin sebelumnya sudah diupload
+
+                            // Check if previous invoice is uploaded
                             const prevInvoiceUploaded =
-                                idx === 0 || !!terminData[idx - 1]?.invoice;
+                                idx === 0 || !!terminData[idx - 1]?.kwitansi;
 
                             return (
                                 <tr

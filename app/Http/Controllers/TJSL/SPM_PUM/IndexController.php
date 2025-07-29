@@ -13,6 +13,7 @@ use App\Domain\TJSL\MasterData\Models\StatusTJSL;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\File;
 use App\Domain\TJSL\LogHistory\Traits\LogHistoryTjslTraits;
 use App\Domain\TJSL\LogHistory\Models\LogHistoryTjsl;
 use Carbon\Carbon;
@@ -29,17 +30,15 @@ class IndexController extends Controller
         return Inertia::render('TJSL/MasterData/SPM_PUM/Index');
     }
 
-    public function list(Request $request)
+    public function list(Request $request) 
     {
-        //  $curUser = Auth::user();
+        $curUser = Auth::user();
 
-        // // Always ensure $permission is a collection
-        // $permission = collect();
-        // if (!empty($curUser) && !empty($curUser->role) && !empty($curUser->role->permissions)) {
-        //     $permission = $curUser->role->permissions->pluck('key');
-        // }
+        $permission = collect();
+        if (!empty($curUser) && !empty($curUser->role) && !empty($curUser->role->permissions)) {
+            $permission = $curUser->role->permissions->pluck('key');
+        }
 
-      
         $query = Spm_Pum::query()
             ->leftJoin('proposal_tjsl as proposal', 'spm_pum_tjsl.proposal_id', '=', 'proposal.id')
             ->leftJoin('lembaga_penerima_bantuan_tjsl as lembaga', 'proposal.lembaga_penerima_bantuan_id', '=', 'lembaga.id')
@@ -48,56 +47,69 @@ class IndexController extends Controller
             ->leftJoin('users as pic_smi', 'spm_pum_tjsl.users_pic_id', '=', 'pic_smi.id')
             ->leftJoin('tema_tjsl as sektor', 'proposal.tema_id', '=', 'sektor.id')
             ->select(
-                'spm_pum_tjsl.id', 
-                'proposal.tahun',
-                'proposal.no_proposal as nomor_proposal',
-                'lembaga.nama as nama_lembaga_penerima_bantuan',
-                'sektor.tema as sektor_tjsl',
-                'assessment.jumlah_bantuan_disetujui as nilai_pencairan',
-                'assessment.termin_pencairan as termin',
-                'st.status as status',
-                'pic_smi.name as pic_pt_smi',
-            );
+                    'spm_pum_tjsl.id', 
+                    'proposal.tahun',
+                    'proposal.no_proposal as nomor_proposal',
+                    'lembaga.nama as nama_lembaga_penerima_bantuan',
+                    'sektor.tema as sektor_tjsl',
+                    'assessment.jumlah_bantuan_disetujui as nilai_pencairan',
+                    'assessment.termin_pencairan as termin',
+                    DB::raw("(
+                        SELECT COUNT(*) 
+                        FROM fpkk_termin_tjsl AS ft
+                        JOIN fpkk_tjsl AS f ON f.id = ft.fpkk_id
+                        WHERE f.proposal_id = proposal.id 
+                        AND (ft.kwitansi IS NOT NULL OR ft.invoice IS NOT NULL)
+                    ) as termin_uploaded"),
+                    'st.status as status',
+                    'pic_smi.name as pic_pt_smi',
+                );
 
-            // if (!$permission->contains('tjsl-spmpum-change-pic')) {
-            // $query->where('spm_pum_tjsl.users_pic_id', $curUser->id);
-            // }
 
-            if ($request->has('search') && !empty($request->input("search"))) {
-                $search = $request->input('search');
-                $query->where(function ($q) use ($search) {
-                    $q->where('proposal.tahun', 'like', '%' . $search . '%')
-                        ->orWhere('proposal.no_proposal', 'like', '%' . $search . '%')
-                        ->orWhere('lembaga.nama', 'like', '%' . $search . '%')
-                        ->orWhere('sektor.tema', 'like', '%' . $search . '%')
-                        ->orWhere('assessment.termin_pencairan', 'like', '%' . $search . '%')
-                        ->orWhere('assessment.jumlah_bantuan_disetujui', 'like', '%' . $search . '%')
-                        ->orWhere('pic_smi.name', 'like', '%' . $search . '%');
-                });
-            }
-            
-            if ($request->has('pic') && !empty($request->input('pic'))) {
-            $query->where('spm_pum_tjsl.users_pic_id', $request->input('pic'));
-            }
-            // Filter by year if provided
-            if ($request->has('year') && !empty($request->input('year'))) {
-                $query->where('proposal.tahun', $request->input('year'));
-            }
-            if ($request->has('status') && !empty($request->input('status'))) {
-                $query->where('st.status', $request->input('status'));
-            }
-
-            // Sort by request if exist
-            if ($request->has('sortColumn') && !empty($request->input('sortColumn'))) {
-                $query->orderBy($request->input('sortColumn'), $request->input("sortOrder"));
-            } else {
-                $query->orderBy('spm_pum_tjsl.updated_at', "DESC");
+        if (!$permission->contains('tjsl-spmpum-change-pic')) {
+            $query->where('spm_pum_tjsl.users_pic_id', $curUser->id);
         }
 
-            $data = $query->paginate($request->get('per_page', 10));
-                return [
-                'data' => $data
-            ];
+        if ($request->has('search') && !empty($request->input("search"))) {
+            $search = $request->input('search');
+            $query->where(function ($q) use ($search) {
+                $q->where('proposal.tahun', 'like', '%' . $search . '%')
+                    ->orWhere('proposal.no_proposal', 'like', '%' . $search . '%')
+                    ->orWhere('lembaga.nama', 'like', '%' . $search . '%')
+                    ->orWhere('sektor.tema', 'like', '%' . $search . '%')
+                    ->orWhere('assessment.termin_pencairan', 'like', '%' . $search . '%')
+                    ->orWhere('assessment.jumlah_bantuan_disetujui', 'like', '%' . $search . '%')
+                    ->orWhere('pic_smi.name', 'like', '%' . $search . '%');
+            });
+        }
+
+        if ($request->has('pic') && !empty($request->input('pic'))) {
+            $query->where('spm_pum_tjsl.users_pic_id', $request->input('pic'));
+        }
+
+        if ($request->has('year') && !empty($request->input('year'))) {
+            $query->where('proposal.tahun', $request->input('year'));
+        }
+
+        if ($request->has('status') && !empty($request->input('status'))) {
+            $query->where('st.status', $request->input('status'));
+        }
+
+        if ($request->has('sortColumn') && !empty($request->input('sortColumn'))) {
+            $query->orderBy($request->input('sortColumn'), $request->input("sortOrder"));
+        } else {
+            $query->orderBy('spm_pum_tjsl.updated_at', "DESC");
+        }
+
+        $data = $query->paginate($request->get('per_page', 10));
+
+        $data->getCollection()->transform(function ($item) {
+            $item->termin = $item->termin_uploaded . '/' . $item->termin;
+            unset($item->termin_uploaded);
+            return $item;
+        });
+
+        return ['data' => $data];
     }
 
     public function create()
@@ -228,12 +240,12 @@ class IndexController extends Controller
                     $invoiceName = $row['invoice'] ?? null;
 
                     if ($kwitansiFile) {
-                        $kwitansiName = time() . '_' . $kwitansiFile->getClientOriginalName();
+                        $kwitansiName = fileUploadNameUnix($kwitansiFile->getClientOriginalName());
                         $kwitansiFile->storeAs('tjsl/uploads/spm_pum/kwitansi', $kwitansiName, 'public');
                     }
 
                     if ($invoiceFile) {
-                        $invoiceName = time() . '_' . $invoiceFile->getClientOriginalName();
+                        $invoiceName = fileUploadNameUnix($invoiceFile->getClientOriginalName());
                         $invoiceFile->storeAs('tjsl/uploads/spm_pum/invoice', $invoiceName, 'public');
                     }
 
@@ -431,7 +443,7 @@ class IndexController extends Controller
                 foreach ($terminData as $i => $row) {
                    $tanggal = null;
                     if (!empty($row['tanggal_termin'])) {
-                        $dt = \Carbon\Carbon::createFromFormat('Y-m', $row['tanggal_termin'])->endOfMonth();
+                        $dt = Carbon::createFromFormat('Y-m', $row['tanggal_termin'])->endOfMonth();
                         $tanggal = $dt->format('Y-m-d');
                     }
                     $rowId = $row['uid'] ?? null;
@@ -444,12 +456,12 @@ class IndexController extends Controller
                     $invoiceName = $row['invoice'] ?? null;
 
                     if ($kwitansiFile) {
-                        $kwitansiName = $kwitansiFile->getClientOriginalName();
+                        $kwitansiName = fileUploadNameUnix($kwitansiFile->getClientOriginalName());
                         $kwitansiFile->storeAs('tjsl/uploads/spm_pum/kwitansi', $kwitansiName, 'public');
                     }
 
                     if ($invoiceFile) {
-                        $invoiceName = $invoiceFile->getClientOriginalName();
+                        $invoiceName = fileUploadNameUnix($invoiceFile->getClientOriginalName());
                         $invoiceFile->storeAs('tjsl/uploads/spm_pum/invoice', $invoiceName, 'public');
                     }
 
@@ -591,4 +603,6 @@ class IndexController extends Controller
             return false;
         }
     }
+
+    
 }

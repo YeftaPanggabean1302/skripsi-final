@@ -117,6 +117,19 @@ export const TableDetailTotalNominal: React.FC<TableDetailProps> = ({
             return total + nominal;
         }, 0);
     };
+    const calculateSisa = (): number => {
+        const semuaSudahUpload = terminData.every((item) => !!item.kwitansi);
+        if (semuaSudahUpload) return 0;
+
+        const belumKwitansi = terminData.reduce((total, item) => {
+            const nominal =
+                typeof item.nominal === "string"
+                    ? parseInt(item.nominal) || 0
+                    : item.nominal;
+            return !item.kwitansi ? total + nominal : total;
+        }, 0);
+        return belumKwitansi;
+    };
 
     return (
         <>
@@ -359,6 +372,48 @@ export const TableDetailTotalNominal: React.FC<TableDetailProps> = ({
                                             className="form-control fs-8 border-left-0 border-right-0 border-top-0 bg-transparent text-right border-bottom-0"
                                             value={formatNumber(
                                                 calculateTotal(),
+                                            )}
+                                            readOnly
+                                            style={{
+                                                background: "#f9fbfe",
+                                                border: "none",
+                                                fontWeight: "bold",
+                                            }}
+                                        />
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr
+                            className="fw-bold"
+                            style={{
+                                background: "#F9FBFE",
+                            }}
+                        >
+                            <td
+                                colSpan={5}
+                                className="text-center align-middle fs-8"
+                                style={{
+                                    fontWeight: "bold",
+                                }}
+                            >
+                                <div className="d-flex justify-content-between align-items-center px-4">
+                                    <span>Sisa Nominal</span>
+                                    <div
+                                        className="input-group"
+                                        style={{ width: "200px" }}
+                                    >
+                                        <span
+                                            className="input-group-text fs-8 border-0 bg-transparent"
+                                            style={{ fontWeight: "bold" }}
+                                        >
+                                            Rp
+                                        </span>
+                                        <input
+                                            type="text"
+                                            className="form-control fs-8 border-left-0 border-right-0 border-top-0 bg-transparent text-right border-bottom-0"
+                                            value={formatNumber(
+                                                calculateSisa() || 0,
                                             )}
                                             readOnly
                                             style={{
