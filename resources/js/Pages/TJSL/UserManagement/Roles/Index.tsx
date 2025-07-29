@@ -9,8 +9,8 @@ import { PermissionTJSL } from "@/Enums/PermissionTJSL";
 const Index = () => {
     return (
         <MainTJSL
-            header="Roles"
-            title="Daftar Roles"
+            header="Peran"
+            title="Daftar Peran"
             secondTitle=""
             hasSecondTitle={false}
         >
