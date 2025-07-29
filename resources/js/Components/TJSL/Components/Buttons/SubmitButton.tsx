@@ -43,7 +43,7 @@ export const SubmitButton = ({
             let errorMessage = null;
 
             if (fieldValue == null || fieldValue === "") {
-                errorMessage = `${field
+                errorMessage = `"${field
                     .replace(
                         /_./g,
                         (match) => " " + match.charAt(1).toUpperCase(),
@@ -55,7 +55,7 @@ export const SubmitButton = ({
                 fieldValue instanceof FileList &&
                 fieldValue.length === 0
             ) {
-                errorMessage = `${field
+                errorMessage = `"${field
                     .replace(
                         /_./g,
                         (match) => " " + match.charAt(1).toUpperCase(),
@@ -64,7 +64,7 @@ export const SubmitButton = ({
                         match.toUpperCase(),
                     )}" dibutuhkan.`;
             } else if (typeof fieldValue === "string" && !fieldValue.trim()) {
-                errorMessage = `${field
+                errorMessage = `"${field
                     .replace(
                         /_./g,
                         (match) => " " + match.charAt(1).toUpperCase(),
@@ -73,7 +73,7 @@ export const SubmitButton = ({
                         match.toUpperCase(),
                     )}" dibutuhkan.`;
             } else if (Array.isArray(fieldValue) && fieldValue.length === 0) {
-                errorMessage = `${field
+                errorMessage = `"${field
                     .replace(
                         /_./g,
                         (match) => " " + match.charAt(1).toUpperCase(),
@@ -88,7 +88,7 @@ export const SubmitButton = ({
                 "value" in fieldValue &&
                 (fieldValue.value === "" || fieldValue.value == null)
             ) {
-                errorMessage = `${field
+                errorMessage = `"${field
                     .replace(
                         /_./g,
                         (match) => " " + match.charAt(1).toUpperCase(),

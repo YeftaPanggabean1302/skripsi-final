@@ -35,4 +35,19 @@ Route::middleware('auth')->group(function () {
     // TJSL dashboard page
     // Route::get('/tjsl-v1', [DashboardController::class, 'index'])->name('tjsl');
     Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
+
+    Route::group(['prefix' => '/users', 'namespace' => 'App\Http\Controllers\IAM'], function () {
+        Route::middleware('permission:' . PermissionConstant::DAFTAR_USER)->get('/', 'UserController@index');
+        Route::middleware('permission:' . PermissionConstant::TAMBAH_USER)->get('/create', 'UserController@create');
+        Route::middleware('permission:' . PermissionConstant::DETAIL_USER)->get('/{id}', 'UserController@show');
+        Route::middleware('permission:' . PermissionConstant::EDIT_USER)->get('/update/{id}', 'UserController@edit');
+        Route::middleware('permission:' . PermissionConstant::TAMBAH_USER . '|' . PermissionConstant::EDIT_USER)->get('/ldap-find/{search}', 'UserController@ldapFind');
+        Route::middleware('permission:' . PermissionConstant::TAMBAH_USER . '|' . PermissionConstant::EDIT_USER)->get('/ldap-get/{username}', 'UserController@ldapGet');
+
+        Route::middleware('permission:' . PermissionConstant::TAMBAH_USER)->post('/create', 'UserController@store');
+        Route::middleware('permission:' . PermissionConstant::EDIT_USER)->put('/update/{id}', 'UserController@update');
+        Route::middleware('permission:' . PermissionConstant::HAPUS_USER)->delete('/delete/{id}', 'UserController@delete');
+        Route::middleware('permission:' . PermissionConstant::TAMBAH_USER . '|' . PermissionConstant::EDIT_USER)->post('/sync-all', 'UserController@syncAll');
+        Route::middleware('permission:' . PermissionConstant::TAMBAH_USER . '|' . PermissionConstant::EDIT_USER)->post('/sync-single/{id}', 'UserController@syncSingle');
+    });
 });
