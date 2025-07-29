@@ -155,7 +155,7 @@ class IndexController extends Controller
     public function rolesUpdate($id, Request $request)
     {
         $roleId = $id;
-        $roleName = $request->input('form.roles', null);
+        $roleName = $request->input('form.peran', null);
         $permissionList = $request->input('permissions', []);
 
         $role = Role::findOrFail($roleId);
@@ -211,12 +211,12 @@ class IndexController extends Controller
     public function rolesStore(Request $request)
     {
         $request->validate([
-            'form.roles' => 'required|string|max:255',
+            'form.peran' => 'required|string|max:255',
             'permissions' => 'array',
             'permissions.*' => 'string'
         ]);
 
-        $roleName = $request->input('form.roles');
+        $roleName = $request->input('form.peran');
         $permissionList = $request->input('permissions', []);
 
         try {

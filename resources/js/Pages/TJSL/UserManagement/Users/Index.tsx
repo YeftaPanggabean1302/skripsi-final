@@ -41,7 +41,7 @@ const Index = () => {
                 ])}
                 showCustomFilter={true}
                 customFilterOptions={customFilterOptions}
-                customFilterPlaceholder="Role"
+                customFilterPlaceholder="Peran"
             />
         </MainTJSL>
     );

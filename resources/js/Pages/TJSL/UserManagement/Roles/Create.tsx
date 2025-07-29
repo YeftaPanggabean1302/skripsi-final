@@ -34,19 +34,19 @@ const Create = () => {
 
     return (
         <MainTJSL
-            header="Roles"
-            title="Daftar Roles"
-            secondTitle={["Tambah Roles"]}
+            header="Peran"
+            title="Daftar Peran"
+            secondTitle={["Tambah Baru Peran"]}
             titleLinks={[RouteTJSL.Roles]}
         >
-            <CardForm formTitle="Tambah Roles">
+            <CardForm formTitle="Tambah Peran">
                 <div className="row">
                     <div className="col-5">
                         <InputForm
-                            placeholder="Masukkan nama roles"
+                            placeholder="Masukkan nama peran"
                             type="text"
-                            label="Roles"
-                            name="roles" // changed from "roles" to "name"
+                            label="Peran"
+                            name="peran" // changed from "roles" to "name"
                             value={roleName}
                             onChange={(val) =>
                                 setRoleName(
@@ -54,7 +54,7 @@ const Create = () => {
                                 )
                             }
                             required={true}
-                            errorMessage={errors?.roles}
+                            errorMessage={errors?.peran}
                         />
                     </div>
                 </div>
@@ -75,12 +75,12 @@ const Create = () => {
                             <CancelButton />
                             <SubmitButton
                                 data={{
-                                    form: { roles: roleName },
+                                    form: { peran: roleName },
                                     permissions,
                                 }}
                                 addClass="ml-2"
                                 redirectUrl={RouteTJSL.Roles}
-                                requiredFields={["roles"]}
+                                requiredFields={["peran"]}
                                 url={EndPointRouteTJSL.RoleMasterStore}
                                 setFieldError={setFieldError}
                             />

@@ -264,7 +264,7 @@ export const TableBastColumns = [
 export const TableUsersColumns = [
     { header: "Nama", accessorKey: "name" },
     { header: "Email", accessorKey: "email" },
-    { header: "Role", accessorKey: "role" },
+    { header: "Peran", accessorKey: "role" },
     { header: "Status", accessorKey: "status" },
     { header: "Aksi", accessorKey: "id" }
 ];
@@ -281,6 +281,6 @@ export const TableBastPicColumns = [
 ];
 
 export const TableRolesColumns = [
-    { header: "Nama Role", accessorKey: "name" },
+    { header: "Nama Peran", accessorKey: "name" },
     { header: "Aksi", accessorKey: "id" }
 ];

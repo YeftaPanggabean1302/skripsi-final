@@ -37,28 +37,28 @@ const Edit = () => {
     // Prepare data for submit
     const submitData = {
         form: {
-            roles: roleName,
+            peran: roleName,
         },
         permissions: permissions,
     };
 
     return (
         <MainTJSL
-            header="Roles"
-            title="Daftar Roles"
-            secondTitle={["Lihat Detil Roles", "Edit Roles"]}
+            header="Peran"
+            title="Daftar Peran"
+            secondTitle={["Lihat Detil Peran", "Edit Peran"]}
             titleLinks={[
                 RouteTJSL.Roles,
                 `${RouteTJSL.DetailRole}/${role?.id}`,
             ]}
         >
-            <CardForm formTitle="Edit Roles">
+            <CardForm formTitle="Edit Peran">
                 <div className="row">
                     <div className="col-5">
                         <InputForm
-                            placeholder="Masukkan nama roles"
+                            placeholder="Masukkan nama peran"
                             type="text"
-                            label="Roles"
+                            label="Peran"
                             name="name" // changed from "roles" to "name"
                             value={roleName}
                             onChange={(val) =>
@@ -67,7 +67,7 @@ const Edit = () => {
                                 )
                             }
                             required={true}
-                            errorMessage={errors?.roles}
+                            errorMessage={errors?.peran}
                         />
                     </div>
                 </div>
@@ -90,7 +90,7 @@ const Edit = () => {
                                 data={submitData}
                                 addClass="ml-2"
                                 redirectUrl={RouteTJSL.Roles}
-                                requiredFields={["roles"]}
+                                requiredFields={["peran"]}
                                 url={`${EndPointRouteTJSL.RoleMasterUpdate}/${role?.id}`}
                                 setFieldError={setFieldError}
                             />
