@@ -67,14 +67,12 @@ export const TableDetailTotalNominal: React.FC<TableDetailProps> = ({
     }, [terminData, onDataChange, readOnly]);
 
     const formatNumber = (value: string | number): string => {
-        if (!value) return "";
         const numericValue =
             typeof value === "string"
                 ? value.replace(/[^\d]/g, "")
                 : value.toString();
-        return new Intl.NumberFormat("id-ID").format(
-            parseInt(numericValue) || 0,
-        );
+        const parsed = parseInt(numericValue) || 0;
+        return new Intl.NumberFormat("id-ID").format(parsed);
     };
     const formatMonthYear = (value: string) => {
         if (!value) return "-";
@@ -349,38 +347,37 @@ export const TableDetailTotalNominal: React.FC<TableDetailProps> = ({
                             }}
                         >
                             <td
-                                colSpan={5}
+                                colSpan={3}
                                 className="text-center align-middle fs-8"
                                 style={{
                                     fontWeight: "bold",
+                                    borderRight: "1px solid #dee2e6",
                                 }}
                             >
-                                <div className="d-flex justify-content-between align-items-center px-4">
-                                    <span>Total Nominal</span>
-                                    <div
-                                        className="input-group"
-                                        style={{ width: "200px" }}
+                                Total Nominal
+                            </td>
+                            <td
+                                className="text-end align-middle fw-bold"
+                                colSpan={2}
+                            >
+                                <div className="input-group">
+                                    <span
+                                        className="input-group-text fs-8 border-0 bg-transparent"
+                                        style={{ fontWeight: "bold" }}
                                     >
-                                        <span
-                                            className="input-group-text fs-8 border-0 bg-transparent"
-                                            style={{ fontWeight: "bold" }}
-                                        >
-                                            Rp
-                                        </span>
-                                        <input
-                                            type="text"
-                                            className="form-control fs-8 border-left-0 border-right-0 border-top-0 bg-transparent text-right border-bottom-0"
-                                            value={formatNumber(
-                                                calculateTotal(),
-                                            )}
-                                            readOnly
-                                            style={{
-                                                background: "#f9fbfe",
-                                                border: "none",
-                                                fontWeight: "bold",
-                                            }}
-                                        />
-                                    </div>
+                                        Rp
+                                    </span>
+                                    <input
+                                        type="text"
+                                        className="form-control fs-8 border-left-0 border-right-0 border-top-0 bg-transparent text-right border-bottom-0"
+                                        value={formatNumber(calculateTotal())}
+                                        readOnly
+                                        style={{
+                                            background: "#f9fbfe",
+                                            border: "none",
+                                            fontWeight: "bold",
+                                        }}
+                                    />
                                 </div>
                             </td>
                         </tr>
@@ -391,38 +388,37 @@ export const TableDetailTotalNominal: React.FC<TableDetailProps> = ({
                             }}
                         >
                             <td
-                                colSpan={5}
+                                colSpan={3}
                                 className="text-center align-middle fs-8"
                                 style={{
                                     fontWeight: "bold",
+                                    borderRight: "1px solid #dee2e6",
                                 }}
                             >
-                                <div className="d-flex justify-content-between align-items-center px-4">
-                                    <span>Sisa Nominal</span>
-                                    <div
-                                        className="input-group"
-                                        style={{ width: "200px" }}
+                                Sisa Nominal
+                            </td>
+                            <td
+                                className="text-end align-middle fw-bold"
+                                colSpan={2}
+                            >
+                                <div className="input-group">
+                                    <span
+                                        className="input-group-text fs-8 border-0 bg-transparent"
+                                        style={{ fontWeight: "bold" }}
                                     >
-                                        <span
-                                            className="input-group-text fs-8 border-0 bg-transparent"
-                                            style={{ fontWeight: "bold" }}
-                                        >
-                                            Rp
-                                        </span>
-                                        <input
-                                            type="text"
-                                            className="form-control fs-8 border-left-0 border-right-0 border-top-0 bg-transparent text-right border-bottom-0"
-                                            value={formatNumber(
-                                                calculateSisa() || 0,
-                                            )}
-                                            readOnly
-                                            style={{
-                                                background: "#f9fbfe",
-                                                border: "none",
-                                                fontWeight: "bold",
-                                            }}
-                                        />
-                                    </div>
+                                        Rp
+                                    </span>
+                                    <input
+                                        type="text"
+                                        className="form-control fs-8 border-left-0 border-right-0 border-top-0 bg-transparent text-right border-bottom-0"
+                                        value={formatNumber(calculateSisa())}
+                                        readOnly
+                                        style={{
+                                            background: "#f9fbfe",
+                                            border: "none",
+                                            fontWeight: "bold",
+                                        }}
+                                    />
                                 </div>
                             </td>
                         </tr>
