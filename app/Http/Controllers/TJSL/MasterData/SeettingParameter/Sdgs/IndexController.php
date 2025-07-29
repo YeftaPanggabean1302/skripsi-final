@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\TJSL\MasterData\SeettingParameter\Sdgs;
 
 use App\Domain\TJSL\LogHistory\Traits\LogHistoryTjslTraits;
+use App\Domain\TJSL\MasterData\Models\AssessmentTJSL;
 use App\Domain\TJSL\MasterData\Models\Sdgs;
 use App\Domain\TJSL\MasterData\Models\StatusTJSL;
 use App\Http\Controllers\Controller;
@@ -137,6 +138,26 @@ class IndexController extends Controller
             )
             ->first();
 
+        $assessments = AssessmentTJSL::select(
+            'assessment_tjsl.id',
+            'assessment_tjsl.sdgs',
+        );
+
+        $disableButtonDelete = false;
+        $assessmentsList = $assessments->get();
+        foreach ($assessmentsList as $assessment) {
+            // Pastikan sdgs adalah array
+            $sdgsValues = is_array($assessment->sdgs) ? $assessment->sdgs : json_decode($assessment->sdgs, true);
+            if (is_array($sdgsValues)) {
+                foreach ($sdgsValues as $sdgsId) {
+                    if ($sdgsId == $details->id) {
+                        $disableButtonDelete = true;
+                        break 2; // keluar dari kedua foreach
+                    }
+                }
+            }
+        }
+
         if (empty($details)) {
             return redirect()->route("tjsl.setting-parameter.sdgs.index");
         }
@@ -158,6 +179,7 @@ class IndexController extends Controller
 
         return Inertia::render("TJSL/MasterData/SettingParameter/Sdgs/Detail", [
             "details" => $details,
+            "disableButtonDelete" => $disableButtonDelete ?? false
         ]);
     }
 

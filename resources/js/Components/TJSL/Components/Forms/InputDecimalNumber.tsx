@@ -145,7 +145,7 @@ const InputDecimalNumber: React.FC<InputFormProperty> = ({
                 {/* Display error message */}
             </div >
             {wording && (
-                <div className="form-text fs-10" style={{ color: "#6c757d", marginLeft: "0" }}>
+                <div className="form-text fs-10" style={{ color: "red", marginLeft: "0" }}>
                     {wording}
                 </div>
             )}
