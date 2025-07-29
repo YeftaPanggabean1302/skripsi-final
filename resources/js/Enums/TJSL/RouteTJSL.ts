@@ -127,7 +127,7 @@ export const EndPointRouteTJSL = {
     UserMasterStore: "/tjsl/user-management/users/store",
     UserMasterUpdate: "/tjsl/user-management/users/update",
     UserMasterDelete: "/tjsl/user-management/users/delete",
-    UserMasterCheckEmail: "/tjsl/user-management/users/check-email",
+    UserMasterSyncMaxFlow: "/tjsl/user-management/users/get-maxflow-users",
 
     RoleMasterList: "/tjsl/user-management/roles/list",
     RoleMasterStore: "/tjsl/user-management/roles/store",

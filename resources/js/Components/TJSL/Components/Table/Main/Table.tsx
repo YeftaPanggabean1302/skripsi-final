@@ -52,6 +52,8 @@ interface TableProps {
     capitalizeColumns?: string[];
     snakeCaseColumns?: string[];
     minHeight?: string | number;
+    customFilter?: string | number;
+    showCustomFilter?: boolean;
 }
 
 interface FormState {
@@ -92,6 +94,8 @@ const Table = ({
     showEntries = true,
     addStyle = {},
     minHeight = "600px",
+    customFilter,
+    showCustomFilter,
 }: TableProps) => {
     const [data, setData] = useState<any[]>([]);
     const [loading, setLoading] = useState(false);
@@ -132,6 +136,7 @@ const Table = ({
         statusFilter,
         picFilter,
         statusLembagaFilter,
+        customFilter,
         sortColumn,
         sortOrder,
         isModalUploadOpen == false,
@@ -146,6 +151,7 @@ const Table = ({
         statusFilter,
         picFilter,
         statusLembagaFilter,
+        customFilter,
         dataPerPage,
         sortColumn,
         sortOrder,
@@ -169,6 +175,7 @@ const Table = ({
                     isPagination,
                     sortColumn: sortColumn ?? null,
                     sortOrder: sortOrder ?? "asc",
+                    custom: showCustomFilter ? customFilter : undefined,
                 },
             });
 
