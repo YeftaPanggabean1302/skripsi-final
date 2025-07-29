@@ -17,9 +17,10 @@ use Illuminate\Support\Facades\File;
 use App\Domain\TJSL\LogHistory\Traits\LogHistoryTjslTraits;
 use App\Domain\TJSL\LogHistory\Models\LogHistoryTjsl;
 use Carbon\Carbon;
-
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+
+use App\Services\NotificationService;
 
 class IndexController extends Controller
 {   
