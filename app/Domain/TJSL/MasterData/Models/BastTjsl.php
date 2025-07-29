@@ -21,7 +21,7 @@ class BastTjsl extends Model
         return $this->belongsTo(Proposal::class, 'proposal_id', 'id');
     }
 
-     public function status()
+    public function status()
     {
         return $this->belongsTo(StatusTJSL::class, 'status_id', 'id');
     }
@@ -29,5 +29,20 @@ class BastTjsl extends Model
     public function users()
     {
         return $this->belongsTo(User::class, 'users_pic_id', 'id');
+    }
+
+    protected static function boot()
+    {
+        parent::boot();
+
+        static::updated(function ($bast) {
+            if ($bast->wasChanged('users_pic_id')) {
+                // update proposal users_pic_id
+                if ($bast->proposal && $bast->proposal->users_pic_id !== $bast->users_pic_id) {
+                    $bast->proposal->users_pic_id = $bast->users_pic_id;
+                    $bast->proposal->save();
+                }
+            }
+        });
     }
 }

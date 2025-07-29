@@ -518,6 +518,7 @@ class IndexController extends Controller
         }
 
         $oldPic = $spm_pum->users_pic_id;
+        $oldPicEmail = $spm_pum->users;
 
         DB::beginTransaction();
 
@@ -528,6 +529,30 @@ class IndexController extends Controller
 
             $picUser = ModelsUser::find($request->input('users_pic_id'));
             $picName = $picUser ? $picUser->name : $request->input('users_pic_id');
+
+            $newPic = $picUser; 
+            $sendNotification = new NotificationService();
+            // send notificationFrom
+            $sendNotification->sendPicChangedNotification(
+                $oldPicEmail->email, 
+                $spm_pum->proposal->no_proposal, 
+                $spm_pum->proposal->lembagaPenerimaBantuan->nama, 
+                $spm_pum->proposal->stakeholder->nama, 
+                $oldPicEmail->name, 
+                $newPic->name, 
+                $oldPicEmail->name
+            );
+
+            // send notificationTo
+            $sendNotification->sendPicChangedNotification(
+                $newPic->email, 
+                $spm_pum->proposal->no_proposal, 
+                $spm_pum->proposal->lembagaPenerimaBantuan->nama, 
+                $spm_pum->proposal->stakeholder->nama, 
+                $oldPicEmail->name, 
+                $newPic->name, 
+                $newPic->name
+            );
 
             $this->saveLog(
                 'spm_pum_tjsl',

@@ -212,6 +212,7 @@ const Edit = () => {
                             addClassLabel="text-primary-tjsl fs-8"
                             className="fs-9"
                             required={true}
+                            maxLength={300}
                         />
                     </div>
                     <div className="col-6">

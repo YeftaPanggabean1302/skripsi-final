@@ -33,4 +33,19 @@ class FPKK extends Model
     public function status()  {
         return $this->belongsTo(StatusTJSL::class, 'status_id', 'id');
     }
+
+    protected static function boot()
+    {
+        parent::boot();
+
+        static::updated(function ($fpkk) {
+            if ($fpkk->wasChanged('users_pic_id')) {
+                // update proposal users_pic_id
+                if ($fpkk->proposal && $fpkk->proposal->users_pic_id !== $fpkk->users_pic_id) {
+                    $fpkk->proposal->users_pic_id = $fpkk->users_pic_id;
+                    $fpkk->proposal->save();
+                }
+            }
+        });
+    }
 }

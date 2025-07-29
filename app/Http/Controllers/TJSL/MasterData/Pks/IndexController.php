@@ -188,7 +188,8 @@ class IndexController extends Controller
         if ($request->input('status') === 'Selesai'){
             $request->validate([
                 'id' => 'required|exists:perjanjian_kerjasama_tjsl,id',
-                'form.nomor_pks' => 'required|string|max:255',
+                'form.nama_pks' => 'required|string|max:300',
+                'form.nomor_pks' => 'required|string|max:300',
                 'form.tanggal_pks' => 'required|date',
                 'form.nomor_pihak_kedua' => 'nullable|string|max:255',
                 'form.upload_file_legal_review' => 'nullable',
