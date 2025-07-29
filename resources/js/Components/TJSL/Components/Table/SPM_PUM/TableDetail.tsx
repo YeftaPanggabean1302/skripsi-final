@@ -233,15 +233,32 @@ export const TableDetail: React.FC<TableDetailProps> = ({
                                             {formatNumber(item.nominal)}
                                         </span>
                                     </td>
-                                    <td className="align-middle">
+                                    <td className="text-center align-middle">
                                         {readOnly ? (
-                                            <span>
-                                                {typeof item.kwitansi ===
-                                                "string"
-                                                    ? item.kwitansi
-                                                    : item.kwitansi?.name ??
-                                                      "-"}
-                                            </span>
+                                            typeof item.kwitansi === "string" &&
+                                            item.kwitansi ? (
+                                                <a
+                                                    href={`/storage/tjsl/uploads/spm_pum/kwitansi/${item.kwitansi}`}
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    style={{
+                                                        color: "#0090FF",
+                                                        textDecoration:
+                                                            "underline",
+                                                    }}
+                                                >
+                                                    {String(item.kwitansi)
+                                                        .split("/")
+                                                        .pop()}
+                                                </a>
+                                            ) : (
+                                                <span>
+                                                    {item.kwitansi instanceof
+                                                    File
+                                                        ? item.kwitansi.name
+                                                        : "-"}
+                                                </span>
+                                            )
                                         ) : item.kwitansi ? (
                                             <div
                                                 className="d-flex justify-content-between align-items-center"
@@ -368,14 +385,32 @@ export const TableDetail: React.FC<TableDetailProps> = ({
                                             </div>
                                         )}
                                     </td>
-                                    <td className="align-middle">
+                                    <td className="text-center align-middle">
                                         {readOnly ? (
-                                            <span>
-                                                {typeof item.invoice ===
-                                                "string"
-                                                    ? item.invoice
-                                                    : item.invoice?.name ?? "-"}
-                                            </span>
+                                            typeof item.invoice === "string" &&
+                                            item.invoice ? (
+                                                <a
+                                                    href={`/storage/tjsl/uploads/spm_pum/invoice/${item.invoice}`}
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    style={{
+                                                        color: "#0090FF",
+                                                        textDecoration:
+                                                            "underline",
+                                                    }}
+                                                >
+                                                    {String(item.invoice)
+                                                        .split("/")
+                                                        .pop()}
+                                                </a>
+                                            ) : (
+                                                <span>
+                                                    {item.invoice instanceof
+                                                    File
+                                                        ? item.invoice.name
+                                                        : "-"}
+                                                </span>
+                                            )
                                         ) : item.invoice ? (
                                             <div
                                                 className="d-flex justify-content-between align-items-center"

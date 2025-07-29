@@ -12,7 +12,6 @@ import React from "react";
 import { usePage } from "@inertiajs/inertia-react";
 import { PermissionCheck } from "@/Utils/PermissionCheck";
 import { PermissionTJSL } from "@/Enums/PermissionTJSL";
-import TableDetailTotalNominal from "@/Components/TJSL/Components/Table/SPM_PUM/TableDetailTotalNominal";
 import TableDetail from "@/Components/TJSL/Components/Table/SPM_PUM/TableDetail";
 
 const Detail = () => {
@@ -156,7 +155,7 @@ const Detail = () => {
                                 </svg>
                             </div>
                             <div className="col-12 px-0">
-                                <TableDetailTotalNominal
+                                <TableDetail
                                     numberOfRows={details?.termin}
                                     initialData={termin_detail}
                                     readOnly
