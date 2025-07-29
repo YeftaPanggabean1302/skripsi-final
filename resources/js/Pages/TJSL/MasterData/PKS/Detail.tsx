@@ -225,10 +225,6 @@ const Detail = () => {
                                         label: "Tanggal PKS",
                                         key: "tanggal_pks",
                                     },
-                                    {
-                                        label: "Nomor Pihak Kedua",
-                                        key: "nomor_pihak_kedua",
-                                    },
                                     { label: "PIC PT.SMI", key: "pic_pt_smi" },
                                     {
                                         label: "File Legal Review",
@@ -260,8 +256,6 @@ const Detail = () => {
                                         ? new Date(details.tanggal)
                                             .toLocaleDateString("id-ID", { day: "2-digit", month: "2-digit", year: "numeric" })
                                         : "-",
-                                    nomor_pihak_kedua:
-                                        details.nomer_pihak_kedua || "-",
                                     pic_pt_smi: details.surat_pernyataan.users?.name || "-",
                                     file_legal_review: fileNameLegalReview || "-",
                                     file_pks: FileNamePKS || "-",

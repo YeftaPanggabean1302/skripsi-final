@@ -15,10 +15,10 @@ const Detail = () => {
 
     return (
         <MainTJSL
-            header="Roles"
-            title="Daftar Roles"
-            secondTitle="Lihat Detil Roles"
-            titleLinks={[`${RouteTJSL.Roles}`, "Detail Roles"]}
+            header="Peran"
+            title="Daftar Peran"
+            secondTitle="Lihat Detil Peran"
+            titleLinks={[`${RouteTJSL.Roles}`, "Detail Peran"]}
         >
             <DetailTJSL>
                 <div className="col-12 pl-0">
@@ -28,7 +28,7 @@ const Detail = () => {
                             PermissionTJSL.detailRole.toString(),
                         ]) && (
                             <EditButton
-                                label="Roles"
+                                label="Peran"
                                 addClass="ml-2"
                                 url={`${RouteTJSL.EditRole}/${details.id}`}
                             />
@@ -55,7 +55,7 @@ const Detail = () => {
                                     }}
                                 >
                                     <b style={{ color: "var(--blue-navtabs)" }}>
-                                        Detail Roles
+                                        Detail Peran
                                     </b>
                                 </label>
                             </div>

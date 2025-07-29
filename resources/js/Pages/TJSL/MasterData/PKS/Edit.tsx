@@ -81,7 +81,7 @@ const Edit = () => {
         "nomor_pks",
         "nama_pks",
         "tanggal_pks",
-        "nomor_pihak_kedua",
+        // "nomor_pihak_kedua",
         // Only require upload_file_legal_review if no file exists
         ...(details.upload_file_legal_review && details.upload_file_legal_review.length > 0 ? [] : ["upload_file_legal_review"]),
         ...(details.upload_file_pks && details.upload_file_pks.length > 0 ? [] : ["upload_file_pks"]),
@@ -234,20 +234,6 @@ const Edit = () => {
                     <div className="col-6">
                         <InputForm
                             type="text"
-                            label="Nomor Pihak Kedua"
-                            name="nomor_pihak_kedua"
-                            placeholder="Masukan nomor pihak kedua"
-                            value={formState.nomor_pihak_kedua}
-                            onChange={handleTextChange("nomor_pihak_kedua")}
-                            errorMessage={errors.nomor_pihak_kedua}
-                            addClassLabel="text-primary-tjsl fs-8"
-                            className="fs-9"
-                            required={true}
-                        />
-                    </div>
-                    <div className="col-6">
-                        <InputForm
-                            type="text"
                             label="PIC PT SMI"
                             name="pic_pt_smi"
                             value={details.pic_pt_smi || ""}
@@ -256,8 +242,6 @@ const Edit = () => {
                             readOnly={true}
                         />
                     </div>
-                </div>
-                <div className="row justify-content-center mt-2">
                     <div className="col-6">
                         <FileInputForms
                             label="Upload File Legal Review"
@@ -272,6 +256,8 @@ const Edit = () => {
                             value={details.upload_file_legal_review || []}
                         />
                     </div>
+                </div>
+                <div className="row justify-content-center mt-2">
                     <div className="col-6">
                         <FileInputForms
                             label="Upload File PKS"
@@ -286,6 +272,7 @@ const Edit = () => {
                             value={details.upload_file_pks || []}
                         />
                     </div>
+                    <div className="col-6"></div>
                 </div>
                 <div className="row justify-content-center mt-2">
                     <div className="col-12">
