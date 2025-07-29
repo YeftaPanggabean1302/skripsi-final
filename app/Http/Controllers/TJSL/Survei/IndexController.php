@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Log;
 use DB;
 use ZipArchive;
 use App\Domain\IAM\Models\User;
+use App\Services\NotificationService;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Auth;
 use Carbon\Carbon;
@@ -459,6 +460,7 @@ class IndexController extends Controller
             if (!$survei) {
                 return response()->json(['success' => false, 'message' => 'Data not found!'], 404);
             }
+            $oldPic = $survei->users;
 
             $survei->users_pic_id = $request->input('users_pic_id');
             $survei->updated_at = Carbon::now();
@@ -484,6 +486,31 @@ class IndexController extends Controller
 
             $picUser = User::find($request->input('users_pic_id'));
             $picName = $picUser ? $picUser->name : $request->input('users_pic_id');
+
+            $newPic = $picUser;
+            $sendNotification = new NotificationService();
+
+            // send notificationFrom
+            $sendNotification->sendPicChangedNotification(
+                $oldPic->email, 
+                $survei->proposal->no_proposal, 
+                $survei->proposal->lembagaPenerimaBantuan->nama, 
+                $survei->proposal->stakeholder->nama, 
+                $oldPic->name, 
+                $newPic->name, 
+                $oldPic->name
+            );
+
+            // send notificationTo
+            $sendNotification->sendPicChangedNotification(
+                $newPic->email, 
+                $survei->proposal->no_proposal, 
+                $survei->proposal->lembagaPenerimaBantuan->nama, 
+                $survei->proposal->stakeholder->nama, 
+                $oldPic->name, 
+                $newPic->name, 
+                $newPic->name
+            );
 
             // Simpan log
             $this->saveLog(
