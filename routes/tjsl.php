@@ -359,7 +359,7 @@ Route::middleware('auth')->group(function () {
             ->post('/edit-pic/{id}', [SPM_PUMIndexController::class, 'editPic'])->name("spm_pum.edit-pic");
         Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_SPM_PUM_DELETE)
             ->post('/delete/{id}', [SPM_PUMIndexController::class, 'delete'])->name("spm_pum.delete");
-     });
+    });
 
     Route::prefix('bast')->group(function () {
         Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_BAST_VIEW)
@@ -389,11 +389,16 @@ Route::middleware('auth')->group(function () {
 
     Route::prefix('user-management')->group(function () {
         Route::prefix('users')->group(function () {
-            Route::get('/', [UserManagementController::class, 'index'])->name('users-management.index');
-            Route::get('/create', [UserManagementController::class, 'create'])->name('users-management.create');
-            Route::post('/store', [UserManagementController::class, 'store'])->name('users-management.store');
-            Route::get('/edit/{id}', [UserManagementController::class, 'edit'])->name('users-management.edit');
-            Route::get('/detail/{id}', [UserManagementController::class, 'detail'])->name('users-management.detail');
+            Route::middleware('permissiontjsl:' . PermissionConstant::DAFTAR_USER)->get('/', [UserManagementController::class, 'index'])->name('users-management.index');
+            Route::middleware('permissiontjsl:' . PermissionConstant::TAMBAH_USER)->get('/create', [UserManagementController::class, 'userCreate'])->name('users-management.create');
+            Route::middleware('permissiontjsl:' . PermissionConstant::EDIT_USER)->get('/edit/{id}', [UserManagementController::class, 'userEdit'])->name('users-management.edit');
+            Route::middleware('permissiontjsl:' . PermissionConstant::DETAIL_USER)->get('/detail/{id}', [UserManagementController::class, 'userDetail'])->name('users-management.detail');
+
+            Route::middleware('permissiontjsl:' . PermissionConstant::TAMBAH_USER)->post('/store', [UserManagementController::class, 'userStore']);
+            Route::middleware('permissiontjsl:' . PermissionConstant::EDIT_USER)->post('/update/{id}', [UserManagementController::class, 'userUpdate']);
+            Route::middleware('permissiontjsl:' . PermissionConstant::HAPUS_USER)->post('/delete/{id}', [UserManagementController::class, 'userDelete']);
+            Route::middleware('permissiontjsl:' . PermissionConstant::DAFTAR_USER)->get('/list', [UserManagementController::class, 'usersList']);
+            Route::middleware('permissiontjsl:' . PermissionConstant::DAFTAR_USER)->get('/get-maxflow-users', [UserManagementController::class, 'getMaxflowUser']);
         });
 
         Route::prefix('roles')->group(function () {
@@ -408,6 +413,4 @@ Route::middleware('auth')->group(function () {
             Route::middleware('permissiontjsl:' . PermissionConstant::HAPUS_ROLE)->post('/delete/{id}', [UserManagementController::class, 'rolesDelete']);
         });
     });
-
-
 });

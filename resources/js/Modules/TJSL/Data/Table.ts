@@ -257,6 +257,8 @@ export const TableBastColumns = [
     { header: "Nama File Assessment", accessorKey: "nama_assessment" },
     { header: "Lembaga Penerima Bantuan", accessorKey: "lembaga_penerima_bantuan" },
     { header: "Tanggal BAST", accessorKey: "tanggal_bast" },
+    { header: "Status", accessorKey: "status" },
+    { header: "Aksi", accessorKey: "id" }
 ];
 
 export const TableUsersColumns = [

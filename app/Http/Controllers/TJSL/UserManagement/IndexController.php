@@ -2,10 +2,13 @@
 
 namespace App\Http\Controllers\TJSL\UserManagement;
 
+use App\Domain\Common\Models\MaxFlowUser;
 use App\Domain\IAM\Models\Permission;
 use App\Domain\IAM\Models\Role;
+use App\Domain\IAM\Models\User;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
@@ -15,8 +18,12 @@ class IndexController extends Controller
 
     public function index(Request $request)
     {
+        // Get All Role List
+        $roles = Role::all();
+
         return Inertia::render('TJSL/UserManagement/Users/Index', [
             'active' => 'user-management',
+            'roles' => $roles,
         ]);
     }
 
@@ -57,6 +64,52 @@ class IndexController extends Controller
             $item->index = $data->firstItem() + $key;
             return $item;
         });
+
+        return [
+            'data' => $data
+        ];
+    }
+
+    public function usersList(Request $request)
+    {
+        $query = User::query()
+            ->select(
+                'users.id',
+                'users.name',
+                'users.email',
+                'roles.name as role',
+                'users.created_at',
+                'users.updated_at',
+                'users.is_active',
+                DB::raw("CASE WHEN users.is_active = 1 THEN 'Aktif' ELSE 'Non-Aktif' END as status")
+            )
+            ->leftJoin('roles', 'users.role_id', '=', 'roles.id');
+
+        // Filter by search term if provided
+        if ($request->has('search') && !empty($request->input("search"))) {
+            $search = $request->input('search');
+            $query->where(function ($q) use ($search) {
+                $q->where('users.name', 'like', "%$search%")
+                    ->orWhere('users.email', 'like', "%$search%");
+            });
+        }
+
+        // If Custom Filter Exist
+        if ($request->has('custom') && !empty($request->input('custom'))) {
+            $custom = $request->input('custom');
+            $query->where(function ($q) use ($custom) {
+                $q->where('users.role_id', $custom);
+            });
+        }
+
+        // Sort by request if exist
+        if ($request->has('sortColumn') && !empty($request->input('sortColumn'))) :
+            $query->orderBy($request->input('sortColumn'), $request->input("sortOrder"));
+        else :
+            $query->orderBy('users.updated_at', "DESC");
+        endif;
+
+        $data = $query->paginate($request->get('per_page', 10));
 
         return [
             'data' => $data
@@ -208,6 +261,176 @@ class IndexController extends Controller
         } catch (\Exception $e) {
             Log::error("Failed to delete role ID {$id}: " . $e->getMessage());
             return redirect()->back()->withErrors(['error' => 'Failed to delete role.']);
+        }
+    }
+
+    public function userCreate()
+    {
+        // Get role list from config
+        $roleList = Role::query()
+            ->select('id', 'name')
+            ->get()
+            ->map(function ($role) {
+                return [
+                    'value' => $role->id,
+                    'label' => $role->name,
+                ];
+            });
+
+        // Get status list from status_tjsl table
+        $statusList = [
+            [
+                'value' => true,
+                'label' => 'Aktif',
+            ],
+            [
+                'value' => false,
+                'label' => 'Non Aktif',
+            ],
+        ];
+
+        return Inertia::render('TJSL/UserManagement/Users/Create', [
+            'roleList' => $roleList,
+            'statusList' => $statusList,
+        ]);
+    }
+
+    public function userStore(Request $request)
+    {
+
+        try {
+
+            $request->validate([
+                'form.email_pic_pt_smi' => 'required|email|max:255',
+                'form.username' => 'required|string|max:255',
+                'form.name' => 'required|string|max:255',
+                'form.divisi' => 'nullable|string|max:255',
+                'form.nomor_telepon' => 'nullable|string|max:30',
+                'form.nomor_whatsapp' => 'nullable|string|max:30',
+                'form.role' => 'required',
+                'form.status' => 'required|string|in:true,false',
+            ]);
+
+            $user = User::create([
+                'email' => $request->input('form.email_pic_pt_smi'),
+                'username' => $request->input('form.username'),
+                'name' => $request->input('form.name'),
+                'division' => $request->input('form.divisi'),
+                'phone_numbers' => $request->input('form.nomor_telepon'),
+                'whatsapp_number' => $request->input('form.nomor_whatsapp'),
+                'role_id' => $request->input('form.role'),
+                'is_active' => $request->input('form.status'),
+            ]);
+
+            return redirect()->route("tjsl.users-management.index")->with('success', 'User created successfully.');
+        } catch (\Exception $e) {
+            Log::error("Failed to create user: " . $e->getMessage());
+            return redirect()->back()->with(['error' => 'Failed to create user.']);
+        }
+    }
+
+    public function getMaxflowUser(Request $request)
+    {
+        $q = $request->query('q');
+
+        // Check local User first
+        $user = User::where('email', $q)->first();
+
+        if ($user) {
+            return [
+                'name' => $user->name ?? '',
+                'email' => $user->email ?? '',
+            ];
+        }
+
+        // Fallback to MaxFlowUser if not found in User
+        $findUser = MaxFlowUser::where('Email', $q)->first();
+
+        if (empty($findUser)) return;
+
+        return [
+            'name' => $findUser->Employee_Name ?? '',
+            'email' => $findUser->Email ?? '',
+            'divisi' => '-',
+            'nomor_telepon' => $findUser->Param9 ?? '',
+            'username' => explode('@', $findUser->Email)[0],
+        ];
+    }
+
+    public function userDetail($id)
+    {
+        $user = User::findOrFail($id);
+
+        // Make is_active into string Aktif or Non Aktif
+        $user->status = $user->is_active ? 'Aktif' : 'Non Aktif';
+
+        return Inertia::render('TJSL/UserManagement/Users/Detail', [
+            'details' => $user,
+        ]);
+    }
+
+    public function userEdit($id)
+    {
+        $user = User::findOrFail($id);
+
+        $roleList = Role::query()
+            ->select('id', 'name')
+            ->get()
+            ->map(function ($role) {
+                return [
+                    'value' => $role->id,
+                    'label' => $role->name,
+                ];
+            });
+
+        $statusList = [
+            [
+                'value' => true,
+                'label' => 'Aktif',
+            ],
+            [
+                'value' => false,
+                'label' => 'Non Aktif',
+            ],
+        ];
+
+        return Inertia::render('TJSL/UserManagement/Users/Edit', [
+            'detail' => $user,
+            'roleList' => $roleList,
+            'statusList' => $statusList,
+        ]);
+    }
+
+    public function userUpdate($id, Request $request)
+    {
+        try {
+            $request->validate([
+                'form.email_pic_pt_smi' => 'required|email|max:255',
+                'form.username' => 'required|string|max:255',
+                'form.name' => 'required|string|max:255',
+                'form.divisi' => 'nullable|string|max:255',
+                'form.nomor_telepon' => 'nullable|string|max:30',
+                'form.nomor_whatsapp' => 'nullable|string|max:30',
+                'form.role' => 'required',
+                'form.status' => 'required|string|in:true,false',
+            ]);
+
+            $user = User::findOrFail($id);
+
+            $user->email = $request->input('form.email_pic_pt_smi');
+            $user->username = $request->input('form.username');
+            $user->name = $request->input('form.name');
+            $user->division = $request->input('form.division');
+            $user->phone_numbers = $request->input('form.phone_numbers');
+            $user->whatsapp_number = $request->input('form.whatsapp_number');
+            $user->role_id = $request->input('form.role');
+            $user->is_active = $request->input('form.is_active') === 'true' ? true : false;
+            $user->save();
+
+            return redirect()->route("tjsl.users-management.index")->with('success', 'User updated successfully.');
+        } catch (\Exception $e) {
+            Log::error("Failed to update user: " . $e->getMessage());
+            return redirect()->back()->with(['error' => 'Failed to update user.']);
         }
     }
 }

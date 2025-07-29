@@ -22,6 +22,9 @@ interface TableProps {
     addClassCard?: string;
     addClassTable?: string;
     isPagination?: boolean;
+    customFilterOptions?: { label: any; value: string | number }[];
+    showCustomFilter?: boolean;
+    customFilterPlaceholder?: string;
 }
 
 const TableTJSL = ({
@@ -40,12 +43,16 @@ const TableTJSL = ({
     yearFormatColumn = [],
     addClassTable = "",
     isPagination = true,
+    customFilterOptions = [],
+    showCustomFilter = false,
+    customFilterPlaceholder = "Custom",
 }: TableProps) => {
     const [searchTerm, setSearchTerm] = useState("");
     const [yearFilter, setYearFilter] = useState<string | number>("");
     const [statusFilter, setStatusFilter] = useState<string | number>("");
     const [sortColumn, setSortColumn] = useState<string | null>(null);
     const [sortOrder, setSortOrder] = useState(null);
+    const [customFilter, setCustomFilter] = useState<string | number>("");
 
     return (
         <>
@@ -131,6 +138,20 @@ const TableTJSL = ({
                             }}
                         />
                     )}
+
+                    {showCustomFilter && customFilterOptions.length > 0 && (
+                        <FilterBox
+                            items={customFilterOptions}
+                            onChange={(value) => setCustomFilter(value)}
+                            defaultValue={customFilter}
+                            placeholderOptions={customFilterPlaceholder}
+                            selectAll={true}
+                            addStyle={{
+                                fontSize: "0.9rem",
+                                minWidth: "fit-content",
+                            }}
+                        />
+                    )}
                 </div>
             </div>
 
@@ -149,6 +170,7 @@ const TableTJSL = ({
                     searchTerm={searchTerm}
                     yearFilter={yearFilter}
                     statusFilter={statusFilter}
+                    customFilter={customFilter}
                     sorting={true}
                     sortColumn={sortColumn}
                     sortOrder={sortOrder}
@@ -156,6 +178,7 @@ const TableTJSL = ({
                     setSortOrder={setSortOrder}
                     showYearFilter={showYearFilter}
                     showStatusFilter={showStatusFilter}
+                    showCustomFilter={showCustomFilter}
                 />
             </div>
         </>

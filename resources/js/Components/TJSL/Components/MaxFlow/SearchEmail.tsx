@@ -61,6 +61,18 @@ const SearchEmail: React.FC<SearchEmailProperty> = ({
             newValue = newValue.slice(0, maxLength); // Truncate if it's text and exceeds maxLength
         }
 
+        // Email validation
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (
+            typeof newValue === "string" &&
+            newValue.length > 0 &&
+            !emailRegex.test(newValue)
+        ) {
+            setError("Format email tidak valid");
+        } else {
+            setError(null);
+        }
+
         onChange?.(newValue);
     };
 
