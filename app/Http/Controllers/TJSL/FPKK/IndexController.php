@@ -514,11 +514,6 @@ class IndexController extends Controller
     public function editPic(Request $request, $id)
     {
 
-        // $sendNotification = new NotificationService();
-
-        // Example for notifications change PIC Services
-        // dd($sendNotification->sendPicChangedNotification('licknos.dragonestkaylea@gmail.com', 'AASHH-122_asdas', 'Lembaga Test', 'Stakeholder Test', 'Mail', 'Jajang', 'Mail'));
-
         $request->validate([
             'users_pic_id' => 'required|exists:users,id',
         ]);
@@ -544,29 +539,29 @@ class IndexController extends Controller
             $picUser = User::find($request->input('users_pic_id'));
             $picName = $picUser ? $picUser->name : $request->input('users_pic_id');
 
-            $newPic = $picUser; 
+            $newPic = $picUser;
 
             $sendNotification = new NotificationService();
 
             // send notificationFrom
             $sendNotification->sendPicChangedNotification(
-                $oldPicMail->email, 
-                $fpkk->proposal->no_proposal, 
-                $fpkk->proposal->lembagaPenerimaBantuan->nama, 
-                $fpkk->proposal->stakeholder->nama, 
-                $oldPicMail->name, 
-                $newPic->name, 
+                $oldPicMail->email,
+                $fpkk->proposal->no_proposal,
+                $fpkk->proposal->lembagaPenerimaBantuan->nama,
+                $fpkk->proposal->stakeholder->nama,
+                $oldPicMail->name,
+                $newPic->name,
                 $oldPicMail->name
             );
 
             // send notificationTo
             $sendNotification->sendPicChangedNotification(
-                $newPic->email, 
-                $fpkk->proposal->no_proposal, 
-                $fpkk->proposal->lembagaPenerimaBantuan->nama, 
-                $fpkk->proposal->stakeholder->nama, 
-                $oldPicMail->name, 
-                $newPic->name, 
+                $newPic->email,
+                $fpkk->proposal->no_proposal,
+                $fpkk->proposal->lembagaPenerimaBantuan->nama,
+                $fpkk->proposal->stakeholder->nama,
+                $oldPicMail->name,
+                $newPic->name,
                 $newPic->name
             );
 

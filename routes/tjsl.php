@@ -51,12 +51,12 @@ Route::middleware('auth')->group(function () {
         Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_PROPOSAL_VIEW_ONLY)->get('/detail/view/{id}', [Proposal::class, 'detail_view']);
 
 
-        Route::post('/store', [Proposal::class, 'store']);
-        Route::post('/update', [Proposal::class, 'update']);
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_PROPOSAL_CREATE)->post('/store', [Proposal::class, 'store']);
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_PROPOSAL_EDIT)->post('/update', [Proposal::class, 'update']);
         Route::post('/stakeholderList', [Proposal::class, 'getStakeHolderList']);
         Route::post('/lembaga-penyalur-list', [Proposal::class, 'getLembagaPenyalurBantuan']);
         Route::post('/lembaga-penerima-list', [Proposal::class, 'getLembagaPenerimaBantuan']);
-        Route::post('/delete/{id}', [Proposal::class, 'delete']);
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_PROPOSAL_DELETE)->post('/delete/{id}', [Proposal::class, 'delete']);
         Route::get("/historylog/{id}", [Proposal::class, 'getHistoryLogs']);
         Route::get('/get-max-flow-user', [Proposal::class, 'getMaxFlowUser']);
         Route::get('/list-all-task', [Proposal::class, 'list_allTask']);
@@ -71,16 +71,16 @@ Route::middleware('auth')->group(function () {
     });
 
     Route::prefix('lembaga-penerima-bantuan')->group(function () {
-        Route::get('/', [LembagaPenerimaBantuanController::class, 'index'])->name('lembaga-penerima-bantuan.index');
-        Route::get('/view', [LembagaPenerimaBantuanController::class, 'indexView'])->name('lembaga-penerima-bantuan.index-view');
-        Route::get("/create", [LembagaPenerimaBantuanController::class, 'create'])->name("lembaga-penerima-bantuan.create");
-        Route::post("/edit", [LembagaPenerimaBantuanController::class, 'update'])->name("lembaga-penerima-bantuan.update");
-        Route::get("/edit/{id}", [LembagaPenerimaBantuanController::class, 'edit'])->name("lembaga-penerima-bantuan.edit");
-        Route::get('/list', [LembagaPenerimaBantuanController::class, 'list'])->name('lembaga-penerima-bantuan.list');
-        Route::get('/detail/{id}', [LembagaPenerimaBantuanController::class, 'detail'])->name('lembaga-penerima-bantuan.detail');
-        Route::get('/detail/view/{id}', [LembagaPenerimaBantuanController::class, 'detailView'])->name('lembaga-penerima-bantuan.detail-view');
-        Route::get('/download/{id}', [LembagaPenerimaBantuanController::class, 'download'])->name('lembaga-penerima-bantuan.download');
-        Route::post("/create", [LembagaPenerimaBantuanController::class, 'store'])->name("lembaga-penerima-bantuan.store");
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_LEMBAGA_PENERIMA_BANTUAN_VIEW)->get('/', [LembagaPenerimaBantuanController::class, 'index'])->name('lembaga-penerima-bantuan.index');
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_LEMBAGA_PENERIMA_BANTUAN_VIEW_ONLY)->get('/view', [LembagaPenerimaBantuanController::class, 'indexView'])->name('lembaga-penerima-bantuan.index-view');
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_LEMBAGA_PENERIMA_BANTUAN_CREATE)->get("/create", [LembagaPenerimaBantuanController::class, 'create'])->name("lembaga-penerima-bantuan.create");
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_LEMBAGA_PENERIMA_BANTUAN_EDIT)->post("/edit", [LembagaPenerimaBantuanController::class, 'update'])->name("lembaga-penerima-bantuan.update");
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_LEMBAGA_PENERIMA_BANTUAN_EDIT)->get("/edit/{id}", [LembagaPenerimaBantuanController::class, 'edit'])->name("lembaga-penerima-bantuan.edit");
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_LEMBAGA_PENERIMA_BANTUAN_VIEW)->get('/list', [LembagaPenerimaBantuanController::class, 'list'])->name('lembaga-penerima-bantuan.list');
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_LEMBAGA_PENERIMA_BANTUAN_VIEW)->get('/detail/{id}', [LembagaPenerimaBantuanController::class, 'detail'])->name('lembaga-penerima-bantuan.detail');
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_LEMBAGA_PENERIMA_BANTUAN_VIEW_ONLY)->get('/detail/view/{id}', [LembagaPenerimaBantuanController::class, 'detailView'])->name('lembaga-penerima-bantuan.detail-view');
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_LEMBAGA_PENERIMA_BANTUAN_VIEW)->get('/download/{id}', [LembagaPenerimaBantuanController::class, 'download'])->name('lembaga-penerima-bantuan.download');
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_LEMBAGA_PENERIMA_BANTUAN_CREATE)->post("/create", [LembagaPenerimaBantuanController::class, 'store'])->name("lembaga-penerima-bantuan.store");
         Route::post("/get-data-proposal", [LembagaPenerimaBantuanController::class, 'getDataProposal'])->name("lembaga-penerima-bantuan.get-data-proposal");
 
         Route::post('/lookup-location', [LembagaPenerimaBantuanController::class, 'lookupLocationByPostalCode']);

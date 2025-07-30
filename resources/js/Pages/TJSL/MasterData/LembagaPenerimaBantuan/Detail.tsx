@@ -1,17 +1,18 @@
 import EditButton from "@/Components/PUMK/Components/Buttons/EditButton";
 import CardNoHeader from "@/Components/PUMK/Components/Cards/CardNoHeader";
 import WorkLogHistory from "@/Components/PUMK/Components/LogHistoryAno/WorkLogHistory";
-import VerticalTablePUMK from "@/Components/PUMK/Components/Table/VerticalTablePUMK";
 import DownloadButton from "@/Components/TJSL/Components/Buttons/DownloadButton";
 import UpdateStatusButton from "@/Components/TJSL/Components/Buttons/LembagaPenerimaBantuan/UpdateStatusButton";
 import UploadDokumenButton from "@/Components/TJSL/Components/Buttons/LembagaPenerimaBantuan/UploadDokumenButton";
-import DragnDropFileInputForm from "@/Components/TJSL/Components/Forms/DragnDropFileInputForm";
 import { EndPointRouteTJSL, RouteTJSL } from "@/Enums/TJSL/RouteTJSL";
 import DetailPUMK from "@/Layouts/Components/DetailPUMK";
 import MainTJSL from "@/Layouts/MainTJSL";
 import React from "react";
 import { usePage } from "@inertiajs/inertia-react";
 import axios from "axios";
+import { PermissionCheck } from "@/Utils/PermissionCheck";
+import { PermissionTJSL } from "@/Enums/PermissionTJSL";
+import VerticalTableTJSL from "@/Components/TJSL/Components/Table/VerticalTableTJSL";
 
 interface DetailProps {
     details: {
@@ -25,6 +26,7 @@ interface DetailProps {
         nomor_kontak_pic: string;
         email: string;
         nama_bank: string;
+        cabang_bank: string;
         nama_akun_rekening: string;
         nomor_rekening: string;
         wilayah: string;
@@ -43,8 +45,13 @@ const Detail = () => {
 
     const [details, setDetails] = React.useState(initialDetails);
 
-    const dokument = JSON.parse(details.dokument);
-    const textDokument = JSON.parse(details.dokument).join(", ");
+    // Parse dokument safely
+    let dokumentList: string[] = [];
+    try {
+        dokumentList = details.dokument ? JSON.parse(details.dokument) : [];
+    } catch {
+        dokumentList = [];
+    }
 
     // Function to refresh details from backend
     const refreshDetails = async () => {
@@ -76,27 +83,39 @@ const Detail = () => {
                         <DownloadButton
                             url={`${EndPointRouteTJSL.LembagaPenerimaBantuanDownloadDokumen}/${details.id}`}
                         />
-                        {details.kriteria === "Dicek Lebih Lanjut" && (
-                            <UploadDokumenButton
+                        {details.kriteria === "Dicek Lebih Lanjut" &&
+                            PermissionCheck([
+                                PermissionTJSL.tjslLembagaPenerimaBantuanView.toString(),
+                            ]) && (
+                                <UploadDokumenButton
+                                    addClass="ml-2"
+                                    uploadUrl={`${EndPointRouteTJSL.LembagaPenerimaBantuanUploadDokumen}/${details.id}`}
+                                    onSuccess={refreshDetails}
+                                    acceptTypes={["pdf", "png", "jpg", "jpeg"]}
+                                />
+                            )}
+
+                        {PermissionCheck([
+                            PermissionTJSL.tjslLembagaPenerimaBantuanEdit.toString(),
+                        ]) && (
+                            <EditButton
+                                label={" Lembaga Penerima"}
                                 addClass="ml-2"
-                                uploadUrl={`${EndPointRouteTJSL.LembagaPenerimaBantuanUploadDokumen}/${details.id}`}
-                                onSuccess={refreshDetails}
-                                acceptTypes={["pdf", "png", "jpg", "jpeg"]}
+                                url={`${RouteTJSL.EditLembagaPenerimaBantuan}/${details.id}`}
                             />
                         )}
-                        <EditButton
-                            label={" Lembaga Penerima"}
-                            addClass="ml-2"
-                            url={`${RouteTJSL.EditLembagaPenerimaBantuan}/${details.id}`}
-                        />
-                        {details.kriteria === "Dicek Lebih Lanjut" && (
-                            <UpdateStatusButton
-                                url={`${EndPointRouteTJSL.LembagaPenerimaUpdateStatus}/${details.id}`}
-                                statuses={statuses}
-                                addClass="ml-2"
-                                onSuccess={refreshDetails}
-                            ></UpdateStatusButton>
-                        )}
+
+                        {details.kriteria === "Dicek Lebih Lanjut" &&
+                            PermissionCheck([
+                                PermissionTJSL.tjslLembagaPenerimaBantuanApprove.toString(),
+                            ]) && (
+                                <UpdateStatusButton
+                                    url={`${EndPointRouteTJSL.LembagaPenerimaUpdateStatus}/${details.id}`}
+                                    statuses={statuses}
+                                    addClass="ml-2"
+                                    onSuccess={refreshDetails}
+                                ></UpdateStatusButton>
+                            )}
                     </div>
 
                     <div className="col-12 mt-3">
@@ -114,7 +133,7 @@ const Detail = () => {
                                 </label>
                             </div>
 
-                            <VerticalTablePUMK
+                            <VerticalTableTJSL
                                 labels={[
                                     {
                                         label: "Nama Lembaga Penerima Bantuan",
@@ -151,6 +170,10 @@ const Detail = () => {
                                     {
                                         label: "Nama Bank",
                                         key: "nama_bank",
+                                    },
+                                    {
+                                        label: "Cabang Bank",
+                                        key: "cabang_bank",
                                     },
                                     {
                                         label: "Nama Akun Rekening Lembaga",
@@ -193,13 +216,32 @@ const Detail = () => {
                                     nomor_kontak_pic: details.nomor_kontak_pic,
                                     email: details.email,
                                     nama_bank: details.nama_bank,
+                                    cabang_bank: details.cabang_bank,
                                     nama_akun_rekening:
                                         details.nama_akun_rekening,
                                     nomor_rekening: details.nomor_rekening,
                                     wilayah: details.wilayah,
                                     provinsi: details.provinsi,
                                     kota_kabupaten: details.kota_kabupaten,
-                                    dokumen: textDokument || "",
+                                    dokumen:
+                                        dokumentList.length > 0 ? (
+                                            <ul
+                                                style={{
+                                                    margin: 0,
+                                                    paddingLeft: 20,
+                                                }}
+                                            >
+                                                {dokumentList.map(
+                                                    (item, idx) => (
+                                                        <li key={idx}>
+                                                            {item}
+                                                        </li>
+                                                    ),
+                                                )}
+                                            </ul>
+                                        ) : (
+                                            ""
+                                        ),
                                     status_lembaga_penerima_bantuan:
                                         details.kriteria,
                                 }}

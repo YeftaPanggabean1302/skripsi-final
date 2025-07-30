@@ -111,7 +111,6 @@ class IndexController extends Controller
         ]);
     }
 
-
     public function getDataProposal(Request $request)
     {
         $proposal_id = $request->input("proposal_id");
@@ -135,8 +134,10 @@ class IndexController extends Controller
         if (!empty($fileData)):
 
             foreach ($fileData["dokumen"] as $key => $value) :
-                $fileNames[] = $value->getClientOriginalName();
-                $path = $value->storeAs('tjsl/uploads/lembaga_penerima_bantuan', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
+                $UnixFileName = fileUploadNameUnix($value->getClientOriginalName());
+
+                $fileNames[] = $UnixFileName;
+                $path = $value->storeAs('tjsl/uploads/lembaga_penerima_bantuan', $UnixFileName, 'public'); // Store in the public/uploads directory
             endforeach;
 
         endif;
@@ -157,7 +158,7 @@ class IndexController extends Controller
             return redirect()->route("tjsl.lembaga-penerima-bantuan.index")->with('error', 'Wilayah not found!');
         }
 
-        if(isset($formData['postal_code']) && $formData['postal_code']){
+        if (isset($formData['postal_code']) && $formData['postal_code']) {
             $location = Location::where('postal_code', $formData['postal_code'])->first();
         } else {
             $location = Location::where('city', $formData['kota_kabupaten'])
@@ -187,6 +188,7 @@ class IndexController extends Controller
             'nomor_kontak_pic'      => $formData['nomor_kontak_pic'],
             'email'                 => $formData['email'],
             'nama_bank'             => $formData['nama_bank'],
+            'cabang_bank'           => $formData['cabang_bank'],
             'nama_akun_rekening'    => $formData['nama_akun_rekening_lembaga'],
             'nomor_rekening'        => $formData['nomor_rekening_lembaga'],
             'provinsi'              => $formData['provinsi'],
@@ -237,6 +239,7 @@ class IndexController extends Controller
                 'lembaga_penerima_bantuan_tjsl.nomor_kontak_pic',
                 'lembaga_penerima_bantuan_tjsl.email',
                 'lembaga_penerima_bantuan_tjsl.nama_bank',
+                'lembaga_penerima_bantuan_tjsl.cabang_bank',
                 'lembaga_penerima_bantuan_tjsl.nama_akun_rekening',
                 'lembaga_penerima_bantuan_tjsl.nomor_rekening',
                 'lembaga_penerima_bantuan_tjsl.latitude',
@@ -297,8 +300,10 @@ class IndexController extends Controller
         if (!empty($fileData)):
 
             foreach ($fileData["dokumen"] as $key => $value) :
-                $fileNames[] = $value->getClientOriginalName();
-                $path = $value->storeAs('tjsl/uploads/lembaga_penerima_bantuan', $value->getClientOriginalName(), 'public'); // Store in the public/uploads directory
+                $UnixFileName = fileUploadNameUnix($value->getClientOriginalName());
+
+                $fileNames[] = $UnixFileName;
+                $path = $value->storeAs('tjsl/uploads/lembaga_penerima_bantuan', $UnixFileName, 'public'); // Store in the public/uploads directory
             endforeach;
 
         endif;
@@ -319,7 +324,7 @@ class IndexController extends Controller
             return redirect()->route("tjsl.lembaga-penerima-bantuan.index")->with('error', 'Wilayah not found!');
         }
 
-        if(isset($formData['postal_code']) && $formData['postal_code']){
+        if (isset($formData['postal_code']) && $formData['postal_code']) {
             $location = Location::where('postal_code', $formData['postal_code'])->first();
         } else {
             $location = Location::where('city', $formData['kota_kabupaten'])
@@ -349,17 +354,21 @@ class IndexController extends Controller
             'nomor_kontak_pic'      => $formData['nomor_kontak_pic'],
             'email'                 => $formData['email'],
             'nama_bank'             => $formData['nama_bank'],
+            'cabang_bank'           => $formData['cabang_bank'],
             'nama_akun_rekening'    => $formData['nama_akun_rekening_lembaga'],
             'nomor_rekening'        => $formData['nomor_rekening_lembaga'],
             'provinsi'              => $formData['provinsi'],
             'kabupaten_kota'        => $formData['kota_kabupaten'],
-            'dokument'              => json_encode($fileNames),
             'latitude'              => $formData['lat'],
             'longitude'             => $formData['lng'],
             'locations_id'          => $location_id,
             'updated_by'            => $curUser->id,
             'updated_at'            => Carbon::now(),
         ];
+
+        if (!empty($fileNames)) :
+            $save_data['dokument'] = json_encode($fileNames);
+        endif;
 
         DB::beginTransaction();
 
@@ -391,7 +400,7 @@ class IndexController extends Controller
 
         // Get Detail Penyalur
         // $details = ProposalLembagaPenyalur::with('masterLembagaPenyalur', 'proposal')->where("id", $id)->first();
-         $details = LembagaPenerimaBantuan::query()
+        $details = LembagaPenerimaBantuan::query()
             ->select(
                 'lembaga_penerima_bantuan_tjsl.id',
                 'lembaga_penerima_bantuan_tjsl.nama',
@@ -403,6 +412,7 @@ class IndexController extends Controller
                 'lembaga_penerima_bantuan_tjsl.nomor_kontak_pic',
                 'lembaga_penerima_bantuan_tjsl.email',
                 'lembaga_penerima_bantuan_tjsl.nama_bank',
+                'lembaga_penerima_bantuan_tjsl.cabang_bank',
                 'lembaga_penerima_bantuan_tjsl.nama_akun_rekening',
                 'lembaga_penerima_bantuan_tjsl.nomor_rekening',
                 'lembaga_penerima_bantuan_tjsl.latitude',
@@ -442,7 +452,7 @@ class IndexController extends Controller
 
         // Get Detail Penyalur
         // $details = ProposalLembagaPenyalur::with('masterLembagaPenyalur', 'proposal')->where("id", $id)->first();
-         $details = LembagaPenerimaBantuan::query()
+        $details = LembagaPenerimaBantuan::query()
             ->select(
                 'lembaga_penerima_bantuan_tjsl.id',
                 'lembaga_penerima_bantuan_tjsl.nama',
@@ -493,7 +503,7 @@ class IndexController extends Controller
 
         // Get Detail Penyalur
         // $details = ProposalLembagaPenyalur::with('masterLembagaPenyalur', 'proposal')->where("id", $id)->first();
-         $details = LembagaPenerimaBantuan::query()
+        $details = LembagaPenerimaBantuan::query()
             ->select(
                 'lembaga_penerima_bantuan_tjsl.id',
                 'lembaga_penerima_bantuan_tjsl.nama',
@@ -550,8 +560,7 @@ class IndexController extends Controller
         $postalCode = $request->input('postal_code');
 
         if (!$postalCode) {
-             return response()->json(['error' => 'postal code required'], 404);
-
+            return response()->json(['error' => 'postal code required'], 404);
         }
 
         $location = Location::where('postal_code', $postalCode)->first();
@@ -569,9 +578,9 @@ class IndexController extends Controller
             $reverseRegionMap = array_flip($regionMap);
             $wilayahRecord = DB::table('wilayah_tjsl')->where('nama', $reverseRegionMap[$location->region] ?? $location->region)->first();
             if ($wilayahRecord) {
-            $wilayah = $wilayahRecord->nama;
+                $wilayah = $wilayahRecord->nama;
             } else {
-            $wilayah = $location->region;
+                $wilayah = $location->region;
             }
         }
 

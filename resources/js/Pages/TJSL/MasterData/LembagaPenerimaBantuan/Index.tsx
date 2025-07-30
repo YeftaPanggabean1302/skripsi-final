@@ -3,6 +3,8 @@ import TableTJSL from "@/Components/TJSL/Components/Table/LembagaPenyalur/TableT
 import { EndPointRouteTJSL, RouteTJSL } from "@/Enums/TJSL/RouteTJSL";
 import MainTJSL from "@/Layouts/MainTJSL";
 import { TableLembagaPenerimaBantuanColumns } from "@/Modules/TJSL/Data/Table";
+import { PermissionCheck } from "@/Utils/PermissionCheck";
+import { PermissionTJSL } from "@/Enums/PermissionTJSL";
 
 const Index = () => {
     return (
@@ -19,11 +21,10 @@ const Index = () => {
                 apiEndpoint={`${EndPointRouteTJSL.LembagaPenerimaBantuanList}`}
                 yearFormatColumn={["kriteria"]}
                 // dateFormatColumn={["tanggal_memo"]}
-                // showButtonAdd={PermissionCheck([
-                //     PermissionPUMK.pumkKalkulatorEkonomiCreate.toString(),
-                // ])}
+                showButtonAdd={PermissionCheck([
+                    PermissionTJSL.tjslLembagaPenerimaBantuanCreate.toString(),
+                ])}
                 showStatusLembagaFilter={true}
-                showButtonAdd={true}
             />
         </MainTJSL>
     );
