@@ -103,12 +103,13 @@ class Proposal extends Model
                     if ($proposal->fsaOne->users_pic_id !== $proposal->users_pic_id) {
                         $proposal->fsaOne->users_pic_id = $proposal->users_pic_id;
                         $proposal->fsaOne->save();
-                    }
-                    // update users_pic_id in survey if exists
-                    if ($proposal->fsaOne->survey) {
-                        if ($proposal->fsaOne->survey->users_pic_id !== $proposal->users_pic_id) {
-                            $proposal->fsaOne->survey->users_pic_id = $proposal->users_pic_id;
-                            $proposal->fsaOne->survey->save();
+                        // update users_pic_id in survey if exists
+                        
+                        if ($proposal->fsaOne->survey) {
+                            if ($proposal->fsaOne->survey->users_pic_id !== $proposal->users_pic_id) {
+                                $proposal->fsaOne->survey->users_pic_id = $proposal->users_pic_id;
+                                $proposal->fsaOne->survey->save();
+                            }
                         }
                     }
                 }

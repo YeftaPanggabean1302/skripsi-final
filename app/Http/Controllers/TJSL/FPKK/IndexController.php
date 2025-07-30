@@ -527,7 +527,7 @@ class IndexController extends Controller
         }
 
         $oldPic = $fpkk->users_pic_id;
-        $oldPicMail = $fpkk->users;
+        $oldPicMail = $fpkk->usersPic;
 
         DB::beginTransaction();
 

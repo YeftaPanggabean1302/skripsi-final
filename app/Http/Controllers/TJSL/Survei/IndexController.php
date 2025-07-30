@@ -493,9 +493,9 @@ class IndexController extends Controller
             // send notificationFrom
             $sendNotification->sendPicChangedNotification(
                 $oldPic->email,
-                $survei->proposal->no_proposal,
-                $survei->proposal->lembagaPenerimaBantuan->nama,
-                $survei->proposal->stakeholder->jenis_stakeholder->nama,
+                $survei->fsa->proposal->no_proposal,
+                $survei->fsa->proposal->lembagaPenerimaBantuan->nama,
+                $survei->fsa->proposal->stakeholder->jenis_stakeholder->nama,
                 $oldPic->name,
                 $newPic->name,
                 $oldPic->name,
@@ -505,9 +505,9 @@ class IndexController extends Controller
             // send notificationTo
             $sendNotification->sendPicChangedNotification(
                 $newPic->email,
-                $survei->proposal->no_proposal,
-                $survei->proposal->lembagaPenerimaBantuan->nama,
-                $survei->proposal->stakeholder->jenis_stakeholder->nama,
+                $survei->fsa->proposal->no_proposal,
+                $survei->fsa->proposal->lembagaPenerimaBantuan->nama,
+                $survei->fsa->proposal->stakeholder->jenis_stakeholder->nama,
                 $oldPic->name,
                 $newPic->name,
                 $newPic->name,
