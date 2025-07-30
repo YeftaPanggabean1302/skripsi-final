@@ -526,7 +526,7 @@ class IndexController extends Controller
         }
 
         $oldPic = $spm_pum->users_pic_id;
-        $oldPicEmail = $spm_pum->users;
+        $oldPicEmail = $spm_pum->usersPic; 
 
         DB::beginTransaction();
 
@@ -540,27 +540,32 @@ class IndexController extends Controller
 
             $newPic = $picUser; 
             $sendNotification = new NotificationService();
-            // send notificationFrom
-            $sendNotification->sendPicChangedNotification(
-                $oldPicEmail->email, 
-                $spm_pum->proposal->no_proposal, 
-                $spm_pum->proposal->lembagaPenerimaBantuan->nama, 
-                $spm_pum->proposal->stakeholder->nama, 
-                $oldPicEmail->name, 
-                $newPic->name, 
-                $oldPicEmail->name
-            );
 
-            // send notificationTo
-            $sendNotification->sendPicChangedNotification(
-                $newPic->email, 
-                $spm_pum->proposal->no_proposal, 
-                $spm_pum->proposal->lembagaPenerimaBantuan->nama, 
-                $spm_pum->proposal->stakeholder->nama, 
-                $oldPicEmail->name, 
-                $newPic->name, 
-                $newPic->name
-            );
+            // send notificationFrom (only if oldPicEmail exists)
+            if ($oldPicEmail) {
+                $sendNotification->sendPicChangedNotification(
+                    $oldPicEmail->email, 
+                    $spm_pum->proposal->no_proposal, 
+                    $spm_pum->proposal->lembagaPenerimaBantuan->nama, 
+                    $spm_pum->proposal->stakeholder->nama, 
+                    $oldPicEmail->name, 
+                    $newPic->name, 
+                    $oldPicEmail->name
+                );
+            }
+
+            // send notificationTo (only if newPic exists)
+            if ($newPic) {
+                $sendNotification->sendPicChangedNotification(
+                    $newPic->email, 
+                    $spm_pum->proposal->no_proposal, 
+                    $spm_pum->proposal->lembagaPenerimaBantuan->nama, 
+                    $spm_pum->proposal->stakeholder->nama, 
+                    $oldPicEmail ? $oldPicEmail->name : '', 
+                    $newPic->name, 
+                    $newPic->name
+                );
+            }
 
             $this->saveLog(
                 'spm_pum_tjsl',
@@ -577,7 +582,6 @@ class IndexController extends Controller
         } catch (\Throwable $th) {
 
             DB::rollBack();
-
 
             Log::error('Error updating users_pic_id: ' . $th->getMessage());
             return response()->json([
