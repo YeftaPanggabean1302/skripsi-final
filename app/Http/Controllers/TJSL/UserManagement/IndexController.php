@@ -424,7 +424,7 @@ class IndexController extends Controller
             $user->phone_numbers = $request->input('form.phone_numbers');
             $user->whatsapp_number = $request->input('form.whatsapp_number');
             $user->role_id = $request->input('form.peran');
-            $user->is_active = $request->input('form.is_active') === 'true' ? true : false;
+            $user->is_active = $request->input('form.status') === 'true' ? true : false;
             $user->save();
 
             return redirect()->route("tjsl.users-management.index")->with('success', 'Data updated successfully.');
