@@ -370,7 +370,8 @@ const Create = () => {
                                 <DraftButton
                                     data={{
                                         form: formSpmPum,
-                                        status: 2, // Assuming 3 is the status for "Draft"
+                                        terminData,
+                                        status: 2, // Assuming 2 is the status for "Draft"
                                     }}
                                     url={EndPointRouteTJSL.SPM_PUMStore}
                                     addClass="ml-2"

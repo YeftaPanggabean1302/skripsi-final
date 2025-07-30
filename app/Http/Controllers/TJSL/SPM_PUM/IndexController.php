@@ -641,5 +641,57 @@ class IndexController extends Controller
         }
     }
 
-    
+    public function download($id)
+    {
+        $spmPum = Spm_Pum::with('proposal.fpkk.termins')->findOrFail($id);
+        $termins = $spmPum->proposal->fpkk->termins ?? [];
+        $curUser = Auth::user();
+
+        $files = [];
+        foreach ($termins as $termin) {
+            if ($termin->kwitansi) {
+                $files[] = [
+                    'path' => storage_path("app/public/tjsl/uploads/spm_pum/kwitansi/{$termin->kwitansi}"),
+                    'zip_path' => 'kwitansi/' . $termin->kwitansi
+                ];
+            }
+            if ($termin->invoice) {
+                $files[] = [
+                    'path' => storage_path("app/public/tjsl/uploads/spm_pum/invoice/{$termin->invoice}"),
+                    'zip_path' => 'invoice/' . $termin->invoice
+                ];
+            }
+        }
+
+        if (count($files) === 0) {
+            abort(404, "Tidak ada file untuk didownload.");
+        }
+
+        $tempDir = storage_path('app/temp');
+        if (!file_exists($tempDir)) {
+            mkdir($tempDir, 0777, true);
+        }
+
+        $zipFileName = 'lampiran_termin.zip';
+        $zipPath = $tempDir . '/' . $zipFileName;
+        $zip = new \ZipArchive;
+        if ($zip->open($zipPath, \ZipArchive::CREATE | \ZipArchive::OVERWRITE) === true) {
+            foreach ($files as $file) {
+                if (file_exists($file['path'])) {
+                    $zip->addFile($file['path'], $file['zip_path']);
+                }
+            }
+            $zip->close();
+        } else {
+            abort(500, "Gagal membuat file zip.");
+        }
+          $saveLog = $this->saveLog('spm_pum_tjsl', $id, "download dokumen SPM/PUM", $curUser->id);
+
+        // Create logs
+        $this->auditCustomLog(Spm_Pum::class, "Download", $id);
+
+        return response()->download($zipPath, $zipFileName)->deleteFileAfterSend(true);
+
+    }
+
 }
