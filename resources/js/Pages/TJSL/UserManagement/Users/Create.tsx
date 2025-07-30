@@ -49,10 +49,10 @@ const Create = () => {
         <MainTJSL
             header="Pengguna"
             title="Daftar Pengguna"
-            secondTitle={["Tambah Pengguna"]}
+            secondTitle={["Tambah Baru Pengguna"]}
             titleLinks={[RouteTJSL.Users]}
         >
-            <CardForm formTitle="Tambah Pengguna">
+            <CardForm formTitle="Tambah Baru Pengguna">
                 <div className="row justify-content-center">
                     <div className="col-6">
                         <SearchEmail
