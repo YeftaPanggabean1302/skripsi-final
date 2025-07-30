@@ -53,3 +53,9 @@ export const StatusPerjanjianKerjaSama = [
     { value: "draft", label: "Draft" },
     { value: "selesai", label: "Selesai" },
 ];
+
+export const StatusSpmPum = [
+    { value: "selesai", label: "Selesai" },
+    { value: "draft", label: "Draft" },
+    { value: "diproses", label: "Diproses" },
+];

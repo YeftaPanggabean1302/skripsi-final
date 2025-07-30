@@ -122,9 +122,7 @@ export const SubmitButton = ({
                     .replace(/^./, (match) =>
                         match.toUpperCase(),
                     )}" dibutuhkan.`;
-            }
-            // Handle object with value property (e.g. { id: 0, value: "" })
-            else if (
+            } else if (
                 typeof fieldValue === "object" &&
                 fieldValue !== null &&
                 !Array.isArray(fieldValue) &&
@@ -170,7 +168,12 @@ export const SubmitButton = ({
             return true;
         }
 
-        // Validasi semua kwitansi harus di-upload
+        const adaKwitansi = terminData.some((row) => !!row.kwitansi);
+        if (!adaKwitansi) {
+            onTableDetailError('"Kwitansi" dibutuhkan');
+            return false;
+        }
+
         for (let i = 0; i < terminData.length; i++) {
             const row = terminData[i];
             if (
@@ -189,7 +192,6 @@ export const SubmitButton = ({
                 }
         }
 
-        // Validasi urutan upload kwitansi tidak boleh meloncat
         let foundEmpty = false;
         for (let i = 0; i < terminData.length; i++) {
             if (!terminData[i].kwitansi) {

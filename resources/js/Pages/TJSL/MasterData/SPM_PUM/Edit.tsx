@@ -157,6 +157,15 @@ const Edit = () => {
         }));
     };
 
+    const statusCheck = terminData.filter(
+        (t) =>
+            t.kwitansi instanceof File ||
+            (typeof t.kwitansi === "string" && t.kwitansi.trim() !== "") ||
+            (t.kwitansi && typeof t.kwitansi === "object" && t.kwitansi.name),
+    ).length;
+
+    const status = statusCheck === numberOfTermins ? 4 : 3;
+
     return (
         <>
             <MainTJSL
@@ -301,7 +310,7 @@ const Edit = () => {
                                 <SubmitButton
                                     data={{
                                         form: formSPM_PUM,
-                                        status: 4, // Assuming 4 is the status for "Diterima"
+                                        status: status,
                                         terminData: terminData, // Pass terminData for validation
                                     }}
                                     addClass="ml-2"

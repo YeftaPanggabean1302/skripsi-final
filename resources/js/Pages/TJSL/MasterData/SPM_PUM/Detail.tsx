@@ -12,7 +12,7 @@ import React from "react";
 import { usePage } from "@inertiajs/inertia-react";
 import { PermissionCheck } from "@/Utils/PermissionCheck";
 import { PermissionTJSL } from "@/Enums/PermissionTJSL";
-import TableDetailTotalNominal from "@/Components/TJSL/Components/Table/SPM_PUM/TableDetailTotalNominal";
+import TableDetail from "@/Components/TJSL/Components/Table/SPM_PUM/TableDetail";
 
 const Detail = () => {
     const { details, termin_detail, picOptions = [] } = usePage().props as any;
@@ -36,6 +36,14 @@ const Detail = () => {
                             >
                                 Draft
                             </button>
+                        ) : details?.status === "Diproses" ? (
+                            <button
+                                type="button"
+                                className="badge badge-secondary-tjsl ml-2"
+                                style={{ pointerEvents: "none" }}
+                            >
+                                {details.status}
+                            </button>
                         ) : (
                             <button
                                 type="button"
@@ -48,37 +56,34 @@ const Detail = () => {
                     </div>
                     <div className="col-6 d-flex justify-content-end">
                         <DownloadButton
-                            url={`${EndPointRouteTJSL.fpkkDownload}/${details.id}`}
+                            url={`${EndPointRouteTJSL.SPM_PUMDownload}/${details.id}`}
                         />
 
-                        {/* {PermissionCheck([
+                        {PermissionCheck([
                             PermissionTJSL.tjslSpmPumChangePic.toString(),
                         ]) ? (
-                            <> */}
-                        <EditPicButton
-                            addClass="ml-2"
-                            url={`${EndPointRouteTJSL.SPM_PUMEditPic}/${details.id}`}
-                            picOptions={picOptions}
-                            currentPic={details.pic_pt_smi}
-                        />
-                        {/* </>
-                        ) : ( */}
-                        <>
-                            <EditButton
-                                label="SPM/PUM"
+                            <EditPicButton
                                 addClass="ml-2"
-                                url={`${RouteTJSL.EditSPM_PUM}/${details.id}`}
+                                url={`${EndPointRouteTJSL.SPM_PUMEditPic}/${details.id}`}
+                                picOptions={picOptions}
+                                currentPic={details.pic_pt_smi}
                             />
-
-                            {/* {details?.status === "Draft" && ( */}
-                            <DeleteButton
-                                addClass="ml-2"
-                                apiUrl={`${EndPointRouteTJSL.SPM_PUMDelete}/${details.id}`}
-                                redirectUrl={`${RouteTJSL.SPM_PUM}`}
-                            />
-                            {/* )} */}
-                        </>
-                        {/* )} */}
+                        ) : (
+                            <>
+                                <EditButton
+                                    label="SPM/PUM"
+                                    addClass="ml-2"
+                                    url={`${RouteTJSL.EditSPM_PUM}/${details.id}`}
+                                />
+                                {details?.status === "Draft" && (
+                                    <DeleteButton
+                                        addClass="ml-2"
+                                        apiUrl={`${EndPointRouteTJSL.SPM_PUMDelete}/${details.id}`}
+                                        redirectUrl={`${RouteTJSL.SPM_PUM}`}
+                                    />
+                                )}
+                            </>
+                        )}
                     </div>
                     <div className="col-12 mt-3">
                         <CardNoHeader>
@@ -150,7 +155,7 @@ const Detail = () => {
                                 </svg>
                             </div>
                             <div className="col-12 px-0">
-                                <TableDetailTotalNominal
+                                <TableDetail
                                     numberOfRows={details?.termin}
                                     initialData={termin_detail}
                                     readOnly

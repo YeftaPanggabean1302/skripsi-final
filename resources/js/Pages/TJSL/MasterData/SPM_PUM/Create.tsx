@@ -172,6 +172,15 @@ const Create = () => {
         });
     };
 
+    const statusCheck = terminData.filter(
+        (t) =>
+            t.kwitansi instanceof File ||
+            (typeof t.kwitansi === "string" && t.kwitansi.trim() !== "") ||
+            (t.kwitansi && typeof t.kwitansi === "object" && t.kwitansi.name),
+    ).length;
+
+    const status = statusCheck === numberOfTermins ? 4 : 3;
+
     return (
         <>
             <MainTJSL
@@ -373,7 +382,7 @@ const Create = () => {
                                     data={{
                                         form: formSpmPum,
                                         terminData,
-                                        status: 4,
+                                        status: status,
                                     }}
                                     addClass="ml-2"
                                     redirectUrl={RouteTJSL.SPM_PUM}
