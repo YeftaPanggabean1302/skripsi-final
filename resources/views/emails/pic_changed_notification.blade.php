@@ -62,6 +62,7 @@
                 <li><strong>No. Proposal :</strong> {{ $proposalNo }}</li>
                 <li><strong>Nama Lembaga Penerima :</strong> {{ $namaLembaga }}</li>
                 <li><strong>Stakeholder :</strong> {{ $stakeholder }}</li>
+                <li><strong>Tahapan Dokumen :</strong> {{ $step ?? '-' }}</li>
                 <li><strong>From PIC :</strong> {{ $fromPic ?? '-' }}</li>
                 <li><strong>To PIC :</strong> {{ $toPic ?? '-' }}</li>
             </ul>

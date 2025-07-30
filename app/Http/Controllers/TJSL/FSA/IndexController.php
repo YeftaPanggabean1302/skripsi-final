@@ -56,7 +56,7 @@ class IndexController extends Controller
             't.tema as tema',
         )
         ->whereNull('form.deleted_at');
-        
+
     if (!$permission->contains('tjsl-fsa-change-pic')) {
         $query->where('form.users_pic_id', $curUser->id);
     }
@@ -533,30 +533,32 @@ class IndexController extends Controller
         $picUser = User::find($request->input('users_pic_id'));
         $picName = $picUser ? $picUser->name : $request->input('users_pic_id');
 
-        $newPic = $picUser; 
+        $newPic = $picUser;
 
         $sendNotification = new NotificationService();
 
             // send notificationFrom
             $sendNotification->sendPicChangedNotification(
-                $oldPic->email, 
-                $fsa->proposal->no_proposal, 
-                $fsa->proposal->lembagaPenerimaBantuan->nama, 
-                $fsa->proposal->stakeholder->nama, 
-                $oldPic->name, 
-                $newPic->name, 
-                $oldPic->name
+                $oldPic->email,
+                $fsa->proposal->no_proposal,
+                $fsa->proposal->lembagaPenerimaBantuan->nama,
+                $fsa->proposal->stakeholder->nama,
+                $oldPic->name,
+                $newPic->name,
+                $oldPic->name,
+                "FSA"
             );
 
             // send notificationTo
             $sendNotification->sendPicChangedNotification(
-                $newPic->email, 
-                $fsa->proposal->no_proposal, 
-                $fsa->proposal->lembagaPenerimaBantuan->nama, 
-                $fsa->proposal->stakeholder->nama, 
-                $oldPic->name, 
-                $newPic->name, 
-                $newPic->name
+                $newPic->email,
+                $fsa->proposal->no_proposal,
+                $fsa->proposal->lembagaPenerimaBantuan->nama,
+                $fsa->proposal->stakeholder->nama,
+                $oldPic->name,
+                $newPic->name,
+                $newPic->name,
+                "FSA"
             );
 
         // Simpan log

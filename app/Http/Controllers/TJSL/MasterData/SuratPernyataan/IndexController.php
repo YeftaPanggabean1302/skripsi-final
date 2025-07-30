@@ -312,7 +312,7 @@ class IndexController extends Controller
                 'no_proposal' => $getDataSP->proposal->no_proposal . ' - ' . ($getDataSP->proposal->lembagaPenerimaBantuan->nama ?? 'Tidak Diketahui'),
             ]
         ]);
-        
+
         $suratPernyataanMemerlukanPKS = json_decode(getSettingTJSL('suratPernyataanMemerlukanPKS'), true);
 
         return Inertia::render("TJSL/MasterData/SuratPernyataan/Edit", [
@@ -579,13 +579,13 @@ class IndexController extends Controller
             $request->validate([
                 'users_pic_id' => 'required|exists:users,id',
             ]);
-            
+
             $user = Auth::user();
             $suratPernyataan = SuratPernyataan::find($id);
             if (!$suratPernyataan) {
                 return response()->json(['success' => false, 'message' => 'Data not found!'], 404);
             }
-            
+
             $oldPic = $suratPernyataan->users;
 
             $suratPernyataan->users_pic_id = $request->input('users_pic_id');
@@ -600,24 +600,26 @@ class IndexController extends Controller
 
             // send notificationFrom
             $sendNotification->sendPicChangedNotification(
-                $oldPic->email, 
-                $suratPernyataan->proposal->no_proposal, 
-                $suratPernyataan->proposal->lembagaPenerimaBantuan->nama, 
-                $suratPernyataan->proposal->stakeholder->nama, 
-                $oldPic->name, 
-                $newPic->name, 
-                $oldPic->name
+                $oldPic->email,
+                $suratPernyataan->proposal->no_proposal,
+                $suratPernyataan->proposal->lembagaPenerimaBantuan->nama,
+                $suratPernyataan->proposal->stakeholder->nama,
+                $oldPic->name,
+                $newPic->name,
+                $oldPic->name,
+                "Surat Pernyataan"
             );
 
             // send notificationTo
             $sendNotification->sendPicChangedNotification(
-                $newPic->email, 
-                $suratPernyataan->proposal->no_proposal, 
-                $suratPernyataan->proposal->lembagaPenerimaBantuan->nama, 
-                $suratPernyataan->proposal->stakeholder->nama, 
-                $oldPic->name, 
-                $newPic->name, 
-                $newPic->name
+                $newPic->email,
+                $suratPernyataan->proposal->no_proposal,
+                $suratPernyataan->proposal->lembagaPenerimaBantuan->nama,
+                $suratPernyataan->proposal->stakeholder->nama,
+                $oldPic->name,
+                $newPic->name,
+                $newPic->name,
+                "Surat Pernyataan"
             );
 
             $this->saveLog(

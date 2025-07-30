@@ -643,30 +643,32 @@ class IndexController extends Controller
             $picUser = User::find($request->input('users_pic_id'));
             $picName = $picUser ? $picUser->name : $request->input('users_pic_id');
 
-            $newPic = $picUser; 
+            $newPic = $picUser;
 
             $sendNotification = new NotificationService();
 
             // send notificationFrom
             $sendNotification->sendPicChangedNotification(
-                $oldPic->email, 
-                $assessment->proposal->no_proposal, 
-                $assessment->proposal->lembagaPenerimaBantuan->nama, 
-                $assessment->proposal->stakeholder->nama, 
-                $oldPic->name, 
-                $newPic->name, 
-                $oldPic->name
+                $oldPic->email,
+                $assessment->proposal->no_proposal,
+                $assessment->proposal->lembagaPenerimaBantuan->nama,
+                $assessment->proposal->stakeholder->nama,
+                $oldPic->name,
+                $newPic->name,
+                $oldPic->name,
+                "Assessment"
             );
 
             // send notificationTo
             $sendNotification->sendPicChangedNotification(
-                $newPic->email, 
-                $assessment->proposal->no_proposal, 
-                $assessment->proposal->lembagaPenerimaBantuan->nama, 
-                $assessment->proposal->stakeholder->nama, 
-                $oldPic->name, 
-                $newPic->name, 
-                $newPic->name
+                $newPic->email,
+                $assessment->proposal->no_proposal,
+                $assessment->proposal->lembagaPenerimaBantuan->nama,
+                $assessment->proposal->stakeholder->nama,
+                $oldPic->name,
+                $newPic->name,
+                $newPic->name,
+                "Assessment"
             );
 
             $this->saveLog(

@@ -551,7 +551,8 @@ class IndexController extends Controller
                 $fpkk->proposal->stakeholder->nama,
                 $oldPicMail->name,
                 $newPic->name,
-                $oldPicMail->name
+                $oldPicMail->name,
+                "FPKK"
             );
 
             // send notificationTo
@@ -562,7 +563,8 @@ class IndexController extends Controller
                 $fpkk->proposal->stakeholder->nama,
                 $oldPicMail->name,
                 $newPic->name,
-                $newPic->name
+                $newPic->name,
+                "FPKK"
             );
 
             $this->saveLog(

@@ -23,7 +23,7 @@ use Illuminate\Support\Facades\Auth;
 use App\Services\NotificationService;
 
 class IndexController extends Controller
-{   
+{
     use LogHistoryTjslTraits;
 
     public function index()
@@ -31,7 +31,7 @@ class IndexController extends Controller
         return Inertia::render('TJSL/MasterData/SPM_PUM/Index');
     }
 
-    public function list(Request $request) 
+    public function list(Request $request)
     {
         $curUser = Auth::user();
 
@@ -48,7 +48,7 @@ class IndexController extends Controller
             ->leftJoin('users as pic_smi', 'spm_pum_tjsl.users_pic_id', '=', 'pic_smi.id')
             ->leftJoin('tema_tjsl as sektor', 'proposal.tema_id', '=', 'sektor.id')
             ->select(
-                    'spm_pum_tjsl.id', 
+                    'spm_pum_tjsl.id',
                     'proposal.tahun',
                     'proposal.no_proposal as nomor_proposal',
                     'lembaga.nama as nama_lembaga_penerima_bantuan',
@@ -56,10 +56,10 @@ class IndexController extends Controller
                     'assessment.jumlah_bantuan_disetujui as nilai_pencairan',
                     'assessment.termin_pencairan as termin',
                     DB::raw("(
-                        SELECT COUNT(*) 
+                        SELECT COUNT(*)
                         FROM fpkk_termin_tjsl AS ft
                         JOIN fpkk_tjsl AS f ON f.id = ft.fpkk_id
-                        WHERE f.proposal_id = proposal.id 
+                        WHERE f.proposal_id = proposal.id
                         AND (ft.kwitansi IS NOT NULL OR ft.invoice IS NOT NULL)
                     ) as termin_uploaded"),
                     'st.status as status',
@@ -146,7 +146,7 @@ class IndexController extends Controller
             ->whereHas('fpkk', function ($query) {
                 $query->where('status_id', 4);
             })
-            ->whereNotIn('id', $usedProposalIds) 
+            ->whereNotIn('id', $usedProposalIds)
             ->select('id', 'no_proposal', 'lembaga_penerima_bantuan_id', 'tahun','program_kegiatan','tema_id','users_pic_id')
             ->chunk(1000, function ($proposals) use (&$proposalOptions) {
                 foreach ($proposals as $proposal) {
@@ -155,32 +155,32 @@ class IndexController extends Controller
                             $data_termin_detail = $proposal->fpkk->termins->map(function ($item, $idx) {
                                 return [
                                     'id' => $idx + 1,
-                                    'uid' => $item->id, 
+                                    'uid' => $item->id,
                                     'tanggal_termin' => $item->tanggal,
                                     'nominal' => $item->nominal,
-                                    'kwitansi' => null, 
-                                    'invoice' => null,  
+                                    'kwitansi' => null,
+                                    'invoice' => null,
                                 ];
                             })->toArray();
                         }
-                    
+
                     $namaLembaga = $proposal->lembagaPenerimaBantuan ? $proposal->lembagaPenerimaBantuan->nama : '';
 
                     $namaPIC = $proposal->fpkk && $proposal->fpkk->usersPic ? $proposal->fpkk->usersPic->name : '-';
                     $picId = $proposal->fpkk->users_pic_id ?? null;
                     $proposalOptions[] = [
-                        'label' => $proposal->no_proposal . ' | ' . $namaLembaga,   
+                        'label' => $proposal->no_proposal . ' | ' . $namaLembaga,
                         'value' => $proposal->id,
                         'data_tahun' => $proposal->tahun ?? null,
                         'data_nama_assessment' => $proposal->assessment->nama_file ?? '-',
                         'data_nama_lembaga' => $namaLembaga,
-                        'data_program_kegiatan' => $proposal->program_kegiatan ?? '-', 
+                        'data_program_kegiatan' => $proposal->program_kegiatan ?? '-',
                         'data_nilai_pencairan' => $proposal->assessment ? $proposal->assessment->jumlah_bantuan_disetujui : null,
                         'data_termin' => $proposal->assessment ? $proposal->assessment->termin_pencairan : null,
                         'data_sektor_tjsl' => $proposal->tema ? $proposal->tema->tema : '-',
                         'data_pic_name' => $namaPIC,
                         'data_pic_id' => $picId,
-                        'data_termin_detail' => $data_termin_detail, 
+                        'data_termin_detail' => $data_termin_detail,
 
                     ];
                 }
@@ -217,7 +217,7 @@ class IndexController extends Controller
         try {
             $terminData = $request->input("terminData", []);
             // Save SPM/PUM
-            
+
             $spm_pum = Spm_Pum::create($save_data);
             $proposal = Proposal::with('fpkk')->findOrFail($formData['proposal_id']);
 
@@ -286,7 +286,7 @@ class IndexController extends Controller
     {
         $spm_pum = Spm_Pum::with([
             'proposal',
-            'proposal.fpkk.termins', 
+            'proposal.fpkk.termins',
             'proposal.assessment',
             'proposal.assessment.users',
             'proposal.tema',
@@ -340,7 +340,7 @@ class IndexController extends Controller
             'proposal.lembagaPenerimaBantuan',
             'proposal.assessment',
             'proposal.suratPernyataan',
-            'proposal.fpkk.termins', 
+            'proposal.fpkk.termins',
             'usersPic',
         ])->findOrFail($id);
 
@@ -538,28 +538,30 @@ class IndexController extends Controller
             $picUser = ModelsUser::find($request->input('users_pic_id'));
             $picName = $picUser ? $picUser->name : $request->input('users_pic_id');
 
-            $newPic = $picUser; 
+            $newPic = $picUser;
             $sendNotification = new NotificationService();
             // send notificationFrom
             $sendNotification->sendPicChangedNotification(
-                $oldPicEmail->email, 
-                $spm_pum->proposal->no_proposal, 
-                $spm_pum->proposal->lembagaPenerimaBantuan->nama, 
-                $spm_pum->proposal->stakeholder->nama, 
-                $oldPicEmail->name, 
-                $newPic->name, 
-                $oldPicEmail->name
+                $oldPicEmail->email,
+                $spm_pum->proposal->no_proposal,
+                $spm_pum->proposal->lembagaPenerimaBantuan->nama,
+                $spm_pum->proposal->stakeholder->nama,
+                $oldPicEmail->name,
+                $newPic->name,
+                $oldPicEmail->name,
+                "SPM/PUM",
             );
 
             // send notificationTo
             $sendNotification->sendPicChangedNotification(
-                $newPic->email, 
-                $spm_pum->proposal->no_proposal, 
-                $spm_pum->proposal->lembagaPenerimaBantuan->nama, 
-                $spm_pum->proposal->stakeholder->nama, 
-                $oldPicEmail->name, 
-                $newPic->name, 
-                $newPic->name
+                $newPic->email,
+                $spm_pum->proposal->no_proposal,
+                $spm_pum->proposal->lembagaPenerimaBantuan->nama,
+                $spm_pum->proposal->stakeholder->nama,
+                $oldPicEmail->name,
+                $newPic->name,
+                $newPic->name,
+                "SPM/PUM",
             );
 
             $this->saveLog(
@@ -637,5 +639,5 @@ class IndexController extends Controller
         }
     }
 
-    
+
 }
