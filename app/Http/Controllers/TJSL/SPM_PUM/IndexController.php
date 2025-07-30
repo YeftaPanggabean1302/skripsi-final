@@ -541,24 +541,26 @@ class IndexController extends Controller
             $sendNotification = new NotificationService();
             // send notificationFrom
             $sendNotification->sendPicChangedNotification(
-                $oldPicEmail->email, 
-                $spm_pum->proposal->no_proposal, 
-                $spm_pum->proposal->lembagaPenerimaBantuan->nama, 
-                $spm_pum->proposal->stakeholder->nama, 
-                $oldPicEmail->name, 
-                $newPic->name, 
-                $oldPicEmail->name
+                $oldPicEmail->email,
+                $spm_pum->proposal->no_proposal,
+                $spm_pum->proposal->lembagaPenerimaBantuan->nama,
+                $spm_pum->proposal->stakeholder->jenis_stakeholder->nama,
+                $oldPicEmail->name,
+                $newPic->name,
+                $oldPicEmail->name,
+                "SPM/PUM",
             );
 
             // send notificationTo
             $sendNotification->sendPicChangedNotification(
-                $newPic->email, 
-                $spm_pum->proposal->no_proposal, 
-                $spm_pum->proposal->lembagaPenerimaBantuan->nama, 
-                $spm_pum->proposal->stakeholder->nama, 
-                $oldPicEmail->name, 
-                $newPic->name, 
-                $newPic->name
+                $newPic->email,
+                $spm_pum->proposal->no_proposal,
+                $spm_pum->proposal->lembagaPenerimaBantuan->nama,
+                $spm_pum->proposal->stakeholder->jenis_stakeholder->nama,
+                $oldPicEmail->name,
+                $newPic->name,
+                $newPic->name,
+                "SPM/PUM",
             );
 
             $this->saveLog(

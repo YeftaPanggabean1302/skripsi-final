@@ -49,7 +49,7 @@ const Detail = () => {
                             </div>
                             <VerticalTableTJSL
                                 labels={[
-                                    { label: "Nama", key: "name" },
+                                    { label: "Name", key: "name" },
                                     { label: "Email", key: "email" },
                                     { label: "Username", key: "username" },
                                     { label: "Divisi", key: "division" },
@@ -58,7 +58,11 @@ const Detail = () => {
                                         key: "phone_numbers",
                                     },
                                     {
-                                        label: "Aktif",
+                                        label: "Nomor WhatsApp",
+                                        key: "whatsapp_number",
+                                    },
+                                    {
+                                        label: "Status",
                                         key: "status",
                                     },
                                 ]}
