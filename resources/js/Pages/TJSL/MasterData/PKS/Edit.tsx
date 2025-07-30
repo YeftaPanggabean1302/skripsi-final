@@ -266,7 +266,7 @@ const Edit = () => {
                             multiple={true}
                             addClassLabel="text-primary-tjsl fs-8"
                             maxSize={100}
-                            value={formState.upload_file_legal_review || []}
+                            value={details.upload_file_legal_review || []}
                         />
                     </div>
                 </div>
@@ -282,7 +282,7 @@ const Edit = () => {
                             multiple={true}
                             addClassLabel="text-primary-tjsl fs-8"
                             maxSize={100}
-                            value={formState.upload_file_pks || []}
+                            value={details.upload_file_pks || []}
                         />
                     </div>
                     <div className="col-6"></div>
