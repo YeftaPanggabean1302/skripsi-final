@@ -15,13 +15,13 @@ const Edit = () => {
 
     // Form state, initialized with user data
     const [form, setForm] = useState({
-        email_pic_pt_smi: detail?.email || "",
+        email: detail?.email || "",
         username: detail?.username || "",
         name: detail?.name || "",
         division: detail?.division || "",
         phone_numbers: detail?.phone_numbers || "",
         whatsapp_number: detail?.whatsapp_number || "",
-        role: detail?.role_id || "",
+        peran: detail?.role_id || "",
         status: detail?.is_active !== undefined ? String(detail.is_active) : "",
     });
 
@@ -49,21 +49,24 @@ const Edit = () => {
         <MainTJSL
             header="Pengguna"
             title="Daftar Pengguna"
-            secondTitle={["Edit Pengguna"]}
-            titleLinks={[RouteTJSL.Users]}
+            secondTitle={["Lihat Detil Pengguna", "Edit Pengguna"]}
+            titleLinks={[
+                RouteTJSL.Users,
+                `${RouteTJSL.DetailUser}/${detail?.id}`,
+            ]}
         >
             <CardForm formTitle="Edit Pengguna">
                 <div className="row justify-content-center">
                     <div className="col-6">
                         <SearchEmail
-                            name="email_pic_pt_smi"
-                            label="Email PIC PT SMI"
-                            placeholder="Masukkan email PIC PT SMI"
+                            name="email"
+                            label="Email"
+                            placeholder="Masukkan email"
                             type="text"
-                            onChange={handleChange("email_pic_pt_smi")}
+                            onChange={handleChange("email")}
                             required={true}
-                            value={form.email_pic_pt_smi}
-                            errorMessage={errors["email_pic_pt_smi"] || ""}
+                            value={form.email}
+                            errorMessage={errors["email"] || ""}
                             syncApiUrl={EndPointRouteTJSL.UserMasterSyncMaxFlow}
                             onSyncSuccess={(data) => {
                                 // Only update if data exists
@@ -96,7 +99,7 @@ const Edit = () => {
                 <div className="row justify-content-center mt-4">
                     <div className="col-6">
                         <InputForm
-                            label="Nama"
+                            label="Name"
                             name="name"
                             placeholder="Masukkan nama"
                             type="text"
@@ -149,20 +152,20 @@ const Edit = () => {
                     <div className="col-6">
                         <SelectForm
                             label="Role"
-                            placeholderOptions="Pilih role"
+                            placeholderOptions="Pilih peran"
                             onChange={(value) =>
-                                handleSelectChange("role", value)
+                                handleSelectChange("peran", value)
                             }
                             required={true}
-                            value={form.role}
+                            value={form.peran}
                             items={roleList}
-                            errorMessage={errors["role"] || ""}
+                            errorMessage={errors["peran"] || ""}
                         />
                     </div>
 
                     <div className="col-6">
                         <SelectForm
-                            label="Aktif"
+                            label="Status"
                             placeholderOptions="Pilih status"
                             onChange={(value) =>
                                 handleSelectChange("status", value)
@@ -186,10 +189,10 @@ const Edit = () => {
                                 addClass="ml-2"
                                 redirectUrl={RouteTJSL.Users}
                                 requiredFields={[
-                                    "email_pic_pt_smi",
+                                    "email",
                                     "username",
                                     "name",
-                                    "role",
+                                    "peran",
                                     "status",
                                 ]}
                                 url={`${EndPointRouteTJSL.UserMasterUpdate}/${detail?.id}`}

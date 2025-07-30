@@ -55,7 +55,7 @@ const Detail = () => {
                                     }}
                                 >
                                     <b style={{ color: "var(--blue-navtabs)" }}>
-                                        Detail Peran
+                                        Detil Peran
                                     </b>
                                 </label>
                             </div>
