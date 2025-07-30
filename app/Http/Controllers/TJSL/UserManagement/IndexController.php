@@ -196,7 +196,7 @@ class IndexController extends Controller
             return redirect()->back()->withErrors(['error' => 'Failed to update role permissions.']);
         }
 
-        return redirect()->route("tjsl.users-management.roles.index")->with('success', 'Role updated successfully.');
+        return redirect()->route("tjsl.users-management.roles.index")->with('success', 'Data updated successfully.');
     }
 
     public function rolesCreate(Request $request)
@@ -234,7 +234,7 @@ class IndexController extends Controller
                 $role->permissions()->sync($permissionIds);
             }
 
-            return redirect()->route("tjsl.users-management.roles.index")->with('success', 'Role created successfully.');
+            return redirect()->route("tjsl.users-management.roles.index")->with('success', 'Data created successfully.');
         } catch (\Exception $e) {
             Log::error("Failed to create role: " . $e->getMessage());
             return redirect()->back()->withErrors(['error' => 'Failed to create role.']);
@@ -257,7 +257,7 @@ class IndexController extends Controller
             // Detach all permissions associated with the role
             $role->permissions()->detach();
 
-            return redirect()->route("tjsl.users-management.roles.index")->with('success', 'Role deleted successfully.');
+            return redirect()->route("tjsl.users-management.roles.index")->with('success', 'Data deleted successfully.');
         } catch (\Exception $e) {
             Log::error("Failed to delete role ID {$id}: " . $e->getMessage());
             return redirect()->back()->withErrors(['error' => 'Failed to delete role.']);
@@ -297,32 +297,31 @@ class IndexController extends Controller
 
     public function userStore(Request $request)
     {
-
         try {
 
             $request->validate([
-                'form.email_pic_pt_smi' => 'required|email|max:255',
+                'form.email' => 'required|email|max:255',
                 'form.username' => 'required|string|max:255',
                 'form.name' => 'required|string|max:255',
                 'form.divisi' => 'nullable|string|max:255',
                 'form.nomor_telepon' => 'nullable|string|max:30',
                 'form.nomor_whatsapp' => 'nullable|string|max:30',
-                'form.role' => 'required',
+                'form.peran' => 'required',
                 'form.status' => 'required|string|in:true,false',
             ]);
 
             $user = User::create([
-                'email' => $request->input('form.email_pic_pt_smi'),
+                'email' => $request->input('form.email'),
                 'username' => $request->input('form.username'),
                 'name' => $request->input('form.name'),
                 'division' => $request->input('form.divisi'),
                 'phone_numbers' => $request->input('form.nomor_telepon'),
                 'whatsapp_number' => $request->input('form.nomor_whatsapp'),
-                'role_id' => $request->input('form.role'),
+                'role_id' => $request->input('form.peran'),
                 'is_active' => $request->input('form.status'),
             ]);
 
-            return redirect()->route("tjsl.users-management.index")->with('success', 'User created successfully.');
+            return redirect()->route("tjsl.users-management.index")->with('success', 'Data created successfully.');
         } catch (\Exception $e) {
             Log::error("Failed to create user: " . $e->getMessage());
             return redirect()->back()->with(['error' => 'Failed to create user.']);
@@ -403,31 +402,32 @@ class IndexController extends Controller
 
     public function userUpdate($id, Request $request)
     {
+        // Validate the request
         try {
             $request->validate([
-                'form.email_pic_pt_smi' => 'required|email|max:255',
+                'form.email' => 'required|email|max:255',
                 'form.username' => 'required|string|max:255',
                 'form.name' => 'required|string|max:255',
                 'form.divisi' => 'nullable|string|max:255',
                 'form.nomor_telepon' => 'nullable|string|max:30',
                 'form.nomor_whatsapp' => 'nullable|string|max:30',
-                'form.role' => 'required',
+                'form.peran' => 'required',
                 'form.status' => 'required|string|in:true,false',
             ]);
 
             $user = User::findOrFail($id);
 
-            $user->email = $request->input('form.email_pic_pt_smi');
+            $user->email = $request->input('form.email');
             $user->username = $request->input('form.username');
             $user->name = $request->input('form.name');
             $user->division = $request->input('form.division');
             $user->phone_numbers = $request->input('form.phone_numbers');
             $user->whatsapp_number = $request->input('form.whatsapp_number');
-            $user->role_id = $request->input('form.role');
+            $user->role_id = $request->input('form.peran');
             $user->is_active = $request->input('form.is_active') === 'true' ? true : false;
             $user->save();
 
-            return redirect()->route("tjsl.users-management.index")->with('success', 'User updated successfully.');
+            return redirect()->route("tjsl.users-management.index")->with('success', 'Data updated successfully.');
         } catch (\Exception $e) {
             Log::error("Failed to update user: " . $e->getMessage());
             return redirect()->back()->with(['error' => 'Failed to update user.']);
