@@ -262,7 +262,7 @@ export const TableBastColumns = [
 ];
 
 export const TableUsersColumns = [
-    { header: "Nama", accessorKey: "name" },
+    { header: "Name", accessorKey: "name" },
     { header: "Email", accessorKey: "email" },
     { header: "Peran", accessorKey: "role" },
     { header: "Status", accessorKey: "status" },

@@ -15,13 +15,13 @@ const Create = () => {
 
     // Form state
     const [form, setForm] = useState({
-        email_pic_pt_smi: "",
+        email: "",
         username: "",
         name: "",
         divisi: "",
         nomor_telepon: "",
         nomor_whatsapp: "",
-        role: "",
+        peran: "",
         status: "",
     });
 
@@ -56,14 +56,14 @@ const Create = () => {
                 <div className="row justify-content-center">
                     <div className="col-6">
                         <SearchEmail
-                            name="email_pic_pt_smi"
-                            label="Email PIC PT SMI"
-                            placeholder="Masukkan email PIC PT SMI"
+                            name="email"
+                            label="Email"
+                            placeholder="Masukkan email"
                             type="text"
-                            onChange={handleChange("email_pic_pt_smi")}
+                            onChange={handleChange("email")}
                             required={true}
-                            value={form.email_pic_pt_smi}
-                            errorMessage={errors["email_pic_pt_smi"] || ""}
+                            value={form.email}
+                            errorMessage={errors["email"] || ""}
                             syncApiUrl={EndPointRouteTJSL.UserMasterSyncMaxFlow}
                             onSyncSuccess={(data) => {
                                 // Only update if data exists
@@ -96,7 +96,7 @@ const Create = () => {
                 <div className="row justify-content-center mt-4">
                     <div className="col-6">
                         <InputForm
-                            label="Nama"
+                            label="Name"
                             name="name"
                             placeholder="Masukkan nama"
                             type="text"
@@ -148,21 +148,21 @@ const Create = () => {
                 <div className="row justify-content-center mt-4">
                     <div className="col-6">
                         <SelectForm
-                            label="Role"
-                            placeholderOptions="Pilih role"
+                            label="Peran"
+                            placeholderOptions="Pilih peran"
                             onChange={(value) =>
-                                handleSelectChange("role", value)
+                                handleSelectChange("peran", value)
                             }
                             required={true}
-                            value={form.role}
+                            value={form.peran}
                             items={roleList}
-                            errorMessage={errors["role"] || ""}
+                            errorMessage={errors["peran"] || ""}
                         />
                     </div>
 
                     <div className="col-6">
                         <SelectForm
-                            label="Aktif"
+                            label="Status"
                             placeholderOptions="Pilih status"
                             onChange={(value) =>
                                 handleSelectChange("status", value)
@@ -186,10 +186,10 @@ const Create = () => {
                                 addClass="ml-2"
                                 redirectUrl={RouteTJSL.Users}
                                 requiredFields={[
-                                    "email_pic_pt_smi",
+                                    "email",
                                     "username",
                                     "name",
-                                    "role",
+                                    "peran",
                                     "status",
                                 ]}
                                 url={EndPointRouteTJSL.UserMasterStore}

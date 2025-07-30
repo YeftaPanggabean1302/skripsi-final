@@ -16,15 +16,16 @@ class NotificationService
      * @param string $namaLembaga
      * @return void
      */
-    public function sendPicChangedNotification($toEmails, $proposalNo, $namaLembaga, $stakeholder, $fromPic = null, $toPic = null, $namaPenerima = null)
+    public function sendPicChangedNotification($toEmails, $proposalNo, $namaLembaga, $stakeholder, $fromPic = null, $toPic = null, $namaPenerima = null, $step = null)
     {
         try {
-            Mail::to($toEmails)->send(new PicChangedNotification($proposalNo, $namaLembaga, $stakeholder, $fromPic, $toPic, $namaPenerima));
+            Mail::to($toEmails)->send(new PicChangedNotification($proposalNo, $namaLembaga, $stakeholder, $fromPic, $toPic, $namaPenerima, $step));
             Log::info('PIC Changed Notification email sent successfully.', [
                 'to' => $toEmails,
                 'proposalNo' => $proposalNo,
                 'namaLembaga' => $namaLembaga,
                 'stakeholder' => $stakeholder,
+                'step' => $step,
                 'fromPic' => $fromPic,
                 'toPic' => $toPic,
                 'namaPenerima' => $namaPenerima,
@@ -35,6 +36,7 @@ class NotificationService
                 'proposalNo' => $proposalNo,
                 'namaLembaga' => $namaLembaga,
                 'stakeholder' => $stakeholder,
+                'step' => $step,
                 'fromPic' => $fromPic,
                 'toPic' => $toPic,
                 'namaPenerima' => $namaPenerima,
