@@ -3,7 +3,7 @@ import { SubmitButton } from "@/Components/TJSL/Components/Buttons/SubmitButton"
 import { DraftButton } from "@/Components/TJSL/Components/Buttons/DraftButtons";
 import { CardForm } from "@/Components/TJSL/Components/Cards/CardForm";
 import InputDecimalNumber from "@/Components/TJSL/Components/Forms/InputDecimalNumber";
-import FileInputForms from "@/Components/TJSL/Components/Forms/FileInputForms";
+// import FileInputForms from "@/Components/TJSL/Components/Forms/FileInputFormsMultiple";
 import InputForm from "@/Components/TJSL/Components/Forms/InputForms";
 import { EndPointRouteTJSL, RouteTJSL } from "@/Enums/TJSL/RouteTJSL";
 import MainTJSL from "@/Layouts/MainTJSL";
@@ -251,7 +251,7 @@ const Edit = () => {
                         />
                     </div>
                     <div className="col-6">
-                        <FileInputForms
+                        <FileInputFormsMultiple
                             label="Upload File Legal Review"
                             placeholder="Masukan file"
                             onChange={handleChange("upload_file_legal_review")}
@@ -263,10 +263,10 @@ const Edit = () => {
                             }
                             acceptTypes="pdf"
                             errorMessage={errors.upload_file_legal_review}
-                            multiple={false}
+                            multiple={true}
                             addClassLabel="text-primary-tjsl fs-8"
-                            maxSize={10}
-                            value={details.upload_file_legal_review || []}
+                            maxSize={100}
+                            value={formState.upload_file_legal_review || []}
                         />
                     </div>
                 </div>
@@ -281,8 +281,8 @@ const Edit = () => {
                             errorMessage={errors.upload_file_pks}
                             multiple={true}
                             addClassLabel="text-primary-tjsl fs-8"
-                            maxSize={10}
-                            value={details.upload_file_pks || []}
+                            maxSize={100}
+                            value={formState.upload_file_pks || []}
                         />
                     </div>
                     <div className="col-6"></div>
