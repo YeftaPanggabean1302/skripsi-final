@@ -75,7 +75,7 @@ class IndexController extends Controller
                     ->orWhere('survei_pic.name', 'like', '%' . $search . '%');
             });
         }
-        // Filter by PIC 
+        // Filter by PIC
         if ($request->has('pic') && !empty($request->input('pic'))) {
             $query->where('form.users_pic_id', $request->input('pic'));
         }
@@ -492,24 +492,26 @@ class IndexController extends Controller
 
             // send notificationFrom
             $sendNotification->sendPicChangedNotification(
-                $oldPic->email, 
-                $survei->proposal->no_proposal, 
-                $survei->proposal->lembagaPenerimaBantuan->nama, 
-                $survei->proposal->stakeholder->nama, 
-                $oldPic->name, 
-                $newPic->name, 
-                $oldPic->name
+                $oldPic->email,
+                $survei->proposal->no_proposal,
+                $survei->proposal->lembagaPenerimaBantuan->nama,
+                $survei->proposal->stakeholder->nama,
+                $oldPic->name,
+                $newPic->name,
+                $oldPic->name,
+                "Survei"
             );
 
             // send notificationTo
             $sendNotification->sendPicChangedNotification(
-                $newPic->email, 
-                $survei->proposal->no_proposal, 
-                $survei->proposal->lembagaPenerimaBantuan->nama, 
-                $survei->proposal->stakeholder->nama, 
-                $oldPic->name, 
-                $newPic->name, 
-                $newPic->name
+                $newPic->email,
+                $survei->proposal->no_proposal,
+                $survei->proposal->lembagaPenerimaBantuan->nama,
+                $survei->proposal->stakeholder->nama,
+                $oldPic->name,
+                $newPic->name,
+                $newPic->name,
+                "Survei"
             );
 
             // Simpan log
