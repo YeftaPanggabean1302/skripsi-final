@@ -208,44 +208,54 @@ export const SubmitButton = ({
         return true;
     };
     const handleSubmit = async (e: React.MouseEvent<HTMLButtonElement>) => {
-        // Validate the form data
         const isValid = validateData();
         const isTableValid = validateTableDetail();
 
         if (!isValid || !isTableValid) {
-            return; // Stop the form submission process
-        } else {
-            Swal.fire({
-                title: "Apakah Anda Yakin Untuk Menyimpan Data Ini?",
-                imageUrl: "/images/alert/alert-simpan.svg",
-                imageWidth: 250,
-                imageHeight: 250,
-                imageAlt: "Custom Image",
-                showCancelButton: true,
-                confirmButtonColor: "#0096F2",
-                cancelButtonColor: "#E7242A",
-                confirmButtonText: "Ya, Simpan!",
-                cancelButtonText: "Cancel",
-                reverseButtons: true,
-                customClass: {
-                    confirmButton: "border-radius-tjsl fs-8",
-                    cancelButton: "border-radius-tjsl fs-8",
-                    title: "fw-bolder fs-5",
-                },
-            }).then((result) => {
-                if (result.isConfirmed) {
-                    e.preventDefault();
-                    setIsSubmitting(true);
-                    Inertia.post(url, data, {
-                        onSuccess: (response) => {
-                            if (onSuccess) {
-                                onSuccess(response);
-                            }
-                        },
-                    });
-                }
-            });
+            return;
         }
+
+        const terminData = data.terminData || [];
+        const totalTermin = terminData.length;
+        const jumlahKwitansi = terminData.filter(
+            (row) => !!row.kwitansi,
+        ).length;
+        const isComplete = jumlahKwitansi === totalTermin;
+
+        const confirmText = isComplete
+            ? "Apakah Anda Yakin Untuk Menyimpan Data Ini?"
+            : "Anda belum masukan semua data termin. Apakah Anda Yakin Untuk Menyimpan Data Ini?";
+
+        Swal.fire({
+            title: confirmText,
+            imageUrl: "/images/alert/alert-simpan.svg",
+            imageWidth: 250,
+            imageHeight: 250,
+            imageAlt: "Custom Image",
+            showCancelButton: true,
+            confirmButtonColor: "#0096F2",
+            cancelButtonColor: "#E7242A",
+            confirmButtonText: "Ya, Simpan!",
+            cancelButtonText: "Cancel",
+            reverseButtons: true,
+            customClass: {
+                confirmButton: "border-radius-tjsl fs-8",
+                cancelButton: "border-radius-tjsl fs-8",
+                title: "fw-bolder fs-5",
+            },
+        }).then((result) => {
+            if (result.isConfirmed) {
+                e.preventDefault();
+                setIsSubmitting(true);
+                Inertia.post(url, data, {
+                    onSuccess: (response) => {
+                        if (onSuccess) {
+                            onSuccess(response);
+                        }
+                    },
+                });
+            }
+        });
     };
 
     return (

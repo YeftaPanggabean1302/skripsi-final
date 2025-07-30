@@ -11,6 +11,7 @@ import { PermissionTJSL } from "@/Enums/PermissionTJSL";
 import Axios from "axios";
 import React, { useState, useEffect } from "react";
 import InputFormNoMaxNum from "@/Components/TJSL/Components/Forms/InputFormsNoMaxNum";
+import FileInputFormsMultiple from "@/Components/TJSL/Components/Forms/FileInputFormsMultiple";
 
 interface FormState {
     id: number | string;
@@ -567,7 +568,7 @@ const Edit = ({
                             />
                         </div>
                         <div className="col-6">
-                            <FileInputForms
+                            <FileInputFormsMultiple
                                 label="Dokumen Survei"
                                 placeholder={"Masukan dokumen Survei"}
                                 value={details.dokumen_survei}

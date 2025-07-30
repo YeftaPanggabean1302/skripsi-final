@@ -122,6 +122,9 @@ export const TableDetail: React.FC<TableDetailProps> = ({
         }, 0);
         return belumKwitansi;
     };
+    const [fileError, setFileError] = useState<string | null>(null);
+    const isFileTooLarge = (file: File): boolean =>
+        file.size > 10 * 1024 * 1024; //
 
     return (
         <>
@@ -306,26 +309,42 @@ export const TableDetail: React.FC<TableDetailProps> = ({
                                                         disabled={
                                                             !prevKwitansiUploaded
                                                         }
-                                                        onChange={(e) =>
-                                                            e.target
-                                                                .files?.[0] &&
-                                                            setTerminData(
-                                                                (prev) =>
-                                                                    prev.map(
-                                                                        (itm) =>
-                                                                            itm.id ===
-                                                                            item.id
-                                                                                ? {
-                                                                                      ...itm,
-                                                                                      kwitansi:
-                                                                                          e
-                                                                                              .target
-                                                                                              .files?.[0],
-                                                                                  }
-                                                                                : itm,
-                                                                    ),
-                                                            )
-                                                        }
+                                                        onChange={(e) => {
+                                                            const file =
+                                                                e.target
+                                                                    .files?.[0];
+                                                            if (file) {
+                                                                if (
+                                                                    isFileTooLarge(
+                                                                        file,
+                                                                    )
+                                                                ) {
+                                                                    setFileError(
+                                                                        "Maximum size: 10MB",
+                                                                    );
+                                                                    return;
+                                                                }
+                                                                setFileError(
+                                                                    null,
+                                                                ); // clear error
+                                                                setTerminData(
+                                                                    (prev) =>
+                                                                        prev.map(
+                                                                            (
+                                                                                itm,
+                                                                            ) =>
+                                                                                itm.id ===
+                                                                                item.id
+                                                                                    ? {
+                                                                                          ...itm,
+                                                                                          kwitansi:
+                                                                                              file,
+                                                                                      }
+                                                                                    : itm,
+                                                                        ),
+                                                                );
+                                                            }
+                                                        }}
                                                     />
                                                 </label>
                                             </div>
@@ -351,6 +370,8 @@ export const TableDetail: React.FC<TableDetailProps> = ({
                                                                 ? 1
                                                                 : 0.5,
                                                     }}
+
+                                                    // kwitansi
                                                 >
                                                     Upload file
                                                     <input
@@ -360,26 +381,42 @@ export const TableDetail: React.FC<TableDetailProps> = ({
                                                         disabled={
                                                             !prevKwitansiUploaded
                                                         }
-                                                        onChange={(e) =>
-                                                            e.target
-                                                                .files?.[0] &&
-                                                            setTerminData(
-                                                                (prev) =>
-                                                                    prev.map(
-                                                                        (itm) =>
-                                                                            itm.id ===
-                                                                            item.id
-                                                                                ? {
-                                                                                      ...itm,
-                                                                                      kwitansi:
-                                                                                          e
-                                                                                              .target
-                                                                                              .files?.[0],
-                                                                                  }
-                                                                                : itm,
-                                                                    ),
-                                                            )
-                                                        }
+                                                        onChange={(e) => {
+                                                            const file =
+                                                                e.target
+                                                                    .files?.[0];
+                                                            if (file) {
+                                                                if (
+                                                                    isFileTooLarge(
+                                                                        file,
+                                                                    )
+                                                                ) {
+                                                                    setFileError(
+                                                                        "Maximum size: 10MB",
+                                                                    );
+                                                                    return;
+                                                                }
+                                                                setFileError(
+                                                                    null,
+                                                                ); // clear error
+                                                                setTerminData(
+                                                                    (prev) =>
+                                                                        prev.map(
+                                                                            (
+                                                                                itm,
+                                                                            ) =>
+                                                                                itm.id ===
+                                                                                item.id
+                                                                                    ? {
+                                                                                          ...itm,
+                                                                                          kwitansi:
+                                                                                              file,
+                                                                                      }
+                                                                                    : itm,
+                                                                        ),
+                                                                );
+                                                            }
+                                                        }}
                                                     />
                                                 </label>
                                             </div>
@@ -449,6 +486,7 @@ export const TableDetail: React.FC<TableDetailProps> = ({
                                                                 ? 1
                                                                 : 0.5,
                                                     }}
+                                                    // invoice
                                                 >
                                                     Upload file
                                                     <input
@@ -457,26 +495,42 @@ export const TableDetail: React.FC<TableDetailProps> = ({
                                                         disabled={
                                                             !prevInvoiceUploaded
                                                         }
-                                                        onChange={(e) =>
-                                                            e.target
-                                                                .files?.[0] &&
-                                                            setTerminData(
-                                                                (prev) =>
-                                                                    prev.map(
-                                                                        (itm) =>
-                                                                            itm.id ===
-                                                                            item.id
-                                                                                ? {
-                                                                                      ...itm,
-                                                                                      invoice:
-                                                                                          e
-                                                                                              .target
-                                                                                              .files?.[0],
-                                                                                  }
-                                                                                : itm,
-                                                                    ),
-                                                            )
-                                                        }
+                                                        onChange={(e) => {
+                                                            const file =
+                                                                e.target
+                                                                    .files?.[0];
+                                                            if (file) {
+                                                                if (
+                                                                    isFileTooLarge(
+                                                                        file,
+                                                                    )
+                                                                ) {
+                                                                    setFileError(
+                                                                        "Maximum size: 10MB",
+                                                                    );
+                                                                    return;
+                                                                }
+                                                                setFileError(
+                                                                    null,
+                                                                ); // clear error
+                                                                setTerminData(
+                                                                    (prev) =>
+                                                                        prev.map(
+                                                                            (
+                                                                                itm,
+                                                                            ) =>
+                                                                                itm.id ===
+                                                                                item.id
+                                                                                    ? {
+                                                                                          ...itm,
+                                                                                          invoice:
+                                                                                              file,
+                                                                                      }
+                                                                                    : itm,
+                                                                        ),
+                                                                );
+                                                            }
+                                                        }}
                                                     />
                                                 </label>
                                             </div>
@@ -502,6 +556,7 @@ export const TableDetail: React.FC<TableDetailProps> = ({
                                                                 ? 1
                                                                 : 0.5,
                                                     }}
+                                                    // invoice
                                                 >
                                                     Upload file
                                                     <input
@@ -510,26 +565,42 @@ export const TableDetail: React.FC<TableDetailProps> = ({
                                                         disabled={
                                                             !prevInvoiceUploaded
                                                         }
-                                                        onChange={(e) =>
-                                                            e.target
-                                                                .files?.[0] &&
-                                                            setTerminData(
-                                                                (prev) =>
-                                                                    prev.map(
-                                                                        (itm) =>
-                                                                            itm.id ===
-                                                                            item.id
-                                                                                ? {
-                                                                                      ...itm,
-                                                                                      invoice:
-                                                                                          e
-                                                                                              .target
-                                                                                              .files?.[0],
-                                                                                  }
-                                                                                : itm,
-                                                                    ),
-                                                            )
-                                                        }
+                                                        onChange={(e) => {
+                                                            const file =
+                                                                e.target
+                                                                    .files?.[0];
+                                                            if (file) {
+                                                                if (
+                                                                    isFileTooLarge(
+                                                                        file,
+                                                                    )
+                                                                ) {
+                                                                    setFileError(
+                                                                        "Maximum size: 10MB",
+                                                                    );
+                                                                    return;
+                                                                }
+                                                                setFileError(
+                                                                    null,
+                                                                ); // clear error
+                                                                setTerminData(
+                                                                    (prev) =>
+                                                                        prev.map(
+                                                                            (
+                                                                                itm,
+                                                                            ) =>
+                                                                                itm.id ===
+                                                                                item.id
+                                                                                    ? {
+                                                                                          ...itm,
+                                                                                          invoice:
+                                                                                              file,
+                                                                                      }
+                                                                                    : itm,
+                                                                        ),
+                                                                );
+                                                            }
+                                                        }}
                                                     />
                                                 </label>
                                             </div>
@@ -636,6 +707,20 @@ export const TableDetail: React.FC<TableDetailProps> = ({
                     }}
                 >
                     {errorMessage}
+                </div>
+            )}
+            {fileError && (
+                <div
+                    className="fs-10"
+                    style={{
+                        width: "100%",
+                        color: "#FF0000",
+                        marginTop: ".25rem",
+                        fontSize: "80%",
+                        textAlign: "left",
+                    }}
+                >
+                    {fileError}
                 </div>
             )}
         </>

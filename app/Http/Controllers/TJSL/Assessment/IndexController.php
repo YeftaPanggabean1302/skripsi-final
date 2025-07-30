@@ -145,7 +145,7 @@ class IndexController extends Controller
         $status = DB::table('status_tjsl')->where('status', 'Aktif')->first();
         $sdgs = DB::table('sdgs_tjsl')
             ->whereNull('deleted_at')
-            ->where('status_id', $status->id) // Only active SDGs
+            // ->where('status_id', $status->id) // Only active SDGs
             ->select('id', 'nama', 'images')
             ->get()
             ->map(function ($item) {

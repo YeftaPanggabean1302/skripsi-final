@@ -13,7 +13,6 @@ use App\Domain\TJSL\MasterData\Models\StatusTJSL;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Facades\File;
 use App\Domain\TJSL\LogHistory\Traits\LogHistoryTjslTraits;
 use App\Domain\TJSL\LogHistory\Models\LogHistoryTjsl;
 use Carbon\Carbon;
@@ -526,7 +525,7 @@ class IndexController extends Controller
         }
 
         $oldPic = $spm_pum->users_pic_id;
-        $oldPicEmail = $spm_pum->users;
+        $oldPicEmail = $spm_pum->usersPic; 
 
         DB::beginTransaction();
 
@@ -579,7 +578,6 @@ class IndexController extends Controller
         } catch (\Throwable $th) {
 
             DB::rollBack();
-
 
             Log::error('Error updating users_pic_id: ' . $th->getMessage());
             return response()->json([
@@ -639,5 +637,5 @@ class IndexController extends Controller
         }
     }
 
-
+    
 }

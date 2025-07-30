@@ -9,6 +9,7 @@ import { EndPointRouteTJSL, RouteTJSL } from "@/Enums/TJSL/RouteTJSL";
 import MainTJSL from "@/Layouts/MainTJSL";
 import React, { useState } from "react";
 import { usePage } from "@inertiajs/inertia-react";
+import FileInputFormsMultiple from "@/Components/TJSL/Components/Forms/FileInputFormsMultiple";
 
 interface IPksDetails {
     id: number;
@@ -42,7 +43,7 @@ interface IFormState {
 }
 
 const Edit = () => {
-    const { details } = (usePage().props as unknown as IPageProps);
+    const { details } = usePage().props as unknown as IPageProps;
 
     const [formState, setFormState] = useState<IFormState>({
         nomor_pks: details.nomor_pks || "",
@@ -62,19 +63,21 @@ const Edit = () => {
         }));
     };
 
-    const handleChange = (key: keyof IFormState) => (value: string | File[] | null) => {
-        setFormState((prevState) => ({
-            ...prevState,
-            [key]: value,
-        }));
-    };
+    const handleChange =
+        (key: keyof IFormState) => (value: string | File[] | null) => {
+            setFormState((prevState) => ({
+                ...prevState,
+                [key]: value,
+            }));
+        };
 
-    const handleTextChange = (key: keyof IFormState) => (value: string | number) => {
-        setFormState((prevState) => ({
-            ...prevState,
-            [key]: value as string,
-        }));
-    };
+    const handleTextChange =
+        (key: keyof IFormState) => (value: string | number) => {
+            setFormState((prevState) => ({
+                ...prevState,
+                [key]: value as string,
+            }));
+        };
 
     // Determine required fields for submit
     const requiredFields = [
@@ -83,19 +86,24 @@ const Edit = () => {
         "tanggal_pks",
         // "nomor_pihak_kedua",
         // Only require upload_file_legal_review if no file exists
-        ...(details.upload_file_legal_review && details.upload_file_legal_review.length > 0 ? [] : ["upload_file_legal_review"]),
-        ...(details.upload_file_pks && details.upload_file_pks.length > 0 ? [] : ["upload_file_pks"]),
+        ...(details.upload_file_legal_review &&
+        details.upload_file_legal_review.length > 0
+            ? []
+            : ["upload_file_legal_review"]),
+        ...(details.upload_file_pks && details.upload_file_pks.length > 0
+            ? []
+            : ["upload_file_pks"]),
     ];
 
     return (
         <MainTJSL
             header="Perjanjian Kerja Sama"
             title="Daftar Perjanjian Kerja Sama"
-            secondTitle={["Lihat Detil Perjanjian Kerja Sama", "Edit Perjanjian Kerja Sama"]}
-            titleLinks={[
-                RouteTJSL.Pks,
-                `${RouteTJSL.DetailPks}/${details.id}`,
+            secondTitle={[
+                "Lihat Detil Perjanjian Kerja Sama",
+                "Edit Perjanjian Kerja Sama",
             ]}
+            titleLinks={[RouteTJSL.Pks, `${RouteTJSL.DetailPks}/${details.id}`]}
         >
             <CardForm formTitle="Edit Perjanjian Kerja Sama">
                 <div className="row justify-content-center mt-2">
@@ -247,7 +255,12 @@ const Edit = () => {
                             label="Upload File Legal Review"
                             placeholder="Masukan file"
                             onChange={handleChange("upload_file_legal_review")}
-                            required={!(details.upload_file_legal_review && details.upload_file_legal_review.length > 0)}
+                            required={
+                                !(
+                                    details.upload_file_legal_review &&
+                                    details.upload_file_legal_review.length > 0
+                                )
+                            }
                             acceptTypes="pdf"
                             errorMessage={errors.upload_file_legal_review}
                             multiple={false}
@@ -259,14 +272,14 @@ const Edit = () => {
                 </div>
                 <div className="row justify-content-center mt-2">
                     <div className="col-6">
-                        <FileInputForms
+                        <FileInputFormsMultiple
                             label="Upload File PKS"
                             placeholder="Masukan file"
                             onChange={handleChange("upload_file_pks")}
                             required={true}
                             acceptTypes="pdf"
                             errorMessage={errors.upload_file_pks}
-                            multiple={false}
+                            multiple={true}
                             addClassLabel="text-primary-tjsl fs-8"
                             maxSize={10}
                             value={details.upload_file_pks || []}
@@ -282,7 +295,7 @@ const Edit = () => {
                                 data={{
                                     form: formState,
                                     status: "Draft",
-                                    id: details.id
+                                    id: details.id,
                                 }}
                                 url={`${EndPointRouteTJSL.PksUpdate}`}
                                 addClass="ml-2 text-[#00558D]"
@@ -291,7 +304,11 @@ const Edit = () => {
                                 disabled={false}
                             />
                             <SubmitButton
-                                data={{ form: formState, status: 'Selesai', id: details.id }}
+                                data={{
+                                    form: formState,
+                                    status: "Selesai",
+                                    id: details.id,
+                                }}
                                 url={`${EndPointRouteTJSL.PksUpdate}`}
                                 addClass="ml-2 fs-8"
                                 setFieldError={setFieldError}

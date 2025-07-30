@@ -16,7 +16,6 @@ import TableDetail from "@/Components/TJSL/Components/Table/SPM_PUM/TableDetail"
 
 const Detail = () => {
     const { details, termin_detail, picOptions = [] } = usePage().props as any;
-
     return (
         <MainTJSL
             header="SPM/PUM"
