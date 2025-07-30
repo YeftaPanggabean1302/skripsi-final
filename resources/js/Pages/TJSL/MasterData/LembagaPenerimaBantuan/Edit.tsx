@@ -6,6 +6,7 @@ import InputForm from "@/Components/TJSL/Components/Forms/InputForms";
 import TextAreaForm from "@/Components/TJSL/Components/Forms/TextAreaForm";
 import GoogleAddress from "@/Components/TJSL/Components/Google/GoogleAddress";
 import { EndPointRouteTJSL, RouteTJSL } from "@/Enums/TJSL/RouteTJSL";
+import FileInputFormsMultiple from "@/Components/TJSL/Components/Forms/FileInputFormsMultiple";
 import MainTJSL from "@/Layouts/MainTJSL";
 import { usePage } from "@inertiajs/inertia-react";
 import Axios from "axios";
@@ -23,6 +24,7 @@ interface FormState {
     nomor_kontak_pic: string;
     email: string;
     nama_bank: string;
+    cabang_bank?: string;
     nama_akun_rekening_lembaga: string;
     nomor_rekening_lembaga: string;
     wilayah: string;
@@ -48,6 +50,7 @@ interface EditForm {
         email: string;
         nama_bank: string;
         nama_akun_rekening: string;
+        cabang_bank?: string;
         nomor_rekening: string;
         wilayah: string;
         wilayah_region?: string;
@@ -106,6 +109,7 @@ const Edit = ({ details }: EditForm) => {
         wilayah: details.wilayah,
         provinsi: details.provinsi,
         kota_kabupaten: details.kota_kabupaten,
+        cabang_bank: details.cabang_bank || "",
         dokumen:
             JSON.parse(String(details.dokument)).length > 0
                 ? details.dokument
@@ -122,6 +126,7 @@ const Edit = ({ details }: EditForm) => {
         nomor_kontak_pic: null,
         email: null,
         nama_bank: null,
+        cabang_bank: null,
         nama_akun_rekening_lembaga: null,
         nomor_rekening_lembaga: null,
         wilayah: null,
@@ -455,6 +460,21 @@ const Edit = ({ details }: EditForm) => {
                         <div className="col-6">
                             <InputForm
                                 type="text"
+                                label="Cabang Bank"
+                                placeholder={"Masukan Cabang Bank"}
+                                name="cabang_bank"
+                                onChange={handleChange("cabang_bank")}
+                                value={formState.cabang_bank}
+                                required={true}
+                                errorMessage={errors.cabang_bank}
+                                maxLength={255}
+                                addClassLabel="text-primary-tjsl fs-8"
+                                className="fs-9"
+                            />
+                        </div>
+                        <div className="col-6">
+                            <InputForm
+                                type="text"
                                 label="Nama Akun Rekening Lembaga"
                                 placeholder={
                                     "Masukan Nama Akun Rekening Lembaga"
@@ -471,6 +491,8 @@ const Edit = ({ details }: EditForm) => {
                                 className="fs-9"
                             />
                         </div>
+                    </div>
+                    <div className="row justify-content-center mt-3">
                         <div className="col-6">
                             <InputForm
                                 type="text"
@@ -488,8 +510,6 @@ const Edit = ({ details }: EditForm) => {
                                 maxLength={50}
                             />
                         </div>
-                    </div>
-                    <div className="row justify-content-center mt-3">
                         <div className="col-6">
                             {isGoogleMapAddress ? (
                                 <InputForm
@@ -575,6 +595,8 @@ const Edit = ({ details }: EditForm) => {
                                 </div>
                             )}
                         </div>
+                    </div>
+                    <div className="row justify-content-center mt-3">
                         <div className="col-6">
                             {isGoogleMapAddress ? (
                                 <InputForm
@@ -644,8 +666,6 @@ const Edit = ({ details }: EditForm) => {
                                 </div>
                             )}
                         </div>
-                    </div>
-                    <div className="row justify-content-center mt-3">
                         <div className="col-6">
                             {isGoogleMapAddress ? (
                                 <InputForm
@@ -715,14 +735,16 @@ const Edit = ({ details }: EditForm) => {
                                 </div>
                             )}
                         </div>
+                    </div>
+
+                    <div className="row mt-3">
                         <div className="col-6">
-                            <FileInputForms
-                                label="Dokumen"
+                            <FileInputFormsMultiple
+                                label="Dokumen Pendukung Lembaga / Yayasan"
                                 placeholder={"Masukkan dokumen"}
                                 onChange={handleFileChange}
-                                value={details.dokument}
                                 acceptTypes={"both"}
-                                required={true}
+                                value={details.dokument}
                                 errorMessage={errors.dokumen}
                                 addClassLabel="text-primary-tjsl fs-8"
                                 addClassFile="fs-9"
@@ -731,6 +753,7 @@ const Edit = ({ details }: EditForm) => {
                             />
                         </div>
                     </div>
+
                     {/* Buttons */}
                     <div className="row justify-content-center mt-4">
                         <div className="col-12">
@@ -759,12 +782,12 @@ const Edit = ({ details }: EditForm) => {
                                         "nomor_kontak_pic",
                                         "email",
                                         "nama_bank",
+                                        "cabang_bank",
                                         "nama_akun_rekening_lembaga",
                                         "nomor_rekening_lembaga",
                                         "wilayah",
                                         "provinsi",
                                         "kota_kabupaten",
-                                        "dokumen",
                                     ]}
                                     url={
                                         EndPointRouteTJSL.LembagaPenerimaBantuanUpdate

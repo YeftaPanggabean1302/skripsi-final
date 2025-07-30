@@ -221,7 +221,11 @@ const FileInputForms = ({
                 )}
                 style={{ padding: "0.5rem" }}
             >
-                <label htmlFor="file-input" className="file-label">
+                <label
+                    htmlFor="file-input"
+                    className="file-label"
+                    style={{ marginBottom: "0", marginRight: "0.5rem" }}
+                >
                     Choose File
                     <input
                         type="file"

@@ -1,22 +1,14 @@
 import { CancelButton } from "@/Components/TJSL/Components/Buttons/CancelButton";
 import { SubmitButton } from "@/Components/TJSL/Components/Buttons/SubmitButton";
-import CardCollapse from "@/Components/TJSL/Components/Cards/CardCollapse";
 import { CardForm } from "@/Components/TJSL/Components/Cards/CardForm";
-import FileInputForms from "@/Components/TJSL/Components/Forms/FileInputForms";
+import FileInputFormsMultiple from "@/Components/TJSL/Components/Forms/FileInputFormsMultiple";
 import InputForm from "@/Components/TJSL/Components/Forms/InputForms";
-import PenyalurLembagaPenerimaBantuanList from "@/Components/TJSL/Components/Forms/LembagaPenyalurBantuan/PenyalurLembagaPenerimaBantuanList";
-import SelectForm from "@/Components/TJSL/Components/Forms/SelectForms";
 import TextAreaForm from "@/Components/TJSL/Components/Forms/TextAreaForm";
 import GoogleAddress from "@/Components/TJSL/Components/Google/GoogleAddress";
-import TestGoogleSearch from "@/Components/TJSL/Components/Google/TestGoogleSearch";
-import { FraksiList } from "@/Enums/TJSL/FraksiList";
-import { KementerianList } from "@/Enums/TJSL/KementerianList";
-import { KomisiList } from "@/Enums/TJSL/KomisiList";
 import { EndPointRouteTJSL, RouteTJSL } from "@/Enums/TJSL/RouteTJSL";
 import MainTJSL from "@/Layouts/MainTJSL";
 import { usePage } from "@inertiajs/inertia-react";
 import Axios from "axios";
-import { set } from "lodash";
 import React, { useEffect, useState } from "react";
 import Select from "react-dropdown-select";
 
@@ -40,6 +32,7 @@ interface FormState {
     lat?: number | null;
     lng?: number | null;
     postal_code?: string | null;
+    cabang_bank?: string;
 }
 
 interface LocationItem {
@@ -82,6 +75,7 @@ const Create = () => {
         wilayah: "",
         provinsi: "",
         kota_kabupaten: "",
+        cabang_bank: "",
         dokumen: null,
     });
 
@@ -100,6 +94,7 @@ const Create = () => {
         wilayah: null,
         provinsi: null,
         kota_kabupaten: null,
+        cabang_bank: null,
         dokumen: null,
     });
 
@@ -423,6 +418,21 @@ const Create = () => {
                         <div className="col-6">
                             <InputForm
                                 type="text"
+                                label="Cabang Bank"
+                                placeholder={"Masukan Cabang Bank"}
+                                name="cabang_bank"
+                                onChange={handleChange("cabang_bank")}
+                                value={formState.cabang_bank}
+                                required={true}
+                                errorMessage={errors.cabang_bank}
+                                maxLength={255}
+                                addClassLabel="text-primary-tjsl fs-8"
+                                className="fs-9"
+                            />
+                        </div>
+                        <div className="col-6">
+                            <InputForm
+                                type="text"
                                 label="Nama Akun Rekening Lembaga"
                                 placeholder={
                                     "Masukan Nama Akun Rekening Lembaga"
@@ -439,6 +449,8 @@ const Create = () => {
                                 className="fs-9"
                             />
                         </div>
+                    </div>
+                    <div className="row justify-content-center mt-3">
                         <div className="col-6">
                             <InputForm
                                 type="text"
@@ -456,8 +468,6 @@ const Create = () => {
                                 maxLength={50}
                             />
                         </div>
-                    </div>
-                    <div className="row justify-content-center mt-3">
                         <div className="col-6">
                             {isGoogleMapAddress ? (
                                 <InputForm
@@ -543,6 +553,9 @@ const Create = () => {
                                 </div>
                             )}
                         </div>
+                    </div>
+
+                    <div className="row justify-content-center mt-3">
                         <div className="col-6">
                             {isGoogleMapAddress ? (
                                 <InputForm
@@ -612,8 +625,6 @@ const Create = () => {
                                 </div>
                             )}
                         </div>
-                    </div>
-                    <div className="row justify-content-center mt-3">
                         <div className="col-6">
                             {isGoogleMapAddress ? (
                                 <InputForm
@@ -683,9 +694,12 @@ const Create = () => {
                                 </div>
                             )}
                         </div>
+                    </div>
+
+                    <div className="row mt-3">
                         <div className="col-6">
-                            <FileInputForms
-                                label="Dokumen"
+                            <FileInputFormsMultiple
+                                label="Dokumen Pendukung Lembaga / Yayasan"
                                 placeholder={"Masukkan dokumen"}
                                 onChange={handleFileChange}
                                 acceptTypes={"both"}
@@ -698,6 +712,7 @@ const Create = () => {
                             />
                         </div>
                     </div>
+
                     {/* Buttons */}
                     <div className="row justify-content-center mt-4">
                         <div className="col-12">
@@ -722,6 +737,7 @@ const Create = () => {
                                         "nomor_kontak_pic",
                                         "email",
                                         "nama_bank",
+                                        "cabang_bank",
                                         "nama_akun_rekening_lembaga",
                                         "nomor_rekening_lembaga",
                                         "wilayah",

@@ -1,11 +1,8 @@
-import { PermissionPUMK } from "@/Enums/PermissionPUMK";
 import { PermissionCheck } from "@/Utils/PermissionCheck";
 import React, { useState } from "react";
 import MenuItem from "./MenuItem";
 import { RouteActiveCheck } from "@/Utils/RouteActiveCheck";
-import { RouteTJSL } from "@/Enums/TJSL/RouteTJSL";
 import { PermissionTJSL } from "@/Enums/PermissionTJSL";
-import { Permission } from "@/Enums/Permission";
 
 const SidebarCustomTJSL = () => {
     const segment = window.location.pathname.split("/");
@@ -110,7 +107,7 @@ const SidebarCustomTJSL = () => {
                             link="/tjsl"
                             isActive={currentRoutes == undefined}
                         />
-                        {PermissionCheck([
+                        {/* {PermissionCheck([
                             PermissionTJSL.tjslLembagaPenerimaBantuanViewOnly.toString(),
                         ]) && (
                             <MenuItem
@@ -129,7 +126,7 @@ const SidebarCustomTJSL = () => {
                                     ]),
                                 )}
                             />
-                        )}
+                        )} */}
                         <MenuItem
                             icon="ti ti-view-list-alt"
                             text="Master Data"
