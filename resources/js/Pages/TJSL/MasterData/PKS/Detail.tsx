@@ -25,7 +25,7 @@ interface DetailProps {
         nama_pks?: string;
         nomer_pihak_kedua?: string;
         tanggal?: string;
-        file_legal_review?: string;
+        file_legal_review?: string[];
         file_pks?: string[];
         surat_pernyataan: {
             id: number;
@@ -257,8 +257,42 @@ const Detail = () => {
                                             .toLocaleDateString("id-ID", { day: "2-digit", month: "2-digit", year: "numeric" })
                                         : "-",
                                     pic_pt_smi: details.surat_pernyataan.users?.name || "-",
-                                    file_legal_review: fileNameLegalReview || "-",
-                                    file_pks: FileNamePKS || "-",
+                                    file_legal_review: parsedFileLegalReview.length > 0 ? (
+                                            <ul
+                                                style={{
+                                                    margin: 0,
+                                                    paddingLeft: 20,
+                                                }}
+                                            >
+                                                {parsedFileLegalReview.map(
+                                                    (item: string, idx: number) => (
+                                                        <li key={idx}>
+                                                            {item}
+                                                        </li>
+                                                    ),
+                                                )}
+                                            </ul>
+                                        ) : (
+                                            ""
+                                        ),
+                                    file_pks: parsedFilePKS.length > 0 ? (
+                                            <ul
+                                                style={{
+                                                    margin: 0,
+                                                    paddingLeft: 20,
+                                                }}
+                                            >
+                                                {parsedFilePKS.map(
+                                                    (item: string, idx: number) => (
+                                                        <li key={idx}>
+                                                            {item}
+                                                        </li>
+                                                    ),
+                                                )}
+                                            </ul>
+                                        ) : (
+                                            ""
+                                        ),
                                 }}
                                 toCurrencyColumn={["nominal_bantuan"]}
                             />
