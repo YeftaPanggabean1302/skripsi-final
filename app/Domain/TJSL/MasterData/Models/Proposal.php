@@ -101,15 +101,17 @@ class Proposal extends Model
                 // update users_pic_id in fsa if exists
                 if ($proposal->fsaOne) {
                     if ($proposal->fsaOne->users_pic_id !== $proposal->users_pic_id) {
+                        Log::info('Updating FSA users_pic_id for proposal: ' . $proposal->fsaOne->users_pic_id . ' to ' . $proposal->users_pic_id . ' by ' . auth()->user()->name);
                         $proposal->fsaOne->users_pic_id = $proposal->users_pic_id;
                         $proposal->fsaOne->save();
                         // update users_pic_id in survey if exists
                         
-                        if ($proposal->fsaOne->survey) {
-                            if ($proposal->fsaOne->survey->users_pic_id !== $proposal->users_pic_id) {
-                                $proposal->fsaOne->survey->users_pic_id = $proposal->users_pic_id;
-                                $proposal->fsaOne->survey->save();
-                            }
+                    }
+                    if ($proposal->fsaOne->surveyOne) {
+                        Log::info('Updating surveyOne users_pic_id for proposal: ' . $proposal->fsaOne->surveyOne->users_pic_id . ' to ' . $proposal->users_pic_id . ' by ' . auth()->user()->name);
+                        if ($proposal->fsaOne->surveyOne->users_pic_id !== $proposal->users_pic_id) {
+                            $proposal->fsaOne->surveyOne->users_pic_id = $proposal->users_pic_id;
+                            $proposal->fsaOne->surveyOne->save();
                         }
                     }
                 }
@@ -117,6 +119,7 @@ class Proposal extends Model
                 // update users_pic_id in assessment if exists
                 if ($proposal->assessment) {
                     if ($proposal->assessment->users_pic_id !== $proposal->users_pic_id) {
+                        Log::info('Updating assessment users_pic_id for proposal: ' . $proposal->assessment->users_pic_id . ' to ' . $proposal->users_pic_id . ' by ' . auth()->user()->name);
                         $proposal->assessment->users_pic_id = $proposal->users_pic_id;
                         $proposal->assessment->save();
                     }
@@ -125,6 +128,7 @@ class Proposal extends Model
                 // update surat pernyataan if exists
                 if ($proposal->suratPernyataan) {
                     if ($proposal->suratPernyataan->users_pic_id !== $proposal->users_pic_id) {
+                        Log::info('Updating surat pernyataan users_pic_id for proposal: ' . $proposal->suratPernyataan->users_pic_id . ' to ' . $proposal->users_pic_id . ' by ' . auth()->user()->name);
                         $proposal->suratPernyataan->users_pic_id = $proposal->users_pic_id;
                         $proposal->suratPernyataan->save();
                     }
@@ -134,6 +138,7 @@ class Proposal extends Model
             // update fpkk if exists
             if ($proposal->fpkk) {
                 if ($proposal->fpkk->users_pic_id !== $proposal->users_pic_id) {
+                    Log::info('Updating FPKK users_pic_id for proposal: ' . $proposal->fpkk->users_pic_id . ' to ' . $proposal->users_pic_id . ' by ' . auth()->user()->name);
                     $proposal->fpkk->users_pic_id = $proposal->users_pic_id;
                     $proposal->fpkk->save();
                 }
@@ -142,6 +147,7 @@ class Proposal extends Model
             // update spm_pum if exists
             if ($proposal->spmPum) {
                 if ($proposal->spmPum->users_pic_id !== $proposal->users_pic_id) {
+                    Log::info('Updating SPM PUM users_pic_id for proposal: ' . $proposal->spmPum->users_pic_id . ' to ' . $proposal->users_pic_id . ' by ' . auth()->user()->name);
                     $proposal->spmPum->users_pic_id = $proposal->users_pic_id;
                     $proposal->spmPum->save();
                 }
@@ -150,6 +156,7 @@ class Proposal extends Model
             // update bast if exists
             if ($proposal->bast) {
                 if ($proposal->bast->users_pic_id !== $proposal->users_pic_id) {
+                    Log::info('Updating BAST users_pic_id for proposal: ' . $proposal->bast->users_pic_id . ' to ' . $proposal->users_pic_id . ' by ' . auth()->user()->name);
                     $proposal->bast->users_pic_id = $proposal->users_pic_id;
                     $proposal->bast->save();
                 }
