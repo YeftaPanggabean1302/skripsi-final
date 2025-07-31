@@ -86,6 +86,9 @@ const Detail = () => {
                         {details.kriteria === "Dicek Lebih Lanjut" &&
                             PermissionCheck([
                                 PermissionTJSL.tjslLembagaPenerimaBantuanView.toString(),
+                            ]) &&
+                            !PermissionCheck([
+                                PermissionTJSL.tjslLembagaPenerimaBantuanApprove.toString(),
                             ]) && (
                                 <UploadDokumenButton
                                     addClass="ml-2"
