@@ -3,9 +3,11 @@ import EditButton from "@/Components/PUMK/Components/Buttons/EditButton";
 import CardNoHeader from "@/Components/PUMK/Components/Cards/CardNoHeader";
 import WorkLogHistory from "@/Components/PUMK/Components/LogHistoryAno/WorkLogHistory";
 import VerticalTableTJSL from "@/Components/TJSL/Components/Table/VerticalTableTJSL";
+import { PermissionTJSL } from "@/Enums/PermissionTJSL";
 import { EndPointRouteTJSL, RouteTJSL } from "@/Enums/TJSL/RouteTJSL";
 import DetailPUMK from "@/Layouts/Components/DetailPUMK";
 import MainTJSL from "@/Layouts/MainTJSL";
+import { PermissionCheck } from "@/Utils/PermissionCheck";
 import React from "react";
 
 interface Field {
@@ -39,18 +41,26 @@ const Detail = ({ data, fields = [], canDelete = true }: DetailProps) => {
                 <div className="col-10 pl-0">
                     <div className="col-6" style={{ fontSize: "14px" }}></div>
                     <div className="col-6 d-flex justify-content-end">
-                        <EditButton
-                            label={" Stakeholder"}
-                            addClass="ml-2"
-                            url={`${RouteTJSL.EditStakeholder}/${data.id}`}
-                        />
-                        {canDelete && (
-                            <DeleteButton
+                        {PermissionCheck([
+                            PermissionTJSL.tjslStakeholderEdit.toString(),
+                        ]) && (
+                            <EditButton
+                                label={" Stakeholder"}
                                 addClass="ml-2"
-                                apiUrl={`${RouteTJSL.DeleteStakeholder}/${data.id}`}
-                                redirectUrl={RouteTJSL.Stakeholder}
+                                url={`${RouteTJSL.EditStakeholder}/${data.id}`}
                             />
                         )}
+
+                        {canDelete &&
+                            PermissionCheck([
+                                PermissionTJSL.tjslStakeholderDelete.toString(),
+                            ]) && (
+                                <DeleteButton
+                                    addClass="ml-2"
+                                    apiUrl={`${RouteTJSL.DeleteStakeholder}/${data.id}`}
+                                    redirectUrl={RouteTJSL.Stakeholder}
+                                />
+                            )}
                     </div>
                     <div className="col-12 mt-3">
                         <CardNoHeader>
