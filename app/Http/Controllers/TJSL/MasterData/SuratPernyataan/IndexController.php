@@ -477,10 +477,11 @@ class IndexController extends Controller
 
             if ($getData->suratPernyataan) {
                 $surat_pernyataan_memerlukan_pks = (int)$getData->suratPernyataan->pks === 1 ? 'ya' : 'tidak';
-            } else {
-                if ($getData->assessment->jumlah_bantuan_disetujui >= $suratPernyataanMemerlukanPKS['value']) {
-                    $surat_pernyataan_memerlukan_pks = 'ya';
-                }
+            }
+            
+            if ($getData->assessment->jumlah_bantuan_disetujui >= $suratPernyataanMemerlukanPKS['value']) {
+                $surat_pernyataan_memerlukan_pks = 'ya';
+                $melewati_ambang_batas = true;
             }
 
             $data = [
@@ -500,6 +501,7 @@ class IndexController extends Controller
                 'tahun' => $getData->tahun ? $getData->tahun : null,
                 'tanggal_surat_pernyataan' => ($getData->suratPernyataan && $getData->suratPernyataan->tanggal_surat) ? Carbon::parse($getData->suratPernyataan->tanggal_surat)->format('Y-m-d') : null,
                 'dokument' => $getData->suratPernyataan ? json_decode($getData->suratPernyataan->dokument, true) : [],
+                'melewati_ambang_batas' => $melewati_ambang_batas ?? false,
             ];
         }
 
