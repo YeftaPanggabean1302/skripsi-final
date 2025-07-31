@@ -17,7 +17,7 @@ const Create = () => {
     const [form, setForm] = useState({
         email: "",
         username: "",
-        name: "",
+        nama: "",
         divisi: "",
         nomor_telepon: "",
         nomor_whatsapp: "",
@@ -96,14 +96,14 @@ const Create = () => {
                 <div className="row justify-content-center mt-4">
                     <div className="col-6">
                         <InputForm
-                            label="Name"
-                            name="name"
+                            label="Nama"
+                            name="nama"
                             placeholder="Masukkan nama"
                             type="text"
-                            onChange={handleChange("name")}
+                            onChange={handleChange("nama")}
                             required={true}
-                            value={form.name}
-                            errorMessage={errors["name"] || ""}
+                            value={form.nama}
+                            errorMessage={errors["nama"] || ""}
                         />
                     </div>
                     <div className="col-6">
@@ -188,7 +188,7 @@ const Create = () => {
                                 requiredFields={[
                                     "email",
                                     "username",
-                                    "name",
+                                    "nama",
                                     "peran",
                                     "status",
                                 ]}

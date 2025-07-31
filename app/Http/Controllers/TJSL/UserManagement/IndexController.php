@@ -302,7 +302,7 @@ class IndexController extends Controller
             $request->validate([
                 'form.email' => 'required|email|max:255',
                 'form.username' => 'required|string|max:255',
-                'form.name' => 'required|string|max:255',
+                'form.nama' => 'required|string|max:255',
                 'form.divisi' => 'nullable|string|max:255',
                 'form.nomor_telepon' => 'nullable|string|max:30',
                 'form.nomor_whatsapp' => 'nullable|string|max:30',
@@ -313,7 +313,7 @@ class IndexController extends Controller
             $user = User::create([
                 'email' => $request->input('form.email'),
                 'username' => $request->input('form.username'),
-                'name' => $request->input('form.name'),
+                'name' => $request->input('form.nama'),
                 'division' => $request->input('form.divisi'),
                 'phone_numbers' => $request->input('form.nomor_telepon'),
                 'whatsapp_number' => $request->input('form.nomor_whatsapp'),
@@ -407,7 +407,7 @@ class IndexController extends Controller
             $request->validate([
                 'form.email' => 'required|email|max:255',
                 'form.username' => 'required|string|max:255',
-                'form.name' => 'required|string|max:255',
+                'form.nama' => 'required|string|max:255',
                 'form.divisi' => 'nullable|string|max:255',
                 'form.nomor_telepon' => 'nullable|string|max:30',
                 'form.nomor_whatsapp' => 'nullable|string|max:30',
@@ -419,7 +419,7 @@ class IndexController extends Controller
 
             $user->email = $request->input('form.email');
             $user->username = $request->input('form.username');
-            $user->name = $request->input('form.name');
+            $user->name = $request->input('form.nama');
             $user->division = $request->input('form.division');
             $user->phone_numbers = $request->input('form.phone_numbers');
             $user->whatsapp_number = $request->input('form.whatsapp_number');
