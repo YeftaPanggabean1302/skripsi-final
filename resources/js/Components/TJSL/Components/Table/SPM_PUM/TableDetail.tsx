@@ -202,8 +202,7 @@ export const TableDetail: React.FC<TableDetailProps> = ({
                                 idx === 0 || !!terminData[idx - 1]?.kwitansi;
 
                             // Check if previous invoice is uploaded
-                            const prevInvoiceUploaded =
-                                idx === 0 || !!terminData[idx - 1]?.kwitansi;
+                            const prevInvoiceUploaded = !!item.kwitansi;
 
                             return (
                                 <tr
@@ -262,166 +261,117 @@ export const TableDetail: React.FC<TableDetailProps> = ({
                                                         : "-"}
                                                 </span>
                                             )
-                                        ) : item.kwitansi ? (
-                                            <div
-                                                className="d-flex justify-content-between align-items-center"
-                                                style={{ width: "100%" }}
-                                            >
-                                                <span
-                                                    style={{
-                                                        fontSize: "0.95em",
-                                                        overflow: "hidden",
-                                                        textOverflow:
-                                                            "ellipsis",
-                                                        whiteSpace: "nowrap",
-                                                        maxWidth: "70%",
-                                                    }}
-                                                >
-                                                    {typeof item.kwitansi ===
-                                                    "string"
-                                                        ? item.kwitansi
-                                                        : item.kwitansi.name}
-                                                </span>
-                                                <label
-                                                    className={`text-primary ${
-                                                        !prevKwitansiUploaded
-                                                            ? "disabled"
-                                                            : ""
-                                                    }`}
-                                                    style={{
-                                                        cursor: prevKwitansiUploaded
-                                                            ? "pointer"
-                                                            : "not-allowed",
-                                                        marginBottom: 0,
-                                                        marginLeft: "8px",
-                                                        fontWeight: "bold",
-                                                        opacity:
-                                                            prevKwitansiUploaded
-                                                                ? 1
-                                                                : 0.5,
-                                                    }}
-                                                >
-                                                    Upload file
-                                                    <input
-                                                        type="file"
-                                                        hidden
-                                                        accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf"
-                                                        disabled={
-                                                            !prevKwitansiUploaded
-                                                        }
-                                                        onChange={(e) => {
-                                                            const file =
-                                                                e.target
-                                                                    .files?.[0];
-                                                            if (file) {
-                                                                if (
-                                                                    isFileTooLarge(
-                                                                        file,
-                                                                    )
-                                                                ) {
-                                                                    setFileError(
-                                                                        "Maximum size: 10MB",
-                                                                    );
-                                                                    return;
-                                                                }
-                                                                setFileError(
-                                                                    null,
-                                                                ); // clear error
-                                                                setTerminData(
-                                                                    (prev) =>
-                                                                        prev.map(
-                                                                            (
-                                                                                itm,
-                                                                            ) =>
-                                                                                itm.id ===
-                                                                                item.id
-                                                                                    ? {
-                                                                                          ...itm,
-                                                                                          kwitansi:
-                                                                                              file,
-                                                                                      }
-                                                                                    : itm,
-                                                                        ),
-                                                                );
-                                                            }
-                                                        }}
-                                                    />
-                                                </label>
-                                            </div>
                                         ) : (
                                             <div
                                                 className="d-flex justify-content-center align-items-center"
-                                                style={{ width: "100%" }}
+                                                style={{
+                                                    gap: "8px",
+                                                    width: "100%",
+                                                }}
                                             >
-                                                <label
-                                                    className={`text-primary ${
-                                                        !prevKwitansiUploaded
-                                                            ? "disabled"
-                                                            : ""
-                                                    }`}
+                                                <div
+                                                    className="d-flex align-items-center"
                                                     style={{
-                                                        cursor: prevKwitansiUploaded
-                                                            ? "pointer"
-                                                            : "not-allowed",
-                                                        marginBottom: 0,
-                                                        fontWeight: "bold",
-                                                        opacity:
-                                                            prevKwitansiUploaded
-                                                                ? 1
-                                                                : 0.5,
+                                                        gap: "8px",
+                                                        maxWidth: "300px", // batasi lebar agar tidak menyebar ke kanan
+                                                        width: "100%",
                                                     }}
-
-                                                    // kwitansi
                                                 >
-                                                    Upload file
-                                                    <input
-                                                        type="file"
-                                                        hidden
-                                                        accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf"
-                                                        disabled={
-                                                            !prevKwitansiUploaded
-                                                        }
-                                                        onChange={(e) => {
-                                                            const file =
-                                                                e.target
-                                                                    .files?.[0];
-                                                            if (file) {
-                                                                if (
-                                                                    isFileTooLarge(
-                                                                        file,
-                                                                    )
-                                                                ) {
-                                                                    setFileError(
-                                                                        "Maximum size: 10MB",
-                                                                    );
-                                                                    return;
-                                                                }
-                                                                setFileError(
-                                                                    null,
-                                                                ); // clear error
-                                                                setTerminData(
-                                                                    (prev) =>
-                                                                        prev.map(
-                                                                            (
-                                                                                itm,
-                                                                            ) =>
-                                                                                itm.id ===
-                                                                                item.id
-                                                                                    ? {
-                                                                                          ...itm,
-                                                                                          kwitansi:
-                                                                                              file,
-                                                                                      }
-                                                                                    : itm,
-                                                                        ),
-                                                                );
-                                                            }
+                                                    {/* Nama File */}
+                                                    <span
+                                                        style={{
+                                                            fontSize: "0.95em",
+                                                            overflow: "hidden",
+                                                            textOverflow:
+                                                                "ellipsis",
+                                                            whiteSpace:
+                                                                "nowrap",
+                                                            flexGrow: 1,
                                                         }}
-                                                    />
-                                                </label>
+                                                    >
+                                                        {item.kwitansi
+                                                            ? typeof item.kwitansi ===
+                                                              "string"
+                                                                ? item.kwitansi
+                                                                : item.kwitansi
+                                                                      .name
+                                                            : "-"}
+                                                    </span>
+
+                                                    {/* Tombol Upload */}
+                                                    <label
+                                                        className={`text-primary ${
+                                                            !prevKwitansiUploaded
+                                                                ? "disabled"
+                                                                : ""
+                                                        }`}
+                                                        style={{
+                                                            cursor: prevKwitansiUploaded
+                                                                ? "pointer"
+                                                                : "not-allowed",
+                                                            marginBottom: 0,
+                                                            fontWeight: "bold",
+                                                            opacity:
+                                                                prevKwitansiUploaded
+                                                                    ? 1
+                                                                    : 0.5,
+                                                            whiteSpace:
+                                                                "nowrap",
+                                                        }}
+                                                    >
+                                                        Upload file
+                                                        <input
+                                                            type="file"
+                                                            hidden
+                                                            accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf"
+                                                            disabled={
+                                                                !prevKwitansiUploaded
+                                                            }
+                                                            onChange={(e) => {
+                                                                const file =
+                                                                    e.target
+                                                                        .files?.[0];
+                                                                if (file) {
+                                                                    if (
+                                                                        isFileTooLarge(
+                                                                            file,
+                                                                        )
+                                                                    ) {
+                                                                        setFileError(
+                                                                            "Maximum size: 10MB",
+                                                                        );
+                                                                        return;
+                                                                    }
+                                                                    setFileError(
+                                                                        null,
+                                                                    );
+                                                                    setTerminData(
+                                                                        (
+                                                                            prev,
+                                                                        ) =>
+                                                                            prev.map(
+                                                                                (
+                                                                                    itm,
+                                                                                ) =>
+                                                                                    itm.id ===
+                                                                                    item.id
+                                                                                        ? {
+                                                                                              ...itm,
+                                                                                              kwitansi:
+                                                                                                  file,
+                                                                                          }
+                                                                                        : itm,
+                                                                            ),
+                                                                    );
+                                                                }
+                                                            }}
+                                                        />
+                                                    </label>
+                                                </div>
                                             </div>
                                         )}
                                     </td>
+
                                     <td className="text-center align-middle">
                                         {readOnly ? (
                                             typeof item.invoice === "string" &&

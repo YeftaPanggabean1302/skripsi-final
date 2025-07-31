@@ -280,14 +280,18 @@ class IndexController extends Controller
             'longitude'      => $formData['longitude'],
             'latitude'       => $formData['latitude'],
             'kegiatan_survey' => $formData['kegiatan_survei'],
-            'dokument' => json_encode($fileNames ?? []),
-            'dokumen_hasil_survey' => json_encode($fileNamesHasilSurvey ?? []),
             'users_pic_id'   => $formData['users_pic_id'],
             'status_id'      => $status_id,
             'updated_by'     => $curUser->id,
             'updated_at'     => Carbon::now(),
         ];
+        if (!empty($fileNames)) :
+            $save_data['dokumen'] = json_encode($fileNames);
+        endif;
 
+        if (!empty($fileNamesHasilSurvey)) :
+            $save_data['dokumen_hasil_survey'] = json_encode($fileNamesHasilSurvey);
+        endif;
         DB::beginTransaction();
 
         try {

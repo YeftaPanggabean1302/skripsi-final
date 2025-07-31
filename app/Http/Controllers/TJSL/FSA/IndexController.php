@@ -372,15 +372,15 @@ class IndexController extends Controller
     $checkExist = FSA::find($id);
     if (empty($checkExist)) return;
 
-    // Cek apakah ada survey_tjsl dengan status "survey"
+    // Cek apakah ada survey_tjsl dengan status "survei"
     $surveyStatusSurvey = DB::table('survey_tjsl as s')
         ->join('status_tjsl as st', 's.status_id', '=', 'st.id')
         ->where('s.fsa_id', $id)
-        ->where('st.status', 'survey')
+        ->where('st.status', 'survei')
         ->exists();
 
     if ($surveyStatusSurvey) {
-        // Tidak boleh dihapus jika ada survey_tjsl status "survey"
+        // Tidak boleh dihapus jika ada survey_tjsl status "survei"
         return response()->json([
             'success' => false,
             'messages' => 'Data sudah digunakan di Survei!'
