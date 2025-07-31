@@ -33,5 +33,20 @@ class SurveyTjsl extends Model
     public function users() {
         return $this->belongsTo(User::class, 'users_pic_id', 'id');
     }
+
+    protected static function boot()
+    {
+        parent::boot();
+
+        static::updated(function ($survey) {
+            if ($survey->wasChanged('users_pic_id')) {
+                // update proposal users_pic_id
+                if ($survey->fsa->proposal && $survey->fsa->proposal->users_pic_id !== $survey->users_pic_id) {
+                    $survey->fsa->proposal->users_pic_id = $survey->users_pic_id;
+                    $survey->fsa->proposal->save();
+                }
+            }
+        });
+    }
     
 }
