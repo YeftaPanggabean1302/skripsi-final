@@ -95,17 +95,17 @@ Route::middleware('auth')->group(function () {
     });
 
     Route::prefix('stakeholder')->group(function () {
-        Route::get('/', [Stakeholder::class, 'index'])->name('stakeholder.index');
-        Route::get('/create', [Stakeholder::class, 'create'])->name('stakeholder.create');
-        Route::get('/edit/{id}', [Stakeholder::class, 'edit'])->name('stakeholder.edit');
-        Route::get('/detail/{id}', [Stakeholder::class, 'detail'])->name('stakeholder.detail');
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_STAKEHOLDER_VIEW)->get('/', [Stakeholder::class, 'index'])->name('stakeholder.index');
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_STAKEHOLDER_CREATE)->get('/create', [Stakeholder::class, 'create'])->name('stakeholder.create');
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_STAKEHOLDER_EDIT)->get('/edit/{id}', [Stakeholder::class, 'edit'])->name('stakeholder.edit');
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_STAKEHOLDER_VIEW)->get('/detail/{id}', [Stakeholder::class, 'detail'])->name('stakeholder.detail');
 
-        Route::get('/list', [Stakeholder::class, 'list']);
-        Route::post('/store', [Stakeholder::class, 'store']);
-        Route::post('/update', [Stakeholder::class, 'update']);
-        Route::post('/delete/{id}', [Stakeholder::class, 'delete']);
-        Route::get("/historylog/{id}", [Stakeholder::class, 'getHistoryLogs']);
-        Route::post('/suggestion', [Stakeholder::class, 'getSuggestion']);
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_STAKEHOLDER_VIEW)->get('/list', [Stakeholder::class, 'list']);
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_STAKEHOLDER_CREATE)->post('/store', [Stakeholder::class, 'store']);
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_STAKEHOLDER_EDIT)->post('/update', [Stakeholder::class, 'update']);
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_STAKEHOLDER_DELETE)->post('/delete/{id}', [Stakeholder::class, 'delete']);
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_STAKEHOLDER_VIEW)->get("/historylog/{id}", [Stakeholder::class, 'getHistoryLogs']);
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_STAKEHOLDER_VIEW)->post('/suggestion', [Stakeholder::class, 'getSuggestion']);
     });
 
     Route::prefix('fsa')->group(function () {
@@ -351,7 +351,7 @@ Route::middleware('auth')->group(function () {
         Route::get("/historylog/{id}", [SPM_PUMIndexController::class, 'getHistoryLogs']);
         Route::get('/download/{id}', [SPM_PUMIndexController::class, 'download']);
 
-        
+
 
         Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_SPM_PUM_CREATE)
             ->post("/store", [SPM_PUMIndexController::class, 'store'])->name("spm_pum.store");

@@ -3,6 +3,8 @@ import TableTJSL from "@/Components/TJSL/Components/Table/TableTJSL";
 import { EndPointRouteTJSL, RouteTJSL } from "@/Enums/TJSL/RouteTJSL";
 import MainTJSL from "@/Layouts/MainTJSL";
 import { TableStakeholderColumns } from "@/Modules/TJSL/Data/Table";
+import { PermissionTJSL } from "@/Enums/PermissionTJSL";
+import { PermissionCheck } from "@/Utils/PermissionCheck";
 
 const Index = () => {
     return (
@@ -21,10 +23,9 @@ const Index = () => {
                 showYearFilter={false}
                 yearFormatColumn={[""]}
                 dateFormatColumn={[""]}
-                // showButtonAdd={PermissionCheck([
-                //     PermissionPUMK.pumkKalkulatorEkonomiCreate.toString(),
-                // ])}
-                showButtonAdd={true}
+                showButtonAdd={PermissionCheck([
+                    PermissionTJSL.tjslStakeholderCreate.toString(),
+                ])}
             />
         </MainTJSL>
     );
