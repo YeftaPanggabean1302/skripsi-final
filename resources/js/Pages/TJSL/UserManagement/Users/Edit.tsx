@@ -17,7 +17,7 @@ const Edit = () => {
     const [form, setForm] = useState({
         email: detail?.email || "",
         username: detail?.username || "",
-        name: detail?.name || "",
+        nama: detail?.name || "",
         division: detail?.division || "",
         phone_numbers: detail?.phone_numbers || "",
         whatsapp_number: detail?.whatsapp_number || "",
@@ -99,14 +99,14 @@ const Edit = () => {
                 <div className="row justify-content-center mt-4">
                     <div className="col-6">
                         <InputForm
-                            label="Name"
-                            name="name"
+                            label="Nama"
+                            name="nama"
                             placeholder="Masukkan nama"
                             type="text"
-                            onChange={handleChange("name")}
+                            onChange={handleChange("nama")}
                             required={true}
-                            value={form.name}
-                            errorMessage={errors["name"] || ""}
+                            value={form.nama}
+                            errorMessage={errors["nama"] || ""}
                         />
                     </div>
                     <div className="col-6">
@@ -191,7 +191,7 @@ const Edit = () => {
                                 requiredFields={[
                                     "email",
                                     "username",
-                                    "name",
+                                    "nama",
                                     "peran",
                                     "status",
                                 ]}
