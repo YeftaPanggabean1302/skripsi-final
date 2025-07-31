@@ -125,6 +125,11 @@ class IndexController extends Controller
                     $q->where('status', '!=', 'draft');
                 })->where('users_pic_id', Auth::user()->id);
             })
+            ->whereHas('spmPum', function ($q) {
+                $q->whereHas('status', function ($qs) {
+                    $qs->where('status', '!=', 'draft');
+                });
+            })
             ->whereDoesntHave('bast')
             // ->select('id as proposal_id', 'no_proposal')
             ->get()

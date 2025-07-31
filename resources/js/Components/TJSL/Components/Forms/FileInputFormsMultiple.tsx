@@ -1,5 +1,5 @@
 import classNames from "classnames";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 
 interface InputFormProperty {
     label: string;
@@ -34,24 +34,24 @@ const FileInputForms = ({
     addClassLabel = "",
     addClassFile = "",
 }: InputFormProperty) => {
+    // Generate a unique id for each instance
+    const inputIdRef = useRef(
+        `file-input-${Math.random().toString(36).substr(2, 9)}`,
+    );
+
     const [fileError, setFileError] = useState<string | null>(null); // Track error messages
     const [fileNames, setFileNames] = useState<string[]>([]);
     const [files, setFiles] = useState<File[]>([]);
 
-    // Whenever errorMessage prop changes, update local state
-    useEffect(() => {
-        setFileError(errorMessage || null);
-    }, [errorMessage]);
-
-    // Sync local fileNames/files state with value prop only if value changes and no local files selected
+    // Only sync value prop on mount or when value changes and local state is empty
     useEffect(() => {
         if (Array.isArray(value)) {
             if (typeof value[0] === "string") {
-                if (fileNames.length === 0) setFileNames(value as string[]);
-                setFiles([]);
+                if (fileNames.length === 0 && files.length === 0)
+                    setFileNames(value as string[]);
             } else {
-                if (files.length === 0) setFiles(value as File[]);
-                setFileNames([]);
+                if (files.length === 0 && fileNames.length === 0)
+                    setFiles(value as File[]);
             }
         } else if (typeof value === "string") {
             // Attempt to parse JSON string to an array
@@ -61,14 +61,20 @@ const FileInputForms = ({
                     Array.isArray(parsedValue) &&
                     typeof parsedValue[0] === "string"
                 ) {
-                    if (fileNames.length === 0) setFileNames(parsedValue);
-                    setFiles([]);
+                    if (fileNames.length === 0 && files.length === 0)
+                        setFileNames(parsedValue);
                 }
             } catch (error) {
                 console.error("Failed to parse value as JSON:", error);
             }
         }
+        // Do not sync after user interaction
+        // eslint-disable-next-line
     }, [value]);
+
+    useEffect(() => {
+        setFileError(errorMessage || null);
+    }, [errorMessage]);
 
     // Determine file types based on the accepted type prop
     const acceptedFormats =
@@ -222,14 +228,14 @@ const FileInputForms = ({
                 style={{ padding: "0.5rem" }}
             >
                 <label
-                    htmlFor="file-input"
+                    htmlFor={inputIdRef.current}
                     className="file-label"
                     style={{ marginBottom: "0", marginRight: "0.5rem" }}
                 >
                     Choose File
                     <input
                         type="file"
-                        id="file-input"
+                        id={inputIdRef.current}
                         className="d-none"
                         onChange={handleChange}
                         accept={acceptedFormats}
