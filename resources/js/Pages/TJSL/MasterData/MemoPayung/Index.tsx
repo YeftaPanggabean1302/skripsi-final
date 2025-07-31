@@ -4,6 +4,9 @@ import { EndPointRouteTJSL, RouteTJSL } from "@/Enums/TJSL/RouteTJSL";
 import MainTJSL from "@/Layouts/MainTJSL";
 import { TableMemoPayungColumns } from "@/Modules/TJSL/Data/Table";
 
+import { PermissionCheck } from "@/Utils/PermissionCheck";
+import { PermissionTJSL } from "@/Enums/PermissionTJSL";
+
 const Index = (prop) => {
     return (
         <MainTJSL
@@ -22,7 +25,9 @@ const Index = (prop) => {
                 // showButtonAdd={PermissionCheck([
                 //     PermissionPUMK.pumkKalkulatorEkonomiCreate.toString(),
                 // ])}
-                showButtonAdd={true}
+                showButtonAdd={PermissionCheck([
+                    PermissionTJSL.tjslMemoPayungCreate,
+                ])}
                 disableButtonAdd={prop.disableButtonAdd}
             />
         </MainTJSL>

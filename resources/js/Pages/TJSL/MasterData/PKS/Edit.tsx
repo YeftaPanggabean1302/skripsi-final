@@ -10,6 +10,7 @@ import MainTJSL from "@/Layouts/MainTJSL";
 import React, { useState } from "react";
 import { usePage } from "@inertiajs/inertia-react";
 import FileInputFormsMultiple from "@/Components/TJSL/Components/Forms/FileInputFormsMultiple";
+import FileInputForms from "@/Components/TJSL/Components/Forms/FileInputForms";
 
 interface IPksDetails {
     id: number;
@@ -251,7 +252,7 @@ const Edit = () => {
                         />
                     </div>
                     <div className="col-6">
-                        <FileInputFormsMultiple
+                        <FileInputForms
                             label="Upload File Legal Review"
                             placeholder="Masukan file"
                             onChange={handleChange("upload_file_legal_review")}
