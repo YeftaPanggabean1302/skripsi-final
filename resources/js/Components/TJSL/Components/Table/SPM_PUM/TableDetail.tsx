@@ -265,15 +265,15 @@ export const TableDetail: React.FC<TableDetailProps> = ({
                                             <div
                                                 className="d-flex justify-content-center align-items-center"
                                                 style={{
-                                                    gap: "8px",
+                                                    gap: "4px",
                                                     width: "100%",
                                                 }}
                                             >
                                                 <div
                                                     className="d-flex align-items-center"
                                                     style={{
-                                                        gap: "8px",
-                                                        maxWidth: "300px", // batasi lebar agar tidak menyebar ke kanan
+                                                        gap: "6px",
+                                                        maxWidth: "200px",
                                                         width: "100%",
                                                     }}
                                                 >
@@ -398,161 +398,113 @@ export const TableDetail: React.FC<TableDetailProps> = ({
                                                         : "-"}
                                                 </span>
                                             )
-                                        ) : item.invoice ? (
-                                            <div
-                                                className="d-flex justify-content-between align-items-center"
-                                                style={{ width: "100%" }}
-                                            >
-                                                <span
-                                                    style={{
-                                                        fontSize: "0.95em",
-                                                        overflow: "hidden",
-                                                        textOverflow:
-                                                            "ellipsis",
-                                                        whiteSpace: "nowrap",
-                                                        maxWidth: "70%",
-                                                    }}
-                                                >
-                                                    {typeof item.invoice ===
-                                                    "string"
-                                                        ? item.invoice
-                                                        : item.invoice.name}
-                                                </span>
-                                                <label
-                                                    className={`text-primary ${
-                                                        !prevInvoiceUploaded
-                                                            ? "disabled"
-                                                            : ""
-                                                    }`}
-                                                    style={{
-                                                        cursor: prevInvoiceUploaded
-                                                            ? "pointer"
-                                                            : "not-allowed",
-                                                        marginBottom: 0,
-                                                        marginLeft: "8px",
-                                                        fontWeight: "bold",
-                                                        opacity:
-                                                            prevInvoiceUploaded
-                                                                ? 1
-                                                                : 0.5,
-                                                    }}
-                                                    // invoice
-                                                >
-                                                    Upload file
-                                                    <input
-                                                        type="file"
-                                                        hidden
-                                                        disabled={
-                                                            !prevInvoiceUploaded
-                                                        }
-                                                        onChange={(e) => {
-                                                            const file =
-                                                                e.target
-                                                                    .files?.[0];
-                                                            if (file) {
-                                                                if (
-                                                                    isFileTooLarge(
-                                                                        file,
-                                                                    )
-                                                                ) {
-                                                                    setFileError(
-                                                                        "Maximum size: 10MB",
-                                                                    );
-                                                                    return;
-                                                                }
-                                                                setFileError(
-                                                                    null,
-                                                                ); // clear error
-                                                                setTerminData(
-                                                                    (prev) =>
-                                                                        prev.map(
-                                                                            (
-                                                                                itm,
-                                                                            ) =>
-                                                                                itm.id ===
-                                                                                item.id
-                                                                                    ? {
-                                                                                          ...itm,
-                                                                                          invoice:
-                                                                                              file,
-                                                                                      }
-                                                                                    : itm,
-                                                                        ),
-                                                                );
-                                                            }
-                                                        }}
-                                                    />
-                                                </label>
-                                            </div>
                                         ) : (
                                             <div
                                                 className="d-flex justify-content-center align-items-center"
-                                                style={{ width: "100%" }}
+                                                style={{
+                                                    gap: "4px",
+                                                    width: "100%",
+                                                }}
                                             >
-                                                <label
-                                                    className={`text-primary ${
-                                                        !prevInvoiceUploaded
-                                                            ? "disabled"
-                                                            : ""
-                                                    }`}
+                                                <div
+                                                    className="d-flex align-items-center"
                                                     style={{
-                                                        cursor: prevInvoiceUploaded
-                                                            ? "pointer"
-                                                            : "not-allowed",
-                                                        marginBottom: 0,
-                                                        fontWeight: "bold",
-                                                        opacity:
-                                                            prevInvoiceUploaded
-                                                                ? 1
-                                                                : 0.5,
+                                                        gap: "6px",
+                                                        maxWidth: "200px",
+                                                        width: "100%",
                                                     }}
-                                                    // invoice
                                                 >
-                                                    Upload file
-                                                    <input
-                                                        type="file"
-                                                        hidden
-                                                        disabled={
-                                                            !prevInvoiceUploaded
-                                                        }
-                                                        onChange={(e) => {
-                                                            const file =
-                                                                e.target
-                                                                    .files?.[0];
-                                                            if (file) {
-                                                                if (
-                                                                    isFileTooLarge(
-                                                                        file,
-                                                                    )
-                                                                ) {
-                                                                    setFileError(
-                                                                        "Maximum size: 10MB",
-                                                                    );
-                                                                    return;
-                                                                }
-                                                                setFileError(
-                                                                    null,
-                                                                ); // clear error
-                                                                setTerminData(
-                                                                    (prev) =>
-                                                                        prev.map(
-                                                                            (
-                                                                                itm,
-                                                                            ) =>
-                                                                                itm.id ===
-                                                                                item.id
-                                                                                    ? {
-                                                                                          ...itm,
-                                                                                          invoice:
-                                                                                              file,
-                                                                                      }
-                                                                                    : itm,
-                                                                        ),
-                                                                );
-                                                            }
+                                                    {/* Nama File */}
+                                                    <span
+                                                        style={{
+                                                            fontSize: "0.95em",
+                                                            overflow: "hidden",
+                                                            textOverflow:
+                                                                "ellipsis",
+                                                            whiteSpace:
+                                                                "nowrap",
+                                                            flexGrow: 1,
                                                         }}
-                                                    />
-                                                </label>
+                                                    >
+                                                        {item.invoice
+                                                            ? typeof item.invoice ===
+                                                              "string"
+                                                                ? item.invoice
+                                                                : item.invoice
+                                                                      .name
+                                                            : "-"}
+                                                    </span>
+
+                                                    {/* Tombol Upload */}
+                                                    <label
+                                                        className={`text-primary ${
+                                                            !prevInvoiceUploaded
+                                                                ? "disabled"
+                                                                : ""
+                                                        }`}
+                                                        style={{
+                                                            cursor: prevInvoiceUploaded
+                                                                ? "pointer"
+                                                                : "not-allowed",
+                                                            marginBottom: 0,
+                                                            fontWeight: "bold",
+                                                            opacity:
+                                                                prevInvoiceUploaded
+                                                                    ? 1
+                                                                    : 0.5,
+                                                            whiteSpace:
+                                                                "nowrap",
+                                                        }}
+                                                    >
+                                                        Upload file
+                                                        <input
+                                                            type="file"
+                                                            hidden
+                                                            accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf"
+                                                            disabled={
+                                                                !prevInvoiceUploaded
+                                                            }
+                                                            onChange={(e) => {
+                                                                const file =
+                                                                    e.target
+                                                                        .files?.[0];
+                                                                if (file) {
+                                                                    if (
+                                                                        isFileTooLarge(
+                                                                            file,
+                                                                        )
+                                                                    ) {
+                                                                        setFileError(
+                                                                            "Maximum size: 10MB",
+                                                                        );
+                                                                        return;
+                                                                    }
+                                                                    setFileError(
+                                                                        null,
+                                                                    );
+                                                                    setTerminData(
+                                                                        (
+                                                                            prev,
+                                                                        ) =>
+                                                                            prev.map(
+                                                                                (
+                                                                                    itm,
+                                                                                ) =>
+                                                                                    itm.id ===
+                                                                                    item.id
+                                                                                        ? {
+                                                                                              ...itm,
+                                                                                              invoice:
+                                                                                                  file,
+                                                                                          }
+                                                                                        : itm,
+                                                                            ),
+                                                                    );
+                                                                }
+                                                            }}
+                                                        />
+                                                    </label>
+                                                </div>
                                             </div>
                                         )}
                                     </td>
