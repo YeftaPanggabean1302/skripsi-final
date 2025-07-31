@@ -29,6 +29,10 @@ class FSA extends Model
     {
         return $this->hasOne(SurveyTjsl::class, 'id', 'fsa_id');
     }
+    public function surveyOne()
+    {
+        return $this->hasOne(SurveyTjsl::class, 'fsa_id', 'id');
+    }
 
     protected static function boot()
     {

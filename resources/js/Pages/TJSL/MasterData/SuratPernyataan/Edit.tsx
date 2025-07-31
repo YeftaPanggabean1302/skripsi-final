@@ -157,9 +157,14 @@ const Edit = () => {
                     setFormState((prev) => ({
                         ...prev,
                         diperlukan_pks: "ya",
-                        disabledRadio: true,
                     }));
-                    wording = "Perjanjian Kerja Sama harus dibuat jika nominal yang disetujui diatas Rp. " + formatValue(props.suratPernyataanMemerlukanPKS as string | number);
+                    if (data.melewati_ambang_batas) {
+                        setFormState((prev) => ({
+                            ...prev,
+                            disabledRadio: true,
+                        }));
+                        wording = "Perjanjian Kerja Sama harus dibuat jika nominal yang disetujui diatas Rp. " + formatValue(props.suratPernyataanMemerlukanPKS as string | number);
+                    }
                 } else {
                     setFormState((prev) => ({
                         ...prev,
