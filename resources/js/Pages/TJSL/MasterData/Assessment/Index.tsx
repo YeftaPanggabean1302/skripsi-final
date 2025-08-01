@@ -13,6 +13,8 @@ const Index = () => {
     const canChangePic = PermissionCheck([
         PermissionTJSL.tjslAssessmentChangePic,
     ]);
+
+    const canViewOnly = PermissionCheck([PermissionTJSL.tjslAssessmentCreate]);
     const selectedColumns = canChangePic
         ? TableAssessmentPicColumns
         : TableAssessmentColumns;
@@ -38,7 +40,12 @@ const Index = () => {
                     "jumlah_bantuan_diajukan",
                     "jumlah_bantuan_disetujui",
                 ]}
-                showButtonAdd={!canChangePic}
+                showButtonAdd={
+                    !canChangePic &&
+                    PermissionCheck([
+                        PermissionTJSL.tjslAssessmentCreate.toString(),
+                    ])
+                }
             />
         </MainTJSL>
     );

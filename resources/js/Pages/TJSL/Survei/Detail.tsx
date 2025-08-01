@@ -330,15 +330,15 @@ const Detail = () => {
                             PermissionTJSL.tjslSurveyChangePic,
                         ]) ? (
                             <>
+                                <DownloadButton
+                                    addClass="mr-2"
+                                    url={`${EndPointRouteTJSL.SurveiDownload}/${details.id}`}
+                                />
                                 <EditPicButton
                                     url={`${EndPointRouteTJSL.SurveiEditPic}/${details.id}`}
                                     picOptions={picOptions}
                                     onSuccess={refreshDetails}
                                     currentPic={details.users?.name}
-                                />
-                                <DownloadButton
-                                    addClass="ml-2"
-                                    url={`${EndPointRouteTJSL.SurveiDownload}/${details.id}`}
                                 />
                             </>
                         ) : (

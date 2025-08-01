@@ -3,7 +3,6 @@ import TableTJSL from "@/Components/TJSL/Components/Table/FSA/TableTJSL";
 import { EndPointRouteTJSL, RouteTJSL } from "@/Enums/TJSL/RouteTJSL";
 import MainTJSL from "@/Layouts/MainTJSL";
 import { TableFSAColumns, TableFSAColumnsPIC } from "@/Modules/TJSL/Data/Table";
-import { usePage } from "@inertiajs/inertia-react";
 import { PermissionCheck } from "@/Utils/PermissionCheck";
 import { PermissionTJSL } from "@/Enums/PermissionTJSL";
 
@@ -25,7 +24,10 @@ const Index = () => {
                 columns={selectedColumns}
                 apiEndpoint={`${EndPointRouteTJSL.FSAList}`}
                 yearFormatColumn={["tahun"]}
-                showButtonAdd={!canChangePic}
+                showButtonAdd={
+                    !canChangePic &&
+                    PermissionCheck([PermissionTJSL.tjslFsaCreate.toString()])
+                }
                 toCurrencyColumn={["jumlah_bantuan"]}
                 picOptions={[]}
             />

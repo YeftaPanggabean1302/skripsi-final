@@ -39,7 +39,12 @@ const Index = () => {
                 yearFormatColumn={["tahun", "termin", "sektor_tjsl"]}
                 toCurrencyColumn={["nilai_pencairan"]}
                 picOptions={[]}
-                showButtonAdd={!canChangePic}
+                showButtonAdd={
+                    !canChangePic &&
+                    PermissionCheck([
+                        PermissionTJSL.tjslSpmPumCreate.toString(),
+                    ])
+                }
                 showStatusFilter={true}
                 statusOptions={customFilterStatusOptions}
             />

@@ -8,12 +8,8 @@ import { PermissionTJSL } from "@/Enums/PermissionTJSL";
 import { StatusPerjanjianKerjaSama } from "@/Enums/StatusList";
 
 const Index = () => {
-    const canChangePic = PermissionCheck([
-        PermissionTJSL.tjslPksChangePic,
-    ]);
-    const selectedColumns = canChangePic
-        ? TablePksPicColumns
-        : TablePksColumns;
+    const canChangePic = PermissionCheck([PermissionTJSL.tjslPksChangePic]);
+    const selectedColumns = canChangePic ? TablePksPicColumns : TablePksColumns;
 
     return (
         <MainTJSL
@@ -24,15 +20,18 @@ const Index = () => {
         >
             <TableTJSL
                 showPicFilter={canChangePic}
-                linkAdd={
-                    !canChangePic ? `${RouteTJSL.CreatePks}` : undefined
-                }
+                linkAdd={!canChangePic ? `${RouteTJSL.CreatePks}` : undefined}
                 linkDetail={`${RouteTJSL.DetailPks}`}
                 columns={selectedColumns}
                 apiEndpoint={`${EndPointRouteTJSL.PksList}`}
-                yearFormatColumn={["tahun_penyaluran",
-                    "nomor_proposal", "nama_lembaga_penerima_bantuan",
-                    "nomor_pks", "pic_pt_smi", "tanggal"]}
+                yearFormatColumn={[
+                    "tahun_penyaluran",
+                    "nomor_proposal",
+                    "nama_lembaga_penerima_bantuan",
+                    "nomor_pks",
+                    "pic_pt_smi",
+                    "tanggal",
+                ]}
                 picOptions={[]}
                 showButtonAdd={false}
                 disableButtonAdd={true}

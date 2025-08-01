@@ -31,7 +31,10 @@ const Index = () => {
                 yearFormatColumn={["tahun_penyaluran", "tanggal_bast"]}
                 dateFormatColumn={["tanggal"]}
                 picOptions={[]}
-                showButtonAdd={!canChangePic}
+                showButtonAdd={
+                    !canChangePic &&
+                    PermissionCheck([PermissionTJSL.tjslBastCreate.toString()])
+                }
             />
         </MainTJSL>
     );

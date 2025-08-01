@@ -159,18 +159,18 @@ const Detail = () => {
                             PermissionTJSL.tjslAssessmentChangePic,
                         ]) ? (
                             <>
+                                {dokument.length > 0 && firstFileName && (
+                                    <DownloadButton
+                                        addClass="mr-2"
+                                        url={`${EndPointRouteTJSL.AssessmentDownload}/${details.id}`}
+                                    />
+                                )}
                                 <EditPicButton
                                     url={`${EndPointRouteTJSL.AssessmentEditPic}/${details.id}`}
                                     picOptions={picOptions}
                                     onSuccess={refreshDetails}
                                     currentPic={details.users?.name}
                                 />
-                                {dokument.length > 0 && firstFileName && (
-                                    <DownloadButton
-                                        addClass="ml-2"
-                                        url={`${EndPointRouteTJSL.AssessmentDownload}/${details.id}`}
-                                    />
-                                )}
                             </>
                         ) : (
                             <>
@@ -180,11 +180,15 @@ const Detail = () => {
                                         url={`${EndPointRouteTJSL.AssessmentDownload}/${details.id}`}
                                     />
                                 )}
-                                <EditButton
-                                    label="Assessment"
-                                    addClass="ml-2"
-                                    url={`${RouteTJSL.EditAssessment}/${details.id}`}
-                                />
+                                {PermissionCheck([
+                                    PermissionTJSL.tjslAssessmentEdit.toString(),
+                                ]) && (
+                                    <EditButton
+                                        label={" Assessment"}
+                                        addClass="ml-2"
+                                        url={`${RouteTJSL.EditAssessment}/${details.id}`}
+                                    />
+                                )}
                                 {details.status?.status === "Draft" && (
                                     <DeleteButton
                                         addClass="ml-2"

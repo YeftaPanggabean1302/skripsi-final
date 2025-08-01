@@ -69,11 +69,15 @@ const Detail = () => {
                             />
                         ) : (
                             <>
-                                <EditButton
-                                    label="SPM/PUM"
-                                    addClass="ml-2"
-                                    url={`${RouteTJSL.EditSPM_PUM}/${details.id}`}
-                                />
+                                {PermissionCheck([
+                                    PermissionTJSL.tjslSpmPumEdit.toString(),
+                                ]) && (
+                                    <EditButton
+                                        label={" SPM/PUM"}
+                                        addClass="ml-2"
+                                        url={`${RouteTJSL.EditSPM_PUM}/${details.id}`}
+                                    />
+                                )}
                                 {details?.status === "Draft" && (
                                     <DeleteButton
                                         addClass="ml-2"

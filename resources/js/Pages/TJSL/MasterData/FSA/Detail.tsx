@@ -122,18 +122,19 @@ const Detail = () => {
                         {PermissionCheck([PermissionTJSL.tjslFsaChangePic]) ? (
                             <>
                                 {/* Hanya tampil Edit PIC PT SMI dan Download jika ada file */}
+
+                                {dokument.length > 0 && firstFileName && (
+                                    <DownloadButton
+                                        addClass="mr-2"
+                                        url={`${EndPointRouteTJSL.FSADownload}/${details.id}`}
+                                    />
+                                )}
                                 <EditPicButton
                                     url={`${EndPointRouteTJSL.FSAEditPic}/${details.id}`}
                                     picOptions={picOptions}
                                     onSuccess={refreshDetails}
                                     currentPic={details.users?.name}
                                 />
-                                {dokument.length > 0 && firstFileName && (
-                                    <DownloadButton
-                                        addClass="ml-2"
-                                        url={`${EndPointRouteTJSL.FSADownload}/${details.id}`}
-                                    />
-                                )}
                             </>
                         ) : (
                             <>
@@ -144,11 +145,15 @@ const Detail = () => {
                                         url={`${EndPointRouteTJSL.FSADownload}/${details.id}`}
                                     />
                                 )}
-                                <EditButton
-                                    label="Form Screening Awal"
-                                    addClass="ml-2"
-                                    url={`${RouteTJSL.EditFSA}/${details.id}`}
-                                />
+                                {PermissionCheck([
+                                    PermissionTJSL.tjslFsaEdit.toString(),
+                                ]) && (
+                                    <EditButton
+                                        label={" Form Screening Awal"}
+                                        addClass="ml-2"
+                                        url={`${RouteTJSL.EditFSA}/${details.id}`}
+                                    />
+                                )}
                                 <DeleteButton
                                     addClass="ml-2"
                                     apiUrl={`${RouteTJSL.DeleteFSA}/${details.id}`}
