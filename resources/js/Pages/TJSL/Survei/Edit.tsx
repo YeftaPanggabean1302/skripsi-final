@@ -585,7 +585,7 @@ const Edit = ({
                     <div className="row mt-3">
                         {formState.status === "Survei" && (
                             <div className="col-6">
-                                <FileInputForms
+                                <FileInputFormsMultiple
                                     label="Dokumen Hasil Survei"
                                     placeholder={"Masukan dokumen hasil survei"}
                                     value={details.dokumen_hasil_survei}

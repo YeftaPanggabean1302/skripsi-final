@@ -23,6 +23,7 @@ interface DetailProps {
         tanggal_survey: string;
         lokasi_alamat: string;
         dokument: string;
+        dokumen_hasil_survey: string;
         kegiatan_survey: string;
         users: { name: string };
         fsa: {
@@ -83,6 +84,17 @@ const Detail = () => {
     }
     const textDokumentSurvei = dokumentSurvei.join(",");
     const textDokument = dokumentFsa.join(",");
+
+    let dokumentHasilSurvei: string[] = [];
+    if (details.dokumen_hasil_survey) {
+        try {
+            const parsed = JSON.parse(details.dokumen_hasil_survey);
+            dokumentHasilSurvei = Array.isArray(parsed) ? parsed : [parsed];
+        } catch {
+            dokumentHasilSurvei = [details.dokumen_hasil_survey];
+        }
+    }
+    const textDokumenHasilSurvei = dokumentHasilSurvei.join(",");
 
     const refreshDetails = async () => {
         try {
@@ -204,6 +216,10 @@ const Detail = () => {
                             label: "Dokumen Survei",
                             key: "dokumentSurvei",
                         },
+                        {
+                            label: "Dokumen Hasil Survei",
+                            key: "dokumen_hasil_survei",
+                        },
                     ]}
                     data={{
                         tahun_proposal: details.fsa.proposal.tahun,
@@ -258,6 +274,10 @@ const Detail = () => {
                             dokumentSurvei.length > 0
                                 ? textDokumentSurvei
                                 : "Tidak ada survei",
+                        dokumen_hasil_survei:
+                            dokumentHasilSurvei.length > 0
+                                ? textDokumenHasilSurvei
+                                : "-",
                     }}
                     toCurrencyColumn={["nominal_bantuan"]}
                 />
