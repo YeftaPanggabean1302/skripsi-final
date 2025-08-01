@@ -57,7 +57,8 @@ interface DetailProps {
 }
 
 const Detail = () => {
-    const { details: initialDetails, picOptions } = usePage().props as any as DetailProps;
+    const { details: initialDetails, picOptions } = usePage()
+        .props as any as DetailProps;
 
     const [details, setDetails] = useState(initialDetails);
     const dokument = details.dokuments || [];
@@ -69,7 +70,6 @@ const Detail = () => {
 
     const dokumentAssesment = details.dokuments_assesment || [];
     const firstFileNameAssesment = dokumentAssesment[0];
-
 
     const refreshDetails = async () => {
         try {
@@ -114,9 +114,7 @@ const Detail = () => {
                         )}
                     </div>
                     <div className="col-6 d-flex justify-content-end">
-                        {PermissionCheck([
-                            PermissionTJSL.tjslBastChangePic,
-                        ]) ? (
+                        {PermissionCheck([PermissionTJSL.tjslBastChangePic]) ? (
                             <>
                                 {dokument.length > 0 && firstFileName && (
                                     <DownloadButton
@@ -140,10 +138,12 @@ const Detail = () => {
                                         url={`${EndPointRouteTJSL.BastDownload}/${details.id}`}
                                     />
                                 )}
-                                {details.status?.status === "Draft" && (
+                                {PermissionCheck([
+                                    PermissionTJSL.tjslBastEdit.toString(),
+                                ]) && (
                                     <EditButton
-                                        label="BAST"
-                                        addClass="ml-1 btn-sm"
+                                        label={" BAST"}
+                                        addClass="ml-2"
                                         url={`${RouteTJSL.EditBast}/${details.id}`}
                                     />
                                 )}
@@ -170,7 +170,10 @@ const Detail = () => {
                                         label: "Tahun Penyaluran",
                                         key: "tahun_penyaluran",
                                     },
-                                    { label: "Nomor Proposal", key: "no_proposal" },
+                                    {
+                                        label: "Nomor Proposal",
+                                        key: "no_proposal",
+                                    },
                                     {
                                         label: "Nama File Assessment",
                                         key: "nama_file_assessment",
@@ -202,25 +205,39 @@ const Detail = () => {
                                     },
                                 ]}
                                 data={{
-                                    tahun_penyaluran: details.proposal?.tahun || "-",
-                                    no_proposal: details.proposal?.no_proposal || "-",
+                                    tahun_penyaluran:
+                                        details.proposal?.tahun || "-",
+                                    no_proposal:
+                                        details.proposal?.no_proposal || "-",
                                     nama_file_assessment:
                                         firstFileNameAssesment || "-",
                                     nilai_pencairan:
-                                        details.proposal?.assessment?.jumlah_bantuan_disetujui ||
-                                        0,
+                                        details.proposal?.assessment
+                                            ?.jumlah_bantuan_disetujui || 0,
                                     nama_lembaga_penerima_bantuan:
-                                        details.proposal?.lembaga_penerima_bantuan?.nama ||
+                                        details.proposal
+                                            ?.lembaga_penerima_bantuan?.nama ||
                                         "-",
                                     sektor_tjsl:
-                                        details.proposal?.assessment?.tema?.tema || "-",
+                                        details.proposal?.assessment?.tema
+                                            ?.tema || "-",
                                     pic_pt_smi: details.users?.name || "-",
-                                    program_kegiatan: details.proposal?.program_kegiatan || "-",
+                                    program_kegiatan:
+                                        details.proposal?.program_kegiatan ||
+                                        "-",
                                     tanggal_bast: details.tanggal_bast
-                                        ? new Date(details.tanggal_bast)
-                                            .toLocaleDateString("id-ID", { day: "2-digit", month: "2-digit", year: "numeric" })
+                                        ? new Date(
+                                              details.tanggal_bast,
+                                          ).toLocaleDateString("id-ID", {
+                                              day: "2-digit",
+                                              month: "2-digit",
+                                              year: "numeric",
+                                          })
                                         : "-",
-                                    dokument: dokument.length > 0 ? textDokument : "-",
+                                    dokument:
+                                        dokument.length > 0
+                                            ? textDokument
+                                            : "-",
                                 }}
                                 toCurrencyColumn={["nilai_pencairan"]}
                             />

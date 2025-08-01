@@ -57,8 +57,7 @@ interface DetailProps {
             status: {
                 status: string;
             };
-            users?:
-            {
+            users?: {
                 id: number;
                 name: string;
             };
@@ -71,25 +70,34 @@ interface DetailProps {
 }
 
 const Detail = () => {
-    const { details: initialDetails, picOptions } = usePage().props as any as DetailProps;
+    const { details: initialDetails, picOptions } = usePage()
+        .props as any as DetailProps;
     const [details, setDetails] = useState(initialDetails);
 
     const dokument = details.file_pks || [];
     const firstFileName = dokument[0];
 
-    const dokAssessment = details.surat_pernyataan?.proposal?.assessment?.nama_file || "";
+    const dokAssessment =
+        details.surat_pernyataan?.proposal?.assessment?.nama_file || "";
     const firstFileNameAssesment = dokAssessment;
 
     const dokFileLegasReview = details.file_legal_review || [];
-    const parsedFileLegalReview = typeof dokFileLegasReview === "string" ? JSON.parse(dokFileLegasReview) : dokFileLegasReview;
-    const fileNameLegalReview = Array.isArray(parsedFileLegalReview) && parsedFileLegalReview.length > 0
-        ? parsedFileLegalReview.join(",")
-        : "-";
+    const parsedFileLegalReview =
+        typeof dokFileLegasReview === "string"
+            ? JSON.parse(dokFileLegasReview)
+            : dokFileLegasReview;
+    const fileNameLegalReview =
+        Array.isArray(parsedFileLegalReview) && parsedFileLegalReview.length > 0
+            ? parsedFileLegalReview.join(",")
+            : "-";
 
     const dokFilePKS = details.file_pks || [];
-    const parsedFilePKS = typeof dokFilePKS === "string" ? JSON.parse(dokFilePKS) : dokFilePKS;
-    const FileNamePKS = Array.isArray(parsedFilePKS) && parsedFilePKS.length > 0 ? parsedFilePKS.join(",") : "-";
-
+    const parsedFilePKS =
+        typeof dokFilePKS === "string" ? JSON.parse(dokFilePKS) : dokFilePKS;
+    const FileNamePKS =
+        Array.isArray(parsedFilePKS) && parsedFilePKS.length > 0
+            ? parsedFilePKS.join(",")
+            : "-";
 
     const refreshDetails = async () => {
         try {
@@ -142,9 +150,7 @@ const Detail = () => {
                         )}
                     </div>
                     <div className="col-6 d-flex justify-content-end">
-                        {PermissionCheck([
-                            PermissionTJSL.tjslPksChangePic,
-                        ]) ? (
+                        {PermissionCheck([PermissionTJSL.tjslPksChangePic]) ? (
                             <>
                                 {dokument.length > 0 && firstFileName && (
                                     <DownloadButton
@@ -156,7 +162,9 @@ const Detail = () => {
                                     url={`${EndPointRouteTJSL.PksEditPic}/${details.surat_pernyataan.id}`}
                                     picOptions={picOptions}
                                     onSuccess={refreshDetails}
-                                    currentPic={details.surat_pernyataan.users?.name}
+                                    currentPic={
+                                        details.surat_pernyataan.users?.name
+                                    }
                                     addClass="ml-1 btn-sm"
                                 />
                             </>
@@ -168,11 +176,15 @@ const Detail = () => {
                                         url={`${EndPointRouteTJSL.PksDownload}/${details.id}`}
                                     />
                                 )}
-                                <EditButton
-                                    label="Perjanjian Kerja Sama"
-                                    addClass="ml-1 btn-sm"
-                                    url={`${RouteTJSL.EditPks}/${details.id}`}
-                                />
+                                {PermissionCheck([
+                                    PermissionTJSL.tjslPksEdit.toString(),
+                                ]) && (
+                                    <EditButton
+                                        label={" Perjanjian Kerja Sama"}
+                                        addClass="ml-2"
+                                        url={`${RouteTJSL.EditPks}/${details.id}`}
+                                    />
+                                )}
                             </>
                         )}
                     </div>
@@ -196,7 +208,10 @@ const Detail = () => {
                                         label: "Tahun Penerimaan Bantuan",
                                         key: "tahun_penerimaan_bantuan",
                                     },
-                                    { label: "Nomor Proposal", key: "no_proposal" },
+                                    {
+                                        label: "Nomor Proposal",
+                                        key: "no_proposal",
+                                    },
                                     {
                                         label: "Nama Lembaga Penerima Bantuan",
                                         key: "nama_lembaga_penerima_bantuan",
@@ -236,28 +251,42 @@ const Detail = () => {
                                     },
                                 ]}
                                 data={{
-                                    tahun_penerimaan_bantuan: details.surat_pernyataan?.tahun || "-",
-                                    no_proposal: details.surat_pernyataan?.proposal?.no_proposal || "-",
+                                    tahun_penerimaan_bantuan:
+                                        details.surat_pernyataan?.tahun || "-",
+                                    no_proposal:
+                                        details.surat_pernyataan?.proposal
+                                            ?.no_proposal || "-",
                                     nama_lembaga_penerima_bantuan:
-                                        details.surat_pernyataan?.proposal?.lembaga_penerima_bantuan?.nama ||
+                                        details.surat_pernyataan?.proposal
+                                            ?.lembaga_penerima_bantuan?.nama ||
                                         "-",
                                     nama_file_assessment:
                                         firstFileNameAssesment || "-",
                                     sektor_tjsl:
-                                        details.surat_pernyataan?.proposal?.assessment?.tema?.tema || "-",
+                                        details.surat_pernyataan?.proposal
+                                            ?.assessment?.tema?.tema || "-",
                                     program_kegiatan:
-                                        details.surat_pernyataan?.proposal?.program_kegiatan || "-",
+                                        details.surat_pernyataan?.proposal
+                                            ?.program_kegiatan || "-",
                                     nominal_bantuan:
-                                        details.surat_pernyataan?.proposal?.assessment?.jumlah_bantuan_disetujui ||
-                                        0,
-                                    nomor_pks:
-                                        details.nomor_pks || "-",
+                                        details.surat_pernyataan?.proposal
+                                            ?.assessment
+                                            ?.jumlah_bantuan_disetujui || 0,
+                                    nomor_pks: details.nomor_pks || "-",
                                     tanggal_pks: details.tanggal
-                                        ? new Date(details.tanggal)
-                                            .toLocaleDateString("id-ID", { day: "2-digit", month: "2-digit", year: "numeric" })
+                                        ? new Date(
+                                              details.tanggal,
+                                          ).toLocaleDateString("id-ID", {
+                                              day: "2-digit",
+                                              month: "2-digit",
+                                              year: "numeric",
+                                          })
                                         : "-",
-                                    pic_pt_smi: details.surat_pernyataan.users?.name || "-",
-                                    file_legal_review: parsedFileLegalReview.length > 0 ? (
+                                    pic_pt_smi:
+                                        details.surat_pernyataan.users?.name ||
+                                        "-",
+                                    file_legal_review:
+                                        parsedFileLegalReview.length > 0 ? (
                                             <ul
                                                 style={{
                                                     margin: 0,
@@ -265,7 +294,10 @@ const Detail = () => {
                                                 }}
                                             >
                                                 {parsedFileLegalReview.map(
-                                                    (item: string, idx: number) => (
+                                                    (
+                                                        item: string,
+                                                        idx: number,
+                                                    ) => (
                                                         <li key={idx}>
                                                             {item}
                                                         </li>
@@ -275,7 +307,8 @@ const Detail = () => {
                                         ) : (
                                             ""
                                         ),
-                                    file_pks: parsedFilePKS.length > 0 ? (
+                                    file_pks:
+                                        parsedFilePKS.length > 0 ? (
                                             <ul
                                                 style={{
                                                     margin: 0,
@@ -283,7 +316,10 @@ const Detail = () => {
                                                 }}
                                             >
                                                 {parsedFilePKS.map(
-                                                    (item: string, idx: number) => (
+                                                    (
+                                                        item: string,
+                                                        idx: number,
+                                                    ) => (
                                                         <li key={idx}>
                                                             {item}
                                                         </li>

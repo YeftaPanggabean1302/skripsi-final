@@ -66,11 +66,15 @@ const Detail = () => {
                             </>
                         ) : (
                             <>
-                                <EditButton
-                                    label="FPKK"
-                                    addClass="ml-2"
-                                    url={`${RouteTJSL.EditFpkk}/${details.id}`}
-                                />
+                                {PermissionCheck([
+                                    PermissionTJSL.tjslBastEdit.toString(),
+                                ]) && (
+                                    <EditButton
+                                        label={" BAST"}
+                                        addClass="ml-2"
+                                        url={`${RouteTJSL.EditBast}/${details.id}`}
+                                    />
+                                )}
 
                                 {details?.status === "Draft" && (
                                     <DeleteButton

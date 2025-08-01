@@ -51,7 +51,8 @@ interface DetailProps {
 }
 
 const Detail = () => {
-    const { details: initialDetails, picOptions } = usePage().props as any as DetailProps;
+    const { details: initialDetails, picOptions } = usePage()
+        .props as any as DetailProps;
 
     const [details, setDetails] = useState(initialDetails);
     const dokument = details.dokuments || [];
@@ -63,7 +64,6 @@ const Detail = () => {
 
     const dokumentAssesment = details.dokuments_assesment || [];
     const firstFileNameAssesment = dokumentAssesment[0];
-
 
     const refreshDetails = async () => {
         try {
@@ -134,11 +134,15 @@ const Detail = () => {
                                         url={`${EndPointRouteTJSL.SuratPernyataanDownload}/${details.id}`}
                                     />
                                 )}
-                                <EditButton
-                                    label="Surat Pernyataan"
-                                    addClass="ml-1 btn-sm"
-                                    url={`${RouteTJSL.EditSuratPernyataan}/${details.id}`}
-                                />
+                                {PermissionCheck([
+                                    PermissionTJSL.tjslSuratPernyataanEdit.toString(),
+                                ]) && (
+                                    <EditButton
+                                        label={" Surat Pernyataan"}
+                                        addClass="ml-2"
+                                        url={`${RouteTJSL.EditSuratPernyataan}/${details.id}`}
+                                    />
+                                )}
                                 {details.status?.status === "Draft" && (
                                     <DeleteButton
                                         addClass="ml-1 btn-sm"
@@ -169,7 +173,10 @@ const Detail = () => {
                                         label: "Tahun Penerimaan Bantuan",
                                         key: "tahun_penerimaan_bantuan",
                                     },
-                                    { label: "Nomor Proposal", key: "no_proposal" },
+                                    {
+                                        label: "Nomor Proposal",
+                                        key: "no_proposal",
+                                    },
                                     {
                                         label: "Nama Lembaga Penerima Bantuan",
                                         key: "nama_lembaga_penerima_bantuan",
@@ -205,31 +212,54 @@ const Detail = () => {
                                     },
                                 ]}
                                 data={{
-                                    tahun_penerimaan_bantuan: details.tahun || "-",
-                                    no_proposal: details.proposal?.no_proposal || "-",
+                                    tahun_penerimaan_bantuan:
+                                        details.tahun || "-",
+                                    no_proposal:
+                                        details.proposal?.no_proposal || "-",
                                     nama_lembaga_penerima_bantuan:
-                                        details.proposal?.lembaga_penerima_bantuan?.nama ||
+                                        details.proposal
+                                            ?.lembaga_penerima_bantuan?.nama ||
                                         "-",
                                     alamat_lembaga_penerima_bantuan:
-                                        details.proposal?.lembaga_penerima_bantuan?.alamat ||
-                                        "-",
+                                        details.proposal
+                                            ?.lembaga_penerima_bantuan
+                                            ?.alamat || "-",
                                     nama_file_assessment:
                                         firstFileNameAssesment || "-",
                                     nominal_yang_disetujui:
-                                        details.proposal?.assessment?.jumlah_bantuan_disetujui ||
-                                        0,
-                                    tanggal_assessment: details.proposal?.assessment?.tanggal_assessment
-                                        ? new Date(details.proposal.assessment.tanggal_assessment)
-                                            .toLocaleDateString("id-ID", { day: "2-digit", month: "2-digit", year: "numeric" })
+                                        details.proposal?.assessment
+                                            ?.jumlah_bantuan_disetujui || 0,
+                                    tanggal_assessment: details.proposal
+                                        ?.assessment?.tanggal_assessment
+                                        ? new Date(
+                                              details.proposal.assessment.tanggal_assessment,
+                                          ).toLocaleDateString("id-ID", {
+                                              day: "2-digit",
+                                              month: "2-digit",
+                                              year: "numeric",
+                                          })
                                         : "-",
-                                    tanggal_surat_pernyataan: details.tanggal_surat
-                                        ? new Date(details.tanggal_surat).toLocaleDateString("id-ID", { day: "2-digit", month: "2-digit", year: "numeric" })
-                                        : "-",
+                                    tanggal_surat_pernyataan:
+                                        details.tanggal_surat
+                                            ? new Date(
+                                                  details.tanggal_surat,
+                                              ).toLocaleDateString("id-ID", {
+                                                  day: "2-digit",
+                                                  month: "2-digit",
+                                                  year: "numeric",
+                                              })
+                                            : "-",
                                     pic_pt_smi: details.users?.name || "-",
                                     diperlukan_pks:
-                                        details.pks === "1" ? 'Ya' :
-                                            details.pks === "0" ? 'Tidak' : "-",
-                                    dokument: dokument.length > 0 ? textDokument : "-",
+                                        details.pks === "1"
+                                            ? "Ya"
+                                            : details.pks === "0"
+                                            ? "Tidak"
+                                            : "-",
+                                    dokument:
+                                        dokument.length > 0
+                                            ? textDokument
+                                            : "-",
                                 }}
                                 toCurrencyColumn={["nominal_yang_disetujui"]}
                             />

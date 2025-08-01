@@ -32,7 +32,10 @@ const Index = () => {
                 dateFormatColumn={["tanggal"]}
                 picOptions={[]}
                 toCurrencyColumn={["nilai_pencairan"]}
-                showButtonAdd={!canChangePic}
+                showButtonAdd={
+                    !canChangePic &&
+                    PermissionCheck([PermissionTJSL.tjslFpkkCreate.toString()])
+                }
             />
         </MainTJSL>
     );
