@@ -148,17 +148,18 @@ const Detail = () => {
                                 {PermissionCheck([
                                     PermissionTJSL.tjslFsaEdit.toString(),
                                 ]) && (
-                                    <EditButton
-                                        label={" Form Screening Awal"}
-                                        addClass="ml-2"
-                                        url={`${RouteTJSL.EditFSA}/${details.id}`}
-                                    />
-                                )}
-                                <DeleteButton
-                                    addClass="ml-2"
-                                    apiUrl={`${RouteTJSL.DeleteFSA}/${details.id}`}
-                                    redirectUrl={`${RouteTJSL.FSA}`}
-                                />
+                                        <EditButton
+                                            label={" Form Screening Awal"}
+                                            addClass="ml-2"
+                                            url={`${RouteTJSL.EditFSA}/${details.id}`}
+                                        />
+                                    ) && (
+                                        <DeleteButton
+                                            addClass="ml-2"
+                                            apiUrl={`${RouteTJSL.DeleteFSA}/${details.id}`}
+                                            redirectUrl={`${RouteTJSL.FSA}`}
+                                        />
+                                    )}
                             </>
                         )}
                     </div>
