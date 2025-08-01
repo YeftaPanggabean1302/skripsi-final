@@ -494,14 +494,14 @@ const Table = ({
                                     >
                                         <div className="d-flex justify-content-center align-items-center">
                                             <span>
-                                                {col.header == "Action"
-                                                    ? "Aksi"
+                                                {col.header == "Detail"
+                                                    ? "Detil"
                                                     : col.header}
                                             </span>
                                             {col.header !== "Action" &&
                                                 col.header !== "Gambar" &&
                                                 col.header.toLowerCase() !==
-                                                    "aksi" &&
+                                                    "detil" &&
                                                 sorting && (
                                                     <span className="ml-1">
                                                         {sortOrder === null ? (
