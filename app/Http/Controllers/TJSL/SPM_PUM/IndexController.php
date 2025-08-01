@@ -246,14 +246,20 @@ class IndexController extends Controller
                     $kwitansiName = $row['kwitansi'] ?? null;
                     $invoiceName = $row['invoice'] ?? null;
 
-                    if ($kwitansiFile) {
-                        $kwitansiName = fileUploadNameUnix($kwitansiFile->getClientOriginalName());
-                        $kwitansiFile->storeAs('tjsl/uploads/spm_pum/kwitansi', $kwitansiName, 'public');
+                   if ($kwitansiFile) {
+                        $originalName = fileUploadNameUnix(pathinfo($kwitansiFile->getClientOriginalName(), PATHINFO_FILENAME));
+                        $extension = $kwitansiFile->getClientOriginalExtension();
+                        $uniqueKwitansiName = $originalName . '_' . ($i+1) . '.' . $extension;
+                        $kwitansiFile->storeAs('tjsl/uploads/spm_pum/kwitansi', $uniqueKwitansiName, 'public');
+                        $kwitansiName = $uniqueKwitansiName; // Save the unique name to DB
                     }
 
                     if ($invoiceFile) {
-                        $invoiceName = fileUploadNameUnix($invoiceFile->getClientOriginalName());
-                        $invoiceFile->storeAs('tjsl/uploads/spm_pum/invoice', $invoiceName, 'public');
+                        $originalName = fileUploadNameUnix(pathinfo($invoiceFile->getClientOriginalName(), PATHINFO_FILENAME));
+                        $extension = $invoiceFile->getClientOriginalExtension();
+                        $uniqueInvoiceName = $originalName . '_' . ($i+1) . '.' . $extension;
+                        $invoiceFile->storeAs('tjsl/uploads/spm_pum/invoice', $uniqueInvoiceName, 'public');
+                        $invoiceName = $uniqueInvoiceName;
                     }
 
                     if ($rowId && isset($existingTermins[$rowId])) {
