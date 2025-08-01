@@ -127,7 +127,7 @@ class IndexController extends Controller
             })
             ->whereHas('spmPum', function ($q) {
                 $q->whereHas('status', function ($qs) {
-                    $qs->where('status', '!=', 'draft');
+                    $qs->where('status', 'selesai');
                 });
             })
             ->whereDoesntHave('bast')
