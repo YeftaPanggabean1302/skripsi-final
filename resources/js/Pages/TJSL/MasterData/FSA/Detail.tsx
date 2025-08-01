@@ -144,11 +144,15 @@ const Detail = () => {
                                         url={`${EndPointRouteTJSL.FSADownload}/${details.id}`}
                                     />
                                 )}
-                                <EditButton
-                                    label="Form Screening Awal"
-                                    addClass="ml-2"
-                                    url={`${RouteTJSL.EditFSA}/${details.id}`}
-                                />
+                                {PermissionCheck([
+                                    PermissionTJSL.tjslFsaEdit.toString(),
+                                ]) && (
+                                    <EditButton
+                                        label={" Form Screening Awal"}
+                                        addClass="ml-2"
+                                        url={`${RouteTJSL.EditFSA}/${details.id}`}
+                                    />
+                                )}
                                 <DeleteButton
                                     addClass="ml-2"
                                     apiUrl={`${RouteTJSL.DeleteFSA}/${details.id}`}
