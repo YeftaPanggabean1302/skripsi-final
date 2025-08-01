@@ -1,7 +1,9 @@
 import TableTJSL from "@/Components/TJSL/Components/Table/WithTabPane/TableTJSL";
+import { PermissionTJSL } from "@/Enums/PermissionTJSL";
 import { EndPointRouteTJSL, RouteTJSL } from "@/Enums/TJSL/RouteTJSL";
 import MainTJSL from "@/Layouts/MainTJSL";
 import { TableProposalColumns } from "@/Modules/TJSL/Data/Table";
+import { PermissionCheck } from "@/Utils/PermissionCheck";
 import { usePage } from "@inertiajs/inertia-react";
 import React from "react";
 
@@ -19,7 +21,9 @@ const Index = () => {
                 <TableTJSL
                     linkAdd={`${RouteTJSL.CreateProposal}`}
                     linkDetail={`${RouteTJSL.DetailProposal}`}
-                    showButtonAdd={true}
+                    showButtonAdd={PermissionCheck([
+                        PermissionTJSL.tjslProposalCreate.toString(),
+                    ])}
                     tabs={[
                         {
                             key: "mytask",
