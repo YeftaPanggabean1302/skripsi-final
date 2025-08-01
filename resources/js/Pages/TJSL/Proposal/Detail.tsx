@@ -6,9 +6,11 @@ import TakeoverButton from "@/Components/TJSL/Components/Buttons/TakeoverButton"
 import CardNoHeader from "@/Components/TJSL/Components/Cards/CardNoHeader";
 import WorkLogHistory from "@/Components/TJSL/Components/LogHistoryAno/WorkLogHistory";
 import VerticalTableTJSL from "@/Components/TJSL/Components/Table/VerticalTableTJSL";
+import { PermissionTJSL } from "@/Enums/PermissionTJSL";
 import { EndPointRouteTJSL, RouteTJSL } from "@/Enums/TJSL/RouteTJSL";
 import DetailTJSL from "@/Layouts/Components/DetailTJSL";
 import MainTJSL from "@/Layouts/MainTJSL";
+import { PermissionCheck } from "@/Utils/PermissionCheck";
 import { usePage } from "@inertiajs/inertia-react";
 import React from "react";
 
@@ -176,16 +178,24 @@ const Detail = ({ proposal }: DetailProps) => {
                         {curUser.info.id == proposal.users_pic_id &&
                             proposal.status === "Draft" && (
                                 <>
-                                    <EditButton
-                                        label={" Proposal"}
-                                        addClass="ml-2"
-                                        url={`${RouteTJSL.EditProposal}/${proposal.id}`}
-                                    />
-                                    <DeleteButton
-                                        addClass="ml-2"
-                                        apiUrl={`${EndPointRouteTJSL.ProposalDelete}/${proposal.id}`}
-                                        redirectUrl={`${RouteTJSL.Proposal}`}
-                                    />
+                                    {PermissionCheck([
+                                        PermissionTJSL.tjslProposalEdit.toString(),
+                                    ]) && (
+                                        <EditButton
+                                            label={" Proposal"}
+                                            addClass="ml-2"
+                                            url={`${RouteTJSL.EditProposal}/${proposal.id}`}
+                                        />
+                                    )}
+                                    {PermissionCheck([
+                                        PermissionTJSL.tjslProposalDelete.toString(),
+                                    ]) && (
+                                        <DeleteButton
+                                            addClass="ml-2"
+                                            apiUrl={`${EndPointRouteTJSL.ProposalDelete}/${proposal.id}`}
+                                            redirectUrl={`${RouteTJSL.Proposal}`}
+                                        />
+                                    )}
                                 </>
                             )}
                     </div>
