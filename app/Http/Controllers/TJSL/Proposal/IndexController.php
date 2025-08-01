@@ -1149,24 +1149,26 @@ class IndexController extends Controller
 
             // send notificationFrom
             $sendNotification->sendPicChangedNotification(
-                $oldPic->email, 
-                $proposal->no_proposal, 
-                $proposal->lembagaPenerimaBantuan->nama, 
-                $proposal->stakeholder->nama, 
-                $oldPic->name, 
-                $newPic->name, 
-                $oldPic->name
+                $oldPic->email,
+                $proposal->no_proposal,
+                $proposal->lembagaPenerimaBantuan?->nama,
+                $proposal->stakeholder?->jenis_stakeholder?->nama,
+                $oldPic->name,
+                $newPic->name,
+                $oldPic->name,
+                "Proposal"
             );
 
             // send notificationTo
             $sendNotification->sendPicChangedNotification(
-                $newPic->email, 
-                $proposal->no_proposal, 
-                $proposal->lembagaPenerimaBantuan->nama, 
-                $proposal->stakeholder->nama, 
-                $oldPic->name, 
-                $newPic->name, 
-                $newPic->name
+                $newPic->email,
+                $proposal->no_proposal,
+                $proposal->lembagaPenerimaBantuan?->nama,
+                $proposal->stakeholder?->jenis_stakeholder?->nama,
+                $oldPic->name,
+                $newPic->name,
+                $newPic->name,
+                "Proposal"
             );
 
             // Save Log
