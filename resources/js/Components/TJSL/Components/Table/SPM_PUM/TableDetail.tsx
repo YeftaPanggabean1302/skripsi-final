@@ -332,13 +332,29 @@ export const TableDetail: React.FC<TableDetailProps> = ({
                                                                     e.target
                                                                         .files?.[0];
                                                                 if (file) {
+                                                                    const allowedTypes =
+                                                                        [
+                                                                            "application/pdf",
+                                                                            "image/jpeg",
+                                                                            "image/png",
+                                                                        ];
+                                                                    if (
+                                                                        !allowedTypes.includes(
+                                                                            file.type,
+                                                                        )
+                                                                    ) {
+                                                                        setFileError(
+                                                                            "Only PDF, JPG, PNG files are accepted!",
+                                                                        );
+                                                                        return;
+                                                                    }
                                                                     if (
                                                                         isFileTooLarge(
                                                                             file,
                                                                         )
                                                                     ) {
                                                                         setFileError(
-                                                                            "Maximum size: 10MB",
+                                                                            "File size exceeds the limit of 10 MB.",
                                                                         );
                                                                         return;
                                                                     }
@@ -469,13 +485,29 @@ export const TableDetail: React.FC<TableDetailProps> = ({
                                                                     e.target
                                                                         .files?.[0];
                                                                 if (file) {
+                                                                    const allowedTypes =
+                                                                        [
+                                                                            "application/pdf",
+                                                                            "image/jpeg",
+                                                                            "image/png",
+                                                                        ];
+                                                                    if (
+                                                                        !allowedTypes.includes(
+                                                                            file.type,
+                                                                        )
+                                                                    ) {
+                                                                        setFileError(
+                                                                            "Only PDF, JPG, PNG files are accepted!",
+                                                                        );
+                                                                        return;
+                                                                    }
                                                                     if (
                                                                         isFileTooLarge(
                                                                             file,
                                                                         )
                                                                     ) {
                                                                         setFileError(
-                                                                            "Maximum size: 10MB",
+                                                                            "File size exceeds the limit of 10 MB.",
                                                                         );
                                                                         return;
                                                                     }
