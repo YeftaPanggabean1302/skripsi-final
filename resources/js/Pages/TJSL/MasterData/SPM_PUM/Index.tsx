@@ -1,5 +1,5 @@
 import React from "react";
-import TableTJSL from "@/Components/TJSL/Components/Table/TableTJSL";
+import TableTJSL from "@/Components/TJSL/Components/Table/Assessment/TableTJSL";
 import { EndPointRouteTJSL, RouteTJSL } from "@/Enums/TJSL/RouteTJSL";
 import MainTJSL from "@/Layouts/MainTJSL";
 import {
@@ -15,11 +15,6 @@ const Index = () => {
     const selectedColumns = canChangePic
         ? TableSpmPumPicColumns
         : TableSpmPumColumns;
-
-    const roles =
-        (usePage().props as any).roles ??
-        ([] as Array<{ id: number; name: string }>);
-
     const customFilterStatusOptions = [
         { value: "selesai", label: "Selesai" },
         { value: "draft", label: "Draft" },
@@ -34,7 +29,7 @@ const Index = () => {
             hasSecondTitle={false}
         >
             <TableTJSL
-                // showPicFilter={canChangePic}
+                showPicFilter={canChangePic}
                 linkAdd={
                     !canChangePic ? `${RouteTJSL.CreateSPM_PUM}` : undefined
                 }
@@ -43,12 +38,10 @@ const Index = () => {
                 apiEndpoint={`${EndPointRouteTJSL.SPM_PUMList}`}
                 yearFormatColumn={["tahun", "termin", "sektor_tjsl"]}
                 toCurrencyColumn={["nilai_pencairan"]}
-                // picOptions={[]}
+                picOptions={[]}
                 showButtonAdd={!canChangePic}
-                showCustomFilter={true}
-                showStatusFilter={false}
-                customFilterOptions={customFilterStatusOptions}
-                customFilterPlaceholder="Status"
+                showStatusFilter={true}
+                statusOptions={customFilterStatusOptions}
             />
         </MainTJSL>
     );
