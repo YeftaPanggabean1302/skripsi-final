@@ -236,14 +236,14 @@ class IndexController extends Controller
                 foreach ($fileHasilSurvey as $file) {
                     if ($file) {
                         $newFileName = fileUploadNameUnix($file->getClientOriginalName());
-                        $fileNames[] = $newFileName;
+                        $fileNamesHasilSurvey[] = $newFileName; 
                         $file->storeAs('tjsl/uploads/survei/hasil', $newFileName, 'public');
                     }
                 }
             } else {
-                $newFileName = fileUploadNameUnix($fileData->getClientOriginalName());
-                $fileNames[] = $newFileName;
-                $fileData->storeAs('tjsl/uploads/survei/hasil', $newFileName, 'public');
+                $newFileName = fileUploadNameUnix($fileHasilSurvey->getClientOriginalName());
+                $fileNamesHasilSurvey[] = $newFileName; 
+                $fileHasilSurvey->storeAs('tjsl/uploads/survei/hasil', $newFileName, 'public');
             }
         } else {
             $oldDokumenHasil = $formData['dokumen_hasil_survey'] ?? [];
@@ -286,7 +286,7 @@ class IndexController extends Controller
             'updated_at'     => Carbon::now(),
         ];
         if (!empty($fileNames)) :
-            $save_data['dokumen'] = json_encode($fileNames);
+            $save_data['dokument'] = json_encode($fileNames);
         endif;
 
         if (!empty($fileNamesHasilSurvey)) :
