@@ -122,18 +122,19 @@ const Detail = () => {
                         {PermissionCheck([PermissionTJSL.tjslFsaChangePic]) ? (
                             <>
                                 {/* Hanya tampil Edit PIC PT SMI dan Download jika ada file */}
+
+                                {dokument.length > 0 && firstFileName && (
+                                    <DownloadButton
+                                        addClass="mr-2"
+                                        url={`${EndPointRouteTJSL.FSADownload}/${details.id}`}
+                                    />
+                                )}
                                 <EditPicButton
                                     url={`${EndPointRouteTJSL.FSAEditPic}/${details.id}`}
                                     picOptions={picOptions}
                                     onSuccess={refreshDetails}
                                     currentPic={details.users?.name}
                                 />
-                                {dokument.length > 0 && firstFileName && (
-                                    <DownloadButton
-                                        addClass="ml-2"
-                                        url={`${EndPointRouteTJSL.FSADownload}/${details.id}`}
-                                    />
-                                )}
                             </>
                         ) : (
                             <>
