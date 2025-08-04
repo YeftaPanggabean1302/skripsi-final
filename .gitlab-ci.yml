@@ -1,26 +1,13 @@
 stages:
   - preparation
-  # - testing
 
-# Variables
-variables:
-  MYSQL_ROOT_PASSWORD: secret
-  MYSQL_DATABASE: acl
-  DB_USERNAME: root
-  DB_HOST: mysql
-  RESPONSE_CACHE_ENABLED: "false"
-
-# Speed up builds
 cache:
   key: "$CI_JOB_NAME-$CI_COMMIT_REF_SLUG"
   paths:
-    - vendor
-    - public
+    - vendor/
 
 composer:
   stage: preparation
-  services:
-    - mysql:8.0
   image: edbizarro/gitlab-ci-pipeline-php:7.4-alpine
   script:
     - php -v
@@ -30,10 +17,6 @@ composer:
     - php artisan storage:link
   artifacts:
     paths:
-      - vendor/
       - .env
     expire_in: 1 days
     when: always
-  cache:
-    paths:
-      - vendor/
