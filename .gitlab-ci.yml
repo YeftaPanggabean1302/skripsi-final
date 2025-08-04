@@ -26,9 +26,6 @@ frontend:
   stage: build
   # This job runs directly on the host (shell executor), so assumes yarn & node are globally installed
   script:
-    - eval "$(fnm env)"
-    - export PATH="$(fnm which current | sed 's|/bin/node||')/bin:$PATH"
-    - yarn install
     - yarn prod
   artifacts:
     paths:
