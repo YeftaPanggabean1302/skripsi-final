@@ -24,12 +24,14 @@ composer:
 
 frontend:
   stage: build
+  # This job runs directly on the host (shell executor), so assumes yarn & node are globally installed
   script:
-    - export PATH="$PATH:/run/user/0/fnm_multishells/933456_1754325100298/bin"
-    - which yarn
+    - eval "$(fnm env)"
+    - export PATH="$(fnm which current | sed 's|/bin/node||')/bin:$PATH"
     - yarn install
     - yarn prod
   artifacts:
     paths:
-      - public/build
+      - public/js
+      - public/css
     expire_in: 1 day
