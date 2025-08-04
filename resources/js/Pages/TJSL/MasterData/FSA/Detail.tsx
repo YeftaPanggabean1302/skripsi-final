@@ -153,7 +153,11 @@ const Detail = () => {
                                             addClass="ml-2"
                                             url={`${RouteTJSL.EditFSA}/${details.id}`}
                                         />
-                                    ) && (
+                                    )}
+
+                                {PermissionCheck([
+                                    PermissionTJSL.tjslFsaDelete.toString(),
+                                ]) && (
                                         <DeleteButton
                                             addClass="ml-2"
                                             apiUrl={`${RouteTJSL.DeleteFSA}/${details.id}`}

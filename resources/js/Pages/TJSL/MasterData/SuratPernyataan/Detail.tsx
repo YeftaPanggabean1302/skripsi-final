@@ -137,19 +137,26 @@ const Detail = () => {
                                 {PermissionCheck([
                                     PermissionTJSL.tjslSuratPernyataanEdit.toString(),
                                 ]) && (
-                                    <EditButton
-                                        label={" Surat Pernyataan"}
-                                        addClass="ml-2"
-                                        url={`${RouteTJSL.EditSuratPernyataan}/${details.id}`}
-                                    />
-                                )}
-                                {details.status?.status === "Draft" && (
-                                    <DeleteButton
-                                        addClass="ml-1 btn-sm"
-                                        apiUrl={`${EndPointRouteTJSL.SuratPernyataanDelete}/${details.id}`}
-                                        redirectUrl={`${RouteTJSL.SuratPernyataan}`}
-                                    />
-                                )}
+                                        <EditButton
+                                            label={" Surat Pernyataan"}
+                                            addClass="ml-2"
+                                            url={`${RouteTJSL.EditSuratPernyataan}/${details.id}`}
+                                        />
+                                    )}
+
+                                {PermissionCheck([
+                                    PermissionTJSL.tjslSuratPernyataanDelete.toString(),
+                                ]) && (
+                                        <>
+                                            {details.status?.status === "Draft" && (
+                                                <DeleteButton
+                                                    addClass="ml-1 btn-sm"
+                                                    apiUrl={`${EndPointRouteTJSL.SuratPernyataanDelete}/${details.id}`}
+                                                    redirectUrl={`${RouteTJSL.SuratPernyataan}`}
+                                                />
+                                            )}
+                                        </>
+                                    )}
                             </>
                         )}
                     </div>
@@ -232,30 +239,30 @@ const Detail = () => {
                                     tanggal_assessment: details.proposal
                                         ?.assessment?.tanggal_assessment
                                         ? new Date(
-                                              details.proposal.assessment.tanggal_assessment,
-                                          ).toLocaleDateString("id-ID", {
-                                              day: "2-digit",
-                                              month: "2-digit",
-                                              year: "numeric",
-                                          })
+                                            details.proposal.assessment.tanggal_assessment,
+                                        ).toLocaleDateString("id-ID", {
+                                            day: "2-digit",
+                                            month: "2-digit",
+                                            year: "numeric",
+                                        })
                                         : "-",
                                     tanggal_surat_pernyataan:
                                         details.tanggal_surat
                                             ? new Date(
-                                                  details.tanggal_surat,
-                                              ).toLocaleDateString("id-ID", {
-                                                  day: "2-digit",
-                                                  month: "2-digit",
-                                                  year: "numeric",
-                                              })
+                                                details.tanggal_surat,
+                                            ).toLocaleDateString("id-ID", {
+                                                day: "2-digit",
+                                                month: "2-digit",
+                                                year: "numeric",
+                                            })
                                             : "-",
                                     pic_pt_smi: details.users?.name || "-",
                                     diperlukan_pks:
                                         details.pks === "1"
                                             ? "Ya"
                                             : details.pks === "0"
-                                            ? "Tidak"
-                                            : "-",
+                                                ? "Tidak"
+                                                : "-",
                                     dokument:
                                         dokument.length > 0
                                             ? textDokument

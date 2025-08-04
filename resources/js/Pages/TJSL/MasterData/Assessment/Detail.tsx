@@ -183,21 +183,28 @@ const Detail = () => {
                                 {PermissionCheck([
                                     PermissionTJSL.tjslAssessmentEdit.toString(),
                                 ]) && (
-                                    <>
-                                        <EditButton
-                                            label={" Assessment"}
-                                            addClass="ml-2"
-                                            url={`${RouteTJSL.EditAssessment}/${details.id}`}
-                                        />
-                                        {details.status?.status === "Draft" && (
-                                            <DeleteButton
+                                        <>
+                                            <EditButton
+                                                label={" Assessment"}
                                                 addClass="ml-2"
-                                                apiUrl={`${EndPointRouteTJSL.AssessmentDelete}/${details.id}`}
-                                                redirectUrl={`${RouteTJSL.Assessment}`}
+                                                url={`${RouteTJSL.EditAssessment}/${details.id}`}
                                             />
-                                        )}
-                                    </>
-                                )}
+                                        </>
+                                    )}
+
+                                {PermissionCheck([
+                                    PermissionTJSL.tjslAssessmentDelete.toString(),
+                                ]) && (
+                                        <>
+                                            {details.status?.status === "Draft" && (
+                                                <DeleteButton
+                                                    addClass="ml-2"
+                                                    apiUrl={`${EndPointRouteTJSL.AssessmentDelete}/${details.id}`}
+                                                    redirectUrl={`${RouteTJSL.Assessment}`}
+                                                />
+                                            )}
+                                        </>
+                                    )}
                             </>
                         )}
                     </div>

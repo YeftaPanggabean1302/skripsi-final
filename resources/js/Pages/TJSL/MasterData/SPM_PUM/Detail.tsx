@@ -72,14 +72,14 @@ const Detail = () => {
                                 {PermissionCheck([
                                     PermissionTJSL.tjslSpmPumEdit.toString(),
                                 ]) && (
-                                    <EditButton
-                                        label={" SPM/PUM"}
-                                        addClass="ml-2"
-                                        url={`${RouteTJSL.EditSPM_PUM}/${details.id}`}
-                                    />
-                                )}
+                                        <EditButton
+                                            label={" SPM/PUM"}
+                                            addClass="ml-2"
+                                            url={`${RouteTJSL.EditSPM_PUM}/${details.id}`}
+                                        />
+                                    )}
                                 {PermissionCheck([
-                                    PermissionTJSL.tjslSpmPumEdit.toString(),
+                                    PermissionTJSL.tjslSpmPumDelete.toString(),
                                 ]) &&
                                     details?.status === "Draft" && (
                                         <DeleteButton
@@ -175,9 +175,8 @@ const Detail = () => {
                     <WorkLogHistory
                         header={"SPM/PUM"}
                         message={"log history"}
-                        apiEndpoint={`${EndPointRouteTJSL.SPM_PUMHistoryLog}/${
-                            details?.id ?? 1
-                        }`}
+                        apiEndpoint={`${EndPointRouteTJSL.SPM_PUMHistoryLog}/${details?.id ?? 1
+                            }`}
                     />
                 </div>
             </DetailTJSL>
