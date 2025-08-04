@@ -67,22 +67,28 @@ const Detail = () => {
                         ) : (
                             <>
                                 {PermissionCheck([
-                                    PermissionTJSL.tjslBastEdit.toString(),
+                                    PermissionTJSL.tjslFpkkEdit.toString(),
                                 ]) && (
-                                    <EditButton
-                                        label={" BAST"}
-                                        addClass="ml-2"
-                                        url={`${RouteTJSL.EditBast}/${details.id}`}
-                                    />
-                                )}
+                                        <EditButton
+                                            label={" FPKK"}
+                                            addClass="ml-2"
+                                            url={`${RouteTJSL.EditFpkk}/${details.id}`}
+                                        />
+                                    )}
 
-                                {details?.status === "Draft" && (
-                                    <DeleteButton
-                                        addClass="ml-2"
-                                        apiUrl={`${EndPointRouteTJSL.fpkkDelete}/${details.id}`}
-                                        redirectUrl={`${RouteTJSL.Fpkk}`}
-                                    />
-                                )}
+                                {PermissionCheck([
+                                    PermissionTJSL.tjslFpkkDelete.toString(),
+                                ]) && (
+                                        <>
+                                            {details?.status === "Draft" && (
+                                                <DeleteButton
+                                                    addClass="ml-2"
+                                                    apiUrl={`${EndPointRouteTJSL.fpkkDelete}/${details.id}`}
+                                                    redirectUrl={`${RouteTJSL.Fpkk}`}
+                                                />
+                                            )}
+                                        </>
+                                    )}
                             </>
                         )}
                     </div>
@@ -177,9 +183,8 @@ const Detail = () => {
                     <WorkLogHistory
                         header={"FPKK"}
                         message={"log history"}
-                        apiEndpoint={`${EndPointRouteTJSL.fpkkHistoryLog}/${
-                            details?.id ?? 1
-                        }`}
+                        apiEndpoint={`${EndPointRouteTJSL.fpkkHistoryLog}/${details?.id ?? 1
+                            }`}
                     />
                 </div>
             </DetailTJSL>
