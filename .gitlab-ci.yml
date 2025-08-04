@@ -1,6 +1,6 @@
 stages:
   - preparation
-  # - build
+  - build
 
 cache:
   key: "$CI_JOB_NAME-$CI_COMMIT_REF_SLUG"
@@ -16,20 +16,19 @@ composer:
     - cp .env.example .env
     - php artisan key:generate
     - php artisan storage:link
-    - yarn prod
   artifacts:
     paths:
       - .env
     expire_in: 1 days
     when: always
 
-# frontend:
-#   stage: build
-#   image: node:18-buster
-#   script:
-#     - yarn install
-#     - yarn prod
-#   artifacts:
-#     paths:
-#       - public/build/
-#     expire_in: 1 day
+frontend:
+  stage: build
+  image: node:18  # This image includes both node and yarn
+  script:
+    - yarn install
+    - yarn prod
+  artifacts:
+    paths:
+      - public/build
+    expire_in: 1 day
