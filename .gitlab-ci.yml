@@ -24,8 +24,9 @@ composer:
 
 frontend:
   stage: build
-  image: node:18  # This image includes both node and yarn
   script:
+    - export PATH="$PATH:/run/user/0/fnm_multishells/933456_1754325100298/bin"
+    - which yarn
     - yarn install
     - yarn prod
   artifacts:
