@@ -41,4 +41,4 @@ deploy:
     - echo "Deploying to server..."
     # - rsync -avz public/ user@server:/path/to/deploy/
   only:
-    - 6-ci-cd-setup
+    - dev_adidata
