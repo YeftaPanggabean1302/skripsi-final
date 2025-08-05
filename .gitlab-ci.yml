@@ -1,0 +1,44 @@
+stages:
+  - preparation
+  - build
+  - deploy
+
+cache:
+  key: "$CI_JOB_NAME-$CI_COMMIT_REF_SLUG"
+  paths:
+    - vendor/
+
+composer:
+  stage: preparation
+  image: edbizarro/gitlab-ci-pipeline-php:7.4-alpine
+  script:
+    - php -v
+    - composer install --prefer-dist --no-ansi --no-interaction --no-progress --no-scripts
+    - cp .env.example .env
+    - php artisan key:generate
+    - php artisan storage:link
+  artifacts:
+    paths:
+      - .env
+    expire_in: 1 days
+    when: always
+
+frontend:
+  stage: build
+  script:
+    - yarn install --frozen-lockfile
+    - yarn prod
+  artifacts:
+    paths:
+      - public/js
+      - public/css
+    expire_in: 1 day
+
+deploy:
+  stage: deploy
+  script:
+    # Add your deployment commands here, e.g. rsync, scp, etc.
+    - echo "Deploying to server..."
+    # - rsync -avz public/ user@server:/path/to/deploy/
+  only:
+    - dev_adidata
