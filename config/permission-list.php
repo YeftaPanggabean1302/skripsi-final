@@ -423,4 +423,18 @@ return [
         PermissionConstant::TJSL_BAST_DELETE,
         PermissionConstant::TJSL_BAST_CHANGE_PIC,
     ],
+    'TJSL - ANGGARAN' => [
+        PermissionConstant::TJSL_ANGGARAN_VIEW,
+        PermissionConstant::TJSL_ANGGARAN_CREATE,
+        PermissionConstant::TJSL_ANGGARAN_EDIT,
+        PermissionConstant::TJSL_ANGGARAN_DELETE,
+    ],
+    'TJSL - REKAP PENYALURAN' => [
+        PermissionConstant::TJSL_REKAP_PENYALURAN_LEMBAGA_PENERIMA_BANTUAN_VIEW,
+        PermissionConstant::TJSL_REKAP_PENYALURAN_STAKEHOLDER_VIEW,
+    ],
+    'TJSL - SEKTOR PENYALURAN' => [
+        PermissionConstant::TJSL_SEKTOR_PENYALURAN_LEMBAGA_PENERIMA_BANTUAN_VIEW,
+        PermissionConstant::TJSL_SEKTOR_PENYALURAN_STAKEHOLDER_VIEW,
+    ],
 ];

@@ -1,53 +1,3 @@
-Dashboard,Dashboard Jumlah Proposal
-Dashboard,Dashboard Jumlah Realisasi Program
-Dashboard,Dashboard Presentase Realisasi Anggaran
-Dashboard,Dashboard Rekap Progres Program
-Dashboard,Dashboard Anggaran
-Dashboard,Dashboard Program Berdasarkan Stakeholder
-Dashboard,Dashboard Anggaran Per Wilayah
-Dashboard,Dashboard Sebaran Wilayah Bantuan
-Sektor,Daftar Sektor
-Sektor,Tambah Sektor
-Sektor,Detail Sektor
-Sektor,Edit Sektor
-Sektor,Hapus Sektor
-Template Form,Daftar Template Form
-Template Form,Tambah Template Form
-Template Form,Detail Template Form
-Template Form,Edit Template Form
-Template Form,Hapus Template Form
-Dokumen Pendukung,Daftar Dokumen Pendukung
-Dokumen Pendukung,Tambah Dokumen Pendukung
-Dokumen Pendukung,Detail Dokumen Pendukung
-Dokumen Pendukung,Edit Dokumen Pendukung
-Dokumen Pendukung,Hapus Dokumen Pendukung
-Reminder,Daftar Reminder
-Reminder,Tambah Reminder
-Reminder,Detail Reminder
-Reminder,Edit Reminder
-Template Notifikasi,Daftar Template Notifikasi
-Template Notifikasi,Tambah Template Notifikasi
-Template Notifikasi,Detail Template Notifikasi
-Template Notifikasi,Edit Template Notifikasi
-Wilayah,Daftar Wilayah
-Wilayah,Tambah Wilayah
-Wilayah,Detail Wilayah
-Wilayah,Edit Wilayah
-Wilayah,Hapus Wilayah
-Stakeholder,Daftar Stakeholder
-Stakeholder,Tambah Stakeholder
-Stakeholder,Detail Stakeholder
-Stakeholder,Edit Stakeholder
-Stakeholder,Hapus Stakeholder
-Headcount,Daftar Headcount
-Headcount,Detail Headcount
-Headcount,Tambah Headcount
-Headcount,Edit Headcount
-Headcount,Hapus Headcount
-Whatsapp Template,Daftar Whatsapp Template
-Whatsapp Template,Detail Whatsapp Template
-Whatsapp Template,Tambah Whatsapp Template
-Whatsapp Template,Edit Whatsapp Template
 User,Daftar User
 User,Tambah User
 User,Edit User
@@ -58,100 +8,6 @@ Role,Tambah Role
 Role,Detail Role
 Role,Edit Role
 Role,Hapus Role
-Penerima Bantuan,Daftar Penerima Bantuan
-Penerima Bantuan,Tambah Penerima Bantuan
-Penerima Bantuan,Aksi Tambah Dokumen Pendukung
-Penerima Bantuan,Aksi Update Dokumen Pendukung
-Penerima Bantuan,Detail Penerima Bantuan
-Penerima Bantuan,Edit Penerima Bantuan
-Penerima Bantuan,Hapus Penerima Bantuan
-Proposal,Daftar Proposal
-Proposal,Tambah Proposal
-Proposal,Detail Proposal
-Proposal,Edit Proposal
-Proposal,Hapus Proposal
-Proposal,Proses FSA
-Proposal,Edit FSA
-Proposal,Download FSA Final
-Proposal,Proses Survey Lapangan
-Proposal,Edit Survey Lapangan
-Proposal,Download Survey Final
-Proposal,Proses Assessment
-Proposal,Detail Assessment
-Proposal,Edit Assessment
-Proposal,Download Assessment Final
-Proposal,Edit Proposal Setelah Proposal Selesai
-Memo Penyaluran,Daftar Memo Penyaluran
-Memo Penyaluran,Tambah Memo Penyaluran
-Memo Penyaluran,Detail Memo Penyaluran
-Memo Penyaluran,Edit Memo Penyaluran
-Memo Penyaluran,Hapus Memo Penyaluran
-Memo Penyaluran,Edit Memo Penyaluran Setelah Memo Penyaluran Selesai
-FPKK,Daftar FPKK
-FPKK,Tambah FPKK
-FPKK,Detail FPKK
-FPKK,Edit FPKK
-FPKK,Hapus FPKK
-FPKK,Menambah Beban Headcount
-FPKK,Menyetujui Beban Headcount
-FPKK,Keputusan FPKK
-FPKK,Upload FPKK Final
-FPKK,Edit FPKK Setelah FPKK Selesai
-Draft PKS,Daftar Draft PKS
-Draft PKS,Tambah Draft PKS
-Draft PKS,Edit Draft PKS
-Draft PKS,Hapus Draft PKS
-Draft PKS,Detail Draft PKS
-PKS,Daftar PKS
-PKS,Tambah PKS
-PKS,Detail PKS
-PKS,Edit PKS
-PKS,Keputusan PKS
-PKS,Upload PKS Final
-PKS,Upload PKS Verbal
-PKS,Edit PKS Setelah PKS Selesai
-Pengajuan Legal Review,Daftar Pengajuan Legal Review
-Pengajuan Legal Review,Tambah Pengajuan Legal Review
-Pengajuan Legal Review,Detail Pengajuan Legal Review
-Pengajuan Legal Review,Edit Pengajuan Legal Review
-Pengajuan Legal Review,Hapus Pengajuan Legal Review
-Pengajuan Legal Review,Keputusan Pengajuan Legal Review
-Pengajuan Legal Review,Penunjukkan PIC Legal Review
-Pengajuan Legal Review,Upload Pengajuan Legal Review Final
-Pengajuan Legal Review,Edit Pengajuan Legal Review Setelah Pengajuan Legal Review Selesai
-Legal Review,Daftar Legal Review
-Legal Review,Tambah Legal Review
-Legal Review,Detail Legal Review
-Legal Review,Edit Legal Review
-Legal Review,Hapus Legal Review
-Legal Review,Keputusan Legal Review
-Legal Review,Upload Legal Review Final
-Legal Review,Edit Legal Review Setelah Legal Review Selesai
-BAST,Daftar BAST
-BAST,Tambah BAST
-BAST,Detail BAST
-BAST,Edit BAST
-BAST,Hapus BAST
-BAST,Keputusan BAST
-BAST,Upload BAST Final
-BAST,Edit BAST Setelah BAST Selesai
-SPM/PUM,Daftar SPM/PUM
-SPM/PUM,Tambah SPM/PUM
-SPM/PUM,Detail SPM/PUM
-SPM/PUM,Edit SPM/PUM
-SPM/PUM,Hapus SPM/PUM
-SPM/PUM,Keputusan SPM/PUM
-SPM/PUM,Upload SPM/PUM Final
-SPM/PUM,Edit SPM/PUM Setelah SPM/PUM Selesai
-Pemantauan Program,Daftar Pemantauan Program
-Pemantauan Program,Tambah Pemantauan Program
-Pemantauan Program,Detail Pemantauan Program
-Pemantauan Program,Edit Pemantauan Program
-Pemantauan Program,Hapus Pemantauan Program
-Laporan berdasarkan Sektor,Daftar Laporan Tahapan berdasarkan Sektor
-Laporan berdasarkan Sektor,Daftar Laporan Anggaran berdasarkan Sektor
-Laporan berdasarkan Sektor,Daftar Laporan Alokasi Komitmen Realisasi berdasarkan Sektor
-Laporan berdasarkan Stakeholder,Daftar Laporan Anggaran berdasarkan Stakeholder
 PUMK Lembaga Penyaluran,Pumk Lembaga Penyaluran View Only
 PUMK Lembaga Penyaluran,Pumk Lembaga Penyaluran View
 PUMK Lembaga Penyaluran,Pumk Lembaga Penyaluran Create
@@ -293,3 +149,11 @@ TJSL BAST, Tjsl BAST Create
 TJSL BAST, Tjsl BAST Edit
 TJSL BAST, Tjsl BAST Delete
 TJSL BAST, Tjsl BAST Change Pic
+TJSL Anggaran, Tjsl Anggaran View
+TJSL Anggaran, Tjsl Anggaran Create
+TJSL Anggaran, Tjsl Anggaran Edit
+TJSL Anggaran, Tjsl Anggaran Delete
+TJSL Rekap Penyaluran, Tjsl Lembaga Penerima Bantuan View
+TJSL Rekap Penyaluran, Tjsl Stakeholder View
+TJSL Sektor Penyaluran, Tjsl Lembaga Penerima Bantuan View
+TJSL Sektor Penyaluran, Tjsl Stakeholder View

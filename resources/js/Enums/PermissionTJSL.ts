@@ -135,4 +135,18 @@ export enum PermissionTJSL {
     tjslBastEdit = 'tjsl-bast-edit',
     tjslBastDelete = 'tjsl-bast-delete',
     tjslBastChangePic = 'tjsl-bast-change-pic',
+
+    // Anggaran
+    tjslAnggaranView = 'tjsl-anggaran-view',
+    tjslAnggaranCreate = 'tjsl-anggaran-create',
+    tjslAnggaranEdit = 'tjsl-anggaran-edit',
+    tjslAnggaranDelete = 'tjsl-anggaran-delete',
+
+    // Rekap Penyaluran
+    tjslRekapPenyaluranLembagaPenerimaBantuanView = 'tjsl-rekap-penyaluran-lembaga-penerima-bantuan-view',
+    tjslRekapPenyaluranStakeholderView = 'tjsl-rekap-penyaluran-stakeholder-view',
+
+    // Sektor Penyaluran
+    tjslSektorPenyaluranLembagaPenerimaBantuanView = 'tjsl-sektor-penyaluran-lembaga-penerima-bantuan-view',
+    tjslSektorPenyaluranStakeholderView = 'tjsl-sektor-penyaluran-stakeholder-view',
 }
