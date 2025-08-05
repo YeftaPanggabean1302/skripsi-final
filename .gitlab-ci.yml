@@ -1,6 +1,7 @@
 stages:
   - preparation
   - build
+  - deploy
 
 cache:
   key: "$CI_JOB_NAME-$CI_COMMIT_REF_SLUG"
@@ -32,3 +33,12 @@ frontend:
       - public/js
       - public/css
     expire_in: 1 day
+
+deploy:
+  stage: deploy
+  script:
+    # Add your deployment commands here, e.g. rsync, scp, etc.
+    - echo "Deploying to server..."
+    # - rsync -avz public/ user@server:/path/to/deploy/
+  only:
+    - $MAIN_BRANCH_TEST
