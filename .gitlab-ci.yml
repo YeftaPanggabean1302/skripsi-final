@@ -25,6 +25,7 @@ composer:
 frontend:
   stage: build
   script:
+    - yarn install --frozen-lockfile
     - yarn prod
   artifacts:
     paths:
