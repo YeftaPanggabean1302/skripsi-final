@@ -24,7 +24,6 @@ composer:
 
 frontend:
   stage: build
-  # This job runs directly on the host (shell executor), so assumes yarn & node are globally installed
   script:
     - yarn prod
   artifacts:
