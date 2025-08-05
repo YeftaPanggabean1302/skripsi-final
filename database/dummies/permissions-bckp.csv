@@ -1,0 +1,303 @@
+Dashboard,Dashboard Jumlah Proposal
+Dashboard,Dashboard Jumlah Realisasi Program
+Dashboard,Dashboard Presentase Realisasi Anggaran
+Dashboard,Dashboard Rekap Progres Program
+Dashboard,Dashboard Anggaran
+Dashboard,Dashboard Program Berdasarkan Stakeholder
+Dashboard,Dashboard Anggaran Per Wilayah
+Dashboard,Dashboard Sebaran Wilayah Bantuan
+Sektor,Daftar Sektor
+Sektor,Tambah Sektor
+Sektor,Detail Sektor
+Sektor,Edit Sektor
+Sektor,Hapus Sektor
+Template Form,Daftar Template Form
+Template Form,Tambah Template Form
+Template Form,Detail Template Form
+Template Form,Edit Template Form
+Template Form,Hapus Template Form
+Dokumen Pendukung,Daftar Dokumen Pendukung
+Dokumen Pendukung,Tambah Dokumen Pendukung
+Dokumen Pendukung,Detail Dokumen Pendukung
+Dokumen Pendukung,Edit Dokumen Pendukung
+Dokumen Pendukung,Hapus Dokumen Pendukung
+Reminder,Daftar Reminder
+Reminder,Tambah Reminder
+Reminder,Detail Reminder
+Reminder,Edit Reminder
+Template Notifikasi,Daftar Template Notifikasi
+Template Notifikasi,Tambah Template Notifikasi
+Template Notifikasi,Detail Template Notifikasi
+Template Notifikasi,Edit Template Notifikasi
+Wilayah,Daftar Wilayah
+Wilayah,Tambah Wilayah
+Wilayah,Detail Wilayah
+Wilayah,Edit Wilayah
+Wilayah,Hapus Wilayah
+Stakeholder,Daftar Stakeholder
+Stakeholder,Tambah Stakeholder
+Stakeholder,Detail Stakeholder
+Stakeholder,Edit Stakeholder
+Stakeholder,Hapus Stakeholder
+Headcount,Daftar Headcount
+Headcount,Detail Headcount
+Headcount,Tambah Headcount
+Headcount,Edit Headcount
+Headcount,Hapus Headcount
+Whatsapp Template,Daftar Whatsapp Template
+Whatsapp Template,Detail Whatsapp Template
+Whatsapp Template,Tambah Whatsapp Template
+Whatsapp Template,Edit Whatsapp Template
+User,Daftar User
+User,Tambah User
+User,Edit User
+User,Detail User
+User,Hapus User
+Role,Daftar Role
+Role,Tambah Role
+Role,Detail Role
+Role,Edit Role
+Role,Hapus Role
+Penerima Bantuan,Daftar Penerima Bantuan
+Penerima Bantuan,Tambah Penerima Bantuan
+Penerima Bantuan,Aksi Tambah Dokumen Pendukung
+Penerima Bantuan,Aksi Update Dokumen Pendukung
+Penerima Bantuan,Detail Penerima Bantuan
+Penerima Bantuan,Edit Penerima Bantuan
+Penerima Bantuan,Hapus Penerima Bantuan
+Proposal,Daftar Proposal
+Proposal,Tambah Proposal
+Proposal,Detail Proposal
+Proposal,Edit Proposal
+Proposal,Hapus Proposal
+Proposal,Proses FSA
+Proposal,Edit FSA
+Proposal,Download FSA Final
+Proposal,Proses Survey Lapangan
+Proposal,Edit Survey Lapangan
+Proposal,Download Survey Final
+Proposal,Proses Assessment
+Proposal,Detail Assessment
+Proposal,Edit Assessment
+Proposal,Download Assessment Final
+Proposal,Edit Proposal Setelah Proposal Selesai
+Memo Penyaluran,Daftar Memo Penyaluran
+Memo Penyaluran,Tambah Memo Penyaluran
+Memo Penyaluran,Detail Memo Penyaluran
+Memo Penyaluran,Edit Memo Penyaluran
+Memo Penyaluran,Hapus Memo Penyaluran
+Memo Penyaluran,Edit Memo Penyaluran Setelah Memo Penyaluran Selesai
+FPKK,Daftar FPKK
+FPKK,Tambah FPKK
+FPKK,Detail FPKK
+FPKK,Edit FPKK
+FPKK,Hapus FPKK
+FPKK,Menambah Beban Headcount
+FPKK,Menyetujui Beban Headcount
+FPKK,Keputusan FPKK
+FPKK,Upload FPKK Final
+FPKK,Edit FPKK Setelah FPKK Selesai
+Draft PKS,Daftar Draft PKS
+Draft PKS,Tambah Draft PKS
+Draft PKS,Edit Draft PKS
+Draft PKS,Hapus Draft PKS
+Draft PKS,Detail Draft PKS
+PKS,Daftar PKS
+PKS,Tambah PKS
+PKS,Detail PKS
+PKS,Edit PKS
+PKS,Keputusan PKS
+PKS,Upload PKS Final
+PKS,Upload PKS Verbal
+PKS,Edit PKS Setelah PKS Selesai
+Pengajuan Legal Review,Daftar Pengajuan Legal Review
+Pengajuan Legal Review,Tambah Pengajuan Legal Review
+Pengajuan Legal Review,Detail Pengajuan Legal Review
+Pengajuan Legal Review,Edit Pengajuan Legal Review
+Pengajuan Legal Review,Hapus Pengajuan Legal Review
+Pengajuan Legal Review,Keputusan Pengajuan Legal Review
+Pengajuan Legal Review,Penunjukkan PIC Legal Review
+Pengajuan Legal Review,Upload Pengajuan Legal Review Final
+Pengajuan Legal Review,Edit Pengajuan Legal Review Setelah Pengajuan Legal Review Selesai
+Legal Review,Daftar Legal Review
+Legal Review,Tambah Legal Review
+Legal Review,Detail Legal Review
+Legal Review,Edit Legal Review
+Legal Review,Hapus Legal Review
+Legal Review,Keputusan Legal Review
+Legal Review,Upload Legal Review Final
+Legal Review,Edit Legal Review Setelah Legal Review Selesai
+BAST,Daftar BAST
+BAST,Tambah BAST
+BAST,Detail BAST
+BAST,Edit BAST
+BAST,Hapus BAST
+BAST,Keputusan BAST
+BAST,Upload BAST Final
+BAST,Edit BAST Setelah BAST Selesai
+SPM/PUM,Daftar SPM/PUM
+SPM/PUM,Tambah SPM/PUM
+SPM/PUM,Detail SPM/PUM
+SPM/PUM,Edit SPM/PUM
+SPM/PUM,Hapus SPM/PUM
+SPM/PUM,Keputusan SPM/PUM
+SPM/PUM,Upload SPM/PUM Final
+SPM/PUM,Edit SPM/PUM Setelah SPM/PUM Selesai
+Pemantauan Program,Daftar Pemantauan Program
+Pemantauan Program,Tambah Pemantauan Program
+Pemantauan Program,Detail Pemantauan Program
+Pemantauan Program,Edit Pemantauan Program
+Pemantauan Program,Hapus Pemantauan Program
+Laporan berdasarkan Sektor,Daftar Laporan Tahapan berdasarkan Sektor
+Laporan berdasarkan Sektor,Daftar Laporan Anggaran berdasarkan Sektor
+Laporan berdasarkan Sektor,Daftar Laporan Alokasi Komitmen Realisasi berdasarkan Sektor
+Laporan berdasarkan Stakeholder,Daftar Laporan Anggaran berdasarkan Stakeholder
+PUMK Lembaga Penyaluran,Pumk Lembaga Penyaluran View Only
+PUMK Lembaga Penyaluran,Pumk Lembaga Penyaluran View
+PUMK Lembaga Penyaluran,Pumk Lembaga Penyaluran Create
+PUMK Lembaga Penyaluran,Pumk Lembaga Penyaluran Edit
+PUMK Lembaga Penyaluran,Pumk Lembaga Penyaluran Delete
+PUMK Sektor Penyaluran,Pumk Sektor Penyaluran View Only
+PUMK Kalkulator Ekonomi,Pumk Kalkulator Ekonomi View Only
+PUMK Kalkulator Ekonomi,Pumk Kalkulator Ekonomi View
+PUMK Kalkulator Ekonomi,Pumk Kalkulator Ekonomi Create
+PUMK Kalkulator Ekonomi,Pumk Kalkulator Ekonomi Edit
+PUMK Kalkulator Ekonomi,Pumk Kalkulator Ekonomi Delete
+PUMK Assessment,Pumk Assessment View
+PUMK Assessment,Pumk Assessment Create
+PUMK Assessment,Pumk Assessment Edit
+PUMK Assessment,Pumk Assessment Delete
+PUMK Memo Penyalur,Pumk Memo Penyalur View
+PUMK Memo Penyalur,Pumk Memo Penyalur Create
+PUMK Memo Penyalur,Pumk Memo Penyalur Edit
+PUMK Memo Penyalur,Pumk Memo Penyalur Delete
+PUMK Perjanjian Kerjasama,Pumk Perjanjian Kerjasama View
+PUMK Perjanjian Kerjasama,Pumk Perjanjian Kerjasama Create
+PUMK Perjanjian Kerjasama,Pumk Perjanjian Kerjasama Edit
+PUMK Perjanjian Kerjasama,Pumk Perjanjian Kerjasama Delete
+PUMK Verifikasi,Pumk Verifikasi View
+PUMK Verifikasi,Pumk Verifikasi Create
+PUMK Verifikasi,Pumk Verifikasi Edit
+PUMK Verifikasi,Pumk Verifikasi Delete
+PUMK FPKK,Pumk FPKK View
+PUMK FPKK,Pumk FPKK Create
+PUMK FPKK,Pumk FPKK Edit
+PUMK FPKK,Pumk FPKK Delete
+PUMK SPM/PUM,Pumk SPM/PUM View
+PUMK SPM/PUM,Pumk SPM/PUM Create
+PUMK SPM/PUM,Pumk SPM/PUM Edit
+PUMK SPM/PUM,Pumk SPM/PUM Delete
+PUMK Mitra Binaan,Pumk Mitra Binaan View
+PUMK Mitra Binaan,Pumk Mitra Binaan Create
+PUMK Mitra Binaan,Pumk Mitra Binaan Edit
+PUMK Mitra Binaan,Pumk Mitra Binaan Delete
+PUMK Kartu Angsuran,Pumk Kartu Angsuran View Only
+PUMK Kartu Angsuran,Pumk Kartu Angsuran View
+PUMK Kartu Angsuran,Pumk Kartu Angsuran Create
+PUMK Kartu Angsuran,Pumk Kartu Angsuran Edit
+PUMK Kartu Angsuran,Pumk Kartu Angsuran Delete
+PUMK Audit Trail,Pumk Audit Trail View
+PUMK Audit Trail,Pumk Audit Trail Export
+PUMK Rekap Penyaluran,Pumk Rekap Penyaluran View Only
+PUMK Covenant, Pumk Covenant Approve
+PUMK Covenant, Pumk Covenant View
+PUMK Covenant, Pumk Covenant Create
+PUMK Covenant, Pumk Covenant Edit
+PUMK Covenant, Pumk Covenant Delete
+PUMK Covenant, Pumk Covenant View Only
+PUMK Notifikasi, PUMK Notifikasi View
+PUMK Notifikasi, PUMK Notifikasi Create
+PUMK Notifikasi, PUMK Notifikasi Edit
+PUMK Notifikasi, PUMK Notifikasi Delete
+TJSL Proposal, Tjsl Proposal View Only
+TJSL Proposal, Tjsl Proposal View
+TJSL Proposal, Tjsl Proposal Create
+TJSL Proposal, Tjsl Proposal Edit
+TJSL Proposal, Tjsl Proposal Delete
+TJSL Proposal, Tjsl Proposal Approve
+TJSL Proposal, Tjsl Proposal Signature
+TJSL Proposal, Tjsl Proposal Change Pic
+TJSL Lembaga Penerima Bantuan, Tjsl Lembaga Penerima Bantuan View Only
+TJSL Lembaga Penerima Bantuan, Tjsl Lembaga Penerima Bantuan View
+TJSL Lembaga Penerima Bantuan, Tjsl Lembaga Penerima Bantuan Create
+TJSL Lembaga Penerima Bantuan, Tjsl Lembaga Penerima Bantuan Edit
+TJSL Lembaga Penerima Bantuan, Tjsl Lembaga Penerima Bantuan Delete
+TJSL Lembaga Penerima Bantuan, Tjsl Lembaga Penerima Bantuan Approve
+TJSL Stakeholder, Tjsl Stakeholder View
+TJSL Stakeholder, Tjsl Stakeholder Create
+TJSL Stakeholder, Tjsl Stakeholder Edit
+TJSL Stakeholder, Tjsl Stakeholder Delete
+TJSL Assessment, Tjsl Assessment View
+TJSL Assessment, Tjsl Assessment Create
+TJSL Assessment, Tjsl Assessment Edit
+TJSL Assessment, Tjsl Assessment Delete
+TJSL Assessment, Tjsl Assessment Change Pic
+TJSL Surat Pernyataan, Tjsl Surat Pernyataan View
+TJSL Surat Pernyataan, Tjsl Surat Pernyataan Create
+TJSL Surat Pernyataan, Tjsl Surat Pernyataan Edit
+TJSL Surat Pernyataan, Tjsl Surat Pernyataan Delete
+TJSL Surat Pernyataan, Tjsl Surat Pernyataan Change Pic
+TJSL Survey, Tjsl Survey View
+TJSL Survey, Tjsl Survey Create
+TJSL Survey, Tjsl Survey Edit
+TJSL Survey, Tjsl Survey Delete
+TJSL Survey, Tjsl Survey Change Pic
+TJSL Memo Payung, Tjsl Memo Payung View
+TJSL Memo Payung, Tjsl Memo Payung Create
+TJSL Memo Payung, Tjsl Memo Payung Edit
+TJSL Memo Payung, Tjsl Memo Payung Delete
+TJSL Memo Penyaluran, Tjsl Memo Penyaluran View
+TJSL Memo Penyaluran, Tjsl Memo Penyaluran Create
+TJSL Memo Penyaluran, Tjsl Memo Penyaluran Edit
+TJSL Memo Penyaluran, Tjsl Memo Penyaluran Delete
+TJSL FSA, Tjsl FSA View
+TJSL FSA, Tjsl FSA Create
+TJSL FSA, Tjsl FSA Edit
+TJSL FSA, Tjsl FSA Delete
+TJSL FSA, Tjsl FSA Change Pic
+TJSL Master Jenis Stakeholder, Tjsl Master Jenis Stakeholder View
+TJSL Master Jenis Stakeholder, Tjsl Master Jenis Stakeholder Create
+TJSL Master Jenis Stakeholder, Tjsl Master Jenis Stakeholder Edit
+TJSL Master Jenis Stakeholder, Tjsl Master Jenis Stakeholder Delete
+TJSL Master Partai, Tjsl Master Partai  View
+TJSL Master Partai, Tjsl Master Partai  Create
+TJSL Master Partai, Tjsl Master Partai  Edit
+TJSL Master Partai, Tjsl Master Partai  Delete
+TJSL Master Tema, Tjsl Master Tema  View
+TJSL Master Tema, Tjsl Master Tema  Create
+TJSL Master Tema, Tjsl Master Tema  Edit
+TJSL Master Tema, Tjsl Master Tema  Delete
+TJSL General Setting, Tjsl General Setting  View
+TJSL General Setting, Tjsl General Setting  Create
+TJSL General Setting, Tjsl General Setting  Edit
+TJSL General Setting, Tjsl General Setting  Delete
+TJSL Master SDG, Tjsl Master SDG  View
+TJSL Master SDG, Tjsl Master SDG  Create
+TJSL Master SDG, Tjsl Master SDG  Edit
+TJSL Master SDG, Tjsl Master SDG  Delete
+TJSL FPKK, Tjsl FPKK View
+TJSL FPKK, Tjsl FPKK Create
+TJSL FPKK, Tjsl FPKK Edit
+TJSL FPKK, Tjsl FPKK Delete
+TJSL FPKK, Tjsl FPKK Change Pic
+TJSL PKS, Tjsl PKS View
+TJSL PKS, Tjsl PKS Edit
+TJSL PKS, Tjsl PKS Change Pic
+TJSL SPM/PUM, Tjsl SPM/PUM View
+TJSL SPM/PUM, Tjsl SPM/PUM Create
+TJSL SPM/PUM, Tjsl SPM/PUM Edit
+TJSL SPM/PUM, Tjsl SPM/PUM Delete
+TJSL SPM/PUM, Tjsl SPM/PUM Change Pic
+TJSL BAST, Tjsl BAST View
+TJSL BAST, Tjsl BAST Create
+TJSL BAST, Tjsl BAST Edit
+TJSL BAST, Tjsl BAST Delete
+TJSL BAST, Tjsl BAST Change Pic
+TJSL Anggaran - Tjsl Anggaran View
+TJSL Anggaran - Tjsl Anggaran Create
+TJSL Anggaran - Tjsl Anggaran Edit
+TJSL Anggaran - Tjsl Anggaran Delete
+TJSL Rekap Penyaluran - Tjsl Lembaga Penerima Bantuan View
+TJSL Rekap Penyaluran - Tjsl Stakeholder View
+TJSL Sektor Penyaluran - Tjsl Lembaga Penerima Bantuan View
+TJSL Sektor Penyaluran - Tjsl Stakeholder View
