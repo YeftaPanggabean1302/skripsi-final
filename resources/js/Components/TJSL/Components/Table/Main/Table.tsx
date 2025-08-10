@@ -498,22 +498,49 @@ const Table = ({
                                                     ? "Detil"
                                                     : col.header}
                                             </span>
-                                            {col.header !== "Action" &&
-                                                col.header !== "Gambar" &&
-                                                col.header.toLowerCase() !==
-                                                    "detil" &&
-                                                sorting && (
-                                                    <span className="ml-1">
-                                                        {sortOrder === null ? (
+                                            {sorting &&
+                                                ![
+                                                    "Action",
+                                                    "Gambar",
+                                                    "Detil",
+                                                    "Detail",
+                                                ].includes(col.header) && (
+                                                    <span
+                                                        className="ml-1"
+                                                        style={{
+                                                            cursor: "pointer",
+                                                        }}
+                                                    >
+                                                        {sortColumn ===
+                                                        col.accessorKey ? (
+                                                            sortOrder ===
+                                                            "asc" ? (
+                                                                <i className="fa fa-arrow-up fs-9" />
+                                                            ) : sortOrder ===
+                                                              "desc" ? (
+                                                                <i className="fa fa-arrow-down fs-9" />
+                                                            ) : (
+                                                                <svg
+                                                                    width="18"
+                                                                    height="18"
+                                                                    viewBox="0 0 21 21"
+                                                                    fill="none"
+                                                                >
+                                                                    <path
+                                                                        d="M7.17188 17.1673V8.83398M7.17188 17.1673L4.67188 14.6673M7.17188 17.1673L9.67188 14.6673M13.8385 3.83398V12.1673M13.8385 3.83398L16.3385 6.33398M13.8385 3.83398L11.3385 6.33398"
+                                                                        stroke="black"
+                                                                        strokeWidth="2"
+                                                                        strokeLinecap="round"
+                                                                        strokeLinejoin="round"
+                                                                    />
+                                                                </svg>
+                                                            )
+                                                        ) : (
                                                             <svg
                                                                 width="18"
                                                                 height="18"
                                                                 viewBox="0 0 21 21"
                                                                 fill="none"
-                                                                xmlns="http://www.w3.org/2000/svg"
-                                                                style={{
-                                                                    cursor: "pointer",
-                                                                }}
                                                             >
                                                                 <path
                                                                     d="M7.17188 17.1673V8.83398M7.17188 17.1673L4.67188 14.6673M7.17188 17.1673L9.67188 14.6673M13.8385 3.83398V12.1673M13.8385 3.83398L16.3385 6.33398M13.8385 3.83398L11.3385 6.33398"
@@ -523,28 +550,6 @@ const Table = ({
                                                                     strokeLinejoin="round"
                                                                 />
                                                             </svg>
-                                                        ) : (
-                                                            sortColumn ===
-                                                                col.accessorKey && (
-                                                                <span
-                                                                    style={{
-                                                                        cursor: "pointer",
-                                                                    }}
-                                                                >
-                                                                    {sortOrder ===
-                                                                    "asc" ? (
-                                                                        <i
-                                                                            className="fa fa-arrow-up fs-9"
-                                                                            aria-hidden="true"
-                                                                        />
-                                                                    ) : (
-                                                                        <i
-                                                                            className="fa fa-arrow-down fs-9"
-                                                                            aria-hidden="true"
-                                                                        />
-                                                                    )}
-                                                                </span>
-                                                            )
                                                         )}
                                                     </span>
                                                 )}

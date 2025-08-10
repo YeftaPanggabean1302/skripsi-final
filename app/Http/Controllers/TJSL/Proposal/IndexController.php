@@ -18,6 +18,7 @@ use App\Domain\TJSL\Traits\Ldap;
 use App\Domain\TJSL\Traits\Proposal;
 use App\Http\Controllers\Controller;
 use App\Services\NotificationService;
+use App\Services\ProposalApprovalNotificationService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -714,7 +715,7 @@ class IndexController extends Controller
         $lembaga_penerima_section = [
             'nama_lembaga_penerima_bantuan' => $lembagaPenerima->nama ?? '',
             'nama_pengusul' => $lembagaPenerima->nama_pic ?? '',
-            'email_lembaga_penyalur_bantuan' => $lembagaPenerima->email ?? '',
+            'email_lembaga_penerima_bantuan' => $lembagaPenerima->email ?? '',
             'alamat' => $lembagaPenerima->alamat ?? '',
             'npwp_lembaga_penyalur_bantuan' => $lembagaPenerima->npwp ?? '',
             'nib_lembaga_penyalur_bantuan' => $lembagaPenerima->nib ?? '',
@@ -1048,6 +1049,9 @@ class IndexController extends Controller
             // Save Log (include alasan/extraReason if needed)
             if ($status_proposal == 5) {
                 $logMsg = "change status proposal to Disetujui";
+                // Send approval email via service
+                $proposalWithRelations = ProposalModels::with(['users'])->find($id);
+                (new ProposalApprovalNotificationService())->sendApprovalEmail($proposalWithRelations);
             }
 
             if ($status_proposal == 6) {

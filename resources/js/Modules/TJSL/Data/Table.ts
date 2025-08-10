@@ -37,7 +37,7 @@ export const TableLembagaPenerimaBantuanColumns = [
     { header: "NIB", accessorKey: "nib" },
     { header: "Nama PIC", accessorKey: "nama_pic" },
     { header: "Status", accessorKey: "kriteria" },
-    { header: "Action", accessorKey: "id" }
+    { header: "Detil", accessorKey: "id" }
 ];
 
 export const TableStakeholderColumns = [

@@ -3,16 +3,11 @@
 namespace App\Http\Controllers\TJSL\LembagaPenerimaBantuan;
 
 use App\Domain\MasterData\Models\Location;
-use App\Domain\PUMK\MasterData\Traits\NumbersFormat;
 use App\Domain\TJSL\LogHistory\Models\LogHistoryTjsl;
 use App\Domain\TJSL\LogHistory\Traits\LogHistoryTjslTraits;
 use App\Domain\TJSL\MasterData\Models\KriteriaLembagaPenyalur;
 use App\Domain\TJSL\MasterData\Models\LembagaPenerimaBantuan;
-use App\Domain\TJSL\MasterData\Models\LembagaPenyalurPenerimaBantuanList;
-use App\Domain\TJSL\MasterData\Models\MasterLembagaPenyalur;
 use App\Domain\TJSL\MasterData\Models\Proposal;
-use App\Domain\TJSL\MasterData\Models\ProposalLembagaPenerima;
-use App\Domain\TJSL\MasterData\Models\ProposalLembagaPenyalur;
 use App\Domain\TJSL\MasterData\Models\Wilayah;
 use App\Http\Controllers\Controller;
 use Carbon\Carbon;
@@ -23,6 +18,7 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
 use ZipArchive;
+use App\Services\LembagaPenerimaBantuanNotificationDokumen;
 
 class IndexController extends Controller
 {
@@ -624,6 +620,7 @@ class IndexController extends Controller
     {
         $files = $request->file('files');
         $paths = [];
+        $sendEmail = new LembagaPenerimaBantuanNotificationDokumen();
 
         try {
             $fileNames = [];
@@ -639,6 +636,9 @@ class IndexController extends Controller
             if ($lembaga) {
                 $lembaga->dokument = json_encode($fileNames);
                 $lembaga->save();
+
+                // Send notification email to approvers (non-blocking)
+                $sendEmail->sendOnUploadDokumen($lembaga->id);
             }
 
             return response()->json([
