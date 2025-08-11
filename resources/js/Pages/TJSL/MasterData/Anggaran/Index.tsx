@@ -5,8 +5,11 @@ import MainTJSL from "@/Layouts/MainTJSL";
 import { TableAnggaranColumns } from "@/Modules/TJSL/Data/Table";
 import { PermissionCheck } from "@/Utils/PermissionCheck";
 import { PermissionTJSL } from "@/Enums/PermissionTJSL";
+import { usePage } from "@inertiajs/inertia-react";
 
 const Index = () => {
+    const { anggaranExists } = usePage().props as any;
+
     return (
         <MainTJSL
             header="Anggaran TJSL"
@@ -29,6 +32,7 @@ const Index = () => {
                 showButtonAdd={PermissionCheck([
                     PermissionTJSL.tjslAnggaranCreate.toString(),
                 ])}
+                disableButtonAdd={anggaranExists}
             />
         </MainTJSL>
     );

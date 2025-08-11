@@ -15,6 +15,7 @@ use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use App\Domain\TJSL\MasterData\Models\MemoPayung; // <-- add
 
 class IndexController extends Controller
 {
@@ -22,10 +23,14 @@ class IndexController extends Controller
 
     public function index()
     {
+        // Check if any exist data on current year
+        $currentYear = date('Y');
+        $anggaranExists = Anggaran::where('tahun', $currentYear)->exists();
+
         // Logic to display the Anggaran index page
         return Inertia::render('TJSL/MasterData/Anggaran/Index', [
             'title' => 'Anggaran',
-            'description' => 'Halaman untuk mengelola anggaran',
+            'anggaranExists' => $anggaranExists,
         ]);
     }
 
@@ -115,9 +120,15 @@ class IndexController extends Controller
             $q->where('status', 'Aktif');
         })->get(['tema as label', 'id']);
 
+        // <-- add: get expected total anggaran from memo payung for current year
+        $expectedAnggaranProgram = MemoPayung::where('tahun', date('Y'))
+            ->orderByDesc('id')
+            ->value('anggaran_program_tjsl') ?? 0;
+
         // Logic to show the form for creating a new Anggaran
         return Inertia::render('TJSL/MasterData/Anggaran/Create', [
             'sektorList' => $listSektor,
+            'anggaranProgramTjsl' => (int) $expectedAnggaranProgram, // <-- add
         ]);
     }
 

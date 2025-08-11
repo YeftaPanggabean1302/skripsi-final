@@ -27,6 +27,13 @@ const Create = () => {
         ? props.sektorList.map((s: any) => s.label)
         : [];
 
+    // <-- add: expected total from Memo Payung (server prop)
+    const expectedTotal: number = Number(props.anggaranProgramTjsl) || 0;
+
+    // <-- add: formatter
+    const formatID = (val: number) =>
+        new Intl.NumberFormat("id-ID").format(Number(val || 0));
+
     // helper to recompute invalid sectors and message
     const recomputeInvalid = (data: Record<string, number>) => {
         const missing = sektorLabels.filter(
@@ -38,6 +45,31 @@ const Create = () => {
                 ? "Data diatas harus diisi semua terlebih dahulu"
                 : null,
         );
+    };
+
+    // <-- add: recompute error on mismatch totals or missing sektor
+    const recomputeAllokasiError = (data: Record<string, number>) => {
+        const missing = sektorLabels.filter(
+            (s) => !data[s] || Number(data[s]) <= 0,
+        );
+        setInvalidSectors(missing);
+
+        const sum = Object.values(data).reduce(
+            (acc, v) => acc + Number(v || 0),
+            0,
+        );
+
+        if (missing.length) {
+            setAlokasiError("Data diatas harus diisi semua terlebih dahulu");
+        } else if (sum !== expectedTotal) {
+            setAlokasiError(
+                `Total tidak sesuai dengan nominal di Memo Payung yaitu : Rp ${formatID(
+                    expectedTotal,
+                )}.`,
+            );
+        } else {
+            setAlokasiError(null);
+        }
     };
 
     function handleChange(field: string) {
@@ -112,10 +144,8 @@ const Create = () => {
                                 value={alokasiData}
                                 onChange={(data) => {
                                     setAlokasiData(data);
-                                    // keep warning/row highlight in sync while user types
-                                    if (invalidSectors.length || alokasiError) {
-                                        recomputeInvalid(data);
-                                    }
+                                    // keep warnings/row highlight updated while typing
+                                    // recomputeAllokasiError(data); // <--- add
                                 }}
                                 errorMessage={alokasiError}
                                 sektorList={sektorLabels}
@@ -174,6 +204,39 @@ const Create = () => {
                                     requiredFields={["tahun"]}
                                     url={EndPointRouteTJSL.AnggaranStore}
                                     setFieldError={setFieldError}
+                                    beforeSubmit={async () => {
+                                        // <--- add: validate before submit
+                                        const data = alokasiData;
+                                        const missing = sektorLabels.filter(
+                                            (s) =>
+                                                !data[s] ||
+                                                Number(data[s]) <= 0,
+                                        );
+                                        const sum = Object.values(data).reduce(
+                                            (acc, v) => acc + Number(v || 0),
+                                            0,
+                                        );
+
+                                        if (missing.length) {
+                                            setInvalidSectors(missing);
+                                            setAlokasiError(
+                                                "Data diatas harus diisi semua terlebih dahulu",
+                                            );
+                                            return false;
+                                        }
+
+                                        if (sum !== expectedTotal) {
+                                            setAlokasiError(
+                                                `Total tidak sesuai dengan nominal di Memo Payung yaitu : Rp ${formatID(
+                                                    expectedTotal,
+                                                )}.`,
+                                            );
+                                            return false;
+                                        }
+
+                                        setAlokasiError(null);
+                                        return true;
+                                    }}
                                 />
                             </div>
                         </div>
