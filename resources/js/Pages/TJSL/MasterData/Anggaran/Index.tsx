@@ -23,7 +23,7 @@ const Index = () => {
                 dateFormatColumn={["tanggal"]}
                 toCurrencyColumn={[
                     "total_alokasi",
-                    "total_komitment",
+                    "total_komitmen",
                     "total_realisasi",
                 ]}
                 showButtonAdd={PermissionCheck([

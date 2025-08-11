@@ -5,6 +5,7 @@ export const RouteTJSL = {
     CreateAnggaran: "/tjsl/anggaran/create",
     DetailAnggaran: "/tjsl/anggaran/detail",
     EditAnggaran: "/tjsl/anggaran/edit",
+    DeleteAnggaran: "/tjsl/anggaran/delete",
 
     UserManagement: "/tjsl/user-management",
     Users: "/tjsl/user-management/users",

@@ -14,4 +14,14 @@ class AnggaranTjsl extends Model
     protected $table = 'anggaran_tjsl';
 
     protected $guarded = ['id'];
+
+    public function anggaranDetails()
+    {
+        return $this->hasMany(AnggaranDetailTjsl::class, 'anggaran_tjsl_id');
+    }
+
+    public function status()
+    {
+        return $this->belongsTo(StatusTJSL::class, 'status_id');
+    }
 }
