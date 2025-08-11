@@ -30,6 +30,7 @@ const SidebarCustomTJSL = () => {
         "bast",
         "setting-parameter",
         "user-management",
+        "anggaran",
     ];
 
     const showDokumenPenyalur = [
@@ -158,6 +159,16 @@ const SidebarCustomTJSL = () => {
                                     ]),
                                     havePermission: PermissionCheck([
                                         PermissionTJSL.tjslStakeholderView.toString(),
+                                    ]),
+                                },
+                                {
+                                    text: "Anggaran TJSL",
+                                    link: "/tjsl/anggaran",
+                                    isActive: RouteActiveCheck(urlAfterTjsl, [
+                                        "anggaran",
+                                    ]),
+                                    havePermission: PermissionCheck([
+                                        PermissionTJSL.tjslAnggaranView.toString(),
                                     ]),
                                 },
                                 {

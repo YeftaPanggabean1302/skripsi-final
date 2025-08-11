@@ -22,7 +22,7 @@ use App\Http\Controllers\TJSL\MasterData\Pks\IndexController as PksController;
 use App\Http\Controllers\TJSL\SPM_PUM\IndexController as SPM_PUMIndexController;
 use App\Http\Controllers\TJSL\MasterData\Bast\IndexController as BastController;
 use App\Http\Controllers\TJSL\UserManagement\IndexController  as UserManagementController;
-
+use App\Http\Controllers\TJSL\Anggaran\IndexController as AnggaranController;
 
 Route::middleware('auth')->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
@@ -414,5 +414,19 @@ Route::middleware('auth')->group(function () {
             Route::middleware('permissiontjsl:' . PermissionConstant::EDIT_ROLE)->post('/update/{id}', [UserManagementController::class, 'rolesUpdate']);
             Route::middleware('permissiontjsl:' . PermissionConstant::HAPUS_ROLE)->post('/delete/{id}', [UserManagementController::class, 'rolesDelete']);
         });
+    });
+
+    Route::prefix('anggaran')->group(function () {
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_ANGGARAN_VIEW)->get('/', [AnggaranController::class, 'index'])->name('anggaran.index');
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_ANGGARAN_CREATE)->get('/create', [AnggaranController::class, 'create'])->name('anggaran.create');
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_ANGGARAN_VIEW)->get('/detail/{id}', [AnggaranController::class, 'detail'])->name('anggaran.detail');
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_ANGGARAN_EDIT)->get('/edit/{id}', [AnggaranController::class, 'edit'])->name('anggaran.edit');
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_ANGGARAN_DELETE)->post('/delete/{id}', [AnggaranController::class, 'delete']);
+
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_ANGGARAN_CREATE)->post('/store', [AnggaranController::class, 'store']);
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_ANGGARAN_EDIT)->post('/update', [AnggaranController::class, 'update']);
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_ANGGARAN_VIEW)->get('/list', [AnggaranController::class, 'list']);
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_ANGGARAN_VIEW)->get("/historylog/{id}", [AnggaranController::class, 'getHistoryLogs']);
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_ANGGARAN_VIEW)->get('/download/{id}', [AnggaranController::class, 'download']);
     });
 });

@@ -284,3 +284,12 @@ export const TableRolesColumns = [
     { header: "Nama Peran", accessorKey: "name" },
     { header: "Detil", accessorKey: "id" }
 ];
+
+export const TableAnggaranColumns = [
+    { header: "Tahun Penyaluran", accessorKey: "tahun" },
+    { header: "Total Alokasi", accessorKey: "total_alokasi" },
+    { header: "Total Komitmen", accessorKey: "total_komitment" },
+    { header: "Total Realisasi", accessorKey: "total_realisasi" },
+    { header: "Status", accessorKey: "status" },
+    { header: "Detil", accessorKey: "id" }
+];
