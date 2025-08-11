@@ -118,20 +118,28 @@ class IndexController extends Controller
             })
             ->values();
 
-        $proposals = Proposal::with('lembagaPenerimaBantuan', 'assessment')
-            ->whereHas('assessment', function ($query) {
+        // Efficient retrieval for large datasets
+        $proposals = [];
+        Proposal::whereHas('assessment', function ($query) {
                 $query->whereHas('status', function ($q) {
                     $q->where('status', '!=', 'draft');
-                })->where('users_pic_id', Auth::user()->id);
+                })
+                ->where('users_pic_id', Auth::user()->id)
+                ->whereIn('memo_penyaluran_ke', function ($sub) {
+                    $sub->select('penyaluran_ke')
+                        ->from('memo_penyaluran_tjsl');
+                });
             })
             ->whereDoesntHave('suratPernyataan')
-            // ->select('id as proposal_id', 'no_proposal')
-            ->get()
-            ->map(function ($proposal) {
-                return [
-                    'id' => $proposal->id,
-                    'no_proposal' => $proposal->no_proposal . ' - ' . $proposal->lembagaPenerimaBantuan->nama,
-                ];
+            ->select('id', 'no_proposal', 'lembaga_penerima_bantuan_id')
+            ->with(['lembagaPenerimaBantuan:id,nama'])
+            ->chunk(1000, function ($chunk) use (&$proposals) {
+                foreach ($chunk as $proposal) {
+                    $proposals[] = [
+                        'id' => $proposal->id,
+                        'no_proposal' => $proposal->no_proposal . ' - ' . ($proposal->lembagaPenerimaBantuan->nama ?? ''),
+                    ];
+                }
             });
 
         $suratPernyataanMemerlukanPKS = json_decode(getSettingTJSL('suratPernyataanMemerlukanPKS'), true);
@@ -478,7 +486,7 @@ class IndexController extends Controller
             if ($getData->suratPernyataan) {
                 $surat_pernyataan_memerlukan_pks = (int)$getData->suratPernyataan->pks === 1 ? 'ya' : 'tidak';
             }
-            
+
             if ($getData->assessment->jumlah_bantuan_disetujui >= $suratPernyataanMemerlukanPKS['value']) {
                 $surat_pernyataan_memerlukan_pks = 'ya';
                 $melewati_ambang_batas = true;

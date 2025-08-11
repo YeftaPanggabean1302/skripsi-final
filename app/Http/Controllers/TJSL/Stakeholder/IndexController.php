@@ -388,7 +388,7 @@ class IndexController extends Controller
             ->get()->toArray();
 
         // array push partai to the beginning of the array
-        if (!in_array($stakeholder->partai_id, array_column($partai, 'id'))) {
+        if (!empty($stakeholder->partai_id) && !in_array($stakeholder->partai_id, array_column($partai, 'id'))) {
             array_unshift($partai, [
                 "id" => $stakeholder->partai->id,
                 "nama" => $stakeholder->partai->nama,

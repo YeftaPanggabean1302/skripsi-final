@@ -30,6 +30,7 @@ const SidebarCustomTJSL = () => {
         "bast",
         "setting-parameter",
         "user-management",
+        "anggaran",
     ];
 
     const showDokumenPenyalur = [
@@ -161,6 +162,16 @@ const SidebarCustomTJSL = () => {
                                     ]),
                                 },
                                 {
+                                    text: "Anggaran TJSL",
+                                    link: "/tjsl/anggaran",
+                                    isActive: RouteActiveCheck(urlAfterTjsl, [
+                                        "anggaran",
+                                    ]),
+                                    havePermission: PermissionCheck([
+                                        PermissionTJSL.tjslAnggaranView.toString(),
+                                    ]),
+                                },
+                                {
                                     text: "Memo Payung",
                                     link: "/tjsl/memo-payung",
                                     isActive: RouteActiveCheck(urlAfterTjsl, [
@@ -199,44 +210,6 @@ const SidebarCustomTJSL = () => {
                                     havePermission: PermissionCheck([
                                         PermissionTJSL.tjslProposalViewOnly.toString(),
                                     ]),
-                                },
-                                PermissionCheck(
-                                    [
-                                        PermissionTJSL.daftarRole.toString(),
-                                        PermissionTJSL.daftarRole.toString(),
-                                    ],
-                                    false,
-                                ) && {
-                                    text: "Peran & Pengguna",
-                                    subMenuOpen:
-                                        showUserManagement.includes(
-                                            currentRoutesTwo,
-                                        ),
-                                    submenuItems: [
-                                        {
-                                            text: "Pengguna",
-                                            link: "/tjsl/user-management/users",
-                                            isActive: RouteActiveCheck(
-                                                urlAfterUserManagement,
-                                                ["users"],
-                                            ),
-                                            havePermission: PermissionCheck([
-                                                PermissionTJSL.daftarRole.toString(),
-                                            ]),
-                                        },
-                                        {
-                                            text: "Peran",
-                                            link: "/tjsl/user-management/roles",
-                                            isActive: RouteActiveCheck(
-                                                urlAfterUserManagement,
-                                                ["roles"],
-                                            ),
-                                            havePermission: PermissionCheck([
-                                                PermissionTJSL.daftarRole.toString(),
-                                            ]),
-                                        },
-                                    ],
-                                    havePermission: true,
                                 },
                                 {
                                     text: "Dokumen Penyaluran",
@@ -417,6 +390,44 @@ const SidebarCustomTJSL = () => {
                                             ),
                                             havePermission: PermissionCheck([
                                                 PermissionTJSL.tjslGeneralSettingView.toString(),
+                                            ]),
+                                        },
+                                    ],
+                                    havePermission: true,
+                                },
+                                PermissionCheck(
+                                    [
+                                        PermissionTJSL.daftarRole.toString(),
+                                        PermissionTJSL.daftarRole.toString(),
+                                    ],
+                                    false,
+                                ) && {
+                                    text: "Peran & Pengguna",
+                                    subMenuOpen:
+                                        showUserManagement.includes(
+                                            currentRoutesTwo,
+                                        ),
+                                    submenuItems: [
+                                        {
+                                            text: "Pengguna",
+                                            link: "/tjsl/user-management/users",
+                                            isActive: RouteActiveCheck(
+                                                urlAfterUserManagement,
+                                                ["users"],
+                                            ),
+                                            havePermission: PermissionCheck([
+                                                PermissionTJSL.daftarRole.toString(),
+                                            ]),
+                                        },
+                                        {
+                                            text: "Peran",
+                                            link: "/tjsl/user-management/roles",
+                                            isActive: RouteActiveCheck(
+                                                urlAfterUserManagement,
+                                                ["roles"],
+                                            ),
+                                            havePermission: PermissionCheck([
+                                                PermissionTJSL.daftarRole.toString(),
                                             ]),
                                         },
                                     ],

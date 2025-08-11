@@ -37,7 +37,7 @@ export const TableLembagaPenerimaBantuanColumns = [
     { header: "NIB", accessorKey: "nib" },
     { header: "Nama PIC", accessorKey: "nama_pic" },
     { header: "Status", accessorKey: "kriteria" },
-    { header: "Action", accessorKey: "id" }
+    { header: "Detil", accessorKey: "id" }
 ];
 
 export const TableStakeholderColumns = [
@@ -282,5 +282,14 @@ export const TableBastPicColumns = [
 
 export const TableRolesColumns = [
     { header: "Nama Peran", accessorKey: "name" },
+    { header: "Detil", accessorKey: "id" }
+];
+
+export const TableAnggaranColumns = [
+    { header: "Tahun Penyaluran", accessorKey: "tahun" },
+    { header: "Total Alokasi", accessorKey: "total_alokasi" },
+    { header: "Total Komitmen", accessorKey: "total_komitment" },
+    { header: "Total Realisasi", accessorKey: "total_realisasi" },
+    { header: "Status", accessorKey: "status" },
     { header: "Detil", accessorKey: "id" }
 ];

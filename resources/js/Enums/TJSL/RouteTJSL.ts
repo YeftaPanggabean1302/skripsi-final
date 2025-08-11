@@ -1,6 +1,11 @@
 export const RouteTJSL = {
     Dashboard: "/tjsl",
 
+    Anggaran: "/tjsl/anggaran",
+    CreateAnggaran: "/tjsl/anggaran/create",
+    DetailAnggaran: "/tjsl/anggaran/detail",
+    EditAnggaran: "/tjsl/anggaran/edit",
+
     UserManagement: "/tjsl/user-management",
     Users: "/tjsl/user-management/users",
     CreateUser: "/tjsl/user-management/users/create",
@@ -119,6 +124,8 @@ export const RouteTJSL = {
     CreateBast : "/tjsl/bast/create",
     DetailBast : "/tjsl/bast/detail",
     EditBast : "/tjsl/bast/edit",
+
+
 };
 
 export const EndPointRouteTJSL = {
@@ -128,6 +135,12 @@ export const EndPointRouteTJSL = {
     UserMasterUpdate: "/tjsl/user-management/users/update",
     UserMasterDelete: "/tjsl/user-management/users/delete",
     UserMasterSyncMaxFlow: "/tjsl/user-management/users/get-maxflow-users",
+
+    AnggaranList: "/tjsl/anggaran/list",
+    AnggaranStore: "/tjsl/anggaran/store",
+    AnggaranUpdate: "/tjsl/anggaran/update",
+    AnggaranDelete: "/tjsl/anggaran/delete",
+    AnggaranHistoryLog: "/tjsl/anggaran/historylog",
 
     RoleMasterList: "/tjsl/user-management/roles/list",
     RoleMasterStore: "/tjsl/user-management/roles/store",
