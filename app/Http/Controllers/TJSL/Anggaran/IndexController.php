@@ -11,6 +11,7 @@ use Illuminate\Http\Request;
 use Inertia\Inertia;
 use App\Domain\TJSL\MasterData\Models\AnggaranDetailTjsl as AnggaranDetail;
 use App\Domain\TJSL\MasterData\Models\AnggaranTjsl as Anggaran;
+use App\Domain\TJSL\MasterData\Models\AssessmentTJSL;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -102,14 +103,22 @@ class IndexController extends Controller
     public function detail($id)
     {
         $anggaran = Anggaran::with(['anggaranDetails.tema', 'status'])->find($id);
+
         if (!$anggaran) {
             return redirect()->route('tjsl.anggaran.index')->with('error', 'Data not found!');
         }
+
+        // check if anggaran can be deleted by checking on assessment_tjsl is exist on current year by getting 'tahun' from proposal
+        $currentYear = date('Y');
+        $canDelete = AssessmentTJSL::whereHas('proposal', function ($query) use ($currentYear) {
+            $query->where('tahun', $currentYear);
+        })->exists();
 
         return Inertia::render('TJSL/MasterData/Anggaran/Detail', [
             'title' => 'Detail Anggaran',
             'details' => $anggaran,
             'anggaranDetails' => $anggaran->anggaranDetails,
+            'canDelete' => !$canDelete, // if assessment_tjsl exist on current year, then cannot delete
         ]);
     }
 

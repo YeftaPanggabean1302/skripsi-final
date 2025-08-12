@@ -212,7 +212,7 @@ class IndexController extends Controller
 
             // Hanya insert ke survey_tjsl jika status selesai
             if (strtolower($status) === 'selesai') {
-                SurveyTjsl::create([
+                $createSurveyTjsl = SurveyTjsl::create([
                     'fsa_id'           => $create->id,
                     'tanggal_survey'   => !empty($formData["tanggal_survei"])
                         ? Carbon::parse($formData["tanggal_survei"])->format('Y-m-d')
@@ -226,6 +226,7 @@ class IndexController extends Controller
 
             // Save Log
             $saveLog = $this->saveLog('form_survey_awal_tjsl', $create->id, "create new record status : " . $status, $curUser->id);
+            $saveLogSurvey = $this->saveLog('survey_tjsl', $createSurveyTjsl->id, "create new record status : - ", $curUser->id);
 
             DB::commit();
 

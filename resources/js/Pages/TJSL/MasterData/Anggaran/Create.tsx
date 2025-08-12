@@ -91,12 +91,12 @@ const Create = () => {
     return (
         <>
             <MainTJSL
-                header="Anggaran"
-                title="Daftar Anggaran"
-                secondTitle="Tambah Baru Anggaran"
+                header="Anggaran Bantuan TJSL"
+                title="Daftar Anggaran Bantuan TJSL Per Tahun"
+                secondTitle="Tambah Baru Anggaran Bantuan TJSL"
                 titleLinks={[RouteTJSL.Anggaran, RouteTJSL.CreateAnggaran]}
             >
-                <CardForm formTitle="Tambah Baru Daftar Anggaran TJSL">
+                <CardForm formTitle="Tambah Baru Daftar Anggaran Bantuan TJSL">
                     <div className="row ">
                         <div className="col-6">
                             <InputForm

@@ -10,7 +10,7 @@ use App\Domain\TJSL\MasterData\Models\SurveyTjsl;
 use App\Domain\TJSL\MasterData\Models\Proposal;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Log;
-use DB;
+use Illuminate\Support\Facades\DB;
 use ZipArchive;
 use App\Domain\IAM\Models\User;
 use App\Services\NotificationService;
@@ -236,13 +236,13 @@ class IndexController extends Controller
                 foreach ($fileHasilSurvey as $file) {
                     if ($file) {
                         $newFileName = fileUploadNameUnix($file->getClientOriginalName());
-                        $fileNamesHasilSurvey[] = $newFileName; 
+                        $fileNamesHasilSurvey[] = $newFileName;
                         $file->storeAs('tjsl/uploads/survei/hasil', $newFileName, 'public');
                     }
                 }
             } else {
                 $newFileName = fileUploadNameUnix($fileHasilSurvey->getClientOriginalName());
-                $fileNamesHasilSurvey[] = $newFileName; 
+                $fileNamesHasilSurvey[] = $newFileName;
                 $fileHasilSurvey->storeAs('tjsl/uploads/survei/hasil', $newFileName, 'public');
             }
         } else {

@@ -12,8 +12,8 @@ const Index = () => {
 
     return (
         <MainTJSL
-            header="Anggaran TJSL"
-            title="Daftar Anggaran"
+            header="Anggaran Bantuan TJSL"
+            title="Daftar Anggaran Bantuan TJSL Per Tahun"
             secondTitle=""
             hasSecondTitle={false}
         >
