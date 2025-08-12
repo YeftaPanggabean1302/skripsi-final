@@ -350,9 +350,6 @@ Route::middleware('auth')->group(function () {
             ->get('/edit/{id}', [SPM_PUMIndexController::class, 'edit'])->name('spm_pum.edit');
         Route::get("/historylog/{id}", [SPM_PUMIndexController::class, 'getHistoryLogs']);
         Route::get('/download/{id}', [SPM_PUMIndexController::class, 'download']);
-
-
-
         Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_SPM_PUM_CREATE)
             ->post("/store", [SPM_PUMIndexController::class, 'store'])->name("spm_pum.store");
         Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_SPM_PUM_EDIT)

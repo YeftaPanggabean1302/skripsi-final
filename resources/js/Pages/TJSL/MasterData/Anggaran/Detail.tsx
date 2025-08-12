@@ -13,7 +13,7 @@ import DeleteButton from "@/Components/TJSL/Components/Buttons/DeleteButton";
 import AnggaranPerSektorTable from "@/Components/TJSL/Components/Table/Anggaran/AnggaranPerSektorTable";
 
 const Detail = () => {
-    const { details, anggaranDetails } = usePage().props as any;
+    const { details, anggaranDetails, canDelete } = usePage().props as any;
 
     const id = details?.id;
     const parsedDetails = Array.isArray(anggaranDetails) ? anggaranDetails : [];
@@ -26,6 +26,7 @@ const Detail = () => {
             ),
         [parsedDetails],
     );
+
     const totalKomitmen = React.useMemo(
         () =>
             parsedDetails.reduce(
@@ -34,6 +35,7 @@ const Detail = () => {
             ),
         [parsedDetails],
     );
+
     const totalRealisasi = React.useMemo(
         () =>
             parsedDetails.reduce(
@@ -42,6 +44,7 @@ const Detail = () => {
             ),
         [parsedDetails],
     );
+
     const pct = React.useCallback(
         (val: number, denom: number) =>
             denom > 0 ? Number(((val / denom) * 100).toFixed(1)) : 0,
@@ -84,9 +87,9 @@ const Detail = () => {
 
     return (
         <MainTJSL
-            header="Anggaran TJSL"
-            title="Daftar Anggaran"
-            secondTitle="Lihat Detil Anggaran"
+            header="Anggaran Bantuan TJSL"
+            title="Daftar Anggaran Bantuan TJSL Per Tahun"
+            secondTitle="Lihat Detil Anggaran Bantuan TJSL"
             titleLinks={[`${RouteTJSL.Anggaran}`]}
         >
             <DetailTJSL>
@@ -123,13 +126,14 @@ const Detail = () => {
                         )}
                         {PermissionCheck([
                             PermissionTJSL.tjslAnggaranDelete.toString(),
-                        ]) && (
-                            <DeleteButton
-                                apiUrl={`${RouteTJSL.DeleteAnggaran}/${id}`}
-                                addClass="mr-2"
-                                redirectUrl={`${RouteTJSL.Anggaran}`}
-                            />
-                        )}
+                        ]) &&
+                            canDelete && (
+                                <DeleteButton
+                                    apiUrl={`${RouteTJSL.DeleteAnggaran}/${id}`}
+                                    addClass="mr-2"
+                                    redirectUrl={`${RouteTJSL.Anggaran}`}
+                                />
+                            )}
                     </div>
                     <div className="col-12 mt-3">
                         <CardNoHeader>

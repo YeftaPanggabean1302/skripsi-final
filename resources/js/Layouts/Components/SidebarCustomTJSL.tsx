@@ -162,7 +162,7 @@ const SidebarCustomTJSL = () => {
                                     ]),
                                 },
                                 {
-                                    text: "Anggaran TJSL",
+                                    text: "Anggaran Bantuan TJSL",
                                     link: "/tjsl/anggaran",
                                     isActive: RouteActiveCheck(urlAfterTjsl, [
                                         "anggaran",
