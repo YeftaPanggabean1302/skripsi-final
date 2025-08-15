@@ -18,4 +18,19 @@ class LembagaPenerimaBantuan extends Model
     {
         return $this->belongsTo(KriteriaLembagaPenyalur::class, 'kriteria_id');
     }
+
+    public function wilayah()
+    {
+        return $this->belongsTo(wilayah::class, 'wilayah_id');
+    }
+
+    public function status()
+    {
+        return $this->belongsTo(StatusTJSL::class, 'status_id', 'id');
+    }
+
+    public function proposal()
+    {
+        return $this->hasMany(Proposal::class, 'lembaga_penerima_bantuan_id');
+    }
 }

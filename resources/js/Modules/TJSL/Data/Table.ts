@@ -40,6 +40,26 @@ export const TableLembagaPenerimaBantuanColumns = [
     { header: "Detil", accessorKey: "id" }
 ];
 
+export const TableLembagaPenerimaBantuanViewOnlyColumns = [
+    { header: "Lembaga Penerima Bantuan", accessorKey: "lembaga_penerima_bantuan" },
+    { header: "Nama PIC Lembaga", accessorKey: "nama_pic" },
+    { header: "Jumlah Kegiatan", accessorKey: "jumlah_kegiatan" },
+    { header: "Total Bantuan", accessorKey: "total_bantuan" },
+    { header: "Status", accessorKey: "status" },
+    { header: "Action", accessorKey: "id" }
+];
+
+export const TableLembagaPenerimaBantuanViewOnlyDetailColumns = [
+    { header: "Tahun Penyaluran", accessorKey: "tahun_penyaluran" },
+    { header: "Nomor Proposal", accessorKey: "nomor_proposal" },
+    { header: "Wilayah Penyaluran", accessorKey: "wilayah_penyaluran" },
+    { header: "Nominal Bantuan Disetujui", accessorKey: "nominal_bantuan_disetujui" },
+    { header: "Sektor Bantuan TJSL", accessorKey: "sektor" },
+    { header: "Program Kegiatan", accessorKey: "program_kegiatan" },
+    { header: "Status", accessorKey: "status" },
+    { header: "Action", accessorKey: "id" }
+];
+
 export const TableStakeholderColumns = [
     { header: "Stakeholder", accessorKey: "jenis_stakeholder" },
     { header: "Nama Pengusul", accessorKey: "nama_pengusul" },

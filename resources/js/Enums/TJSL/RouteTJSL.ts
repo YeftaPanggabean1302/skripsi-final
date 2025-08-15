@@ -41,7 +41,7 @@ export const RouteTJSL = {
     ViewLembagaPenerimaBantuan: "/tjsl/lembaga-penerima-bantuan/view",
     CreateLembagaPenerimaBantuan: "/tjsl/lembaga-penerima-bantuan/create",
     DetailLembagaPenerimaBantuan: "/tjsl/lembaga-penerima-bantuan/detail",
-    DetailViewLembagaPenerimaBantuan: "/tjsl/lembaga-penerima-bantuan/detail/view",
+    DetailViewLembagaPenerimaBantuan: "/tjsl/rekap-penyaluran/lembaga-penerima-bantuan/detail",
     EditLembagaPenerimaBantuan: "/tjsl/lembaga-penerima-bantuan/edit",
 
     FSA: "/tjsl/fsa",
@@ -180,6 +180,7 @@ export const EndPointRouteTJSL = {
     StakeholderSuggestion: "/tjsl/stakeholder/suggestion",
 
     LembagaPenerimaBantuanList: "/tjsl/lembaga-penerima-bantuan/list",
+    LembagaPenerimaBantuanListView: "/tjsl/lembaga-penerima-bantuan/list-view",
 
     StakeholderList: "/tjsl/stakeholder/get-list-stakeholder",
 
@@ -198,6 +199,9 @@ export const EndPointRouteTJSL = {
     LembagaPenerimaCheckNpwp : "/tjsl/lembaga-penerima-bantuan/check-npwp",
     LembagaPenerimaUpdateStatus : "/tjsl/lembaga-penerima-bantuan/update-status",
     LembagaPenerimaRefreshDetail : "/tjsl/lembaga-penerima-bantuan/refresh-detail",
+    LembagaPenerimaGetDataProposalViewOnly : "/tjsl/lembaga-penerima-bantuan/get-detail-view-proposal",
+    LembagaPenerimaGetProgressDokumentasiPenyaluran: "/tjsl/rekap-penyaluran/lembaga-penerima-bantuan/get-progress-dokumentasi-penyaluran",
+    LembagaPenerimaGetProgressDetail: "/tjsl/rekap-penyaluran/lembaga-penerima-bantuan/get-progress-detail",
 
     FSAStore : "/tjsl/fsa/create",
     FSAUpdate : "/tjsl/fsa/edit",

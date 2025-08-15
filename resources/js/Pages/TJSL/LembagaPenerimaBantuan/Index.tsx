@@ -2,7 +2,7 @@ import React from "react";
 import TableTJSL from "@/Components/TJSL/Components/Table/LembagaPenyalur/TableTJSL";
 import { EndPointRouteTJSL, RouteTJSL } from "@/Enums/TJSL/RouteTJSL";
 import MainTJSL from "@/Layouts/MainTJSL";
-import { TableLembagaPenerimaBantuanColumns } from "@/Modules/TJSL/Data/Table";
+import { TableLembagaPenerimaBantuanViewOnlyColumns } from "@/Modules/TJSL/Data/Table";
 
 const Index = () => {
     return (
@@ -15,13 +15,10 @@ const Index = () => {
             <TableTJSL
                 linkAdd={`${RouteTJSL.CreateLembagaPenerimaBantuan}`}
                 linkDetail={`${RouteTJSL.DetailViewLembagaPenerimaBantuan}`}
-                columns={TableLembagaPenerimaBantuanColumns}
-                apiEndpoint={`${EndPointRouteTJSL.LembagaPenerimaBantuanList}`}
-                yearFormatColumn={["kriteria"]}
-                // dateFormatColumn={["tanggal_memo"]}
-                // showButtonAdd={PermissionCheck([
-                //     PermissionPUMK.pumkKalkulatorEkonomiCreate.toString(),
-                // ])}
+                columns={TableLembagaPenerimaBantuanViewOnlyColumns}
+                apiEndpoint={`${EndPointRouteTJSL.LembagaPenerimaBantuanListView}`}
+                yearFormatColumn={["lembaga_penerima_bantuan", "jumlah_kegiatan", "nama_pengusul"]}
+                toCurrencyColumn={["total_bantuan"]}
                 showButtonAdd={false}
             />
         </MainTJSL>

@@ -6,6 +6,7 @@ type CardNested = {
     formTitle: string;
     toolbar?: React.ReactNode;
     addClass?: string;
+    style?: React.CSSProperties;
 };
 
 export const CardNested: React.FC<CardNested> = ({
@@ -13,10 +14,11 @@ export const CardNested: React.FC<CardNested> = ({
     formTitle,
     toolbar,
     addClass = "",
+    style = {},
 }) => {
     return (
         <>
-            <div className={`card card-rounded ${addClass}`}>
+            <div className={`card card-rounded ${addClass}`} style={style}>
                 <div className="card-header bg-transparent d-flex justify-content-between align-items-center">
                     <div className="card-title font-weight-bold mb-0">
                         {formTitle}
