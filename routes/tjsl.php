@@ -435,6 +435,10 @@ Route::middleware('auth')->group(function () {
         });
         Route::prefix('lembaga-penerima-bantuan')->group(function () {
              Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_REKAP_PENYALURAN_LEMBAGA_PENERIMA_BANTUAN_VIEW)
+                ->get("/list-view", [RekapPenyaluranLembagaPenerimaBantuanController::class, 'listView'])->name("rekap-penyaluran.lembaga-penerima-bantuan.list-view");
+        });
+        Route::prefix('lembaga-penerima-bantuan')->group(function () {
+             Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_REKAP_PENYALURAN_LEMBAGA_PENERIMA_BANTUAN_VIEW)
                 ->get("/detail/{id}", [RekapPenyaluranLembagaPenerimaBantuanController::class, 'detailView'])->name("rekap-penyaluran.lembaga-penerima-bantuan.detail");
         });
         Route::prefix('lembaga-penerima-bantuan')->group(function () {
@@ -443,7 +447,7 @@ Route::middleware('auth')->group(function () {
         });
         Route::prefix('lembaga-penerima-bantuan')->group(function () {
              Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_REKAP_PENYALURAN_LEMBAGA_PENERIMA_BANTUAN_VIEW)
-                ->get("/get-detail-view-proposal", [RekapPenyaluranLembagaPenerimaBantuanController::class, 'detailListView'])->name("rekap-penyaluran.lembaga-penerima-bantuan.get-detail-view-proposal");
+                ->get("/get-detail-view-proposal/{id}", [RekapPenyaluranLembagaPenerimaBantuanController::class, 'detailListView'])->name("rekap-penyaluran.lembaga-penerima-bantuan.get-detail-view-proposal");
         });
         Route::prefix('lembaga-penerima-bantuan')->group(function () {
              Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_REKAP_PENYALURAN_LEMBAGA_PENERIMA_BANTUAN_VIEW)
