@@ -21,7 +21,7 @@ class LembagaPenerimaBantuan extends Model
 
     public function wilayah()
     {
-        return $this->belongsTo(wilayah::class, 'wilayah_id');
+        return $this->belongsTo(Wilayah::class, 'wilayah_id');
     }
 
     public function status()
