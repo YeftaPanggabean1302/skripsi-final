@@ -23,6 +23,7 @@ use App\Http\Controllers\TJSL\SPM_PUM\IndexController as SPM_PUMIndexController;
 use App\Http\Controllers\TJSL\MasterData\Bast\IndexController as BastController;
 use App\Http\Controllers\TJSL\UserManagement\IndexController  as UserManagementController;
 use App\Http\Controllers\TJSL\Anggaran\IndexController as AnggaranController;
+use App\Http\Controllers\TJSL\RekapPenyaluran\LembagaPenerimaBantuan\IndexController as RekapPenyaluranLembagaPenerimaBantuanController;
 
 Route::middleware('auth')->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
@@ -425,5 +426,28 @@ Route::middleware('auth')->group(function () {
         Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_ANGGARAN_VIEW)->get('/list', [AnggaranController::class, 'list']);
         Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_ANGGARAN_VIEW)->get("/historylog/{id}", [AnggaranController::class, 'getHistoryLogs']);
         Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_ANGGARAN_VIEW)->get('/download/{id}', [AnggaranController::class, 'download']);
+    });
+
+    Route::prefix('rekap-penyaluran')->group(function () {
+        Route::prefix('lembaga-penerima-bantuan')->group(function () {
+             Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_REKAP_PENYALURAN_LEMBAGA_PENERIMA_BANTUAN_VIEW)
+                ->get("/", [RekapPenyaluranLembagaPenerimaBantuanController::class, 'index'])->name("rekap-penyaluran.lembaga-penerima-bantuan.index");
+        });
+        Route::prefix('lembaga-penerima-bantuan')->group(function () {
+             Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_REKAP_PENYALURAN_LEMBAGA_PENERIMA_BANTUAN_VIEW)
+                ->get("/detail/{id}", [RekapPenyaluranLembagaPenerimaBantuanController::class, 'detailView'])->name("rekap-penyaluran.lembaga-penerima-bantuan.detail");
+        });
+        Route::prefix('lembaga-penerima-bantuan')->group(function () {
+             Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_REKAP_PENYALURAN_LEMBAGA_PENERIMA_BANTUAN_VIEW)
+                ->post("/get-progress-detail", [RekapPenyaluranLembagaPenerimaBantuanController::class, 'detailProgressView'])->name("rekap-penyaluran.lembaga-penerima-bantuan.get-progress-detail");
+        });
+        Route::prefix('lembaga-penerima-bantuan')->group(function () {
+             Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_REKAP_PENYALURAN_LEMBAGA_PENERIMA_BANTUAN_VIEW)
+                ->get("/get-detail-view-proposal", [RekapPenyaluranLembagaPenerimaBantuanController::class, 'detailListView'])->name("rekap-penyaluran.lembaga-penerima-bantuan.get-detail-view-proposal");
+        });
+        Route::prefix('lembaga-penerima-bantuan')->group(function () {
+             Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_REKAP_PENYALURAN_LEMBAGA_PENERIMA_BANTUAN_VIEW)
+                ->get("/get-progress-dokumentasi-penyaluran/{id}", [RekapPenyaluranLembagaPenerimaBantuanController::class, 'getProgressDokumentasiPenyaluran'])->name("rekap-penyaluran.lembaga-penerima-bantuan.get-progress-dokumentasi-penyaluran");
+        });
     });
 });
