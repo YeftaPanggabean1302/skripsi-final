@@ -17,6 +17,7 @@ interface InputFormProperty {
     badgePosition?: "front" | "back";
     withBadge?: boolean;
     wording?: string;
+    onBlur?: () => void; // added
 }
 
 const InputValidationJumlah: React.FC<InputFormProperty> = ({
@@ -35,6 +36,7 @@ const InputValidationJumlah: React.FC<InputFormProperty> = ({
     badgePosition = "front",
     withBadge = false,
     wording = "",
+    onBlur, // added
 }) => {
     const formatValue = (val: string | number) => {
         const numberValue = parseFloat(
@@ -59,6 +61,7 @@ const InputValidationJumlah: React.FC<InputFormProperty> = ({
             const formatted = formatValue(value);
             onChange?.(formatted);
         }
+        onBlur?.(); // invoke external blur
     };
 
     return (

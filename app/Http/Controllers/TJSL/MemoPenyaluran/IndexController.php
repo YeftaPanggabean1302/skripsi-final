@@ -4,9 +4,12 @@ namespace App\Http\Controllers\TJSL\MemoPenyaluran;
 
 use App\Domain\TJSL\LogHistory\Traits\LogHistoryTjslTraits;
 use App\Domain\TJSL\LogHistory\Models\LogHistoryTjsl;
+use App\Domain\TJSL\MasterData\Models\AnggaranDetailTjsl;
+use App\Domain\TJSL\MasterData\Models\AnggaranTjsl;
 use App\Domain\TJSL\MasterData\Models\MemoPayung;
 use App\Domain\TJSL\MasterData\Models\MemoPenyaluran;
 use App\Domain\TJSL\MasterData\Models\AssessmentTJSL;
+use App\Domain\TJSL\MasterData\Models\StatusTJSL;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;
@@ -54,38 +57,38 @@ class IndexController extends Controller
                     ->orWhereRaw('(SELECT SUM(jumlah_bantuan_disetujui) FROM assessment_tjsl WHERE assessment_tjsl.memo_penyaluran_ke = memo_penyaluran_tjsl.penyaluran_ke) like ?', ['%' . $search . '%']);
             });
         }
-            // Filter by year if provided
-            if ($request->has('year') && !empty($request->input('year'))) {
-                $query->where('memo_payung_tjsl.tahun', $request->input('year'));
-            }
-            if ($request->has('status') && !empty($request->input('status'))) {
-                $query->where('status_tjsl.status', $request->input('status'));
-            }
+        // Filter by year if provided
+        if ($request->has('year') && !empty($request->input('year'))) {
+            $query->where('memo_payung_tjsl.tahun', $request->input('year'));
+        }
+        if ($request->has('status') && !empty($request->input('status'))) {
+            $query->where('status_tjsl.status', $request->input('status'));
+        }
 
-            // Sort by request if exist
-            if ($request->has('sortColumn') && !empty($request->input('sortColumn'))) {
-                $query->orderBy($request->input('sortColumn'), $request->input("sortOrder"));
-            } else {
-                $query->orderBy('memo_penyaluran_tjsl.updated_at', "DESC");
-            }
+        // Sort by request if exist
+        if ($request->has('sortColumn') && !empty($request->input('sortColumn'))) {
+            $query->orderBy($request->input('sortColumn'), $request->input("sortOrder"));
+        } else {
+            $query->orderBy('memo_penyaluran_tjsl.updated_at', "DESC");
+        }
 
-            $data = $query->paginate($request->get('per_page', 10));
+        $data = $query->paginate($request->get('per_page', 10));
 
-            $jumlahAnggaranPerTermin = AssessmentTJSL::query()
-                ->whereNotNull('memo_penyaluran_ke')
-                ->select('memo_penyaluran_ke as penyaluran_ke', DB::raw('SUM(jumlah_bantuan_disetujui) as anggaran_program_tjsl'))
-                ->groupBy('memo_penyaluran_ke')
-                ->orderBy('memo_penyaluran_ke')
-                ->get()
-                ->keyBy('penyaluran_ke');
+        $jumlahAnggaranPerTermin = AssessmentTJSL::query()
+            ->whereNotNull('memo_penyaluran_ke')
+            ->select('memo_penyaluran_ke as penyaluran_ke', DB::raw('SUM(jumlah_bantuan_disetujui) as anggaran_program_tjsl'))
+            ->groupBy('memo_penyaluran_ke')
+            ->orderBy('memo_penyaluran_ke')
+            ->get()
+            ->keyBy('penyaluran_ke');
 
-            // Mapping in to the item list
-            $data->getCollection()->transform(function ($item) use ($jumlahAnggaranPerTermin) {
-                $item->anggaran_program_tjsl = $jumlahAnggaranPerTermin[$item->penyaluran_ke]->anggaran_program_tjsl ?? 0;
-                return $item;
-            });
+        // Mapping in to the item list
+        $data->getCollection()->transform(function ($item) use ($jumlahAnggaranPerTermin) {
+            $item->anggaran_program_tjsl = $jumlahAnggaranPerTermin[$item->penyaluran_ke]->anggaran_program_tjsl ?? 0;
+            return $item;
+        });
 
-            return [
+        return [
             'data' => $data,
             'jumlahAnggaranPerTermin' => $jumlahAnggaranPerTermin->values(),
         ];
@@ -111,11 +114,11 @@ class IndexController extends Controller
         if ($request->has('sektor') && !empty($request->input('sektor'))) {
             $query->where('tema_tjsl.tema', $request->input('sektor'));
         }
-        // Filter by tahun proposal 
+        // Filter by tahun proposal
         if ($request->has('tahun') && !empty($request->input('tahun'))) {
             $query->where('proposal_tjsl.tahun', $request->input('tahun'));
         }
-        // Filter by status 
+        // Filter by status
         $query->where('assessment_tjsl.status_id', 4);
 
         $data = $query->paginate($request->get('per_page', 10));
@@ -130,7 +133,7 @@ class IndexController extends Controller
         $memoPayung = MemoPayung::whereNull('deleted_at')
             ->where('status_id', 4)
             ->select('id', 'tahun', 'nomor_memo')
-            ->orderBy('tahun', 'asc') 
+            ->orderBy('tahun', 'asc')
             ->get();
 
         $dataMemoPayung = [];
@@ -138,9 +141,10 @@ class IndexController extends Controller
             $dataMemoPayung[] = [
                 "id" => $value->id,
                 "tahun" => $value->tahun,
-                "nomor_memo" => $value->nomor_memo, 
+                "nomor_memo" => $value->nomor_memo,
             ];
         }
+
         $assessmentPenyaluranKe = AssessmentTJSL::query()
             ->whereNotNull('memo_penyaluran_ke')
             ->join('proposal_tjsl', 'assessment_tjsl.proposal_id', '=', 'proposal_tjsl.id')
@@ -161,6 +165,7 @@ class IndexController extends Controller
             ->groupBy('memo_penyaluran_ke')
             ->orderBy('memo_penyaluran_ke')
             ->get();
+
         return Inertia::render('TJSL/MasterData/MemoPenyaluran/Create', [
             "memoPayungs" => $dataMemoPayung,
             "assessmentPenyaluranKe" => $assessmentPenyaluranKe,
@@ -176,7 +181,7 @@ class IndexController extends Controller
             return redirect()->route("tjsl.memo-penyaluran.index");
         endif;
         // Get Detail Memo Penyaluran
-         $details = MemoPenyaluran::query()
+        $details = MemoPenyaluran::query()
             ->select(
                 'memo_penyaluran_tjsl.id',
                 'memo_penyaluran_tjsl.penyaluran_ke',
@@ -187,10 +192,10 @@ class IndexController extends Controller
                 'memo_payung_tjsl.tahun',
                 'status_tjsl.status',
                 'memo_payung_tjsl.nomor_memo',
-                'memo_payung_tjsl.anggaran_program_tjsl', 
+                'memo_payung_tjsl.anggaran_program_tjsl',
             )
             ->leftJoin('memo_payung_tjsl', 'memo_penyaluran_tjsl.memo_payung_id', '=', 'memo_payung_tjsl.id')
-            ->leftJoin('status_tjsl','memo_penyaluran_tjsl.status_id', '=', 'status_tjsl.id')
+            ->leftJoin('status_tjsl', 'memo_penyaluran_tjsl.status_id', '=', 'status_tjsl.id')
             ->where("memo_penyaluran_tjsl.id", $id)
             ->first();
         if (empty($details)) :
@@ -212,14 +217,13 @@ class IndexController extends Controller
         ]);
     }
 
-
     public function edit($id)
     {
         if (empty($id)) {
             return redirect()->route("tjsl.memo-penyaluran.index");
         }
         $details = MemoPenyaluran::query()
-        ->select(
+            ->select(
                 'memo_penyaluran_tjsl.id',
                 'memo_penyaluran_tjsl.penyaluran_ke',
                 'memo_penyaluran_tjsl.nomor_penyaluran as nomor_memo_penyaluran',
@@ -230,22 +234,22 @@ class IndexController extends Controller
                 'memo_payung_tjsl.tahun',
                 'memo_payung_tjsl.nomor_memo',
                 'status_tjsl.status',
-        )
-        ->leftJoin('memo_payung_tjsl', 'memo_penyaluran_tjsl.memo_payung_id', '=', 'memo_payung_tjsl.id')
-        ->leftJoin('status_tjsl', 'memo_penyaluran_tjsl.status_id', '=', 'status_tjsl.id')
-        ->where('memo_penyaluran_tjsl.id', $id)
-        ->first();
+            )
+            ->leftJoin('memo_payung_tjsl', 'memo_penyaluran_tjsl.memo_payung_id', '=', 'memo_payung_tjsl.id')
+            ->leftJoin('status_tjsl', 'memo_penyaluran_tjsl.status_id', '=', 'status_tjsl.id')
+            ->where('memo_penyaluran_tjsl.id', $id)
+            ->first();
 
         if (empty($details)) {
             return redirect()->route("tjsl.memo_penyaluran.index");
         }
-    
+
         $assessmentPenyaluranKe = AssessmentTJSL::query()
-        ->whereNotNull('memo_penyaluran_ke')
-        ->distinct()
-        ->orderBy('memo_penyaluran_ke')
-        ->pluck('memo_penyaluran_ke')
-        ->toArray();
+            ->whereNotNull('memo_penyaluran_ke')
+            ->distinct()
+            ->orderBy('memo_penyaluran_ke')
+            ->pluck('memo_penyaluran_ke')
+            ->toArray();
 
         // Ambil penyaluran_ke yang sudah dipakai di MemoPenyaluran, kecuali milik data yang sedang diedit
         $usedPenyaluranKe = MemoPenyaluran::query()
@@ -269,7 +273,7 @@ class IndexController extends Controller
     }
 
     public function update(Request $request)
-    {   
+    {
         $id         = $request->input("id");
         $formData = $request->input('form');
         $fileData = $request->file('form.file_memo_penyaluran');
@@ -286,7 +290,7 @@ class IndexController extends Controller
         if (!empty($fileData)) {
             if (is_array($fileData)) {
                 foreach ($fileData as $file) {
-                     $newFileName = fileUploadNameUnix($file->getClientOriginalName());
+                    $newFileName = fileUploadNameUnix($file->getClientOriginalName());
                     $fileNames[] = $newFileName;
                     $file->storeAs('tjsl/uploads/memo_penyaluran', $newFileName, 'public');
                 }
@@ -305,7 +309,7 @@ class IndexController extends Controller
         } else {
             return redirect()->route("tjsl.memo-penyaluran.index")->with('error', 'Status not found!');
         }
-        
+
         $memoPayung_tjsl = DB::table('memo_payung_tjsl')->where('id', $memoPayung)->first();
         if ($memoPayung_tjsl) {
             $memo_payung_id = $memoPayung_tjsl->id;
@@ -319,8 +323,8 @@ class IndexController extends Controller
             'penyaluran_ke'     => $formData['memo_penyaluran_ke'],
             'perihal'           => $formData['perihal_memo_penyaluran'],
             'tanggal'           => !empty($formData['tanggal_memo_penyaluran'])
-                                    ? Carbon::parse($formData['tanggal_memo_penyaluran'])->format('Y-m-d')
-                                    : null,
+                ? Carbon::parse($formData['tanggal_memo_penyaluran'])->format('Y-m-d')
+                : null,
             'dokument'          => json_encode($fileNames ?? []),
             'status_id'         => $status_tjsl->id,
             'updated_by'        => $curUser->id,
@@ -347,11 +351,11 @@ class IndexController extends Controller
         if (empty($id)) {
             return response()->json(['error' => 'ID not provided'], 400);
         }
-        
+
         // Get Detail Memo Penyaluran
-        $details = MemoPenyaluran::with(['memoPayung','users', 'status'])
+        $details = MemoPenyaluran::with(['memoPayung', 'users', 'status'])
             ->where("id", $id)->first();
-            
+
         if (empty($details)) {
             return response()->json(['error' => 'Record not found'], 404);
         }
@@ -361,7 +365,8 @@ class IndexController extends Controller
         ]);
     }
 
-    public function store(Request $request){
+    public function store(Request $request)
+    {
         $formData   = $request->input('form');
         $fileData   = $request->file('form.file_memo_penyaluran');
         $memoPayung   = $formData['memo_payung_id'] ?? null;
@@ -382,33 +387,38 @@ class IndexController extends Controller
                 $fileData->storeAs('tjsl/uploads/memo_penyaluran', $newFileName, 'public');
             }
         }
-        $status_tjsl = DB::table('status_tjsl')->where('status', $status)->first();
-        if ($status_tjsl) {
-            $status_id = $status_tjsl->id;
-        } else {
+
+        $status_tjsl = StatusTJSL::where('status', $status)->first();
+
+        if (!$status_tjsl) {
             return redirect()->route("tjsl.memo-penyaluran.index")->with('error', 'Status not found!');
         }
-        $memoPayung_tjsl = DB::table('memo_payung_tjsl')->where('id', $memoPayung)->first();
+
+        $memoPayung_tjsl = MemoPayung::where('id', $memoPayung)->first();
+
         if ($memoPayung_tjsl) {
             $memo_payung_id = $memoPayung_tjsl->id;
         } else {
             return redirect()->route("tjsl.memo-penyaluran.index")->with('error', 'nomor memo not found!');
         }
-          $save_data = [
-                'memo_payung_id' => $memo_payung_id,
-                'nomor_penyaluran' => $formData['nomor_memo_penyaluran'],
-                'penyaluran_ke' => $formData['penyaluran_ke'],
-                'perihal' => $formData['perihal_memo_penyaluran'],
-                'tanggal' => !empty($formData['tanggal_memo_penyaluran'])
-                    ? Carbon::parse($formData['tanggal_memo_penyaluran'])->format('Y-m-d')
-                    : null,
-                'dokument'=> json_encode($fileNames ?? []),
-                'status_id' => $status_tjsl->id,
-                'created_by' => $curUser->id,
-                'updated_by' => $curUser->id,
-                'created_at' => Carbon::now(),
-                'updated_at' => Carbon::now(),
-            ];
+
+        $save_data = [
+            'memo_payung_id' => $memo_payung_id,
+            'nomor_penyaluran' => $formData['nomor_memo_penyaluran'],
+            'penyaluran_ke' => $formData['penyaluran_ke'],
+            'perihal' => $formData['perihal_memo_penyaluran'],
+            'tanggal' => !empty($formData['tanggal_memo_penyaluran'])
+                ? Carbon::parse($formData['tanggal_memo_penyaluran'])->format('Y-m-d')
+                : null,
+            'dokument' => json_encode($fileNames ?? []),
+            'status_id' => $status_tjsl->id,
+            'created_by' => $curUser->id,
+            'updated_by' => $curUser->id,
+            'created_at' => Carbon::now(),
+            'updated_at' => Carbon::now(),
+        ];
+
+        dd($this->calculateKomitmen($save_data['penyaluran_ke'], $memoPayung_tjsl->tahun));
 
         DB::beginTransaction();
 
@@ -432,10 +442,9 @@ class IndexController extends Controller
     {
         $memo_payung_id = $request->input("memo_payung_id");
         $memoPayung = MemoPayung::find($memo_payung_id);
-        return response()->json([       
-            'memoPayungs'=>$memoPayung,
-         ]);
-         
+        return response()->json([
+            'memoPayungs' => $memoPayung,
+        ]);
     }
 
     public function getSektor(Request $request)
@@ -461,7 +470,7 @@ class IndexController extends Controller
         ];
     }
 
-      public function delete($id)
+    public function delete($id)
     {
         $memoPenyaluran = MemoPenyaluran::find($id);
 
@@ -539,4 +548,60 @@ class IndexController extends Controller
         return response()->download($zipFilePath)->deleteFileAfterSend(true);
     }
 
+    private function calculateKomitmen($memo_ke, $tahun, $reset = false)
+    {
+
+        $komitmen = AssessmentTJSL::where('memo_penyaluran_ke', $memo_ke)
+            ->where('tahun_penyaluran', $tahun)
+            ->get();
+
+        if (!$komitmen) return;
+
+        // Update on anggaran_details_tjsl base on tahun and tema_id on assessment_tjsl
+        $anggaran = AnggaranTjsl::where("tahun", $tahun)->first();
+
+        if (!$anggaran) return;
+
+        // Total all Komitmen
+        $totalKomitmen = $komitmen->sum('jumlah_bantuan_disetujui');
+
+        // Group komitmen by tema_id and sum jumlah_bantuan_disetujui
+        $komitmenByTema = $komitmen->groupBy('tema_id')->map(function ($group) {
+            return $group->sum('jumlah_bantuan_disetujui');
+        });
+
+        // Prepare and perform bulk update for anggaran_details_tjsl
+        foreach ($komitmenByTema as $temaId => $jumlahDisetujui) {
+            $anggaranDetails = $anggaran->anggaranDetails()->where('tema_id', $temaId)->first();
+            if (!$anggaranDetails) continue;
+
+            if (!$reset) {
+                $komitmenPersen = $totalKomitmen > 0 ? round((($jumlahDisetujui + $anggaranDetails->komitmen) / $totalKomitmen) * 100, 2) : 0;
+                $sisaAnggaranKomitmen = $anggaranDetails->alokasi - ($jumlahDisetujui + $anggaranDetails->sisa_anggaran_komitmen);
+                $sisaAnggaranKomitmenPersen = $anggaranDetails->alokasi > 0 ? round(($sisaAnggaranKomitmen / $anggaranDetails->alokasi) * 100, 2) : 0;
+
+                $anggaranDetails->update([
+                    'komitmen' => $jumlahDisetujui,
+                    'komitmen_persen' => $komitmenPersen,
+                    'sisa_anggaran_komitmen' => $sisaAnggaranKomitmen,
+                    'sisa_anggaran_komitmen_persen' => $sisaAnggaranKomitmenPersen,
+                    'updated_by' => Auth::id(),
+                    'updated_at' => Carbon::now(),
+                ]);
+            } else {
+
+                // Reset data
+                $komitmen = $anggaranDetails->komitmen;
+
+                    $anggaranDetails->update([
+                        'komitmen' => 0,
+                        'komitmen_persen' => 0,
+                        'sisa_anggaran_komitmen' => $anggaranDetails->alokasi,
+                        'sisa_anggaran_komitmen_persen' => 100,
+                        'updated_by' => Auth::id(),
+                        'updated_at' => Carbon::now(),
+                    ]);
+            }
+        }
+    }
 }

@@ -17,6 +17,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use App\Domain\TJSL\MasterData\Models\MemoPayung; // <-- add
+use Illuminate\Validation\ValidationException;
 
 class IndexController extends Controller
 {
@@ -45,7 +46,6 @@ class IndexController extends Controller
                 'total_alokasi',
                 'total_komitmen',
                 'total_realisasi',
-                'sisa_anggaran',
                 'st.status',
             );
 
@@ -88,7 +88,6 @@ class IndexController extends Controller
                 'total_alokasi' => $item->total_alokasi == 0 ? '-' : $item->total_alokasi,
                 'total_komitmen' => $item->total_komitmen == 0 ? '-' : $item->total_komitmen,
                 'total_realisasi' => $item->total_realisasi == 0 ? '-' : $item->total_realisasi,
-                'sisa_anggaran' => $item->sisa_anggaran == 0 ? '-' : $item->sisa_anggaran,
                 'status' => $item->status,
                 'created_at' => Carbon::parse($item->created_at)->format('d-m-Y H:i:s'),
                 'updated_at' => Carbon::parse($item->updated_at)->format('d-m-Y H:i:s'),
@@ -186,7 +185,7 @@ class IndexController extends Controller
                 'total_alokasi' => $totalAlokasi,
                 'total_komitmen' => 0,
                 'total_realisasi' => 0,
-                'sisa_anggaran' => $totalAlokasi,
+                'total_sisa_anggaran' => $totalAlokasi, // initial total sisa anggaran is the same as total alokasi
                 'status_id' => $status,
             ]);
 
@@ -195,18 +194,25 @@ class IndexController extends Controller
 
             // Insert Alokasi
             foreach ($alokasi as $item) {
-
                 AnggaranDetail::create([
                     'anggaran_tjsl_id' => $anggaran->id,
                     'tema_id' => $item['id'],
                     'alokasi' => $item['alokasi'],
-                    'alokasi_persen' => $totalAlokasi > 0 ? ($item['alokasi'] / $totalAlokasi) * 100 : 0, // Calculate percentage
+                    'alokasi_persen' => $item['alokasi'] / $totalAlokasi * 100,
+                    'komitmen' => 0,
+                    'komitmen_persen' => 0,
+                    'realisasi' => 0,
+                    'realisasi_persen' => 0,
+                    'sisa_anggaran_komitmen' => $item['alokasi'], // temp
+                    'sisa_anggaran_komitmen_persen' => 100,
+                    'sisa_anggaran_realisasi' => $item['alokasi'], // temp
+                    'sisa_anggaran_realisasi_persen' => 100,
+                    'sisa_anggaran_alokasi' => $item['alokasi'],   // kept for backward usage
                     'created_by' => $curUser->id,
                     'updated_by' => $curUser->id,
                     'created_at' => Carbon::now(),
                     'updated_at' => Carbon::now(),
                 ]);
-
             }
 
             DB::commit();
@@ -263,5 +269,149 @@ class IndexController extends Controller
         return [
             'data' => $query
         ];
+    }
+
+    public function edit($id)
+    {
+        $anggaran = Anggaran::with(['anggaranDetails.tema', 'status'])->find($id);
+
+        if (!$anggaran) {
+            return redirect()->route('tjsl.anggaran.index')->with('error', 'Data not found!');
+        }
+
+        // Get data tema tjsl where status is aktif
+        $listSektor = Tema::whereHas('status', function ($q) {
+            $q->where('status', 'Aktif');
+        })->get(['tema as label', 'id']);
+
+        // Logic to show the form for editing an existing Anggaran
+        return Inertia::render('TJSL/MasterData/Anggaran/Edit', [
+            'title' => 'Edit Anggaran',
+            'anggaran' => $anggaran,
+            'sektorList' => $listSektor,
+        ]);
+    }
+
+    // NEW: update method
+    public function update(Request $request)
+    {
+        $validated = $request->validate([
+            'id' => 'required|integer|exists:anggaran_tjsl,id',
+            'form.tahun' => 'required|integer|min:2000|max:' . (date('Y') + 10),
+            'status' => 'required|integer|exists:status_tjsl,id',
+            'alokasi' => 'required|array|min:1',
+            'alokasi.*.id' => 'required|integer|exists:tema_tjsl,id',
+            'alokasi.*.label' => 'required|string',
+            'alokasi.*.alokasi' => 'required|integer|min:1',
+            'alokasi.*.sisa' => 'sometimes|integer|min:0', // <-- accept remaining nominal
+        ]);
+
+        $id = $validated['id'];
+        $tahun = $validated['form']['tahun'];
+        $statusId = $request->input('status');
+        $curUser = auth()->user();
+        $anggaran = Anggaran::findOrFail($id);
+
+        if (!$anggaran) {
+            return redirect()->route('tjsl.anggaran.index')->with('error', 'Data not found!');
+        }
+
+        $alokasiPayload = collect($validated['alokasi']);
+
+        // Add a validation to check if theres a missing tema from already existing anggaran details
+        // Than check it on assessment_tjsl if the tema is being used
+        // the tema must be activated
+        $activeTemaIds = $anggaran->anggaranDetails()
+            ->pluck('tema_id')
+            ->toArray();
+
+        $providedIds = $alokasiPayload->pluck('id')->unique()->values()->toArray();
+
+        $missing = array_diff($activeTemaIds, $providedIds);
+
+        if (!empty($missing)) {
+            $usedTema = AssessmentTJSL::where('tahun_penyaluran', $tahun)->whereIn('tema_id', $missing)->exists();
+
+            // Show what tema name is missing
+            $missingTemaNames = Tema::whereIn('id', $missing)->pluck('tema')->implode(', ');
+
+            if ($usedTema) {
+                return back()
+                    ->with(['error' => 'Tema (' . $missingTemaNames . ') tidak dapat di non-aktifkan karena sudah digunakan pada assessment tahun ini.']);
+            }
+        }
+
+
+        DB::beginTransaction();
+
+        try {
+
+            $totalAlokasi = $alokasiPayload->sum('alokasi');
+            $totalSisa = $alokasiPayload->sum(fn($item) => $item['sisa'] ?? $item['alokasi']);
+
+            // Update Anggaran
+            $anggaran->update([
+                'tahun' => $tahun,
+                'total_alokasi' => $totalAlokasi,
+                'total_sisa_anggaran' => $totalSisa,
+                'status_id' => $statusId,
+                'updated_by' => $curUser->id,
+                'updated_at' => Carbon::now(),
+            ]);
+
+            // Update or create AnggaranDetail
+            foreach ($alokasiPayload as $item) {
+
+                // Check if data exist, than update it
+                $anggaranDetail = AnggaranDetail::where('anggaran_tjsl_id', $id)
+                    ->where('tema_id', $item['id'])
+                    ->first();
+
+                if ($anggaranDetail) {
+                    $anggaranDetail->update([
+                        'alokasi' => $item['alokasi'],
+                        'alokasi_persen' => $item['alokasi'] / $totalAlokasi * 100,
+                        'sisa_anggaran_alokasi' => $item['sisa'] ?? $item['alokasi'],
+                        'sisa_anggaran_komitmen' => $item['alokasi'] - $anggaranDetail->komitmen,
+                        'sisa_anggaran_realisasi' => $item['alokasi'] - $anggaranDetail->realisasi,
+                        'sisa_anggaran_komitmen_persen' => ($item['alokasi'] - $anggaranDetail->komitmen) / $item['alokasi'] * 100,
+                        'sisa_anggaran_realisasi_persen' => ($item['alokasi'] - $anggaranDetail->realisasi) / $item['alokasi'] * 100,
+                        'updated_by' => $curUser->id,
+                        'updated_at' => Carbon::now(),
+                    ]);
+                } else {
+                    // If not exist, create new AnggaranDetail
+                    AnggaranDetail::create([
+                        'anggaran_tjsl_id' => $id,
+                        'tema_id' => $item['id'],
+                        'alokasi' => $item['alokasi'],
+                        'alokasi_persen' => $item['alokasi'] / $totalAlokasi * 100,
+                        'sisa_anggaran_alokasi' => $item['sisa'] ?? $item['alokasi'],
+                        'sisa_anggaran_komitmen' => $item['alokasi'],
+                        'sisa_anggaran_komitmen_persen' => 100,
+                        'sisa_anggaran_realisasi' => $item['alokasi'],
+                        'sisa_anggaran_realisasi_persen' => 100,
+                        'created_by' => $curUser->id,
+                        'updated_by' => $curUser->id,
+                        'created_at' => Carbon::now(),
+                        'updated_at' => Carbon::now(),
+                    ]);
+                };
+            }
+
+            DB::commit();
+
+            // Insert Log History
+            $this->saveLog('anggaran_tjsl', $anggaran->id, "Update anggaran", $curUser->id);
+
+            return redirect()->route('tjsl.anggaran.index')->with('success', 'Data updated successfully!');
+        } catch (\Throwable $e) {
+            DB::rollBack();
+
+            dd($e->getMessage());
+
+            Log::error('Error update Anggaran: ' . $e->getMessage());
+            return redirect()->back()->with('error', 'Failed to update data.');
+        }
     }
 }

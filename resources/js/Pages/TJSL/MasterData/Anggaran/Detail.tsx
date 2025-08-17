@@ -45,10 +45,24 @@ const Detail = () => {
         [parsedDetails],
     );
 
-    const pct = React.useCallback(
-        (val: number, denom: number) =>
-            denom > 0 ? Number(((val / denom) * 100).toFixed(1)) : 0,
-        [],
+    const totalSisaAnggaranKomitmen = React.useMemo(
+        () =>
+            parsedDetails.reduce(
+                (sum: number, d: any) =>
+                    sum + Number(d?.sisa_anggaran_komitmen ?? 0),
+                0,
+            ),
+        [parsedDetails],
+    );
+
+    const totalSisaAnggaranRealisasi = React.useMemo(
+        () =>
+            parsedDetails.reduce(
+                (sum: number, d: any) =>
+                    sum + Number(d?.sisa_anggaran_realisasi ?? 0),
+                0,
+            ),
+        [parsedDetails],
     );
 
     const rows = React.useMemo(
@@ -57,22 +71,43 @@ const Detail = () => {
                 const alokasi = Number(d?.alokasi ?? 0);
                 const komitmen = Number(d?.komitmen ?? 0);
                 const realisasi = Number(d?.realisasi ?? 0);
+                const persentaseAlokasiPerSektor = Number(
+                    d?.alokasi_persen ?? 0,
+                );
+                const persentaseKomitmenPerSektor = Number(
+                    d?.komitmen_persen ?? 0,
+                );
+                const persentaseRealisasiPerSektor = Number(
+                    d?.realisasi_persen ?? 0,
+                );
+                const sisa_anggaran_komitmen = Number(
+                    d?.sisa_anggaran_komitmen ?? 0,
+                );
+                const persentaseSisaAnggaranKomitmen = Number(
+                    d?.sisa_anggaran_komitmen_persen ?? 0,
+                );
+                const sisa_anggaran_realisasi = Number(
+                    d?.sisa_anggaran_realisasi ?? 0,
+                );
+                const persentaseSisaAnggaranRealisasi = Number(
+                    d?.sisa_anggaran_realisasi_persen ?? 0,
+                );
+
                 return {
                     sektor: d?.tema?.tema ?? "-",
                     alokasi,
+                    persentaseAlokasiPerSektor,
                     komitmen,
+                    persentaseKomitmenPerSektor,
                     realisasi,
-                    persentaseAlokasiPerSektor: pct(alokasi, totalAlokasi),
-                    persentaseKomitmenPerSektor: pct(komitmen, totalKomitmen),
-                    persentaseRealisasiPerSektor: pct(
-                        realisasi,
-                        totalRealisasi,
-                    ),
-                    persentaseSisaDariAlokasi:
-                        alokasi > 0 ? pct(alokasi - realisasi, alokasi) : 0,
+                    persentaseRealisasiPerSektor,
+                    sisa_anggaran_komitmen,
+                    persentaseSisaAnggaranKomitmen,
+                    sisa_anggaran_realisasi,
+                    persentaseSisaAnggaranRealisasi,
                 };
             }),
-        [parsedDetails, totalAlokasi, totalKomitmen, totalRealisasi, pct],
+        [parsedDetails, totalAlokasi, totalKomitmen, totalRealisasi],
     );
 
     const totalsPercentages = React.useMemo(
@@ -80,9 +115,16 @@ const Detail = () => {
             alokasi: totalAlokasi > 0 ? 100 : 0,
             komitmen: totalKomitmen > 0 ? 100 : 0,
             realisasi: totalRealisasi > 0 ? 100 : 0,
-            sisaDariAlokasi: pct(totalAlokasi - totalRealisasi, totalAlokasi),
+            sisa_anggaran_komitmen: totalSisaAnggaranKomitmen > 0 ? 100 : 0,
+            sisa_anggaran_realisasi: totalSisaAnggaranRealisasi > 0 ? 100 : 0,
         }),
-        [totalAlokasi, totalKomitmen, totalRealisasi, pct],
+        [
+            totalAlokasi,
+            totalKomitmen,
+            totalRealisasi,
+            totalSisaAnggaranKomitmen,
+            totalSisaAnggaranRealisasi,
+        ],
     );
 
     return (

@@ -190,6 +190,7 @@ class IndexController extends Controller
             'proposals' => $proposalOptions,
         ]);
     }
+
     public function store(Request $request)
     {
         $formData = $request->input('form');
@@ -537,7 +538,7 @@ class IndexController extends Controller
         }
 
         $oldPic = $spm_pum->users_pic_id;
-        $oldPicEmail = $spm_pum->usersPic; 
+        $oldPicEmail = $spm_pum->usersPic;
 
         DB::beginTransaction();
 
@@ -648,6 +649,7 @@ class IndexController extends Controller
             return false;
         }
     }
+
     public function download($id)
     {
         $spmPum = Spm_Pum::with('proposal.fpkk.termins')->findOrFail($id);
@@ -701,5 +703,4 @@ class IndexController extends Controller
 
     }
 
-    
 }

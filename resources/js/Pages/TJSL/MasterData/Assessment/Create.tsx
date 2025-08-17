@@ -8,12 +8,13 @@ import SDGsSelect from "@/Components/TJSL/Components/Forms/SDGsSelect";
 import InputFormNoMaxNum from "@/Components/TJSL/Components/Forms/InputFormsNoMaxNum";
 import { EndPointRouteTJSL, RouteTJSL } from "@/Enums/TJSL/RouteTJSL";
 import MainTJSL from "@/Layouts/MainTJSL";
-import { JSONParser } from "@amcharts/amcharts5";
 import { usePage } from "@inertiajs/inertia-react";
 import Axios from "axios";
 import React, { useEffect, useState } from "react";
 import Select from "react-dropdown-select";
 import InputValidationJumlah from "@/Components/TJSL/Components/Forms/InputValidationJumlah";
+import Swal from "sweetalert2";
+import { message } from "antd";
 
 interface FormState {
     proposal_id: number;
@@ -74,6 +75,19 @@ const Create = () => {
         sdgs: null,
     });
 
+    const [hasAnggaran, setHasAnggaran] = useState(true);
+    const [checkingAnggaran, setCheckingAnggaran] = useState(false);
+    const [hasSisaAnggaran, setHasSisaAnggaran] = useState(true);
+    const [anggaranError, setAnggaranError] = useState<string | null>(null);
+    const lastCheckedRef = React.useRef<{ sektor: any; amount: number | null }>(
+        {
+            sektor: null,
+            amount: null,
+        },
+    );
+    // NEW: track edit state for debounce
+    const [jumlahDisetujuiDirty, setJumlahDisetujuiDirty] = useState(false);
+
     const [errors, setErrors] = useState<{ [key: string]: string | null }>({
         proposal_id: null,
         tahun_usulan_proposal: null,
@@ -100,17 +114,6 @@ const Create = () => {
         }));
     };
 
-    const handleChange = (key: keyof FormState) => (value: any) => {
-        if (key === "proposal_id") {
-            setSelectedProposalId(value);
-        }
-
-        setFormState((prevState) => ({
-            ...prevState,
-            [key]: value,
-        }));
-    };
-
     const [sektorList, setSektorList] = useState<any[]>([]);
     const [selectedSektor, setSelectedSektor] = useState<any>(null);
 
@@ -118,6 +121,7 @@ const Create = () => {
         setProposalList(props.proposals);
         setSektorList(props.sektor_tjsl as any[]);
     }, []);
+
     const parseNumber = (val: any): number => {
         return Number(String(val).replace(/\./g, "").replace(/,/g, ""));
     };
@@ -178,10 +182,15 @@ const Create = () => {
                 `${EndPointRouteTJSL.AssessmentGetDataProposal}`,
                 { proposal_id },
             );
+
             const data = response.data;
+
             const proposal = proposalList.find(
                 (p) => String(p.id) === String(proposal_id),
             );
+
+            setHasAnggaran(data.has_anggaran || false);
+
             const sektorId =
                 data.tema &&
                 sektorList.find((s) => String(s.id) === String(data.tema))
@@ -218,6 +227,7 @@ const Create = () => {
             setLoading(false);
         }
     };
+
     const validateFormAssessment = (values: typeof formAssessment) => {
         const newErrors: { [key: string]: string } = {};
 
@@ -231,6 +241,7 @@ const Create = () => {
 
         return newErrors;
     };
+
     useEffect(() => {
         const currentErrors = validateFormAssessment(formAssessment);
         setErrors((prev) => ({ ...prev, ...currentErrors }));
@@ -238,6 +249,105 @@ const Create = () => {
         formAssessment.jumlah_bantuan,
         formAssessment.jumlah_bantuan_disetujui,
     ]);
+
+    useEffect(() => {
+        if (!hasAnggaran) {
+            Swal.fire({
+                title: "<span class='fs-5'><b>Data Assessment Tidak Dapat Dibuat</b></span>",
+                text: "Anggaran Bantuan TJSL di tahun ini harus dibuat terlebih dahulu.",
+                imageUrl: "/images/alert/alert-tidak-ada-anggaran.svg",
+                imageWidth: 250,
+                imageHeight: 250,
+                imageAlt: "Custom Image",
+                showCancelButton: false,
+                confirmButtonColor: "#0096F2",
+                cancelButtonColor: "#E7242A",
+                confirmButtonText: "Tutup",
+            });
+        }
+    }, [hasAnggaran]);
+
+    const checkSisaAnggaran = async (
+        sektorId: number | string,
+        amount: number | null,
+    ) => {
+        if (!sektorId || !amount) return;
+        // Prevent repeat call if nothing changed
+        if (
+            lastCheckedRef.current.sektor === sektorId &&
+            lastCheckedRef.current.amount === amount
+        ) {
+            return;
+        }
+        lastCheckedRef.current = { sektor: sektorId, amount };
+        setCheckingAnggaran(true);
+        setAnggaranError(null);
+        try {
+            // Adjust endpoint path if different in your backend
+            const resp = await Axios.post(
+                EndPointRouteTJSL.AssessmentCheckAnggaran,
+                {
+                    sektor_tjsl_id: sektorId,
+                    jumlah_bantuan_disetujui: amount,
+                    proposal_id: formAssessment.proposal_id,
+                },
+            );
+
+            const { has_sisa_anggaran, message } = resp.data || {};
+
+            if (has_sisa_anggaran) {
+                setAnggaranError(
+                    message || "Sisa anggaran untuk sektor ini tidak tersedia.",
+                );
+            } else {
+                setAnggaranError(null);
+            }
+        } catch (e: any) {
+            setHasSisaAnggaran(false);
+            setAnggaranError(
+                e?.response?.data?.message || "Gagal memeriksa sisa anggaran.",
+            );
+        } finally {
+            setCheckingAnggaran(false);
+        }
+    };
+
+    // Trigger check when sector changes (if amount already filled)
+    useEffect(() => {
+        if (formAssessment.tema && formAssessment.jumlah_bantuan_disetujui) {
+            checkSisaAnggaran(
+                formAssessment.tema,
+                parseNumber(formAssessment.jumlah_bantuan_disetujui),
+            );
+        }
+    }, [formAssessment.jumlah_bantuan_disetujui]); // auto check on change
+
+    // NEW: debounced budget check
+    useEffect(() => {
+        if (!jumlahDisetujuiDirty) return;
+        if (formAssessment.tema && formAssessment.jumlah_bantuan_disetujui) {
+            const t = setTimeout(() => {
+                checkSisaAnggaran(
+                    formAssessment.tema,
+                    parseNumber(formAssessment.jumlah_bantuan_disetujui),
+                );
+            }, 600);
+            return () => clearTimeout(t);
+        }
+    }, [
+        formAssessment.tema,
+        formAssessment.jumlah_bantuan_disetujui,
+        jumlahDisetujuiDirty,
+    ]);
+
+    const handleBlurJumlahDisetujui = () => {
+        if (formAssessment.tema && formAssessment.jumlah_bantuan_disetujui) {
+            checkSisaAnggaran(
+                formAssessment.tema,
+                parseNumber(formAssessment.jumlah_bantuan_disetujui),
+            );
+        }
+    };
 
     return (
         <>
@@ -391,6 +501,9 @@ const Create = () => {
                                         ...prev,
                                         tema: selected[0]?.id || null,
                                     }));
+                                    // reset budget state when sector changes
+                                    setHasSisaAnggaran(true);
+                                    setAnggaranError(null);
                                 }}
                                 options={sektorList}
                                 labelField="tema"
@@ -453,16 +566,28 @@ const Create = () => {
                                 label="Jumlah Bantuan Disetujui"
                                 placeholder="Masukan Jumlah Bantuan Disetujui"
                                 name="jumlah_bantuan_disetujui"
-                                onChange={handleAssessmentChange(
-                                    "jumlah_bantuan_disetujui",
-                                )}
+                                onChange={(v) => {
+                                    setJumlahDisetujuiDirty(true);
+                                    handleAssessmentChange(
+                                        "jumlah_bantuan_disetujui",
+                                    )(v);
+                                }}
+                                onBlur={handleBlurJumlahDisetujui}
                                 value={formAssessment.jumlah_bantuan_disetujui}
                                 required={true}
                                 addClassLabel="text-primary-tjsl fs-8"
                                 className="fs-9"
                                 withBadge={true}
-                                errorMessage={errors.jumlah_bantuan_disetujui}
+                                errorMessage={
+                                    errors.jumlah_bantuan_disetujui ||
+                                    anggaranError
+                                }
                             />
+                            {checkingAnggaran && (
+                                <div className="fs-10 text-muted mt-1">
+                                    Memeriksa sisa anggaran...
+                                </div>
+                            )}
                         </div>
                         <div className="col-6">
                             <label className={`text-primary-tjsl fs-8 `}>
@@ -723,6 +848,11 @@ const Create = () => {
                                     ]}
                                     url={EndPointRouteTJSL.AssessmentStore}
                                     setFieldError={setFieldError}
+                                    disabled={
+                                        !hasAnggaran ||
+                                        !hasSisaAnggaran ||
+                                        checkingAnggaran
+                                    }
                                     beforeSubmit={() => {
                                         const disetujui = parseNumber(
                                             formAssessment.jumlah_bantuan_disetujui ||
@@ -731,11 +861,18 @@ const Create = () => {
                                         const diajukan = parseNumber(
                                             formAssessment.jumlah_bantuan || 0,
                                         );
-
                                         if (disetujui > diajukan) {
                                             setFieldError(
                                                 "jumlah_bantuan_disetujui",
                                                 "Jumlah bantuan yang disetujui tidak boleh melebihi dari bantuan yang diajukan",
+                                            );
+                                            return false;
+                                        }
+                                        if (!hasSisaAnggaran) {
+                                            setFieldError(
+                                                "jumlah_bantuan_disetujui",
+                                                anggaranError ||
+                                                    "Sisa anggaran tidak mencukupi.",
                                             );
                                             return false;
                                         }

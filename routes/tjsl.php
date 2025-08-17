@@ -148,9 +148,10 @@ Route::middleware('auth')->group(function () {
         Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_ASSESSMENT_CREATE)->get('/create', [AssessmentController::class, 'create'])->name('assessment.create');
         Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_ASSESSMENT_VIEW)->get('/detail/{id}', [AssessmentController::class, 'detail'])->name('assessment.detail');
         Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_ASSESSMENT_EDIT)->get("/edit/{id}", [AssessmentController::class, 'edit'])->name("assessment.edit");
-        Route::get("historylog/{id}", [AssessmentController::class, 'getHistoryLogs']);
-        Route::get('/download/{id}', [AssessmentController::class, 'download']);
-
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_ASSESSMENT_VIEW)->get("historylog/{id}", [AssessmentController::class, 'getHistoryLogs']);
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_ASSESSMENT_VIEW)->get('/download/{id}', [AssessmentController::class, 'download']);
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_ASSESSMENT_CREATE)->post('/check-anggaran', [AssessmentController::class, 'checkAnggaran']);
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_ASSESSMENT_EDIT)->post('/check-anggaran-edit', [AssessmentController::class, 'checkAnggaranEdit']);
 
         Route::post('/get-proposal', [AssessmentController::class, 'getDataProposal'])->name('assessment.get-proposal');
         Route::post('/create', [AssessmentController::class, 'store'])->name('assessment.store');

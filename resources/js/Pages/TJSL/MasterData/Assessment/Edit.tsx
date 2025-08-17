@@ -108,6 +108,27 @@ const Edit = ({
 
     const [selectedSektor, setSelectedSektor] = useState<any>(null);
 
+    // NEW: Anggaran checking states
+    const [checkingAnggaran, setCheckingAnggaran] = useState(false);
+    const [anggaranError, setAnggaranError] = useState<string | null>(null);
+    const [hasSisaAnggaran, setHasSisaAnggaran] = useState(true);
+    const lastCheckedRef = React.useRef<{ sektor: any; amount: number | null }>(
+        {
+            sektor: null,
+            amount: null,
+        },
+    );
+    // NEW: track user edits for debounce
+    const [jumlahDisetujuiDirty, setJumlahDisetujuiDirty] = useState(false);
+
+    // helper
+    const parseNumber = (val: any): number =>
+        Number(
+            String(val ?? 0)
+                .replace(/\./g, "")
+                .replace(/,/g, ""),
+        );
+
     useEffect(() => {
         if (
             (selectedSektor === null ||
@@ -144,12 +165,8 @@ const Edit = ({
     };
 
     useEffect(() => {
-        const parseNumber = (val: any): number =>
-            Number(String(val).replace(/\./g, "").replace(/,/g, ""));
-
         const disetujui = parseNumber(formState.jumlah_bantuan_disetujui || 0);
         const diajukan = parseNumber(formState.jumlah_bantuan_diajukan || 0);
-
         if (disetujui > diajukan) {
             setErrors((prev) => ({
                 ...prev,
@@ -163,6 +180,63 @@ const Edit = ({
             });
         }
     }, [formState.jumlah_bantuan_disetujui, formState.jumlah_bantuan_diajukan]);
+
+    // NEW: check sisa anggaran
+    const checkSisaAnggaran = async () => {
+        const sektorId = formState.tema;
+        const amount = parseNumber(formState.jumlah_bantuan_disetujui);
+        if (!sektorId || !amount) return;
+        if (
+            lastCheckedRef.current.sektor === sektorId &&
+            lastCheckedRef.current.amount === amount
+        ) {
+            return;
+        }
+        lastCheckedRef.current = { sektor: sektorId, amount };
+        setCheckingAnggaran(true);
+        setAnggaranError(null);
+        try {
+            const resp = await Axios.post(
+                EndPointRouteTJSL.AssessmentCheckAnggaranEdit,
+                {
+                    sektor_tjsl_id: sektorId,
+                    jumlah_bantuan_disetujui: amount,
+                    proposal_id: formState.proposal_id,
+                    assessment_id: formState.id,
+                },
+            );
+            const { has_sisa_anggaran, message } = resp.data || {};
+            if (has_sisa_anggaran) {
+                setAnggaranError(
+                    message || "Sisa anggaran untuk sektor ini tidak tersedia.",
+                );
+            } else {
+                setAnggaranError(null);
+            }
+            // Keep hasSisaAnggaran semantics same as Create (only false on request failure)
+            setHasSisaAnggaran(true);
+        } catch (e) {
+            setHasSisaAnggaran(false);
+            setAnggaranError("Gagal memeriksa sisa anggaran.");
+        } finally {
+            setCheckingAnggaran(false);
+        }
+    };
+
+    // NEW (replaces previous immediate effect): debounced auto-check
+    useEffect(() => {
+        if (!jumlahDisetujuiDirty) return;
+        if (formState.tema && formState.jumlah_bantuan_disetujui) {
+            const timer = setTimeout(() => {
+                checkSisaAnggaran();
+            }, 600); // debounce delay
+            return () => clearTimeout(timer);
+        }
+    }, [
+        formState.jumlah_bantuan_disetujui,
+        formState.tema,
+        jumlahDisetujuiDirty,
+    ]);
 
     const handleProposalChange = async (selected: any[]) => {
         const selectedId = selected[0]?.id || null;
@@ -217,6 +291,12 @@ const Edit = ({
         label: `${i + 1}`,
         value: String(i + 1),
     }));
+
+    const handleBlurJumlahDisetujui = () => {
+        if (formState.tema && formState.jumlah_bantuan_disetujui) {
+            checkSisaAnggaran();
+        }
+    };
 
     return (
         <MainTJSL
@@ -327,6 +407,13 @@ const Edit = ({
                                     ...prev,
                                     tema: selected[0]?.id || "",
                                 }));
+                                // NEW reset anggaran state when sector changes
+                                setHasSisaAnggaran(true);
+                                setAnggaranError(null);
+                                lastCheckedRef.current = {
+                                    sektor: null,
+                                    amount: null,
+                                };
                             }}
                             options={sektor_tjsl}
                             labelField="tema"
@@ -377,14 +464,25 @@ const Edit = ({
                             type="text"
                             label="Jumlah Bantuan Disetujui"
                             name="jumlah_bantuan_disetujui"
-                            onChange={handleChange("jumlah_bantuan_disetujui")}
+                            onChange={(v) => {
+                                setJumlahDisetujuiDirty(true);
+                                handleChange("jumlah_bantuan_disetujui")(v);
+                            }}
                             value={formState.jumlah_bantuan_disetujui}
-                            errorMessage={errors.jumlah_bantuan_disetujui}
+                            errorMessage={
+                                errors.jumlah_bantuan_disetujui || anggaranError
+                            }
                             addClassLabel="text-primary-tjsl fs-8"
                             className="fs-9"
                             required={true}
                             withBadge={true}
+                            onBlur={handleBlurJumlahDisetujui}
                         />
+                        {checkingAnggaran && (
+                            <div className="fs-10 text-muted mt-1">
+                                Memeriksa sisa anggaran...
+                            </div>
+                        )}
                     </div>
                     <div className="col-6">
                         <label className="text-primary-tjsl fs-8">
@@ -553,25 +651,33 @@ const Edit = ({
                                 ]}
                                 url={EndPointRouteTJSL.AssessmentUpdate}
                                 setFieldError={setFieldError}
+                                disabled={!hasSisaAnggaran || checkingAnggaran}
                                 beforeSubmit={() => {
-                                    const parseNumber = (val: any): number =>
-                                        Number(
-                                            String(val)
-                                                .replace(/\./g, "")
-                                                .replace(/,/g, ""),
-                                        );
-
                                     const disetujui = parseNumber(
                                         formState.jumlah_bantuan_disetujui || 0,
                                     );
                                     const diajukan = parseNumber(
                                         formState.jumlah_bantuan_diajukan || 0,
                                     );
-
                                     if (disetujui > diajukan) {
                                         setFieldError(
                                             "jumlah_bantuan_disetujui",
                                             "Jumlah bantuan yang disetujui tidak boleh melebihi dari bantuan yang diajukan",
+                                        );
+                                        return false;
+                                    }
+                                    if (anggaranError) {
+                                        setFieldError(
+                                            "jumlah_bantuan_disetujui",
+                                            anggaranError,
+                                        );
+                                        return false;
+                                    }
+                                    if (!hasSisaAnggaran) {
+                                        setFieldError(
+                                            "jumlah_bantuan_disetujui",
+                                            anggaranError ||
+                                                "Sisa anggaran tidak mencukupi.",
                                         );
                                         return false;
                                     }

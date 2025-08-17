@@ -2,8 +2,6 @@
 
 namespace App\Http\Controllers\TJSL\Assessment;
 
-use App\Domain\Proposal\Models\Assessment;
-use App\Domain\PUMK\MasterData\Models\Assessment as ModelsAssessment;
 use App\Domain\TJSL\LogHistory\Traits\LogHistoryTjslTraits;
 use App\Domain\TJSL\MasterData\Models\AssessmentTJSL;
 use App\Domain\TJSL\LogHistory\Models\LogHistoryTjsl;
@@ -13,19 +11,22 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use App\Domain\TJSL\MasterData\Models\Sdgs;
-use AssessmentTjslTable;
 use Carbon\Carbon;
 use App\Domain\IAM\Models\User;
+use App\Domain\TJSL\MasterData\Models\AnggaranTjsl;
+use App\Domain\TJSL\MasterData\Models\FSA;
 use App\Domain\TJSL\MasterData\Models\StatusTJSL;
 use App\Services\NotificationService;
 use ZipArchive;
 use Illuminate\Support\Facades\File;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
+use PDO;
 
 class IndexController extends Controller
 {
     use LogHistoryTjslTraits;
+
     public function index(Request $request)
     {
         return Inertia::render('TJSL/MasterData/Assessment/Index', [
@@ -117,13 +118,10 @@ class IndexController extends Controller
             ->whereExists(function ($query) use ($curUser) {
                 $query->select(DB::raw(1))
                     ->from('form_survey_awal_tjsl')
-                    ->join('survey_tjsl', 'survey_tjsl.fsa_id', '=', 'form_survey_awal_tjsl.id')
                     ->whereRaw('form_survey_awal_tjsl.proposal_id = proposal_tjsl.id')
                     ->whereNull('form_survey_awal_tjsl.deleted_at')
-                    ->whereNull('survey_tjsl.deleted_at')
                     ->where('form_survey_awal_tjsl.status_id', 4)
-                    ->whereIn('survey_tjsl.status_id', [7, 8])
-                    ->where('survey_tjsl.users_pic_id', $curUser->id);
+                    ->where('form_survey_awal_tjsl.users_pic_id', $curUser->id);
             })
             ->leftJoin('lembaga_penerima_bantuan_tjsl', 'proposal_tjsl.lembaga_penerima_bantuan_id', '=', 'lembaga_penerima_bantuan_tjsl.id')
             ->select('proposal_tjsl.id', 'proposal_tjsl.no_proposal', 'lembaga_penerima_bantuan_tjsl.nama as nama_lembaga')
@@ -142,7 +140,6 @@ class IndexController extends Controller
             ->select('id', 'tema')
             ->get();
 
-        $status = DB::table('status_tjsl')->where('status', 'Aktif')->first();
         $sdgs = DB::table('sdgs_tjsl')
             ->whereNull('deleted_at')
             // ->where('status_id', $status->id) // Only active SDGs
@@ -167,7 +164,6 @@ class IndexController extends Controller
         ]);
     }
 
-
     public function store(Request $request)
     {
         $formData   = $request->input('form');
@@ -190,31 +186,31 @@ class IndexController extends Controller
                 $fileData->storeAs('tjsl/uploads/assessment', $newFileName, 'public');
             }
         }
+
         $status_tjsl = DB::table('status_tjsl')->where('status', $status)->first();
         if ($status_tjsl) {
             $status_id = $status_tjsl->id;
         } else {
             return redirect()->route("tjsl.assessment.index")->with('error', 'Status not found!');
         }
-        $proposal_tjsl = DB::table('proposal_tjsl')->where('id', $proposal)->first();
+
+        $proposal_tjsl = Proposal::where('id', $proposal)->first();
+
         if ($proposal_tjsl) {
             $proposal_id = $proposal_tjsl->id;
             $jumlah_bantuan_diajukan = $proposal_tjsl->jumlah_bantuan;
             // Ambil users_pic_id dari survey_tjsl terkait proposal
-            $survey = DB::table('form_survey_awal_tjsl')
-                ->join('survey_tjsl', 'survey_tjsl.fsa_id', '=', 'form_survey_awal_tjsl.id')
-                ->where('form_survey_awal_tjsl.proposal_id', $proposal_id)
-                ->whereNull('form_survey_awal_tjsl.deleted_at')
-                ->whereNull('survey_tjsl.deleted_at')
-                ->where('form_survey_awal_tjsl.status_id', 4)
-                ->whereIn('survey_tjsl.status_id', [7, 8])
-                ->select('survey_tjsl.users_pic_id')
-                ->orderByDesc('survey_tjsl.id')
+            $survey = FSA::where('proposal_id', $proposal_id)
+                ->whereNull('deleted_at')
+                ->where('status_id', 4) // Status survey awal
+                ->orderByDesc('id')
                 ->first();
+
             $users_pic_id = $survey ? $survey->users_pic_id : null;
         } else {
             return redirect()->route("tjsl.assessment.index")->with('error', 'nomor proposal not found!');
         }
+
         $sdgsValue = [];
         if (isset($formData['sdgs'])) {
             if (is_array($formData['sdgs'])) {
@@ -230,6 +226,7 @@ class IndexController extends Controller
             'tanggal_assessment'         => !empty($formData["tanggal_assessment"])
                 ? Carbon::parse($formData["tanggal_assessment"])->format('Y-m-d')
                 : null,
+            'tahun_penyaluran'           => $proposal_tjsl->tahun,
             'tema_id'                    => is_array($formData['tema']) ? $formData['tema']['id'] : $formData['tema'],
             'termin_pencairan'           => $formData['termin_pencairan'],
             'memo_penyaluran_ke'         => $formData['memo_penyaluran_ke'],
@@ -246,6 +243,25 @@ class IndexController extends Controller
             'sdgs'                       => json_encode($sdgsValue),
         ];
 
+
+        // Calcullate sisa_anggaran_alokasi
+        $anggaranSektor = AnggaranTjsl::where('tahun', $proposal_tjsl->tahun)
+            ->first();
+
+        if (!$anggaranSektor) {
+            return redirect()->route("tjsl.assessment.index")->with('error', 'Anggaran not found for the sector!');
+        }
+
+        // Check if the amount is less than or equal to the remaining budget
+        $anggaranDetail = $anggaranSektor->anggaranDetails->where('tema_id', $save_data['tema_id'])->first();
+
+        if (!$anggaranDetail) {
+            return redirect()->route("tjsl.assessment.index")->with('error', 'Anggaran detail not found for the sector!');
+        }
+
+        // Calculate sisa_anggaran_alokasi
+        $sisaAnggaranAlokasi = $anggaranDetail->sisa_anggaran_alokasi - $save_data['jumlah_bantuan_disetujui'];
+
         DB::beginTransaction();
 
         try {
@@ -260,6 +276,14 @@ class IndexController extends Controller
                         'updated_at' => Carbon::now(),
                     ]);
             }
+
+            $anggaranSektor->anggaranDetails()
+                ->where('tema_id', $save_data['tema_id'])
+                ->update([
+                    'sisa_anggaran_alokasi' => $sisaAnggaranAlokasi,
+                    'updated_at' => Carbon::now(),
+                    'updated_by' => $curUser->id,
+                ]);
 
             $this->saveLog('assessment_tjsl', $create->id, "create new record status : " . $status, $curUser->id);
 
@@ -434,9 +458,14 @@ class IndexController extends Controller
         $status     = $request->input("status");
         $id         = $request->input("id");
         $curUser    = Auth::user();
+        $sisaAnggaran = 0;
+        $diffTema = false;
 
-        if (empty($id)) {
-            return redirect()->route("tjsl.assessment.index")->with('error', 'ID tidak ditemukan!');
+        // Get data exist assessment
+        $assessment = AssessmentTJSL::find($id);
+
+        if (!$assessment) {
+            return redirect()->route("tjsl.assessment.index")->with('error', 'Assessment not found!');
         }
 
         $fileNames = [];
@@ -458,19 +487,26 @@ class IndexController extends Controller
             }
         }
 
-        $status_tjsl = DB::table('status_tjsl')->where('status', $status)->first();
+        $status_tjsl = StatusTJSL::where('status', $status)->first();
         if ($status_tjsl) {
             $status_id = $status_tjsl->id;
         } else {
             return redirect()->route("tjsl.assessment.index")->with('error', 'Status not found!');
         }
 
-        $proposal_tjsl = DB::table('proposal_tjsl')->where('id', $proposal)->first();
+        $proposal_tjsl = Proposal::where('id', $proposal)->first();
         if ($proposal_tjsl) {
             $proposal_id = $proposal_tjsl->id;
             $users_pic_id = $formData['users_pic_id'];
         } else {
             return redirect()->route("tjsl.assessment.index")->with('error', 'nomor proposal not found!');
+        }
+
+        $anggaranSektor = AnggaranTjsl::where('tahun', $proposal_tjsl->tahun)
+            ->first();
+
+        if (!$anggaranSektor) {
+            return redirect()->route("tjsl.assessment.index")->with('error', 'Anggaran not found for the sector!');
         }
 
         $save_data = [
@@ -493,17 +529,61 @@ class IndexController extends Controller
             'sdgs'                => is_array($formData['sdgs']) ? json_encode($formData['sdgs']) : json_encode([$formData['sdgs']]),
         ];
 
+        // Calcullate sisa_anggaran_alokasi base on tema_id change from before or not
+        $anggaranDetail = $anggaranSektor->anggaranDetails->where('tema_id', $save_data['tema_id'])->first();
+
+        if (!$anggaranDetail) {
+            return redirect()->route("tjsl.assessment.index")->with('error', 'Anggaran detail not found for the sector!');
+        }
+
+        if ($save_data['tema_id'] === $assessment->tema_id) {
+            $sisaAnggaran = $anggaranDetail->sisa_anggaran_alokasi + $assessment->jumlah_bantuan_disetujui - $save_data['jumlah_bantuan_disetujui'];
+        } else {
+            $diffTema = true;
+            $sisaAnggaran = $anggaranDetail->sisa_anggaran_alokasi - $save_data['jumlah_bantuan_disetujui'];
+        }
+
         DB::beginTransaction();
 
         try {
-            // update data
-            $update = AssessmentTJSL::where('id', $id)->update($save_data);
-            DB::table('proposal_tjsl')
-                ->where('id', $proposal_id)
+            Proposal::where('id', $proposal_id)
                 ->update([
                     'tema_id' => is_array($formData['tema']) ? $formData['tema']['id'] : $formData['tema'],
                     'updated_at' => Carbon::now(),
                 ]);
+
+            // Update anggaran detail sisa_anggaran base on diff tema or not
+            if ($diffTema) {
+                // If tema_id changed, update the old tema_id anggaran detail
+                $oldTemaId = $assessment->tema_id;
+
+                $oldAnggaranDetail = $anggaranSektor->anggaranDetails->where('tema_id', $oldTemaId)->first();
+
+                if ($oldAnggaranDetail) {
+                    $oldAnggaranDetail->update([
+                        'sisa_anggaran_alokasi' => $oldAnggaranDetail->sisa_anggaran_alokasi + $assessment->jumlah_bantuan_disetujui,
+                        'updated_at' => Carbon::now(),
+                        'updated_by' => $curUser->id,
+                    ]);
+                }
+
+                // Update the new tema_id anggaran detail
+                $anggaranDetail->update([
+                    'sisa_anggaran_alokasi' => $sisaAnggaran,
+                    'updated_at' => Carbon::now(),
+                    'updated_by' => $curUser->id,
+                ]);
+            } else {
+                // If tema_id not changed, just update the anggaran detail
+                $anggaranDetail->update([
+                    'sisa_anggaran_alokasi' => $sisaAnggaran,
+                    'updated_at' => Carbon::now(),
+                    'updated_by' => $curUser->id,
+                ]);
+            }
+
+            // update data
+            $update = AssessmentTJSL::where('id', $id)->update($save_data);
 
             // Save Log
             $this->saveLog('assessment_tjsl', $id, "update record status : " . $status, $curUser->id);
@@ -528,20 +608,23 @@ class IndexController extends Controller
         if (!$proposal) {
             return response()->json(['error' => 'Proposal not found'], 404);
         }
-        $survey = \DB::table('form_survey_awal_tjsl')
-            ->join('survey_tjsl', 'survey_tjsl.fsa_id', '=', 'form_survey_awal_tjsl.id')
-            ->where('form_survey_awal_tjsl.proposal_id', $proposal_id)
-            ->whereNull('form_survey_awal_tjsl.deleted_at')
-            ->whereNull('survey_tjsl.deleted_at')
-            ->where('form_survey_awal_tjsl.status_id', 4)
-            ->whereIn('survey_tjsl.status_id', [7, 8])
-            ->select('survey_tjsl.users_pic_id')
-            ->orderByDesc('survey_tjsl.id')
+
+        // NEW: cek apakah sudah ada anggaran_tjsl utk tahun proposal
+        $hasAnggaran = DB::table('anggaran_tjsl')
+            ->where('tahun', $proposal->tahun)
+            ->whereNull('deleted_at')
+            ->exists();
+
+        $survey = FSA::where('proposal_id', $proposal_id)
+            ->whereNull('deleted_at')
+            ->where('status_id', 4) // Status survey awal
+            ->orderByDesc('id')
             ->first();
 
         $nama_pic = '';
+
         if ($survey && $survey->users_pic_id) {
-            $user_pic = \DB::table('users')->where('id', $survey->users_pic_id)->first();
+            $user_pic = DB::table('users')->where('id', $survey->users_pic_id)->first();
             $nama_pic = $user_pic ? $user_pic->name : '';
         }
 
@@ -554,6 +637,7 @@ class IndexController extends Controller
             "tema" => $proposal->tema->tema ?? '',
             "jumlah_bantuan" => $proposal->jumlah_bantuan,
             "alamat_lembaga_penerima_bantuan" => $proposal->lembagaPenerimaBantuan->alamat ?? '',
+            "has_anggaran" => $hasAnggaran, // <--- add
         ]);
     }
 
@@ -703,6 +787,28 @@ class IndexController extends Controller
             $assessment->updated_by = $user ? $user->id : null;
             $assessment->save();
 
+            // Update anggaran detail sisa_anggaran_alokasi
+            $anggaranSektor = AnggaranTjsl::where('tahun', $assessment->proposal->tahun)
+                ->first();
+
+            if (!$anggaranSektor) {
+                return response()->json(['success' => false, 'message' => 'Anggaran not found for the sector!'], 404);
+            }
+
+            $anggaranDetail = $anggaranSektor->anggaranDetails->where('tema_id', $assessment->tema_id)->first();
+
+            if (!$anggaranDetail) {
+                return response()->json(['success' => false, 'message' => 'Anggaran detail not found for the sector!'], 404);
+            }
+
+            // Calculate sisa_anggaran_alokasi
+            $sisaAnggaran = $anggaranDetail->sisa_anggaran_alokasi + $assessment->jumlah_bantuan_disetujui;
+
+            $anggaranDetail->sisa_anggaran_alokasi = $sisaAnggaran;
+            $anggaranDetail->updated_at = Carbon::now();
+            $anggaranDetail->updated_by = $user ? $user->id : null;
+            $anggaranDetail->save();
+
             $this->saveLog(
                 'assessment_tjsl',
                 $id,
@@ -719,5 +825,128 @@ class IndexController extends Controller
                 'error' => $th->getMessage()
             ], 500);
         }
+    }
+
+    public function checkAnggaran(Request $request)
+    {
+        $sektor = $request->input('sektor_tjsl_id');
+        $proposal = $request->input('proposal_id');
+        $jumlah_bantuan = $request->input('jumlah_bantuan_disetujui');
+
+        // Get data anggaran for the given year and sector by proposal
+        $proposal = Proposal::find($proposal);
+
+        if (!$proposal) {
+            return response()->json(['success' => false, 'message' => 'Proposal not found!'], 404);
+        }
+
+        $anggaran = AnggaranTjsl::where('tahun', $proposal->tahun)
+            ->whereNull('deleted_at')
+            ->first();
+
+        if (!$anggaran) {
+            return response()->json(['success' => false, 'message' => 'Anggaran tidak ditemukan untuk tahun ini!'], 404);
+        }
+
+        // Check if the amount is within the budget for the sector
+        $anggaranSektor = $anggaran->anggaranDetails->firstWhere('tema_id', $sektor);
+
+        if (!$anggaranSektor) {
+            return response()->json(['success' => false, 'message' => 'Anggaran belum di alokasikan untuk Sektor yang di pilih!'], 404);
+        }
+
+        if ($jumlah_bantuan < $anggaranSektor->sisa_anggaran_alokasi) {
+            return response()->json([
+                'success' => true,
+                'has_sisa_anggaran' => false,
+                'message' => null,
+                'anggaran_sisa' => $anggaranSektor->sisa_anggaran
+            ], 200);
+        }
+
+        // Check if the amount exceeds the remaining budget
+        if ($jumlah_bantuan > $anggaranSektor->sisa_anggaran_alokasi) {
+
+            $sisaAnggaran = empty($anggaranSektor->sisa_anggaran_alokasi)
+                ? 0
+                : $anggaranSektor->sisa_anggaran_alokasi;
+
+            return response()->json([
+                'success' => false,
+                'has_sisa_anggaran' => true,
+                'message' => 'Jumlah bantuan yang disetujui tidak boleh melebihi dari sisa anggaran bantuan TJSL sebesar Rp ' . number_format($sisaAnggaran, 0, ',', '.'),
+                'anggaran_sisa' => $sisaAnggaran
+            ], 200);
+        }
+
+        return response()->json([
+            'success' => true,
+            'has_sisa_anggaran' => false,
+            'message' => null,
+            'anggaran_sisa' => $anggaranSektor->sisa_anggaran
+        ], 200);
+    }
+
+    public function checkAnggaranEdit(Request $request)
+    {
+        $sektor = $request->input('sektor_tjsl_id');
+        $proposal = $request->input('proposal_id');
+        $jumlah_bantuan = $request->input('jumlah_bantuan_disetujui');
+        $assessmentId = $request->input('assessment_id');
+
+        // Get data existting assessment
+        $assessment = AssessmentTJSL::find($assessmentId);
+
+        if (!$assessment) {
+            return response()->json(['success' => false, 'message' => 'Assessment not found!'], 404);
+        }
+
+        // Get data anggaran for the given year and sector by proposal
+        $proposal = Proposal::find($proposal);
+
+        if (!$proposal) {
+            return response()->json(['success' => false, 'message' => 'Proposal not found!'], 404);
+        }
+
+        $anggaran = AnggaranTjsl::where('tahun', $proposal->tahun)
+            ->whereNull('deleted_at')
+            ->first();
+
+        if (!$anggaran) {
+            return response()->json(['success' => false, 'message' => 'Anggaran not found for the year!'], 404);
+        }
+
+        // Split Checking if sektor is same or not
+        $sisaAnggaran = 0;
+
+        if ($assessment->tema_id == $sektor) {
+            // If the sector is the same, we need to calculate the remaining budget
+            $sisaAnggaran = $anggaran->anggaranDetails->firstWhere('tema_id', $sektor)->sisa_anggaran_alokasi + $assessment->jumlah_bantuan_disetujui;
+        } else {
+            // If the sector is different, we need to get the remaining budget for the new sector
+            $sisaAnggaran = $anggaran->anggaranDetails->firstWhere('tema_id', $sektor)->sisa_anggaran_alokasi;
+        }
+
+        // Check if the amount exceeds the remaining budget
+        if ($jumlah_bantuan > $sisaAnggaran) {
+
+            $sisaAnggaran = empty($sisaAnggaran)
+                ? 0
+                : $sisaAnggaran;
+
+            return response()->json([
+                'success' => false,
+                'has_sisa_anggaran' => true,
+                'message' => 'Jumlah bantuan yang disetujui tidak boleh melebihi dari sisa anggaran bantuan TJSL sebesar Rp ' . number_format($sisaAnggaran, 0, ',', '.'),
+                'anggaran_sisa' => $sisaAnggaran
+            ], 200);
+        }
+
+        return response()->json([
+            'success' => true,
+            'has_sisa_anggaran' => false,
+            'message' => null,
+            'anggaran_sisa' => $sisaAnggaran
+        ], 200);
     }
 }
