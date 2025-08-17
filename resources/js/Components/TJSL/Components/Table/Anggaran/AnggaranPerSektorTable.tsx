@@ -5,11 +5,14 @@ type SectorRow = {
     alokasi: number;
     komitmen: number;
     realisasi: number;
+    sisa_anggaran_komitmen?: number; // optional, if not provided will be calculated
+    sisa_anggaran_realisasi?: number; // optional, if not provided will be
     // percentages are provided by caller (no internal calculation)
     persentaseAlokasiPerSektor?: number | string;
     persentaseKomitmenPerSektor?: number | string;
     persentaseRealisasiPerSektor?: number | string;
-    persentaseSisaDariAlokasi?: number | string;
+    persentaseSisaAnggaranKomitmen?: number | string; // optional, if not provided will be calculated
+    persentaseSisaAnggaranRealisasi?: number | string; // optional,
 };
 
 type RealisasiPercentMode = "total" | "komitmen";
@@ -24,7 +27,8 @@ interface Props {
         alokasi?: number | string;
         komitmen?: number | string;
         realisasi?: number | string;
-        sisaDariAlokasi?: number | string;
+        sisa_anggaran_komitmen?: number | string;
+        sisa_anggaran_realisasi?: number | string;
     };
 }
 
@@ -49,12 +53,9 @@ const displayPercent = (v?: number | string) =>
         ? v
         : fmtPercent(v);
 
-const safeDiv = (a: number, b: number) => (b ? a / b : 0);
-
 const AnggaranPerSektorTable: React.FC<Props> = ({
     rows,
     className,
-    // ...existing code...
     totalsPercentages,
 }) => {
     const totals = rows.reduce(
@@ -62,12 +63,18 @@ const AnggaranPerSektorTable: React.FC<Props> = ({
             acc.alokasi += r.alokasi || 0;
             acc.komitmen += r.komitmen || 0;
             acc.realisasi += r.realisasi || 0;
+            acc.sisa_anggaran_komitmen += r.sisa_anggaran_komitmen || 0;
+            acc.sisa_anggaran_realisasi += r.sisa_anggaran_realisasi || 0;
             return acc;
         },
-        { alokasi: 0, komitmen: 0, realisasi: 0 },
+        {
+            alokasi: 0,
+            komitmen: 0,
+            realisasi: 0,
+            sisa_anggaran_komitmen: 0,
+            sisa_anggaran_realisasi: 0,
+        },
     );
-
-    const totalSisa = totals.komitmen - totals.realisasi;
 
     return (
         <div className={className}>
@@ -171,14 +178,30 @@ const AnggaranPerSektorTable: React.FC<Props> = ({
                                     textAlign: "center",
                                 }}
                             >
-                                Persentase Sisa Anggaran Dari Alokasi Per-Sektor
+                                Persentase Sisa Anggaran Berdasarkan Komitmen
+                            </th>
+                            <th
+                                style={{
+                                    verticalAlign: "middle",
+                                    fontWeight: 700,
+                                    textAlign: "center",
+                                }}
+                            >
+                                Sisa Anggaran Berdasarkan Realisasi
+                            </th>
+                            <th
+                                style={{
+                                    verticalAlign: "middle",
+                                    fontWeight: 700,
+                                    textAlign: "center",
+                                }}
+                            >
+                                Persentase Sisa Anggaran Berdasarkan Realisasi
                             </th>
                         </tr>
                     </thead>
                     <tbody>
                         {rows.map((r, idx) => {
-                            const sisa = (r.komitmen || 0) - (r.realisasi || 0);
-                            // ...existing code...
                             return (
                                 <tr key={idx}>
                                     <td style={{ whiteSpace: "nowrap" }}>
@@ -209,11 +232,23 @@ const AnggaranPerSektorTable: React.FC<Props> = ({
                                         )}
                                     </td>
                                     <td style={{ textAlign: "right" }}>
-                                        {fmtCurrency(sisa)}
+                                        {fmtCurrency(
+                                            r.sisa_anggaran_komitmen || 0,
+                                        )}
                                     </td>
                                     <td style={{ textAlign: "right" }}>
                                         {displayPercent(
-                                            r.persentaseSisaDariAlokasi,
+                                            r.persentaseSisaAnggaranKomitmen,
+                                        )}
+                                    </td>
+                                    <td style={{ textAlign: "right" }}>
+                                        {fmtCurrency(
+                                            r.sisa_anggaran_realisasi || 0,
+                                        )}
+                                    </td>
+                                    <td style={{ textAlign: "right" }}>
+                                        {displayPercent(
+                                            r.persentaseSisaAnggaranRealisasi,
                                         )}
                                     </td>
                                 </tr>
@@ -242,12 +277,24 @@ const AnggaranPerSektorTable: React.FC<Props> = ({
                                 {displayPercent(totalsPercentages?.realisasi)}
                             </td>
                             <td style={{ textAlign: "right" }}>
-                                {fmtCurrency(totalSisa)}
+                                {fmtCurrency(
+                                    totals.sisa_anggaran_komitmen || 0,
+                                )}
                             </td>
                             <td style={{ textAlign: "right" }}>
-                                {displayPercent(
-                                    totalsPercentages?.sisaDariAlokasi,
+                                {/* {displayPercent(
+                                    totalsPercentages?.sisa_anggaran_komitmen,
+                                )} */}
+                            </td>
+                            <td style={{ textAlign: "right" }}>
+                                {fmtCurrency(
+                                    totals.sisa_anggaran_realisasi || 0,
                                 )}
+                            </td>
+                            <td style={{ textAlign: "right" }}>
+                                {/* {displayPercent(
+                                    totalsPercentages?.sisa_anggaran_realisasi,
+                                )} */}
                             </td>
                         </tr>
                     </tfoot>

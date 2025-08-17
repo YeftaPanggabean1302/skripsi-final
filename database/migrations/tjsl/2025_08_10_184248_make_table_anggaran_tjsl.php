@@ -19,7 +19,6 @@ class MakeTableAnggaranTjsl extends Migration
             $table->bigInteger('total_alokasi')->nullable();
             $table->bigInteger('total_komitmen')->nullable();
             $table->bigInteger('total_realisasi')->nullable();
-            $table->bigInteger('sisa_anggaran')->nullable();
             $table->foreignId('status_id');
             $table->timestamps();
             $table->softDeletes();

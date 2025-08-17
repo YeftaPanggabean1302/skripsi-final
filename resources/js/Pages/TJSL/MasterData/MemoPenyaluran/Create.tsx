@@ -147,35 +147,6 @@ const Create = () => {
         }
     }, [selectedYear, memoPayungList]);
 
-    const handleMemoPayungChange = async (memo_payung_id) => {
-        if (!memo_payung_id) return;
-
-        setLoading(true);
-
-        try {
-            const response = await Axios.post(
-                `${EndPointRouteTJSL.MemoPenyaluranGetDataMemoPayung}`,
-                { memo_payung_id },
-            );
-            const data = response.data;
-            setFormMemoPenyaluran((prev) => ({
-                ...prev,
-                memo_payung_id: memo_payung_id,
-                tahun: data.tahun || "",
-                nomor_memo: data.nomor_memo || "",
-                nama: data.nama || "",
-                nama_pic: data.nama_pic || "",
-                tema: data.tema || "",
-                program_kegiatan: data.program_kegiatan || "",
-                jumlah_bantuan: data.jumlah_bantuan || "",
-            }));
-        } catch (error) {
-            // handle error
-        } finally {
-            setLoading(false);
-        }
-    };
-
     const jumlahAnggaranPerTermin = Array.isArray(props.jumlahAnggaranPerTermin)
         ? props.jumlahAnggaranPerTermin
         : [];
