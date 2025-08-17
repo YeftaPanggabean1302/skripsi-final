@@ -418,12 +418,12 @@ class IndexController extends Controller
             'updated_at' => Carbon::now(),
         ];
 
-        dd($this->calculateKomitmen($save_data['penyaluran_ke'], $memoPayung_tjsl->tahun));
-
         DB::beginTransaction();
 
         try {
             $create = MemoPenyaluran::create($save_data);
+
+            $this->calculateKomitmen($save_data['penyaluran_ke'], $memoPayung_tjsl->tahun, false);
 
             $this->saveLog('memo_penyaluran_tjsl', $create->id, "create new record status : " . $status, $curUser->id);
 
@@ -588,19 +588,10 @@ class IndexController extends Controller
                     'updated_by' => Auth::id(),
                     'updated_at' => Carbon::now(),
                 ]);
-            } else {
+            }
 
-                // Reset data
-                $komitmen = $anggaranDetails->komitmen;
-
-                    $anggaranDetails->update([
-                        'komitmen' => 0,
-                        'komitmen_persen' => 0,
-                        'sisa_anggaran_komitmen' => $anggaranDetails->alokasi,
-                        'sisa_anggaran_komitmen_persen' => 100,
-                        'updated_by' => Auth::id(),
-                        'updated_at' => Carbon::now(),
-                    ]);
+            if($reset) {
+                // Need to Confirm if this is the correct logic
             }
         }
     }
