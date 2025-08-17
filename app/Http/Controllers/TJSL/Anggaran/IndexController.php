@@ -53,11 +53,11 @@ class IndexController extends Controller
         if ($request->has('search') && !empty($request->input("search"))) {
             $search = $request->input('search');
             $query->where(function ($q) use ($search) {
-                $q->where('proposal.tahun', 'like', '%' . $search . '%')
+                $q->where('tahun', 'like', '%' . $search . '%')
                     ->orWhere('st.status', 'like', '%' . $search . '%')
                     ->orWhere('total_alokasi', 'like', '%' . $search . '%')
                     ->orWhere('total_realisasi', 'like', '%' . $search . '%')
-                    ->orWhere('sisa_anggaran', 'like', '%' . $search . '%');
+                    ->orWhere('total_sisa_anggaran', 'like', '%' . $search . '%');
             });
         }
 
