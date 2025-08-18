@@ -9,15 +9,19 @@ use App\Domain\TJSL\MasterData\Models\PartaiTJSL;
 use App\Domain\TJSL\MasterData\Models\Proposal;
 use App\Domain\TJSL\MasterData\Models\Stakeholder;
 use App\Domain\TJSL\MasterData\Models\StatusTJSL;
+use App\Domain\TJSL\MasterData\Models\LembagaPenerimaBantuan;
+use App\Domain\TJSL\MasterData\Models\AssessmentTJSL;
+use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
-use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
 use Inertia\Inertia;
 
 class StakeholderViewOnlyController extends Controller
 {
+    use LogHistoryTjslTraits;
+
     public function index()
     {
         return Inertia::render("TJSL/StakeholderViewOnly/Index", [
@@ -51,10 +55,10 @@ class StakeholderViewOnlyController extends Controller
     {
         $stakeholder = Stakeholder::query()
             ->select([
-                'jenis_stakeholder_tjsl.nama as jenis_stakeholder',
+                'stakeholder_tjsl.id',
                 'stakeholder_tjsl.jenis_stakeholder_id',
-                'stakeholder_tjsl.nama_pengusul',
-                'stakeholder_tjsl.nama_lembaga',
+                'stakeholder_tjsl.partai_id',
+                'stakeholder_tjsl.komisi',
                 'stakeholder_tjsl.nama_narahubung',
                 'stakeholder_tjsl.nomor_kontak_narahubung',
                 'stakeholder_tjsl.email_narahubung',
@@ -177,11 +181,29 @@ class StakeholderViewOnlyController extends Controller
 
         return Inertia::render('TJSL/StakeholderViewOnly/Detail', [
             'active' => 'stakeholder',
-            'stakeholder' => $stakeholder,
-            'fieldsMap' => $fieldsMap[$stakeholder->jenis_stakeholder_id] ?? $fieldsMap['lainnya'],
-            'isUsedInProposal' => $isUsed,
+            'data' => $stakeholder,
+            'fields' => $fieldsMap[$stakeholder->jenis_stakeholder_id] ?? $fieldsMap['lainnya'],
+            'canDelete' => !$isUsed,
         ]);
     }
+
+     public function detailListView(Request $request, $id)
+    {
+        $query = Proposal::query()
+            ->select(
+                'proposal_tjsl.id',
+                'proposal_tjsl.tahun as tahun_penyaluran',
+                'pl.nama as lembaga_penerima_bantuan',
+                'wilayah_tjsl.nama as wilayah_penyaluran',
+                'at.jumlah_bantuan_disetujui as nominal_bantuan_disetujui',
+                'provinsi_tjsl.nama as nama_provinsi',
+            )
+            ->leftJoin('assessment_tjsl as at', 'proposal_tjsl.id', '=', 'at.proposal_id')
+            ->leftJoin('provinsi_tjsl', 'proposal_tjsl.provinsi_id', '=', 'provinsi_tjsl.id')
+            ->leftJoin('lembaga_penerima_bantuan_tjsl as pl', 'pl.id', '=', 'proposal_tjsl.lembaga_penerima_bantuan_id')
+            ->leftJoin('wilayah_tjsl', 'proposal_tjsl.wilayah_id', '=', 'wilayah_tjsl.id')
+            ->where('proposal_tjsl.lembaga_penerima_bantuan_id', $id);
+            }
 
     public function list(Request $request)
     {

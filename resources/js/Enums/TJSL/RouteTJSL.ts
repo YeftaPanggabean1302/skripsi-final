@@ -182,6 +182,7 @@ export const EndPointRouteTJSL = {
     StakeholderDelete: "/tjsl/stakeholder/delete",
     StakeholderHistoryLog: "/tjsl/stakeholder/historylog",
     StakeholderSuggestion: "/tjsl/stakeholder/suggestion",
+    StakeholderGetDataProposalViewOnly : "/tjsl/rekap-penyaluran/stakeholder/get-detail-view-proposal",
 
     LembagaPenerimaBantuanList: "/tjsl/lembaga-penerima-bantuan/list",
 

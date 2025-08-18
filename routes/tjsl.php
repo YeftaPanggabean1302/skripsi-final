@@ -32,7 +32,7 @@ Route::middleware('auth')->group(function () {
      Route::prefix('rekap-penyaluran')->group(function () {
         Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_REKAP_PENYALURAN_STAKEHOLDER_VIEW)->get('stakeholder', [StakeholderViewOnly::class, 'index'])->name('rekap-penyaluran.stakeholder.index');
         Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_REKAP_PENYALURAN_STAKEHOLDER_VIEW)->get('stakeholder/detail/{id}', [StakeholderViewOnly::class, 'detail'])->name('rekap-penyaluran.stakeholder.detail');
-
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_REKAP_PENYALURAN_STAKEHOLDER_VIEW)->get("stakeholder/get-detail-view-proposal/{id}", [StakeholderViewOnly::class, 'detailListView'])->name("rekap-penyaluran.stakeholder.get-detail-view-proposal");
     });
 
     Route::prefix("memo-payung")->group(function () {
