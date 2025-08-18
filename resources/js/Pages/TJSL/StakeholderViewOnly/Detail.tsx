@@ -8,12 +8,13 @@ import { EndPointRouteTJSL, RouteTJSL } from "@/Enums/TJSL/RouteTJSL";
 import DetailPUMK from "@/Layouts/Components/DetailPUMK";
 import MainTJSL from "@/Layouts/MainTJSL";
 import { PermissionCheck } from "@/Utils/PermissionCheck";
-import React from "react";
+import React, { useState } from "react";
+import TableTJSL from "@/Components/TJSL/Components/Table/TableTJSL"; // Import TableTJSL
+import { TableRekapPenyaluranViewColumns } from "@/Modules/TJSL/Data/Table"; // Asumsikan ini adalah kolom untuk tabel Riwayat Penyaluran
 import CardSideMenu from "@/Components/TJSL/Components/Cards/CardSideMenu";
 import { CardFormWithSubTitle } from "@/Components/TJSL/Components/Cards/CardFormWithSubTitle";
-import { TableRekapPenyaluranViewColumns } from "@/Modules/TJSL/Data/Table";
-import TableTJSL from "@/Components/TJSL/Components/Table/TableTJSL";
 import TableDetailView from "@/Components/TJSL/Components/Table/LembagaPenerimaBantuan/TableDetailView";
+import { TableDetail } from "@/Components/TJSL/Components/Table/SPM_PUM/TableDetail";
 
 
 interface Field {
@@ -25,9 +26,10 @@ interface DetailProps {
     data: any;
     fields: Field[];
     canDelete?: boolean;
+    riwayatPenyaluran: any[];
 }
 
-const Detail = ({ data, fields = [], canDelete = true }: DetailProps) => {
+const Detail = ({ data, fields = [], canDelete = true, riwayatPenyaluran }: DetailProps) => {
     // Helper to get display value, especially for partai_id/nama_partai
     const getValue = (key: string) => {
         if (key === "partai_id") {
@@ -35,6 +37,7 @@ const Detail = ({ data, fields = [], canDelete = true }: DetailProps) => {
         }
         return data[key] ?? "-";
     };
+
     const [activeMenu, setActiveMenu] = React.useState(0);
     const [showDetailCard, setShowDetailCard] = React.useState(false);
     const [detailCardData, setDetailCardData] = React.useState<any>(null);
@@ -49,14 +52,12 @@ const Detail = ({ data, fields = [], canDelete = true }: DetailProps) => {
         },
     ];
 
-
-
-    return (
+   return (
         <MainTJSL
             header="Stakeholder"
             title="Daftar Stakeholder"
             secondTitle="Lihat Detil Stakeholder"
-            titleLinks={[`${RouteTJSL.Stakeholder}`]}
+            titleLinks={[`${RouteTJSL.ViewStakeholder}`]}
         >
             <DetailPUMK>
                 <div className="col-12 pl-0 card card-rounded">
@@ -74,7 +75,10 @@ const Detail = ({ data, fields = [], canDelete = true }: DetailProps) => {
                                     subTitle="Informasi mengenai data dari stakeholder"
                                     style={{ margin: '5px', boxShadow: "rgb(224 224 224 / 0%) 0px 0px 9px 3px, rgba(0, 0, 0, 0.15) 0px 8px 24px", }}>
 
-                                    <VerticalTableTJSL labels={fields} data={data} />
+                                    <VerticalTableTJSL
+                                        labels={fields} data={data}
+                                    />
+
                                 </CardFormWithSubTitle>
                             )}
                             {activeMenu === 1 && (
@@ -96,7 +100,7 @@ const Detail = ({ data, fields = [], canDelete = true }: DetailProps) => {
                                             subTitle="Informasi mengenai data dari riwayat penyaluran"
                                             style={{ margin: '5px', boxShadow: "rgb(224 224 224 / 0%) 0px 0px 9px 3px, rgba(0, 0, 0, 0.15) 0px 0px 7px" }}
                                         >
-                                            <TableDetailView
+                                           <TableDetailView
                                                 showButtonAdd={false}
                                                 showSearch={false}
                                                 showYearFilter={false}
@@ -116,6 +120,14 @@ const Detail = ({ data, fields = [], canDelete = true }: DetailProps) => {
                                                 }}
                                             />
                                         </CardFormWithSubTitle>
+                                    </div>
+                                    <div
+                                        style={{
+                                            position: "absolute",
+                                            top: 0,
+                                            left: 0,
+                                        }}
+                                    >
                                     </div>
                                     <div
                                         style={{
