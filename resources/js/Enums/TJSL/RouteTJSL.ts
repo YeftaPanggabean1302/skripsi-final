@@ -1,3 +1,5 @@
+import DetailView from "@/Pages/TJSL/Proposal/DetailView";
+
 export const RouteTJSL = {
     Dashboard: "/tjsl",
 
@@ -29,6 +31,8 @@ export const RouteTJSL = {
     DetailStakeholder: "/tjsl/stakeholder/detail",
     EditStakeholder: "/tjsl/stakeholder/edit",
     DeleteStakeholder: "/tjsl/stakeholder/delete",
+    DetailViewStakeholder: "/tjsl/rekap-penyaluran/stakeholder/detail",
+    ViewStakeholder: "/tjsl/rekap-penyaluran/stakeholder/view",
 
     Proposal: "/tjsl/proposal",
     CreateProposal: "/tjsl/proposal/create",
