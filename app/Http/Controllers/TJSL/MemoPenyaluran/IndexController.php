@@ -596,7 +596,7 @@ class IndexController extends Controller
             $anggaranDetails = $anggaran->anggaranDetails()->where('tema_id', $temaId)->first();
             if (!$anggaranDetails) continue;
 
-            $komitmenPersen = $totalKomitmen > 0 ? round((($jumlahDisetujui + $anggaranDetails->komitmen) / $totalKomitmen) * 100, 2) : 0;
+            $komitmenPersen = $anggaranDetails->alokasi > 0 ? round((($jumlahDisetujui + $anggaranDetails->komitmen) / $anggaranDetails->alokasi) * 100, 2) : 0;
             $sisaAnggaranKomitmen = $anggaranDetails->alokasi - ($jumlahDisetujui + $anggaranDetails->komitmen);
             $sisaAnggaranKomitmenPersen = $anggaranDetails->alokasi > 0 ? round(($sisaAnggaranKomitmen / $anggaranDetails->alokasi) * 100, 2) : 0;
 

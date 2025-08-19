@@ -7,6 +7,7 @@ interface TerminData {
     kwitansi?: File | string;
     invoice?: File | string | null;
     uid?: number;
+    already_upload?: boolean; // Optional, used for tracking if the file was already uploaded
 }
 
 interface TableDetailProps {
@@ -45,6 +46,7 @@ export const TableDetail: React.FC<TableDetailProps> = ({
                 kwitansi: initialData[i]?.kwitansi ?? undefined,
                 invoice: initialData[i]?.invoice ?? undefined,
                 uid: initialData[i]?.uid || 0,
+                already_upload: initialData[i]?.already_upload || false,
             });
         }
         const isDifferent =
