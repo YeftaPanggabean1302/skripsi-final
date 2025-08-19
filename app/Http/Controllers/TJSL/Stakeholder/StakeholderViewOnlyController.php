@@ -202,7 +202,9 @@ class StakeholderViewOnlyController extends Controller
             ->leftJoin('lembaga_penerima_bantuan_tjsl as lpb', 'proposal_tjsl.lembaga_penerima_bantuan_id', '=', 'lpb.id')
             ->leftJoin('wilayah_tjsl', 'proposal_tjsl.wilayah_id', '=', 'wilayah_tjsl.id')
             ->where('proposal_tjsl.lembaga_penerima_bantuan_id', $id);
-            }
+
+        // return data sesuain sama yang di butuhin samain kaya di fun list tapi ini ambil dari proposal
+    }
 
     public function list(Request $request)
     {
@@ -619,5 +621,4 @@ class StakeholderViewOnlyController extends Controller
             return false;
         }
     }
-
 }

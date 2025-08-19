@@ -102,7 +102,7 @@ const Detail = ({ data, fields = [], canDelete = true, riwayatPenyaluran = [] }:
                                         >
                                         <TableTJSL
                                             linkAdd={`${RouteTJSL.CreateStakeholder}`}
-                                            linkDetail={`${RouteTJSL.DetailViewStakeholder}`}
+                                            linkDetail={`${RouteTJSL.DetailViewStakeholder}`} // kirim id dari detail, stakeholder.id
                                             columns={TableRekapPenyaluranViewColumns}
                                             apiEndpoint={`${EndPointRouteTJSL.StakeholderDetailView}`}
                                             showButtonAdd={false}

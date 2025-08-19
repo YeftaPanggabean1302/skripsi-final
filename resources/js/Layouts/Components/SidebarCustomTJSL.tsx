@@ -118,8 +118,8 @@ const SidebarCustomTJSL = () => {
                                 isActive={RouteActiveCheck(
                                     urlAfterTjsl,
                                     [
-                                        "rekap-penyaluran/stakeholder/view",
-                                        "rekap-penyaluran/stakeholder/detail/view",
+                                        "rekap-penyaluran/stakeholder",
+                                        "rekap-penyaluran/stakeholder/detail",
                                     ],
                                     ["stakeholder"],
                                     PermissionCheck([

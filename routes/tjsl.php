@@ -29,12 +29,6 @@ use App\Http\Controllers\TJSL\Stakeholder\StakeholderViewOnlyController as Stake
 Route::middleware('auth')->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
 
-     Route::prefix('rekap-penyaluran')->group(function () {
-        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_REKAP_PENYALURAN_STAKEHOLDER_VIEW)->get('stakeholder', [StakeholderViewOnly::class, 'index'])->name('rekap-penyaluran.stakeholder.index');
-        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_REKAP_PENYALURAN_STAKEHOLDER_VIEW)->get('stakeholder/detail/{id}', [StakeholderViewOnly::class, 'detail'])->name('rekap-penyaluran.stakeholder.detail');
-        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_REKAP_PENYALURAN_STAKEHOLDER_VIEW)->get("stakeholder/detail-view/{id}", [StakeholderViewOnly::class, 'detailView'])->name("rekap-penyaluran.stakeholder.detail-view");
-    });
-
     Route::prefix("memo-payung")->group(function () {
 
         Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_MEMO_PAYUNG_VIEW)->get("/", [MemoPayungController::class, 'index'])->name("memo-payung.index");
@@ -461,5 +455,22 @@ Route::middleware('auth')->group(function () {
              Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_REKAP_PENYALURAN_LEMBAGA_PENERIMA_BANTUAN_VIEW)
                 ->get("/get-progress-dokumentasi-penyaluran/{id}", [RekapPenyaluranLembagaPenerimaBantuanController::class, 'getProgressDokumentasiPenyaluran'])->name("rekap-penyaluran.lembaga-penerima-bantuan.get-progress-dokumentasi-penyaluran");
         });
+
+        // Stakeholder
+        Route::prefix('stakeholder')->group(function () {
+             Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_REKAP_PENYALURAN_STAKEHOLDER_VIEW)
+                ->get("/", [StakeholderViewOnly::class, 'index'])->name("rekap-penyaluran.stakeholder.index");
+        });
+
+        Route::prefix('stakeholder')->group(function () {
+             Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_REKAP_PENYALURAN_STAKEHOLDER_VIEW)
+                ->get('/detail/{id}', [StakeholderViewOnly::class, 'detail'])->name("rekap-penyaluran.stakeholder.detail");
+        });
+
+        Route::prefix('stakeholder')->group(function () {
+             Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_REKAP_PENYALURAN_STAKEHOLDER_VIEW)
+                ->get("/detail-view/{id}", [StakeholderViewOnly::class, 'detailView'])->name("rekap-penyaluran.stakeholder.detail-view");
+        });
+
     });
 });
