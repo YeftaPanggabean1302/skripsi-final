@@ -310,6 +310,7 @@ export const TableAnggaranColumns = [
     { header: "Total Alokasi", accessorKey: "total_alokasi" },
     { header: "Total Komitmen", accessorKey: "total_komitmen" },
     { header: "Total Realisasi", accessorKey: "total_realisasi" },
+    { header: "Sisa Anggaran", accessorKey: "total_sisa_anggaran" },
     { header: "Status", accessorKey: "status" },
     { header: "Detil", accessorKey: "id" }
 ];

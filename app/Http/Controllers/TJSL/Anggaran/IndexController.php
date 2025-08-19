@@ -46,6 +46,7 @@ class IndexController extends Controller
                 'total_alokasi',
                 'total_komitmen',
                 'total_realisasi',
+                'total_sisa_anggaran',
                 'st.status',
             );
 
@@ -88,6 +89,7 @@ class IndexController extends Controller
                 'total_alokasi' => $item->total_alokasi == 0 ? '-' : $item->total_alokasi,
                 'total_komitmen' => $item->total_komitmen == 0 ? '-' : $item->total_komitmen,
                 'total_realisasi' => $item->total_realisasi == 0 ? '-' : $item->total_realisasi,
+                'total_sisa_anggaran' => $item->total_sisa_anggaran == 0 ? '-' : $item->total_sisa_anggaran,
                 'status' => $item->status,
                 'created_at' => Carbon::parse($item->created_at)->format('d-m-Y H:i:s'),
                 'updated_at' => Carbon::parse($item->updated_at)->format('d-m-Y H:i:s'),

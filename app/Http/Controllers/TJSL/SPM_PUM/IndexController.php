@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use App\Domain\TJSL\LogHistory\Traits\LogHistoryTjslTraits;
 use App\Domain\TJSL\LogHistory\Models\LogHistoryTjsl;
+use App\Domain\TJSL\MasterData\Models\AnggaranTjsl;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -47,23 +48,23 @@ class IndexController extends Controller
             ->leftJoin('users as pic_smi', 'spm_pum_tjsl.users_pic_id', '=', 'pic_smi.id')
             ->leftJoin('tema_tjsl as sektor', 'proposal.tema_id', '=', 'sektor.id')
             ->select(
-                    'spm_pum_tjsl.id',
-                    'proposal.tahun',
-                    'proposal.no_proposal as nomor_proposal',
-                    'lembaga.nama as nama_lembaga_penerima_bantuan',
-                    'sektor.tema as sektor_tjsl',
-                    'assessment.jumlah_bantuan_disetujui as nilai_pencairan',
-                    'assessment.termin_pencairan as termin',
-                    DB::raw("(
+                'spm_pum_tjsl.id',
+                'proposal.tahun',
+                'proposal.no_proposal as nomor_proposal',
+                'lembaga.nama as nama_lembaga_penerima_bantuan',
+                'sektor.tema as sektor_tjsl',
+                'assessment.jumlah_bantuan_disetujui as nilai_pencairan',
+                'assessment.termin_pencairan as termin',
+                DB::raw("(
                         SELECT COUNT(*)
                         FROM fpkk_termin_tjsl AS ft
                         JOIN fpkk_tjsl AS f ON f.id = ft.fpkk_id
                         WHERE f.proposal_id = proposal.id
                         AND (ft.kwitansi IS NOT NULL OR ft.invoice IS NOT NULL)
                     ) as termin_uploaded"),
-                    'st.status as status',
-                    'pic_smi.name as pic_pt_smi',
-                );
+                'st.status as status',
+                'pic_smi.name as pic_pt_smi',
+            );
 
 
         if (!$permission->contains('tjsl-spmpum-change-pic')) {
@@ -100,7 +101,7 @@ class IndexController extends Controller
         } else {
             $query->orderBy('spm_pum_tjsl.updated_at', "DESC");
         }
-            // If Custom Filter Exist
+        // If Custom Filter Exist
         if ($request->has('custom') && !empty($request->input('custom'))) {
             $custom = $request->input('custom');
             $query->where(function ($q) use ($custom) {
@@ -121,7 +122,7 @@ class IndexController extends Controller
 
     public function create()
     {
-         $usedProposalIds = Spm_Pum::pluck('proposal_id')->toArray();
+        $usedProposalIds = Spm_Pum::pluck('proposal_id')->toArray();
 
         $fpkk = FPKK::with([
             'proposal.lembagaPenerimaBantuan',
@@ -146,22 +147,22 @@ class IndexController extends Controller
                 $query->where('status_id', 4);
             })
             ->whereNotIn('id', $usedProposalIds)
-            ->select('id', 'no_proposal', 'lembaga_penerima_bantuan_id', 'tahun','program_kegiatan','tema_id','users_pic_id')
+            ->select('id', 'no_proposal', 'lembaga_penerima_bantuan_id', 'tahun', 'program_kegiatan', 'tema_id', 'users_pic_id')
             ->chunk(1000, function ($proposals) use (&$proposalOptions) {
                 foreach ($proposals as $proposal) {
                     $data_termin_detail = [];
-                        if ($proposal->fpkk && $proposal->fpkk->termins && $proposal->fpkk->termins->count() > 0) {
-                            $data_termin_detail = $proposal->fpkk->termins->map(function ($item, $idx) {
-                                return [
-                                    'id' => $idx + 1,
-                                    'uid' => $item->id,
-                                    'tanggal_termin' => $item->tanggal,
-                                    'nominal' => $item->nominal,
-                                    'kwitansi' => null,
-                                    'invoice' => null,
-                                ];
-                            })->toArray();
-                        }
+                    if ($proposal->fpkk && $proposal->fpkk->termins && $proposal->fpkk->termins->count() > 0) {
+                        $data_termin_detail = $proposal->fpkk->termins->map(function ($item, $idx) {
+                            return [
+                                'id' => $idx + 1,
+                                'uid' => $item->id,
+                                'tanggal_termin' => $item->tanggal,
+                                'nominal' => $item->nominal,
+                                'kwitansi' => null,
+                                'invoice' => null,
+                            ];
+                        })->toArray();
+                    }
 
                     $namaLembaga = $proposal->lembagaPenerimaBantuan ? $proposal->lembagaPenerimaBantuan->nama : '';
 
@@ -185,7 +186,7 @@ class IndexController extends Controller
                 }
             });
 
-           return Inertia::render('TJSL/MasterData/SPM_PUM/Create', [
+        return Inertia::render('TJSL/MasterData/SPM_PUM/Create', [
             'active' => 'fpkk',
             'proposals' => $proposalOptions,
         ]);
@@ -195,6 +196,7 @@ class IndexController extends Controller
     {
         $formData = $request->input('form');
         $status = $request->input("status");
+        $terminData = $request->input("terminData", []);
 
         $curUser = Auth::user();
         $statusString = StatusTJSL::find($status);
@@ -202,6 +204,7 @@ class IndexController extends Controller
         if (empty($formData)) {
             return back()->with('error', 'Form data is required.');
         }
+
         $save_data = [
             'proposal_id' => $formData['proposal_id'],
             'no_proposal' => $formData['no_proposal'],
@@ -215,18 +218,17 @@ class IndexController extends Controller
 
         DB::beginTransaction();
         try {
-            $terminData = $request->input("terminData", []);
             // Save SPM/PUM
-
             $spm_pum = Spm_Pum::create($save_data);
             $proposal = Proposal::with('fpkk')->findOrFail($formData['proposal_id']);
+            $total_realisasi = 0;
 
             $fpkk_id = $proposal->fpkk->id ?? null;
 
-                if (!$proposal->fpkk) {
-                    DB::rollBack();
-                    return back()->with('error', 'FPKK tidak ditemukan untuk proposal ini.');
-                }
+            if (!$proposal->fpkk) {
+                DB::rollBack();
+                return back()->with('error', 'FPKK tidak ditemukan untuk proposal ini.');
+            }
             // Save termin detail if provided
             if (is_array($terminData) && count($terminData) > 0 && $fpkk_id) {
                 $providedIds = collect($terminData)->pluck('uid')->filter()->all();
@@ -247,18 +249,20 @@ class IndexController extends Controller
                     $kwitansiName = $row['kwitansi'] ?? null;
                     $invoiceName = $row['invoice'] ?? null;
 
-                   if ($kwitansiFile) {
+                    if ($kwitansiFile) {
                         $originalName = fileUploadNameUnix(pathinfo($kwitansiFile->getClientOriginalName(), PATHINFO_FILENAME));
                         $extension = $kwitansiFile->getClientOriginalExtension();
-                        $uniqueKwitansiName = $originalName . '_' . ($i+1) . '.' . $extension;
+                        $uniqueKwitansiName = $originalName . '_' . ($i + 1) . '.' . $extension;
                         $kwitansiFile->storeAs('tjsl/uploads/spm_pum/kwitansi', $uniqueKwitansiName, 'public');
                         $kwitansiName = $uniqueKwitansiName; // Save the unique name to DB
+
+                        $total_realisasi += $row['nominal'];
                     }
 
                     if ($invoiceFile) {
                         $originalName = fileUploadNameUnix(pathinfo($invoiceFile->getClientOriginalName(), PATHINFO_FILENAME));
                         $extension = $invoiceFile->getClientOriginalExtension();
-                        $uniqueInvoiceName = $originalName . '_' . ($i+1) . '.' . $extension;
+                        $uniqueInvoiceName = $originalName . '_' . ($i + 1) . '.' . $extension;
                         $invoiceFile->storeAs('tjsl/uploads/spm_pum/invoice', $uniqueInvoiceName, 'public');
                         $invoiceName = $uniqueInvoiceName;
                     }
@@ -277,6 +281,11 @@ class IndexController extends Controller
             }
 
             $this->saveLog('spm_pum_tjsl', $spm_pum->id, "create new record status : " . $statusString->status, $curUser->id);
+
+            // Save totalRealisasi to Anggaran
+            if ($status == 4 || $status == 3) :
+                $this->calculateRealisasi($total_realisasi, $proposal->assessment->tema_id, $proposal->assessment->tahun_penyaluran);
+            endif;
 
             DB::commit();
             return redirect()->route('tjsl.spm_pum.index')->with('success', 'Data saved successfully!!');
@@ -315,28 +324,28 @@ class IndexController extends Controller
         ];
 
         // Prepare termin detail data for TableDetail
-            $termin_detail = [];
-            if (
-                $spm_pum->proposal &&
-                $spm_pum->proposal->fpkk &&
-                $spm_pum->proposal->fpkk->termins &&
-                $spm_pum->proposal->fpkk->termins->count() > 0
-            ) {
-                $termin_detail = $spm_pum->proposal->fpkk->termins->map(function ($item, $idx) {
-                    return [
-                        'id' => $idx + 1,
-                        'tanggal_termin' => $item->tanggal,
-                        'nominal' => $item->nominal,
-                        'kwitansi' => $item->kwitansi,
-                        'invoice' => $item->invoice ?? null,
-                    ];
-                })->toArray();
-            }
-                    return Inertia::render("TJSL/MasterData/SPM_PUM/Detail", [
-                        "active" => "fpkk",
-                        "details" => $details,
-                        "termin_detail" => $termin_detail,
-                    ]);
+        $termin_detail = [];
+        if (
+            $spm_pum->proposal &&
+            $spm_pum->proposal->fpkk &&
+            $spm_pum->proposal->fpkk->termins &&
+            $spm_pum->proposal->fpkk->termins->count() > 0
+        ) {
+            $termin_detail = $spm_pum->proposal->fpkk->termins->map(function ($item, $idx) {
+                return [
+                    'id' => $idx + 1,
+                    'tanggal_termin' => $item->tanggal,
+                    'nominal' => $item->nominal,
+                    'kwitansi' => $item->kwitansi,
+                    'invoice' => $item->invoice ?? null,
+                ];
+            })->toArray();
+        }
+        return Inertia::render("TJSL/MasterData/SPM_PUM/Detail", [
+            "active" => "fpkk",
+            "details" => $details,
+            "termin_detail" => $termin_detail,
+        ]);
     }
 
     public function edit($id)
@@ -429,7 +438,7 @@ class IndexController extends Controller
         ];
 
         // If Filename is provided, add it to update data
-               DB::beginTransaction();
+        DB::beginTransaction();
 
         try {
             // Update SPM_PUMs
@@ -442,20 +451,20 @@ class IndexController extends Controller
 
                 // Fetch all existing termins for this SPM_PUM in one query
                 $proposal = Proposal::with('fpkk')->findOrFail($spm_pum->proposal_id);
-                    $fpkk_id = $proposal->fpkk->id ?? null;
+                $fpkk_id = $proposal->fpkk->id ?? null;
 
-                    if ($fpkk_id) {
-                        $existingTermins = FPKKTermin::where('fpkk_id', $fpkk_id)
-                            ->whereIn('id', $providedIds)
-                            ->get()
-                            ->keyBy('id');
-                    } else {
-                        $existingTermins = collect();
-                    }
+                if ($fpkk_id) {
+                    $existingTermins = FPKKTermin::where('fpkk_id', $fpkk_id)
+                        ->whereIn('id', $providedIds)
+                        ->get()
+                        ->keyBy('id');
+                } else {
+                    $existingTermins = collect();
+                }
                 $now = now();
 
                 foreach ($terminData as $i => $row) {
-                   $tanggal = null;
+                    $tanggal = null;
                     if (!empty($row['tanggal_termin'])) {
                         $dt = Carbon::createFromFormat('Y-m', $row['tanggal_termin'])->endOfMonth();
                         $tanggal = $dt->format('Y-m-d');
@@ -469,10 +478,10 @@ class IndexController extends Controller
                     $kwitansiName = $row['kwitansi'] ?? null;
                     $invoiceName = $row['invoice'] ?? null;
 
-                     if ($kwitansiFile) {
+                    if ($kwitansiFile) {
                         $originalName = fileUploadNameUnix(pathinfo($kwitansiFile->getClientOriginalName(), PATHINFO_FILENAME));
                         $extension = $kwitansiFile->getClientOriginalExtension();
-                        $uniqueKwitansiName = $originalName . '_' . ($i+1) . '.' . $extension;
+                        $uniqueKwitansiName = $originalName . '_' . ($i + 1) . '.' . $extension;
                         $kwitansiFile->storeAs('tjsl/uploads/spm_pum/kwitansi', $uniqueKwitansiName, 'public');
                         $kwitansiName = $uniqueKwitansiName; // Save the unique name to DB
                     }
@@ -480,7 +489,7 @@ class IndexController extends Controller
                     if ($invoiceFile) {
                         $originalName = fileUploadNameUnix(pathinfo($invoiceFile->getClientOriginalName(), PATHINFO_FILENAME));
                         $extension = $invoiceFile->getClientOriginalExtension();
-                        $uniqueInvoiceName = $originalName . '_' . ($i+1) . '.' . $extension;
+                        $uniqueInvoiceName = $originalName . '_' . ($i + 1) . '.' . $extension;
                         $invoiceFile->storeAs('tjsl/uploads/spm_pum/invoice', $uniqueInvoiceName, 'public');
                         $invoiceName = $uniqueInvoiceName;
                     }
@@ -496,8 +505,6 @@ class IndexController extends Controller
                         $termin->save();
                     }
                 }
-
-
             }
 
             $this->saveLog('spm_pum_tjsl', $spm_pum->id, "update record status : " . ($statusString ? $statusString->status : ''), $curUser->id);
@@ -694,13 +701,38 @@ class IndexController extends Controller
         } else {
             abort(500, "Gagal membuat file zip.");
         }
-          $saveLog = $this->saveLog('spm_pum_tjsl', $id, "download dokumen SPM/PUM", $curUser->id);
+        $saveLog = $this->saveLog('spm_pum_tjsl', $id, "download dokumen SPM/PUM", $curUser->id);
 
         // Create logs
         $this->auditCustomLog(Spm_Pum::class, "Download", $id);
 
         return response()->download($zipPath, $zipFileName)->deleteFileAfterSend(true);
-
     }
 
+    private function calculateRealisasi($total_realisasi, $tema_id, $tahun)
+    {
+        if ($tema_id == null || $tahun == null) return;
+
+        $anggaran = AnggaranTjsl::where('tahun', $tahun)->first();
+
+        if (!$anggaran) return;
+
+        $anggaranDetail = $anggaran->anggaranDetails()->where('tema_id', $tema_id);
+
+        // Get Total Realisasi
+        $totalRealisasiAll = $anggaranDetail->sum('realisasi');
+        $existingRealisasi = $anggaranDetail->first()->realisasi ?? 0;
+        $existingSisaAnggaranRealisasi = $anggaranDetail->first()->sisa_anggaran_realisasi ?? 0;
+        $alokasiAnggaran = $anggaranDetail->first()->alokasi ?? 0;
+
+        $anggaran->anggaranDetails()->where('tema_id', $tema_id)
+            ->update([
+                'realisasi' => $total_realisasi + $existingRealisasi,
+                'realisasi_persen' => $totalRealisasiAll > 0 ? ($total_realisasi + $existingRealisasi) / $totalRealisasiAll * 100 : 0,
+                'sisa_anggaran_realisasi' => $alokasiAnggaran - ($existingSisaAnggaranRealisasi + $totalRealisasiAll),
+                'sisa_anggaran_realiasasi_persen' => $totalRealisasiAll > 0 ? ($alokasiAnggaran - ($existingSisaAnggaranRealisasi + $totalRealisasiAll)) / $totalRealisasiAll * 100 : 0,
+                'updated_at' => now(),
+                'updated_by' => auth()->id()
+            ]);
+    }
 }
