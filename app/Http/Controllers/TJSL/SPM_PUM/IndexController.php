@@ -221,6 +221,9 @@ class IndexController extends Controller
             // Save SPM/PUM
             $spm_pum = Spm_Pum::create($save_data);
             $proposal = Proposal::with('fpkk')->findOrFail($formData['proposal_id']);
+            $anggaran = AnggaranTjsl::where('tahun', $proposal->assessment->tahun_penyaluran)
+                ->first();
+
             $total_realisasi = 0;
 
             $fpkk_id = $proposal->fpkk->id ?? null;
@@ -257,6 +260,11 @@ class IndexController extends Controller
                         $kwitansiName = $uniqueKwitansiName; // Save the unique name to DB
 
                         $total_realisasi += $row['nominal'];
+
+                        // Save totalRealisasi to Anggaran
+                        if ($status == 4 || $status == 3) :
+                            $this->calculateRealisasi($anggaran, $row['nominal'], $proposal->assessment->tema_id, $proposal->assessment->tahun_penyaluran);
+                        endif;
                     }
 
                     if ($invoiceFile) {
@@ -280,12 +288,15 @@ class IndexController extends Controller
                 }
             }
 
+            // Save log
             $this->saveLog('spm_pum_tjsl', $spm_pum->id, "create new record status : " . $statusString->status, $curUser->id);
 
-            // Save totalRealisasi to Anggaran
-            if ($status == 4 || $status == 3) :
-                $this->calculateRealisasi($total_realisasi, $proposal->assessment->tema_id, $proposal->assessment->tahun_penyaluran);
-            endif;
+            // Update total_realisasi
+            $anggaran->update([
+                'total_realisasi' => $anggaran->total_realisasi + $total_realisasi,
+                'updated_at' => now(),
+                'updated_by' => $curUser->id,
+            ]);
 
             DB::commit();
             return redirect()->route('tjsl.spm_pum.index')->with('success', 'Data saved successfully!!');
@@ -396,6 +407,7 @@ class IndexController extends Controller
                     'uid' => $item->id, // Use the actual DB id for editing
                     'kwitansi' => $item->kwitansi,
                     'invoice' => $item->invoice ?? null,
+                    'already_upload' => !empty($item->kwitansi) ?? false,
                 ];
             })->toArray();
         }
@@ -421,6 +433,9 @@ class IndexController extends Controller
         }
 
         $spm_pum = Spm_Pum::findOrFail($formData['id']);
+        $anggaran = AnggaranTjsl::where('tahun', $spm_pum->proposal->assessment->tahun_penyaluran)
+            ->first();
+        $total_realisasi = 0;
 
         $update_data = [
             'proposal_id' => $formData['proposal_id'] ?? $spm_pum->proposal_id,
@@ -437,19 +452,14 @@ class IndexController extends Controller
             'updated_at' => now(),
         ];
 
-        // If Filename is provided, add it to update data
         DB::beginTransaction();
 
         try {
-            // Update SPM_PUMs
             $spm_pum->update($update_data);
 
-            // Efficiently update termin detail: update existing by primary key, add new if needed, do not delete
             if (is_array($terminData) && count($terminData) > 0) {
-                // Collect all provided termin IDs for batch lookup
                 $providedIds = collect($terminData)->pluck('uid')->filter()->all();
 
-                // Fetch all existing termins for this SPM_PUM in one query
                 $proposal = Proposal::with('fpkk')->findOrFail($spm_pum->proposal_id);
                 $fpkk_id = $proposal->fpkk->id ?? null;
 
@@ -461,6 +471,7 @@ class IndexController extends Controller
                 } else {
                     $existingTermins = collect();
                 }
+
                 $now = now();
 
                 foreach ($terminData as $i => $row) {
@@ -471,7 +482,6 @@ class IndexController extends Controller
                     }
                     $rowId = $row['uid'] ?? null;
 
-                    // Ambil file dari FormData (bukan dari $row)
                     $kwitansiFile = $request->file("terminData.$i.kwitansi");
                     $invoiceFile = $request->file("terminData.$i.invoice");
 
@@ -483,7 +493,16 @@ class IndexController extends Controller
                         $extension = $kwitansiFile->getClientOriginalExtension();
                         $uniqueKwitansiName = $originalName . '_' . ($i + 1) . '.' . $extension;
                         $kwitansiFile->storeAs('tjsl/uploads/spm_pum/kwitansi', $uniqueKwitansiName, 'public');
-                        $kwitansiName = $uniqueKwitansiName; // Save the unique name to DB
+                        $kwitansiName = $uniqueKwitansiName;
+
+                        if (!$row['already_upload'] || $row['already_upload'] == '0') {
+                            $total_realisasi += $row['nominal'];
+
+                            // Save totalRealisasi to Anggaran if needed
+                            if ($status == 4 || $status == 3) :
+                                $this->calculateRealisasi($anggaran, $row['nominal'], $proposal->assessment->tema_id, $proposal->assessment->tahun_penyaluran);
+                            endif;
+                        }
                     }
 
                     if ($invoiceFile) {
@@ -709,28 +728,27 @@ class IndexController extends Controller
         return response()->download($zipPath, $zipFileName)->deleteFileAfterSend(true);
     }
 
-    private function calculateRealisasi($total_realisasi, $tema_id, $tahun)
+    private function calculateRealisasi($anggaran, $nominal, $tema_id, $tahun)
     {
         if ($tema_id == null || $tahun == null) return;
-
-        $anggaran = AnggaranTjsl::where('tahun', $tahun)->first();
 
         if (!$anggaran) return;
 
         $anggaranDetail = $anggaran->anggaranDetails()->where('tema_id', $tema_id);
 
         // Get Total Realisasi
-        $totalRealisasiAll = $anggaranDetail->sum('realisasi');
         $existingRealisasi = $anggaranDetail->first()->realisasi ?? 0;
-        $existingSisaAnggaranRealisasi = $anggaranDetail->first()->sisa_anggaran_realisasi ?? 0;
+        $komitmenSektor = $anggaranDetail->first()->komitmen ?? 0;
+        $realisasi = $nominal + $existingRealisasi;
+        // $existingSisaAnggaranRealisasi = $anggaranDetail->first()->sisa_anggaran_realisasi ?? 0;
         $alokasiAnggaran = $anggaranDetail->first()->alokasi ?? 0;
 
         $anggaran->anggaranDetails()->where('tema_id', $tema_id)
             ->update([
-                'realisasi' => $total_realisasi + $existingRealisasi,
-                'realisasi_persen' => $totalRealisasiAll > 0 ? ($total_realisasi + $existingRealisasi) / $totalRealisasiAll * 100 : 0,
-                'sisa_anggaran_realisasi' => $alokasiAnggaran - ($existingSisaAnggaranRealisasi + $totalRealisasiAll),
-                'sisa_anggaran_realiasasi_persen' => $totalRealisasiAll > 0 ? ($alokasiAnggaran - ($existingSisaAnggaranRealisasi + $totalRealisasiAll)) / $totalRealisasiAll * 100 : 0,
+                'realisasi' => $realisasi,
+                'realisasi_persen' => $komitmenSektor > 0 ? ($realisasi) / $komitmenSektor * 100 : 0,
+                'sisa_anggaran_realisasi' => $alokasiAnggaran - $realisasi,
+                'sisa_anggaran_realisasi_persen' => $alokasiAnggaran > 0 ? ($alokasiAnggaran - $realisasi) / $alokasiAnggaran * 100 : 0,
                 'updated_at' => now(),
                 'updated_by' => auth()->id()
             ]);
