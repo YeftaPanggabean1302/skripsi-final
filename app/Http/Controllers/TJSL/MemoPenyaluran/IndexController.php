@@ -280,8 +280,10 @@ class IndexController extends Controller
         $memoPayung = $formData['memo_payung_id'];
         $status = $request->input('status');
         $curUser = Auth::user();
+        $diffMemoKe = false;
 
         $memoPenyaluran = MemoPenyaluran::find($id);
+
         if (!$memoPenyaluran) {
             return redirect()->route("tjsl.memo-penyaluran.index")->with('error', 'Data not found!');
         }
@@ -333,9 +335,27 @@ class IndexController extends Controller
         ];
 
 
+        // Check if memo_penyaluran_ke is different
+        // Only run when status changes from 'Draft' to 'Selesai'
+        if (
+            $memoPenyaluran->penyaluran_ke !== $formData['memo_penyaluran_ke'] &&
+            $memoPenyaluran->status_id == 4 &&
+            $update_data['status_id'] === 4
+        ) {
+            $diffMemoKe = true;
+            $this->revertKomitmen($memoPayung_tjsl->tahun, $memoPenyaluran);
+        }
+
         DB::beginTransaction();
+
         try {
             $memoPenyaluran->update($update_data);
+
+            if ($diffMemoKe && $update_data['status_id'] === 4) {
+                // If penyaluran_ke is different, recalculate komitmen
+                $this->calculateKomitmen($formData['memo_penyaluran_ke'], $memoPayung_tjsl->tahun);
+            }
+
             $this->saveLog('memo_penyaluran_tjsl', $memoPenyaluran->id, "update record status : " . $status, $curUser->id);
             DB::commit();
             return redirect()->route("tjsl.memo-penyaluran.index")->with('success', 'Data updated successfully!');
@@ -423,7 +443,9 @@ class IndexController extends Controller
         try {
             $create = MemoPenyaluran::create($save_data);
 
-            $this->calculateKomitmen($save_data['penyaluran_ke'], $memoPayung_tjsl->tahun, false);
+            if ($status == 'Selesai'):
+                $this->calculateKomitmen($save_data['penyaluran_ke'], $memoPayung_tjsl->tahun);
+            endif;
 
             $this->saveLog('memo_penyaluran_tjsl', $create->id, "create new record status : " . $status, $curUser->id);
 
@@ -548,9 +570,8 @@ class IndexController extends Controller
         return response()->download($zipFilePath)->deleteFileAfterSend(true);
     }
 
-    private function calculateKomitmen($memo_ke, $tahun, $reset = false)
+    public function calculateKomitmen($memo_ke, $tahun)
     {
-
         $komitmen = AssessmentTJSL::where('memo_penyaluran_ke', $memo_ke)
             ->where('tahun_penyaluran', $tahun)
             ->get();
@@ -563,7 +584,7 @@ class IndexController extends Controller
         if (!$anggaran) return;
 
         // Total all Komitmen
-        $totalKomitmen = $komitmen->sum('jumlah_bantuan_disetujui');
+        $totalKomitmen = $anggaran->anggaranDetails()->sum('komitmen') + $komitmen->sum('jumlah_bantuan_disetujui');
 
         // Group komitmen by tema_id and sum jumlah_bantuan_disetujui
         $komitmenByTema = $komitmen->groupBy('tema_id')->map(function ($group) {
@@ -575,24 +596,66 @@ class IndexController extends Controller
             $anggaranDetails = $anggaran->anggaranDetails()->where('tema_id', $temaId)->first();
             if (!$anggaranDetails) continue;
 
-            if (!$reset) {
-                $komitmenPersen = $totalKomitmen > 0 ? round((($jumlahDisetujui + $anggaranDetails->komitmen) / $totalKomitmen) * 100, 2) : 0;
-                $sisaAnggaranKomitmen = $anggaranDetails->alokasi - ($jumlahDisetujui + $anggaranDetails->sisa_anggaran_komitmen);
-                $sisaAnggaranKomitmenPersen = $anggaranDetails->alokasi > 0 ? round(($sisaAnggaranKomitmen / $anggaranDetails->alokasi) * 100, 2) : 0;
+            $komitmenPersen = $totalKomitmen > 0 ? round((($jumlahDisetujui + $anggaranDetails->komitmen) / $totalKomitmen) * 100, 2) : 0;
+            $sisaAnggaranKomitmen = $anggaranDetails->alokasi - ($jumlahDisetujui + $anggaranDetails->komitmen);
+            $sisaAnggaranKomitmenPersen = $anggaranDetails->alokasi > 0 ? round(($sisaAnggaranKomitmen / $anggaranDetails->alokasi) * 100, 2) : 0;
 
-                $anggaranDetails->update([
-                    'komitmen' => $jumlahDisetujui,
-                    'komitmen_persen' => $komitmenPersen,
-                    'sisa_anggaran_komitmen' => $sisaAnggaranKomitmen,
-                    'sisa_anggaran_komitmen_persen' => $sisaAnggaranKomitmenPersen,
-                    'updated_by' => Auth::id(),
-                    'updated_at' => Carbon::now(),
-                ]);
-            }
-
-            if($reset) {
-                // Need to Confirm if this is the correct logic
-            }
+            $anggaranDetails->update([
+                'komitmen' => $anggaranDetails->komitmen + $jumlahDisetujui,
+                'komitmen_persen' => $komitmenPersen,
+                'sisa_anggaran_komitmen' => $sisaAnggaranKomitmen,
+                'sisa_anggaran_komitmen_persen' => $sisaAnggaranKomitmenPersen,
+                'updated_by' => Auth::id(),
+                'updated_at' => Carbon::now(),
+            ]);
         }
+
+        // Update total_komitmen
+        $anggaran->update([
+            'total_komitmen' => $totalKomitmen,
+            'updated_by' => Auth::id(),
+            'updated_at' => Carbon::now(),
+        ]);
+    }
+
+    public function revertKomitmen($tahun, $memo)
+    {
+        // Revert data anggaran base on memo
+        $anggaran = AnggaranTjsl::where("tahun", $tahun)->first();
+
+        if (!$anggaran) return;
+
+        $listAssessmentOld = AssessmentTJSL::where('memo_penyaluran_ke', $memo->penyaluran_ke)
+            ->where('tahun_penyaluran', $tahun)
+            ->get();
+
+        if ($listAssessmentOld->isEmpty()) return;
+
+        $totalKomitmen = $anggaran->anggaranDetails()->sum('komitmen') - $listAssessmentOld->sum('jumlah_bantuan_disetujui');
+
+        // Revert each assessment
+        foreach ($listAssessmentOld as $assessment) {
+
+            $anggaranDetailsOld = $anggaran->anggaranDetails()->where('tema_id', $assessment->tema_id)->first();
+
+            $komitmen = $anggaranDetailsOld->komitmen - $assessment->jumlah_bantuan_disetujui;
+            $sisaAnggaranKomitmen = $anggaranDetailsOld->alokasi - $komitmen;
+
+            $anggaranDetailsOld->update([
+                'komitmen' => $komitmen,
+                'komitmen_persen' => $komitmen > 0 ? round(($komitmen / $totalKomitmen) * 100, 2) : 0,
+                'sisa_anggaran_komitmen' => $sisaAnggaranKomitmen,
+                'sisa_anggaran_komitmen_persen' => $anggaranDetailsOld->alokasi > 0 ? round(($sisaAnggaranKomitmen / $anggaranDetailsOld->alokasi) * 100, 2) : 0,
+                'updated_by' => Auth::id(),
+                'updated_at' => Carbon::now(),
+            ]);
+        }
+
+        // Revert total on anggaran
+        $anggaran->update([
+            'total_komitmen' => $totalKomitmen,
+            'updated_by' => Auth::id(),
+            'updated_at' => Carbon::now(),
+        ]);
     }
 }

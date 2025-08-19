@@ -261,6 +261,7 @@ class IndexController extends Controller
 
         // Calculate sisa_anggaran_alokasi
         $sisaAnggaranAlokasi = $anggaranDetail->sisa_anggaran_alokasi - $save_data['jumlah_bantuan_disetujui'];
+        $totalSisaAnggaran = $anggaranSektor->total_sisa_anggaran - $save_data['jumlah_bantuan_disetujui'];
 
         DB::beginTransaction();
 
@@ -276,6 +277,10 @@ class IndexController extends Controller
                         'updated_at' => Carbon::now(),
                     ]);
             }
+
+            $anggaranSektor->update([
+                'total_sisa_anggaran' => $totalSisaAnggaran,
+            ]);
 
             $anggaranSektor->anggaranDetails()
                 ->where('tema_id', $save_data['tema_id'])
@@ -529,6 +534,10 @@ class IndexController extends Controller
             'sdgs'                => is_array($formData['sdgs']) ? json_encode($formData['sdgs']) : json_encode([$formData['sdgs']]),
         ];
 
+        // Calcullated total sisa anggaran
+        $previousChippedTotalAlokasi = $anggaranSektor->total_alokasi - $anggaranSektor->total_sisa_anggaran;
+        $totalSisaAnggaran = $anggaranSektor->total_sisa_anggaran + $previousChippedTotalAlokasi - $save_data['jumlah_bantuan_disetujui'];
+
         // Calcullate sisa_anggaran_alokasi base on tema_id change from before or not
         $anggaranDetail = $anggaranSektor->anggaranDetails->where('tema_id', $save_data['tema_id'])->first();
 
@@ -581,6 +590,11 @@ class IndexController extends Controller
                     'updated_by' => $curUser->id,
                 ]);
             }
+
+            // Update total sisa anggaran
+            $anggaranSektor->update([
+                'total_sisa_anggaran' => $totalSisaAnggaran,
+            ]);
 
             // update data
             $update = AssessmentTJSL::where('id', $id)->update($save_data);

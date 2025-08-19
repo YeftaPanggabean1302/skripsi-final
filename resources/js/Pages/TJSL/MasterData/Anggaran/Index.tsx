@@ -28,6 +28,7 @@ const Index = () => {
                     "total_alokasi",
                     "total_komitmen",
                     "total_realisasi",
+                    "total_sisa_anggaran",
                 ]}
                 showButtonAdd={PermissionCheck([
                     PermissionTJSL.tjslAnggaranCreate.toString(),
