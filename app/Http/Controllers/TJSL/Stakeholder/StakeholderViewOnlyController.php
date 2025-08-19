@@ -187,20 +187,19 @@ class StakeholderViewOnlyController extends Controller
         ]);
     }
 
-     public function detailListView(Request $request, $id)
+    public function detailView(Request $request, $id)
     {
         $query = Proposal::query()
             ->select(
                 'proposal_tjsl.id',
                 'proposal_tjsl.tahun as tahun_penyaluran',
-                'pl.nama as lembaga_penerima_bantuan',
+                'proposal_tjsl.lembaga_penerima_bantuan_id',
+                'lpb.nama as nama_lembaga_penerima_bantuan',
                 'wilayah_tjsl.nama as wilayah_penyaluran',
                 'at.jumlah_bantuan_disetujui as nominal_bantuan_disetujui',
-                'provinsi_tjsl.nama as nama_provinsi',
             )
             ->leftJoin('assessment_tjsl as at', 'proposal_tjsl.id', '=', 'at.proposal_id')
-            ->leftJoin('provinsi_tjsl', 'proposal_tjsl.provinsi_id', '=', 'provinsi_tjsl.id')
-            ->leftJoin('lembaga_penerima_bantuan_tjsl as pl', 'pl.id', '=', 'proposal_tjsl.lembaga_penerima_bantuan_id')
+            ->leftJoin('lembaga_penerima_bantuan_tjsl as lpb', 'proposal_tjsl.lembaga_penerima_bantuan_id', '=', 'lpb.id')
             ->leftJoin('wilayah_tjsl', 'proposal_tjsl.wilayah_id', '=', 'wilayah_tjsl.id')
             ->where('proposal_tjsl.lembaga_penerima_bantuan_id', $id);
             }

@@ -26,9 +26,10 @@ interface DetailProps {
     data: any;
     fields: Field[];
     canDelete?: boolean;
+    riwayatPenyaluran: any[];
 }
 
-const Detail = ({ data, fields = [], canDelete = true, }: DetailProps) => {
+const Detail = ({ data, fields = [], canDelete = true, riwayatPenyaluran = [] }: DetailProps) => {
     // Helper to get display value, especially for partai_id/nama_partai
     const getValue = (key: string) => {
         if (key === "partai_id") {
@@ -99,18 +100,16 @@ const Detail = ({ data, fields = [], canDelete = true, }: DetailProps) => {
                                             subTitle="Informasi mengenai data dari riwayat penyaluran"
                                             style={{ margin: '5px', boxShadow: "rgb(224 224 224 / 0%) 0px 0px 9px 3px, rgba(0, 0, 0, 0.15) 0px 0px 7px" }}
                                         >
-                                           <TableTJSL
-                linkAdd={`${RouteTJSL.CreateLembagaPenerimaBantuan}`}
-                linkDetail={`${RouteTJSL.DetailViewLembagaPenerimaBantuan}`}
-                columns={TableRekapPenyaluranViewColumns}
-                apiEndpoint={`${EndPointRouteTJSL.StakeholderGetDataProposalViewOnly}`}
-                yearFormatColumn={["lembaga_penerima_bantuan", "jumlah_kegiatan", "nama_pengusul"]}
-                toCurrencyColumn={["total_bantuan"]}
-                showButtonAdd={false}
-                showSearch={false}
-                showStatusFilter={false}
-                showYearFilter={false}
-            />
+                                        <TableTJSL
+                                            linkAdd={`${RouteTJSL.CreateStakeholder}`}
+                                            linkDetail={`${RouteTJSL.DetailViewStakeholder}`}
+                                            columns={TableRekapPenyaluranViewColumns}
+                                            apiEndpoint={`${EndPointRouteTJSL.StakeholderDetailView}`}
+                                            showButtonAdd={false}
+                                            showSearch={false}
+                                            showStatusFilter={false}
+                                            showYearFilter={false}
+                                        />
                                         </CardFormWithSubTitle>
                                     </div>
                                     <div
