@@ -88,6 +88,12 @@ const Create = () => {
         }));
     }
 
+    // determine if table is still empty
+    // const isAlokasiEmpty = Object.keys(alokasiData).length === 0;
+    const isAlokasiEmpty = !sektorLabels.some(
+        (label) => Number(alokasiData[label]) > 0,
+    );
+
     return (
         <>
             <MainTJSL
@@ -180,6 +186,7 @@ const Create = () => {
                                     addClass="ml-2"
                                     requiredFields={["tahun"]}
                                     setFieldError={setFieldError}
+                                    disabled={isAlokasiEmpty} // disable when table empty
                                 />
                                 <SubmitButton
                                     data={{
