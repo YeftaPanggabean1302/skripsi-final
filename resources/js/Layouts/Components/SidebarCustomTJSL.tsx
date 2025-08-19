@@ -111,23 +111,23 @@ const SidebarCustomTJSL = () => {
                         {PermissionCheck([
                             PermissionTJSL.tjslRekapPenyaluranLembagaPenerimaBantuanView.toString(),
                         ]) && (
-                                <MenuItem
-                                    icon="ti ti-briefcase"
-                                    text="Lembaga Penerima Bantuan"
-                                    link="/tjsl/rekap-penyaluran/lembaga-penerima-bantuan"
-                                    isActive={RouteActiveCheck(
-                                        urlAfterTjsl,
-                                        [
-                                            "rekap-penyaluran/lembaga-penerima-bantuan",
-                                            "rekap-penyaluran/lembaga-penerima-bantuan/detail",
-                                        ],
-                                        ["lembaga-penerima-bantuan"],
-                                        PermissionCheck([
-                                            PermissionTJSL.tjslRekapPenyaluranLembagaPenerimaBantuanView.toString(),
-                                        ]),
-                                    )}
-                                />
-                            )}
+                            <MenuItem
+                                icon="fa fa-university"
+                                text="Lembaga Penerima Bantuan"
+                                link="/tjsl/rekap-penyaluran/lembaga-penerima-bantuan"
+                                isActive={RouteActiveCheck(
+                                    urlAfterTjsl,
+                                    [
+                                        "rekap-penyaluran/lembaga-penerima-bantuan",
+                                        "rekap-penyaluran/lembaga-penerima-bantuan/detail",
+                                    ],
+                                    ["lembaga-penerima-bantuan"],
+                                    PermissionCheck([
+                                        PermissionTJSL.tjslRekapPenyaluranLembagaPenerimaBantuanView.toString(),
+                                    ]),
+                                )}
+                            />
+                        )}
                         {/* {PermissionCheck([
                             PermissionTJSL.tjslLembagaPenerimaBantuanViewOnly.toString(),
                         ]) && (
