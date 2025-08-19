@@ -381,8 +381,8 @@ class IndexController extends Controller
                     $anggaranDetail->update([
                         'alokasi' => $item['alokasi'],
                         'alokasi_persen' => $item['alokasi'] / $totalAlokasi * 100,
-                        'komitmen' => $item['komitmen'] ?? 0,
-                        'komitmen_persen' => $item['komitmen'] ? ($item['komitmen'] / $item['alokasi'] * 100) : 0,
+                        'komitmen' => $anggaranDetail->komitmen ?? 0,
+                        'komitmen_persen' => ($anggaranDetail->komitmen / $item['alokasi'] * 100) ?? 0,
                         'sisa_anggaran_alokasi' => $item['sisa'] ?? $item['alokasi'],
                         'sisa_anggaran_komitmen' => $item['alokasi'] - $anggaranDetail->komitmen,
                         'sisa_anggaran_realisasi' => $item['alokasi'] - $anggaranDetail->realisasi,
