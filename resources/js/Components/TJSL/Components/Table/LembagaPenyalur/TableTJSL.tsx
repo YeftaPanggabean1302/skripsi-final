@@ -49,7 +49,6 @@ const TableTJSL = ({
     >("");
     const [sortColumn, setSortColumn] = useState<string | null>(null);
     const [sortOrder, setSortOrder] = useState(null);
-    console.log("statusLembagaFilter", showStatusLembagaFilter);
 
     return (
         <>

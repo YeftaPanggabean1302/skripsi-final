@@ -25,7 +25,7 @@ export const TableEditAlokasi: React.FC<TableEditAlokasiProps> = ({
     errorMessage,
     onPoolChange, // new
 }) => {
-    const UNALLOC_LABEL = "Anggaran Tak Bertuan";
+    const UNALLOC_LABEL = "Anggaran Yang Belum Di Alokasikan";
 
     // baseline: original alokasi & spent per sektor
     const baseline = useMemo(
