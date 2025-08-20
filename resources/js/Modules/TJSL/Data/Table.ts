@@ -314,3 +314,24 @@ export const TableAnggaranColumns = [
     { header: "Status", accessorKey: "status" },
     { header: "Detil", accessorKey: "id" }
 ];
+
+export const TableViewStakeholderColumns = [
+    { header: "Stakeholder", accessorKey: "jenis_stakeholder" },
+    { header: "Nama Pengusul", accessorKey: "nama_pengusul" },
+    { header: "Nama Narahubung", accessorKey: "nama_narahubung" },
+    { header: "Email", accessorKey: "email_narahubung" },
+    { header: "Nominal Bantuan Disetujui", accessorKey: "nominal_bantuan_disetujui" },
+    { header: "Detil", accessorKey: "id" }
+];
+
+export const TableRekapPenyaluranViewColumns = [
+    { header: "Tahun Penyaluran", accessorKey: "tahun_penyaluran" },
+    { header: "Nomor Proposal", accessorKey: "nomor_proposal" },
+    { header: "Nama Lembaga Penerima Bantuan", accessorKey: "nama_lembaga_penerima_bantuan" },
+    { header: "Wilayah Penyaluran", accessorKey: "wilayah_penyaluran" },
+    { header: "Sektor Bantuan TJSL", accessorKey: "sektor" },
+    { header: "Program Kegiatan", accessorKey: "program_kegiatan" },
+    { header: "Nominal Bantuan Disetujui", accessorKey: "nominal_bantuan_disetujui" },
+    { header: "Status", accessorKey: "status" },
+
+];

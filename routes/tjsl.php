@@ -24,6 +24,7 @@ use App\Http\Controllers\TJSL\MasterData\Bast\IndexController as BastController;
 use App\Http\Controllers\TJSL\UserManagement\IndexController  as UserManagementController;
 use App\Http\Controllers\TJSL\Anggaran\IndexController as AnggaranController;
 use App\Http\Controllers\TJSL\RekapPenyaluran\LembagaPenerimaBantuan\IndexController as RekapPenyaluranLembagaPenerimaBantuanController;
+use App\Http\Controllers\TJSL\Stakeholder\StakeholderViewOnlyController as StakeholderViewOnly;
 
 Route::middleware('auth')->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
@@ -454,5 +455,22 @@ Route::middleware('auth')->group(function () {
              Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_REKAP_PENYALURAN_LEMBAGA_PENERIMA_BANTUAN_VIEW)
                 ->get("/get-progress-dokumentasi-penyaluran/{id}", [RekapPenyaluranLembagaPenerimaBantuanController::class, 'getProgressDokumentasiPenyaluran'])->name("rekap-penyaluran.lembaga-penerima-bantuan.get-progress-dokumentasi-penyaluran");
         });
+
+        // Stakeholder
+        Route::prefix('stakeholder')->group(function () {
+             Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_REKAP_PENYALURAN_STAKEHOLDER_VIEW)
+                ->get("/", [StakeholderViewOnly::class, 'index'])->name("rekap-penyaluran.stakeholder.index");
+        });
+
+        Route::prefix('stakeholder')->group(function () {
+             Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_REKAP_PENYALURAN_STAKEHOLDER_VIEW)
+                ->get('/detail/{id}', [StakeholderViewOnly::class, 'detail'])->name("rekap-penyaluran.stakeholder.detail");
+        });
+
+        Route::prefix('stakeholder')->group(function () {
+             Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_REKAP_PENYALURAN_STAKEHOLDER_VIEW)
+                ->get("/detail-view/{id}", [StakeholderViewOnly::class, 'detailView'])->name("rekap-penyaluran.stakeholder.detail-view");
+        });
+
     });
 });

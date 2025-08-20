@@ -109,6 +109,26 @@ const SidebarCustomTJSL = () => {
                             isActive={currentRoutes == undefined}
                         />
                         {PermissionCheck([
+                            PermissionTJSL.tjslRekapPenyaluranStakeholderView.toString(),
+                        ]) && (
+                            <MenuItem
+                                icon="ti ti-briefcase"
+                                text="Stakeholder"
+                                link="/tjsl/rekap-penyaluran/stakeholder"
+                                isActive={RouteActiveCheck(
+                                    urlAfterTjsl,
+                                    [
+                                        "rekap-penyaluran/stakeholder",
+                                        "rekap-penyaluran/stakeholder/detail",
+                                    ],
+                                    ["stakeholder"],
+                                    PermissionCheck([
+                                        PermissionTJSL.tjslRekapPenyaluranStakeholderView.toString(),
+                                    ]),
+                                )}
+                            />
+                        )}
+                        {PermissionCheck([
                             PermissionTJSL.tjslRekapPenyaluranLembagaPenerimaBantuanView.toString(),
                         ]) && (
                             <MenuItem
