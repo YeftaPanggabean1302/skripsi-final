@@ -132,7 +132,7 @@ const SidebarCustomTJSL = () => {
                             PermissionTJSL.tjslRekapPenyaluranLembagaPenerimaBantuanView.toString(),
                         ]) && (
                                 <MenuItem
-                                    icon="ti ti-briefcase"
+                                    icon="fa fa-university"
                                     text="Lembaga Penerima Bantuan"
                                     link="/tjsl/rekap-penyaluran/lembaga-penerima-bantuan"
                                     isActive={RouteActiveCheck(
@@ -178,6 +178,7 @@ const SidebarCustomTJSL = () => {
                             submenuItems={[
                                 {
                                     text: "Lembaga Penerima Bantuan",
+                                    icon: "fa fa-university",
                                     link: "/tjsl/lembaga-penerima-bantuan",
                                     isActive: RouteActiveCheck(
                                         urlAfterTjsl,
