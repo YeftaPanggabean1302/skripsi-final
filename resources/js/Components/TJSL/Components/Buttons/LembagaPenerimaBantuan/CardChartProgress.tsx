@@ -1,8 +1,8 @@
-import React from 'react';
+import React from "react";
 
-const CardChartProgress = ({ progress = 55, size = 180, style = {} }) => {
-    const radius = 60;
-    const stroke = 20;
+const CardChartProgress = ({ progress = 55, size = 280, style = {} }) => {
+    const radius = 110; // increased from 60
+    const stroke = 28; // increased for proportion
     const normalizedRadius = radius - stroke / 2;
     const circumference = normalizedRadius * 2 * Math.PI;
     const halfCircumference = circumference / 2;
@@ -31,28 +31,34 @@ const CardChartProgress = ({ progress = 55, size = 180, style = {} }) => {
         return () => cancelAnimationFrame(frame);
     }, [progress]);
 
-    const strokeDashoffset = halfCircumference - (animatedProgress / 100) * halfCircumference;
+    const strokeDashoffset =
+        halfCircumference - (animatedProgress / 100) * halfCircumference;
 
     return (
-        <div style={{
-            position: 'relative',
-            width: '100%',
-            height: '100%',
-            borderRadius: "12px",
-            boxShadow: "rgb(224 224 224 / 0%) 0px 0px 9px 3px, rgba(0, 0, 0, 0.15) 0px 8px 24px",
-            background: '#fff',
-            padding: '10px',
-        }}>
+        <div
+            style={{
+                position: "relative",
+                width: "100%",
+                maxWidth: "480px", // increased max width
+                height: "320px", // increased height
+                borderRadius: "18px", // slightly larger radius
+                boxShadow:
+                    "rgb(224 224 224 / 0%) 0px 0px 9px 3px, rgba(0, 0, 0, 0.15) 0px 8px 24px",
+                background: "#fff",
+                padding: "18px", // more padding
+                ...style,
+            }}
+        >
             <svg
                 width="100%"
                 height="100%"
                 viewBox={`0 0 ${radius * 2} ${radius * 2}`}
                 style={{
-                    aspectRatio: '1',
-                    transform: 'rotate(-180deg)',
-                    overflow: 'visible',
-                    display: 'block',
-                    marginBottom: '-50px',
+                    aspectRatio: "2/1",
+                    transform: "rotate(-180deg)",
+                    overflow: "visible",
+                    display: "block",
+                    margin: "0 auto",
                 }}
             >
                 <defs>
@@ -64,8 +70,20 @@ const CardChartProgress = ({ progress = 55, size = 180, style = {} }) => {
                         <stop offset="0%" stopColor="#dde4fa" />
                         <stop offset="100%" stopColor="#f4f7ff" />
                     </linearGradient>
-                    <filter id="circleShadow" x="-20%" y="-20%" width="140%" height="140%">
-                        <feDropShadow dx="0" dy="0" stdDeviation="4" floodColor="#000" floodOpacity="0.18" />
+                    <filter
+                        id="circleShadow"
+                        x="-20%"
+                        y="-20%"
+                        width="140%"
+                        height="140%"
+                    >
+                        <feDropShadow
+                            dx="0"
+                            dy="0"
+                            stdDeviation="4"
+                            floodColor="#000"
+                            floodOpacity="0.18"
+                        />
                     </filter>
                 </defs>
                 {/* Background half circle */}
@@ -97,21 +115,40 @@ const CardChartProgress = ({ progress = 55, size = 180, style = {} }) => {
             </svg>
             <div
                 style={{
-                    position: 'absolute',
-                    top: '60%',
-                    left: '50%',
-                    transform: 'translate(-50%, -50%)',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    alignItems: 'center',
-                    width: 'auto',
-                    minWidth: '50px',
-                    textAlign: 'center',
-                    pointerEvents: 'none',
+                    position: "absolute",
+                    top: "60%",
+                    left: "50%",
+                    transform: "translate(-50%, -50%)",
+                    display: "flex",
+                    flexDirection: "column",
+                    alignItems: "center",
+                    width: "auto",
+                    minWidth: "70px", // increased min width
+                    textAlign: "center",
+                    pointerEvents: "none",
                 }}
             >
-                <span style={{ fontWeight: 'bold', fontSize: 35, color: '#222', marginBottom: 2 }}>{Math.round(animatedProgress)}%</span>
-                <span className='fs-12 text-muted-tjsl' style={{ fontSize: '9px', color: "#b1b1b1", textAlign: 'center', fontWeight: 'normal', margin: 0, whiteSpace: 'nowrap' }}>
+                <span
+                    style={{
+                        fontWeight: "bold",
+                        fontSize: 55, // increased font size
+                        color: "#222",
+                        marginBottom: 4,
+                    }}
+                >
+                    {Math.round(animatedProgress)}%
+                </span>
+                <span
+                    className="fs-12 text-muted-tjsl"
+                    style={{
+                        fontSize: "15px", // increased font size
+                        color: "#b1b1b1",
+                        textAlign: "center",
+                        fontWeight: "normal",
+                        margin: 0,
+                        whiteSpace: "nowrap",
+                    }}
+                >
                     Progress Dokumentasi Penyaluran
                 </span>
             </div>
