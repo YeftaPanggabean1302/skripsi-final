@@ -206,7 +206,7 @@ class StakeholderViewOnlyController extends Controller
             ->leftJoin('tema_tjsl as sektor_tsjl', 'proposal_tjsl.tema_id', '=', 'sektor_tsjl.id')
             ->leftJoin('wilayah_tjsl', 'proposal_tjsl.wilayah_id', '=', 'wilayah_tjsl.id')
             ->leftJoin('status_tjsl as st', 'proposal_tjsl.status_proposal_id', '=', 'st.id')
-            ->where('proposal_tjsl.lembaga_penerima_bantuan_id', $id);
+            ->where('proposal_tjsl.stakeholder_id', $id);
 
         if ($request->has('sortColumn') && !empty($request->input('sortColumn'))) {
             $query->orderBy($request->input('sortColumn'), $request->input("sortOrder"));
@@ -234,7 +234,7 @@ class StakeholderViewOnlyController extends Controller
                 'stakeholder_tjsl.nomor_kontak_narahubung',
                 'stakeholder_tjsl.email_narahubung',
                 'at.jumlah_bantuan_disetujui as nominal_bantuan_disetujui',
-                'stakeholder_tjsl.id'
+                'stakeholder_tjsl.id',
             ])
             ->leftJoin('jenis_stakeholder_tjsl', 'jenis_stakeholder_tjsl.id', '=', 'stakeholder_tjsl.jenis_stakeholder_id')
             ->leftJoin('assessment_tjsl as at', 'stakeholder_tjsl.id', '=', 'at.stakeholder_id');
