@@ -193,17 +193,33 @@ class StakeholderViewOnlyController extends Controller
             ->select(
                 'proposal_tjsl.id',
                 'proposal_tjsl.tahun as tahun_penyaluran',
-                'proposal_tjsl.lembaga_penerima_bantuan_id',
-                'lpb.nama as nama_lembaga_penerima_bantuan',
+                'proposal_tjsl.no_proposal as nomor_proposal',
+                'pl.nama as nama_lembaga_penerima_bantuan',
+                'sektor_tsjl.tema as sektor',
                 'wilayah_tjsl.nama as wilayah_penyaluran',
+                'proposal_tjsl.program_kegiatan as program_kegiatan',
                 'at.jumlah_bantuan_disetujui as nominal_bantuan_disetujui',
+                'st.status as status',
             )
             ->leftJoin('assessment_tjsl as at', 'proposal_tjsl.id', '=', 'at.proposal_id')
-            ->leftJoin('lembaga_penerima_bantuan_tjsl as lpb', 'proposal_tjsl.lembaga_penerima_bantuan_id', '=', 'lpb.id')
+            ->leftJoin('lembaga_penerima_bantuan_tjsl as pl', 'pl.id', '=', 'proposal_tjsl.lembaga_penerima_bantuan_id')
+            ->leftJoin('tema_tjsl as sektor_tsjl', 'proposal_tjsl.tema_id', '=', 'sektor_tsjl.id')
             ->leftJoin('wilayah_tjsl', 'proposal_tjsl.wilayah_id', '=', 'wilayah_tjsl.id')
+            ->leftJoin('status_tjsl as st', 'proposal_tjsl.status_proposal_id', '=', 'st.id')
             ->where('proposal_tjsl.lembaga_penerima_bantuan_id', $id);
 
-        // return data sesuain sama yang di butuhin samain kaya di fun list tapi ini ambil dari proposal
+        if ($request->has('sortColumn') && !empty($request->input('sortColumn'))) {
+            $query->orderBy($request->input('sortColumn'), $request->input("sortOrder"));
+        } else {
+            $query->orderBy('proposal_tjsl.updated_at', "DESC");
+        }
+
+        $data = $query->paginate($request->get('per_page', 10));
+
+        // Mengembalikan data dalam format yang sama seperti fungsi `list`
+        return [
+            'data' => $data
+        ];
     }
 
     public function list(Request $request)
@@ -217,9 +233,11 @@ class StakeholderViewOnlyController extends Controller
                 'stakeholder_tjsl.nama_narahubung',
                 'stakeholder_tjsl.nomor_kontak_narahubung',
                 'stakeholder_tjsl.email_narahubung',
+                'at.jumlah_bantuan_disetujui as nominal_bantuan_disetujui',
                 'stakeholder_tjsl.id'
             ])
-            ->leftJoin('jenis_stakeholder_tjsl', 'jenis_stakeholder_tjsl.id', '=', 'stakeholder_tjsl.jenis_stakeholder_id');
+            ->leftJoin('jenis_stakeholder_tjsl', 'jenis_stakeholder_tjsl.id', '=', 'stakeholder_tjsl.jenis_stakeholder_id')
+            ->leftJoin('assessment_tjsl as at', 'stakeholder_tjsl.id', '=', 'at.stakeholder_id');
 
         // Filter by search term if provided
         if ($request->has('search') || !empty($request->input("search"))) {

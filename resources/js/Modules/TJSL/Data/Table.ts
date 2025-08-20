@@ -325,8 +325,12 @@ export const TableViewStakeholderColumns = [
 
 export const TableRekapPenyaluranViewColumns = [
     { header: "Tahun Penyaluran", accessorKey: "tahun_penyaluran" },
+    { header: "Nomor Proposal", accessorKey: "nomor_proposal" },
     { header: "Nama Lembaga Penerima Bantuan", accessorKey: "nama_lembaga_penerima_bantuan" },
-    { header: "Nominal Bantuan Disetujui", accessorKey: "nominal_bantuan_disetujui" },
-    { header: "Provinsi Penyaluran", accessorKey: "provinsi_penyaluran" },
     { header: "Wilayah Penyaluran", accessorKey: "wilayah_penyaluran" },
+    { header: "Sektor Bantuan TJSL", accessorKey: "sektor" },
+    { header: "Program Kegiatan", accessorKey: "program_kegiatan" },
+    { header: "Nominal Bantuan Disetujui", accessorKey: "nominal_bantuan_disetujui" },
+    { header: "Status", accessorKey: "status" },
+
 ];

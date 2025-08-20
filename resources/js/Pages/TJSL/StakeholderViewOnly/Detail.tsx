@@ -9,6 +9,7 @@ import DetailPUMK from "@/Layouts/Components/DetailPUMK";
 import MainTJSL from "@/Layouts/MainTJSL";
 import { PermissionCheck } from "@/Utils/PermissionCheck";
 import React, { useState } from "react";
+import { usePage } from "@inertiajs/inertia-react";
 import TableTJSL from "@/Components/TJSL/Components/Table/TableTJSL"; // Import TableTJSL
 import { TableRekapPenyaluranViewColumns } from "@/Modules/TJSL/Data/Table";
 import CardSideMenu from "@/Components/TJSL/Components/Cards/CardSideMenu";
@@ -26,21 +27,35 @@ interface DetailProps {
     data: any;
     fields: Field[];
     canDelete?: boolean;
-    riwayatPenyaluran: any[];
+    details: {
+        id : number;
+        jenis: string;
+        partai: string;
+        komisi: string;
+        nama_narahubung: string;
+        nomor_kontak_narahubung: string;
+        email_narahubung: string;
+        nama_wilayah: string;
+        jabatan: string;
+        nama_lembaga: string;
+        nama_pengusul: string;
+        nama_pemda: string;
+    }
 }
 
-const Detail = ({ data, fields = [], canDelete = true, riwayatPenyaluran = [] }: DetailProps) => {
+
+const Detail = ({ data, fields = [], canDelete = true, }: DetailProps) => {
+    const { details: initialDetails } = usePage().props as any as {
+            details: DetailProps["details"];
     // Helper to get display value, especially for partai_id/nama_partai
-    const getValue = (key: string) => {
-        if (key === "partai_id") {
-            return data.nama_partai || "-";
-        }
-        return data[key] ?? "-";
     };
 
+
+    const [details, setDetails] = React.useState(initialDetails);
     const [activeMenu, setActiveMenu] = React.useState(0);
     const [showDetailCard, setShowDetailCard] = React.useState(false);
     const [detailCardData, setDetailCardData] = React.useState<any>(null);
+
     const menuItems = [
         {
             title: "Stakeholder",
@@ -104,7 +119,7 @@ const Detail = ({ data, fields = [], canDelete = true, riwayatPenyaluran = [] }:
                                             linkAdd={`${RouteTJSL.CreateStakeholder}`}
                                             linkDetail={`${RouteTJSL.DetailViewStakeholder}`} // kirim id dari detail, stakeholder.id
                                             columns={TableRekapPenyaluranViewColumns}
-                                            apiEndpoint={`${EndPointRouteTJSL.StakeholderDetailView}`}
+                                            apiEndpoint={`${EndPointRouteTJSL.StakeholderDetailView}/${data.id}`}
                                             showButtonAdd={false}
                                             showSearch={false}
                                             showStatusFilter={false}
