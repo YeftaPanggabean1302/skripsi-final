@@ -315,13 +315,29 @@ class IndexController extends Controller
         $data = [];
         $steps = [];
         $progress = 0;
+        $needPks = 0;
+        $statusPks = 'pending';
+        $dokumentsPks = null;
 
         if ($proposal) {
+
+            // Need to check if need PKS or not!
+            $needPks = $proposal->suratPernyataan?->pks == "1" ? true : false;
+
+            if (!$needPks && $proposal->suratPernyataan) :
+                $statusPks = 'completed';
+                $dokumentsPks = null;
+            else :
+                $statusPks = $proposal->suratPernyataan && $proposal->suratPernyataan->perjanjianKerjaSama ? 'completed' : 'pending';
+                $dokumentsPks = $proposal->suratPernyataan && $proposal->suratPernyataan->perjanjianKerjaSama ? $proposal->suratPernyataan->perjanjianKerjaSama->dokument : null;
+            endif;
+
             $steps = [
                 'fsa' => [
                     'label' => 'FSA',
                     'status' => $proposal->fsaOne ? 'completed' : 'pending',
                     'dokument' => $proposal->fsaOne ? $proposal->fsaOne->dokument : null,
+                    'status_dokument' => $proposal->fsaOne ? $proposal->fsaOne->status->status . " FSA" : 'Draft FSA',
                 ],
                 // 'survey' => [
                 //     'label' => 'Survey',
@@ -332,31 +348,39 @@ class IndexController extends Controller
                     'label' => 'Assessment',
                     'status' => $proposal->assessment ? 'completed' : 'pending',
                     'dokument' => $proposal->assessment ? $proposal->assessment->dokument : null,
+                    'status_dokument' => $proposal->assessment ? $proposal->assessment->status->status . " Assessment" : 'Draft Assessment',
                 ],
                 'suratPernyataan' => [
                     'label' => 'Surat Pernyataan',
                     'status' => $proposal->suratPernyataan ? 'completed' : 'pending',
                     'dokument' => $proposal->suratPernyataan ? $proposal->suratPernyataan->dokument : null,
+                    'status_dokument' => $proposal->suratPernyataan ? $proposal->suratPernyataan->status->status . " Surat Pernyataan" : 'Draft Surat Pernyataan',
                 ],
                 'pks' => [
                     'label' => 'PKS',
-                    'status' => $proposal->suratPernyataan && $proposal->suratPernyataan->perjanjianKerjaSama ? 'completed' : 'pending',
-                    'dokument' => $proposal->suratPernyataan && $proposal->suratPernyataan->perjanjianKerjaSama ? $proposal->suratPernyataan->perjanjianKerjaSama->dokument : null,
+                    'status' => $statusPks,
+                    'dokument' => $dokumentsPks,
+                    'status_dokument' => $proposal->suratPernyataan?->perjanjianKerjaSama ? $proposal->suratPernyataan->perjanjianKerjaSama->status->status . " PKS" : 'Draft PKS',
                 ],
                 'fpkk' => [
                     'label' => 'FPKK',
                     'status' => $proposal->fpkk ? 'completed' : 'pending',
                     'dokument' => $proposal->fpkk ? $proposal->fpkk->dokument : null,
+                    'status_dokument' => $proposal->fpkk ? $proposal->fpkk->status->status . " FPKK" : 'Draft FPKK',
                 ],
                 'spmPum' => [
                     'label' => 'SPM PUM',
                     'status' => $proposal->spmPum ? 'completed' : 'pending',
-                    'dokument' => $proposal->spmPum ? $proposal->spmPum->dokument : null,
+                    'dokument' => $proposal->spmPum && $proposal->spmPum->termins
+                        ? collect($proposal->spmPum->termins)->pluck('kwitansi')->all()
+                        : null,
+                    'status_dokument' => $proposal->spmPum ? $proposal->spmPum->status->status . " SPM/PUM" : 'Draft SPM/PUM',
                 ],
                 'bast' => [
                     'label' => 'BAST',
                     'status' => $proposal->bast ? 'completed' : 'pending',
                     'dokument' => $proposal->bast ? $proposal->bast->dokument : null,
+                    'status_dokument' => $proposal->bast ? $proposal->bast->status->status . " BAST" : 'Draft BAST',
                 ],
             ];
 
@@ -365,80 +389,32 @@ class IndexController extends Controller
                 return $step['status'] === 'completed';
             });
 
-            // get last step status
-            $lastStep = end($steps);
+            // Get Latest step that the dokument is not empty
+            $lastStep = null;
+            foreach (array_reverse($steps) as $step) {
+                if ($step['dokument']) {
+                    $lastStep = $step;
+                    break;
+                }
+            }
 
             $progress = count($completedSteps) / count($steps) * 100;
 
             $data = [
                 'tanggal_mulai' => Carbon::parse($proposal->tanggal_proposal)->translatedFormat('d F Y'),
                 'update_terakhir' => Carbon::parse($proposal->updated_at)->translatedFormat('d F Y'),
-                'tahapan_terkini' => $lastStep['label'],
+                'tahapan_terkini' => $lastStep ? $lastStep['label'] : "-",
+                'status_terkini' => $lastStep ? $lastStep['status_dokument'] : null,
                 'steps' => $steps,
                 'progress' => $progress,
-                'dokument' => $lastStep['dokument'],
+                'dokument' => $lastStep ? $lastStep['dokument'] : null,
                 'steps_all' => $proposal->getStepProgressDokumentasiPenyaluran(),
+                'needPks' => $needPks
             ];
 
             return $data ?? [];
         } else {
             return redirect()->route("tjsl.lembaga-penerima_bantuan.index")->with('error', 'Proposal not found!');
         }
-    }
-
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
-    public function store(Request $request)
-    {
-        //
-    }
-
-    /**
-     * Display the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function show($id)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function edit($id)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function update(Request $request, $id)
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function destroy($id)
-    {
-        //
     }
 }

@@ -102,7 +102,7 @@ const Create = () => {
                 secondTitle="Tambah Baru Anggaran Bantuan TJSL"
                 titleLinks={[RouteTJSL.Anggaran, RouteTJSL.CreateAnggaran]}
             >
-                <CardForm formTitle="Tambah Baru Daftar Anggaran Bantuan TJSL">
+                <CardForm formTitle="Tambah Baru Anggaran Bantuan TJSL">
                     <div className="row ">
                         <div className="col-6">
                             <InputForm
