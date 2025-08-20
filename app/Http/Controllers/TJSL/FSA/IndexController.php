@@ -29,74 +29,74 @@ class IndexController extends Controller
         return Inertia::render('TJSL/MasterData/FSA/Index');
     }
 
-   public function list(Request $request)
-{
-    $curUser = Auth::user();
-    // Always ensure $permission is a collection
-    $permission = collect();
-    if (!empty($curUser) && !empty($curUser->role) && !empty($curUser->role->permissions)) {
-        $permission = $curUser->role->permissions->pluck('key');
-    }
+    public function list(Request $request)
+    {
+        $curUser = Auth::user();
+        // Always ensure $permission is a collection
+        $permission = collect();
+        if (!empty($curUser) && !empty($curUser->role) && !empty($curUser->role->permissions)) {
+            $permission = $curUser->role->permissions->pluck('key');
+        }
 
-    $query = DB::table('form_survey_awal_tjsl as form')
-        ->leftJoin('proposal_tjsl as proposal', 'form.proposal_id', '=', 'proposal.id')
-        ->leftJoin('lembaga_penerima_bantuan_tjsl as lembaga', 'proposal.lembaga_penerima_bantuan_id', '=', 'lembaga.id')
-        ->leftJoin('tema_tjsl as t', 'proposal.tema_id', '=', 't.id')
-        ->leftJoin('status_tjsl as st', 'form.status_id', '=', 'st.id')
-        ->leftJoin('users as pic_smi', 'form.users_pic_id', '=', 'pic_smi.id')
-        ->select(
-            'form.id',
-            'proposal.tahun',
-            'proposal.no_proposal as nomor_proposal',
-            'pic_smi.name as pic_pt_smi',
-            'form.tanggal_fsa',
-            'form.jumlah_bantuan_diajukan as jumlah_bantuan',
-            'lembaga.nama',
-            'st.status as status',
-            't.tema as tema',
-        )
-        ->whereNull('form.deleted_at');
+        $query = DB::table('form_survey_awal_tjsl as form')
+            ->leftJoin('proposal_tjsl as proposal', 'form.proposal_id', '=', 'proposal.id')
+            ->leftJoin('lembaga_penerima_bantuan_tjsl as lembaga', 'proposal.lembaga_penerima_bantuan_id', '=', 'lembaga.id')
+            ->leftJoin('tema_tjsl as t', 'proposal.tema_id', '=', 't.id')
+            ->leftJoin('status_tjsl as st', 'form.status_id', '=', 'st.id')
+            ->leftJoin('users as pic_smi', 'form.users_pic_id', '=', 'pic_smi.id')
+            ->select(
+                'form.id',
+                'proposal.tahun',
+                'proposal.no_proposal as nomor_proposal',
+                'pic_smi.name as pic_pt_smi',
+                'form.tanggal_fsa',
+                'form.jumlah_bantuan_diajukan as jumlah_bantuan',
+                'lembaga.nama',
+                'st.status as status',
+                't.tema as tema',
+            )
+            ->whereNull('form.deleted_at');
 
-    if (!$permission->contains('tjsl-fsa-change-pic')) {
-        $query->where('form.users_pic_id', $curUser->id);
-    }
+        if (!$permission->contains('tjsl-fsa-change-pic')) {
+            $query->where('form.users_pic_id', $curUser->id);
+        }
 
-    // Filter by search term if provided
-    if ($request->has('search') && !empty($request->input("search"))) {
-        $search = $request->input('search');
-        $query->where(function ($q) use ($search) {
-            $q->where('proposal.tahun', 'like', '%' . $search . '%')
-                ->orWhere('proposal.no_proposal', 'like', '%' . $search . '%')
-                ->orWhere('lembaga.nama', 'like', '%' . $search . '%')
-                ->orWhere('form.tanggal_fsa', 'like', '%' . $search . '%')
-                ->orWhere('form.jumlah_bantuan_diajukan', 'like', '%' . $search . '%')
-                ->orWhere('pic_smi.name', 'like', '%' . $search . '%');
-        });
-    }
-    // Filter by PIC
-    if ($request->has('pic') && !empty($request->input('pic'))) {
-        $query->where('form.users_pic_id', $request->input('pic'));
-    }
-    // Filter by year if provided
-    if ($request->has('year') && !empty($request->input('year'))) {
-        $query->where('proposal.tahun', $request->input('year'));
-    }
-    if ($request->has('status') && !empty($request->input('status'))) {
-        $query->where('st.status', $request->input('status'));
-    }
+        // Filter by search term if provided
+        if ($request->has('search') && !empty($request->input("search"))) {
+            $search = $request->input('search');
+            $query->where(function ($q) use ($search) {
+                $q->where('proposal.tahun', 'like', '%' . $search . '%')
+                    ->orWhere('proposal.no_proposal', 'like', '%' . $search . '%')
+                    ->orWhere('lembaga.nama', 'like', '%' . $search . '%')
+                    ->orWhere('form.tanggal_fsa', 'like', '%' . $search . '%')
+                    ->orWhere('form.jumlah_bantuan_diajukan', 'like', '%' . $search . '%')
+                    ->orWhere('pic_smi.name', 'like', '%' . $search . '%');
+            });
+        }
+        // Filter by PIC
+        if ($request->has('pic') && !empty($request->input('pic'))) {
+            $query->where('form.users_pic_id', $request->input('pic'));
+        }
+        // Filter by year if provided
+        if ($request->has('year') && !empty($request->input('year'))) {
+            $query->where('proposal.tahun', $request->input('year'));
+        }
+        if ($request->has('status') && !empty($request->input('status'))) {
+            $query->where('st.status', $request->input('status'));
+        }
 
-    // Sort by request if exist
-    if ($request->has('sortColumn') && !empty($request->input('sortColumn'))) {
-        $query->orderBy($request->input('sortColumn'), $request->input("sortOrder"));
-    } else {
-        $query->orderBy('form.updated_at', "DESC");
-    }
+        // Sort by request if exist
+        if ($request->has('sortColumn') && !empty($request->input('sortColumn'))) {
+            $query->orderBy($request->input('sortColumn'), $request->input("sortOrder"));
+        } else {
+            $query->orderBy('form.updated_at', "DESC");
+        }
 
-    $data = $query->paginate($request->get('per_page', 10));
-    return [
-        'data' => $data
-    ];
-}
+        $data = $query->paginate($request->get('per_page', 10));
+        return [
+            'data' => $data
+        ];
+    }
 
     public function create()
     {
@@ -210,6 +210,9 @@ class IndexController extends Controller
             // Save data
             $create = FSA::create($save_data);
 
+            // Save Log
+            $saveLog = $this->saveLog('form_survey_awal_tjsl', $create->id, "create new record status : " . $status, $curUser->id);
+
             // Hanya insert ke survey_tjsl jika status selesai
             if (strtolower($status) === 'selesai') {
                 $createSurveyTjsl = SurveyTjsl::create([
@@ -222,11 +225,8 @@ class IndexController extends Controller
                     'lokasi_latitude'  => $formData['lokasi_latitude'] ?? '',
                     'users_pic_id'     => $users_pic_id,
                 ]);
+                $saveLogSurvey = $this->saveLog('survey_tjsl', $createSurveyTjsl->id, "create new record status : - ", $curUser->id);
             }
-
-            // Save Log
-            $saveLog = $this->saveLog('form_survey_awal_tjsl', $create->id, "create new record status : " . $status, $curUser->id);
-            $saveLogSurvey = $this->saveLog('survey_tjsl', $createSurveyTjsl->id, "create new record status : - ", $curUser->id);
 
             DB::commit();
 
@@ -369,40 +369,41 @@ class IndexController extends Controller
         ]);
     }
 
-   public function delete($id){
-    $checkExist = FSA::find($id);
-    if (empty($checkExist)) return;
+    public function delete($id)
+    {
+        $checkExist = FSA::find($id);
+        if (empty($checkExist)) return;
 
-    // Cek apakah ada survey_tjsl dengan status "survei"
-    $surveyStatusSurvey = DB::table('survey_tjsl as s')
-        ->join('status_tjsl as st', 's.status_id', '=', 'st.id')
-        ->where('s.fsa_id', $id)
-        ->where('st.status', 'survei')
-        ->exists();
+        // Cek apakah ada survey_tjsl dengan status "survei"
+        $surveyStatusSurvey = DB::table('survey_tjsl as s')
+            ->join('status_tjsl as st', 's.status_id', '=', 'st.id')
+            ->where('s.fsa_id', $id)
+            ->where('st.status', 'survei')
+            ->exists();
 
-    if ($surveyStatusSurvey) {
-        // Tidak boleh dihapus jika ada survey_tjsl status "survei"
-        return response()->json([
-            'success' => false,
-            'messages' => 'Data sudah digunakan di Survei!'
-        ], 403);
+        if ($surveyStatusSurvey) {
+            // Tidak boleh dihapus jika ada survey_tjsl status "survei"
+            return response()->json([
+                'success' => false,
+                'messages' => 'Data sudah digunakan di Survei!'
+            ], 403);
+        }
+
+        DB::beginTransaction();
+
+        try {
+            // Hapus survey_tjsl yang berelasi
+            SurveyTjsl::where('fsa_id', $id)->delete();
+            $checkExist->delete();
+            $this->deleteLog("form_awal_tjsl", $id);
+            DB::commit();
+            return true;
+        } catch (\Throwable $th) {
+            DB::rollBack();
+            Log::error('Error delete Form Survey Awal: ' . $th->getMessage());
+            return false;
+        }
     }
-
-    DB::beginTransaction();
-
-    try {
-        // Hapus survey_tjsl yang berelasi
-        SurveyTjsl::where('fsa_id', $id)->delete();
-        $checkExist->delete();
-        $this->deleteLog("form_awal_tjsl", $id);
-        DB::commit();
-        return true;
-    } catch (\Throwable $th) {
-        DB::rollBack();
-        Log::error('Error delete Form Survey Awal: ' . $th->getMessage());
-        return false;
-    }
-}
 
     public function download($id)
     {
@@ -499,44 +500,45 @@ class IndexController extends Controller
         ]);
     }
 
-   public function EditPic(Request $request, $id){
-    try {
-        $request->validate([
-            'users_pic_id' => 'required|exists:users,id',
-        ]);
+    public function EditPic(Request $request, $id)
+    {
+        try {
+            $request->validate([
+                'users_pic_id' => 'required|exists:users,id',
+            ]);
 
-        $user = Auth::user();
+            $user = Auth::user();
 
-        // Ambil data FSA
-        $fsa = FSA::find($id);
-        $oldPic = $fsa->users;
+            // Ambil data FSA
+            $fsa = FSA::find($id);
+            $oldPic = $fsa->users;
 
-        if (!$fsa) {
-            return response()->json(['success' => false, 'message' => 'Data not found!'], 404);
-        }
-
-        // Update users_pic_id di form_survey_awal_tjsl
-        $fsa->users_pic_id = $request->input('users_pic_id');
-        $fsa->updated_at = Carbon::now();
-        $fsa->save();
-
-        // Update users_pic_id di survey_tjsl jika status_id 1 atau 8
-        $surveys = SurveyTjsl::where('fsa_id', $id)->get();
-        foreach ($surveys as $survey) {
-            if (in_array($survey->status_id, [1, 8])) {
-                $survey->users_pic_id = $request->input('users_pic_id');
-                $survey->updated_at = Carbon::now();
-                $survey->save();
+            if (!$fsa) {
+                return response()->json(['success' => false, 'message' => 'Data not found!'], 404);
             }
-            // Jika status_id == 7, tidak diubah
-        }
 
-        $picUser = User::find($request->input('users_pic_id'));
-        $picName = $picUser ? $picUser->name : $request->input('users_pic_id');
+            // Update users_pic_id di form_survey_awal_tjsl
+            $fsa->users_pic_id = $request->input('users_pic_id');
+            $fsa->updated_at = Carbon::now();
+            $fsa->save();
 
-        $newPic = $picUser;
+            // Update users_pic_id di survey_tjsl jika status_id 1 atau 8
+            $surveys = SurveyTjsl::where('fsa_id', $id)->get();
+            foreach ($surveys as $survey) {
+                if (in_array($survey->status_id, [1, 8])) {
+                    $survey->users_pic_id = $request->input('users_pic_id');
+                    $survey->updated_at = Carbon::now();
+                    $survey->save();
+                }
+                // Jika status_id == 7, tidak diubah
+            }
 
-        $sendNotification = new NotificationService();
+            $picUser = User::find($request->input('users_pic_id'));
+            $picName = $picUser ? $picUser->name : $request->input('users_pic_id');
+
+            $newPic = $picUser;
+
+            $sendNotification = new NotificationService();
 
             // send notificationFrom
             $sendNotification->sendPicChangedNotification(
@@ -562,23 +564,23 @@ class IndexController extends Controller
                 "FSA"
             );
 
-        // Simpan log
-        $this->saveLog(
-            'form_survey_awal_tjsl',
-            $id,
-            "update user pic to: " . $picName,
-            $user ? $user->id : null
-        );
+            // Simpan log
+            $this->saveLog(
+                'form_survey_awal_tjsl',
+                $id,
+                "update user pic to: " . $picName,
+                $user ? $user->id : null
+            );
 
-        return response()->json(['success' => true, 'message' => 'PIC berhasil diupdate.']);
-    } catch (\Throwable $th) {
-        Log::error('Error updating users_pic_id: ' . $th->getMessage());
-        return response()->json([
-            'success' => false,
-            'message' => 'Failed to update PIC.',
-            'error' => $th->getMessage()
-        ], 500);
-    }
+            return response()->json(['success' => true, 'message' => 'PIC berhasil diupdate.']);
+        } catch (\Throwable $th) {
+            Log::error('Error updating users_pic_id: ' . $th->getMessage());
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to update PIC.',
+                'error' => $th->getMessage()
+            ], 500);
+        }
     }
     public function getAllPicNames()
     {
