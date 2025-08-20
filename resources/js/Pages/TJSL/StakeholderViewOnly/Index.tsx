@@ -18,7 +18,8 @@ const Index = () => {
                 linkAdd={`${RouteTJSL.CreateStakeholder}`}
                 linkDetail={`${RouteTJSL.DetailViewStakeholder}`}
                 columns={TableViewStakeholderColumns}
-                apiEndpoint={`${EndPointRouteTJSL.StakeholderMasterList}`}
+                apiEndpoint={`${EndPointRouteTJSL.StakeholderListView}`}
+                toCurrencyColumn={["nominal_bantuan_disetujui"]}
                 showStatusFilter={false}
                 showYearFilter={false}
                 yearFormatColumn={[""]}

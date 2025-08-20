@@ -39,14 +39,15 @@ class IndexController extends Controller
                 'lembaga_penerima_bantuan_tjsl.npwp',
                 'lembaga_penerima_bantuan_tjsl.nib',
                 'lembaga_penerima_bantuan_tjsl.nama_pic',
+                DB::raw("COALESCE(kriteria.kriteria, '-') as kriteria"),
                 DB::raw("COUNT(proposal_tjsl.id) as jumlah_kegiatan"),
                 DB::raw("SUM(at.jumlah_bantuan_disetujui) as total_bantuan"),
-                'kt.kriteria',
+                'st.status as status',
             )
             ->leftJoin('kriteria_lembaga_penyalur_tjsl as kriteria', 'lembaga_penerima_bantuan_tjsl.kriteria_id', '=', 'kriteria.id')
             ->leftJoin('proposal_tjsl', 'lembaga_penerima_bantuan_tjsl.id', '=', 'proposal_tjsl.lembaga_penerima_bantuan_id')
             ->leftJoin('assessment_tjsl as at', 'proposal_tjsl.id', '=', 'at.proposal_id')
-            ->leftJoin('kriteria_lembaga_penyalur_tjsl as kt', 'lembaga_penerima_bantuan_tjsl.kriteria_id', '=', 'kt.id')
+            ->leftJoin('status_tjsl as st', 'lembaga_penerima_bantuan_tjsl.status_id', '=', 'st.id')
             ->groupBy(
                 'lembaga_penerima_bantuan_tjsl.id',
                 'lembaga_penerima_bantuan_tjsl.nama',
@@ -54,8 +55,9 @@ class IndexController extends Controller
                 'lembaga_penerima_bantuan_tjsl.npwp',
                 'lembaga_penerima_bantuan_tjsl.nib',
                 'lembaga_penerima_bantuan_tjsl.nama_pic',
+                'kriteria.kriteria',
                 'lembaga_penerima_bantuan_tjsl.updated_at',
-                'kt.kriteria'
+                'st.status'
             );
 
         // Optional: Search filter
@@ -67,8 +69,13 @@ class IndexController extends Controller
                     ->orWhere('lembaga_penerima_bantuan_tjsl.npwp', 'like', "%$search%")
                     ->orWhere('lembaga_penerima_bantuan_tjsl.nib', 'like', "%$search%")
                     ->orWhere('lembaga_penerima_bantuan_tjsl.nama_pic', 'like', "%$search%")
-                    ->orWhere('kt.kriteria', 'like', "%$search%");
+                    ->orWhere('kriteria.kriteria', 'like', "%$search%");
             });
+        }
+
+        // Filter by status lembaga if provided
+        if ($request->has('status_lembaga') && !empty($request->input('status_lembaga'))) {
+            $query->where('kriteria_id', $request->input('status_lembaga'));
         }
 
         // Optional: Sort
@@ -78,10 +85,8 @@ class IndexController extends Controller
             $query->orderBy('lembaga_penerima_bantuan_tjsl.updated_at', 'desc');
         }
 
-        $data = $query->paginate($request->get('per_page', 10));
-
         return [
-            'data' => $data
+            'data' => $query->paginate($request->get('per_page', 10))
         ];
     }
 
