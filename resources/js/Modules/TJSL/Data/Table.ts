@@ -45,7 +45,7 @@ export const TableLembagaPenerimaBantuanViewOnlyColumns = [
     { header: "Nama PIC Lembaga", accessorKey: "nama_pic" },
     { header: "Jumlah Kegiatan", accessorKey: "jumlah_kegiatan" },
     { header: "Total Bantuan", accessorKey: "total_bantuan" },
-    { header: "Status", accessorKey: "status" },
+    { header: "Status", accessorKey: "kriteria" },
     { header: "Action", accessorKey: "id" }
 ];
 
