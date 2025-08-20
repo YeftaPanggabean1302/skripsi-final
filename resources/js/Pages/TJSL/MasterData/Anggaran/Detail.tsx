@@ -137,7 +137,7 @@ const Detail = () => {
             <DetailTJSL>
                 <div className="col-10 pl-0">
                     <div className="col-6" style={{ fontSize: "14px" }}>
-                        <label>Status Anggaran : </label>
+                        <label>Status Anggaran TJSL : </label>
                         {details?.status?.status === "Draft" ? (
                             <button
                                 type="button"
@@ -161,7 +161,7 @@ const Detail = () => {
                             PermissionTJSL.tjslAnggaranEdit.toString(),
                         ]) && (
                             <EditButton
-                                label={"Anggaran"}
+                                label={"Anggaran TJSL"}
                                 url={`${RouteTJSL.EditAnggaran}/${id}`}
                                 addClass="mr-2"
                             />

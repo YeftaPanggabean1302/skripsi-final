@@ -54,11 +54,11 @@ const CardChartProgress = ({ progress = 55, size = 280, style = {} }) => {
                 height="100%"
                 viewBox={`0 0 ${radius * 2} ${radius * 2}`}
                 style={{
-                    aspectRatio: "2/1",
+                    aspectRatio: "1.8 / 1.4",
                     transform: "rotate(-180deg)",
                     overflow: "visible",
                     display: "block",
-                    margin: "0 auto",
+                    marginBottom: "-5em",
                 }}
             >
                 <defs>
@@ -131,9 +131,9 @@ const CardChartProgress = ({ progress = 55, size = 280, style = {} }) => {
                 <span
                     style={{
                         fontWeight: "bold",
-                        fontSize: 55, // increased font size
+                        fontSize: 50, // increased font size
                         color: "#222",
-                        marginBottom: 4,
+                        marginBottom: 7,
                     }}
                 >
                     {Math.round(animatedProgress)}%

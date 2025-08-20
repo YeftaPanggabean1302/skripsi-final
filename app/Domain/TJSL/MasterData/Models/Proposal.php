@@ -94,97 +94,83 @@ class Proposal extends Model
 
     public function getStepProgressDokumentasiPenyaluran()
     {
-        $fsa = $this->fsaOne ? $this->fsaOne : false;
-        $survey = $this->fsaOne ? ($this->fsaOne->surveyOne ? $this->fsaOne->surveyOne : false) : false;
-        $assessment = $this->assessment ? $this->assessment : false;
-        $suratPernyataan = $this->suratPernyataan ? $this->suratPernyataan : false;
-        $pks = $this->suratPernyataan ? ($this->suratPernyataan->perjanjianKerjaSama ? $this->suratPernyataan->perjanjianKerjaSama : false) : false;
-        $fpkk = $this->fpkk ? $this->fpkk : false;
-        $spmPum = $this->spmPum ? $this->spmPum : false;
-        $bast = $this->bast ? $this->bast : false;
-
-        $steps = [
+        $relations = [
             'fsa' => [
+                'instance' => $this->fsaOne,
                 'label' => 'Form Screening Awal',
                 'class' => 'fsa',
-                'completed' => $fsa ? (in_array(strtolower($fsa->status->status), ['selesai']) ? true : false) : false,
-                'drafted' => $fsa ? (in_array(strtolower($fsa->status->status), ['draft']) ? true : false) : false,
-                'active' => $fsa ? (!in_array(strtolower($fsa->status->status), ['selesai']) ? true : false) : false,
-                'non-active' => $fsa ? (in_array(strtolower($fsa->status->status), ['selesai']) ? false : true) : false,
-                'id' => $fsa ? $fsa->id : 0,
-                'download_url' => "/tjsl/fsa/download/" . ($fsa ? $fsa->id : 0),
+                'download_url' => '/tjsl/fsa/download/',
+                'status_done' => ['selesai'],
+                'status_draft' => ['draft'],
             ],
-            // 'survey' => [
-            //     'label' => 'Survey',
-            //     'class' => 'survey',
-            //     'completed' => $survey ? (in_array(strtolower($survey->status->status), ['survei', 'tidak survei']) ? true : false) : false,
-            //     'drafted' => $survey ? (in_array(strtolower($survey->status->status), ['draft']) ? true : false) : false,
-            //     'active' => $survey ? (!in_array(strtolower($survey->status->status), ['survei', 'tidak survei']) ? true : false) : false,
-            //     'non-active' => $survey ? (in_array(strtolower($survey->status->status), ['survei', 'tidak survei']) ? false : true) : false,
-            //     'id' => $survey ? $survey->id : 0,
-            //     'download_url' => "/tjsl/survey/download/" . ($survey ? $survey->id : 0),
-            // ],
             'assessment' => [
+                'instance' => $this->assessment,
                 'label' => 'Assessment',
                 'class' => 'assessment',
-                'completed' => $assessment ? (in_array(strtolower($assessment->status->status), ['selesai']) ? true : false) : false,
-                'drafted' => $assessment ? (in_array(strtolower($assessment->status->status), ['draft']) ? true : false) : false,
-                'active' => $assessment ? (!in_array(strtolower($assessment->status->status), ['selesai']) ? true : false) : false,
-                'non-active' => $assessment ? (in_array(strtolower($assessment->status->status), ['selesai']) ? false : true) : false,
-                'id' => $assessment ? $assessment->id : 0,
-                'download_url' => "/tjsl/assessment/download/" . ($assessment ? $assessment->id : 0),
+                'download_url' => '/tjsl/assessment/download/',
+                'status_done' => ['selesai'],
+                'status_draft' => ['draft'],
             ],
             'suratPernyataan' => [
+                'instance' => $this->suratPernyataan,
                 'label' => 'Surat Pernyataan',
                 'class' => 'surat-pernyataan',
-                'completed' => $suratPernyataan ? (in_array(strtolower($suratPernyataan->status->status), ['selesai']) ? true : false) : false,
-                'drafted' => $suratPernyataan ? (in_array(strtolower($suratPernyataan->status->status), ['draft']) ? true : false) : false,
-                'active' => $suratPernyataan ? (!in_array(strtolower($suratPernyataan->status->status), ['selesai']) ? true : false) : false,
-                'non-active' => $suratPernyataan ? (in_array(strtolower($suratPernyataan->status->status), ['selesai']) ? false : true) : false,
-                'id' => $suratPernyataan ? $suratPernyataan->id : 0,
-                'download_url' => "/tjsl/surat-pernyataan/download/" . ($suratPernyataan ? $suratPernyataan->id : 0),
+                'download_url' => '/tjsl/surat-pernyataan/download/',
+                'status_done' => ['selesai'],
+                'status_draft' => ['draft'],
             ],
-            'spk' => [
+            'pks' => [
+                'instance' => $this->suratPernyataan && $this->suratPernyataan->perjanjianKerjaSama ? $this->suratPernyataan->perjanjianKerjaSama : null,
                 'label' => 'Perjanjian Kerja Sama',
                 'class' => 'pks',
-                'completed' => $pks ? (in_array(strtolower($pks->status->status), ['selesai']) ? true : false) : false,
-                'drafted' => $pks ? (in_array(strtolower($pks->status->status), ['draft']) ? true : false) : false,
-                'active' => $pks ? (!in_array(strtolower($pks->status->status), ['selesai']) ? true : false) : false,
-                'non-active' => $pks ? (in_array(strtolower($pks->status->status), ['selesai']) ? false : true) : false,
-                'id' => $pks ? $pks->id : 0,
-                'download_url' => "/tjsl/pks/download/" . ($pks ? $pks->id : 0),
+                'download_url' => '/tjsl/pks/download/',
+                'status_done' => ['selesai'],
+                'status_draft' => ['draft'],
             ],
             'fpkk' => [
+                'instance' => $this->fpkk,
                 'label' => 'FPKK',
                 'class' => 'fpkk',
-                'completed' => $fpkk ? (in_array(strtolower($fpkk->status->status), ['selesai']) ? true : false) : false,
-                'drafted' => $fpkk ? (in_array(strtolower($fpkk->status->status), ['draft']) ? true : false) : false,
-                'active' => $fpkk ? (!in_array(strtolower($fpkk->status->status), ['selesai']) ? true : false) : false,
-                'non-active' => $fpkk ? (in_array(strtolower($fpkk->status->status), ['selesai']) ? false : true) : false,
-                'id' => $fpkk ? $fpkk->id : 0,
-                'download_url' => "/tjsl/fpkk/download/" . ($fpkk ? $fpkk->id : 0),
+                'download_url' => '/tjsl/fpkk/download/',
+                'status_done' => ['selesai'],
+                'status_draft' => ['draft'],
             ],
             'spmPum' => [
+                'instance' => $this->spmPum,
                 'label' => 'SPM PUM',
                 'class' => 'spm-pum',
-                'completed' => $spmPum ? (in_array(strtolower($spmPum->status->status), ['selesai']) ? true : false) : false,
-                'drafted' => $spmPum ? (in_array(strtolower($spmPum->status->status), ['draft']) ? true : false) : false,
-                'active' => $spmPum ? (!in_array(strtolower($spmPum->status->status), ['selesai']) ? true : false) : false,
-                'non-active' => $spmPum ? (in_array(strtolower($spmPum->status->status), ['selesai']) ? false : true) : false,
-                'id' => $spmPum ? $spmPum->id : 0,
-                'download_url' => "/tjsl/spm-pum/download/" . ($spmPum ? $spmPum->id : 0),
+                'download_url' => '/tjsl/spm-pum/download/',
+                'status_done' => ['selesai'],
+                'status_draft' => ['draft'],
             ],
             'bast' => [
+                'instance' => $this->bast,
                 'label' => 'BAST',
                 'class' => 'bast',
-                'completed' => $bast ? (in_array(strtolower($bast->status->status), ['selesai']) ? true : false) : false,
-                'drafted' => $bast ? (in_array(strtolower($bast->status->status), ['draft']) ? true : false) : false,
-                'active' => $bast ? (!in_array(strtolower($bast->status->status), ['selesai']) ? true : false) : false,
-                'non-active' => $bast ? (in_array(strtolower($bast->status->status), ['selesai']) ? false : true) : false,
-                'id' => $bast ? $bast->id : 0,
-                'download_url' => "/tjsl/bast/download/" . ($bast ? $bast->id : 0),
+                'download_url' => '/tjsl/bast/download/',
+                'status_done' => ['selesai'],
+                'status_draft' => ['draft'],
             ],
         ];
+
+        $steps = [];
+
+        foreach ($relations as $key => $rel) {
+            $obj = $rel['instance'];
+            $status = $obj && $obj->status ? strtolower($obj->status->status) : '';
+
+            $steps[$key] = [
+                'label' => $rel['label'],
+                'class' => $rel['class'],
+                'completed' =>  ($key === 'pks' && isset($steps['suratPernyataan']) && $steps['suratPernyataan']['id'] && $steps['suratPernyataan']['id'] != 0 && $steps['suratPernyataan']['id'] && isset($relations['suratPernyataan']['instance']->pks) && $relations['suratPernyataan']['instance']->pks == "0") ? true : in_array($status, $rel['status_done']),
+                'drafted' => in_array($status, $rel['status_draft']),
+                'active' => $obj ? !in_array($status, $rel['status_done']) : false,
+                'non-active' => $obj ? in_array($status, $rel['status_done']) ? false : true : false,
+                'id' => $obj ? $obj->id : 0,
+                'download_url' => $rel['download_url'] . ($obj ? $obj->id : 0),
+            ];
+        }
+
         return $steps;
     }
 
