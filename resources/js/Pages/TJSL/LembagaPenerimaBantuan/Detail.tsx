@@ -37,7 +37,7 @@ interface DetailProps {
         nama_akun_rekening: string;
         nomor_rekening: string;
         provinsi: string;
-        kota_kabupaten: string;
+        kabupaten_kota: string;
         dokument: string;
         kriteria: string;
         cabang_bank: string;
@@ -61,7 +61,6 @@ interface ProposalSelectProps {
     id: number;
 }
 
-
 const Detail = () => {
     const { details: initialDetails, statuses } = usePage().props as any as {
         details: DetailProps["details"];
@@ -73,7 +72,6 @@ const Detail = () => {
     const [showDetailCard, setShowDetailCard] = React.useState(false);
     const [detailCardData, setDetailCardData] = React.useState<any>(null);
     const [proposalId, setProposalId] = React.useState<any>(null);
-
 
     // Function to refresh details from backend
     const refreshDetails = async () => {
@@ -101,15 +99,14 @@ const Detail = () => {
     // Function to refresh card data
     const refreshCardData = async () => {
         try {
-        } catch (e) {
-        }
+        } catch (e) {}
     };
-
 
     const menuItems = [
         {
             title: "Lembaga Penerima Bantuan",
-            description: "Informasi mengenai data dari lembaga penerima bantuan",
+            description:
+                "Informasi mengenai data dari lembaga penerima bantuan",
         },
         {
             title: "Riwayat Penyaluran",
@@ -142,16 +139,20 @@ const Detail = () => {
                                 <CardFormWithSubTitle
                                     formTitle="Lembaga Penerima Bantuan"
                                     subTitle="Informasi mengenai data dari lembaga penerima bantuan"
-                                    style={{ margin: '5px', boxShadow: "rgb(224 224 224 / 0%) 0px 0px 9px 3px, rgba(0, 0, 0, 0.15) 0px 8px 24px", }}>
-
+                                    style={{
+                                        margin: "5px",
+                                        boxShadow:
+                                            "rgb(224 224 224 / 0%) 0px 0px 9px 3px, rgba(0, 0, 0, 0.15) 0px 8px 24px",
+                                    }}
+                                >
                                     <VerticalTableTJSL
                                         labels={[
                                             {
-                                                label: "Nama Lembaga Penerima Bantuan",
+                                                label: "Nama",
                                                 key: "nama_lembaga_penerima_bantuan",
                                             },
                                             {
-                                                label: "Alamat Lembaga",
+                                                label: "Alamat",
                                                 key: "alamat_lembaga",
                                             },
                                             {
@@ -196,36 +197,68 @@ const Detail = () => {
                                             },
                                         ]}
                                         data={{
-                                            nama_lembaga_penerima_bantuan: details.nama,
+                                            nama_lembaga_penerima_bantuan:
+                                                details.nama,
                                             alamat_lembaga: details.alamat,
                                             deskripsi: details.deskripsi,
                                             npwp: details.npwp,
                                             nib: details.nib,
-                                            nama_akun_rekening: details.nama_akun_rekening,
-                                            nomor_rekening: details.nomor_rekening,
+                                            nama_akun_rekening:
+                                                details.nama_akun_rekening
+                                                    ? details.nama_akun_rekening.slice(
+                                                          0,
+                                                          3,
+                                                      ) + "***"
+                                                    : "-",
+                                            nomor_rekening:
+                                                details.nomor_rekening
+                                                    ? "***" +
+                                                      details.nomor_rekening.slice(
+                                                          -3,
+                                                      )
+                                                    : "-",
                                             nama_bank: details.nama_bank,
-                                            cabang_bank:
-                                                details.cabang_bank,
+                                            cabang_bank: details.cabang_bank,
                                             nama_pic_pt_smi: details.nama_pic,
+                                            nomor_kontak_pic:
+                                                details.nomor_kontak_pic,
+                                            email: details.email,
+                                            kota_kabupaten:
+                                                details.kabupaten_kota,
+                                            provinsi: details.provinsi,
+                                            wilayah: details.wilayah.nama,
                                             tahun_registrasi_lembaga_penerima_bantuan:
-                                                details.created_at.split("-")[0],
+                                                details.created_at.split(
+                                                    "-",
+                                                )[0],
                                             status_lembaga:
-                                                details.kriteria_lembaga_penyalur.kriteria,
+                                                details
+                                                    .kriteria_lembaga_penyalur
+                                                    ?.kriteria || "-",
                                         }}
                                     />
-
                                 </CardFormWithSubTitle>
                             )}
                             {activeMenu === 1 && (
-                                <div style={{ position: "relative", width: "100%", minHeight: "1200px", overflow: "hidden" }}>
+                                <div
+                                    style={{
+                                        position: "relative",
+                                        width: "100%",
+                                        minHeight: "1200px",
+                                        overflow: "hidden",
+                                    }}
+                                >
                                     <div
                                         style={{
                                             position: "absolute",
                                             top: 0,
                                             left: 0,
                                             width: "100%",
-                                            transition: "transform 0.4s cubic-bezier(.4,0,.2,1), opacity 0.4s",
-                                            transform: showDetailCard ? "translateX(-100%)" : "translateX(0)",
+                                            transition:
+                                                "transform 0.4s cubic-bezier(.4,0,.2,1), opacity 0.4s",
+                                            transform: showDetailCard
+                                                ? "translateX(-100%)"
+                                                : "translateX(0)",
                                             opacity: showDetailCard ? 0 : 1,
                                             zIndex: 1,
                                         }}
@@ -233,7 +266,11 @@ const Detail = () => {
                                         <CardFormWithSubTitle
                                             formTitle="Riwayat Penyaluran"
                                             subTitle="Informasi mengenai data dari riwayat penyaluran"
-                                            style={{ margin: '5px', boxShadow: "rgb(224 224 224 / 0%) 0px 0px 9px 3px, rgba(0, 0, 0, 0.15) 0px 0px 7px" }}
+                                            style={{
+                                                margin: "5px",
+                                                boxShadow:
+                                                    "rgb(224 224 224 / 0%) 0px 0px 9px 3px, rgba(0, 0, 0, 0.15) 0px 0px 7px",
+                                            }}
                                         >
                                             <TableDetailView
                                                 showButtonAdd={false}
@@ -241,16 +278,24 @@ const Detail = () => {
                                                 showYearFilter={false}
                                                 showStatusFilter={false}
                                                 linkDetail={`${RouteTJSL.DetailBast}`}
-                                                columns={TableLembagaPenerimaBantuanViewOnlyDetailColumns}
+                                                columns={
+                                                    TableLembagaPenerimaBantuanViewOnlyDetailColumns
+                                                }
                                                 apiEndpoint={`${EndPointRouteTJSL.LembagaPenerimaGetDataProposalViewOnly}/${details.id}`}
                                                 dateFormatColumn={["tanggal"]}
-                                                toCurrencyColumn={['nominal_bantuan_disetujui']}
+                                                toCurrencyColumn={[
+                                                    "nominal_bantuan_disetujui",
+                                                ]}
                                                 showRangedDateFilter={false}
                                                 showLembagaFilter={false}
                                                 showAllLembagaFilter={false}
-                                                textNoWrapDot={["program_kegiatan"]}
+                                                textNoWrapDot={[
+                                                    "program_kegiatan",
+                                                ]}
                                                 onActionClick={(rowData) => {
-                                                    refreshProgressDokumentasi(rowData.id);
+                                                    refreshProgressDokumentasi(
+                                                        rowData.id,
+                                                    );
                                                     setDetailCardData(rowData);
                                                     setShowDetailCard(true);
                                                 }}
@@ -263,26 +308,47 @@ const Detail = () => {
                                             top: 0,
                                             left: 0,
                                             width: "100%",
-                                            transition: "transform 0.4s cubic-bezier(.4,0,.2,1), opacity 0.4s",
-                                            transform: showDetailCard ? "translateX(0)" : "translateX(100%)",
+                                            transition:
+                                                "transform 0.4s cubic-bezier(.4,0,.2,1), opacity 0.4s",
+                                            transform: showDetailCard
+                                                ? "translateX(0)"
+                                                : "translateX(100%)",
                                             opacity: showDetailCard ? 1 : 0,
                                             zIndex: 2,
                                         }}
                                     >
                                         <CardFormWithSubTitle
-                                            formTitle={"Progress Dokumentasi Penyaluran"}
+                                            formTitle={
+                                                "Progress Dokumentasi Penyaluran"
+                                            }
                                             subTitle="Informasi mengenai data progress dokumentasi penyaluran"
-                                            style={{ margin: '5px', boxShadow: "rgb(224 224 224 / 0%) 0px 0px 9px 3px, rgba(0, 0, 0, 0.15) 0px 0px 7px", transition: "none", transform: "none" }}
+                                            style={{
+                                                margin: "5px",
+                                                boxShadow:
+                                                    "rgb(224 224 224 / 0%) 0px 0px 9px 3px, rgba(0, 0, 0, 0.15) 0px 0px 7px",
+                                                transition: "none",
+                                                transform: "none",
+                                            }}
                                             showBackButton={
                                                 <button
                                                     className="btn btn-link p-0"
-                                                    style={{ border: "none", background: "none" }}
+                                                    style={{
+                                                        border: "none",
+                                                        background: "none",
+                                                    }}
                                                     onClick={() => {
-                                                        setShowDetailCard(false);
+                                                        setShowDetailCard(
+                                                            false,
+                                                        );
                                                         setDetailCardData(null);
                                                     }}
                                                 >
-                                                    <i className="fa fa-arrow-left" style={{ color: "var(--primary-tjsl)" }}></i>
+                                                    <i
+                                                        className="fa fa-arrow-left"
+                                                        style={{
+                                                            color: "var(--primary-tjsl)",
+                                                        }}
+                                                    ></i>
                                                 </button>
                                             }
                                         >

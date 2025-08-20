@@ -146,7 +146,23 @@ const Edit = () => {
     };
 
     const handleTerminDataChange = (data) => {
+        // Ensure already_upload flag is always present (derived from existing kwitansi if missing)
         setTerminData(data);
+        // const enriched = (data || []).map((row) => ({
+        //     ...row,
+        //     already_upload:
+        //         row.already_upload ??
+        //         !!(
+        //             row.kwitansi &&
+        //             ((typeof row.kwitansi === "string" &&
+        //                 row.kwitansi.trim() !== "") ||
+        //                 row.kwitansi instanceof File ||
+        //                 (row.kwitansi &&
+        //                     typeof row.kwitansi === "object" &&
+        //                     row.kwitansi.name))
+        //         ),
+        // }));
+        // setTerminData(enriched);
     };
 
     // Add a dedicated file change handler

@@ -46,6 +46,7 @@ class IndexController extends Controller
                 'total_alokasi',
                 'total_komitmen',
                 'total_realisasi',
+                'total_sisa_anggaran',
                 'st.status',
             );
 
@@ -88,6 +89,7 @@ class IndexController extends Controller
                 'total_alokasi' => $item->total_alokasi == 0 ? '-' : $item->total_alokasi,
                 'total_komitmen' => $item->total_komitmen == 0 ? '-' : $item->total_komitmen,
                 'total_realisasi' => $item->total_realisasi == 0 ? '-' : $item->total_realisasi,
+                'total_sisa_anggaran' => $item->total_sisa_anggaran == 0 ? '-' : $item->total_sisa_anggaran,
                 'status' => $item->status,
                 'created_at' => Carbon::parse($item->created_at)->format('d-m-Y H:i:s'),
                 'updated_at' => Carbon::parse($item->updated_at)->format('d-m-Y H:i:s'),
@@ -142,17 +144,25 @@ class IndexController extends Controller
 
     public function store(Request $request)
     {
-        $validated = $request->validate([
-            'form.tahun' => 'required|integer|min:2000|max:' . (date('Y') + 10),
-            'alokasi' => 'required|array|min:1',
-            'alokasi.*.label' => 'required|string',
-            'alokasi.*.id' => 'required|integer',
-            'alokasi.*.alokasi' => 'required|integer|min:1',
-        ]);
+        $status = $request->input('status'); // Default to 'Aktif' if not provided
+
+        if ($status == 2):
+            $validated = $request->validate([
+                'form.tahun' => 'required|integer|min:2000|max:' . (date('Y') + 10),
+                'alokasi' => 'required|array|min:1',
+            ]);
+        else :
+            $validated = $request->validate([
+                'form.tahun' => 'required|integer|min:2000|max:' . (date('Y') + 10),
+                'alokasi' => 'required|array|min:1',
+                'alokasi.*.label' => 'required|string',
+                'alokasi.*.id' => 'required|integer',
+                'alokasi.*.alokasi' => 'required|integer|min:1',
+            ]);
+        endif;
 
         $tahun = $validated['form']['tahun'];
         $alokasi = collect($validated['alokasi']);
-        $status = $request->input('status'); // Default to 'Aktif' if not provided
 
         // pastikan semua tema aktif ada di payload
         $activeTemaIds = Tema::whereHas('status', function ($q) {
@@ -371,6 +381,8 @@ class IndexController extends Controller
                     $anggaranDetail->update([
                         'alokasi' => $item['alokasi'],
                         'alokasi_persen' => $item['alokasi'] / $totalAlokasi * 100,
+                        'komitmen' => $anggaranDetail->komitmen ?? 0,
+                        'komitmen_persen' => ($anggaranDetail->komitmen / $item['alokasi'] * 100) ?? 0,
                         'sisa_anggaran_alokasi' => $item['sisa'] ?? $item['alokasi'],
                         'sisa_anggaran_komitmen' => $item['alokasi'] - $anggaranDetail->komitmen,
                         'sisa_anggaran_realisasi' => $item['alokasi'] - $anggaranDetail->realisasi,
@@ -407,8 +419,6 @@ class IndexController extends Controller
             return redirect()->route('tjsl.anggaran.index')->with('success', 'Data updated successfully!');
         } catch (\Throwable $e) {
             DB::rollBack();
-
-            dd($e->getMessage());
 
             Log::error('Error update Anggaran: ' . $e->getMessage());
             return redirect()->back()->with('error', 'Failed to update data.');

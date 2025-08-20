@@ -169,7 +169,7 @@ const Detail = () => {
                         {PermissionCheck([
                             PermissionTJSL.tjslAnggaranDelete.toString(),
                         ]) &&
-                            canDelete && (
+                            details?.status.status === "Draft" && (
                                 <DeleteButton
                                     apiUrl={`${RouteTJSL.DeleteAnggaran}/${id}`}
                                     addClass="mr-2"

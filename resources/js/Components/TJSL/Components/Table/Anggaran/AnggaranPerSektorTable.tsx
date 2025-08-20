@@ -268,13 +268,13 @@ const AnggaranPerSektorTable: React.FC<Props> = ({
                                 {fmtCurrency(totals.komitmen)}
                             </td>
                             <td style={{ textAlign: "right" }}>
-                                {displayPercent(totalsPercentages?.komitmen)}
+                                {/* {displayPercent(totalsPercentages?.komitmen)} */}
                             </td>
                             <td style={{ textAlign: "right" }}>
                                 {fmtCurrency(totals.realisasi)}
                             </td>
                             <td style={{ textAlign: "right" }}>
-                                {displayPercent(totalsPercentages?.realisasi)}
+                                {/* {displayPercent(totalsPercentages?.realisasi)} */}
                             </td>
                             <td style={{ textAlign: "right" }}>
                                 {fmtCurrency(
