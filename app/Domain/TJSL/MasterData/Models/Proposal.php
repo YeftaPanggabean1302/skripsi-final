@@ -154,15 +154,34 @@ class Proposal extends Model
         ];
 
         $steps = [];
+        $statusDone = [];
 
         foreach ($relations as $key => $rel) {
             $obj = $rel['instance'];
             $status = $obj && $obj->status ? strtolower($obj->status->status) : '';
 
+            // Check if SuratPernyataan Need PKS or not!
+            if ($key == 'pks') {
+                if ($relations['suratPernyataan']['instance'] && $relations['suratPernyataan']['instance']->status->status == 'Selesai') {
+                    $statusDone = true;
+                }
+
+                if ($relations['suratPernyataan']['instance'] && $relations['suratPernyataan']['instance']->status->status == 'Draft') {
+                    $statusDone = false;
+                }
+
+                if (!$relations['suratPernyataan']['instance']) {
+                    $statusDone = false;
+                }
+
+            } else {
+                $statusDone =  in_array($status, $rel['status_done']);
+            }
+
             $steps[$key] = [
                 'label' => $rel['label'],
                 'class' => $rel['class'],
-                'completed' =>  ($key === 'pks' && isset($steps['suratPernyataan']) && $steps['suratPernyataan']['id'] && $steps['suratPernyataan']['id'] != 0 && $steps['suratPernyataan']['id'] && isset($relations['suratPernyataan']['instance']->pks) && $relations['suratPernyataan']['instance']->pks == "0") ? true : in_array($status, $rel['status_done']),
+                'completed' =>  $statusDone,
                 'drafted' => in_array($status, $rel['status_draft']),
                 'active' => $obj ? !in_array($status, $rel['status_done']) : false,
                 'non-active' => $obj ? in_array($status, $rel['status_done']) ? false : true : false,

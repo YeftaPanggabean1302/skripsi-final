@@ -149,6 +149,8 @@ class IndexController extends Controller
     public function detailProgressView(Request $request)
     {
         $id = $request->get('id');
+        $data = [];
+
         if ($request->input('className') === 'fsa') {
             $data = FSA::with(['proposal.lembagaPenerimaBantuan', 'proposal.tema', 'users', 'status'])
                 ->where("id", $id)->first();
@@ -171,6 +173,7 @@ class IndexController extends Controller
                     return $item;
                 });
 
+
                 $sdgs_ids = [];
                 if (!empty($data->sdgs)) {
                     $decoded = json_decode($data->sdgs, true);
@@ -181,6 +184,7 @@ class IndexController extends Controller
                     }
                 }
                 $data->sdgs_ids = $sdgs_ids;
+                $data->sdgs = $sdgs->whereIn('id', $sdgs_ids)->values();
             }
         }
 
@@ -203,8 +207,6 @@ class IndexController extends Controller
                     }
                 }
                 $data->dokuments = $dokuments;
-
-                $data->dokuments_assesment = [$data->proposal->assessment->nama_file ?? ''];
             }
         }
 
@@ -219,7 +221,14 @@ class IndexController extends Controller
                 'suratPernyataan.proposal.assessment.tema',
                 'status'
             ])
-                ->findOrFail($id);
+                ->find($id);
+
+            if ($data) {
+
+                $data->nama_file_assessment = optional($data->suratPernyataan->proposal->assessment)->nama_file ?? '-';
+                $data->file_legal_review = $data->file_legal_review ? json_decode($data->file_legal_review) : [];
+                $data->file_pks = $data->file_pks ? json_decode($data->file_pks) : [];
+            }
         }
 
         if ($request->input('className') === 'fpkk') {
@@ -232,21 +241,43 @@ class IndexController extends Controller
             ])->findOrFail($id);
 
             // Prepare detail data for frontend
-            $data = [
-                'id' => $fpkk->id,
-                'tahun' => optional($fpkk->proposal)->tahun ?? '-',
-                'no_proposal' => optional($fpkk->proposal)->no_proposal ?? '-',
-                'nama_file_assessment' => optional($fpkk->proposal->assessment)->nama_file ?? '-',
-                'nama_lembaga' => optional($fpkk->proposal->lembagaPenerimaBantuan)->nama ?? '-',
-                'nilai_pencairan' => optional($fpkk->proposal->assessment)->jumlah_bantuan_disetujui ?? '-',
-                'termin' => optional($fpkk->proposal->assessment)->termin_pencairan ?? '-',
-                'nomor_fpkk' => $fpkk->nomor_fpkk,
-                'tanggal_fpkk' => $fpkk->tanggal ? \Carbon\Carbon::parse($fpkk->tanggal)->format('d-m-Y') : '-',
-                'nama_kegiatan' => $fpkk->nama_kegiatan,
-                'pic_pt_smi' => optional($fpkk->usersPic)->name ?? '-',
-                'file_fpkk' => implode(', ', json_decode($fpkk->dokument, true)) ?? "-",
-                'status' => optional($fpkk->status)->status ?? '-',
-            ];
+            if ($fpkk) {
+
+                // Prepare termin detail data for TableDetail
+                $termin_detail = [];
+                if ($fpkk->termins && $fpkk->termins->count() > 0) {
+                    $termin_detail = $fpkk->termins->map(function ($item, $idx) {
+                        // Convert tanggal (Y-m-d) to Y-m for frontend
+                        $monthYear = '';
+                        if (!empty($item->tanggal)) {
+                            $dt = \Carbon\Carbon::parse($item->tanggal);
+                            $monthYear = $dt->format('Y-m');
+                        }
+                        return [
+                            'id' => $idx + 1,
+                            'tanggal_termin' => $monthYear,
+                            'nominal' => $item->nominal,
+                        ];
+                    })->toArray();
+                }
+
+                $data = [
+                    'id' => $fpkk->id,
+                    'tahun' => optional($fpkk->proposal)->tahun ?? '-',
+                    'no_proposal' => optional($fpkk->proposal)->no_proposal ?? '-',
+                    'nama_file_assessment' => optional($fpkk->proposal->assessment)->nama_file ?? '-',
+                    'nama_lembaga' => optional($fpkk->proposal->lembagaPenerimaBantuan)->nama ?? '-',
+                    'nilai_pencairan' => optional($fpkk->proposal->assessment)->jumlah_bantuan_disetujui ?? '-',
+                    'termin' => optional($fpkk->proposal->assessment)->termin_pencairan ?? '-',
+                    'nomor_fpkk' => $fpkk->nomor_fpkk,
+                    'tanggal_fpkk' => $fpkk->tanggal ? \Carbon\Carbon::parse($fpkk->tanggal)->format('d-m-Y') : '-',
+                    'nama_kegiatan' => $fpkk->nama_kegiatan,
+                    'pic_pt_smi' => optional($fpkk->usersPic)->name ?? '-',
+                    'file_fpkk' => implode(', ', json_decode($fpkk->dokument, true)) ?? "-",
+                    'status' => optional($fpkk->status)->status ?? '-',
+                    'termin_detail' => $termin_detail
+                ];
+            }
         }
 
         if ($request->input('className') === 'spm-pum') {
@@ -261,18 +292,40 @@ class IndexController extends Controller
             ])->findOrFail($id);
 
             // Prepare detail data for frontend
-            $data = [
-                'id' => $spm_pum->id,
-                'tahun' => optional($spm_pum->proposal)->tahun ?? '-',
-                'no_proposal' => optional($spm_pum->proposal)->no_proposal ?? '-',
-                'nama_file_assessment' => optional($spm_pum->proposal->assessment)->nama_file ?? '-',
-                'nilai_pencairan' => optional($spm_pum->proposal->assessment)->jumlah_bantuan_disetujui ?? '-',
-                'termin' => optional($spm_pum->proposal->assessment)->termin_pencairan ?? '-',
-                'sektor_tjsl' => optional($spm_pum->proposal->tema)->tema ?? '-',
-                'program_kegiatan' => $spm_pum->proposal->program_kegiatan ?? '-',
-                'pic_pt_smi' => optional($spm_pum->usersPic)->name ?? '-',
-                'status' => optional($spm_pum->status)->status ?? '-',
-            ];
+            if ($spm_pum) {
+                // Prepare termin detail data for TableDetail
+                $termin_detail = [];
+                if (
+                    $spm_pum->proposal &&
+                    $spm_pum->proposal->fpkk &&
+                    $spm_pum->proposal->fpkk->termins &&
+                    $spm_pum->proposal->fpkk->termins->count() > 0
+                ) {
+                    $termin_detail = $spm_pum->proposal->fpkk->termins->map(function ($item, $idx) {
+                        return [
+                            'id' => $idx + 1,
+                            'tanggal_termin' => $item->tanggal,
+                            'nominal' => $item->nominal,
+                            'kwitansi' => $item->kwitansi,
+                            'invoice' => $item->invoice ?? null,
+                        ];
+                    })->toArray();
+                }
+
+                $data = [
+                    'id' => $spm_pum->id,
+                    'tahun' => optional($spm_pum->proposal)->tahun ?? '-',
+                    'no_proposal' => optional($spm_pum->proposal)->no_proposal ?? '-',
+                    'nama_file_assessment' => optional($spm_pum->proposal->assessment)->nama_file ?? '-',
+                    'nilai_pencairan' => optional($spm_pum->proposal->assessment)->jumlah_bantuan_disetujui ?? '-',
+                    'termin' => optional($spm_pum->proposal->assessment)->termin_pencairan ?? '-',
+                    'sektor_tjsl' => optional($spm_pum->proposal->tema)->tema ?? '-',
+                    'program_kegiatan' => $spm_pum->proposal->program_kegiatan ?? '-',
+                    'pic_pt_smi' => optional($spm_pum->usersPic)->name ?? '-',
+                    'status' => optional($spm_pum->status)->status ?? '-',
+                    'termin_detail' => $termin_detail
+                ];
+            }
         }
 
         if ($request->input('className') === 'bast') {
@@ -294,6 +347,7 @@ class IndexController extends Controller
                     }
                 }
                 $data->dokuments = $dokuments;
+                $data->nama_file_assessment = $data->proposal->assessment->nama_file ?? '-';
             }
         }
 
@@ -329,7 +383,7 @@ class IndexController extends Controller
             // Need to check if need PKS or not!
             $needPks = $proposal->suratPernyataan?->pks == "1" ? true : false;
 
-            if (!$needPks && $proposal->suratPernyataan) :
+            if (!$needPks && $proposal->suratPernyataan && $proposal->suratPernyataan->status->status == "Selesai") :
                 $statusPks = 'completed';
                 $dokumentsPks = null;
             else :
@@ -397,7 +451,7 @@ class IndexController extends Controller
             // Get Latest step that the dokument is not empty
             $lastStep = null;
             foreach (array_reverse($steps) as $step) {
-                if ($step['dokument']) {
+                if ($step['status'] == "completed") {
                     $lastStep = $step;
                     break;
                 }
