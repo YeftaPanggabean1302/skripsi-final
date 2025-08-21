@@ -83,42 +83,32 @@ const CardDetailTableProgress: React.FC<CardDetailTableProgressProps> = ({
         return `${parts[2]}/${parts[1]}/${parts[0]}`;
     };
 
-    const sdgsFormat = (sdgsId: any, sdgs: any) => {
-        let sdgsDisplay: React.ReactNode = "-";
-
-        const sdgsList = sdgsId
-            .map((id) => sdgs.find((item) => item.id === id))
-            .filter(Boolean);
-
-        if (sdgsList.length > 0) {
-            sdgsDisplay = (
-                <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-                    {sdgsList.map((sdgs) => (
-                        <span
-                            key={sdgs!.id}
+    const sdgsFormat = (sdgs: any) => {
+        return (
+            <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                {sdgs.map((sdg: any) => (
+                    <span
+                        key={sdg?.id}
+                        style={{
+                            display: "flex",
+                            alignItems: "center",
+                            marginRight: 8,
+                        }}
+                    >
+                        <img
+                            src={sdg?.image_url}
+                            alt={sdg?.nama}
                             style={{
-                                display: "flex",
-                                alignItems: "center",
-                                marginRight: 8,
+                                width: 24,
+                                height: 24,
+                                marginRight: 4,
                             }}
-                        >
-                            <img
-                                src={sdgs!.image_url}
-                                alt={sdgs!.nama}
-                                style={{
-                                    width: 24,
-                                    height: 24,
-                                    marginRight: 4,
-                                }}
-                            />
-                            {sdgs!.nama}
-                        </span>
-                    ))}
-                </div>
-            );
-        }
-
-        return sdgsDisplay;
+                        />
+                        {sdg?.nama}
+                    </span>
+                ))}
+            </div>
+        );
     };
 
     const parsedMultipleFile = (file: any) => {
@@ -317,6 +307,16 @@ const CardDetailTableProgress: React.FC<CardDetailTableProgressProps> = ({
         setLoadingDetailOpen(false);
     };
 
+    React.useEffect(() => {
+        if (!proposalId) {
+            setProgress(null);
+            setDetailOpen([]);
+            setSelectedStepIndex(null);
+            setLoading(false);
+            setLoadingDetailOpen(false);
+        }
+    }, [proposalId]);
+
     if (loading) {
         return (
             <div
@@ -498,8 +498,17 @@ const CardDetailTableProgress: React.FC<CardDetailTableProgressProps> = ({
                             `}</style>
                         </div>
                     )}
+
+                    {/* Detail Dokument Penyalur Section */}
                     {isDetailOpen.length > 0 && (
-                        <div className="mt-3">
+                        <div
+                            className="mt-3"
+                            style={{
+                                maxHeight: 660,
+                                overflowY: "auto",
+                                paddingRight: 8,
+                            }}
+                        >
                             {isDetailOpen[0] &&
                                 isDetailOpen[0].className === "fsa" && (
                                     <VerticalTableTJSL
@@ -672,7 +681,9 @@ const CardDetailTableProgress: React.FC<CardDetailTableProgressProps> = ({
                                             termin_pencairan:
                                                 isDetailOpen[0]?.data
                                                     ?.termin_pencairan ?? "-",
-                                            sdgs: null,
+                                            sdgs: sdgsFormat(
+                                                isDetailOpen[0]?.data?.sdgs,
+                                            ),
                                             memo_penyaluran_ke:
                                                 isDetailOpen[0]?.data
                                                     ?.memo_penyaluran_ke ?? "-",

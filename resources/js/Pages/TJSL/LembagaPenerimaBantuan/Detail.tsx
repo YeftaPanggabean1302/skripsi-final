@@ -250,7 +250,7 @@ const Detail = () => {
                                                 showSearch={false}
                                                 showYearFilter={false}
                                                 showStatusFilter={false}
-                                                linkDetail={`${RouteTJSL.DetailBast}`}
+                                                linkDetail={``}
                                                 columns={
                                                     TableLembagaPenerimaBantuanViewOnlyDetailColumns
                                                 }
@@ -314,6 +314,7 @@ const Detail = () => {
                                                             false,
                                                         );
                                                         setDetailCardData(null);
+                                                        setProposalId(null); // <-- Reset proposalId here
                                                     }}
                                                 >
                                                     <i

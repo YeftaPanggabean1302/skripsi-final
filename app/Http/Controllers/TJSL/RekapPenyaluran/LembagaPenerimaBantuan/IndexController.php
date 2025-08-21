@@ -184,7 +184,7 @@ class IndexController extends Controller
                     }
                 }
                 $data->sdgs_ids = $sdgs_ids;
-                $data->sdgs = $sdgs->whereIn('id', $sdgs_ids)->values();
+                $data->sdgs = $sdgs->whereIn('id', $sdgs_ids)->toArray();
             }
         }
 
@@ -396,6 +396,7 @@ class IndexController extends Controller
                     'label' => 'FSA',
                     'status' => $proposal->fsaOne ? 'completed' : 'pending',
                     'dokument' => $proposal->fsaOne ? $proposal->fsaOne->dokument : null,
+                    'updated_at' => $proposal->fsaOne ? $proposal->fsaOne->updated_at : null,
                     'status_dokument' => $proposal->fsaOne ? $proposal->fsaOne->status->status . " FSA" : 'Draft FSA',
                 ],
                 // 'survey' => [
@@ -407,24 +408,28 @@ class IndexController extends Controller
                     'label' => 'Assessment',
                     'status' => $proposal->assessment ? 'completed' : 'pending',
                     'dokument' => $proposal->assessment ? $proposal->assessment->dokument : null,
+                    'updated_at' => $proposal->assessment ? $proposal->assessment->updated_at : null,
                     'status_dokument' => $proposal->assessment ? $proposal->assessment->status->status . " Assessment" : 'Draft Assessment',
                 ],
                 'suratPernyataan' => [
                     'label' => 'Surat Pernyataan',
                     'status' => $proposal->suratPernyataan ? 'completed' : 'pending',
                     'dokument' => $proposal->suratPernyataan ? $proposal->suratPernyataan->dokument : null,
+                    'updated_at' => $proposal->suratPernyataan ? $proposal->suratPernyataan->updated_at : null,
                     'status_dokument' => $proposal->suratPernyataan ? $proposal->suratPernyataan->status->status . " Surat Pernyataan" : 'Draft Surat Pernyataan',
                 ],
                 'pks' => [
                     'label' => 'PKS',
                     'status' => $statusPks,
                     'dokument' => $dokumentsPks,
+                    'updated_at' => $proposal->suratPernyataan ? $proposal->suratPernyataan->updated_at : null,
                     'status_dokument' => $proposal->suratPernyataan?->perjanjianKerjaSama ? $proposal->suratPernyataan->perjanjianKerjaSama->status->status . " PKS" : 'Draft PKS',
                 ],
                 'fpkk' => [
                     'label' => 'FPKK',
                     'status' => $proposal->fpkk ? 'completed' : 'pending',
                     'dokument' => $proposal->fpkk ? $proposal->fpkk->dokument : null,
+                    'updated_at' => $proposal->fpkk ? $proposal->fpkk->updated_at : null,
                     'status_dokument' => $proposal->fpkk ? $proposal->fpkk->status->status . " FPKK" : 'Draft FPKK',
                 ],
                 'spmPum' => [
@@ -433,12 +438,14 @@ class IndexController extends Controller
                     'dokument' => $proposal->spmPum && $proposal->spmPum->termins
                         ? collect($proposal->spmPum->termins)->pluck('kwitansi')->all()
                         : null,
+                    'updated_at' => $proposal->spmPum ? $proposal->spmPum->updated_at : null,
                     'status_dokument' => $proposal->spmPum ? $proposal->spmPum->status->status . " SPM/PUM" : 'Draft SPM/PUM',
                 ],
                 'bast' => [
                     'label' => 'BAST',
                     'status' => $proposal->bast ? 'completed' : 'pending',
                     'dokument' => $proposal->bast ? $proposal->bast->dokument : null,
+                    'updated_at' => $proposal->bast ? $proposal->bast->updated_at : null,
                     'status_dokument' => $proposal->bast ? $proposal->bast->status->status . " BAST" : 'Draft BAST',
                 ],
             ];
@@ -461,7 +468,7 @@ class IndexController extends Controller
 
             $data = [
                 'tanggal_mulai' => Carbon::parse($proposal->tanggal_proposal)->translatedFormat('d F Y'),
-                'update_terakhir' => Carbon::parse($proposal->updated_at)->translatedFormat('d F Y'),
+                'update_terakhir' => $lastStep ? Carbon::parse($lastStep['updated_at'])->translatedFormat('d F Y') : "-",
                 'tahapan_terkini' => $lastStep ? $lastStep['label'] : "-",
                 'status_terkini' => $lastStep ? $lastStep['status_dokument'] : null,
                 'steps' => $steps,
