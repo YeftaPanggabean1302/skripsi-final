@@ -472,5 +472,15 @@ Route::middleware('auth')->group(function () {
                 ->get("/detail-view/{id}", [StakeholderViewOnly::class, 'detailView'])->name("rekap-penyaluran.stakeholder.detail-view");
         });
 
+        Route::prefix('stakeholder')->group(function () {
+             Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_REKAP_PENYALURAN_STAKEHOLDER_VIEW)
+                ->get("/view", [StakeholderViewOnly::class, 'indexView'])->name("rekap-penyaluran.stakeholder.index-view");
+        });
+
+        Route::prefix('stakeholder')->group(function () {
+             Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_REKAP_PENYALURAN_STAKEHOLDER_VIEW)
+                ->get("/list", [StakeholderViewOnly::class, 'list'])->name("rekap-penyaluran.stakeholder.list");
+        });
+
     });
 });

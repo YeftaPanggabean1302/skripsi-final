@@ -72,7 +72,7 @@ const Detail = ({ data, fields = [], canDelete = true, }: DetailProps) => {
             header="Stakeholder"
             title="Daftar Stakeholder"
             secondTitle="Lihat Detil Stakeholder"
-            titleLinks={[`${RouteTJSL.Stakeholder}`]}
+            titleLinks={[`${RouteTJSL.ViewStakeholder}`]}
         >
             <DetailPUMK>
                 <div className="col-12 pl-0 card card-rounded">
@@ -120,6 +120,7 @@ const Detail = ({ data, fields = [], canDelete = true, }: DetailProps) => {
                                             linkDetail={`${RouteTJSL.DetailViewStakeholder}`} // kirim id dari detail, stakeholder.id
                                             columns={TableRekapPenyaluranViewColumns}
                                             apiEndpoint={`${EndPointRouteTJSL.StakeholderDetailView}/${data.id}`}
+                                            toCurrencyColumn={["nominal_bantuan_disetujui"]}
                                             showButtonAdd={false}
                                             showSearch={false}
                                             showStatusFilter={false}

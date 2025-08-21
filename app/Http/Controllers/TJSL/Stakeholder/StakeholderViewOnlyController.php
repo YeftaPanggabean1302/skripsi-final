@@ -29,6 +29,13 @@ class StakeholderViewOnlyController extends Controller
         ]);
     }
 
+    public function indexView()
+    {
+        return Inertia::render("TJSL/StakeholderViewOnly/Index", [
+            'active' => 'stakeholder',
+        ]);
+    }
+
     public function create()
     {
         $status = StatusTJSL::where('status', 'Aktif')->first();
@@ -233,11 +240,23 @@ class StakeholderViewOnlyController extends Controller
                 'stakeholder_tjsl.nama_narahubung',
                 'stakeholder_tjsl.nomor_kontak_narahubung',
                 'stakeholder_tjsl.email_narahubung',
-                'at.jumlah_bantuan_disetujui as nominal_bantuan_disetujui',
+                DB::raw('SUM(at.jumlah_bantuan_disetujui) as nominal_bantuan_disetujui'),
                 'stakeholder_tjsl.id',
             ])
             ->leftJoin('jenis_stakeholder_tjsl', 'jenis_stakeholder_tjsl.id', '=', 'stakeholder_tjsl.jenis_stakeholder_id')
-            ->leftJoin('assessment_tjsl as at', 'stakeholder_tjsl.id', '=', 'at.stakeholder_id');
+            ->leftJoin('proposal_tjsl', 'stakeholder_tjsl.id', '=', 'proposal_tjsl.stakeholder_id')
+            ->leftJoin('assessment_tjsl as at', 'proposal_tjsl.id', '=', 'at.proposal_id')
+            ->groupBy(
+                'jenis_stakeholder_tjsl.nama',
+                'stakeholder_tjsl.jenis_stakeholder_id',
+                'stakeholder_tjsl.nama_pengusul',
+                'stakeholder_tjsl.nama_lembaga',
+                'stakeholder_tjsl.nama_narahubung',
+                'stakeholder_tjsl.nomor_kontak_narahubung',
+                'stakeholder_tjsl.email_narahubung',
+                'stakeholder_tjsl.updated_at',
+                'stakeholder_tjsl.id'
+            );
 
         // Filter by search term if provided
         if ($request->has('search') || !empty($request->input("search"))) {
