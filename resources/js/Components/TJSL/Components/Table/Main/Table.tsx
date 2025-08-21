@@ -495,7 +495,7 @@ const Table = ({
                                         <div className="d-flex justify-content-center align-items-center">
                                             <span>
                                                 {col.header == "Detail"
-                                                    ? "Detil"
+                                                    ? "Detail"
                                                     : col.header}
                                             </span>
                                             {sorting &&

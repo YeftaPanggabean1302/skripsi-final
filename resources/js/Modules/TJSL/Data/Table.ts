@@ -4,7 +4,7 @@ export const TableMemoPayungColumns = [
     { header: "Perihal Memo", accessorKey: "perihal_memo" },
     { header: "Tanggal Memo", accessorKey: "tanggal_memo" },
     { header: "Status", accessorKey: "status" },
-    { header: "Detil", accessorKey: "id" }
+    { header: "Detail", accessorKey: "id" }
 ];
 
 
@@ -16,7 +16,7 @@ export const TableProposalColumns = [
     { header: "Judul Proposal", accessorKey: "judul" },
     { header: "Tanggal Proposal", accessorKey: "tanggal_proposal" },
     { header: "Status", accessorKey: "status" },
-    { header: "Detil", accessorKey: "id" }
+    { header: "Detail", accessorKey: "id" }
 ];
 
 export const TableProposalViewColumns = [
@@ -27,7 +27,7 @@ export const TableProposalViewColumns = [
     { header: "Judul Proposal", accessorKey: "judul" },
     { header: "Tanggal Proposal", accessorKey: "tanggal_proposal" },
     { header: "Status", accessorKey: "status" },
-    { header: "Detil", accessorKey: "id" }
+    { header: "Detail", accessorKey: "id" }
 ];
 
 export const TableLembagaPenerimaBantuanColumns = [
@@ -37,7 +37,7 @@ export const TableLembagaPenerimaBantuanColumns = [
     { header: "NIB", accessorKey: "nib" },
     { header: "Nama PIC", accessorKey: "nama_pic" },
     { header: "Status", accessorKey: "kriteria" },
-    { header: "Detil", accessorKey: "id" }
+    { header: "Detail", accessorKey: "id" }
 ];
 
 export const TableLembagaPenerimaBantuanViewOnlyColumns = [
@@ -66,7 +66,7 @@ export const TableStakeholderColumns = [
     { header: "Nama Narahubung", accessorKey: "nama_narahubung" },
     { header: "Nomor Kontak Narahubung", accessorKey: "nomor_kontak_narahubung" },
     { header: "Email", accessorKey: "email_narahubung" },
-    { header: "Detil", accessorKey: "id" }
+    { header: "Detail", accessorKey: "id" }
 ];
 
 export const TableFSAColumns = [
@@ -76,7 +76,7 @@ export const TableFSAColumns = [
     { header: "Tanggal FSA", accessorKey: "tanggal_fsa" },
     { header: "Jumlah Bantuan Diajukan", accessorKey: "jumlah_bantuan" },
     { header: "Status", accessorKey: "status" },
-    { header: "Detil", accessorKey: "id" }
+    { header: "Detail", accessorKey: "id" }
 ];
 
 export const TableFSAColumnsPIC = [
@@ -87,7 +87,7 @@ export const TableFSAColumnsPIC = [
     { header: "Jumlah Bantuan Diajukan", accessorKey: "jumlah_bantuan" },
     { header: "PIC PT.SMI", accessorKey: "pic_pt_smi" },
     { header: "Status", accessorKey: "status" },
-    { header: "Detil", accessorKey: "id" }
+    { header: "Detail", accessorKey: "id" }
 ];
 
 export const TableSurveiColumns = [
@@ -97,7 +97,7 @@ export const TableSurveiColumns = [
     { header: "Tanggal FSA", accessorKey: "tanggal_fsa" },
     { header: "Tanggal Survei", accessorKey: "tanggal_survei" },
     { header: "Status", accessorKey: "status" },
-    { header: "Detil", accessorKey: "id" },
+    { header: "Detail", accessorKey: "id" },
 ];
 export const TableSurveiViewColumns = [
     { header: "Tahun Usulan Proposal", accessorKey: "tahun" },
@@ -107,7 +107,7 @@ export const TableSurveiViewColumns = [
     { header: "Tanggal Survei", accessorKey: "tanggal_survei" },
     { header: "PIC PT.SMI", accessorKey: "pic_pt_smi" },
     { header: "Status", accessorKey: "status" },
-    { header: "Detil", accessorKey: "id" },
+    { header: "Detail", accessorKey: "id" },
 ];
 
 export const TableAssessmentPicColumns = [
@@ -119,7 +119,7 @@ export const TableAssessmentPicColumns = [
     { header: "Jumlah Bantuan Disetujui", accessorKey: "jumlah_bantuan_disetujui" },
     { header: "PIC PT.SMI", accessorKey: "pic_pt_smi" },
     { header: "Status", accessorKey: "status" },
-    { header: "Detil", accessorKey: "id" },
+    { header: "Detail", accessorKey: "id" },
 ];
 
 export const TableAssessmentColumns = [
@@ -130,32 +130,32 @@ export const TableAssessmentColumns = [
     { header: "Jumlah Bantuan Diajukan", accessorKey: "jumlah_bantuan_diajukan" },
     { header: "Jumlah Bantuan Disetujui", accessorKey: "jumlah_bantuan_disetujui" },
     { header: "Status", accessorKey: "status" },
-    { header: "Detil", accessorKey: "id" },
+    { header: "Detail", accessorKey: "id" },
 ];
 
 export const TablePartaiColumns = [
     { header: "Nama Partai", accessorKey: "nama" },
     { header: "Status", accessorKey: "status" },
-    { header: "Detil", accessorKey: "id" }
+    { header: "Detail", accessorKey: "id" }
 ];
 
 export const TableStakeholderType = [
     { header: "Nama Jenis Stakeholder", accessorKey: "nama" },
     { header: "Status", accessorKey: "status" },
-    { header: "Detil", accessorKey: "id" }
+    { header: "Detail", accessorKey: "id" }
 ];
 
 export const TableTema = [
     { header: "Tema", accessorKey: "tema" },
     { header: "Status", accessorKey: "status" },
-    { header: "Detil", accessorKey: "id" }
+    { header: "Detail", accessorKey: "id" }
 ];
 
 export const TableSdgs = [
     { header: "Gambar", accessorKey: "image_url" },
     { header: "Nama", accessorKey: "nama" },
     { header: "Status", accessorKey: "status" },
-    { header: "Detil", accessorKey: "id" }
+    { header: "Detail", accessorKey: "id" }
 ];
 
 export const TableGeneralSettingColumns = [
@@ -163,7 +163,7 @@ export const TableGeneralSettingColumns = [
     { header: "Tipe", accessorKey: "type" },
     { header: "Nilai", accessorKey: "value" },
     // { header: "Status", accessorKey: "status" },
-    { header: "Detil", accessorKey: "id" }
+    { header: "Detail", accessorKey: "id" }
 ];
 export const TableFilterSektor = [
     { header: "Nomor Proposal", accessorKey: "no_proposal" },
@@ -180,7 +180,7 @@ export const TableSuratPernyataanPicColumns = [
     { header: "Tanggal Surat Pernyataan", accessorKey: "tanggal_surat_pernyataan" },
     { header: "PIC PT.SMI", accessorKey: "pic_pt_smi" },
     { header: "Status", accessorKey: "status" },
-    { header: "Detil", accessorKey: "id" }
+    { header: "Detail", accessorKey: "id" }
 ];
 
 export const TableSuratPernyataanColumns = [
@@ -190,7 +190,7 @@ export const TableSuratPernyataanColumns = [
     { header: "Sektor TJSL", accessorKey: "sektor" },
     { header: "Tanggal Surat Pernyataan", accessorKey: "tanggal_surat_pernyataan" },
     { header: "Status", accessorKey: "status" },
-    { header: "Detil", accessorKey: "id" }
+    { header: "Detail", accessorKey: "id" }
 ];
 
 export const TableMemoPenyaluranColumns = [
@@ -201,7 +201,7 @@ export const TableMemoPenyaluranColumns = [
     { header: "Tanggal Memo Penyaluran", accessorKey: "tanggal" },
     { header: "Jumlah Anggaran Total", accessorKey: "anggaran_program_tjsl" },
     { header: "Status", accessorKey: "status" },
-    { header: "Detil", accessorKey: "id" }
+    { header: "Detail", accessorKey: "id" }
 ];
 
 export const TableFpkksColumns = [
@@ -212,7 +212,7 @@ export const TableFpkksColumns = [
     { header: "Nomor FPKK", accessorKey: "nomor_fpkk" },
     { header: "Tanggal FPKK", accessorKey: "tanggal" },
     { header: "Status", accessorKey: "status" },
-    { header: "Detil", accessorKey: "id" }
+    { header: "Detail", accessorKey: "id" }
 ];
 
 
@@ -225,7 +225,7 @@ export const TableFpkksPicColumns = [
     { header: "Tanggal FPKK", accessorKey: "tanggal" },
     { header: "PIC PT.SMI", accessorKey: "pic_pt_smi" },
     { header: "Status", accessorKey: "status" },
-    { header: "Detil", accessorKey: "id" }
+    { header: "Detail", accessorKey: "id" }
 ];
 
 export const TablePksColumns = [
@@ -235,7 +235,7 @@ export const TablePksColumns = [
     { header: "Nomor PKS", accessorKey: "nomor_pks" },
     { header: "Tanggal PKS", accessorKey: "tanggal" },
     { header: "Status", accessorKey: "status" },
-    { header: "Detil", accessorKey: "id" }
+    { header: "Detail", accessorKey: "id" }
 ];
 
 
@@ -247,7 +247,7 @@ export const TablePksPicColumns = [
     { header: "Tanggal PKS", accessorKey: "tanggal" },
     { header: "PIC PT.SMI", accessorKey: "pic_pt_smi" },
     { header: "Status", accessorKey: "status" },
-    { header: "Detil", accessorKey: "id" }
+    { header: "Detail", accessorKey: "id" }
 ];
 
 export const TableSpmPumColumns = [
@@ -258,7 +258,7 @@ export const TableSpmPumColumns = [
     { header: "Nilai Pencairan", accessorKey: "nilai_pencairan" },
     { header: "Termin", accessorKey: "termin" },
     { header: "Status", accessorKey: "status" },
-    { header: "Detil", accessorKey: "id" }
+    { header: "Detail", accessorKey: "id" }
 ];
 export const TableSpmPumPicColumns = [
     { header: "Tahun Penyaluran", accessorKey: "tahun" },
@@ -269,7 +269,7 @@ export const TableSpmPumPicColumns = [
     { header: "Termin", accessorKey: "termin" },
     { header: "PIC PT SMI", accessorKey: "pic_pt_smi" },
     { header: "Status", accessorKey: "status" },
-    { header: "Detil", accessorKey: "id" }
+    { header: "Detail", accessorKey: "id" }
 ];
 export const TableBastColumns = [
     { header: "Tahun Penyaluran", accessorKey: "tahun_penyaluran" },
@@ -278,7 +278,7 @@ export const TableBastColumns = [
     { header: "Lembaga Penerima Bantuan", accessorKey: "lembaga_penerima_bantuan" },
     { header: "Tanggal BAST", accessorKey: "tanggal_bast" },
     { header: "Status", accessorKey: "status" },
-    { header: "Detil", accessorKey: "id" }
+    { header: "Detail", accessorKey: "id" }
 ];
 
 export const TableUsersColumns = [
@@ -286,7 +286,7 @@ export const TableUsersColumns = [
     { header: "Email", accessorKey: "email" },
     { header: "Peran", accessorKey: "role" },
     { header: "Status", accessorKey: "status" },
-    { header: "Detil", accessorKey: "id" }
+    { header: "Detail", accessorKey: "id" }
 ];
 
 export const TableBastPicColumns = [
@@ -297,12 +297,12 @@ export const TableBastPicColumns = [
     { header: "Tanggal BAST", accessorKey: "tanggal_bast" },
     { header: "PIC PT.SMI", accessorKey: "pic_pt_smi" },
     { header: "Status", accessorKey: "status" },
-    { header: "Detil", accessorKey: "id" }
+    { header: "Detail", accessorKey: "id" }
 ];
 
 export const TableRolesColumns = [
     { header: "Nama Peran", accessorKey: "name" },
-    { header: "Detil", accessorKey: "id" }
+    { header: "Detail", accessorKey: "id" }
 ];
 
 export const TableAnggaranColumns = [
@@ -312,7 +312,7 @@ export const TableAnggaranColumns = [
     { header: "Total Realisasi", accessorKey: "total_realisasi" },
     { header: "Sisa Anggaran", accessorKey: "total_sisa_anggaran" },
     { header: "Status", accessorKey: "status" },
-    { header: "Detil", accessorKey: "id" }
+    { header: "Detail", accessorKey: "id" }
 ];
 
 export const TableViewStakeholderColumns = [
@@ -321,7 +321,7 @@ export const TableViewStakeholderColumns = [
     { header: "Nama Narahubung", accessorKey: "nama_narahubung" },
     { header: "Email", accessorKey: "email_narahubung" },
     { header: "Nominal Bantuan Disetujui", accessorKey: "nominal_bantuan_disetujui" },
-    { header: "Detil", accessorKey: "id" }
+    { header: "Detail", accessorKey: "id" }
 ];
 
 export const TableRekapPenyaluranViewColumns = [
