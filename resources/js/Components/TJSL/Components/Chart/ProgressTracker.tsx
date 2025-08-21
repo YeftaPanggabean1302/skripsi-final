@@ -42,8 +42,6 @@ const ProgressTracker: React.FC<ProgressTrackerProps> = ({
                     key={index}
                     style={{ position: "relative" }}
                 >
-                    {console.log(step)}
-
                     {/* Pin marker di atas lingkaran jika index dipilih */}
                     {selectedStepIndex === index && (
                         <div

@@ -57,7 +57,7 @@ export const TableLembagaPenerimaBantuanViewOnlyDetailColumns = [
     { header: "Sektor Bantuan TJSL", accessorKey: "sektor" },
     { header: "Program Kegiatan", accessorKey: "program_kegiatan" },
     { header: "Status", accessorKey: "status" },
-    { header: "Action", accessorKey: "id" }
+    { header: "Detail", accessorKey: "id" }
 ];
 
 export const TableStakeholderColumns = [

@@ -4,6 +4,8 @@ import { EndPointRouteTJSL } from "@/Enums/TJSL/RouteTJSL";
 import ProgressTracker from "@/Components/TJSL/Components/Chart/ProgressTracker";
 import Axios from "axios";
 import VerticalTableTJSL from "@/Components/PUMK/Components/Table/VerticalTableTJSL";
+import TableDetailFPKK from "@/Components/TJSL/Components/Table/FPKK/TableDetail";
+import TableDetailSPMPUM from "@/Components/TJSL/Components/Table/SPM_PUM/TableDetail";
 
 export interface CardDetailTableProgressItem {
     icon: React.ReactNode;
@@ -52,6 +54,7 @@ interface SetDetailProgressOpen {
     className?: string;
     dokument?: any;
     data?: any;
+    termin?: any;
     id?: any;
 }
 
@@ -80,14 +83,15 @@ const CardDetailTableProgress: React.FC<CardDetailTableProgressProps> = ({
         return `${parts[2]}/${parts[1]}/${parts[0]}`;
     };
 
-    const sdgsFormat = (sdgs: any) => {
-        const sdgsIds: number[] = (sdgs ?? []).map(Number);
-        const sdgsList = sdgsIds
+    const sdgsFormat = (sdgsId: any, sdgs: any) => {
+        let sdgsDisplay: React.ReactNode = "-";
+
+        const sdgsList = sdgsId
             .map((id) => sdgs.find((item) => item.id === id))
             .filter(Boolean);
 
         if (sdgsList.length > 0) {
-            return (
+            sdgsDisplay = (
                 <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
                     {sdgsList.map((sdgs) => (
                         <span
@@ -114,7 +118,26 @@ const CardDetailTableProgress: React.FC<CardDetailTableProgressProps> = ({
             );
         }
 
-        return "-";
+        return sdgsDisplay;
+    };
+
+    const parsedMultipleFile = (file: any) => {
+        if (!Array.isArray(file) || file.length === 0) {
+            return "-";
+        }
+
+        return (
+            <ul
+                style={{
+                    margin: 0,
+                    paddingLeft: 20,
+                }}
+            >
+                {file.map((item: string, idx: number) => (
+                    <li key={idx}>{item}</li>
+                ))}
+            </ul>
+        );
     };
 
     const formatDokument = (dokument: any) => {
@@ -649,8 +672,7 @@ const CardDetailTableProgress: React.FC<CardDetailTableProgressProps> = ({
                                             termin_pencairan:
                                                 isDetailOpen[0]?.data
                                                     ?.termin_pencairan ?? "-",
-                                            sdgs: isDetailOpen[0]?.data
-                                                ?.sdgs_ids,
+                                            sdgs: null,
                                             memo_penyaluran_ke:
                                                 isDetailOpen[0]?.data
                                                     ?.memo_penyaluran_ke ?? "-",
@@ -738,7 +760,10 @@ const CardDetailTableProgress: React.FC<CardDetailTableProgressProps> = ({
                                                 isDetailOpen[0]?.data?.proposal
                                                     ?.lembaga_penerima_bantuan
                                                     ?.alamat || "-",
-                                            nama_file_assessment: "-",
+                                            nama_file_assessment:
+                                                isDetailOpen[0]?.data?.proposal
+                                                    ?.assessment?.nama_file ||
+                                                "-",
                                             nominal_yang_disetujui:
                                                 isDetailOpen[0]?.data?.proposal
                                                     ?.assessment
@@ -900,101 +925,141 @@ const CardDetailTableProgress: React.FC<CardDetailTableProgressProps> = ({
                                                 isDetailOpen[0]?.data
                                                     ?.surat_pernyataan?.users
                                                     ?.name || "-",
-                                            file_legal_review: "-",
-                                            file_pks: "-",
+                                            file_legal_review:
+                                                parsedMultipleFile(
+                                                    isDetailOpen[0]?.data
+                                                        ?.file_legal_review,
+                                                ) || [],
+                                            file_pks:
+                                                parsedMultipleFile(
+                                                    isDetailOpen[0]?.data
+                                                        ?.file_pks,
+                                                ) || [],
                                         }}
                                         toCurrencyColumn={["nominal_bantuan"]}
                                     />
                                 )}
                             {isDetailOpen[0] &&
                                 isDetailOpen[0].className === "fpkk" && (
-                                    <VerticalTableTJSL
-                                        labels={[
-                                            {
-                                                label: "Tahun Penyaluran",
-                                                key: "tahun",
-                                            },
-                                            {
-                                                label: "Nomor Proposal",
-                                                key: "no_proposal",
-                                            },
-                                            {
-                                                label: "Nama File Assessment",
-                                                key: "nama_file_assessment",
-                                            },
-                                            {
-                                                label: "Nama Lembaga Penerima Bantuan",
-                                                key: "nama_lembaga",
-                                            },
-                                            {
-                                                label: "Nilai Pencairan",
-                                                key: "nilai_pencairan",
-                                            },
-                                            {
-                                                label: "Termin Pencairan",
-                                                key: "termin",
-                                            },
-                                            {
-                                                label: "Nomor FPKK",
-                                                key: "nomor_fpkk",
-                                            },
-                                            {
-                                                label: "Tanggal FPKK",
-                                                key: "tanggal_fpkk",
-                                            },
-                                            {
-                                                label: "Nama Kegiatan",
-                                                key: "nama_kegiatan",
-                                            },
-                                            {
-                                                label: "PIC PT.SMI",
-                                                key: "pic_pt_smi",
-                                            },
-                                            {
-                                                label: "File FPKK",
-                                                key: "file_fpkk",
-                                            },
-                                        ]}
-                                        data={isDetailOpen[0]?.data || {}}
-                                        toCurrencyColumn={["nilai_pencairan"]}
-                                    />
+                                    <>
+                                        <VerticalTableTJSL
+                                            labels={[
+                                                {
+                                                    label: "Tahun Penyaluran",
+                                                    key: "tahun",
+                                                },
+                                                {
+                                                    label: "Nomor Proposal",
+                                                    key: "no_proposal",
+                                                },
+                                                {
+                                                    label: "Nama File Assessment",
+                                                    key: "nama_file_assessment",
+                                                },
+                                                {
+                                                    label: "Nama Lembaga Penerima Bantuan",
+                                                    key: "nama_lembaga",
+                                                },
+                                                {
+                                                    label: "Nilai Pencairan",
+                                                    key: "nilai_pencairan",
+                                                },
+                                                {
+                                                    label: "Termin Pencairan",
+                                                    key: "termin",
+                                                },
+                                                {
+                                                    label: "Nomor FPKK",
+                                                    key: "nomor_fpkk",
+                                                },
+                                                {
+                                                    label: "Tanggal FPKK",
+                                                    key: "tanggal_fpkk",
+                                                },
+                                                {
+                                                    label: "Nama Kegiatan",
+                                                    key: "nama_kegiatan",
+                                                },
+                                                {
+                                                    label: "PIC PT.SMI",
+                                                    key: "pic_pt_smi",
+                                                },
+                                                {
+                                                    label: "File FPKK",
+                                                    key: "file_fpkk",
+                                                },
+                                            ]}
+                                            data={isDetailOpen[0]?.data || {}}
+                                            toCurrencyColumn={[
+                                                "nilai_pencairan",
+                                            ]}
+                                        />
+
+                                        <TableDetailFPKK
+                                            numberOfRows={
+                                                isDetailOpen[0]?.data?.termin ||
+                                                0
+                                            }
+                                            initialData={
+                                                isDetailOpen[0]?.data
+                                                    ?.termin_detail || []
+                                            }
+                                            readOnly
+                                        />
+                                    </>
                                 )}
                             {isDetailOpen[0] &&
                                 isDetailOpen[0].className === "spm-pum" && (
-                                    <VerticalTableTJSL
-                                        labels={[
-                                            {
-                                                label: "Tahun Penyaluran",
-                                                key: "tahun",
-                                            },
-                                            {
-                                                label: "Nomor Proposal",
-                                                key: "no_proposal",
-                                            },
-                                            {
-                                                label: "Nama File Assessment",
-                                                key: "nama_file_assessment",
-                                            },
-                                            {
-                                                label: "Nilai Pencairan",
-                                                key: "nilai_pencairan",
-                                            },
-                                            {
-                                                label: "Program Kegiatan",
-                                                key: "program_kegiatan",
-                                            },
-                                            {
-                                                label: "Sektor TJSL",
-                                                key: "sektor_tjsl",
-                                            },
-                                            {
-                                                label: "Nama PIC PT SMI",
-                                                key: "pic_pt_smi",
-                                            },
-                                        ]}
-                                        data={isDetailOpen[0]?.data || {}}
-                                        toCurrencyColumn={["nilai_pencairan"]}
-                                    />
+                                    <>
+                                        <VerticalTableTJSL
+                                            labels={[
+                                                {
+                                                    label: "Tahun Penyaluran",
+                                                    key: "tahun",
+                                                },
+                                                {
+                                                    label: "Nomor Proposal",
+                                                    key: "no_proposal",
+                                                },
+                                                {
+                                                    label: "Nama File Assessment",
+                                                    key: "nama_file_assessment",
+                                                },
+                                                {
+                                                    label: "Nilai Pencairan",
+                                                    key: "nilai_pencairan",
+                                                },
+                                                {
+                                                    label: "Program Kegiatan",
+                                                    key: "program_kegiatan",
+                                                },
+                                                {
+                                                    label: "Sektor TJSL",
+                                                    key: "sektor_tjsl",
+                                                },
+                                                {
+                                                    label: "Nama PIC PT SMI",
+                                                    key: "pic_pt_smi",
+                                                },
+                                            ]}
+                                            data={isDetailOpen[0]?.data || {}}
+                                            toCurrencyColumn={[
+                                                "nilai_pencairan",
+                                            ]}
+                                        />
+
+                                        <TableDetailSPMPUM
+                                            numberOfRows={
+                                                isDetailOpen[0]?.data?.termin ||
+                                                0
+                                            }
+                                            initialData={
+                                                isDetailOpen[0]?.data
+                                                    ?.termin_detail || []
+                                            }
+                                            readOnly
+                                        />
+                                    </>
                                 )}
                             {isDetailOpen[0] &&
                                 isDetailOpen[0].className === "bast" && (
@@ -1048,7 +1113,10 @@ const CardDetailTableProgress: React.FC<CardDetailTableProgressProps> = ({
                                             no_proposal:
                                                 isDetailOpen[0]?.data?.proposal
                                                     ?.no_proposal || "-",
-                                            nama_file_assessment: "-",
+                                            nama_file_assessment:
+                                                isDetailOpen[0]?.data
+                                                    ?.nama_file_assessment ||
+                                                "-",
                                             nilai_pencairan:
                                                 isDetailOpen[0]?.data?.proposal
                                                     ?.assessment
@@ -1092,16 +1160,6 @@ const CardDetailTableProgress: React.FC<CardDetailTableProgressProps> = ({
                                 )}
                         </div>
                     )}
-
-                    {/* {isDetailOpen.map((item, index) => (
-                        <div key={index} className={`collapse ${item.className}`} style={{ marginTop: '10px' }}>
-                            <div className="p-3">
-                                {item.className === "fsa" && (
-
-                                )}
-                            </div>
-                        </div>
-                    ))} */}
                 </div>
             </div>
         </div>

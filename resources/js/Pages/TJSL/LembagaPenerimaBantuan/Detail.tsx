@@ -1,23 +1,12 @@
-import EditButton from "@/Components/PUMK/Components/Buttons/EditButton";
 import CardNoHeader from "@/Components/PUMK/Components/Cards/CardNoHeader";
-import WorkLogHistory from "@/Components/PUMK/Components/LogHistoryAno/WorkLogHistory";
-import VerticalTablePUMK from "@/Components/PUMK/Components/Table/VerticalTablePUMK";
-import DownloadButton from "@/Components/TJSL/Components/Buttons/DownloadButton";
-import UpdateStatusButton from "@/Components/TJSL/Components/Buttons/LembagaPenerimaBantuan/UpdateStatusButton";
-import UploadDokumenButton from "@/Components/TJSL/Components/Buttons/LembagaPenerimaBantuan/UploadDokumenButton";
-import DragnDropFileInputForm from "@/Components/TJSL/Components/Forms/DragnDropFileInputForm";
 import { EndPointRouteTJSL, RouteTJSL } from "@/Enums/TJSL/RouteTJSL";
 import DetailPUMK from "@/Layouts/Components/DetailPUMK";
 import CardSideMenu from "@/Components/TJSL/Components/Cards/CardSideMenu";
 import MainTJSL from "@/Layouts/MainTJSL";
 import React from "react";
 import { usePage } from "@inertiajs/inertia-react";
-import axios from "axios";
 import { CardFormWithSubTitle } from "@/Components/TJSL/Components/Cards/CardFormWithSubTitle";
 import VerticalTableTJSL from "@/Components/PUMK/Components/Table/VerticalTableTJSL";
-import TableDetail from "@/Components/TJSL/Components/Table/SPM_PUM/TableDetail";
-import TableTJSL from "@/Components/TJSL/Components/Table/TableTJSL";
-import TableReminderCovenantTJSL from "@/Components/TJSL/Components/Table/TableReminderCovenantTJSL";
 import { TableLembagaPenerimaBantuanViewOnlyDetailColumns } from "@/Modules/TJSL/Data/Table";
 import TableDetailView from "@/Components/TJSL/Components/Table/LembagaPenerimaBantuan/TableDetailView";
 import CardDetailTableProgress from "@/Components/TJSL/Components/Buttons/LembagaPenerimaBantuan/CardDetailTableProgress";
@@ -72,22 +61,6 @@ const Detail = () => {
     const [showDetailCard, setShowDetailCard] = React.useState(false);
     const [detailCardData, setDetailCardData] = React.useState<any>(null);
     const [proposalId, setProposalId] = React.useState<any>(null);
-
-    // Function to refresh details from backend
-    const refreshDetails = async () => {
-        try {
-            const res = await axios.post(
-                `${EndPointRouteTJSL.LembagaPenerimaRefreshDetail}/${details.id}`,
-            );
-
-            // Inertia returns a full page, so extract the props
-            if (res.data) {
-                setDetails(res.data.details);
-            }
-        } catch (e) {
-            // Optionally handle error
-        }
-    };
 
     const refreshProgressDokumentasi = async (id: number) => {
         setProposalId((prev: any) => ({
