@@ -1,10 +1,4 @@
 import React, { useState } from "react";
-import { Link } from "@inertiajs/inertia-react";
-import { YearList } from "@/Enums/YearList";
-import { StatusList } from "@/Enums/StatusList";
-import InputForm from "../../Forms/InputForms";
-import FilterBox from "../../Inputs/FilterBox";
-import Select from "react-dropdown-select";
 import TableMain from "./TableMain";
 
 interface TableProps {
@@ -81,7 +75,7 @@ const TableDetailView = ({
                 statusFilter={statusFilter}
                 startDate={startDate}
                 endDate={endDate}
-                sorting={false}
+                sorting={true}
                 sortColumn={sortColumn}
                 sortOrder={sortOrder}
                 setSortColumn={setSortColumn}

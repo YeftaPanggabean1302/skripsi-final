@@ -476,24 +476,33 @@ const TableMain = ({
                         className={`table ${addClassTable}`}
                         style={addStyle}
                     >
-                        <thead className="fs-11" style={{ backgroundColor: "#F8F9FF", boxShadow: "unset", border: "1px solid #E2E2E5" }}>
+                        <thead
+                            className="fs-11"
+                            style={{
+                                backgroundColor: "#F8F9FF",
+                                boxShadow: "unset",
+                                border: "1px solid #E2E2E5",
+                            }}
+                        >
                             <tr>
                                 {columns.map((col) => (
                                     <th
                                         key={col.header}
-                                        className={"text-center align-middle fs-11"}
+                                        className={
+                                            "text-center align-middle fs-11"
+                                        }
                                         style={{
                                             width:
                                                 toCurrencyColumn.includes(
                                                     col.accessorKey,
                                                 ) ||
-                                                    toCurrencyOnlyColumn.includes(
-                                                        col.accessorKey,
-                                                    )
+                                                toCurrencyOnlyColumn.includes(
+                                                    col.accessorKey,
+                                                )
                                                     ? "17%"
                                                     : col.header === "Alamat"
-                                                        ? "30%"
-                                                        : "",
+                                                    ? "30%"
+                                                    : "",
                                             borderTop: "1px solid #E2E2E5",
                                             borderBottom: "1px solid #E2E2E5",
                                             borderLeft: "none",
@@ -507,14 +516,16 @@ const TableMain = ({
                                         <div className="d-flex justify-content-center align-items-center">
                                             <span>
                                                 {col.header == "Detail"
-                                                    ? "Detil"
+                                                    ? "Detail"
                                                     : col.header}
                                             </span>
-                                            {col.header !== "Action" &&
-                                                col.header !== "Gambar" &&
-                                                col.header.toLowerCase() !==
-                                                "detil" &&
-                                                sorting && (
+                                            {sorting &&
+                                                ![
+                                                    "Action",
+                                                    "Gambar",
+                                                    "Detil",
+                                                    "Detail",
+                                                ].includes(col.header) && (
                                                     <span className="ml-1">
                                                         {sortOrder === null ? (
                                                             <svg
@@ -537,14 +548,14 @@ const TableMain = ({
                                                             </svg>
                                                         ) : (
                                                             sortColumn ===
-                                                            col.accessorKey && (
+                                                                col.accessorKey && (
                                                                 <span
                                                                     style={{
                                                                         cursor: "pointer",
                                                                     }}
                                                                 >
                                                                     {sortOrder ===
-                                                                        "asc" ? (
+                                                                    "asc" ? (
                                                                         <i
                                                                             className="fa fa-arrow-up fs-9"
                                                                             aria-hidden="true"
@@ -577,8 +588,8 @@ const TableMain = ({
                                             typeof minHeight === "number"
                                                 ? `${minHeight - 200}px`
                                                 : minHeight
-                                                    ? `calc(${minHeight} - 200px)`
-                                                    : "500px",
+                                                ? `calc(${minHeight} - 200px)`
+                                                : "500px",
                                     }}
                                 >
                                     <td
@@ -639,20 +650,40 @@ const TableMain = ({
                                         {columns.map((col) => {
                                             const value = row[col.accessorKey];
 
-                                            if (col.header === "Aksi" || col.accessorKey === "aksi") {
+                                            if (
+                                                col.header === "Aksi" ||
+                                                col.accessorKey === "aksi"
+                                            ) {
                                                 return (
-                                                    <td key={col.accessorKey} className="align-middle text-center" style={{}}>
+                                                    <td
+                                                        key={col.accessorKey}
+                                                        className="align-middle text-center"
+                                                        style={{}}
+                                                    >
                                                         {onActionClick ? (
                                                             <button
                                                                 className="btn btn-primary btn-sm"
-                                                                onClick={() => onActionClick(row)}
+                                                                onClick={() =>
+                                                                    onActionClick(
+                                                                        row,
+                                                                    )
+                                                                }
                                                             >
                                                                 Aksi
                                                             </button>
                                                         ) : (
                                                             linkDetail && (
-                                                                <Link href={`${linkDetail}/${row[col.accessorKey]}`}>
-                                                                    <button className="btn btn-primary btn-sm">Aksi</button>
+                                                                <Link
+                                                                    href={`${linkDetail}/${
+                                                                        row[
+                                                                            col
+                                                                                .accessorKey
+                                                                        ]
+                                                                    }`}
+                                                                >
+                                                                    <button className="btn btn-primary btn-sm">
+                                                                        Aksi
+                                                                    </button>
                                                                 </Link>
                                                             )
                                                         )}
@@ -664,28 +695,52 @@ const TableMain = ({
                                                 <td
                                                     key={col.accessorKey}
                                                     className={
-                                                        toCurrencyColumn.includes(col.accessorKey)
+                                                        toCurrencyColumn.includes(
+                                                            col.accessorKey,
+                                                        )
                                                             ? "text-right align-middle pr-4 text-nowrap"
-                                                            : toCurrencyOnlyColumn.includes(col.accessorKey)
-                                                                ? "text-right align-middle pr-4 text-nowrap"
-                                                                : col.accessorKey === "id" ||
-                                                                    col.accessorKey === "status" ||
-                                                                    col.accessorKey === "request_status" ||
-                                                                    yearFormatColumn.includes(col.accessorKey) ||
-                                                                    dateFormatColumn.includes(col.accessorKey)
-                                                                    ? "text-center align-middle"
-                                                                    : col.accessorKey === "alasan"
-                                                                        ? "align-middle break-word"
-                                                                        : "align-middle"
+                                                            : toCurrencyOnlyColumn.includes(
+                                                                  col.accessorKey,
+                                                              )
+                                                            ? "text-right align-middle pr-4 text-nowrap"
+                                                            : col.accessorKey ===
+                                                                  "id" ||
+                                                              col.accessorKey ===
+                                                                  "status" ||
+                                                              col.accessorKey ===
+                                                                  "request_status" ||
+                                                              yearFormatColumn.includes(
+                                                                  col.accessorKey,
+                                                              ) ||
+                                                              dateFormatColumn.includes(
+                                                                  col.accessorKey,
+                                                              )
+                                                            ? "text-center align-middle"
+                                                            : col.accessorKey ===
+                                                              "alasan"
+                                                            ? "align-middle break-word"
+                                                            : "align-middle"
                                                     }
                                                     style={
-                                                        (textNoWrapDot && textNoWrapDot.includes(col.accessorKey))
-                                                            ? { whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", maxWidth: "1px" }
+                                                        textNoWrapDot &&
+                                                        textNoWrapDot.includes(
+                                                            col.accessorKey,
+                                                        )
+                                                            ? {
+                                                                  whiteSpace:
+                                                                      "nowrap",
+                                                                  overflow:
+                                                                      "hidden",
+                                                                  textOverflow:
+                                                                      "ellipsis",
+                                                                  maxWidth:
+                                                                      "1px",
+                                                              }
                                                             : undefined
                                                     }
                                                 >
                                                     {col.accessorKey ===
-                                                        "status" ? (
+                                                    "status" ? (
                                                         <div
                                                             className={
                                                                 [
@@ -698,77 +753,85 @@ const TableMain = ({
                                                                     "Sudah Di Tanda Tangan",
                                                                 ].includes(
                                                                     row[
-                                                                    col
-                                                                        .accessorKey
+                                                                        col
+                                                                            .accessorKey
                                                                     ],
                                                                 )
                                                                     ? "badge badge-success-tjsl"
                                                                     : [
-                                                                        "terlambat",
-                                                                        "inactive",
-                                                                        "Ditolak",
-                                                                        "Non-Aktif",
-                                                                    ].includes(
-                                                                        row[
-                                                                        col
-                                                                            .accessorKey
-                                                                        ],
-                                                                    )
-                                                                        ? "badge badge-danger-tjsl"
-                                                                        : [
-                                                                            "jatuh tempo",
-                                                                            "Menunggu Persetujuan",
-                                                                            "Menunggu Tanda Tangan",
-                                                                        ].includes(
-                                                                            row[
-                                                                            col
-                                                                                .accessorKey
-                                                                            ],
-                                                                        )
-                                                                            ? "badge badge-info-tjsl"
-                                                                            : [
-                                                                                "baru",
-                                                                                "Baru",
-                                                                            ].includes(
-                                                                                row[
-                                                                                col
-                                                                                    .accessorKey
-                                                                                ],
-                                                                            )
-                                                                                ? "badge-primary-tjsl-survei"
-                                                                                : [
-                                                                                    "Tidak Survei",
-                                                                                    "tidak survei",
-                                                                                ].includes(
-                                                                                    row[
-                                                                                    col
-                                                                                        .accessorKey
-                                                                                    ],
-                                                                                )
-                                                                                    ? "badge-secondary-tjsl-survei"
-                                                                                    : [
-                                                                                        "Survei",
-                                                                                        "survei",
-                                                                                    ].includes(
-                                                                                        row[
-                                                                                        col
-                                                                                            .accessorKey
-                                                                                        ],
-                                                                                    )
-                                                                                        ? "badge-success-tjsl-survei"
-                                                                                        : [
-                                                                                            "draft",
-                                                                                            "Draft",
-                                                                                        ].includes(
-                                                                                            row[
-                                                                                            col
-                                                                                                .accessorKey
-                                                                                            ],
-                                                                                        )
-                                                                                            ? "badge badge-warning-tjsl"
-                                                                                            : "badge badge-secondary-tjsl"
+                                                                          "terlambat",
+                                                                          "inactive",
+                                                                          "Ditolak",
+                                                                          "Non-Aktif",
+                                                                      ].includes(
+                                                                          row[
+                                                                              col
+                                                                                  .accessorKey
+                                                                          ],
+                                                                      )
+                                                                    ? "badge badge-danger-tjsl"
+                                                                    : [
+                                                                          "jatuh tempo",
+                                                                          "Menunggu Persetujuan",
+                                                                          "Menunggu Tanda Tangan",
+                                                                      ].includes(
+                                                                          row[
+                                                                              col
+                                                                                  .accessorKey
+                                                                          ],
+                                                                      )
+                                                                    ? "badge badge-info-tjsl"
+                                                                    : [
+                                                                          "baru",
+                                                                          "Baru",
+                                                                      ].includes(
+                                                                          row[
+                                                                              col
+                                                                                  .accessorKey
+                                                                          ],
+                                                                      )
+                                                                    ? "badge-primary-tjsl-survei"
+                                                                    : [
+                                                                          "Tidak Survei",
+                                                                          "tidak survei",
+                                                                      ].includes(
+                                                                          row[
+                                                                              col
+                                                                                  .accessorKey
+                                                                          ],
+                                                                      )
+                                                                    ? "badge-secondary-tjsl-survei"
+                                                                    : [
+                                                                          "Survei",
+                                                                          "survei",
+                                                                      ].includes(
+                                                                          row[
+                                                                              col
+                                                                                  .accessorKey
+                                                                          ],
+                                                                      )
+                                                                    ? "badge-success-tjsl-survei"
+                                                                    : [
+                                                                          "draft",
+                                                                          "Draft",
+                                                                      ].includes(
+                                                                          row[
+                                                                              col
+                                                                                  .accessorKey
+                                                                          ],
+                                                                      )
+                                                                    ? "badge badge-warning-tjsl"
+                                                                    : "badge badge-secondary-tjsl"
                                                             }
-                                                            style={{ fontSize: "0.6rem", minWidth: "unset", padding: "9px", borderRadius: "5px" }}
+                                                            style={{
+                                                                fontSize:
+                                                                    "0.6rem",
+                                                                minWidth:
+                                                                    "unset",
+                                                                padding: "9px",
+                                                                borderRadius:
+                                                                    "5px",
+                                                            }}
                                                         >
                                                             {capitalizeFirstLetter(
                                                                 row[
@@ -777,117 +840,145 @@ const TableMain = ({
                                                                 ] === "active"
                                                                     ? "Aktif"
                                                                     : row[
-                                                                        col
-                                                                            .accessorKey
-                                                                    ] ===
-                                                                        "inactive"
-                                                                        ? "Non-Aktif"
-                                                                        : row[
-                                                                        col
-                                                                            .accessorKey
-                                                                        ],
+                                                                          col
+                                                                              .accessorKey
+                                                                      ] ===
+                                                                      "inactive"
+                                                                    ? "Non-Aktif"
+                                                                    : row[
+                                                                          col
+                                                                              .accessorKey
+                                                                      ],
                                                             )}
                                                         </div>
                                                     ) : col.accessorKey ===
-                                                        "request_status" ? (
+                                                      "request_status" ? (
                                                         <div
                                                             className={
                                                                 [
                                                                     "Terpenuhi",
                                                                 ].includes(
                                                                     row[
-                                                                    col
-                                                                        .accessorKey
+                                                                        col
+                                                                            .accessorKey
                                                                     ],
                                                                 )
                                                                     ? "badge badge-success-tjsl"
                                                                     : [
-                                                                        "Ditolak",
-                                                                    ].includes(
-                                                                        row[
-                                                                        col
-                                                                            .accessorKey
-                                                                        ],
-                                                                    )
-                                                                        ? "badge badge-danger-tjsl"
-                                                                        : [
-                                                                            "Belum Jatuh Tempo",
-                                                                        ].includes(
-                                                                            row[
-                                                                            col
-                                                                                .accessorKey
-                                                                            ],
-                                                                        )
-                                                                            ? "badge badge-secondary-tjsl"
-                                                                            : [
-                                                                                "Jatuh Tempo",
-                                                                            ].includes(
-                                                                                row[
-                                                                                col
-                                                                                    .accessorKey
-                                                                                ],
-                                                                            )
-                                                                                ? "badge badge-info-tjsl"
-                                                                                : "badge badge-warning-tjsl"
+                                                                          "Ditolak",
+                                                                      ].includes(
+                                                                          row[
+                                                                              col
+                                                                                  .accessorKey
+                                                                          ],
+                                                                      )
+                                                                    ? "badge badge-danger-tjsl"
+                                                                    : [
+                                                                          "Belum Jatuh Tempo",
+                                                                      ].includes(
+                                                                          row[
+                                                                              col
+                                                                                  .accessorKey
+                                                                          ],
+                                                                      )
+                                                                    ? "badge badge-secondary-tjsl"
+                                                                    : [
+                                                                          "Jatuh Tempo",
+                                                                      ].includes(
+                                                                          row[
+                                                                              col
+                                                                                  .accessorKey
+                                                                          ],
+                                                                      )
+                                                                    ? "badge badge-info-tjsl"
+                                                                    : "badge badge-warning-tjsl"
                                                             }
                                                         >
                                                             {capitalizeFirstLetter(
                                                                 row[
-                                                                col
-                                                                    .accessorKey
+                                                                    col
+                                                                        .accessorKey
                                                                 ],
                                                             )}
                                                         </div>
                                                     ) : toCurrencyColumn.includes(
-                                                        col.accessorKey,
-                                                    ) ? (
+                                                          col.accessorKey,
+                                                      ) ? (
                                                         renderCurrency(
                                                             row[
-                                                            col.accessorKey
+                                                                col.accessorKey
                                                             ],
                                                         )
                                                     ) : toCurrencyOnlyColumn.includes(
-                                                        col.accessorKey,
-                                                    ) ? (
+                                                          col.accessorKey,
+                                                      ) ? (
                                                         renderCurrencyOnly(
                                                             row[
-                                                            col.accessorKey
+                                                                col.accessorKey
                                                             ],
                                                         )
                                                     ) : dateFormatColumn.includes(
-                                                        col.accessorKey,
-                                                    ) ? (
+                                                          col.accessorKey,
+                                                      ) ? (
                                                         row[col.accessorKey] ? (
                                                             dateFormat(
                                                                 row[
-                                                                col
-                                                                    .accessorKey
+                                                                    col
+                                                                        .accessorKey
                                                                 ],
                                                             )
                                                         ) : (
                                                             ""
                                                         )
                                                     ) : col.accessorKey ===
-                                                        "id" ? (
+                                                      "id" ? (
                                                         onActionClick ? (
                                                             <button
                                                                 className="btn btn-link p-0"
-                                                                style={{ border: "none", background: "none" }}
-                                                                onClick={() => onActionClick(row)}
+                                                                style={{
+                                                                    border: "none",
+                                                                    background:
+                                                                        "none",
+                                                                }}
+                                                                onClick={() =>
+                                                                    onActionClick(
+                                                                        row,
+                                                                    )
+                                                                }
                                                             >
-                                                                <i className="fa fa-arrow-right" style={{ color: "var(--primary-tjsl)" }}></i>
+                                                                <i
+                                                                    className="fa fa-arrow-right"
+                                                                    style={{
+                                                                        color: "var(--primary-tjsl)",
+                                                                    }}
+                                                                ></i>
                                                             </button>
+                                                        ) : linkDetail ? (
+                                                            <Link
+                                                                href={`${linkDetail}/${
+                                                                    row[
+                                                                        col
+                                                                            .accessorKey
+                                                                    ]
+                                                                }`}
+                                                            >
+                                                                <i
+                                                                    className="fa fa-arrow-right"
+                                                                    style={{
+                                                                        color: "var(--primary-tjsl)",
+                                                                    }}
+                                                                ></i>
+                                                            </Link>
                                                         ) : (
-                                                            linkDetail ? (
-                                                                <Link href={`${linkDetail}/${row[col.accessorKey]}`}>
-                                                                    <i className="fa fa-arrow-right" style={{ color: "var(--primary-tjsl)" }}></i>
-                                                                </Link>
-                                                            ) : (
-                                                                <i className="fa fa-arrow-right" style={{ color: "var(--primary-tjsl)" }}></i>
-                                                            )
+                                                            <i
+                                                                className="fa fa-arrow-right"
+                                                                style={{
+                                                                    color: "var(--primary-tjsl)",
+                                                                }}
+                                                            ></i>
                                                         )
                                                     ) : col.accessorKey ===
-                                                        "image_url" ? (
+                                                      "image_url" ? (
                                                         value ? (
                                                             <img
                                                                 src={value}
@@ -920,8 +1011,9 @@ const TableMain = ({
                             <nav style={{ fontSize: "0.8rem" }}>
                                 <ul className="pagination">
                                     <li
-                                        className={`page-item mt-1 fs-9 ${page > 1 ? "active" : ""
-                                            }`}
+                                        className={`page-item mt-1 fs-9 ${
+                                            page > 1 ? "active" : ""
+                                        }`}
                                     >
                                         <span
                                             className="prev-page"
@@ -957,10 +1049,11 @@ const TableMain = ({
                                             paginationItems.push(
                                                 <li
                                                     key={i}
-                                                    className={`page-item ${page === i
-                                                        ? "active"
-                                                        : ""
-                                                        }`}
+                                                    className={`page-item ${
+                                                        page === i
+                                                            ? "active"
+                                                            : ""
+                                                    }`}
                                                 >
                                                     <button
                                                         className="page-link fs-9 "
@@ -1002,11 +1095,12 @@ const TableMain = ({
                                         return paginationItems;
                                     })()}
                                     <li
-                                        className={`page-item mt-1 ${(page > 1 && page < totalPages) ||
+                                        className={`page-item mt-1 ${
+                                            (page > 1 && page < totalPages) ||
                                             page === 1
-                                            ? "active"
-                                            : ""
-                                            }`}
+                                                ? "active"
+                                                : ""
+                                        }`}
                                     >
                                         <span
                                             className="next-page"
@@ -1073,7 +1167,7 @@ const TableMain = ({
                         </div>
                     </div>
                 )}
-            </div >
+            </div>
         </>
     );
 };

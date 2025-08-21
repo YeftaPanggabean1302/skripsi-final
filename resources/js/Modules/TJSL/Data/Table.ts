@@ -46,7 +46,7 @@ export const TableLembagaPenerimaBantuanViewOnlyColumns = [
     { header: "Jumlah Kegiatan", accessorKey: "jumlah_kegiatan" },
     { header: "Total Bantuan", accessorKey: "total_bantuan" },
     { header: "Status", accessorKey: "kriteria" },
-    { header: "Action", accessorKey: "id" }
+    { header: "Detail", accessorKey: "id" }
 ];
 
 export const TableLembagaPenerimaBantuanViewOnlyDetailColumns = [
