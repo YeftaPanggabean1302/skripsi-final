@@ -211,6 +211,7 @@ class IndexController extends Controller
         }
 
         if ($request->input('className') === 'pks') {
+
             $data = PksTjsl::with([
                 'suratPernyataan',
                 'suratPernyataan.proposal',
@@ -220,11 +221,9 @@ class IndexController extends Controller
                 'suratPernyataan.proposal.assessment',
                 'suratPernyataan.proposal.assessment.tema',
                 'status'
-            ])
-                ->find($id);
+            ])->find($id);
 
             if ($data) {
-
                 $data->nama_file_assessment = optional($data->suratPernyataan->proposal->assessment)->nama_file ?? '-';
                 $data->file_legal_review = $data->file_legal_review ? json_decode($data->file_legal_review) : [];
                 $data->file_pks = $data->file_pks ? json_decode($data->file_pks) : [];
