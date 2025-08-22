@@ -84,6 +84,11 @@ const CardDetailTableProgress: React.FC<CardDetailTableProgressProps> = ({
     };
 
     const sdgsFormat = (sdgs: any) => {
+        // Check sdgs if any or not
+        if (!Array.isArray(sdgs) || sdgs.length === 0) {
+            return "-";
+        }
+
         return (
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
                 {sdgs.map((sdg: any) => (
@@ -585,6 +590,7 @@ const CardDetailTableProgress: React.FC<CardDetailTableProgressProps> = ({
                                         ]}
                                     />
                                 )}
+
                             {isDetailOpen[0] &&
                                 isDetailOpen[0].className === "assessment" && (
                                     <VerticalTableTJSL
@@ -706,6 +712,7 @@ const CardDetailTableProgress: React.FC<CardDetailTableProgressProps> = ({
                                         ]}
                                     />
                                 )}
+
                             {isDetailOpen[0] &&
                                 isDetailOpen[0].className ===
                                     "surat-pernyataan" && (
@@ -830,8 +837,10 @@ const CardDetailTableProgress: React.FC<CardDetailTableProgressProps> = ({
                                         ]}
                                     />
                                 )}
+
                             {isDetailOpen[0] &&
-                                isDetailOpen[0].className === "pks" && (
+                                isDetailOpen[0].className === "pks" &&
+                                isDetailOpen[0]?.data.length > 0 && (
                                     <VerticalTableTJSL
                                         labels={[
                                             {
@@ -950,6 +959,44 @@ const CardDetailTableProgress: React.FC<CardDetailTableProgressProps> = ({
                                         toCurrencyColumn={["nominal_bantuan"]}
                                     />
                                 )}
+
+                            {isDetailOpen[0] &&
+                                isDetailOpen[0].className === "pks" &&
+                                isDetailOpen[0]?.data.length === 0 && (
+                                    <>
+                                        <div
+                                            style={{
+                                                display: "flex",
+                                                flexDirection: "column",
+                                                alignItems: "center",
+                                                justifyContent: "center",
+                                                paddingTop: 10,
+                                                paddingBottom: 10,
+                                            }}
+                                        >
+                                            <img
+                                                src="/images/alert/alert-tidak-ada-perjanjian-kerjasama.svg"
+                                                alt="Tidak Ada PKS"
+                                                style={{
+                                                    width: 168,
+                                                    marginBottom: 16,
+                                                }}
+                                            />
+                                            <div
+                                                style={{
+                                                    fontSize: 16,
+                                                    fontWeight: "bold",
+                                                    textAlign: "center",
+                                                    marginBottom: "2em",
+                                                }}
+                                            >
+                                                Proposal ini Tidak Menggunakan
+                                                Dokumen Perjanjian Kerjasama
+                                            </div>
+                                        </div>
+                                    </>
+                                )}
+
                             {isDetailOpen[0] &&
                                 isDetailOpen[0].className === "fpkk" && (
                                     <>
@@ -1019,6 +1066,7 @@ const CardDetailTableProgress: React.FC<CardDetailTableProgressProps> = ({
                                         />
                                     </>
                                 )}
+
                             {isDetailOpen[0] &&
                                 isDetailOpen[0].className === "spm-pum" && (
                                     <>
@@ -1072,6 +1120,7 @@ const CardDetailTableProgress: React.FC<CardDetailTableProgressProps> = ({
                                         />
                                     </>
                                 )}
+
                             {isDetailOpen[0] &&
                                 isDetailOpen[0].className === "bast" && (
                                     <VerticalTableTJSL
