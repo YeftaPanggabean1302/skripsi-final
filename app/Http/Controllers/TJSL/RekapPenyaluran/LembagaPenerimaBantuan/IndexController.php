@@ -227,6 +227,10 @@ class IndexController extends Controller
                 $data->nama_file_assessment = optional($data->suratPernyataan->proposal->assessment)->nama_file ?? '-';
                 $data->file_legal_review = $data->file_legal_review ? json_decode($data->file_legal_review) : [];
                 $data->file_pks = $data->file_pks ? json_decode($data->file_pks) : [];
+            } else {
+                $data = [
+                    "id" => null,
+                ];
             }
         }
 

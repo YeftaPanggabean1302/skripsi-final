@@ -838,9 +838,12 @@ const CardDetailTableProgress: React.FC<CardDetailTableProgressProps> = ({
                                     />
                                 )}
 
+                            {/* On PKS Section */}
+
+                            {/* Section 1 */}
                             {isDetailOpen[0] &&
                                 isDetailOpen[0].className === "pks" &&
-                                isDetailOpen[0]?.data.length > 0 && (
+                                isDetailOpen[0]?.data?.id !== null && (
                                     <VerticalTableTJSL
                                         labels={[
                                             {
@@ -960,9 +963,10 @@ const CardDetailTableProgress: React.FC<CardDetailTableProgressProps> = ({
                                     />
                                 )}
 
+                            {/* Section 2 */}
                             {isDetailOpen[0] &&
                                 isDetailOpen[0].className === "pks" &&
-                                isDetailOpen[0]?.data.length === 0 && (
+                                isDetailOpen[0]?.data?.id === null && (
                                     <>
                                         <div
                                             style={{
@@ -996,6 +1000,8 @@ const CardDetailTableProgress: React.FC<CardDetailTableProgressProps> = ({
                                         </div>
                                     </>
                                 )}
+
+                            {/* End PKS Section */}
 
                             {isDetailOpen[0] &&
                                 isDetailOpen[0].className === "fpkk" && (
