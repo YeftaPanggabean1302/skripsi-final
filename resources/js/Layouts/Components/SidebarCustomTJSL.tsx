@@ -131,49 +131,47 @@ const SidebarCustomTJSL = () => {
                         {PermissionCheck([
                             PermissionTJSL.tjslRekapPenyaluranLembagaPenerimaBantuanView.toString(),
                         ]) && (
-                                <MenuItem
-                                    icon="fa fa-university"
-                                    text="Lembaga Penerima Bantuan"
-                                    link="/tjsl/rekap-penyaluran/lembaga-penerima-bantuan"
-                                    isActive={RouteActiveCheck(
-                                        urlAfterTjsl,
-                                        [
-                                            "rekap-penyaluran/lembaga-penerima-bantuan",
-                                            "rekap-penyaluran/lembaga-penerima-bantuan/detail",
-                                        ],
-                                        ["lembaga-penerima-bantuan"],
-                                        PermissionCheck([
-                                            PermissionTJSL.tjslRekapPenyaluranLembagaPenerimaBantuanView.toString(),
-                                        ]),
-                                    )}
-                                />
-                            )}
-                        {/* {PermissionCheck([
-                            PermissionTJSL.tjslLembagaPenerimaBantuanViewOnly.toString(),
-                        ]) && (
                             <MenuItem
-                                icon="ti ti-briefcase"
+                                icon="fa fa-university"
                                 text="Lembaga Penerima Bantuan"
-                                link="/tjsl/lembaga-penerima-bantuan/view"
+                                link="/tjsl/rekap-penyaluran/lembaga-penerima-bantuan"
                                 isActive={RouteActiveCheck(
                                     urlAfterTjsl,
                                     [
-                                        "lembaga-penerima-bantuan/view",
-                                        "lembaga-penerima-bantuan/detail/view",
+                                        "rekap-penyaluran/lembaga-penerima-bantuan",
+                                        "rekap-penyaluran/lembaga-penerima-bantuan/detail",
                                     ],
                                     ["lembaga-penerima-bantuan"],
                                     PermissionCheck([
-                                        PermissionTJSL.tjslLembagaPenerimaBantuanViewOnly.toString(),
+                                        PermissionTJSL.tjslRekapPenyaluranLembagaPenerimaBantuanView.toString(),
                                     ]),
                                 )}
                             />
-                        )} */}
+                        )}
+                        {PermissionCheck([
+                            PermissionTJSL.tjslAnggaranViewOnly.toString(),
+                        ]) && (
+                            <MenuItem
+                                icon="ti ti-briefcase"
+                                text="Anggaran Bantuan TJSL"
+                                link="/tjsl/anggaran-view"
+                                isActive={RouteActiveCheck(
+                                    urlAfterTjsl,
+                                    ["anggaran-view"],
+                                    ["anggaran"],
+                                    PermissionCheck([
+                                        PermissionTJSL.tjslAnggaranViewOnly.toString(),
+                                    ]),
+                                )}
+                            />
+                        )}
                         <MenuItem
                             icon="ti ti-view-list-alt"
                             text="Master Data"
                             subMenuOpen={RouteActiveCheck(
                                 urlAfterTjsl,
                                 showMasterData,
+                                ["anggaran-view"],
                             )}
                             submenuItems={[
                                 {
@@ -205,9 +203,11 @@ const SidebarCustomTJSL = () => {
                                 {
                                     text: "Anggaran Bantuan TJSL",
                                     link: "/tjsl/anggaran",
-                                    isActive: RouteActiveCheck(urlAfterTjsl, [
-                                        "anggaran",
-                                    ]),
+                                    isActive: RouteActiveCheck(
+                                        urlAfterTjsl,
+                                        ["anggaran"],
+                                        ["anggaran-view"],
+                                    ),
                                     havePermission: PermissionCheck([
                                         PermissionTJSL.tjslAnggaranView.toString(),
                                     ]),

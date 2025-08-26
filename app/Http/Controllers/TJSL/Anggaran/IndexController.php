@@ -17,7 +17,6 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use App\Domain\TJSL\MasterData\Models\MemoPayung; // <-- add
-use Illuminate\Validation\ValidationException;
 
 class IndexController extends Controller
 {
@@ -36,7 +35,85 @@ class IndexController extends Controller
         ]);
     }
 
+    public function indexViewOnly()
+    {
+        // Check if any exist data on current year
+        $currentYear = date('Y');
+        $anggaranExists = Anggaran::where('tahun', $currentYear)->exists();
+
+        // Logic to display the Anggaran index page
+        return Inertia::render('TJSL/Anggaran/Index', [
+            'title' => 'Anggaran',
+            'anggaranExists' => $anggaranExists,
+        ]);
+    }
+
     public function list(Request $request)
+    {
+        $query = Anggaran::query()
+            ->leftJoin('status_tjsl as st', 'st.id', '=', 'anggaran_tjsl.status_id')
+            ->select(
+                'anggaran_tjsl.id',
+                'tahun',
+                'total_alokasi',
+                'total_komitmen',
+                'total_realisasi',
+                'total_sisa_anggaran',
+                'st.status',
+            );
+
+
+        if ($request->has('search') && !empty($request->input("search"))) {
+            $search = $request->input('search');
+            $query->where(function ($q) use ($search) {
+                $q->where('tahun', 'like', '%' . $search . '%')
+                    ->orWhere('st.status', 'like', '%' . $search . '%')
+                    ->orWhere('total_alokasi', 'like', '%' . $search . '%')
+                    ->orWhere('total_realisasi', 'like', '%' . $search . '%')
+                    ->orWhere('total_sisa_anggaran', 'like', '%' . $search . '%');
+            });
+        }
+
+
+        // Filter by year if provided
+        if ($request->has('year') && !empty($request->input('year'))) {
+            $query->where('tahun', $request->input('year'));
+        }
+        if ($request->has('status') && !empty($request->input('status'))) {
+            $query->where('st.status', $request->input('status'));
+        }
+
+        // Sort by request if exist
+        if ($request->has('sortColumn') && !empty($request->input('sortColumn'))) {
+            $query->orderBy($request->input('sortColumn'), $request->input("sortOrder"));
+        } else {
+            $query->orderBy('anggaran_tjsl.updated_at', "DESC");
+        }
+
+        // Modify data in column if null / empty shows '-'
+
+        $data = $query->paginate($request->get('per_page', 10));
+
+        $data->getCollection()->transform(function ($item) {
+            return [
+                'id' => $item->id,
+                'tahun' => $item->tahun,
+                'total_alokasi' => $item->total_alokasi == 0 ? '-' : $item->total_alokasi,
+                'total_komitmen' => $item->total_komitmen == 0 ? '-' : $item->total_komitmen,
+                'total_realisasi' => $item->total_realisasi == 0 ? '-' : $item->total_realisasi,
+                'total_sisa_anggaran' => $item->total_sisa_anggaran == 0 ? '-' : $item->total_sisa_anggaran,
+                'status' => $item->status,
+                'created_at' => Carbon::parse($item->created_at)->format('d-m-Y H:i:s'),
+                'updated_at' => Carbon::parse($item->updated_at)->format('d-m-Y H:i:s'),
+            ];
+        });
+
+        return [
+            'data' => $data
+        ];
+    }
+
+    public function listViewOnly(Request $request)
     {
         $query = Anggaran::query()
             ->leftJoin('status_tjsl as st', 'st.id', '=', 'anggaran_tjsl.status_id')
@@ -116,6 +193,28 @@ class IndexController extends Controller
         })->exists();
 
         return Inertia::render('TJSL/MasterData/Anggaran/Detail', [
+            'title' => 'Detail Anggaran',
+            'details' => $anggaran,
+            'anggaranDetails' => $anggaran->anggaranDetails,
+            'canDelete' => !$canDelete, // if assessment_tjsl exist on current year, then cannot delete
+        ]);
+    }
+
+    public function detailViewOnly($id)
+    {
+        $anggaran = Anggaran::with(['anggaranDetails.tema', 'status'])->find($id);
+
+        if (!$anggaran) {
+            return redirect()->route('tjsl.anggaran.index')->with('error', 'Data not found!');
+        }
+
+        // check if anggaran can be deleted by checking on assessment_tjsl is exist on current year by getting 'tahun' from proposal
+        $currentYear = date('Y');
+        $canDelete = AssessmentTJSL::whereHas('proposal', function ($query) use ($currentYear) {
+            $query->where('tahun', $currentYear);
+        })->exists();
+
+        return Inertia::render('TJSL/Anggaran/Detail', [
             'title' => 'Detail Anggaran',
             'details' => $anggaran,
             'anggaranDetails' => $anggaran->anggaranDetails,

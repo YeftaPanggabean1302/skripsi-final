@@ -167,7 +167,7 @@ export const TableDetail: React.FC<TableDetailProps> = ({
                                     width: "20%",
                                 }}
                             >
-                                Tanggal Termin
+                                Bulan Termin
                             </th>
                             <th
                                 className="text-center align-middle"

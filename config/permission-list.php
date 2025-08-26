@@ -1,6 +1,7 @@
 <?php
 
 use App\Domain\IAM\Constants\PermissionConstant;
+use App\Domain\IAM\Models\Permission;
 
 return [
     // 'DASHBOARD' => [
@@ -424,6 +425,7 @@ return [
         PermissionConstant::TJSL_BAST_CHANGE_PIC,
     ],
     'TJSL - ANGGARAN' => [
+        PermissionConstant::TJSL_ANGGARAN_VIEW_ONLY,
         PermissionConstant::TJSL_ANGGARAN_VIEW,
         PermissionConstant::TJSL_ANGGARAN_CREATE,
         PermissionConstant::TJSL_ANGGARAN_EDIT,
@@ -434,7 +436,7 @@ return [
         PermissionConstant::TJSL_REKAP_PENYALURAN_STAKEHOLDER_VIEW,
     ],
     'TJSL - SEKTOR PENYALURAN' => [
-        PermissionConstant::TJSL_SEKTOR_PENYALURAN_LEMBAGA_PENERIMA_BANTUAN_VIEW,
-        PermissionConstant::TJSL_SEKTOR_PENYALURAN_STAKEHOLDER_VIEW,
+        PermissionConstant::TJSL_SEKTOR_PENYALURAN_REGULATOR_VIEW,
+        PermissionConstant::TJSL_SEKTOR_PENYALURAN_UMUM_VIEW,
     ],
 ];
