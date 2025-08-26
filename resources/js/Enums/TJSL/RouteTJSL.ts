@@ -1,11 +1,11 @@
-import DetailView from "@/Pages/TJSL/Proposal/DetailView";
-
 export const RouteTJSL = {
     Dashboard: "/tjsl",
 
     Anggaran: "/tjsl/anggaran",
+    AnggaranView : "/tjsl/anggaran-view",
     CreateAnggaran: "/tjsl/anggaran/create",
     DetailAnggaran: "/tjsl/anggaran/detail",
+    DetailAnggaranView : "/tjsl/anggaran-view/detail",
     EditAnggaran: "/tjsl/anggaran/edit",
     DeleteAnggaran: "/tjsl/anggaran/delete",
 
@@ -142,6 +142,7 @@ export const EndPointRouteTJSL = {
     UserMasterSyncMaxFlow: "/tjsl/user-management/users/get-maxflow-users",
 
     AnggaranList: "/tjsl/anggaran/list",
+    AnggaranListView : "/tjsl/anggaran-view/list",
     AnggaranStore: "/tjsl/anggaran/store",
     AnggaranUpdate: "/tjsl/anggaran/update",
     AnggaranDelete: "/tjsl/anggaran/delete",

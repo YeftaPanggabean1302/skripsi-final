@@ -52,7 +52,6 @@ Route::middleware('auth')->group(function () {
         Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_PROPOSAL_VIEW)->get('/detail/{id}', [Proposal::class, 'detail'])->name('proposal.detail');
         Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_PROPOSAL_VIEW_ONLY)->get('/detail/view/{id}', [Proposal::class, 'detail_view']);
 
-
         Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_PROPOSAL_CREATE)->post('/store', [Proposal::class, 'store']);
         Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_PROPOSAL_EDIT)->post('/update', [Proposal::class, 'update']);
         Route::post('/stakeholderList', [Proposal::class, 'getStakeHolderList']);
@@ -428,6 +427,13 @@ Route::middleware('auth')->group(function () {
         Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_ANGGARAN_VIEW)->get('/list', [AnggaranController::class, 'list']);
         Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_ANGGARAN_VIEW)->get("/historylog/{id}", [AnggaranController::class, 'getHistoryLogs']);
         Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_ANGGARAN_VIEW)->get('/download/{id}', [AnggaranController::class, 'download']);
+    });
+
+    Route::prefix('anggaran-view')->group(function () {
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_ANGGARAN_VIEW)->get('/', [AnggaranController::class, 'indexViewOnly'])->name('anggaran-view.index');
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_ANGGARAN_VIEW)->get('/detail/{id}', [AnggaranController::class, 'detailViewOnly'])->name('anggaran-view.detail');
+
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_ANGGARAN_VIEW)->get('/list', [AnggaranController::class, 'listViewOnly']);
     });
 
     Route::prefix('rekap-penyaluran')->group(function () {

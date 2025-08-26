@@ -181,7 +181,7 @@ export const TableDetail: React.FC<TableDetailProps> = ({
                                     // Remove border here
                                 }}
                             >
-                                Tanggal Termin
+                                Bulan Termin
                             </th>
                             <th
                                 className="text-center align-middle"

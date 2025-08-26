@@ -137,6 +137,7 @@ export enum PermissionTJSL {
     tjslBastChangePic = 'tjsl-bast-change-pic',
 
     // Anggaran
+    tjslAnggaranViewOnly = 'tjsl-anggaran-view-only',
     tjslAnggaranView = 'tjsl-anggaran-view',
     tjslAnggaranCreate = 'tjsl-anggaran-create',
     tjslAnggaranEdit = 'tjsl-anggaran-edit',
@@ -147,6 +148,6 @@ export enum PermissionTJSL {
     tjslRekapPenyaluranStakeholderView = 'tjsl-rekap-penyaluran-stakeholder-view',
 
     // Sektor Penyaluran
-    tjslSektorPenyaluranLembagaPenerimaBantuanView = 'tjsl-sektor-penyaluran-lembaga-penerima-bantuan-view',
-    tjslSektorPenyaluranStakeholderView = 'tjsl-sektor-penyaluran-stakeholder-view',
+    tjslSektorPenyaluranRegulatorView = 'tjsl-sektor-penyaluran-regulator-view',
+    tjslSektorPenyaluranUmumView = 'tjsl-sektor-penyaluran-umum-view',
 }

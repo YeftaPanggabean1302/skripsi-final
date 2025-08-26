@@ -382,6 +382,7 @@ class PermissionConstant
     const TJSL_BAST_CHANGE_PIC = 'tjsl-bast-change-pic';
 
     // ANGGARAN
+    const TJSL_ANGGARAN_VIEW_ONLY = 'tjsl-anggaran-view-only';
     const TJSL_ANGGARAN_VIEW = 'tjsl-anggaran-view';
     const TJSL_ANGGARAN_CREATE = 'tjsl-anggaran-create';
     const TJSL_ANGGARAN_EDIT = 'tjsl-anggaran-edit';
@@ -392,6 +393,6 @@ class PermissionConstant
     const TJSL_REKAP_PENYALURAN_STAKEHOLDER_VIEW = 'tjsl-rekap-penyaluran-stakeholder-view';
 
     // SEKTOR PENYALURAN
-    const TJSL_SEKTOR_PENYALURAN_LEMBAGA_PENERIMA_BANTUAN_VIEW = 'tjsl-sektor-penyaluran-lembaga-penerima-bantuan-view';
-    const TJSL_SEKTOR_PENYALURAN_STAKEHOLDER_VIEW = 'tjsl-sektor-penyaluran-stakeholder-view';
+    const TJSL_SEKTOR_PENYALURAN_REGULATOR_VIEW = 'tjsl-sektor-penyaluran-regulator-view';
+    const TJSL_SEKTOR_PENYALURAN_UMUM_VIEW = 'tjsl-sektor-penyaluran-umum-view';
 }
