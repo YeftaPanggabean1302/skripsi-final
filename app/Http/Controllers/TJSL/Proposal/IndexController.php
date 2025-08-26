@@ -1051,7 +1051,7 @@ class IndexController extends Controller
                 $logMsg = "change status proposal to Disetujui";
                 // Send approval email via service
                 $proposalWithRelations = ProposalModels::with(['users'])->find($id);
-                (new ProposalApprovalNotificationService())->sendApprovalEmail($proposalWithRelations);
+                (new ProposalApprovalNotificationService())->sendApprovalEmail($proposalWithRelations, $approver = Auth::user());
             }
 
             if ($status_proposal == 6) {
