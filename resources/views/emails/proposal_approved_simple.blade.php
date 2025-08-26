@@ -17,7 +17,7 @@
             <h3>Status Proposal Disetujui</h3>
         </div>
         <div class="content">
-            <p>Proposal berikut telah disetujui:</p>
+            <p>Proposal berikut telah disetujui Oleh Team Leader, {{ $teamLeaderName }}:</p>
             <ul>
                 <li><strong>No. Proposal:</strong> {{ $proposalNo }}</li>
                 <li><strong>Pembuat Proposal:</strong> {{ $picName }}</li>

@@ -8,16 +8,18 @@ use App\Domain\IAM\Models\User;
 
 class ProposalApprovalNotificationService
 {
-    public function sendApprovalEmail($proposal)
+    public function sendApprovalEmail($proposal, $approver)
     {
         try {
             // Get PIC name by users_pic_id
             $picUser = User::find($proposal->users_pic_id);
             $picName = $picUser ? $picUser->name : '-';
+            $teamLeaderName = $approver ? $approver->name : '-';
 
             $emailData = [
                 'proposalNo' => $proposal->no_proposal ?? '',
                 'picName' => $picName,
+                'teamLeaderName' => $teamLeaderName
             ];
 
             $toEmail = $picUser->email ?? null;

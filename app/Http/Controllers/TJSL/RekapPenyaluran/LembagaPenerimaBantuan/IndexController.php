@@ -426,7 +426,11 @@ class IndexController extends Controller
                     'status' => $statusPks,
                     'dokument' => $dokumentsPks,
                     'updated_at' => $proposal->suratPernyataan ? $proposal->suratPernyataan->updated_at : null,
-                    'status_dokument' => $proposal->suratPernyataan?->perjanjianKerjaSama ? $proposal->suratPernyataan->perjanjianKerjaSama->status->status . " PKS" : 'Draft PKS',
+                    'status_dokument' => (
+                        $proposal->suratPernyataan?->perjanjianKerjaSama
+                            ? $proposal->suratPernyataan->perjanjianKerjaSama->status->status . " PKS"
+                            : ($proposal->suratPernyataan?->pks == 0 ? 'Tanpa PKS' : 'Draft PKS')
+                    ),
                 ],
                 'fpkk' => [
                     'label' => 'FPKK',
