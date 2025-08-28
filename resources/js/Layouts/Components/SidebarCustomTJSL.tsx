@@ -270,17 +270,17 @@ const SidebarCustomTJSL = () => {
                                                 PermissionTJSL.tjslFsaView.toString(),
                                             ]),
                                         },
-                                        {
-                                            text: "Survei",
-                                            link: "/tjsl/survei",
-                                            isActive: RouteActiveCheck(
-                                                urlAfterTjsl,
-                                                ["survei"],
-                                            ),
-                                            havePermission: PermissionCheck([
-                                                PermissionTJSL.tjslSurveyView.toString(),
-                                            ]),
-                                        },
+                                        // {
+                                        //     text: "Survei",
+                                        //     link: "/tjsl/survei",
+                                        //     isActive: RouteActiveCheck(
+                                        //         urlAfterTjsl,
+                                        //         ["survei"],
+                                        //     ),
+                                        //     havePermission: PermissionCheck([
+                                        //         PermissionTJSL.tjslSurveyView.toString(),
+                                        //     ]),
+                                        // },
                                         {
                                             text: "Assessment",
                                             link: "/tjsl/assessment",

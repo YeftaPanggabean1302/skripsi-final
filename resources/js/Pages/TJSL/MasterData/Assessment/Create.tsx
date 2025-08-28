@@ -14,7 +14,6 @@ import React, { useEffect, useState } from "react";
 import Select from "react-dropdown-select";
 import InputValidationJumlah from "@/Components/TJSL/Components/Forms/InputValidationJumlah";
 import Swal from "sweetalert2";
-import { message } from "antd";
 
 interface FormState {
     proposal_id: number;
@@ -24,6 +23,7 @@ interface FormState {
 interface Assessment {
     proposal_id?: number;
     tahun: string;
+    tahun_penyaluran: string;
     no_proposal: string;
     tema: string;
     nama: string;
@@ -43,15 +43,8 @@ interface Assessment {
 const Create = () => {
     const { props } = usePage();
 
-    const [assessment, setFormSurveyAwal] = useState<any>(null);
-
     const [loading, setLoading] = useState(false);
-    const [formState, setFormState] = useState<FormState>({
-        proposal_id: 0,
-        no_proposal: "",
-    });
     const [proposalList, setProposalList] = useState<any>([]);
-    const [selectedProposal, setSelectedProposal] = useState<[]>(null);
     const [selectedProposalId, setSelectedProposalId] = useState<
         string | number
     >(null);
@@ -59,6 +52,7 @@ const Create = () => {
     const [formAssessment, setFormAssessment] = useState<Assessment>({
         proposal_id: 0,
         tahun: "",
+        tahun_penyaluran: "",
         no_proposal: "",
         nama: "",
         nama_pic: "",
@@ -85,6 +79,7 @@ const Create = () => {
             amount: null,
         },
     );
+
     // NEW: track edit state for debounce
     const [jumlahDisetujuiDirty, setJumlahDisetujuiDirty] = useState(false);
 
@@ -105,6 +100,7 @@ const Create = () => {
         program_kegiatan: null,
         dokument: null,
         sdgs: null,
+        tahun_penyaluran: null,
     });
 
     const setFieldError = (field: string, message: string) => {
@@ -116,11 +112,53 @@ const Create = () => {
 
     const [sektorList, setSektorList] = useState<any[]>([]);
     const [selectedSektor, setSelectedSektor] = useState<any>(null);
+    const [tahunPenyaluran, setTahunPenyaluran] = useState<any>([]);
+    const [selectedTahunPenyaluran, setSelectedTahunPenyaluran] = useState<any>(
+        [],
+    );
+
+    // NEW: track if proposal is selected
+    const [isProposalSelected, setIsProposalSelected] = useState(false);
 
     useEffect(() => {
         setProposalList(props.proposals);
         setSektorList(props.sektor_tjsl as any[]);
+        setTahunPenyaluran(props.tahun_penyaluran || []);
     }, []);
+
+    // Helper to get tahun from proposal
+    const getTahunFromProposal = (proposalId: any) => {
+        const proposal = proposalList.find(
+            (p) => String(p.id) === String(proposalId),
+        );
+        if (!proposal) return null;
+        // Extract tahun from proposal.no_proposal if needed, otherwise from proposal object
+        // If proposal object has tahun, use it
+        return proposal.tahun || null;
+    };
+
+    // When proposal changes, set tahun penyaluran to proposal's tahun
+    useEffect(() => {
+        if (selectedProposalId) {
+            setIsProposalSelected(true);
+            // Find tahun from proposal
+            const tahunProposal = getTahunFromProposal(selectedProposalId);
+
+            if (tahunProposal) {
+                // Find matching tahunPenyaluran option
+                const tahunOption = tahunPenyaluran.find(
+                    (t) => String(t.value) === String(tahunProposal),
+                );
+                setSelectedTahunPenyaluran(tahunOption || null);
+                // Check anggaran existence for tahunProposal
+                checkAnggaranExist(tahunProposal);
+            }
+        } else {
+            setIsProposalSelected(false);
+            setSelectedTahunPenyaluran(null);
+        }
+        // Always check anggaran existence when proposal changes
+    }, [selectedProposalId, proposalList, tahunPenyaluran]);
 
     const parseNumber = (val: any): number => {
         return Number(String(val).replace(/\./g, "").replace(/,/g, ""));
@@ -163,10 +201,6 @@ const Create = () => {
     ]);
 
     useEffect(() => {
-        setProposalList(props.proposals);
-    }, []);
-
-    useEffect(() => {
         handleProposalChange(selectedProposalId);
     }, [selectedProposalId]);
 
@@ -180,7 +214,7 @@ const Create = () => {
         try {
             const response = await Axios.post(
                 `${EndPointRouteTJSL.AssessmentGetDataProposal}`,
-                { proposal_id },
+                { proposal_id: proposal_id, tahun: selectedTahunPenyaluran },
             );
 
             const data = response.data;
@@ -198,6 +232,14 @@ const Create = () => {
                     : proposal?.sektor_tjsl ||
                       proposal?.sektor_tjsl_id ||
                       proposal?.tema;
+
+            // Selected Year for Tahun Penyaluran
+            const selectTahunPenyaluran = tahunPenyaluran.find(
+                (t) => t.value === data.tahun,
+            );
+
+            setSelectedTahunPenyaluran(selectTahunPenyaluran || null);
+
             const sektor =
                 sektorList.find((s) => String(s.id) === String(data.tema)) ||
                 sektorList.find(
@@ -290,16 +332,21 @@ const Create = () => {
                     sektor_tjsl_id: sektorId,
                     jumlah_bantuan_disetujui: amount,
                     proposal_id: formAssessment.proposal_id,
+                    tahun: selectedTahunPenyaluran
+                        ? selectedTahunPenyaluran.value
+                        : selectedTahunPenyaluran,
                 },
             );
 
             const { has_sisa_anggaran, message } = resp.data || {};
 
             if (has_sisa_anggaran) {
+                setHasSisaAnggaran(false);
                 setAnggaranError(
                     message || "Sisa anggaran untuk sektor ini tidak tersedia.",
                 );
             } else {
+                setHasSisaAnggaran(true);
                 setAnggaranError(null);
             }
         } catch (e: any) {
@@ -309,6 +356,36 @@ const Create = () => {
             );
         } finally {
             setCheckingAnggaran(false);
+        }
+    };
+
+    const checkAnggaranExist = async (tahun: string) => {
+        // Check through backend the Anggaran TJSL is exist on current year
+        // If not then submit button make it disabled
+        try {
+            const resp = await Axios.post(
+                EndPointRouteTJSL.AssessmentCheckAnggaranExist,
+                {
+                    tahun: tahun,
+                },
+            );
+
+            const { has_anggaran, message } = resp.data || {};
+
+            if (!has_anggaran) {
+                setHasAnggaran(false);
+                setAnggaranError(
+                    message || "Anggaran untuk tahun ini tidak tersedia.",
+                );
+            } else {
+                setAnggaranError(null);
+                setHasAnggaran(true);
+            }
+        } catch (e: any) {
+            setHasSisaAnggaran(false);
+            setAnggaranError(
+                e?.response?.data?.message || "Gagal memeriksa anggaran.",
+            );
         }
     };
 
@@ -349,6 +426,19 @@ const Create = () => {
         }
     };
 
+    // When tahun penyaluran changes, check anggaran existence
+    useEffect(() => {
+        if (
+            selectedTahunPenyaluran && Array.isArray(selectedTahunPenyaluran)
+                ? selectedTahunPenyaluran.length > 0
+                : selectedTahunPenyaluran !== null
+        ) {
+            checkAnggaranExist(
+                selectedTahunPenyaluran.value || selectedTahunPenyaluran,
+            );
+        }
+    }, [selectedTahunPenyaluran]);
+
     return (
         <>
             <MainTJSL
@@ -359,7 +449,7 @@ const Create = () => {
             >
                 <CardForm formTitle="Tambah Baru Assessment">
                     <div className="row justify-content-center">
-                        <div className="col-6">
+                        <div className="col-3">
                             <InputFormNoMaxNum
                                 type="text"
                                 label="Tahun Usulan Proposal"
@@ -369,6 +459,77 @@ const Create = () => {
                                 errorMessage={errors.tahun_usulan_proposal}
                             />
                         </div>
+
+                        {/* Tahun Penyaluran */}
+                        {selectedProposalId == null ? (
+                            <div className="col-3">
+                                <InputFormNoMaxNum
+                                    type="text"
+                                    label="Tahun Penyaluran"
+                                    name="tahun_penyaluran"
+                                    value={""}
+                                    readOnly
+                                    errorMessage={errors.tahun_penyaluran}
+                                />
+                            </div>
+                        ) : (
+                            <>
+                                <div className="col-3">
+                                    <label
+                                        className={`text-primary-tjsl fs-8 `}
+                                    >
+                                        <span>{"Tahun Penyaluran"}</span>
+                                        <span style={{ color: "red" }}> *</span>
+                                    </label>
+                                    <Select
+                                        multi={false}
+                                        placeholder="Pilih tahun penyaluran"
+                                        values={
+                                            selectedTahunPenyaluran
+                                                ? [selectedTahunPenyaluran]
+                                                : []
+                                        }
+                                        onChange={(selected) => {
+                                            setSelectedTahunPenyaluran(
+                                                selected[0] || null,
+                                            );
+                                            formAssessment.tahun_penyaluran =
+                                                selected[0]?.value || "";
+                                        }}
+                                        options={tahunPenyaluran}
+                                        labelField="label"
+                                        valueField="value"
+                                        searchable={true}
+                                        searchBy="label"
+                                        style={{
+                                            minWidth: "17vw",
+                                            backgroundColor: "#FFFFFF",
+                                            borderRadius: "8px",
+                                            fontSize: "0.9rem",
+                                        }}
+                                        className={`${
+                                            errors.tema
+                                                ? "form-control is-invalid"
+                                                : ""
+                                        }`}
+                                    />
+                                    {errors.tahun_penyaluran && (
+                                        <div
+                                            className="fs-10"
+                                            style={{
+                                                color: "#dc3545",
+                                                marginTop: ".25rem",
+                                                fontSize: "80%",
+                                            }}
+                                        >
+                                            "Sektor TJSL" dibutuhkan.
+                                        </div>
+                                    )}
+                                </div>
+                            </>
+                        )}
+                        {/* End Tahun Penyaluran */}
+
                         <div className="col-6">
                             <div className="form-group mb-0">
                                 <label className={`text-primary-tjsl fs-8 `}>
@@ -845,6 +1006,7 @@ const Create = () => {
                                         "dokument",
                                         "sdgs",
                                         "nama_file_assessment",
+                                        "tahun_penyaluran",
                                     ]}
                                     url={EndPointRouteTJSL.AssessmentStore}
                                     setFieldError={setFieldError}
