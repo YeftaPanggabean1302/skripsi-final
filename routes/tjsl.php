@@ -159,6 +159,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/edit', [AssessmentController::class, 'update'])->name('assessment.update');
         Route::post('/edit-pic/{id}', [AssessmentController::class, 'editPic'])->name('tjsl.assessment.edit-pic');
         Route::post('/delete/{id}', [AssessmentController::class, 'delete']);
+        Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_ASSESSMENT_CREATE)->post('/check-anggaran-exist', [AssessmentController::class, 'checkAnggaranExist']);
     });
 
     Route::prefix('memo-penyaluran')->group(function () {

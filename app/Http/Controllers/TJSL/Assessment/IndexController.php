@@ -15,7 +15,10 @@ use Carbon\Carbon;
 use App\Domain\IAM\Models\User;
 use App\Domain\TJSL\MasterData\Models\AnggaranTjsl;
 use App\Domain\TJSL\MasterData\Models\FSA;
+use App\Domain\TJSL\MasterData\Models\MemoPayung;
+use App\Domain\TJSL\MasterData\Models\MemoPenyaluran;
 use App\Domain\TJSL\MasterData\Models\StatusTJSL;
+use App\Domain\TJSL\MasterData\Models\Tema;
 use App\Services\NotificationService;
 use ZipArchive;
 use Illuminate\Support\Facades\File;
@@ -135,9 +138,11 @@ class IndexController extends Controller
             ];
         });
 
-        $sektors = DB::table('tema_tjsl')
-            ->whereNull('deleted_at')
-            ->select('id', 'tema')
+        // Get Status_id aktif
+        $status_tema = StatusTJSL::where('status', 'Aktif')->first();
+
+        $sektors = Tema::select('id', 'tema')
+            ->where("status_id", $status_tema->id)
             ->get();
 
         $sdgs = DB::table('sdgs_tjsl')
@@ -157,10 +162,23 @@ class IndexController extends Controller
                 return $item;
             });
 
+        // Tahun Penyaluran List
+        $tahunPenyaluranList = [
+            [
+                "value" => date('Y'),
+                "label" => date('Y'),
+            ],
+            [
+                "value" => date('Y', strtotime('+1 year')),
+                "label" => date('Y', strtotime('+1 year')),
+            ]
+        ];
+
         return Inertia::render('TJSL/MasterData/Assessment/Create', [
             "proposals" => $dataProposals,
             "sektor_tjsl" => $sektors,
             "sdgs_tjsl" => $sdgs,
+            "tahun_penyaluran" => $tahunPenyaluranList
         ]);
     }
 
@@ -226,7 +244,7 @@ class IndexController extends Controller
             'tanggal_assessment'         => !empty($formData["tanggal_assessment"])
                 ? Carbon::parse($formData["tanggal_assessment"])->format('Y-m-d')
                 : null,
-            'tahun_penyaluran'           => $proposal_tjsl->tahun,
+            'tahun_penyaluran'           => $formData["tahun_penyaluran"] ?? "",
             'tema_id'                    => is_array($formData['tema']) ? $formData['tema']['id'] : $formData['tema'],
             'termin_pencairan'           => $formData['termin_pencairan'],
             'memo_penyaluran_ke'         => $formData['memo_penyaluran_ke'],
@@ -242,7 +260,6 @@ class IndexController extends Controller
             'status_id'                  => $status_id,
             'sdgs'                       => json_encode($sdgsValue),
         ];
-
 
         // Calcullate sisa_anggaran_alokasi
         $anggaranSektor = AnggaranTjsl::where('tahun', $proposal_tjsl->tahun)
@@ -269,6 +286,7 @@ class IndexController extends Controller
             $create = AssessmentTJSL::create($save_data);
 
             $new_tema_id = is_array($formData['tema']) ? $formData['tema']['id'] : $formData['tema'];
+
             if ($proposal_tjsl->tema_id != $new_tema_id) {
                 DB::table('proposal_tjsl')
                     ->where('id', $proposal_tjsl->id)
@@ -278,17 +296,19 @@ class IndexController extends Controller
                     ]);
             }
 
-            $anggaranSektor->update([
-                'total_sisa_anggaran' => $totalSisaAnggaran,
-            ]);
-
-            $anggaranSektor->anggaranDetails()
-                ->where('tema_id', $save_data['tema_id'])
-                ->update([
-                    'sisa_anggaran_alokasi' => $sisaAnggaranAlokasi,
-                    'updated_at' => Carbon::now(),
-                    'updated_by' => $curUser->id,
+            if ($status_tjsl->status != "Draft") {
+                $anggaranSektor->update([
+                    'total_sisa_anggaran' => $totalSisaAnggaran,
                 ]);
+
+                $anggaranSektor->anggaranDetails()
+                    ->where('tema_id', $save_data['tema_id'])
+                    ->update([
+                        'sisa_anggaran_alokasi' => $sisaAnggaranAlokasi,
+                        'updated_at' => Carbon::now(),
+                        'updated_by' => $curUser->id,
+                    ]);
+            }
 
             $this->saveLog('assessment_tjsl', $create->id, "create new record status : " . $status, $curUser->id);
 
@@ -376,7 +396,8 @@ class IndexController extends Controller
                 'lembaga.alamat',
                 't.tema',
                 'pic_smi.name as pic_pt_smi',
-                'st.status as status'
+                'st.status as status',
+                'assessment.tahun_penyaluran'
             )
             ->where('assessment.id', $id)
             ->first();
@@ -394,6 +415,7 @@ class IndexController extends Controller
                 $details->sdgs_ids = [$decoded];
             }
         }
+
         $proposals = Proposal::whereNull('deleted_at')
             ->select('id as proposal_id', 'no_proposal')
             ->get();
@@ -447,11 +469,31 @@ class IndexController extends Controller
         } else {
             $details->dokument = [];
         }
+
+        // Tahun Penyaluran List
+        $tahunPenyaluranList = [
+            [
+                "value" => date('Y'),
+                "label" => date('Y'),
+            ],
+            [
+                "value" => date('Y', strtotime('+1 year')),
+                "label" => date('Y', strtotime('+1 year')),
+            ]
+        ];
+
+        // Get detail memo penyaluran base on memo payung
+        $memoPayung = MemoPayung::where("tahun", $details->tahun_penyaluran)->first();
+
+        $memoPenyaluran = MemoPenyaluran::where("memo_payung_id", $memoPayung?->id)->where("penyaluran_ke", $details->memo_penyaluran_ke)->exists();
+
         return Inertia::render("TJSL/MasterData/Assessment/Edit", [
             "details" => $details,
             "proposals" => $proposals,
             "sektor_tjsl" => $sektors,
             "sdgs_tjsl" => $sdgs,
+            "tahun_penyaluran" => $tahunPenyaluranList,
+            "memo_penyaluran" => $memoPenyaluran
         ]);
     }
 
@@ -617,17 +659,35 @@ class IndexController extends Controller
     public function getDataProposal(Request $request)
     {
         $proposal_id = $request->input("proposal_id");
+        $tahun = $request->input("tahun");
         $proposal = Proposal::with(['lembagaPenerimaBantuan', 'tema'])->find($proposal_id);
 
         if (!$proposal) {
             return response()->json(['error' => 'Proposal not found'], 404);
         }
 
+        if (!$tahun) {
+            $tahun = $proposal->tahun;
+        }
+
         // NEW: cek apakah sudah ada anggaran_tjsl utk tahun proposal
-        $hasAnggaran = DB::table('anggaran_tjsl')
-            ->where('tahun', $proposal->tahun)
-            ->whereNull('deleted_at')
+        $hasAnggaran = AnggaranTjsl::where('tahun', $tahun)
             ->exists();
+
+        if (!$hasAnggaran) {
+            return response()->json([
+                "tahun" => $proposal->tahun,
+                "no_proposal" => "",
+                "program_kegiatan" => "",
+                "nama" => '',
+                "nama_pic" => "",
+                "tema" => null,
+                "jumlah_bantuan" => "",
+                "alamat_lembaga_penerima_bantuan" => "",
+                "has_anggaran" => $hasAnggaran, // <--- add
+                "message" => "Anggaran tidak tersedia untuk tahun ini"
+            ], 200);
+        }
 
         $survey = FSA::where('proposal_id', $proposal_id)
             ->whereNull('deleted_at')
@@ -845,6 +905,7 @@ class IndexController extends Controller
     {
         $sektor = $request->input('sektor_tjsl_id');
         $proposal = $request->input('proposal_id');
+        $tahun = $request->input('tahun');
         $jumlah_bantuan = $request->input('jumlah_bantuan_disetujui');
 
         // Get data anggaran for the given year and sector by proposal
@@ -854,8 +915,7 @@ class IndexController extends Controller
             return response()->json(['success' => false, 'message' => 'Proposal not found!'], 404);
         }
 
-        $anggaran = AnggaranTjsl::where('tahun', $proposal->tahun)
-            ->whereNull('deleted_at')
+        $anggaran = AnggaranTjsl::where('tahun', $tahun)
             ->first();
 
         if (!$anggaran) {
@@ -933,6 +993,21 @@ class IndexController extends Controller
         // Split Checking if sektor is same or not
         $sisaAnggaran = 0;
 
+        // If the current assessment from draft to Selesai
+        if ($assessment->status->status == 'Draft') {
+
+            $sisa_anggaran = $anggaran->anggaranDetails->firstWhere('tema_id', $sektor)->sisa_anggaran_alokasi;
+
+            if ($sisa_anggaran < $jumlah_bantuan) {
+                return response()->json([
+                    'success' => false,
+                    'has_sisa_anggaran' => false,
+                    'message' => 'Jumlah bantuan yang disetujui tidak boleh melebihi dari sisa anggaran bantuan TJSL sebesar Rp ' . number_format($sisa_anggaran, 0, ',', '.'),
+                    'anggaran_sisa' => $sisa_anggaran
+                ], 200);
+            }
+        }
+
         if ($assessment->tema_id == $sektor) {
             // If the sector is the same, we need to calculate the remaining budget
             $sisaAnggaran = $anggaran->anggaranDetails->firstWhere('tema_id', $sektor)->sisa_anggaran_alokasi + $assessment->jumlah_bantuan_disetujui;
@@ -950,7 +1025,7 @@ class IndexController extends Controller
 
             return response()->json([
                 'success' => false,
-                'has_sisa_anggaran' => true,
+                'has_sisa_anggaran' => false,
                 'message' => 'Jumlah bantuan yang disetujui tidak boleh melebihi dari sisa anggaran bantuan TJSL sebesar Rp ' . number_format($sisaAnggaran, 0, ',', '.'),
                 'anggaran_sisa' => $sisaAnggaran
             ], 200);
@@ -958,9 +1033,24 @@ class IndexController extends Controller
 
         return response()->json([
             'success' => true,
-            'has_sisa_anggaran' => false,
+            'has_sisa_anggaran' => true,
             'message' => null,
             'anggaran_sisa' => $sisaAnggaran
         ], 200);
+    }
+
+    public function checkAnggaranExist(Request $request)
+    {
+        $tahun = $request->input('tahun');
+
+        $anggaran = AnggaranTjsl::where('tahun', $tahun)
+            ->whereNull('deleted_at')
+            ->first();
+
+        if (!$anggaran) {
+            return response()->json(['success' => false, 'hasAnggaran' => false, 'message' => 'Anggaran not found for the year!'], 200);
+        }
+
+        return response()->json(['success' => true, 'has_anggaran' => true, 'anggaran' => $anggaran], 200);
     }
 }

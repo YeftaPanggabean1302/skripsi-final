@@ -6,12 +6,12 @@ import InputForm from "@/Components/TJSL/Components/Forms/InputForms";
 import { EndPointRouteTJSL, RouteTJSL } from "@/Enums/TJSL/RouteTJSL";
 import MainTJSL from "@/Layouts/MainTJSL";
 import Axios from "axios";
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, memo } from "react";
 import Select from "react-dropdown-select";
 import InputDecimalNumber from "@/Components/TJSL/Components/Forms/InputDecimalNumber";
 import SDGsSelect from "@/Components/TJSL/Components/Forms/SDGsSelect";
-import { Input } from "antd";
 import InputValidationJumlah from "@/Components/TJSL/Components/Forms/InputValidationJumlah";
+import Swal from "sweetalert2";
 
 interface FormState {
     id: number | string;
@@ -36,6 +36,8 @@ interface FormState {
     status: string;
     images: number[];
     sdgs?: number[];
+    tahun_penyaluran?: string;
+    nama_sektor?: string;
 }
 
 interface EditForm {
@@ -44,6 +46,8 @@ interface EditForm {
     dokument: File[];
     sdgs_tjsl: Array<{ id: number; nama: string; image_url: string }>;
     sektor_tjsl?: any[];
+    tahun_penyaluran?: Array<{ value: string; label: string }>;
+    memo_penyaluran?: boolean;
 }
 
 const Edit = ({
@@ -51,6 +55,8 @@ const Edit = ({
     proposals = [],
     sdgs_tjsl = [],
     sektor_tjsl = [],
+    tahun_penyaluran = [],
+    memo_penyaluran = false,
 }: EditForm) => {
     const dokumentParsed = Array.isArray(details.dokument)
         ? details.dokument
@@ -75,12 +81,15 @@ const Edit = ({
         status: null,
         images: null,
         sdgs: null,
+        tahun_penyaluran: null,
     });
 
     const getSektorIdByTema = (tema: string) => {
         const sektor = sektor_tjsl.find((s) => s.tema === tema);
+
         return sektor ? sektor.id : "";
     };
+
     const [formState, setFormState] = useState<FormState>({
         id: details.id || "",
         proposal_id: details.proposal_id || "",
@@ -104,9 +113,13 @@ const Edit = ({
         status: details.status || "",
         images: Array.isArray(details.sdgs_ids) ? details.sdgs_ids : [],
         sdgs: Array.isArray(details.sdgs_ids) ? details.sdgs_ids : [],
+        tahun_penyaluran: details.tahun_penyaluran || details.tahun || "",
     });
 
     const [selectedSektor, setSelectedSektor] = useState<any>(null);
+    const [selectedTahunPenyaluran, setSelectedTahunPenyaluran] = useState<any>(
+        [],
+    );
 
     // NEW: Anggaran checking states
     const [checkingAnggaran, setCheckingAnggaran] = useState(false);
@@ -118,6 +131,8 @@ const Edit = ({
             amount: null,
         },
     );
+    const [hasAnggaran, setHasAnggaran] = useState(true);
+
     // NEW: track user edits for debounce
     const [jumlahDisetujuiDirty, setJumlahDisetujuiDirty] = useState(false);
 
@@ -129,33 +144,7 @@ const Edit = ({
                 .replace(/,/g, ""),
         );
 
-    useEffect(() => {
-        if (
-            (selectedSektor === null ||
-                String(selectedSektor?.id) !== String(formState.tema)) &&
-            sektor_tjsl.length > 0 &&
-            formState.tema
-        ) {
-            const sektor = sektor_tjsl.find(
-                (s) => String(s.id) === String(formState.tema),
-            );
-            setSelectedSektor(sektor || null);
-        }
-    }, [sektor_tjsl, formState.tema]);
-
-    const [proposalList, setProposalList] = useState<any>([]);
-    const [loading, setLoading] = useState<boolean>(false);
-
-    useEffect(() => {
-        if (proposals && proposals.length > 0) {
-            setProposalList(
-                proposals.map((p) => ({
-                    id: p.proposal_id ?? p.id,
-                    no_proposal: p.no_proposal,
-                })),
-            );
-        }
-    }, [proposals]);
+    const [__, setProposalList] = useState<any>([]);
 
     const setFieldError = (field: string, message: string) => {
         setErrors((prevErrors) => ({
@@ -163,23 +152,6 @@ const Edit = ({
             [field]: message,
         }));
     };
-
-    useEffect(() => {
-        const disetujui = parseNumber(formState.jumlah_bantuan_disetujui || 0);
-        const diajukan = parseNumber(formState.jumlah_bantuan_diajukan || 0);
-        if (disetujui > diajukan) {
-            setErrors((prev) => ({
-                ...prev,
-                jumlah_bantuan_disetujui:
-                    "Jumlah bantuan yang disetujui tidak boleh melebihi dari bantuan yang diajukan",
-            }));
-        } else {
-            setErrors((prev) => {
-                const { jumlah_bantuan_disetujui, ...rest } = prev;
-                return rest;
-            });
-        }
-    }, [formState.jumlah_bantuan_disetujui, formState.jumlah_bantuan_diajukan]);
 
     // NEW: check sisa anggaran
     const checkSisaAnggaran = async () => {
@@ -203,18 +175,21 @@ const Edit = ({
                     jumlah_bantuan_disetujui: amount,
                     proposal_id: formState.proposal_id,
                     assessment_id: formState.id,
+                    tahun:
+                        selectedTahunPenyaluran.value ||
+                        selectedTahunPenyaluran,
                 },
             );
             const { has_sisa_anggaran, message } = resp.data || {};
-            if (has_sisa_anggaran) {
+
+            if (!has_sisa_anggaran) {
+                setHasSisaAnggaran(false);
                 setAnggaranError(
                     message || "Sisa anggaran untuk sektor ini tidak tersedia.",
                 );
             } else {
                 setAnggaranError(null);
             }
-            // Keep hasSisaAnggaran semantics same as Create (only false on request failure)
-            setHasSisaAnggaran(true);
         } catch (e) {
             setHasSisaAnggaran(false);
             setAnggaranError("Gagal memeriksa sisa anggaran.");
@@ -223,49 +198,51 @@ const Edit = ({
         }
     };
 
-    // NEW (replaces previous immediate effect): debounced auto-check
-    useEffect(() => {
-        if (!jumlahDisetujuiDirty) return;
-        if (formState.tema && formState.jumlah_bantuan_disetujui) {
-            const timer = setTimeout(() => {
-                checkSisaAnggaran();
-            }, 600); // debounce delay
-            return () => clearTimeout(timer);
+    const directButtonCheck = async () => {
+        const sektorId = formState.tema;
+        const amount = parseNumber(formState.jumlah_bantuan_disetujui);
+        if (!sektorId || !amount) return false;
+        if (
+            lastCheckedRef.current.sektor === sektorId &&
+            lastCheckedRef.current.amount === amount
+        ) {
+            return hasSisaAnggaran;
         }
-    }, [
-        formState.jumlah_bantuan_disetujui,
-        formState.tema,
-        jumlahDisetujuiDirty,
-    ]);
+        lastCheckedRef.current = { sektor: sektorId, amount };
+        setCheckingAnggaran(true);
+        setAnggaranError(null);
+        try {
+            const resp = await Axios.post(
+                EndPointRouteTJSL.AssessmentCheckAnggaranEdit,
+                {
+                    sektor_tjsl_id: sektorId,
+                    jumlah_bantuan_disetujui: amount,
+                    proposal_id: formState.proposal_id,
+                    assessment_id: formState.id,
+                    tahun:
+                        selectedTahunPenyaluran.value ||
+                        selectedTahunPenyaluran,
+                },
+            );
+            const { has_sisa_anggaran, message } = resp.data || {};
 
-    const handleProposalChange = async (selected: any[]) => {
-        const selectedId = selected[0]?.id || null;
-        setFormState((prev) => ({
-            ...prev,
-            proposal_id: selectedId,
-        }));
-
-        if (selectedId) {
-            try {
-                const response = await Axios.post(
-                    `${EndPointRouteTJSL.AssessmentGetDataProposal}`,
-                    { proposal_id: selectedId },
+            if (!has_sisa_anggaran) {
+                setHasSisaAnggaran(false);
+                setAnggaranError(
+                    message || "Sisa anggaran untuk sektor ini tidak tersedia.",
                 );
-                const data = response.data;
-                setFormState((prev) => ({
-                    ...prev,
-                    tahun: data.tahun || prev.tahun,
-                    no_proposal: data.no_proposal || prev.no_proposal,
-                    nama_lembaga: data.nama || prev.nama_lembaga,
-                    pic_pt_smi: data.nama_pic || prev.pic_pt_smi,
-                    tema: getSektorIdByTema(data.tema) || prev.tema,
-                    program_kegiatan:
-                        data.program_kegiatan || prev.program_kegiatan,
-                    jumlah_bantuan_diajukan:
-                        data.jumlah_bantuan || prev.jumlah_bantuan_diajukan,
-                    alamat: data.alamat_lembaga_penerima_bantuan || prev.alamat,
-                }));
-            } catch (err) {}
+                return false;
+            } else {
+                setAnggaranError(null);
+                setHasSisaAnggaran(true);
+                return true;
+            }
+        } catch (e) {
+            setHasSisaAnggaran(false);
+            setAnggaranError("Gagal memeriksa sisa anggaran.");
+            return false;
+        } finally {
+            setCheckingAnggaran(false);
         }
     };
 
@@ -287,6 +264,7 @@ const Edit = ({
         label: ` ${i + 1}`,
         value: String(i + 1),
     }));
+
     const memoOptions = Array.from({ length: 10 }, (_, i) => ({
         label: `${i + 1}`,
         value: String(i + 1),
@@ -298,10 +276,141 @@ const Edit = ({
         }
     };
 
+    const checkAnggaranExist = async (tahun: string) => {
+        // Check through backend the Anggaran TJSL is exist on current year
+        // If not then submit button make it disabled
+        try {
+            const resp = await Axios.post(
+                EndPointRouteTJSL.AssessmentCheckAnggaranExist,
+                {
+                    tahun: tahun,
+                },
+            );
+
+            const { has_anggaran, message } = resp.data || {};
+
+            if (!has_anggaran) {
+                setHasAnggaran(false);
+                setAnggaranError(
+                    message || "Anggaran untuk tahun ini tidak tersedia.",
+                );
+            } else {
+                setAnggaranError(null);
+                setHasAnggaran(true);
+            }
+        } catch (e: any) {
+            setHasSisaAnggaran(false);
+            setAnggaranError(
+                e?.response?.data?.message || "Gagal memeriksa anggaran.",
+            );
+        }
+    };
+
+    useEffect(() => {
+        if (tahun_penyaluran) {
+            const selected = tahun_penyaluran.find(
+                (t) => String(t.value) === String(formState.tahun_penyaluran),
+            );
+            setSelectedTahunPenyaluran(selected || null);
+        }
+    }, [tahun_penyaluran]);
+
+    useEffect(() => {
+        if (
+            (selectedSektor === null ||
+                String(selectedSektor?.id) !== String(formState.tema)) &&
+            sektor_tjsl.length > 0 &&
+            formState.tema
+        ) {
+            const sektor = sektor_tjsl.find(
+                (s) => String(s.id) === String(formState.tema),
+            );
+            setSelectedSektor(sektor || null);
+        }
+    }, [sektor_tjsl, formState.tema]);
+
+    useEffect(() => {
+        if (proposals && proposals.length > 0) {
+            setProposalList(
+                proposals.map((p) => ({
+                    id: p.proposal_id ?? p.id,
+                    no_proposal: p.no_proposal,
+                })),
+            );
+        }
+    }, [proposals]);
+
+    useEffect(() => {
+        const disetujui = parseNumber(formState.jumlah_bantuan_disetujui || 0);
+        const diajukan = parseNumber(formState.jumlah_bantuan_diajukan || 0);
+        if (disetujui > diajukan) {
+            setErrors((prev) => ({
+                ...prev,
+                jumlah_bantuan_disetujui:
+                    "Jumlah bantuan yang disetujui tidak boleh melebihi dari bantuan yang diajukan",
+            }));
+        } else {
+            setErrors((prev) => {
+                const { jumlah_bantuan_disetujui, ...rest } = prev;
+                return rest;
+            });
+        }
+    }, [formState.jumlah_bantuan_disetujui, formState.jumlah_bantuan_diajukan]);
+
+    // NEW (replaces previous immediate effect): debounced auto-check
+    useEffect(() => {
+        if (!jumlahDisetujuiDirty) return;
+        if (formState.tema && formState.jumlah_bantuan_disetujui) {
+            const timer = setTimeout(() => {
+                checkSisaAnggaran();
+            }, 600); // debounce delay
+            return () => clearTimeout(timer);
+        }
+    }, [
+        formState.jumlah_bantuan_disetujui,
+        formState.tema,
+        jumlahDisetujuiDirty,
+    ]);
+
+    useEffect(() => {
+        if (
+            selectedTahunPenyaluran &&
+            selectedTahunPenyaluran !== null &&
+            selectedTahunPenyaluran !== undefined &&
+            selectedTahunPenyaluran !== "" &&
+            !(
+                Array.isArray(selectedTahunPenyaluran) &&
+                selectedTahunPenyaluran.length === 0
+            ) &&
+            memo_penyaluran == false
+        ) {
+            checkAnggaranExist(
+                selectedTahunPenyaluran.value || selectedTahunPenyaluran,
+            );
+        }
+    }, [selectedTahunPenyaluran]);
+
+    useEffect(() => {
+        if (!hasAnggaran && details.status !== "Selesai") {
+            Swal.fire({
+                title: "<span class='fs-5'><b>Data Assessment Tidak Dapat Dibuat</b></span>",
+                text: "Anggaran Bantuan TJSL di tahun ini harus dibuat terlebih dahulu.",
+                imageUrl: "/images/alert/alert-tidak-ada-anggaran.svg",
+                imageWidth: 250,
+                imageHeight: 250,
+                imageAlt: "Custom Image",
+                showCancelButton: false,
+                confirmButtonColor: "#0096F2",
+                cancelButtonColor: "#E7242A",
+                confirmButtonText: "Tutup",
+            });
+        }
+    }, [hasAnggaran]);
+
     return (
         <MainTJSL
             header="Assessment"
-            title="Daftar Assessment"
+            title="Edit Assessment"
             secondTitle={["Lihat Detil Assessment", "Edit Assessment"]}
             titleLinks={[
                 RouteTJSL.Assessment,
@@ -310,7 +419,7 @@ const Edit = ({
         >
             <CardForm formTitle="Edit Assessment">
                 <div className="row justify-content-center">
-                    <div className="col-6">
+                    <div className="col-3">
                         <InputForm
                             type="text"
                             label="Tahun Usulan Proposal"
@@ -322,6 +431,74 @@ const Edit = ({
                             readOnly={true}
                         />
                     </div>
+
+                    <div className="col-3">
+                        {details.status == "Draft" ? (
+                            <>
+                                <label className="text-primary-tjsl fs-8">
+                                    <span>Tahun Penyaluran</span>
+                                    <span style={{ color: "red" }}> *</span>
+                                </label>
+                                <Select
+                                    multi={false}
+                                    placeholder="Pilih tahun penyaluran"
+                                    values={
+                                        selectedTahunPenyaluran
+                                            ? [selectedTahunPenyaluran]
+                                            : []
+                                    }
+                                    onChange={(selected) => {
+                                        setSelectedTahunPenyaluran(
+                                            selected[0] || null,
+                                        );
+                                        setFormState((prev) => ({
+                                            ...prev,
+                                            tahun_penyaluran:
+                                                selected[0]?.value || "",
+                                        }));
+                                    }}
+                                    options={tahun_penyaluran}
+                                    labelField="label"
+                                    valueField="value"
+                                    searchable={true}
+                                    style={{
+                                        minWidth: "17vw",
+                                        backgroundColor: "#FFFFFF",
+                                        borderRadius: "8px",
+                                        fontSize: "0.9rem",
+                                    }}
+                                    className="px-2 text-primary-tjsl"
+                                />
+                                {/* Add error display if needed */}
+                                {errors.tahun_penyaluran && (
+                                    <div
+                                        className="fs-10"
+                                        style={{
+                                            color: "#dc3545",
+                                            marginTop: ".25rem",
+                                            fontSize: "80%",
+                                        }}
+                                    >
+                                        "Tahun Penyaluran" dibutuhkan.
+                                    </div>
+                                )}
+                            </>
+                        ) : (
+                            <>
+                                <InputForm
+                                    type="text"
+                                    label="Tahun Penyaluran"
+                                    value={formState.tahun_penyaluran}
+                                    name="tahun"
+                                    maxLength={4}
+                                    addClassLabel="text-primary-tjsl fs-8"
+                                    className="fs-9"
+                                    readOnly={true}
+                                />
+                            </>
+                        )}
+                    </div>
+
                     <div className="col-6">
                         <InputForm
                             type="text"
@@ -393,40 +570,64 @@ const Edit = ({
                         />
                     </div>
                     <div className="col-6">
-                        <label className="text-primary-tjsl fs-8">
-                            <span>Sektor TJSL</span>
-                            <span style={{ color: "red" }}> *</span>
-                        </label>
-                        <Select
-                            multi={false}
-                            placeholder="Pilih sektor TJSL"
-                            values={selectedSektor ? [selectedSektor] : []}
-                            onChange={(selected) => {
-                                setSelectedSektor(selected[0] || null);
-                                setFormState((prev) => ({
-                                    ...prev,
-                                    tema: selected[0]?.id || "",
-                                }));
-                                // NEW reset anggaran state when sector changes
-                                setHasSisaAnggaran(true);
-                                setAnggaranError(null);
-                                lastCheckedRef.current = {
-                                    sektor: null,
-                                    amount: null,
-                                };
-                            }}
-                            options={sektor_tjsl}
-                            labelField="tema"
-                            valueField="id"
-                            searchable={true}
-                            className="px-2 text-primary-tjsl"
-                            style={{
-                                minWidth: "17vw",
-                                backgroundColor: "#FFFFFF",
-                                borderRadius: "8px",
-                                fontSize: "0.9rem",
-                            }}
-                        />
+                        {memo_penyaluran ? (
+                            <>
+                                <InputForm
+                                    type="text"
+                                    label="Sektor TJSL"
+                                    name="sektor_tjsl"
+                                    value={
+                                        selectedSektor
+                                            ? selectedSektor.tema
+                                            : ""
+                                    }
+                                    readOnly={true}
+                                    errorMessage={null}
+                                    maxLength={100}
+                                    addClassLabel="text-primary-tjsl fs-8"
+                                    className="fs-9"
+                                />
+                            </>
+                        ) : (
+                            <>
+                                <label className="text-primary-tjsl fs-8">
+                                    <span>Sektor TJSL</span>
+                                    <span style={{ color: "red" }}> *</span>
+                                </label>
+                                <Select
+                                    multi={false}
+                                    placeholder="Pilih sektor TJSL"
+                                    values={
+                                        selectedSektor ? [selectedSektor] : []
+                                    }
+                                    onChange={(selected) => {
+                                        setSelectedSektor(selected[0] || null);
+                                        setFormState((prev) => ({
+                                            ...prev,
+                                            tema: selected[0]?.id || "",
+                                        }));
+                                        // NEW reset anggaran state when sector changes
+                                        setHasSisaAnggaran(true);
+                                        setAnggaranError(null);
+                                        lastCheckedRef.current = {
+                                            sektor: null,
+                                            amount: null,
+                                        };
+                                    }}
+                                    options={sektor_tjsl}
+                                    labelField="tema"
+                                    valueField="id"
+                                    searchable={true}
+                                    className="px-2 text-primary-tjsl"
+                                    style={{
+                                        minWidth: "17vw",
+                                        backgroundColor: "#FFFFFF",
+                                        borderRadius: "8px",
+                                        fontSize: "0.9rem",
+                                    }}
+                                />
+                            </>
+                        )}
                     </div>
                 </div>
                 <div className="row justify-content-center mt-3">
@@ -474,6 +675,7 @@ const Edit = ({
                             }
                             addClassLabel="text-primary-tjsl fs-8"
                             className="fs-9"
+                            readOnly={memo_penyaluran}
                             required={true}
                             withBadge={true}
                             onBlur={handleBlurJumlahDisetujui}
@@ -485,47 +687,67 @@ const Edit = ({
                         )}
                     </div>
                     <div className="col-6">
-                        <label className="text-primary-tjsl fs-8">
-                            <span>Termin Pencairan</span>
-                            <span style={{ color: "red" }}> *</span>
-                        </label>
-                        <Select
-                            multi={false}
-                            placeholder="Pilih Termin"
-                            options={terminOptions}
-                            values={terminOptions.filter(
-                                (opt) =>
-                                    String(opt.value) ===
-                                    String(formState.termin_pencairan),
-                            )}
-                            onChange={(selected) => {
-                                setFormState((prev) => ({
-                                    ...prev,
-                                    termin_pencairan: selected[0]?.value || "",
-                                }));
-                            }}
-                            labelField="label"
-                            valueField="value"
-                            className="px-2 text-primary-tjsl"
-                            style={{
-                                minWidth: "17vw",
-                                backgroundColor: "#FFFFFF",
-                                borderRadius: "8px",
-                                fontSize: "0.9rem",
-                            }}
-                            required={true}
-                        />
-                        {errors.termin_pencairan && (
-                            <div
-                                className="fs-10"
-                                style={{
-                                    color: "#dc3545",
-                                    marginTop: ".25rem",
-                                    fontSize: "80%",
-                                }}
-                            >
-                                "Termin Pencairan" dibutuhkan.
-                            </div>
+                        {memo_penyaluran ? (
+                            <>
+                                <InputForm
+                                    type="text"
+                                    label="Termin Pencairan"
+                                    name="termin_pencairan"
+                                    onChange={handleChange("termin_pencairan")}
+                                    value={formState.termin_pencairan}
+                                    errorMessage={errors.termin_pencairan}
+                                    maxLength={100}
+                                    addClassLabel="text-primary-tjsl fs-8"
+                                    className="fs-9"
+                                    readOnly={true}
+                                />
+                            </>
+                        ) : (
+                            <>
+                                <label className="text-primary-tjsl fs-8">
+                                    <span>Termin Pencairan</span>
+                                    <span style={{ color: "red" }}> *</span>
+                                </label>
+                                <Select
+                                    multi={false}
+                                    placeholder="Pilih Termin"
+                                    options={terminOptions}
+                                    values={terminOptions.filter(
+                                        (opt) =>
+                                            String(opt.value) ===
+                                            String(formState.termin_pencairan),
+                                    )}
+                                    onChange={(selected) => {
+                                        setFormState((prev) => ({
+                                            ...prev,
+                                            termin_pencairan:
+                                                selected[0]?.value || "",
+                                        }));
+                                    }}
+                                    labelField="label"
+                                    valueField="value"
+                                    className="px-2 text-primary-tjsl"
+                                    style={{
+                                        minWidth: "17vw",
+                                        backgroundColor: "#FFFFFF",
+                                        borderRadius: "8px",
+                                        fontSize: "0.9rem",
+                                    }}
+                                    required={true}
+                                />
+                                {errors.termin_pencairan && (
+                                    <div
+                                        className="fs-10"
+                                        style={{
+                                            color: "#dc3545",
+                                            marginTop: ".25rem",
+                                            fontSize: "80%",
+                                        }}
+                                    >
+                                        "Termin Pencairan" dibutuhkan.
+                                    </div>
+                                )}
+                            </>
                         )}
                     </div>
                 </div>
@@ -552,48 +774,71 @@ const Edit = ({
                         />
                     </div>
                     <div className="col-6">
-                        <label className="text-primary-tjsl fs-8">
-                            <span>Memo Penyaluran Ke-</span>
-                            <span style={{ color: "red" }}> *</span>
-                        </label>
-                        <Select
-                            multi={false}
-                            placeholder="Pilih Memo"
-                            options={memoOptions}
-                            values={memoOptions.filter(
-                                (opt) =>
-                                    String(opt.value) ===
-                                    String(formState.memo_penyaluran_ke),
-                            )}
-                            onChange={(selected) => {
-                                setFormState((prev) => ({
-                                    ...prev,
-                                    memo_penyaluran_ke:
-                                        selected[0]?.value || "",
-                                }));
-                            }}
-                            labelField="label"
-                            valueField="value"
-                            className="px-2 text-primary-tjsl"
-                            style={{
-                                minWidth: "17vw",
-                                backgroundColor: "#FFFFFF",
-                                borderRadius: "8px",
-                                fontSize: "0.9rem",
-                            }}
-                            required={true}
-                        />
-                        {errors.memo_penyaluran_ke && (
-                            <div
-                                className="fs-10"
-                                style={{
-                                    color: "#dc3545",
-                                    marginTop: ".25rem",
-                                    fontSize: "80%",
-                                }}
-                            >
-                                {errors.memo_penyaluran_ke}
-                            </div>
+                        {memo_penyaluran ? (
+                            <>
+                                <InputForm
+                                    type="text"
+                                    label="Memo Penyaluran Ke-*"
+                                    name="memo_penyaluran_ke"
+                                    onChange={handleChange(
+                                        "memo_penyaluran_ke",
+                                    )}
+                                    value={formState.memo_penyaluran_ke}
+                                    errorMessage={errors.memo_penyaluran_ke}
+                                    maxLength={100}
+                                    addClassLabel="text-primary-tjsl fs-8"
+                                    className="fs-9"
+                                    readOnly={true}
+                                />
+                            </>
+                        ) : (
+                            <>
+                                <label className="text-primary-tjsl fs-8">
+                                    <span>Memo Penyaluran Ke-</span>
+                                    <span style={{ color: "red" }}> *</span>
+                                </label>
+                                <Select
+                                    multi={false}
+                                    placeholder="Pilih Memo"
+                                    options={memoOptions}
+                                    values={memoOptions.filter(
+                                        (opt) =>
+                                            String(opt.value) ===
+                                            String(
+                                                formState.memo_penyaluran_ke,
+                                            ),
+                                    )}
+                                    onChange={(selected) => {
+                                        setFormState((prev) => ({
+                                            ...prev,
+                                            memo_penyaluran_ke:
+                                                selected[0]?.value || "",
+                                        }));
+                                    }}
+                                    labelField="label"
+                                    valueField="value"
+                                    className="px-2 text-primary-tjsl"
+                                    style={{
+                                        minWidth: "17vw",
+                                        backgroundColor: "#FFFFFF",
+                                        borderRadius: "8px",
+                                        fontSize: "0.9rem",
+                                    }}
+                                    required={true}
+                                />
+                                {errors.memo_penyaluran_ke && (
+                                    <div
+                                        className="fs-10"
+                                        style={{
+                                            color: "#dc3545",
+                                            marginTop: ".25rem",
+                                            fontSize: "80%",
+                                        }}
+                                    >
+                                        {errors.memo_penyaluran_ke}
+                                    </div>
+                                )}
+                            </>
                         )}
                     </div>
                 </div>
@@ -648,17 +893,24 @@ const Edit = ({
                                     "dokument",
                                     "sdgs",
                                     "nama_file_assessment",
+                                    "tahun_penyaluran", // <-- add tahun_penyaluran
                                 ]}
                                 url={EndPointRouteTJSL.AssessmentUpdate}
                                 setFieldError={setFieldError}
-                                disabled={!hasSisaAnggaran || checkingAnggaran}
+                                disabled={
+                                    !hasSisaAnggaran ||
+                                    checkingAnggaran ||
+                                    !hasAnggaran
+                                }
                                 beforeSubmit={() => {
                                     const disetujui = parseNumber(
                                         formState.jumlah_bantuan_disetujui || 0,
                                     );
+
                                     const diajukan = parseNumber(
                                         formState.jumlah_bantuan_diajukan || 0,
                                     );
+
                                     if (disetujui > diajukan) {
                                         setFieldError(
                                             "jumlah_bantuan_disetujui",
@@ -666,6 +918,7 @@ const Edit = ({
                                         );
                                         return false;
                                     }
+
                                     if (anggaranError) {
                                         setFieldError(
                                             "jumlah_bantuan_disetujui",
@@ -673,6 +926,7 @@ const Edit = ({
                                         );
                                         return false;
                                     }
+
                                     if (!hasSisaAnggaran) {
                                         setFieldError(
                                             "jumlah_bantuan_disetujui",
@@ -681,6 +935,14 @@ const Edit = ({
                                         );
                                         return false;
                                     }
+
+                                    // Check if user decided to trigger submit button directly
+                                    if (hasSisaAnggaran) {
+                                        const check = directButtonCheck();
+
+                                        return check;
+                                    }
+
                                     return true;
                                 }}
                             />
