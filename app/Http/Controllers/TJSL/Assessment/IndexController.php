@@ -109,6 +109,7 @@ class IndexController extends Controller
     public function create()
     {
         $curUser = Auth::user();
+        $penyaluranList = [];
 
         $proposals = Proposal::whereNull('proposal_tjsl.deleted_at')
             ->where('status_proposal_id', 5)
@@ -174,11 +175,17 @@ class IndexController extends Controller
             ]
         ];
 
+        // Get MemoPayung on current Year
+        $memoPayung = MemoPayung::where('tahun', date('Y'))->first();
+
+        $penyaluranList = MemoPenyaluran::where('memo_payung_id', $memoPayung?->id)->pluck('penyaluran_ke')->toArray();
+
         return Inertia::render('TJSL/MasterData/Assessment/Create', [
             "proposals" => $dataProposals,
             "sektor_tjsl" => $sektors,
             "sdgs_tjsl" => $sdgs,
-            "tahun_penyaluran" => $tahunPenyaluranList
+            "tahun_penyaluran" => $tahunPenyaluranList,
+            "penyaluran_done" => $penyaluranList
         ]);
     }
 

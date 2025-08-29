@@ -96,6 +96,9 @@ class IndexController extends Controller
 
     public function sektorList(Request $request)
     {
+        // Get id for Selesai Status
+        $status = StatusTJSL::where('status', 'Selesai')->first();
+
         $query = AssessmentTJSL::query()
             ->select([
                 'proposal_tjsl.no_proposal as no_proposal',
@@ -118,8 +121,13 @@ class IndexController extends Controller
         if ($request->has('tahun') && !empty($request->input('tahun'))) {
             $query->where('proposal_tjsl.tahun', $request->input('tahun'));
         }
+
         // Filter by status
-        $query->where('assessment_tjsl.status_id', 4);
+        if ($status) {
+            $query->where('assessment_tjsl.status_id', $status->id);
+        } else {
+            $query->where('assessment_tjsl.status_id', 0);
+        }
 
         $data = $query->paginate($request->get('per_page', 10));
 
@@ -264,6 +272,7 @@ class IndexController extends Controller
             ->groupBy('memo_penyaluran_ke')
             ->orderBy('memo_penyaluran_ke')
             ->get();
+
         return Inertia::render("TJSL/MasterData/MemoPenyaluran/Edit", [
             "details" => $details,
             "assessmentPenyaluranKe" => $assessmentPenyaluranKe,
@@ -454,7 +463,7 @@ class IndexController extends Controller
         } catch (\Throwable $th) {
             DB::rollBack();
 
-            Log::error('Error create Assessment: ' . $th->getMessage());
+            Log::error('Error create Memo Penyaluran : ' . $th->getMessage());
 
             return redirect()->route("tjsl.memo-penyaluran.index")->with('error', 'Something went wrong!');
         }
