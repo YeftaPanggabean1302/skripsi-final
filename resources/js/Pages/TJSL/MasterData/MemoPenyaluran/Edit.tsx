@@ -200,68 +200,83 @@ const Edit = ({
                 </div>
                 <div className="row justify-content-center mt-3">
                     <div className="col-6">
-                        <div className="form-group mb-0">
-                            <label className={`text-primary-tjsl fs-8`}>
-                                Memo Penyaluran Ke-
-                                <span style={{ color: "red" }}> *</span>
-                            </label>
-                            <Select
-                                multi={false}
-                                placeholder="Pilih memo penyaluran ke-"
-                                values={
-                                    formState.memo_penyaluran_ke
-                                        ? [
-                                              {
-                                                  value: formState.memo_penyaluran_ke,
-                                                  label: formState.memo_penyaluran_ke,
-                                              },
-                                          ]
-                                        : []
-                                }
-                                onChange={handlePenyaluranKeChange}
-                                options={assessmentPenyaluranKe
-                                    .filter(
-                                        (ke) =>
-                                            !usedPenyaluranKeStr.includes(
-                                                String(ke),
-                                            ) ||
-                                            String(ke) ===
-                                                String(
-                                                    formState.memo_penyaluran_ke,
-                                                ),
-                                    )
-                                    .map((ke) => ({
-                                        value: ke,
-                                        label: ke,
-                                    }))}
-                                loading={loading}
-                                clearOnBlur={true}
-                                className="px-2 text-primary-tjsl"
-                                style={{
-                                    minWidth: "17vw",
-                                    backgroundColor: "#FFFFFF",
-                                    borderRadius: "8px",
-                                    fontSize: "0.9rem",
-                                }}
-                                labelField="label"
-                                valueField="value"
-                                searchable={true}
-                                searchBy="label"
-                            />
-                            {errors.memo_penyaluran_ke && (
-                                <div
-                                    className="fs-10"
-                                    style={{
-                                        width: "100%",
-                                        color: "#dc3545",
-                                        marginTop: ".25rem",
-                                        fontSize: "80%",
-                                    }}
-                                >
-                                    "Memo Penyaluran Ke-" dibutuhkan.
+                        {details.status === "Draft" ? (
+                            <>
+                                <div className="form-group mb-0">
+                                    <label className={`text-primary-tjsl fs-8`}>
+                                        Memo Penyaluran Ke-
+                                        <span style={{ color: "red" }}> *</span>
+                                    </label>
+                                    <Select
+                                        multi={false}
+                                        placeholder="Pilih memo penyaluran ke-"
+                                        values={
+                                            formState.memo_penyaluran_ke
+                                                ? [
+                                                      {
+                                                          value: formState.memo_penyaluran_ke,
+                                                          label: formState.memo_penyaluran_ke,
+                                                      },
+                                                  ]
+                                                : []
+                                        }
+                                        onChange={handlePenyaluranKeChange}
+                                        options={assessmentPenyaluranKe
+                                            .filter(
+                                                (ke) =>
+                                                    !usedPenyaluranKeStr.includes(
+                                                        String(ke),
+                                                    ) ||
+                                                    String(ke) ===
+                                                        String(
+                                                            formState.memo_penyaluran_ke,
+                                                        ),
+                                            )
+                                            .map((ke) => ({
+                                                value: ke,
+                                                label: ke,
+                                            }))}
+                                        loading={loading}
+                                        clearOnBlur={true}
+                                        className="px-2 text-primary-tjsl"
+                                        style={{
+                                            minWidth: "17vw",
+                                            backgroundColor: "#FFFFFF",
+                                            borderRadius: "8px",
+                                            fontSize: "0.9rem",
+                                        }}
+                                        labelField="label"
+                                        valueField="value"
+                                        searchable={true}
+                                        searchBy="label"
+                                    />
+                                    {errors.memo_penyaluran_ke && (
+                                        <div
+                                            className="fs-10"
+                                            style={{
+                                                width: "100%",
+                                                color: "#dc3545",
+                                                marginTop: ".25rem",
+                                                fontSize: "80%",
+                                            }}
+                                        >
+                                            "Memo Penyaluran Ke-" dibutuhkan.
+                                        </div>
+                                    )}
                                 </div>
-                            )}
-                        </div>
+                            </>
+                        ) : (
+                            <>
+                                <InputFormNoMaxNum
+                                    placeholder="Memo Penyaluran Ke-*"
+                                    type="text"
+                                    label="Memo Penyaluran Ke-*"
+                                    name="memo_penyaluran_ke"
+                                    value={formState.memo_penyaluran_ke}
+                                    readOnly={true}
+                                />
+                            </>
+                        )}
                     </div>
                     <div className="col-6">
                         <InputFormNoMaxNum

@@ -439,6 +439,30 @@ const Create = () => {
         }
     }, [selectedTahunPenyaluran]);
 
+    const penyaluranDone = Array.isArray(props.penyaluran_done)
+        ? props.penyaluran_done.map(Number)
+        : [];
+    const allMemoPenyaluranOptions = [
+        { id: "1", memo_penyaluran_ke: "1" },
+        { id: "2", memo_penyaluran_ke: "2" },
+        { id: "3", memo_penyaluran_ke: "3" },
+        { id: "4", memo_penyaluran_ke: "4" },
+        { id: "5", memo_penyaluran_ke: "5" },
+        { id: "6", memo_penyaluran_ke: "6" },
+        { id: "7", memo_penyaluran_ke: "7" },
+        { id: "8", memo_penyaluran_ke: "8" },
+        { id: "9", memo_penyaluran_ke: "9" },
+        { id: "10", memo_penyaluran_ke: "10" },
+    ];
+
+    const filteredMemoPenyaluranOptions =
+        penyaluranDone.length > 0
+            ? allMemoPenyaluranOptions.filter(
+                  (opt) =>
+                      !penyaluranDone.includes(Number(opt.memo_penyaluran_ke)),
+              )
+            : allMemoPenyaluranOptions;
+
     return (
         <>
             <MainTJSL
@@ -856,6 +880,8 @@ const Create = () => {
                                 <span>{"Memo Penyaluran Ke-"}</span>
                                 <span style={{ color: "red" }}> *</span>
                             </label>
+
+                            {/* Memo Penyaluran Section */}
                             <Select
                                 multi={false}
                                 placeholder="Pilih Memo Penyaluran"
@@ -864,7 +890,7 @@ const Create = () => {
                                         ? [
                                               {
                                                   id: formAssessment.memo_penyaluran_ke,
-                                                  memo_penyaluran:
+                                                  memo_penyaluran_ke:
                                                       formAssessment.memo_penyaluran_ke,
                                               },
                                           ]
@@ -877,48 +903,7 @@ const Create = () => {
                                 }}
                                 valueField="id"
                                 labelField="memo_penyaluran_ke"
-                                options={[
-                                    {
-                                        id: "1",
-                                        memo_penyaluran_ke: "1",
-                                    },
-                                    {
-                                        id: "2",
-                                        memo_penyaluran_ke: "2",
-                                    },
-                                    {
-                                        id: "3",
-                                        memo_penyaluran_ke: "3",
-                                    },
-                                    {
-                                        id: "4",
-                                        memo_penyaluran_ke: "4",
-                                    },
-                                    {
-                                        id: "5",
-                                        memo_penyaluran_ke: "5",
-                                    },
-                                    {
-                                        id: "6",
-                                        memo_penyaluran_ke: "6",
-                                    },
-                                    {
-                                        id: "7",
-                                        memo_penyaluran_ke: "7",
-                                    },
-                                    {
-                                        id: "8",
-                                        memo_penyaluran_ke: "8",
-                                    },
-                                    {
-                                        id: "9",
-                                        memo_penyaluran_ke: "9",
-                                    },
-                                    {
-                                        id: "10",
-                                        memo_penyaluran_ke: "10",
-                                    },
-                                ]}
+                                options={filteredMemoPenyaluranOptions}
                                 required={true}
                                 loading={loading}
                                 clearOnBlur={true}
@@ -947,6 +932,8 @@ const Create = () => {
                                     "Memo Penyaluran Ke-" dibutuhkan.
                                 </div>
                             )}
+
+                            {/* End Memo Penyaluran Section */}
                         </div>
                     </div>
                     <div className="row mt-3">

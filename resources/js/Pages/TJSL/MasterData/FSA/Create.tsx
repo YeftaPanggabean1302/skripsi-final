@@ -4,12 +4,10 @@ import { SubmitButton } from "@/Components/TJSL/Components/Buttons/SubmitButton"
 import { CardForm } from "@/Components/TJSL/Components/Cards/CardForm";
 import FileInputForms from "@/Components/TJSL/Components/Forms/FileInputForms";
 import InputDecimalNumber from "@/Components/TJSL/Components/Forms/InputDecimalNumber";
-import InputDecimalNumberBadge from "@/Components/TJSL/Components/Forms/InputDecimalNumberBadge";
-import InputForm from "@/Components/TJSL/Components/Forms/InputForms";
 import InputFormNoMaxNum from "@/Components/TJSL/Components/Forms/InputFormsNoMaxNum";
+import SelectRadio from "@/Components/TJSL/Components/Forms/SelectRadio";
 import { EndPointRouteTJSL, RouteTJSL } from "@/Enums/TJSL/RouteTJSL";
 import MainTJSL from "@/Layouts/MainTJSL";
-import { JSONParser } from "@amcharts/amcharts5";
 import { usePage } from "@inertiajs/inertia-react";
 import Axios from "axios";
 import React, { useEffect, useState } from "react";
@@ -18,6 +16,7 @@ import Select from "react-dropdown-select";
 interface FormState {
     proposal_id: number;
     no_proposal: string;
+    diperlukan_survei: boolean;
 }
 
 interface FormSurveyAwal {
@@ -32,6 +31,7 @@ interface FormSurveyAwal {
     tahapan: string;
     program_kegiatan: string;
     dokument: File[] | null;
+    diperlukan_survei: boolean;
 }
 
 const Create = () => {
@@ -43,6 +43,7 @@ const Create = () => {
     const [formState, setFormState] = useState<FormState>({
         proposal_id: 0,
         no_proposal: "",
+        diperlukan_survei: false,
     });
     const [proposalList, setProposalList] = useState<any>([]);
     const [selectedProposal, setSelectedProposal] = useState<[]>(null);
@@ -63,6 +64,7 @@ const Create = () => {
             tahapan: "",
             program_kegiatan: "",
             dokument: null,
+            diperlukan_survei: false,
         });
 
     const [errors, setErrors] = useState<{ [key: string]: string | null }>({
@@ -90,11 +92,23 @@ const Create = () => {
         if (key === "proposal_id") {
             setSelectedProposalId(value);
         }
+        // Fix for diperlukan_survei mapping
+        if (key === "diperlukan_survei") {
+            setFormState((prevState) => ({
+                ...prevState,
+                [key]: value === "ya" ? true : false,
+            }));
 
-        setFormState((prevState) => ({
-            ...prevState,
-            [key]: value,
-        }));
+            setFormFormSurveyAwal((prevState) => ({
+                ...prevState,
+                [key]: value === "ya" ? true : false,
+            }));
+        } else {
+            setFormState((prevState) => ({
+                ...prevState,
+                [key]: value,
+            }));
+        }
     };
 
     const handleFormSurveyAwalChange =
@@ -143,7 +157,6 @@ const Create = () => {
             setLoading(false);
         }
     };
-    // const isDraftDisabled = !formFormSurveyAwal.no_proposal;
 
     return (
         <>
@@ -475,6 +488,27 @@ const Create = () => {
                                     "Dokumen FSA" dibutuhkan.
                                 </div>
                             )}
+                        </div>
+                    </div>
+                    <div className="row mt-3">
+                        <div className="col-6">
+                            <SelectRadio
+                                name="diperlukan_survei"
+                                label="Survei ?"
+                                options={[
+                                    { label: "Ya", value: "ya" },
+                                    { label: "Tidak", value: "tidak" },
+                                ]}
+                                // Fix value mapping
+                                value={
+                                    formState.diperlukan_survei ? "ya" : "tidak"
+                                }
+                                onChange={handleChange("diperlukan_survei")}
+                                errorMessage={errors.diperlukan_survei}
+                                addClassLabel="text-primary-tjsl fs-8"
+                                addClassRadioLabel="fs-9 fs-9"
+                                required={true}
+                            />
                         </div>
                     </div>
                     <div className="row justify-content-center mt-4">
