@@ -202,6 +202,7 @@ class IndexController extends Controller
             'created_at'            => Carbon::now(),
             'updated_at'            => Carbon::now(),
             'status_id'             => $status_id,
+            'survei'                => $formData['diperlukan_survei'] ?? 0
         ];
 
         DB::beginTransaction();
@@ -212,21 +213,6 @@ class IndexController extends Controller
 
             // Save Log
             $saveLog = $this->saveLog('form_survey_awal_tjsl', $create->id, "create new record status : " . $status, $curUser->id);
-
-            // Hanya insert ke survey_tjsl jika status selesai
-            if (strtolower($status) === 'selesai') {
-                $createSurveyTjsl = SurveyTjsl::create([
-                    'fsa_id'           => $create->id,
-                    'tanggal_survey'   => !empty($formData["tanggal_survei"])
-                        ? Carbon::parse($formData["tanggal_survei"])->format('Y-m-d')
-                        : null,
-                    'lokasi_alamat'    => $formData['lokasi_alamat'] ?? '',
-                    'lokasi_longitude' => $formData['lokasi_longitude'] ?? '',
-                    'lokasi_latitude'  => $formData['lokasi_latitude'] ?? '',
-                    'users_pic_id'     => $users_pic_id,
-                ]);
-                $saveLogSurvey = $this->saveLog('survey_tjsl', $createSurveyTjsl->id, "create new record status : - ", $curUser->id);
-            }
 
             DB::commit();
 
@@ -258,6 +244,7 @@ class IndexController extends Controller
         $status     = $request->input("status");
         $id         = $request->input("id");
         $curUser    = Auth::user();
+
         if (empty($id)) {
             return redirect()->route("tjsl.fsa.index")->with('error', 'ID tidak ditemukan!');
         }
@@ -308,6 +295,7 @@ class IndexController extends Controller
             'updated_by'            => $curUser->id,
             'updated_at'            => Carbon::now(),
             'status_id'             => $status_id,
+            'survei'                => isset($formData['diperlukan_survei']) ? ($formData['diperlukan_survei'] ? 1 : 0) : 0, // add survei field
         ];
 
         DB::beginTransaction();
@@ -315,23 +303,6 @@ class IndexController extends Controller
         try {
             // update data
             $update = FSA::where('id', $id)->update($save_data);
-
-            // Cek status, jika selesai dan belum ada survey_tjsl, insert
-            if (strtolower($status) === 'selesai') {
-                $surveyExist = SurveyTjsl::where('fsa_id', $id)->exists();
-                if (!$surveyExist) {
-                    SurveyTjsl::create([
-                        'fsa_id'           => $id,
-                        'tanggal_survei'   => !empty($formData["tanggal_survei"])
-                            ? Carbon::parse($formData["tanggal_survei"])->format('Y-m-d')
-                            : null,
-                        'lokasi_survei'    => $formData['lokasi_survei'] ?? '',
-                        'lokasi_longitude' => $formData['lokasi_longitude'] ?? '',
-                        'lokasi_latitude'  => $formData['lokasi_latitude'] ?? '',
-                        'users_pic_id'     => $proposal_tjsl->users_pic_id ?? null,
-                    ]);
-                }
-            }
 
             // Save Log
             $saveLog = $this->saveLog('form_survey_awal_tjsl', $id, "update record status : " . $status, $curUser->id);
@@ -461,6 +432,7 @@ class IndexController extends Controller
         // Return the zip file as a download response
         return response()->download($zipFilePath)->deleteFileAfterSend(true);
     }
+
     public function edit($id)
     {
         if (empty($id)) {
@@ -480,7 +452,7 @@ class IndexController extends Controller
                 'lembaga.nama as nama',
                 'pic_smi.name as nama_pic',
                 'tema.tema as tema',
-                'status.status as status'
+                'status.status as status',
             )
             ->where('form.id', $id)
             ->first();
@@ -582,6 +554,7 @@ class IndexController extends Controller
             ], 500);
         }
     }
+
     public function getAllPicNames()
     {
         $users = User::select('id', 'name')->orderBy('name')->get();
@@ -594,7 +567,7 @@ class IndexController extends Controller
             return response()->json(['success' => false, 'message' => 'ID tidak ditemukan!'], 404);
         }
 
-        // Get Detail FSA beserta relasi
+        // Get Detail FSA beserta relasirta relasi
         $details = FSA::with([
             'proposal.lembagaPenerimaBantuan',
             'proposal.tema',
@@ -609,7 +582,7 @@ class IndexController extends Controller
         // Log jika perlu
         $this->auditCustomLog(FSA::class, "Open Detail Tab", $id);
 
-        // Kembalikan JSON, bukan Inertia
+        // Kembalikan JSON, bukan Inertia Inertia
         return response()->json([
             'success' => true,
             'details' => $details

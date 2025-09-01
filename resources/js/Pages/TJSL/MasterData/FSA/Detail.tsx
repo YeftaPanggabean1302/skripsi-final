@@ -8,7 +8,6 @@ import VerticalTableTJSL from "@/Components/TJSL/Components/Table/VerticalTableT
 import { EndPointRouteTJSL, RouteTJSL } from "@/Enums/TJSL/RouteTJSL";
 import DetailTJSL from "@/Layouts/Components/DetailTJSL";
 import MainTJSL from "@/Layouts/MainTJSL";
-import { dateFormat } from "@/Utils/utils";
 import { useState } from "react";
 import { PermissionCheck } from "@/Utils/PermissionCheck";
 import { PermissionTJSL } from "@/Enums/PermissionTJSL";
@@ -41,6 +40,7 @@ interface DetailProps {
         jumlah_bantuan_diajukan: string | number;
         tahapan: string;
         dokument: string;
+        survei: number;
     };
 }
 const formatTanggalFSA = (tanggal: string | null | undefined) => {
@@ -58,11 +58,6 @@ const Detail = () => {
     let dokument: string[] = [];
 
     const [details, setDetails] = React.useState(initialDetails);
-    const [showEditPic, setShowEditPic] = useState(false);
-    const [namaPic, setNamaPic] = useState(details.users.name);
-    const [loadingPic, setLoadingPic] = useState(false);
-    const [errorPic, setErrorPic] = useState<string | null>(null);
-    const [successPic, setSuccessPic] = useState<string | null>(null);
 
     if (details.dokument) {
         try {
@@ -148,22 +143,22 @@ const Detail = () => {
                                 {PermissionCheck([
                                     PermissionTJSL.tjslFsaEdit.toString(),
                                 ]) && (
-                                        <EditButton
-                                            label={" Form Screening Awal"}
-                                            addClass="ml-2"
-                                            url={`${RouteTJSL.EditFSA}/${details.id}`}
-                                        />
-                                    )}
+                                    <EditButton
+                                        label={" Form Screening Awal"}
+                                        addClass="ml-2"
+                                        url={`${RouteTJSL.EditFSA}/${details.id}`}
+                                    />
+                                )}
 
                                 {PermissionCheck([
                                     PermissionTJSL.tjslFsaDelete.toString(),
                                 ]) && (
-                                        <DeleteButton
-                                            addClass="ml-2"
-                                            apiUrl={`${RouteTJSL.DeleteFSA}/${details.id}`}
-                                            redirectUrl={`${RouteTJSL.FSA}`}
-                                        />
-                                    )}
+                                    <DeleteButton
+                                        addClass="ml-2"
+                                        apiUrl={`${RouteTJSL.DeleteFSA}/${details.id}`}
+                                        redirectUrl={`${RouteTJSL.FSA}`}
+                                    />
+                                )}
                             </>
                         )}
                     </div>
@@ -219,6 +214,10 @@ const Detail = () => {
                                         label: "Dokumen FSA",
                                         key: "dokument",
                                     },
+                                    {
+                                        label: "Survei",
+                                        key: "survei",
+                                    },
                                 ]}
                                 data={{
                                     tahun: details.proposal.tahun,
@@ -237,6 +236,10 @@ const Detail = () => {
                                     tahapan: details.tahapan,
                                     dokument:
                                         dokument.length > 0 ? textDokument : "",
+                                    survei:
+                                        details.survei == 0
+                                            ? "Tidak Survei"
+                                            : "Survei",
                                 }}
                                 toCurrencyColumn={["jumlah_bantuan_diajukan"]}
                             />

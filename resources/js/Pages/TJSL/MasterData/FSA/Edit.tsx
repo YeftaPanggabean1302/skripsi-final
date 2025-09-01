@@ -1,20 +1,15 @@
-import { DraftButton } from "@/Components/TJSL/Components/Buttons/DraftButtons";
 import { CancelButton } from "@/Components/TJSL/Components/Buttons/CancelButton";
 import { SubmitButton } from "@/Components/TJSL/Components/Buttons/SubmitButton";
 import { CardForm } from "@/Components/TJSL/Components/Cards/CardForm";
 import FileInputForms from "@/Components/TJSL/Components/Forms/FileInputForms";
 import InputForm from "@/Components/TJSL/Components/Forms/InputForms";
-import SelectForm from "@/Components/TJSL/Components/Forms/SelectForms";
-import TextAreaForm from "@/Components/TJSL/Components/Forms/TextAreaForm";
 import { EndPointRouteTJSL, RouteTJSL } from "@/Enums/TJSL/RouteTJSL";
-import { YearList } from "@/Enums/YearList";
 import MainTJSL from "@/Layouts/MainTJSL";
 import Axios from "axios";
 import React, { useState, useEffect } from "react";
-import CardNoHeader from "@/Components/TJSL/Components/Cards/CardNoHeader";
-import TableDetailAnggaranMemoPayung from "@/Components/TJSL/Components/Table/TableDetailAnggaranMemoPayung";
 import InputDecimalNumber from "@/Components/TJSL/Components/Forms/InputDecimalNumber";
 import Select from "react-dropdown-select";
+import SelectRadio from "@/Components/TJSL/Components/Forms/SelectRadio";
 
 interface FormState {
     id: number | string;
@@ -30,6 +25,7 @@ interface FormState {
     program_kegiatan: string;
     dokument: File[] | null;
     status: string;
+    diperlukan_survei?: boolean; // add survei field
 }
 
 interface EditForm {
@@ -47,6 +43,8 @@ interface EditForm {
         program_kegiatan: string;
         dokument: File[] | null;
         status: string;
+        diperlukan_survei: boolean;
+        survei: number;
     };
 }
 
@@ -71,7 +69,6 @@ const Edit = ({
         details.dokument !== "undefined"
             ? JSON.parse(details.dokument)
             : [];
-    const currentYear = new Date().getFullYear();
     const [formState, setFormState] = useState<FormState>({
         id: details.id || "",
         proposal_id: details.proposal_id || "",
@@ -86,7 +83,9 @@ const Edit = ({
         program_kegiatan: details.program_kegiatan || "",
         dokument: dokumentFsaParsed.length > 0 ? dokumentFsaParsed : null,
         status: details.status || "",
+        diperlukan_survei: details.survei == 0 ? false : true, // initialize survei
     });
+
     const [proposalList, setProposalList] = useState<any>([]);
     const [selectedProposalId, setSelectedProposalId] = useState<
         string | number
@@ -146,10 +145,18 @@ const Edit = ({
     };
 
     const handleChange = (key: keyof FormState) => (value: any) => {
-        setFormState((prevState) => ({
-            ...prevState,
-            [key]: value,
-        }));
+        // khusus untuk survei radio
+        if (key === "diperlukan_survei") {
+            setFormState((prevState) => ({
+                ...prevState,
+                [key]: value === "ya" ? true : false,
+            }));
+        } else {
+            setFormState((prevState) => ({
+                ...prevState,
+                [key]: value,
+            }));
+        }
     };
 
     const handleFileChange = (selectedFiles: File[] | null) => {
@@ -367,6 +374,24 @@ const Edit = ({
                         />
                     </div>
                 </div>
+                <div className="row mt-3">
+                    <div className="col-6">
+                        <SelectRadio
+                            name="diperlukan_survei"
+                            label="Survei ?"
+                            options={[
+                                { label: "Ya", value: "ya" },
+                                { label: "Tidak", value: "tidak" },
+                            ]}
+                            value={formState.diperlukan_survei ? "ya" : "tidak"}
+                            onChange={handleChange("diperlukan_survei")}
+                            errorMessage={errors.diperlukan_survei}
+                            addClassLabel="text-primary-tjsl fs-8"
+                            addClassRadioLabel="fs-9 fs-9"
+                            required={true}
+                        />
+                    </div>
+                </div>
                 <div className="row justify-content-center mt-4">
                     <div className="col-12">
                         <div className="form-group">
@@ -383,6 +408,7 @@ const Edit = ({
                                     "tanggal_fsa",
                                     "tahapan",
                                     "dokument",
+                                    "diperlukan_survei", // add survei as required
                                 ]}
                                 url={EndPointRouteTJSL.FSAUpdate}
                                 setFieldError={setFieldError}
