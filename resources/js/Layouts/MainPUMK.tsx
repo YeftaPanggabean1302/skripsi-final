@@ -134,7 +134,7 @@ const MainPUMK: React.FC<MainProps> = ({
             Toast.fire({
                 icon: "success", // Icon type: success
                 iconColor: "var(--primary-pumk)",
-                title: props?.success,
+                title: String(props?.success),
             });
         }
 
@@ -142,7 +142,7 @@ const MainPUMK: React.FC<MainProps> = ({
         if (props?.error) {
             Toast.fire({
                 icon: "error", // Icon type: error
-                title: props?.error,
+                title: String(props?.error),
             });
         }
 

@@ -54,6 +54,10 @@ const SidebarCustomTJSL = () => {
         "general-setting",
     ];
 
+    const showSektorPenyaluran = [
+        "stakeholder-umum"
+    ];
+
     const [isOpen, setIsOpen] = useState(false);
     const [activeItem, setActiveItem] = useState("");
     const handleToggle = () => {
@@ -111,60 +115,88 @@ const SidebarCustomTJSL = () => {
                         {PermissionCheck([
                             PermissionTJSL.tjslRekapPenyaluranStakeholderView.toString(),
                         ]) && (
-                            <MenuItem
-                                icon="ti ti-briefcase"
-                                text="Stakeholder"
-                                link="/tjsl/rekap-penyaluran/stakeholder"
-                                isActive={RouteActiveCheck(
-                                    urlAfterTjsl,
-                                    [
-                                        "rekap-penyaluran/stakeholder",
-                                        "rekap-penyaluran/stakeholder/detail",
-                                    ],
-                                    ["stakeholder"],
-                                    PermissionCheck([
-                                        PermissionTJSL.tjslRekapPenyaluranStakeholderView.toString(),
-                                    ]),
-                                )}
-                            />
-                        )}
+                                <MenuItem
+                                    icon="ti ti-briefcase"
+                                    text="Stakeholder"
+                                    link="/tjsl/rekap-penyaluran/stakeholder"
+                                    isActive={RouteActiveCheck(
+                                        urlAfterTjsl,
+                                        [
+                                            "rekap-penyaluran/stakeholder",
+                                            "rekap-penyaluran/stakeholder/detail",
+                                        ],
+                                        ["stakeholder"],
+                                        PermissionCheck([
+                                            PermissionTJSL.tjslRekapPenyaluranStakeholderView.toString(),
+                                        ]),
+                                    )}
+                                />
+                            )}
                         {PermissionCheck([
                             PermissionTJSL.tjslRekapPenyaluranLembagaPenerimaBantuanView.toString(),
                         ]) && (
-                            <MenuItem
-                                icon="fa fa-university"
-                                text="Lembaga Penerima Bantuan"
-                                link="/tjsl/rekap-penyaluran/lembaga-penerima-bantuan"
-                                isActive={RouteActiveCheck(
-                                    urlAfterTjsl,
-                                    [
-                                        "rekap-penyaluran/lembaga-penerima-bantuan",
-                                        "rekap-penyaluran/lembaga-penerima-bantuan/detail",
-                                    ],
-                                    ["lembaga-penerima-bantuan"],
-                                    PermissionCheck([
-                                        PermissionTJSL.tjslRekapPenyaluranLembagaPenerimaBantuanView.toString(),
-                                    ]),
-                                )}
-                            />
-                        )}
+                                <MenuItem
+                                    icon="fa fa-university"
+                                    text="Lembaga Penerima Bantuan"
+                                    link="/tjsl/rekap-penyaluran/lembaga-penerima-bantuan"
+                                    isActive={RouteActiveCheck(
+                                        urlAfterTjsl,
+                                        [
+                                            "rekap-penyaluran/lembaga-penerima-bantuan",
+                                            "rekap-penyaluran/lembaga-penerima-bantuan/detail",
+                                        ],
+                                        ["lembaga-penerima-bantuan"],
+                                        PermissionCheck([
+                                            PermissionTJSL.tjslRekapPenyaluranLembagaPenerimaBantuanView.toString(),
+                                        ]),
+                                    )}
+                                />
+                            )}
                         {PermissionCheck([
                             PermissionTJSL.tjslAnggaranViewOnly.toString(),
                         ]) && (
-                            <MenuItem
-                                icon="ti ti-briefcase"
-                                text="Anggaran Bantuan TJSL"
-                                link="/tjsl/anggaran-view"
-                                isActive={RouteActiveCheck(
-                                    urlAfterTjsl,
-                                    ["anggaran-view"],
-                                    ["anggaran"],
-                                    PermissionCheck([
-                                        PermissionTJSL.tjslAnggaranViewOnly.toString(),
+                                <MenuItem
+                                    icon="ti ti-briefcase"
+                                    text="Anggaran Bantuan TJSL"
+                                    link="/tjsl/anggaran-view"
+                                    isActive={RouteActiveCheck(
+                                        urlAfterTjsl,
+                                        ["anggaran-view"],
+                                        ["anggaran"],
+                                        PermissionCheck([
+                                            PermissionTJSL.tjslAnggaranViewOnly.toString(),
+                                        ]),
+                                    )}
+                                />
+                            )}
+                        <MenuItem
+                            icon="fa fa-pie-chart"
+                            text="Sektor Penyaluran"
+                            subMenuOpen={RouteActiveCheck(
+                                urlAfterTjsl,
+                                showSektorPenyaluran,
+                                ["stakeholder-umum"],
+                            )}
+                            submenuItems={[
+                                {
+                                    text: "Stakeholder Umum",
+                                    icon: "fa fa-university",
+                                    link: "/tjsl/sektor-penyaluran/stakeholder-umum",
+                                    isActive: RouteActiveCheck(
+                                        urlAfterTjsl,
+                                        ["stakeholder-umum"],
+                                        [
+                                            "sektor-penyaluran/stakeholder-umum",
+                                            "sektor-penyaluran/stakeholder-umum/detail",
+                                        ],
+                                    ),
+                                    havePermission: PermissionCheck([
+                                        PermissionTJSL.tjslSektorPenyaluranUmumView.toString(),
                                     ]),
-                                )}
-                            />
-                        )}
+                                },
+                            ]}
+                        />
+
                         <MenuItem
                             icon="ti ti-view-list-alt"
                             text="Master Data"

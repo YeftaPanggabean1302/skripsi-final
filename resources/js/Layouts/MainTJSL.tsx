@@ -135,7 +135,7 @@ const MainTJSL: React.FC<MainProps> = ({
             Toast.fire({
                 icon: "success", // Icon type: success
                 iconColor: "#016a4b",
-                title: props?.success,
+                title: typeof props?.success === "string" ? props.success : String(props.success),
             });
         }
 
@@ -161,7 +161,7 @@ const MainTJSL: React.FC<MainProps> = ({
             } else {
                 Toast.fire({
                     icon: "error",
-                    title: props.error,
+                    title: typeof props.error === "string" ? props.error : String(props.error),
                 });
             }
         }
