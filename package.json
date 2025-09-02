@@ -70,6 +70,8 @@
         "d3-scale-chromatic": "^3.0.0",
         "dompurify": "^2.4.0",
         "dotenv": "^16.0.1",
+        "highcharts": "^12.3.0",
+        "highcharts-react-official": "^3.2.2",
         "html2canvas": "^1.4.1",
         "jspdf": "^2.5.2",
         "lodash": "^4.17.21",

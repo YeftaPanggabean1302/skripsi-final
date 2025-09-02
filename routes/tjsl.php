@@ -25,6 +25,7 @@ use App\Http\Controllers\TJSL\UserManagement\IndexController  as UserManagementC
 use App\Http\Controllers\TJSL\Anggaran\IndexController as AnggaranController;
 use App\Http\Controllers\TJSL\RekapPenyaluran\LembagaPenerimaBantuan\IndexController as RekapPenyaluranLembagaPenerimaBantuanController;
 use App\Http\Controllers\TJSL\Stakeholder\StakeholderViewOnlyController as StakeholderViewOnly;
+use App\Http\Controllers\TJSL\SektorPenyaluran\StakeholderUmum\IndexController as StakeholderUmumController;
 
 Route::middleware('auth')->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
@@ -487,6 +488,24 @@ Route::middleware('auth')->group(function () {
         Route::prefix('stakeholder')->group(function () {
              Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_REKAP_PENYALURAN_STAKEHOLDER_VIEW)
                 ->get("/list", [StakeholderViewOnly::class, 'list'])->name("rekap-penyaluran.stakeholder.list");
+        });
+
+    });
+
+    Route::prefix('sektor-penyaluran')->group(function () {
+         Route::prefix('stakeholder-umum')->group(function () {
+             Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_SEKTOR_PENYALURAN_UMUM_VIEW)
+                ->get("/", [StakeholderUmumController::class, 'index'])->name("rekap-penyaluran.stakeholder-umum.index");
+        });
+
+        Route::prefix('stakeholder-umum')->group(function () {
+             Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_SEKTOR_PENYALURAN_UMUM_VIEW)
+                ->get("/show/{id}", [StakeholderUmumController::class, 'show'])->name("rekap-penyaluran.stakeholder-umum.show");
+        });
+
+        Route::prefix('stakeholder-umum')->group(function () {
+             Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_SEKTOR_PENYALURAN_UMUM_VIEW)
+                ->get("/get-data-total-bantuan", [StakeholderUmumController::class, 'getDataTotalBantuan'])->name("rekap-penyaluran.stakeholder-umum.get-data-total-bantuan");
         });
 
     });

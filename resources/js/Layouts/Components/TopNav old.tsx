@@ -108,7 +108,7 @@ const TopNav = ({ title, secondTitle = "", hasSecondTitle = false }) => {
         if (props?.success) {
             Toast.fire({
                 icon: "success", // Icon type: success
-                title: props?.success,
+                title: String(props?.success),
             });
         }
 
@@ -116,7 +116,7 @@ const TopNav = ({ title, secondTitle = "", hasSecondTitle = false }) => {
         if (props?.error) {
             Toast.fire({
                 icon: "error", // Icon type: error
-                title: props?.error,
+                title: String(props?.error),
             });
         }
 
@@ -193,9 +193,8 @@ const TopNav = ({ title, secondTitle = "", hasSecondTitle = false }) => {
                             }}
                         >
                             <i
-                                className={`fa fa-bell ${
-                                    newNotification ? "jiggle-bell" : ""
-                                }`}
+                                className={`fa fa-bell ${newNotification ? "jiggle-bell" : ""
+                                    }`}
                             ></i>
 
                             {newNotification && (

@@ -128,7 +128,7 @@ const TopNav = ({
         if (props?.success) {
             Toast.fire({
                 icon: "success", // Icon type: success
-                title: props?.success,
+                title: String(props?.success ?? ""),
             });
         }
 
@@ -136,7 +136,7 @@ const TopNav = ({
         if (props?.error) {
             Toast.fire({
                 icon: "error", // Icon type: error
-                title: props?.error,
+                title: String(props?.error ?? ""),
             });
         }
 
@@ -166,7 +166,7 @@ const TopNav = ({
                                                 <React.Fragment key={index}>
                                                     {" / "}
                                                     {index ===
-                                                    secondTitle.length - 1 ? (
+                                                        secondTitle.length - 1 ? (
                                                         <span
                                                             key={index}
                                                             className="active"
@@ -177,7 +177,7 @@ const TopNav = ({
                                                         <a
                                                             href={
                                                                 titleLinks[
-                                                                    index + 1
+                                                                index + 1
                                                                 ] ?? `#`
                                                             }
                                                         >
@@ -212,9 +212,8 @@ const TopNav = ({
                             }}
                         >
                             <i
-                                className={`fa fa-bell fs-5 title ${
-                                    newNotification ? "jiggle-bell" : ""
-                                }`}
+                                className={`fa fa-bell fs-5 title ${newNotification ? "jiggle-bell" : ""
+                                    }`}
                             ></i>
 
                             {newNotification && (
@@ -256,11 +255,10 @@ const TopNav = ({
                                         ) : (
                                             reminderList.map((row, index) => (
                                                 <div
-                                                    className={`new-reminder fs-8 ${
-                                                        !row.is_read
+                                                    className={`new-reminder fs-8 ${!row.is_read
                                                             ? "unread"
                                                             : ""
-                                                    } `}
+                                                        } `}
                                                     key={row.id}
                                                 >
                                                     <div className="notification">
