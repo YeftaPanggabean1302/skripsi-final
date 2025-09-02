@@ -94,7 +94,6 @@ const SearchEmail: React.FC<SearchEmailProperty> = ({
         if (fetcher) {
             try {
                 const data = await fetcher();
-                // Check for null, undefined, or empty object/array
                 if (
                     data === null ||
                     data === undefined ||
@@ -104,13 +103,14 @@ const SearchEmail: React.FC<SearchEmailProperty> = ({
                         Object.keys(data).length === 0)
                 ) {
                     setSyncError("Data tidak di temukan");
+                    onSyncSuccess?.(null); // Notify parent that email does not exist
                 } else {
                     setSyncError(null);
-                    // Pass both data and id (if available) to onSyncSuccess
                     onSyncSuccess?.(data, data?.id ?? null);
                 }
             } catch (e) {
                 setSyncError("Data tidak di temukan");
+                onSyncSuccess?.(null); // Notify parent that email does not exist
             }
         }
     };

@@ -374,10 +374,10 @@ const Create = () => {
         };
 
         switch (section) {
-            case "DPR":
+            case "Regulator":
                 return (
                     <>
-                        {/* DPR */}
+                        {/* Regulator */}
                         <div className="row justify-content-center mb-3">
                             <div className="col-6">
                                 <div className="form-group mb-0">

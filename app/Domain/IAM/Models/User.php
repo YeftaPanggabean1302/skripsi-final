@@ -33,6 +33,7 @@ class User extends Authenticatable
         'is_active',
         'phone_numbers',
         'whatsapp_number',
+        'posisi'
     ];
 
     /**
