@@ -23,6 +23,7 @@ const Edit = () => {
         whatsapp_number: detail?.whatsapp_number || "",
         peran: detail?.role_id || "",
         status: detail?.is_active !== undefined ? String(detail.is_active) : "",
+        posisi: detail?.posisi || "",
     });
 
     // Error state (for demonstration, can be extended)
@@ -109,7 +110,19 @@ const Edit = () => {
                             errorMessage={errors["nama"] || ""}
                         />
                     </div>
-                    <div className="col-6">
+                    <div className="col-3">
+                        <InputForm
+                            label="Posisi"
+                            name="posisi"
+                            placeholder="Masukkan posisi"
+                            type="text"
+                            onChange={handleChange("posisi")}
+                            value={form.posisi}
+                            errorMessage={errors["posisi"] || ""}
+                            readOnly={true}
+                        />
+                    </div>
+                    <div className="col-3">
                         <InputForm
                             label="Divisi"
                             name="divisi"

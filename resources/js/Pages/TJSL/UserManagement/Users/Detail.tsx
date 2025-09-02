@@ -54,6 +54,10 @@ const Detail = () => {
                                     { label: "Username", key: "username" },
                                     { label: "Divisi", key: "division" },
                                     {
+                                        label: "Posisi",
+                                        key: "posisi",
+                                    },
+                                    {
                                         label: "Nomor Telepon",
                                         key: "phone_numbers",
                                     },

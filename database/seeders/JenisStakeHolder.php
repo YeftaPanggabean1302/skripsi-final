@@ -15,7 +15,7 @@ class JenisStakeHolder extends Seeder
     public function run()
     {
         $data = [
-            ['nama' => 'DPR', 'created_by' => 1, 'updated_by' => 1],
+            ['nama' => 'Regulator', 'created_by' => 1, 'updated_by' => 1],
             ['nama' => 'DPD', 'created_by' => 1, 'updated_by' => 1],
             ['nama' => 'Kemenkeu', 'created_by' => 1, 'updated_by' => 1],
             ['nama' => 'Lembaga Pemerintah', 'created_by' => 1, 'updated_by' => 1],

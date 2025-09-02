@@ -297,6 +297,7 @@ class IndexController extends Controller
 
     public function userStore(Request $request)
     {
+
         try {
 
             $request->validate([
@@ -308,6 +309,7 @@ class IndexController extends Controller
                 'form.nomor_whatsapp' => 'nullable|string|max:30',
                 'form.peran' => 'required',
                 'form.status' => 'required|string|in:true,false',
+                'form.posisi' => 'nullable|string'
             ]);
 
             $user = User::create([
@@ -319,6 +321,7 @@ class IndexController extends Controller
                 'whatsapp_number' => $request->input('form.nomor_whatsapp'),
                 'role_id' => $request->input('form.peran'),
                 'is_active' => $request->input('form.status'),
+                'posisi' => $request->input('form.posisi'),
             ]);
 
             return redirect()->route("tjsl.users-management.index")->with('success', 'Data created successfully.');
@@ -353,6 +356,7 @@ class IndexController extends Controller
             'divisi' => '-',
             'nomor_telepon' => $findUser->Param9 ?? '',
             'username' => explode('@', $findUser->Email)[0],
+            'position' => $findUser->Param2 ?? '',
         ];
     }
 

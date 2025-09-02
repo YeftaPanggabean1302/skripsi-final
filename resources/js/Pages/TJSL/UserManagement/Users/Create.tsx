@@ -23,10 +23,14 @@ const Create = () => {
         nomor_whatsapp: "",
         peran: "",
         status: "",
+        posisi: "",
     });
 
     // Error state (for demonstration, can be extended)
     const [errors, setErrors] = useState({});
+
+    // Email existence state
+    const [mailNotExist, setMailNotExist] = useState(true);
 
     // Generic change handler
     const handleChange = (key: string) => (value: any) => {
@@ -74,7 +78,11 @@ const Create = () => {
                                         nomor_telepon: data.nomor_telepon ?? "",
                                         divisi: data.divisi ?? "",
                                         username: data.username ?? "",
+                                        posisi: data.position ?? "",
                                     }));
+                                    setMailNotExist(false);
+                                } else {
+                                    setMailNotExist(true);
                                 }
                             }}
                         />
@@ -106,7 +114,19 @@ const Create = () => {
                             errorMessage={errors["nama"] || ""}
                         />
                     </div>
-                    <div className="col-6">
+                    <div className="col-3">
+                        <InputForm
+                            label="Posisi"
+                            name="posisi"
+                            placeholder="Masukkan posisi"
+                            type="text"
+                            onChange={handleChange("posisi")}
+                            value={form.posisi}
+                            errorMessage={errors["posisi"] || ""}
+                            readOnly={true}
+                        />
+                    </div>
+                    <div className="col-3">
                         <InputForm
                             label="Divisi"
                             name="divisi"
@@ -194,6 +214,7 @@ const Create = () => {
                                 ]}
                                 url={EndPointRouteTJSL.UserMasterStore}
                                 setFieldError={setFieldError}
+                                disabled={mailNotExist} // Disable if email does not exist
                             />
                         </div>
                     </div>
