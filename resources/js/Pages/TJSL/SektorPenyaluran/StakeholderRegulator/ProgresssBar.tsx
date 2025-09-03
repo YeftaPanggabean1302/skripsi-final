@@ -33,7 +33,6 @@ const ProgressBar = ({ data }: ProgressBarData) => {
                     <strong style={{ color: "red" }}>* Last Updated :</strong>
                     {` ${data?.latestUpdate}`}
                 </span>
-                <
             </div>
             <div
                 className="d-flex justify-content-between"
