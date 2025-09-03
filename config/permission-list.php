@@ -341,13 +341,13 @@ return [
         PermissionConstant::TJSL_SURAT_PERNYATAAN_DELETE,
         PermissionConstant::TJSL_SURAT_PERNYATAAN_CHANGE_PIC,
     ],
-    'TJSL - SURVEY' => [
-        PermissionConstant::TJSL_SURVEY_VIEW,
-        PermissionConstant::TJSL_SURVEY_CREATE,
-        PermissionConstant::TJSL_SURVEY_EDIT,
-        PermissionConstant::TJSL_SURVEY_DELETE,
-        PermissionConstant::TJSL_SURVEY_CHANGE_PIC,
-    ],
+    // 'TJSL - SURVEY' => [
+    //     PermissionConstant::TJSL_SURVEY_VIEW,
+    //     PermissionConstant::TJSL_SURVEY_CREATE,
+    //     PermissionConstant::TJSL_SURVEY_EDIT,
+    //     PermissionConstant::TJSL_SURVEY_DELETE,
+    //     PermissionConstant::TJSL_SURVEY_CHANGE_PIC,
+    // ],
     'TJSL - MEMO PAYUNG' => [
         PermissionConstant::TJSL_MEMO_PAYUNG_VIEW,
         PermissionConstant::TJSL_MEMO_PAYUNG_CREATE,

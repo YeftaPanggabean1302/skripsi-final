@@ -26,6 +26,7 @@ use App\Http\Controllers\TJSL\Anggaran\IndexController as AnggaranController;
 use App\Http\Controllers\TJSL\RekapPenyaluran\LembagaPenerimaBantuan\IndexController as RekapPenyaluranLembagaPenerimaBantuanController;
 use App\Http\Controllers\TJSL\Stakeholder\StakeholderViewOnlyController as StakeholderViewOnly;
 use App\Http\Controllers\TJSL\SektorPenyaluran\StakeholderUmum\IndexController as StakeholderUmumController;
+use App\Http\Controllers\TJSL\SektorPenyaluran\StakeholderRegulator\IndexController as StakeholderRegulatorController;
 
 Route::middleware('auth')->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
@@ -493,7 +494,7 @@ Route::middleware('auth')->group(function () {
     });
 
     Route::prefix('sektor-penyaluran')->group(function () {
-         Route::prefix('stakeholder-umum')->group(function () {
+        Route::prefix('stakeholder-umum')->group(function () {
              Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_SEKTOR_PENYALURAN_UMUM_VIEW)
                 ->get("/", [StakeholderUmumController::class, 'index'])->name("rekap-penyaluran.stakeholder-umum.index");
         });
@@ -506,6 +507,11 @@ Route::middleware('auth')->group(function () {
         Route::prefix('stakeholder-umum')->group(function () {
              Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_SEKTOR_PENYALURAN_UMUM_VIEW)
                 ->get("/get-data-total-bantuan", [StakeholderUmumController::class, 'getDataTotalBantuan'])->name("rekap-penyaluran.stakeholder-umum.get-data-total-bantuan");
+        });
+
+        Route::prefix('stakeholder-regulator')->group(function () {
+             Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_SEKTOR_PENYALURAN_REGULATOR_VIEW)
+                ->get("/", [StakeholderRegulatorController::class, 'index'])->name("rekap-penyaluran.stakeholder-regulator.index");
         });
 
     });
