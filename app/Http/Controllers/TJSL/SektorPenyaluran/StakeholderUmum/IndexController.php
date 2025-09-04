@@ -2,20 +2,28 @@
 
 namespace App\Http\Controllers\TJSL\SektorPenyaluran\StakeholderUmum;
 
+use App\Domain\TJSL\MasterData\Models\AnggaranTjsl;
+use App\Domain\TJSL\MasterData\Models\AssessmentTJSL;
+use App\Domain\TJSL\MasterData\Models\JenisStakeholder;
+use App\Domain\TJSL\MasterData\Models\MemoPenyaluran;
+use App\Domain\TJSL\MasterData\Models\Proposal;
 use App\Domain\TJSL\MasterData\Models\Stakeholder;
+use App\Domain\TJSL\MasterData\Models\Tema;
+use App\Domain\TJSL\MasterData\Models\Wilayah;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
 class IndexController extends Controller
 {
-
     public function index()
     {
         $currentYear = date('Y');
+        $jenisStakeholder = JenisStakeholder::select('id as value', 'nama as label')->get();
 
         return Inertia::render('TJSL/SektorPenyaluran/StakeholderUmum/Index', [
-            'year' => $currentYear
+            'year' => $currentYear,
+            'jenisStakeholder' => $jenisStakeholder
         ]);
     }
 
@@ -36,11 +44,11 @@ class IndexController extends Controller
             $nama = $item['nama'];
             $jumlah = $item['termins_jumlah_sum'] ?? 0;
             if (!isset($groupedData[$nama])) {
-            $groupedData[$nama] = [
-                'name' => $nama,
-                'total' => 0,
-                'y' => 0,
-            ];
+                $groupedData[$nama] = [
+                    'name' => $nama,
+                    'total' => 0,
+                    'y' => 0,
+                ];
             }
             $groupedData[$nama]['total'] += $jumlah;
         }
@@ -54,58 +62,89 @@ class IndexController extends Controller
         return $groupedData ? array_values($groupedData) : [];
     }
 
-    public function create()
+    public function anggaranPerSektor(Request $request)
     {
-        //
+        if (!$request->tahun) {
+            return [];
+        }
+
+        $data = AssessmentTJSL::with('proposal.stakeholder', 'proposal.spmPum')
+            ->whereHas('proposal.stakeholder', function ($query) {
+                $query->where('jenis_stakeholder_id', request()->stakeholderType);
+            })
+            ->where('tahun_penyaluran', $request->tahun)->get()
+            ->groupBy('tema_id')
+            ->map(function ($group, $temaId) {
+                $anggaran = AnggaranTjsl::whereHas('anggaranDetails', function ($query) use ($temaId) {
+                    $query->where('tema_id', $temaId);
+                })->where('tahun', $group->first()->tahun_penyaluran)->first()->anggaranDetails->first()->alokasi ?? 0;
+                $komintment = 0;
+                $realisasi = 0;
+                foreach ($group as $item) {
+                    if ($item->memo_penyaluran_ke) {
+                        $checkIfexists = MemoPenyaluran::where('penyaluran_ke', $item->memo_penyaluran_ke)->first();
+                        if ($checkIfexists) {
+                            $komintment += $item->jumlah_bantuan_disetujui;
+                        }
+                    }
+
+                    if ($item->proposal->spmPum) {
+                        $realisasi += $item->jumlah_bantuan_disetujui;
+                    }
+                }
+
+                // check spmPum
+                return [
+                    'tema_id' => $temaId,
+                    'jenis_stakeholder' => $group->first()->proposal->stakeholder->jenis_stakeholder->id,
+                    'tema_nama' => Tema::find($temaId)?->tema,
+                    'count' => $group->count(),
+                    'alokasi' => (int)$anggaran,
+                    'komitment' => (int)$komintment,
+                    'realisasi' => (int)$realisasi
+                ];
+            })->values();
+
+        if ($data) {
+            $anggaran = [
+                'category' => $data->pluck('tema_nama')->toArray(),
+                'alokasi' => $data->pluck('alokasi')->toArray(),
+                'komitment' => $data->pluck('komitment')->toArray(),
+                'realisasi' => $data->pluck('realisasi')->toArray()
+            ];
+        }
+
+        return $anggaran ?? [];
     }
 
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
-    public function store(Request $request)
+    public function anggaranPenyebaranWilayah(Request $request)
     {
-        //
-    }
+        $data = Proposal::with('spmPum')
+            ->whereHas('spmPum', function ($query) {
+                $query->whereHas('status', function ($query) {
+                    $query->where('status', 'selesai');
+                });
+            })
+            ->whereHas('stakeholder', function ($query) use ($request) {
+                $query->where('jenis_stakeholder_id', $request->stakeholderType);
+            })
+            ->whereBetween('tahun', [$request->startYear, $request->endYear])
+            ->get()
+            ->groupBy('wilayah_id')->map(function ($group) {
+                return [
+                    'name' => $group->first()->wilayah->nama,
+                    'total' => $group->sum('jumlah_bantuan'),
+                ];
+            })->values();
 
-    public function show(Request $request, $id)
-    {
-        dd($request->all(), $id);
-    }
+        $totalKeseluruhan = $data->sum('total');
 
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function edit($id)
-    {
-        //
-    }
+        // Hitung persentase dari total keseluruhan
+        $data = $data->map(function ($item) use ($totalKeseluruhan) {
+            $item['y'] = $totalKeseluruhan > 0 ? round(($item['total'] / $totalKeseluruhan) * 100, 2) : 0;
+            return $item;
+        });
 
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function update(Request $request, $id)
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function destroy($id)
-    {
-        //
+        return $data ?? [];
     }
 }

@@ -333,4 +333,6 @@ export const EndPointRouteTJSL = {
     BastChangePic: "/tjsl/bast/edit-pic",
 
     SektorPenyaluranStakeholderUmumGetDataTotalBantuan: "/tjsl/sektor-penyaluran/stakeholder-umum/get-data-total-bantuan",
+    SektorPenyaluranStakeholderUmumAnggaranPerSektor: "/tjsl/sektor-penyaluran/stakeholder-umum/get-anggaran-per-sektor",
+    SektorPenyaluranStakeholderUmumAnggaranPerWilayah: "/tjsl/sektor-penyaluran/stakeholder-umum/get-anggaran-per-wilayah",
 };

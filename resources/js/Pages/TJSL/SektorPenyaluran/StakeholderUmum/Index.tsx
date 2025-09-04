@@ -8,72 +8,106 @@ import { YearList } from "@/Enums/YearList";
 import PieDonutChart from "@/Components/TJSL/Components/Chart/PieDonutChart";
 import axios from "axios";
 import { usePage } from "@inertiajs/inertia-react";
+import ChartBudgetBySector from "@/Components/TJSL/Components/Chart/ChartBudgetBySector";
+import { set } from "lodash";
 
 interface ChartData {
-    name: string;
-    y: number;
-    custom: {
-        total: number;
-    };
-    color: string | Highcharts.GradientColorObject;
+    bantuanPerSektor: any;
+}
+
+interface AnggaranPerSektor {
+    anggaran: any; // Adjust type as needed
+}
+
+interface AnggaranPerWilayah {
+    anggaranPerWilayah: any; // Adjust type as needed
 }
 
 const Index = () => {
     const { props } = usePage();
 
-    const [yearFilter, setYearFilter] = useState<any>("");
+    const [yearFilter, setYearFilter] = useState<any>(props.year);
     const [showAnimated, setShowAnimated] = useState(false);
-    const [chartData, setChartData] = useState<ChartData[]>([]);
+    const [chartData, setChartData] = useState<ChartData | null>(null);
     const [isLoading, setIsLoading] = useState(false);
-
-    // Gradient colors array
-    const gradientColors = [
-        { linearGradient: { x1: 0, y1: 0, x2: 1, y2: 1 }, stops: [[0, '#6dd5ed'], [1, '#2193b0']] },
-        { linearGradient: { x1: 0, y1: 0, x2: 1, y2: 1 }, stops: [[0, '#f7971e'], [1, '#ffd200']] },
-        { linearGradient: { x1: 0, y1: 0, x2: 1, y2: 1 }, stops: [[0, '#f857a6'], [1, '#ff5858']] },
-        { linearGradient: { x1: 0, y1: 0, x2: 1, y2: 1 }, stops: [[0, '#43cea2'], [1, '#185a9d']] },
-        { linearGradient: { x1: 0, y1: 0, x2: 1, y2: 1 }, stops: [[0, '#ff9966'], [1, '#ff5e62']] },
-        { linearGradient: { x1: 0, y1: 0, x2: 1, y2: 1 }, stops: [[0, '#56ab2f'], [1, '#a8e063']] },
-        { linearGradient: { x1: 0, y1: 0, x2: 1, y2: 1 }, stops: [[0, '#614385'], [1, '#516395']] },
-        { linearGradient: { x1: 0, y1: 0, x2: 1, y2: 1 }, stops: [[0, '#eacda3'], [1, '#d6ae7b']] },
-        { linearGradient: { x1: 0, y1: 0, x2: 1, y2: 1 }, stops: [[0, '#fbc2eb'], [1, '#a6c1ee']] },
-    ];
+    const [anggaran, setAnggaran] = useState<AnggaranPerSektor | null>(null);
+    const [anggaranPerWilayah, setAnggaranPerWilayah] = useState<AnggaranPerWilayah | null>(null);
+    const [selectedStakeholder, setSelectedStakeholder] = useState<any>(
+        (Array.isArray(props.jenisStakeholder) && props.jenisStakeholder.length > 0)
+            ? props.jenisStakeholder[0].value
+            : null
+    );
+    const [startYearFilter, setStartYearFilter] = useState<any>(props.year);
+    const [endYearFilter, setEndYearFilter] = useState<any>(props.year);
+    const [selectedStakeholderWilayah, setSelectedStakeholderWilayah] = useState<any>(
+        (Array.isArray(props.jenisStakeholder) && props.jenisStakeholder.length > 0)
+            ? props.jenisStakeholder[0].value
+            : null
+    );
+    const stakeholderType = props.jenisStakeholder;
 
     useEffect(() => {
-        setYearFilter(props.year);
         setShowAnimated(false);
+        fetchAnggaranPerSektor(yearFilter, selectedStakeholder);
+        fetchDetails(yearFilter);
+        fetchAnggaranPerWilayah(startYearFilter, endYearFilter, selectedStakeholderWilayah);
         const timer = setTimeout(() => setShowAnimated(true), 50);
 
         return () => clearTimeout(timer);
-    }, []);
+    }, [yearFilter, selectedStakeholder, startYearFilter, endYearFilter, selectedStakeholderWilayah]);
 
-    useEffect(() => {
-        const fetchDetails = async () => {
-            setIsLoading(true);
-            try {
-                const res = await axios.get(
-                    `${EndPointRouteTJSL.SektorPenyaluranStakeholderUmumGetDataTotalBantuan}`,
-                    { params: { tahun: yearFilter } }
-                );
-                if (res.data) {
-                    setChartData(Array.isArray(res.data)
-                        ? res.data.map((item: any, idx: number) => ({
-                            name: item.name,
-                            y: item.y,
-                            custom: { total: item.total ?? 0 },
-                            color: gradientColors[idx % gradientColors.length] as any,
-                        }))
-                        : []);
-                }
-            } catch (e) {
-                // Optionally handle error
-            } finally {
-                setIsLoading(false);
+    const fetchDetails = async (tahun) => {
+        // setIsLoading(true);
+        try {
+            const res = await axios.get(
+                `${EndPointRouteTJSL.SektorPenyaluranStakeholderUmumGetDataTotalBantuan}`,
+                { params: { tahun: tahun } }
+            );
+            if (res.data) {
+                setChartData(res.data);
             }
-        };
+        } catch (e) {
+            // Optionally handle error
+        } finally {
+            // setIsLoading(false);
+        }
+    };
 
-        fetchDetails();
-    }, [yearFilter]);
+    const fetchAnggaranPerSektor = async (tahun, stakeholderType) => {
+        // setIsLoading(true);
+        try {
+            const res = await axios.get(
+                `${EndPointRouteTJSL.SektorPenyaluranStakeholderUmumAnggaranPerSektor}`,
+                { params: { tahun: tahun, stakeholderType: stakeholderType } }
+            );
+
+            if (res.data) {
+                setAnggaran(res.data);
+            }
+        } catch (e) {
+            // Optionally handle error
+        } finally {
+            // setIsLoading(false);
+        }
+    };
+
+    const fetchAnggaranPerWilayah = async (startYear, endYear, stakeholderType) => {
+        // setIsLoading(true);
+        try {
+            const res = await axios.get(
+                `${EndPointRouteTJSL.SektorPenyaluranStakeholderUmumAnggaranPerWilayah}`,
+                { params: { startYear: startYear, endYear: endYear, stakeholderType: stakeholderType } }
+            );
+
+            if (res.data) {
+                setAnggaranPerWilayah(res.data);
+            }
+        } catch (e) {
+            // Optionally handle error
+        } finally {
+            // setIsLoading(false);
+        }
+    };
 
     return (
         <MainTJSL
@@ -120,7 +154,7 @@ const Index = () => {
                                 Grafik Data Bantuan TJSL Per-Stakeholder
                             </div>
                             <div>
-                                <PieDonutChart chartData={chartData} isLoading={isLoading} />
+                                <PieDonutChart chartData={chartData} height={500} />
                             </div>
 
                         </CardNoHeader>
@@ -136,8 +170,56 @@ const Index = () => {
                                 transition: "opacity 0.6s ease, transform 0.6s cubic-bezier(.68,-0.55,.27,1.55)",
                             }}
                         >
-                            <div className="fs-7 fw-bold">
-                                Grafik Data Bantuan TJSL Per-Stakeholder
+                            <div>
+                                <div className="d-flex justify-content-between">
+                                    <div className="fs-7 fw-bold">Grafik Anggaran Per-Sektor</div>
+                                    <div className="d-flex align-items-center mb-3 p-2" style={{ backgroundColor: '#1e293b', borderRadius: '40px' }}>
+                                        <div className="d-flex align-items-center mx-2">
+                                            <div style={{
+                                                width: 14,
+                                                height: 12,
+                                                backgroundColor: '#7b83f7',
+                                                borderRadius: '50%',
+                                                marginRight: 6,
+                                            }}></div>
+                                            <span className="fs-9 text-white">Alokasi</span>
+                                        </div>
+                                        <div className="d-flex align-items-center mx-2">
+                                            <div style={{
+                                                width: 14,
+                                                height: 12,
+                                                backgroundColor: '#f57b3f',
+                                                borderRadius: '50%',
+                                                marginRight: 6,
+                                            }}></div>
+                                            <span className="fs-9 text-white">Komitmen</span>
+                                        </div>
+                                        <div className="d-flex align-items-center mx-2">
+                                            <div style={{
+                                                width: 14,
+                                                height: 12,
+                                                backgroundColor: '#3ff579',
+                                                borderRadius: '50%',
+                                                marginRight: 6,
+                                            }}></div>
+                                            <span className="fs-9 text-white">Realisasi</span>
+                                        </div>
+                                    </div>
+                                    <div className="d-flex align-items-center" style={{ marginTop: '-16px' }}>
+                                        <FilterBox
+                                            items={Array.isArray(stakeholderType) ? stakeholderType : []}
+                                            onChange={setSelectedStakeholder}
+                                            defaultValue={selectedStakeholder}
+                                            placeholderOptions={"Stakeholder"}
+                                            selectAll={true}
+                                            addStyle={{
+                                                fontSize: "0.9rem",
+                                                minWidth: "fit-content",
+                                            }}
+                                        />
+                                    </div>
+                                </div>
+                                <ChartBudgetBySector anggaran={anggaran} height={200} />
                             </div>
 
                         </CardNoHeader>
@@ -151,10 +233,49 @@ const Index = () => {
                                 transition: "opacity 0.6s ease, transform 0.6s cubic-bezier(.68,-0.55,.27,1.55)",
                             }}
                         >
-                            <div className="fs-7 fw-bold">
-                                Grafik Data Bantuan TJSL Per-Stakeholder
+                            <div className="d-flex justify-content-between">
+                                <div className="fs-7 fw-bold">Grafik Anggaran Penyebaran Wilayah</div>
+                                <div className="d-flex align-items-center" style={{ marginTop: '-16px' }}>
+                                    <FilterBox
+                                        items={YearList}
+                                        onChange={setStartYearFilter}
+                                        defaultValue={startYearFilter}
+                                        placeholderOptions={"Year"}
+                                        selectAll={true}
+                                        addStyle={{
+                                            fontSize: "0.9rem",
+                                            minWidth: "fit-content",
+                                        }}
+                                    />
+                                    &nbsp;-&nbsp;
+                                    <FilterBox
+                                        items={YearList}
+                                        onChange={setEndYearFilter}
+                                        defaultValue={endYearFilter}
+                                        placeholderOptions={"Year"}
+                                        selectAll={true}
+                                        addStyle={{
+                                            fontSize: "0.9rem",
+                                            minWidth: "fit-content",
+                                        }}
+                                    />
+                                    &nbsp;&nbsp;
+                                    <FilterBox
+                                        items={Array.isArray(stakeholderType) ? stakeholderType : []}
+                                        onChange={setSelectedStakeholderWilayah}
+                                        defaultValue={selectedStakeholderWilayah}
+                                        placeholderOptions={"Stakeholder"}
+                                        selectAll={true}
+                                        addStyle={{
+                                            fontSize: "0.9rem",
+                                            minWidth: "fit-content",
+                                        }}
+                                    />
+                                </div>
                             </div>
-
+                            <div>
+                                <PieDonutChart chartData={anggaranPerWilayah} height={200} />
+                            </div>
                         </CardNoHeader>
                     </div>
                 </div>
