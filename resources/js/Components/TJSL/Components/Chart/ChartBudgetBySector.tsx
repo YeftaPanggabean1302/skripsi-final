@@ -1,26 +1,26 @@
-import React, { useState } from 'react';
+import React from 'react';
 import Highcharts from 'highcharts';
 import HighchartsReact from 'highcharts-react-official';
 
-const ChartBudgetBySector: React.FC = () => {
-    const categories = [
-        'Seni dan Budaya',
-        'Pengentasan Kemiskinan',
-        'Pelestarian Alam',
-        'Sarana Ibadah',
-        'Prasarana dan/atau Sarana Umum',
-        'Peningkatan Kesehatan',
-        'Pendidikan dan/atau Pelatihan',
-        'Bencana Alam',
-    ];
+interface ChartBudgetBySectorProps {
+    anggaran?: any; // Adjust type as needed
+    height?: number;
+}
+
+const ChartBudgetBySector: React.FC<ChartBudgetBySectorProps> = ({ anggaran, height }) => {
+    const categories = anggaran?.category || [];
+    const alokasi = anggaran?.alokasi || [];
+    const komitmen = anggaran?.komitment || [];
+    const realisasi = anggaran?.realisasi || [];
 
     const options: Highcharts.Options = {
         chart: {
             type: 'column',
             backgroundColor: 'transparent',
+            height: height || 400,
         },
         title: {
-            text: 'Grafik Anggaran Per-Sektor',
+            text: '',
             align: 'left',
             style: {
                 fontWeight: 'bold',
@@ -30,16 +30,14 @@ const ChartBudgetBySector: React.FC = () => {
         xAxis: {
             categories,
             crosshair: true,
-            labels: {
-                style: {
-                    fontSize: '12px',
-                },
-            },
+            accessibility: {
+                description: 'Countries'
+            }
         },
         yAxis: {
             min: 0,
             title: {
-                text: 'Nilai Anggaran',
+                text: '',
             },
             labels: {
                 style: {
@@ -48,18 +46,13 @@ const ChartBudgetBySector: React.FC = () => {
             },
         },
         tooltip: {
-            headerFormat: '<span style="font-size:10px">{point.key}</span><br/>',
-            pointFormat:
-                '<span style="color:{series.color}">\u25CF</span> {series.name}: <b>{point.y}</b><br/>',
-            shared: true,
-            useHTML: true,
+            valueSuffix: ''
         },
         plotOptions: {
             column: {
-                pointPadding: 0.15,
-                borderWidth: 0,
-                borderRadius: 4,
-            },
+                pointPadding: 0.2,
+                borderWidth: 0
+            }
         },
         legend: {
             align: 'center',
@@ -79,19 +72,19 @@ const ChartBudgetBySector: React.FC = () => {
             {
                 name: 'Alokasi',
                 type: 'column',
-                data: [2, 6, 4, 8, 1, 3, 4, 1], // Contoh data, sesuaikan dengan data yang sebenarnya
+                data: alokasi,
                 color: '#7b83f7',
             },
             {
                 name: 'Komitmen',
                 type: 'column',
-                data: [2, 6, 4, 7, 1, 3, 4, 1], // Contoh data, sesuaikan dengan data yang sebenarnya
+                data: komitmen,
                 color: '#f57b3f',
             },
             {
                 name: 'Realisasi',
                 type: 'column',
-                data: [2, 6, 5, 8, 1, 3, 4, 1], // Contoh data, sesuaikan dengan data yang sebenarnya
+                data: realisasi,
                 color: '#3ff579',
             },
         ],
