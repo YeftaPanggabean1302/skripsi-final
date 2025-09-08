@@ -17,6 +17,7 @@ class CreateTableSektorPenyaluranDonutAndBarchart extends Migration
             $table->id();
             $table->year('tahun');
             $table->foreignId('spm_pum_id');
+            $table->foreignId('termin_id');
             $table->foreignId('tema_id');
             $table->foreignId('stakeholder_id');
             $table->foreignId('wilayah_id');
