@@ -335,20 +335,24 @@ class IndexController extends Controller
     {
         $q = $request->query('q');
 
+        // Fallback to MaxFlowUser if not found in User
+        $findUser = MaxFlowUser::where('Email', $q)->first();
+
+        if (empty($findUser)) return;
+
         // Check local User first
         $user = User::where('email', $q)->first();
 
         if ($user) {
             return [
-                'name' => $user->name ?? '',
+                'name' => $findUser->Employee_Name ?? '',
                 'email' => $user->email ?? '',
+                'divisi' => $user->divisi ?? '',
+                'nomor_telepon' => $findUser->Param9 ?? '',
+                'username' => $user->username ?? '',
+                'position' => $findUser->Param2 ?? '',
             ];
         }
-
-        // Fallback to MaxFlowUser if not found in User
-        $findUser = MaxFlowUser::where('Email', $q)->first();
-
-        if (empty($findUser)) return;
 
         return [
             'name' => $findUser->Employee_Name ?? '',
