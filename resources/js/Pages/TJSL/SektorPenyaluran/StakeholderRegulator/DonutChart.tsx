@@ -150,6 +150,9 @@ const DonutChart: React.FC<DonutChartProps> = ({
         chart: {
             type: "pie",
             height: height || 300,
+            style: {
+                overflow: "visible", // Ensure chart container allows overflow
+            },
         },
         title: {
             text: "",
@@ -162,6 +165,8 @@ const DonutChart: React.FC<DonutChartProps> = ({
                 dataLabels: {
                     enabled: true,
                     distance: 30,
+                    overflow: "justify", // Force all labels to be shown, even outside plot area
+                    crop: false, // Prevent cropping of labels
                     formatter: function () {
                         // @ts-ignore
                         return `${this.point.name}<br/>${this.point.y}%`;
@@ -212,7 +217,13 @@ const DonutChart: React.FC<DonutChartProps> = ({
     };
 
     return (
-        <div style={{ textAlign: "center", position: "relative" }}>
+        <div
+            style={{
+                textAlign: "center",
+                position: "relative",
+                overflow: "visible",
+            }}
+        >
             <div style={{ opacity: 1, pointerEvents: "auto" }}>
                 <HighchartsReact
                     ref={chartComponentRef}
