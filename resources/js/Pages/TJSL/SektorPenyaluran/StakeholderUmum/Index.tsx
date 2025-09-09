@@ -221,6 +221,7 @@ const Index = () => {
                                                 fontSize: "0.9rem",
                                                 minWidth: "fit-content",
                                             }}
+                                            HasSelectedAll={false}
                                         />
                                     </div>
                                 </div>
@@ -275,6 +276,7 @@ const Index = () => {
                                             fontSize: "0.9rem",
                                             minWidth: "fit-content",
                                         }}
+                                        HasSelectedAll={false}
                                     />
                                 </div>
                             </div>
@@ -300,10 +302,10 @@ const Index = () => {
                         addStyle={{ minWidth: "60vw", minHeight: "70vh" }}
                     >
                         <TableTJSL
-                            linkAdd={`${RouteTJSL.CreateStakeholder}`}
-                            linkDetail={`${RouteTJSL.DetailStakeholder}`}
+                            linkAdd={``}
+                            linkDetail={``}
                             columns={TabledataDetailWilayah}
-                            apiEndpoint={`${EndPointRouteTJSL.SektorPenyaluranStakeholderUmumGetDataDetailWilayah}?wilayah=${selectedPoint ? selectedPoint.options.name : ''}`}
+                            apiEndpoint={`${EndPointRouteTJSL.SektorPenyaluranStakeholderUmumGetDataDetailWilayah}?wilayah=${selectedPoint ? selectedPoint.options.name : ''}&startYear=${startYearFilter}&endYear=${endYearFilter}&stakeholderType=${selectedStakeholderWilayah}`}
                             showStatusFilter={false}
                             showYearFilter={false}
                             showSearch={false}

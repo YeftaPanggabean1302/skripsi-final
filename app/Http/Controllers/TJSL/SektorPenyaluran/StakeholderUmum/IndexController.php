@@ -121,7 +121,7 @@ class IndexController extends Controller
 
     public function anggaranPenyebaranWilayah(Request $request)
     {
-        $data = Proposal::with('spmPum')
+        $data = Proposal::with('spmPum', 'fpkk')
             ->whereHas('spmPum', function ($query) {
                 $query->whereHas('status', function ($query) {
                     $query->whereIn('status', ['Selesai', 'Diproses']);
@@ -131,11 +131,22 @@ class IndexController extends Controller
                 $query->where('jenis_stakeholder_id', $request->stakeholderType);
             })
             ->whereBetween('tahun', [$request->startYear, $request->endYear])
+            ->whereNull('deleted_at')
             ->get()
             ->groupBy('wilayah_id')->map(function ($group) {
+                $total = 0;
+                foreach ($group as $item) {
+                    if (!$item->fpkk) {
+                        continue;
+                    }
+
+                    $total += $item->fpkk->termins->whereNotNull('kwitansi')->sum('nominal');
+                }
+
                 return [
                     'name' => $group->first()->wilayah->nama,
-                    'total' => $group->sum('jumlah_bantuan'),
+                    'total' => $total,
+                    // harus dari termin
                 ];
             })->values();
 
@@ -158,13 +169,24 @@ class IndexController extends Controller
                 'proposal_tjsl.program_kegiatan',
                 'proposal_tjsl.jumlah_bantuan as jumlah_anggaran',
                 'stakeholder_tjsl.nama_pengusul as nama_pengusul',
-                'stakeholder_tjsl.nama_lembaga as nama_lembaga_penerimabantuan',
+                'lembaga_penerima_bantuan_tjsl.nama as nama_lembaga_penerimabantuan',
             )
             ->leftJoin('stakeholder_tjsl', 'proposal_tjsl.stakeholder_id', '=', 'stakeholder_tjsl.id')
-            ->leftJoin('wilayah_tjsl', 'proposal_tjsl.wilayah_id', '=', 'wilayah_tjsl.id');
+            ->leftJoin('lembaga_penerima_bantuan_tjsl', 'proposal_tjsl.lembaga_penerima_bantuan_id', '=', 'lembaga_penerima_bantuan_tjsl.id')
+            ->leftJoin('status_tjsl', 'proposal_tjsl.status_proposal_id', '=', 'status_tjsl.id')
+            ->leftJoin('wilayah_tjsl', 'proposal_tjsl.wilayah_id', '=', 'wilayah_tjsl.id')
+            ->whereIn('status_tjsl.status', ['Selesai', 'Diproses', 'Disetujui']);
+
+        if ($request->has('stakeholderType') && !empty($request->input("stakeholderType"))) {
+            $query->where('stakeholder_tjsl.jenis_stakeholder_id', $request->input("stakeholderType"));
+        }
 
         if ($request->has('wilayah') && !empty($request->input("wilayah"))) {
             $query->where('wilayah_tjsl.nama', $request->input("wilayah"));
+        }
+
+        if ($request->has('startYear') && $request->has('endYear') && !empty($request->input("startYear")) && !empty($request->input("endYear"))) {
+            $query->whereBetween('proposal_tjsl.tahun', [$request->input("startYear"), $request->input("endYear")]);
         }
 
         // Filter by search term if provided
