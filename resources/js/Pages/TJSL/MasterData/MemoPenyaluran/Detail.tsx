@@ -90,11 +90,11 @@ const Detail = () => {
     React.useEffect(() => {
         if (details && details.penyaluran_ke) {
             setTableApiEndpoint(
-                `${RouteTJSL.DetailMemoPenyaluranSektor}?penyaluran_ke=${details.penyaluran_ke}`,
+                `${RouteTJSL.DetailMemoPenyaluranSektor}?penyaluran_ke=${details.penyaluran_ke}&tahun=${details.tahun}`,
             );
             axios
                 .get(
-                    `${EndPointRouteTJSL.MemoPenyaluranGetSektorName}?penyaluran_ke=${details.penyaluran_ke}`,
+                    `${EndPointRouteTJSL.MemoPenyaluranGetSektorName}?penyaluran_ke=${details.penyaluran_ke}&tahun=${details.tahun}`,
                 )
                 .then((res) => {
                     const sektorOptions = (res.data || []).map((item: any) => ({

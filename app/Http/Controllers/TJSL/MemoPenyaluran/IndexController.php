@@ -98,6 +98,7 @@ class IndexController extends Controller
     {
         // Get id for Selesai Status
         $status = StatusTJSL::where('status', 'Selesai')->first();
+        $tahun = $request->input('tahun', date('Y'));
 
         $query = AssessmentTJSL::query()
             ->select([
@@ -106,6 +107,7 @@ class IndexController extends Controller
                 'tema_tjsl.tema as tema',
                 'assessment_tjsl.jumlah_bantuan_disetujui as anggaran_yang_disetujui',
             ])
+            ->where('assessment_tjsl.tahun_penyaluran', $tahun)
             ->join('proposal_tjsl', 'assessment_tjsl.proposal_id', '=', 'proposal_tjsl.id')
             ->leftJoin('lembaga_penerima_bantuan_tjsl', 'proposal_tjsl.lembaga_penerima_bantuan_id', '=', 'lembaga_penerima_bantuan_tjsl.id')
             ->leftJoin('tema_tjsl', 'assessment_tjsl.tema_id', '=', 'tema_tjsl.id');
@@ -113,13 +115,10 @@ class IndexController extends Controller
         if ($request->has('penyaluran_ke') && !empty($request->input('penyaluran_ke'))) {
             $query->where('assessment_tjsl.memo_penyaluran_ke', $request->input('penyaluran_ke'));
         }
+
         // Filter by sektor if provided
         if ($request->has('sektor') && !empty($request->input('sektor'))) {
             $query->where('tema_tjsl.tema', $request->input('sektor'));
-        }
-        // Filter by tahun proposal
-        if ($request->has('tahun') && !empty($request->input('tahun'))) {
-            $query->where('proposal_tjsl.tahun', $request->input('tahun'));
         }
 
         // Filter by status

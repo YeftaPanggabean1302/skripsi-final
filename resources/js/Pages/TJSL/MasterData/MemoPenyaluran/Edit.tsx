@@ -95,11 +95,11 @@ const Edit = ({
     React.useEffect(() => {
         if (formState.memo_penyaluran_ke) {
             setTableApiEndpoint(
-                `${RouteTJSL.DetailMemoPenyaluranSektor}?penyaluran_ke=${formState.memo_penyaluran_ke}`,
+                `${RouteTJSL.DetailMemoPenyaluranSektor}?penyaluran_ke=${formState.memo_penyaluran_ke}&tahun=${formState.tahun}`,
             );
             axios
                 .get(
-                    `${EndPointRouteTJSL.MemoPenyaluranGetSektorName}?penyaluran_ke=${formState.memo_penyaluran_ke}`,
+                    `${EndPointRouteTJSL.MemoPenyaluranGetSektorName}?penyaluran_ke=${formState.memo_penyaluran_ke}&tahun=${formState.tahun}`,
                 )
                 .then((res) => {
                     const sektorOptions = (res.data || []).map((item: any) => ({
