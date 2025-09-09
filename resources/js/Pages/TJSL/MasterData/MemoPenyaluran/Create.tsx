@@ -182,7 +182,7 @@ const Create = () => {
             );
 
             Axios.get(
-                `${EndPointRouteTJSL.MemoPenyaluranGetSektorName}?penyaluran_ke=${formMemoPenyaluran.penyaluran_ke}`,
+                `${EndPointRouteTJSL.MemoPenyaluranGetSektorName}?penyaluran_ke=${formMemoPenyaluran.penyaluran_ke}&tahun=${formMemoPenyaluran.tahun}`,
             )
                 .then((res) => {
                     const sektorOptions = (res.data || []).map((item) => ({
