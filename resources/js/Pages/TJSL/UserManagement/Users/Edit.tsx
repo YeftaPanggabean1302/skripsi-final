@@ -84,7 +84,7 @@ const Edit = () => {
                                     setForm((prev) => ({
                                         ...prev,
                                         nama: data.name ?? "",
-                                        nomor_telepon: data.nomor_telepon ?? "",
+                                        phone_numbers: data.nomor_telepon ?? "",
                                         divisi: data.divisi ?? "",
                                         username: data.username ?? "",
                                         posisi: data.position ?? "",
