@@ -519,6 +519,11 @@ Route::middleware('auth')->group(function () {
                 ->get("/get-anggaran-per-wilayah", [StakeholderUmumController::class, 'anggaranPenyebaranWilayah'])->name("rekap-penyaluran.stakeholder-umum.get-anggaran-per-wilayah");
         });
 
+        Route::prefix('stakeholder-umum')->group(function () {
+             Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_SEKTOR_PENYALURAN_UMUM_VIEW)
+                ->get("/get-data-detail-wilayah", [StakeholderUmumController::class, 'dataDetailWilayah'])->name("rekap-penyaluran.stakeholder-umum.get-data-detail-wilayah");
+        });
+
         Route::prefix('stakeholder-regulator')->group(function () {
              Route::middleware('permissiontjsl:' . PermissionConstant::TJSL_SEKTOR_PENYALURAN_REGULATOR_VIEW)
                 ->get("/", [StakeholderRegulatorController::class, 'index'])->name("rekap-penyaluran.stakeholder-regulator.index");

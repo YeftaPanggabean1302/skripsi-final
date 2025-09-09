@@ -335,4 +335,5 @@ export const EndPointRouteTJSL = {
     SektorPenyaluranStakeholderUmumGetDataTotalBantuan: "/tjsl/sektor-penyaluran/stakeholder-umum/get-data-total-bantuan",
     SektorPenyaluranStakeholderUmumAnggaranPerSektor: "/tjsl/sektor-penyaluran/stakeholder-umum/get-anggaran-per-sektor",
     SektorPenyaluranStakeholderUmumAnggaranPerWilayah: "/tjsl/sektor-penyaluran/stakeholder-umum/get-anggaran-per-wilayah",
+    SektorPenyaluranStakeholderUmumGetDataDetailWilayah: "/tjsl/sektor-penyaluran/stakeholder-umum/get-data-detail-wilayah",
 };

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\TJSL\SektorPenyaluran\StakeholderUmum;
 
+use App\Domain\TJSL\MasterData\Models\AnggaranDetailTjsl;
 use App\Domain\TJSL\MasterData\Models\AnggaranTjsl;
 use App\Domain\TJSL\MasterData\Models\AssessmentTJSL;
 use App\Domain\TJSL\MasterData\Models\JenisStakeholder;
@@ -75,16 +76,17 @@ class IndexController extends Controller
             ->where('tahun_penyaluran', $request->tahun)->get()
             ->groupBy('tema_id')
             ->map(function ($group, $temaId) {
-                $anggaran = AnggaranTjsl::whereHas('anggaranDetails', function ($query) use ($temaId) {
-                    $query->where('tema_id', $temaId);
-                })->where('tahun', $group->first()->tahun_penyaluran)->first()->anggaranDetails->first()->alokasi ?? 0;
-                $komintment = 0;
+                $anggaran = AnggaranDetailTjsl::where('tema_id', $temaId)
+                    ->whereHas('anggaranTjsl', function ($query) use ($group) {
+                        $query->where('tahun', $group->first()->tahun_penyaluran);
+                    })->first()->alokasi ?? 0;
+                $komitment = 0;
                 $realisasi = 0;
                 foreach ($group as $item) {
                     if ($item->memo_penyaluran_ke) {
                         $checkIfexists = MemoPenyaluran::where('penyaluran_ke', $item->memo_penyaluran_ke)->first();
                         if ($checkIfexists) {
-                            $komintment += $item->jumlah_bantuan_disetujui;
+                            $komitment += $item->jumlah_bantuan_disetujui;
                         }
                     }
 
@@ -100,7 +102,7 @@ class IndexController extends Controller
                     'tema_nama' => Tema::find($temaId)?->tema,
                     'count' => $group->count(),
                     'alokasi' => (int)$anggaran,
-                    'komitment' => (int)$komintment,
+                    'komitment' => (int)$komitment,
                     'realisasi' => (int)$realisasi
                 ];
             })->values();
@@ -122,7 +124,7 @@ class IndexController extends Controller
         $data = Proposal::with('spmPum')
             ->whereHas('spmPum', function ($query) {
                 $query->whereHas('status', function ($query) {
-                    $query->where('status', 'selesai');
+                    $query->whereIn('status', ['Selesai', 'Diproses']);
                 });
             })
             ->whereHas('stakeholder', function ($query) use ($request) {
@@ -146,5 +148,44 @@ class IndexController extends Controller
         });
 
         return $data ?? [];
+    }
+
+    public function dataDetailWilayah(Request $request)
+    {
+        $query = Proposal::query()
+            ->select(
+                'proposal_tjsl.id',
+                'proposal_tjsl.program_kegiatan',
+                'proposal_tjsl.jumlah_bantuan as jumlah_anggaran',
+                'stakeholder_tjsl.nama_pengusul as nama_pengusul',
+                'stakeholder_tjsl.nama_lembaga as nama_lembaga_penerimabantuan',
+            )
+            ->leftJoin('stakeholder_tjsl', 'proposal_tjsl.stakeholder_id', '=', 'stakeholder_tjsl.id')
+            ->leftJoin('wilayah_tjsl', 'proposal_tjsl.wilayah_id', '=', 'wilayah_tjsl.id');
+
+        if ($request->has('wilayah') && !empty($request->input("wilayah"))) {
+            $query->where('wilayah_tjsl.nama', $request->input("wilayah"));
+        }
+
+        // Filter by search term if provided
+        if ($request->has('search') && !empty($request->input("search"))) {
+            $search = $request->input('search');
+            $query->where(function ($q) use ($search) {
+                $q->where('proposal_tjsl.name', 'like', "%$search%");
+            });
+        }
+
+        // Sort by request if exist
+        if ($request->has('sortColumn') && !empty($request->input('sortColumn'))) :
+            $query->orderBy($request->input('sortColumn'), $request->input("sortOrder"));
+        else :
+            $query->orderBy('proposal_tjsl.updated_at', "DESC");
+        endif;
+
+        $data = $query->paginate($request->get('per_page', 10));
+
+        return [
+            'data' => $data
+        ];
     }
 }
