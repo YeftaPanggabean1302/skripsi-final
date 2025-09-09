@@ -1,7 +1,6 @@
 import React, { useRef } from 'react';
 import Highcharts from 'highcharts';
 import HighchartsReact from 'highcharts-react-official';
-import Modal from '@/Components/TJSL/Components/Modal/Modal';
 
 export interface PieDonutChartProps {
     chartData: any; // Adjust type as needed
